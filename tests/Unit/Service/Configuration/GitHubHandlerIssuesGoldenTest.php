@@ -134,4 +134,32 @@ class GitHubHandlerIssuesGoldenTest extends TestCase {
 
 		$this->assertSame($golden[$this->dataName()], $actual);
 	}//end testListIssuesMatchesTheRecording()
+	/**
+	 * A page that is not a JSON list of issues lists no issues, for one label and for each of two.
+	 *
+	 * @return void
+	 */
+	public function testAPageThatIsNotAListOfIssuesListsNone(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->exactly(3))->method('request')->willReturnCallback(
+			function (): IResponse {
+				$response = $this->createMock(IResponse::class);
+				$response->method('getBody')->willReturn('"rate limited"');
+				return $response;
+			}
+		);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$handler = new GitHubHandler(
+			client: $client,
+			appConfig: $this->createMock(IAppConfig::class),
+			config: $this->createMock(IConfig::class),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $this->createMock(AttributionFormatter::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug'])));
+		$this->assertSame(['items' => []], $handler->listIssues(selection: new GitHubIssueSelection(owner: 'o', repo: 'r', labels: ['bug', 'ux'])));
+	}//end testAPageThatIsNotAListOfIssuesListsNone()
 }//end class
