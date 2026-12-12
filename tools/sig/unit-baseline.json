@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.063821, 0.001317, 0.0], "unit_interfacing": [0.037937, 0.002569, 0.0], "unit_size": [0.051703, 0.0, 0.0]},
   "php": {"unit_complexity": [0.074345, 0.001121, 0.0], "unit_interfacing": [0.107486, 0.011905, 0.002049], "unit_size": [0.21015, 0.021724, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.036896, 0.00129, 0.0], "unit_interfacing": [0.004836, 0.0, 0.0], "unit_size": [0.068957, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.035584, 0.001289, 0.0], "unit_interfacing": [0.004475, 0.0, 0.0], "unit_size": [0.06748, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9680,7 +9680,7 @@
   "src/views/schema/SchemaDetails.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 21, "s": [0, 0, 0], "sha": "20b6ec3afcd0"},
   "src/views/schema/SchemaIndexesTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 36, "s": [0, 0, 0], "sha": "fe53f715c603"},
   "src/views/schema/SchemaMigrationsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 125, "s": [0, 0, 0], "sha": "e69b066ed8fa"},
-  "src/views/schema/SchemaRightsTab.vue": {"c": [36, 0, 0], "i": [10, 0, 0], "lang": "vue", "loc": 125, "s": [40, 0, 0], "sha": "7e935eea5b4c"},
+  "src/views/schema/SchemaRightsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 143, "s": [0, 0, 0], "sha": "7d62dc30ff06"},
   "src/views/schema/SchemaRulesTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 79, "s": [0, 0, 0], "sha": "1cc9245ed642"},
   "src/views/schema/SchemasIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 146, "s": [0, 0, 0], "sha": "665d4d212fac"},
   "src/views/schemas/SchemaWorkflowTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "2e660b0969e8"},
