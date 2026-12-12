@@ -22,6 +22,7 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
+ * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
  */
 
 declare(strict_types=1);
@@ -83,7 +84,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	public function dryRunObject(string $flowId, ObjectRef $ref): array {
-		$document = $this->flowDocument(flowId: $flowId);
+		[$document, $pins] = $this->flowDocument(flowId: $flowId);
 
 		// A lookup, not a person opening the object: no audit-trail row, so the
 		// object does not land in anyone's recent list.
@@ -97,7 +98,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 			throw new DoesNotExistException('No such object');
 		}
 
-		return $this->walk(document: $document, object: $object);
+		return $this->walk(document: $document, object: $object, pins: $pins);
 	}//end dryRunObject()
 
 	/**
@@ -120,15 +121,20 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 		$object = new ObjectEntity();
 		$object->setObject($payload);
 
-		return $this->walk(document: $this->flowDocument(flowId: $flowId), object: $object);
+		[$document, $pins] = $this->flowDocument(flowId: $flowId);
+
+		return $this->walk(document: $document, object: $object, pins: $pins);
 	}//end dryRunPayload()
 
 	/**
-	 * The flow document the engine walks.
+	 * The flow document the engine walks, and the author's pins on the draft.
+	 *
+	 * The pins come from the flow row, not the document: the document is the
+	 * one a live run walks too, and pins must never reach a live run.
 	 *
 	 * @param string $flowId The flow uuid.
 	 *
-	 * @return array<string, mixed> The document.
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The document and the pins.
 	 *
 	 * @throws DoesNotExistException When the flow is out of the caller's reach.
 	 *
@@ -136,30 +142,35 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 */
 	private function flowDocument(string $flowId): array {
 		// Throws for a flow outside the caller's organisation.
-		$this->lookups->flows->find(uuid: $flowId);
+		$flow = $this->lookups->flows->find(uuid: $flowId);
 
 		$document = $this->lookups->locator->resolveFlow(flowId: $flowId);
 		if ($document === null) {
 			throw new DoesNotExistException('No such flow');
 		}
 
-		return $document;
+		return [$document, ($flow->getPins() ?? [])];
 	}//end flowDocument()
 
 	/**
 	 * Walk the flow with the object and report each step.
 	 *
+	 * A pinned step is not walked: its pinned items stand for its output and
+	 * the step reports as `pinned`, so an expensive or irreversible step is
+	 * not even previewed while the author works on the steps after it.
+	 *
 	 * @param array<string, mixed> $document The flow document.
 	 * @param ObjectEntity         $object   The object, stored or an example.
+	 * @param array<string, mixed> $pins     The author's pinned step output, by step id.
 	 *
 	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
-	private function walk(array $document, ObjectEntity $object): array {
+	private function walk(array $document, ObjectEntity $object, array $pins): array {
 		$dispatcher = new PreviewStepDispatcher(registry: $this->walk->registry);
 		$start = new FlowRunStart(flow: $document, store: new FlowRunMarkingStore(run: new FlowRun()), subject: $object, dispatcher: $dispatcher);
-		$result = $this->walk->engine->run(start: $start->withContext(context: ['dryRun' => true]));
+		$result = $this->walk->engine->run(start: $start->withContext(context: ['dryRun' => true, 'pins' => $pins]));
 
 		$answer = [
 			'status' => (string)($result['status'] ?? ''),
