@@ -260,4 +260,46 @@ class CrossRegisterReportTest extends TestCase {
 			queryFor: static fn (): AggregationQuery => AggregationQuery::create(metric: 'count')
 		);
 	}//end testANarrowedReportLoadsOnlyTheSchemasOfTheRegistersAsked()
+	/**
+	 * Blank references narrow nothing, and a register without a slug is named by its id.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 */
+	public function testBlankReferencesAreIgnoredAndASluglessRegisterIsNamedByItsId(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getIdToSlugMap')->willReturn([1 => 'zaken']);
+		$this->registers = $registers;
+		$this->runner->method('runAdhocByRef')->willReturn(['value' => 2]);
+
+		$totals = $this->report()->totals(metric: 'count', field: null, registerRefs: ['  ', '', ' ZAKEN ', '2']);
+
+		$this->assertSame(6, $totals['total']);
+		$this->assertSame([['register' => 'zaken', 'count' => 4], ['register' => '2', 'count' => 2]], $totals['byRegister']);
+	}//end testBlankReferencesAreIgnoredAndASluglessRegisterIsNamedByItsId()
+
+	/**
+	 * A register whose every pair is refused has no series; one with no buckets is all zeros.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 */
+	public function testTheSeriesLeavesOutARefusedRegisterAndZeroFillsAnEmptyOne(): void {
+		$this->answer(
+			[
+				'1/10' => ['groups' => [['key' => '2026-01-01T00:00:00Z', 'value' => 7]]],
+				'1/11' => new RuntimeException('date field gone'),
+				'2/20' => [],
+				'3/30' => new NotAuthorizedException('no read'),
+			]
+		);
+
+		$series = $this->report()->series(
+			registerRefs: [],
+			gap: 'month',
+			range: ['from' => '2026-01-01T00:00:00Z', 'to' => '2026-03-01T00:00:00Z'],
+			queryFor: static fn (): AggregationQuery => AggregationQuery::create(metric: 'count')
+		);
+
+		$this->assertSame(['2026-01', '2026-02'], $series['labels']);
+		$this->assertSame([['name' => 'zaken', 'data' => [7, 0]], ['name' => 'klanten', 'data' => [0, 0]]], $series['series']);
+	}//end testTheSeriesLeavesOutARefusedRegisterAndZeroFillsAnEmptyOne()
 }//end class
