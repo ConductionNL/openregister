@@ -485,7 +485,7 @@ export default {
 		 * @return {Array<object>}
 		 */
 		galleryObjects() {
-			return galleryCards(this.normalizedObjects, this.galleryConfig, this.normalizedSchema)
+			return galleryCards(this.normalizedObjects, { gallery: this.galleryConfig, schema: this.normalizedSchema })
 		},
 
 		/**
