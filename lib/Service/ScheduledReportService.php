@@ -1059,6 +1059,32 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			throw new InvalidArgumentException('Only a stored ScheduledReport row can run.');
 		}
 
+		$owner = $this->ownerOrFail(report: $report);
+		if ($owner === null) {
+			return;
+		}
+
+		$previousUser = $this->ownerServices->userSession->getUser();
+		$this->ownerServices->userSession->setUser($owner);
+
+		try {
+			$this->produceAndDeliver(run: new ScheduledReportRun(report: $report, owner: $owner));
+		} catch (\Throwable $e) {
+			$this->failRun(report: $report, error: $e);
+		} finally {
+			$this->ownerServices->userSession->setUser($previousUser);
+		}
+	}//end runOne()
+
+	/**
+	 * The report owner's account, or null when it no longer exists: the run is then
+	 * logged and marked failed.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return IUser|null The owner, or null.
+	 */
+	private function ownerOrFail(ScheduledReport $report): ?IUser {
 		$ownerUid = $report->getOwner();
 		$owner = null;
 		if ($ownerUid !== null) {
@@ -1071,65 +1097,69 @@ class ScheduledReportService implements ScheduledReportsInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'owner' => $ownerUid]
 			);
 			$this->markFailed(report: $report, error: 'Owner account no longer exists.');
+		}
+
+		return $owner;
+	}//end ownerOrFail()
+
+	/**
+	 * Produce the export and deliver it to Files and/or e-mail, as the owner.
+	 *
+	 * @param ScheduledReportRun $run The run of the report for its owner.
+	 *
+	 * @return void
+	 */
+	private function produceAndDeliver(ScheduledReportRun $run): void {
+		$report = $run->report;
+		$run->export = $this->runExport(report: $report, owner: $run->owner);
+		if (($run->export['quiet'] ?? false) === true) {
+			// A quiet day under onlyWhenAttention: a success with no mail.
+			$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
 			return;
 		}
 
-		$previousUser = $this->ownerServices->userSession->getUser();
-		$this->ownerServices->userSession->setUser($owner);
+		$run->filename = $this->buildFilename(report: $report);
+		$mode = ($report->getDeliveryMode() ?? 'files');
 
-		try {
-			$run = new ScheduledReportRun(report: $report, owner: $owner);
-			$run->export = $this->runExport(report: $report, owner: $owner);
-			if (($run->export['quiet'] ?? false) === true) {
-				// A quiet day under onlyWhenAttention: a success with no mail.
-				$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
-				return;
-			}
+		if (in_array($mode, ['files', 'both'], true) === true) {
+			$run->file = $this->deliverToFiles(run: $run);
+			$run->delivered = true;
+		}
 
-			$run->filename = $this->buildFilename(report: $report);
-			$mode = ($report->getDeliveryMode() ?? 'files');
+		// Record the run. Until this existed, a scheduled report wrote a
+		// copy of the register into somebody's Files and this platform
+		// then knew nothing about it: not who held it, not how many rows
+		// it carried, and not when it should stop existing. The file is
+		// what the sweep deletes; the row is what an administrator is
+		// asked about, and it outlives the file.
+		$this->recordRun(run: $run);
 
-			if (in_array($mode, ['files', 'both'], true) === true) {
-				$run->file = $this->deliverToFiles(run: $run);
-				$run->delivered = true;
-			}
+		if (in_array($mode, ['email', 'both'], true) === true) {
+			$run->emailFailureReason = $this->deliverToEmail(run: $run);
+		}
 
-			// Record the run. Until this existed, a scheduled report wrote a
-			// copy of the register into somebody's Files and this platform
-			// then knew nothing about it: not who held it, not how many rows
-			// it carried, and not when it should stop existing. The file is
-			// what the sweep deletes; the row is what an administrator is
-			// asked about, and it outlives the file.
-			$this->recordRun(run: $run);
+		$this->finalizeOutcome(run: $run);
+	}//end produceAndDeliver()
 
-			if (in_array($mode, ['email', 'both'], true) === true) {
-				$run->emailFailureReason = $this->deliverToEmail(run: $run);
-			}
+	/**
+	 * Log a failed run, mark the report failed and tell its owner.
+	 *
+	 * @param ScheduledReport $report The report.
+	 * @param \Throwable      $error  Why it failed; a too-large export is a warning, anything else an error.
+	 *
+	 * @return void
+	 */
+	private function failRun(ScheduledReport $report, \Throwable $error): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $error->getMessage()];
+		if ($error instanceof ExportTooLargeException) {
+			$this->logger->warning(message: '[ScheduledReportService] Export too large', context: $context);
+		} else {
+			$this->logger->error(message: '[ScheduledReportService] Scheduled report run failed', context: $context);
+		}
 
-			$this->finalizeOutcome(run: $run);
-		} catch (ExportTooLargeException $e) {
-			$this->logger->warning(
-				message: '[ScheduledReportService] Export too large',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
-			);
-			$this->markFailed(report: $report, error: $e->getMessage());
-			$this->notifyFailed(report: $report, reason: $e->getMessage());
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ScheduledReportService] Scheduled report run failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'reportId' => $report->getId(),
-					'error' => $e->getMessage(),
-				]
-			);
-			$this->markFailed(report: $report, error: $e->getMessage());
-			$this->notifyFailed(report: $report, reason: $e->getMessage());
-		} finally {
-			$this->ownerServices->userSession->setUser($previousUser);
-		}//end try
-	}//end runOne()
+		$this->markFailed(report: $report, error: $error->getMessage());
+		$this->notifyFailed(report: $report, reason: $error->getMessage());
+	}//end failRun()
 
 	/**
 	 * Determine and persist a run's final outcome from its two independent
@@ -1209,6 +1239,18 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return $this->runProfileExport(report: $report, owner: $owner);
 		}
 
+		return $this->runRegisterExport(report: $report, owner: $owner);
+	}//end runExport()
+
+	/**
+	 * Export the report's register (and schema) with its filters, in its format.
+	 *
+	 * @param ScheduledReport $report The report.
+	 * @param \OCP\IUser      $owner  The owner the export runs as.
+	 *
+	 * @return array{bytes: string, rowCount: int} The exported bytes and their row count.
+	 */
+	private function runRegisterExport(ScheduledReport $report, \OCP\IUser $owner): array {
 		$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
 		$schema = null;
 		if ($report->getSchemaId() !== null) {
@@ -1230,7 +1272,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 					'rowCount' => $this->countSpreadsheetRows(spreadsheet: $spreadsheet),
 				];
 		}//end switch
-	}//end runExport()
+	}//end runRegisterExport()
 
 	/**
 	 * Build the connection report, as the owner already in the session.
@@ -1460,6 +1502,34 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function deliverToFiles(ScheduledReportRun $run): File {
 		$filename = $run->filename;
+		$folder = $this->deliveryFolder(run: $run);
+		if ($folder->nodeExists(path: $filename) === true) {
+			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
+			$existing->putContent(data: $run->bytes());
+
+			// The node is RETURNED rather than discarded so the run can name
+			// the file it produced. Without a file id the sweep has nothing to
+			// delete, and the retention would be a label on a row.
+			return $existing;
+		}
+
+		return $folder->newFile(path: $filename, content: $run->bytes());
+	}//end deliverToFiles()
+
+	/**
+	 * The owner's delivery folder (default `Reports`), created when missing.
+	 *
+	 * @param ScheduledReportRun $run The run, with its report and owner.
+	 *
+	 * @return Folder The folder the report file goes in.
+	 *
+	 * @throws RuntimeException When the owner has no Files folder, the path traverses, or it names a file.
+	 */
+	private function deliveryFolder(ScheduledReportRun $run): Folder {
 		try {
 			$userFolder = $this->ownerServices->rootFolder->getUserFolder(userId: $run->owner->getUID());
 		} catch (NotFoundException $e) {
@@ -1484,22 +1554,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
 		}
 
-		if ($folder->nodeExists(path: $filename) === true) {
-			$existing = $folder->get(path: $filename);
-			if ($existing instanceof File === false) {
-				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
-			}
-
-			$existing->putContent(data: $run->bytes());
-
-			// The node is RETURNED rather than discarded so the run can name
-			// the file it produced. Without a file id the sweep has nothing to
-			// delete, and the retention would be a label on a row.
-			return $existing;
-		}
-
-		return $folder->newFile(path: $filename, content: $run->bytes());
-	}//end deliverToFiles()
+		return $folder;
+	}//end deliveryFolder()
 
 	/**
 	 * Record what this run produced.
@@ -1521,13 +1577,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$report = $run->report;
-		$fileId = null;
-		$filePath = null;
-		if ($run->file !== null) {
-			$fileId = $run->file->getId();
-			$filePath = $run->file->getPath();
-		}
-
 		try {
 			$this->exportRuns->record(
 				origin: new ExportRunOrigin(
@@ -1541,11 +1590,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 					registerName: $this->nullableString(value: $report->getRegisterId()),
 					schemaName: $this->nullableString(value: $report->getSchemaId())
 				),
-				file: new ExportRunFile(
-					filename: $run->filename,
-					fileId: $fileId,
-					filePath: $filePath
-				),
+				file: $this->exportRunFile(run: $run),
 				retentionSeconds: $this->retentionFor(report: $report)
 			);
 		} catch (\Throwable $e) {
@@ -1555,6 +1600,21 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			);
 		}
 	}//end recordRun()
+
+	/**
+	 * The file a run wrote, as the export run records it (no id or path when it wrote none).
+	 *
+	 * @param ScheduledReportRun $run The run.
+	 *
+	 * @return ExportRunFile The recorded file.
+	 */
+	private function exportRunFile(ScheduledReportRun $run): ExportRunFile {
+		return new ExportRunFile(
+			filename: $run->filename,
+			fileId: $run->file?->getId(),
+			filePath: $run->file?->getPath()
+		);
+	}//end exportRunFile()
 
 	/**
 	 * The retention a run of this report is produced under.

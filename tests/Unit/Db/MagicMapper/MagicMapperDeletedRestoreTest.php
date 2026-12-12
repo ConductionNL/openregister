@@ -699,6 +699,29 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame(['openregister_table_3_8'], $read);
 	}//end testTheDeletedListingPassesByATableWithoutRows()
 
+	/**
+	 * The trash statistics pass by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedStatisticsPassByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: ['week' => new \DateTimeImmutable('2026-10-05T00:00:00+00:00')],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(['openregister_table_3_8'], $read);
+		$this->assertSame(1, $counts['total'], 'only the room table is read: its one row in this double');
+	}//end testTheDeletedStatisticsPassByATableWithoutRows()
+
 	// -------------------------------------------------------------------------
 	// restoreObject()
 	// -------------------------------------------------------------------------

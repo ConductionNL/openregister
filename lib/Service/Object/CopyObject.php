@@ -151,23 +151,21 @@ class CopyObject {
 	/**
 	 * Copy the chosen links onto the copy.
 	 *
-	 * @param ObjectEntity              $source  The object copied.
-	 * @param ObjectEntity              $copy    The new object.
-	 * @param array<int, string>        $include The link kinds to take along.
-	 * @param ObjectOperationsInterface $objects The object service, used under the caller's rights.
+	 * @param ObjectCopyLinks    $pair    The source, the copy and the object service, used under the caller's rights.
+	 * @param array<int, string> $include The link kinds to take along.
 	 *
 	 * @return array{relationRows: list<array<string, mixed>>, incoming: list<array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
-	public function links(ObjectEntity $source, ObjectEntity $copy, array $include, ObjectOperationsInterface $objects): array {
+	public function links(ObjectCopyLinks $pair, array $include): array {
 		$links = ['relationRows' => [], 'incoming' => []];
 		if (in_array('relationRows', $include, true) === true) {
-			$links['relationRows'] = $this->relationRows(source: $source, copy: $copy, objects: $objects);
+			$links['relationRows'] = $this->relationRows(pair: $pair);
 		}
 
 		if (in_array('incoming', $include, true) === true) {
-			$links['incoming'] = $this->incoming(source: $source, copy: $copy, objects: $objects);
+			$links['incoming'] = $this->incoming(pair: $pair);
 		}
 
 		return $links;
@@ -179,27 +177,25 @@ class CopyObject {
 	 * A row to another object needs the caller to be able to read that object,
 	 * as adding the link by hand does.
 	 *
-	 * @param ObjectEntity              $source  The object copied.
-	 * @param ObjectEntity              $copy    The new object.
-	 * @param ObjectOperationsInterface $objects The object service.
+	 * @param ObjectCopyLinks $pair The source, the copy and the object service.
 	 *
 	 * @return list<array<string, mixed>> One outcome per row.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
-	public function relationRows(ObjectEntity $source, ObjectEntity $copy, ObjectOperationsInterface $objects): array {
+	public function relationRows(ObjectCopyLinks $pair): array {
 		$outcomes = [];
-		foreach ($this->relations->findBySource(sourceUuid: (string) $source->getUuid()) as $row) {
-			$reason = $this->rowRefusal(row: $row, objects: $objects);
+		foreach ($this->relations->findBySource(sourceUuid: (string) $pair->source->getUuid()) as $row) {
+			$reason = $this->rowRefusal(row: $row, objects: $pair->objects);
 			if ($reason === null) {
-				$this->relations->createFromArray($this->rowFor(row: $row, copy: $copy));
+				$this->relations->createFromArray($this->rowFor(row: $row, copy: $pair->copy));
 			}
 
-			$outcomes[] = $this->outcome(
-				id: (string) $row->getUuid(),
-				title: (string) ($row->getTargetTitle() ?? ($row->getTargetUuid() ?? ($row->getTargetUrl() ?? ''))),
-				reason: $reason
-			);
+			$outcomes[] = [
+				'id' => (string) $row->getUuid(),
+				'title' => (string) ($row->getTargetTitle() ?? ($row->getTargetUuid() ?? ($row->getTargetUrl() ?? ''))),
+				...$this->verdict(reason: $reason),
+			];
 		}
 
 		return $outcomes;
@@ -210,17 +206,15 @@ class CopyObject {
 	 *
 	 * Each referring object is read and updated under the caller's own rights.
 	 *
-	 * @param ObjectEntity              $source  The object copied.
-	 * @param ObjectEntity              $copy    The new object.
-	 * @param ObjectOperationsInterface $objects The object service.
+	 * @param ObjectCopyLinks $pair The source, the copy and the object service.
 	 *
 	 * @return list<array<string, mixed>> One outcome per referring object.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
-	public function incoming(ObjectEntity $source, ObjectEntity $copy, ObjectOperationsInterface $objects): array {
-		$sourceUuid = (string) $source->getUuid();
-		$used       = $objects->getObjectUsedBy(objectId: $sourceUuid, query: ['_limit' => self::MAX_REFERRERS], _rbac: true, _multitenancy: true);
+	public function incoming(ObjectCopyLinks $pair): array {
+		$sourceUuid = (string) $pair->source->getUuid();
+		$used       = $pair->objects->getObjectUsedBy(objectId: $sourceUuid, query: ['_limit' => self::MAX_REFERRERS], _rbac: true, _multitenancy: true);
 
 		$outcomes = [];
 		foreach (($used['results'] ?? []) as $referrer) {
@@ -228,21 +222,17 @@ class CopyObject {
 				continue;
 			}
 
-			$self = [];
-			if (is_array($referrer['@self'] ?? null) === true) {
-				$self = $referrer['@self'];
-			}
-
+			$self = $this->selfOf(referrer: $referrer);
 			$uuid = (string) ($self['id'] ?? ($referrer['id'] ?? ''));
 			if ($uuid === '' || $uuid === $sourceUuid) {
 				continue;
 			}
 
-			$outcomes[] = $this->outcome(
-				id: $uuid,
-				title: (string) ($self['name'] ?? $uuid),
-				reason: $this->addBeside(referrer: $referrer, self: $self, source: $sourceUuid, copy: (string) $copy->getUuid(), objects: $objects)
-			);
+			$outcomes[] = [
+				'id' => $uuid,
+				'title' => (string) ($self['name'] ?? $uuid),
+				...$this->verdict(reason: $this->addBeside(pair: $pair, referrer: $referrer)),
+			];
 		}//end foreach
 
 		return $outcomes;
@@ -251,30 +241,18 @@ class CopyObject {
 	/**
 	 * Add the copy to the referrer's array references to the source.
 	 *
-	 * @param array<string, mixed>      $referrer The referring object as `used` returns it.
-	 * @param array<string, mixed>      $self     Its `@self` metadata.
-	 * @param string                    $source   The source uuid.
-	 * @param string                    $copy     The copy uuid.
-	 * @param ObjectOperationsInterface $objects  The object service.
+	 * @param ObjectCopyLinks      $pair     The source, the copy and the object service.
+	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
 	 *
 	 * @return string|null Why it was skipped; null when the copy was added.
 	 */
-	private function addBeside(array $referrer, array $self, string $source, string $copy, ObjectOperationsInterface $objects): ?string {
+	private function addBeside(ObjectCopyLinks $pair, array $referrer): ?string {
+		$source = (string) $pair->source->getUuid();
 		if ($this->arrayReferences(data: $referrer, uuid: $source) === []) {
 			return 'Only a single-valued reference points at the source; a copy does not take it over.';
 		}
 
-		try {
-			$entity = $objects->find(
-				id: (string) ($self['id'] ?? $referrer['id']),
-				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (Throwable) {
-			$entity = null;
-		}
-
+		$entity = $this->readReferrer(pair: $pair, referrer: $referrer);
 		if ($entity === null) {
 			return 'You may not read this object.';
 		}
@@ -283,6 +261,7 @@ class CopyObject {
 			return 'You may not update this object.';
 		}
 
+		$copy = (string) $pair->copy->getUuid();
 		$data = $entity->getObject();
 		foreach ($this->arrayReferences(data: $data, uuid: $source) as $property) {
 			if (in_array($copy, $data[$property], true) === false) {
@@ -291,7 +270,7 @@ class CopyObject {
 		}
 
 		try {
-			$objects->saveObject(
+			$pair->objects->saveObject(
 				object: $data,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
@@ -312,6 +291,43 @@ class CopyObject {
 
 		return null;
 	}//end addBeside()
+
+	/**
+	 * The referring object, read under the caller's rights; null when they may not read it.
+	 *
+	 * @param ObjectCopyLinks      $pair     The object service.
+	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function readReferrer(ObjectCopyLinks $pair, array $referrer): ?ObjectEntity {
+		$self = $this->selfOf(referrer: $referrer);
+		try {
+			return $pair->objects->find(
+				id: (string) ($self['id'] ?? $referrer['id']),
+				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
+				_rbac: true,
+				_multitenancy: true
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end readReferrer()
+
+	/**
+	 * The `@self` metadata of a referring object, empty when it has none.
+	 *
+	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function selfOf(array $referrer): array {
+		if (is_array($referrer['@self'] ?? null) === true) {
+			return $referrer['@self'];
+		}
+
+		return [];
+	}//end selfOf()
 
 	/**
 	 * The top-level properties whose value is a list holding the uuid.
@@ -445,20 +461,18 @@ class CopyObject {
 	}//end intOrNull()
 
 	/**
-	 * One link's outcome.
+	 * The outcome and reason of one link, which follow its id and title.
 	 *
-	 * @param string      $id     The link's id.
-	 * @param string      $title  What to call it.
 	 * @param string|null $reason Why it was skipped; null when copied.
 	 *
-	 * @return array{id: string, title: string, outcome: string, reason: string|null}
+	 * @return array{outcome: string, reason: string|null}
 	 */
-	private function outcome(string $id, string $title, ?string $reason): array {
+	private function verdict(?string $reason): array {
 		$outcome = self::SKIPPED;
 		if ($reason === null) {
 			$outcome = self::COPIED;
 		}
 
-		return ['id' => $id, 'title' => $title, 'outcome' => $outcome, 'reason' => $reason];
-	}//end outcome()
+		return ['outcome' => $outcome, 'reason' => $reason];
+	}//end verdict()
 }//end class

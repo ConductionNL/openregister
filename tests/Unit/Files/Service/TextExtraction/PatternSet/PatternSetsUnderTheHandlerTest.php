@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
  * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
 final class PatternSetsUnderTheHandlerTest extends TestCase {
 

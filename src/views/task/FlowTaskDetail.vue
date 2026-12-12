@@ -86,7 +86,7 @@
 								<th scope="row">
 									{{ t('openregister', 'Outcome') }}
 								</th>
-								<td>{{ task.outcome }}</td>
+								<td>{{ outcomeLabel(task.outcome) }}</td>
 							</tr>
 							<tr v-if="subjectTitle">
 								<th scope="row">
@@ -227,6 +227,39 @@ import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline
  * Outcomes the server refuses without a comment (TaskInterface::REJECTING_OUTCOMES).
  */
 const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied']
+
+/**
+ * Well-known outcome keys, in either verb form, to the word their labels are
+ * keyed on. Any other key is shown as words of its own.
+ */
+const OUTCOME_WORDS = {
+	approve: 'approve',
+	approved: 'approve',
+	reject: 'reject',
+	rejected: 'reject',
+	decline: 'reject',
+	declined: 'reject',
+	deny: 'reject',
+	denied: 'reject',
+	return: 'return',
+	returned: 'return',
+	advise: 'advise',
+	advised: 'advise',
+	complete: 'complete',
+	completed: 'complete',
+	done: 'complete',
+}
+
+/**
+ * An outcome key as words: `needs_more_info` reads "Needs more info".
+ *
+ * @param {string} key The outcome key.
+ * @return {string} The key as a sentence-case phrase.
+ */
+function humanizeOutcomeKey(key) {
+	const words = String(key ?? '').replace(/[_-]+/g, ' ').trim()
+	return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 /**
  * A URL of the flow task API.
@@ -808,22 +841,46 @@ export default {
 		},
 
 		/**
-		 * The button label for one complete entry.
+		 * The button label for one complete entry: its declared label, else
+		 * the translated action of a well-known key, else the key as words.
 		 *
 		 * @spec exclude UI wording — labels the complete button per outcome
 		 * @param {object|string} outcome The outcome entry.
 		 * @return {string} The label.
 		 */
 		completeLabel(outcome) {
-			const id = this.outcomeId(outcome)
-			if (id === 'done') {
-				return this.t('openregister', 'Complete')
+			if (outcome && typeof outcome === 'object' && outcome.label) {
+				return this.t('openregister', 'Complete: {outcome}', { outcome: String(outcome.label) })
 			}
-			const label =
-				outcome && typeof outcome === 'object' && outcome.label
-					? String(outcome.label)
-					: id
-			return this.t('openregister', 'Complete: {outcome}', { outcome: label })
+			const id = this.outcomeId(outcome)
+			const actions = {
+				approve: this.t('openregister', 'Approve'),
+				reject: this.t('openregister', 'Reject'),
+				return: this.t('openregister', 'Send back'),
+				advise: this.t('openregister', 'Give advice'),
+				complete: this.t('openregister', 'Complete'),
+			}
+			return actions[OUTCOME_WORDS[id]]
+				?? this.t('openregister', 'Complete: {outcome}', { outcome: humanizeOutcomeKey(id) })
+		},
+
+		/**
+		 * A recorded outcome in words: the translated result of a well-known
+		 * key, else the key as words.
+		 *
+		 * @spec exclude UI wording — labels the stored outcome of a task
+		 * @param {string} outcome The outcome key.
+		 * @return {string} The label.
+		 */
+		outcomeLabel(outcome) {
+			const results = {
+				approve: this.t('openregister', 'Approved'),
+				reject: this.t('openregister', 'Rejected'),
+				return: this.t('openregister', 'Returned'),
+				advise: this.t('openregister', 'Advised'),
+				complete: this.t('openregister', 'Completed'),
+			}
+			return results[OUTCOME_WORDS[outcome]] ?? humanizeOutcomeKey(outcome)
 		},
 
 		/**

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude REST API CRUD — covered by Newman; no dedicated OR UI surface
 
 Approval Workflow provides multi-step, role-gated approval chains for OpenRegister objects. Administrators configure named chains with ordered steps, each bound to a Nextcloud group (the "role"). When an object enters a chain, one `ApprovalStep` record per chain step is created — step 1 starts as `pending`, all others as `waiting`. Authorised users approve or reject the pending step; on approval the next waiting step is automatically advanced to `pending`. Each decision is persisted to the workflow execution history.
 
@@ -40,24 +39,24 @@ converge on one template, and SHALL NOT create a second template, a second
 position, or a new template version.
 
 #### Scenario: The declared key survives a save round-trip
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `configuration` declares `x-openregister-approval-chains`
 - **WHEN** the schema is saved and re-read
 - **THEN** the configuration MUST still contain the `x-openregister-approval-chains` key, byte-identical to what was submitted
-- @e2e exclude annotation-vocabulary persistence — covered by schema unit tests
 
 #### Scenario: Declaring a chain provisions a task template without manual CRUD
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema declares `x-openregister-approval-chains` with one chain entry naming two approver roles
 - **WHEN** the schema is saved (create or update)
 - **THEN** a task template MUST exist named by the chain key and bound to the schema
 - **AND** it MUST carry two ordered positions whose candidate groups are the two declared roles, in declaration order
-- @e2e exclude provisioning contract — covered by installer unit tests
 
 #### Scenario: Re-saving an unchanged schema provisions nothing new
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose declared chain has already been provisioned
 - **WHEN** the schema is saved again with the same declaration
 - **THEN** exactly one template MUST exist for that chain key
 - **AND** no new template version MUST be created
-- @e2e exclude idempotency — covered by installer unit tests
 
 ### REQ-007: A transition named by a declared chain MUST be blocked until its steps are all approved
 
@@ -100,11 +99,11 @@ SHALL be unchanged, because leaf apps and UIs match on them.
 - @e2e exclude idempotency of the gate — covered by gate-listener unit tests
 
 #### Scenario: A rejected cycle is closed, preserved, and reopened on the next attempt
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object whose approval sequence was terminated by a rejection
 - **WHEN** the gated transition is attempted again
 - **THEN** a NEW sequence MUST be provisioned and the attempt MUST be refused with `approval-chain-pending`
 - **AND** the rejected sequence, the rejecting decision, its comment and its actor MUST still be readable
-- @e2e exclude resubmission history — covered by sequence-service unit tests
 
 #### Scenario: A declared chain that cannot be provisioned fails closed
 - **GIVEN** a schema declaring a chain whose approvers resolve to no usable role
@@ -128,23 +127,23 @@ amount SHALL NOT silently re-route a running sequence to a different approver
 a new attempt, not a live re-route.
 
 #### Scenario: Low-amount object routes to the lower tier
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a chain spec with tiers `{role: finance-clerks, minAmount: 0}` and `{role: finance-directors, minAmount: 100000}`
 - **WHEN** a gated transition is attempted on an object with `amount = 5000`
 - **THEN** the provisioned sequence MUST have exactly one position, with candidate group `finance-clerks`
-- @e2e exclude tier selection — covered by threshold-routing unit tests
 
 #### Scenario: High-amount object routes to the higher tier
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same chain spec
 - **WHEN** a gated transition is attempted on an object with `amount = 250000`
 - **THEN** the provisioned sequence MUST have exactly one position, with candidate group `finance-directors`
-- @e2e exclude tier selection — covered by threshold-routing unit tests
 
 #### Scenario: The resolved tier is frozen onto the sequence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a running sequence opened under the `finance-clerks` tier
 - **WHEN** the object's amount is changed to a value that would resolve to `finance-directors`
 - **THEN** the running sequence MUST keep its `finance-clerks` position
 - **AND** the recorded tier MUST still name `finance-clerks`
-- @e2e exclude frozen-tier rule — covered by sequence-service unit tests
 
 ### REQ-009: Decisions MUST enforce separation of duties when declared
 
@@ -169,24 +168,24 @@ still refused, and the reason SHALL say which of the two applied.
 A sequence with no recorded requester SHALL NOT be refused on these grounds.
 
 #### Scenario: Requester cannot decide their own sequence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sequence whose requester is `alice`, under a schema declaring the default `separationOfDuties`
 - **AND** `alice` is a member of the position's candidate group
 - **WHEN** `alice` attempts to complete the enabled task with an approving outcome
 - **THEN** the decision MUST be refused with a reason naming separation of duties, not authorization
 - **AND** the task MUST remain non-terminal
-- @e2e exclude authorization rule — covered by sequence-authorization unit tests
 
 #### Scenario: A delegate cannot decide on the requester's behalf
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same sequence, and a delegate acting with `on_behalf_of` set to `alice`
 - **WHEN** the delegate attempts to complete the enabled task
 - **THEN** the decision MUST be refused on separation-of-duties grounds
-- @e2e exclude delegation loophole — covered by sequence-authorization unit tests
 
 #### Scenario: An opted-out chain permits the requester to decide
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema declaring `separationOfDuties: false` for the chain
 - **WHEN** the requester, who is in the candidate group, completes the enabled task
 - **THEN** the decision MUST be accepted
-- @e2e exclude explicit opt-out — covered by sequence-authorization unit tests
 
 ### REQ-010: A completed chain MUST auto-advance the gated transition when declared
 
@@ -264,19 +263,19 @@ change and answered with 202 and the pending change key, and the stored record M
 remain unchanged until approval.
 
 #### Scenario: A clerk changes a supplier's bank account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the schema `leverancier` with a change gate on `iban` and an approval chain for the group `financieel-beheer`
 - **WHEN** a clerk sends `PATCH /api/objects/crediteuren/leverancier/{id}` with a new `iban`
 - **THEN** the response is 202 with a pending change key
 - **AND** `GET` on the supplier still returns the old `iban`
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/change-held-for-approval.spec.ts}
 
 #### Scenario: A change to an ungated field goes through
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same gate on `iban` only
 - **WHEN** the clerk changes the supplier's phone number
 - **THEN** the response is 200 and the phone number is stored
-- @e2e exclude {specified only; task 2.1 adds the listener test}
 
 ### Requirement: A gated new record does not exist until it is approved
 
@@ -290,7 +289,6 @@ count or search MUST include it until approval.
 - **WHEN** an applicant's intake form submits a new aanvraag and the reviewer rejects it with a reason
 - **THEN** no subsidieaanvraag object with that uuid exists
 - **AND** the audit trail records the submission, the rejection and the reason
-- @e2e exclude {specified only; task 3.2 adds the reject test}
 
 ### Requirement: The submitter cannot approve their own change
 
@@ -299,12 +297,12 @@ separation of duties, and the system MUST refuse an approval by the submitter or
 anyone acting on the submitter's behalf.
 
 #### Scenario: A clerk tries to approve their own bank account change
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pending `iban` change submitted by a clerk who is also in `financieel-beheer`
 - **WHEN** the clerk approves the task in their inbox
 - **THEN** the approval is refused with the separation-of-duties reason
 - **AND** the pending change stays open
-- @e2e exclude {specified only; task 3.1 adds the test}
 
 ### Requirement: Approval applies the change and rejection discards it
 
@@ -314,10 +312,10 @@ comment on the audit trail. A second gated write to a record with an open pendin
 change for the same gate MUST be refused with 409.
 
 #### Scenario: A second person approves and the change takes effect
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pending `iban` change submitted by a clerk
 - **WHEN** a colleague in `financieel-beheer` approves it
 - **THEN** `GET` on the supplier returns the new `iban`
 - **AND** the audit trail names the clerk as submitter and the colleague as approver
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/change-held-for-approval.spec.ts}
 

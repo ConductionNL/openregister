@@ -106,42 +106,63 @@ class PdfPayloadStripper {
 	private function stripCatalog(PDFDoc $doc, PDFObject $root, bool $isPdfA3, array $counts): array {
 		$catalog = $root->get_value();
 		$changed = self::stripActions(catalog: $catalog, counts: $counts);
-		$kept    = [];
-		if (isset($catalog['Names']) === true) {
-			[$kept, $namesChanged] = $this->stripNames(
-				doc: $doc,
-				value: $catalog['Names'],
-				isPdfA3: $isPdfA3,
-				attachedFiles: ($catalog['AF'] ?? null),
-				counts: $counts
-			);
-			$changed = ($changed || $namesChanged);
-		}
+		// A catalog without /Names reads as an empty dictionary, which changes nothing.
+		[$kept, $namesChanged] = $this->stripNames(
+			doc: $doc,
+			value: ($catalog['Names'] ?? null),
+			isPdfA3: $isPdfA3,
+			attachedFiles: ($catalog['AF'] ?? null),
+			counts: $counts
+		);
+		$filesChanged = self::replaceAssociatedFiles(catalog: $catalog, kept: $kept);
+		$counts       = self::withPreserved(counts: $counts, kept: $kept);
 
-		if (isset($catalog['AF']) === true) {
-			$keptRefs = array_column($kept, 'reference');
-			if ($keptRefs === []) {
-				unset($catalog['AF']);
-			}
-
-			if ($keptRefs !== []) {
-				$catalog['AF'] = new PDFValueList($keptRefs);
-			}
-
-			$changed = true;
-		}
-
-		foreach ($kept as $attachment) {
-			$counts['preservedAttachments'][] = ['name' => $attachment['name'], 'relationship' => $attachment['relationship']];
-		}
-
-		if ($changed === true) {
+		if ($changed === true || $namesChanged === true || $filesChanged === true) {
 			$doc->add_object(pdf_object: $root);
 		}
 
 		return $counts;
 
 	}//end stripCatalog()
+
+	/**
+	 * Point the catalog's /AF at the kept attachments only, or drop it when none is kept.
+	 *
+	 * @param mixed                            $catalog The catalog dictionary, changed in place.
+	 * @param array<int, array<string, mixed>> $kept    The kept attachments.
+	 *
+	 * @return bool Whether the catalog carried /AF, and so changed.
+	 */
+	private static function replaceAssociatedFiles(mixed $catalog, array $kept): bool {
+		if (isset($catalog['AF']) === false) {
+			return false;
+		}
+
+		$keptRefs = array_column($kept, 'reference');
+		if ($keptRefs === []) {
+			unset($catalog['AF']);
+			return true;
+		}
+
+		$catalog['AF'] = new PDFValueList($keptRefs);
+		return true;
+	}//end replaceAssociatedFiles()
+
+	/**
+	 * The counts with the kept attachments listed, by name and relationship.
+	 *
+	 * @param array<string, mixed>             $counts The counts so far.
+	 * @param array<int, array<string, mixed>> $kept   The kept attachments.
+	 *
+	 * @return array<string, mixed> The counts.
+	 */
+	private static function withPreserved(array $counts, array $kept): array {
+		foreach ($kept as $attachment) {
+			$counts['preservedAttachments'][] = ['name' => $attachment['name'], 'relationship' => $attachment['relationship']];
+		}
+
+		return $counts;
+	}//end withPreserved()
 
 	/**
 	 * Remove the catalog's OpenAction and additional actions, counting each.
@@ -159,14 +180,26 @@ class PdfPayloadStripper {
 			$changed = true;
 		}
 
-		if (isset($catalog['AA']) === true) {
-			unset($catalog['AA']);
-			$counts['additionalActionsRemoved']++;
-			$changed = true;
+		return self::dropAdditionalActions(value: $catalog, counts: $counts) || $changed;
+	}//end stripActions()
+
+	/**
+	 * Remove a dictionary's additional actions (/AA), counting them.
+	 *
+	 * @param mixed                $value  The dictionary, changed in place.
+	 * @param array<string, mixed> $counts The counts, updated in place.
+	 *
+	 * @return bool Whether /AA was removed.
+	 */
+	private static function dropAdditionalActions(mixed $value, array &$counts): bool {
+		if (isset($value['AA']) === false) {
+			return false;
 		}
 
-		return $changed;
-	}//end stripActions()
+		unset($value['AA']);
+		$counts['additionalActionsRemoved']++;
+		return true;
+	}//end dropAdditionalActions()
 
 	/**
 	 * Remove the JavaScript name tree and the embedded files a PDF/A-3 does not keep, counting each.
@@ -185,25 +218,12 @@ class PdfPayloadStripper {
 			return [[], false];
 		}
 
+		$changed = $this->dropJavaScriptTree(doc: $doc, names: $names, counts: $counts);
 		$kept    = [];
-		$changed = false;
-		if (isset($names['JavaScript']) === true) {
-			$counts['javascriptRemoved'] += max(1, count($this->namePairs(doc: $doc, node: $names['JavaScript'])));
-			unset($names['JavaScript']);
-			$changed = true;
-		}
-
 		if (isset($names['EmbeddedFiles']) === true) {
 			[$kept, $removed] = $this->partitionEmbeddedFiles(doc: $doc, node: $names['EmbeddedFiles'], isPdfA3: $isPdfA3, assocFiles: $attachedFiles);
 			$counts['embeddedFilesRemoved'] += $removed;
-			if ($kept === []) {
-				unset($names['EmbeddedFiles']);
-			}
-
-			if ($kept !== []) {
-				$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
-			}
-
+			$this->replaceEmbeddedFiles(names: $names, kept: $kept);
 			$changed = true;
 		}
 
@@ -215,6 +235,42 @@ class PdfPayloadStripper {
 	}//end stripNames()
 
 	/**
+	 * Remove the JavaScript name tree, counting its scripts (at least one).
+	 *
+	 * @param PDFDoc               $doc    The document.
+	 * @param mixed                $names  The Names dictionary, changed in place.
+	 * @param array<string, mixed> $counts The counts, updated in place.
+	 *
+	 * @return bool Whether the tree was removed.
+	 */
+	private function dropJavaScriptTree(PDFDoc $doc, mixed $names, array &$counts): bool {
+		if (isset($names['JavaScript']) === false) {
+			return false;
+		}
+
+		$counts['javascriptRemoved'] += max(1, count($this->namePairs(doc: $doc, node: $names['JavaScript'])));
+		unset($names['JavaScript']);
+		return true;
+	}//end dropJavaScriptTree()
+
+	/**
+	 * Point /EmbeddedFiles at the kept attachments only, or drop it when none is kept.
+	 *
+	 * @param mixed                            $names The Names dictionary, changed in place.
+	 * @param array<int, array<string, mixed>> $kept  The kept attachments.
+	 *
+	 * @return void
+	 */
+	private function replaceEmbeddedFiles(mixed $names, array $kept): void {
+		if ($kept === []) {
+			unset($names['EmbeddedFiles']);
+			return;
+		}
+
+		$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
+	}//end replaceEmbeddedFiles()
+
+	/**
 	 * Strip one page: non-widget annotations go, widgets lose their actions, /AA goes.
 	 *
 	 * @param PDFDoc               $doc    The document.
@@ -224,37 +280,12 @@ class PdfPayloadStripper {
 	 * @return array<string, mixed> The counts.
 	 */
 	private function stripPage(PDFDoc $doc, PDFObject $page, array $counts): array {
-		$value = $page->get_value();
-		$changed = false;
-		if (isset($value['AA']) === true) {
-			unset($value['AA']);
-			$counts['additionalActionsRemoved']++;
+		$value   = $page->get_value();
+		$changed = self::dropAdditionalActions(value: $value, counts: $counts);
+		if (isset($value['Annots']) === true) {
+			$counts  = $this->stripAnnotations(doc: $doc, value: $value, counts: $counts);
 			$changed = true;
 		}
-
-		if (isset($value['Annots']) === true) {
-			$widgets = [];
-			foreach ($this->references(value: $value['Annots']) as $oid) {
-				$annotation = $doc->get_object($oid);
-				if ($annotation instanceof PDFObject && $this->name(value: $annotation->get_value()['Subtype'] ?? null) === 'Widget') {
-					$counts = $this->disarmWidget(doc: $doc, widget: $annotation, counts: $counts);
-					$widgets[] = $oid;
-					continue;
-				}
-
-				$counts['annotationsRemoved']++;
-			}
-
-			if ($widgets === []) {
-				unset($value['Annots']);
-			}
-
-			if ($widgets !== []) {
-				$value['Annots'] = new PDFValueList(array_map(static fn (int $oid): string => $oid . ' 0 R', $widgets));
-			}
-
-			$changed = true;
-		}//end if
 
 		if ($changed === true) {
 			$doc->add_object(pdf_object: $page);
@@ -263,6 +294,48 @@ class PdfPayloadStripper {
 		return $counts;
 
 	}//end stripPage()
+
+	/**
+	 * Remove a page's annotations except form field widgets, which are disarmed and kept.
+	 *
+	 * @param PDFDoc               $doc    The document.
+	 * @param mixed                $value  The page dictionary, changed in place; it carries /Annots.
+	 * @param array<string, mixed> $counts The counts so far.
+	 *
+	 * @return array<string, mixed> The counts.
+	 */
+	private function stripAnnotations(PDFDoc $doc, mixed $value, array $counts): array {
+		$widgets = [];
+		foreach ($this->references(value: $value['Annots']) as $oid) {
+			$annotation = $doc->get_object($oid);
+			if ($annotation instanceof PDFObject && $this->isWidget(annotation: $annotation) === true) {
+				$counts    = $this->disarmWidget(doc: $doc, widget: $annotation, counts: $counts);
+				$widgets[] = $oid;
+				continue;
+			}
+
+			$counts['annotationsRemoved']++;
+		}
+
+		if ($widgets === []) {
+			unset($value['Annots']);
+			return $counts;
+		}
+
+		$value['Annots'] = new PDFValueList(array_map(static fn (int $oid): string => $oid . ' 0 R', $widgets));
+		return $counts;
+	}//end stripAnnotations()
+
+	/**
+	 * Whether an annotation object is a form field widget.
+	 *
+	 * @param PDFObject $annotation The annotation object.
+	 *
+	 * @return bool
+	 */
+	private function isWidget(PDFObject $annotation): bool {
+		return $this->name(value: $annotation->get_value()['Subtype'] ?? null) === 'Widget';
+	}//end isWidget()
 
 	/**
 	 * A form field widget keeps its appearance but loses /AA and a JavaScript /A.
@@ -274,30 +347,40 @@ class PdfPayloadStripper {
 	 * @return array<string, mixed> The counts.
 	 */
 	private function disarmWidget(PDFDoc $doc, PDFObject $widget, array $counts): array {
-		$value = $widget->get_value();
-		$changed = false;
-		if (isset($value['AA']) === true) {
-			unset($value['AA']);
-			$counts['additionalActionsRemoved']++;
-			$changed = true;
-		}
-
-		if (isset($value['A']) === true) {
-			[$action] = $this->dictionary(doc: $doc, value: $value['A']);
-			if ($action !== null && $this->name(value: $action['S'] ?? null) === 'JavaScript') {
-				unset($value['A']);
-				$counts['javascriptRemoved']++;
-				$changed = true;
-			}
-		}
-
-		if ($changed === true) {
+		$value        = $widget->get_value();
+		$actions      = self::dropAdditionalActions(value: $value, counts: $counts);
+		$javaScript   = $this->dropJavaScriptAction(doc: $doc, value: $value, counts: $counts);
+		if ($actions === true || $javaScript === true) {
 			$doc->add_object(pdf_object: $widget);
 		}
 
 		return $counts;
 
 	}//end disarmWidget()
+
+	/**
+	 * Remove a JavaScript /A action, counting it; any other action stays.
+	 *
+	 * @param PDFDoc               $doc    The document.
+	 * @param mixed                $value  The annotation dictionary, changed in place.
+	 * @param array<string, mixed> $counts The counts, updated in place.
+	 *
+	 * @return bool Whether the action was removed.
+	 */
+	private function dropJavaScriptAction(PDFDoc $doc, mixed $value, array &$counts): bool {
+		if (isset($value['A']) === false) {
+			return false;
+		}
+
+		[$action] = $this->dictionary(doc: $doc, value: $value['A']);
+		if ($action === null || $this->name(value: $action['S'] ?? null) !== 'JavaScript') {
+			return false;
+		}
+
+		unset($value['A']);
+		$counts['javascriptRemoved']++;
+		return true;
+	}//end dropJavaScriptAction()
 
 	/**
 	 * Split the embedded files into the archival ones kept and a count of the rest.
@@ -310,37 +393,56 @@ class PdfPayloadStripper {
 	 * @return array{0: list<array{name: string, key: string, reference: string, relationship: string}>, 1: int} Kept, and how many were removed.
 	 */
 	private function partitionEmbeddedFiles(PDFDoc $doc, mixed $node, bool $isPdfA3, mixed $assocFiles): array {
-		$associated = [];
-		if ($assocFiles !== null) {
-			$associated = $this->references(value: $assocFiles);
-		}
+		// Only a PDF/A-3 keeps an attachment, so outside one nothing counts as associated.
+		$associated = ($isPdfA3 === true) ? $this->references(value: $assocFiles) : [];
 
 		$kept = [];
 		$removed = 0;
-		foreach ($this->namePairs(doc: $doc, node: $node) as [$key, $spec]) {
-			$specOid = $this->references(value: $spec)[0] ?? null;
-			[$fileSpec] = $this->dictionary(doc: $doc, value: $spec);
-			$relationship = (string) $this->name(value: $fileSpec['AFRelationship'] ?? null);
-			if ($isPdfA3 === true
-				&& $specOid !== null
-				&& in_array($relationship, self::PRESERVED_RELATIONSHIPS, true) === true
-				&& in_array($specOid, $associated, true) === true
-			) {
-				$kept[] = [
-					'name' => $this->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key)),
-					'key' => (string) $key,
-					'reference' => $specOid . ' 0 R',
-					'relationship' => $relationship,
-				];
+		foreach ($this->namePairs(doc: $doc, node: $node) as $pair) {
+			$attachment = $this->archivalAttachment(doc: $doc, pair: $pair, associated: $associated);
+			if ($attachment === null) {
+				$removed++;
 				continue;
 			}
 
-			$removed++;
+			$kept[] = $attachment;
 		}
 
 		return [$kept, $removed];
 
 	}//end partitionEmbeddedFiles()
+
+	/**
+	 * The embedded file of one name-tree pair as a kept attachment, or null when it goes.
+	 *
+	 * Kept only when its file spec is listed in the catalog /AF and its
+	 * /AFRelationship is an archival one.
+	 *
+	 * @param PDFDoc               $doc        The document.
+	 * @param array{0: string, 1: mixed} $pair The name-tree key and the file spec.
+	 * @param list<int>            $associated The object ids the catalog /AF lists.
+	 *
+	 * @return array{name: string, key: string, reference: string, relationship: string}|null
+	 */
+	private function archivalAttachment(PDFDoc $doc, array $pair, array $associated): ?array {
+		[$key, $spec] = $pair;
+		$specOid      = $this->references(value: $spec)[0] ?? null;
+		[$fileSpec]   = $this->dictionary(doc: $doc, value: $spec);
+		$relationship = (string) $this->name(value: $fileSpec['AFRelationship'] ?? null);
+		if (in_array($relationship, self::PRESERVED_RELATIONSHIPS, true) === false
+			|| $specOid === null
+			|| in_array($specOid, $associated, true) === false
+		) {
+			return null;
+		}
+
+		return [
+			'name' => $this->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key)),
+			'key' => (string) $key,
+			'reference' => $specOid . ' 0 R',
+			'relationship' => $relationship,
+		];
+	}//end archivalAttachment()
 
 	/**
 	 * The flat [key, value] pairs of a name tree, following /Kids.
@@ -357,24 +459,37 @@ class PdfPayloadStripper {
 			return [];
 		}
 
-		$pairs = [];
-		if (isset($dict['Names']) === true && $dict['Names'] instanceof PDFValueList) {
-			$items = array_values((array) $dict['Names']->val());
-			$count = count($items);
-			for ($i = 0; $i + 1 < $count; $i += 2) {
-				$pairs[] = [$this->text(value: $items[$i]), $items[$i + 1]];
-			}
-		}
-
-		if (isset($dict['Kids']) === true) {
-			foreach ($this->references(value: $dict['Kids']) as $kid) {
-				$pairs = array_merge($pairs, $this->namePairs(doc: $doc, node: $kid . ' 0 R', depth: $depth + 1));
-			}
+		$pairs = $this->leafPairs(dict: $dict);
+		foreach ($this->references(value: ($dict['Kids'] ?? null)) as $kid) {
+			$pairs = array_merge($pairs, $this->namePairs(doc: $doc, node: $kid . ' 0 R', depth: $depth + 1));
 		}
 
 		return $pairs;
 
 	}//end namePairs()
+
+	/**
+	 * The [key, value] pairs a name-tree node lists itself under /Names.
+	 *
+	 * @param mixed $dict The node dictionary.
+	 *
+	 * @return list<array{0: string, 1: mixed}> The pairs.
+	 */
+	private function leafPairs(mixed $dict): array {
+		$names = ($dict['Names'] ?? null);
+		if (($names instanceof PDFValueList) === false) {
+			return [];
+		}
+
+		$items = array_values((array) $names->val());
+		$count = count($items);
+		$pairs = [];
+		for ($i = 0; $i + 1 < $count; $i += 2) {
+			$pairs[] = [$this->text(value: $items[$i]), $items[$i + 1]];
+		}
+
+		return $pairs;
+	}//end leafPairs()
 
 	/**
 	 * The name-tree values of the kept attachments, as a flat list.
@@ -403,26 +518,26 @@ class PdfPayloadStripper {
 	 * @return array{0: mixed, 1: PDFObject|null} The dictionary (null when none) and its indirect object.
 	 */
 	private function dictionary(PDFDoc $doc, mixed $value): array {
-		$oid = $this->references(value: $value)[0] ?? null;
-		if ($oid !== null && (is_object($value) === false || ($value instanceof PDFValueObject) === false)) {
-			$object = $doc->get_object($oid);
-			if (($object instanceof PDFObject) === false) {
-				return [null, null];
-			}
-
-			$inner = $object->get_value();
-			if (($inner instanceof PDFValueObject) === false) {
-				return [null, $object];
-			}
-
-			return [$inner, $object];
-		}
-
 		if ($value instanceof PDFValueObject) {
 			return [$value, null];
 		}
 
-		return [null, null];
+		$oid = $this->references(value: $value)[0] ?? null;
+		if ($oid === null) {
+			return [null, null];
+		}
+
+		$object = $doc->get_object($oid);
+		if (($object instanceof PDFObject) === false) {
+			return [null, null];
+		}
+
+		$inner = $object->get_value();
+		if (($inner instanceof PDFValueObject) === false) {
+			return [null, $object];
+		}
+
+		return [$inner, $object];
 
 	}//end dictionary()
 
@@ -496,11 +611,7 @@ class PdfPayloadStripper {
 	 */
 	private function rootObject(PDFDoc $doc): ?PDFObject {
 		$trailer = (new PdfReachableSerialiser())->trailerOf(doc: $doc);
-		if ($trailer === null || isset($trailer['Root']) === false) {
-			return null;
-		}
-
-		$oid = $this->references(value: $trailer['Root'])[0] ?? null;
+		$oid     = $this->references(value: ($trailer['Root'] ?? null))[0] ?? null;
 		if ($oid === null) {
 			return null;
 		}
