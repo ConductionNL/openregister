@@ -65,6 +65,25 @@ describe('mask form rows', () => {
 			PHONE: { form: 'first', n: DEFAULT_KEEP },
 		})
 	})
+	it('reads a stored count that is not a positive integer as the default, and ignores a count on an uncounted form', () => {
+		const rows = rowsFromMaskForms({ IBAN: { form: 'first', n: 0 }, SSN: { form: 'last', n: 2.5 }, PHONE: { form: 'last', n: '3' }, DATE: { form: 'generalise', n: 7 } })
+
+		expect(rows.slice(0, 3).map((row) => row.n)).toEqual([DEFAULT_KEEP, DEFAULT_KEEP, DEFAULT_KEEP])
+		expect(rows[4]).toEqual({ type: 'DATE', form: 'generalise', n: DEFAULT_KEEP })
+	})
+
+	it('saves a typed count as a number, a non-number as the default, and ignores a stored map that is not an object', () => {
+		const rows = rowsFromMaskForms('broken')
+		rows[0].form = 'first'
+		rows[0].n = '6'
+		rows[1].form = 'last'
+		rows[1].n = 'abc'
+
+		expect(maskFormsFromRows(rows, 'broken')).toEqual({
+			IBAN: { form: 'first', n: 6 },
+			SSN: { form: 'last', n: DEFAULT_KEEP },
+		})
+	})
 })
 
 describe('MaskFormSettings', () => {

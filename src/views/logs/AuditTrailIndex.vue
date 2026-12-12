@@ -256,17 +256,25 @@ function exportParamsOf(options) {
 	params.append('includeChanges', options.includeChanges || false)
 	params.append('includeMetadata', options.includeMetadata || false)
 
-	// Add current filters. The state field is auditTrailFilters — reading
-	// `filters` silently dropped every active filter, including the
-	// dateFrom/dateTo range the compliance export requires. The list's own
-	// filters carry the category too, so the file holds the rows on screen.
-	const filters = auditTrailStore.listFilters
-		? auditTrailStore.listFilters()
-		: auditTrailStore.auditTrailFilters
+	const filters = activeAuditFilters()
 	if (filters) {
 		appendSetFilters(params, filters)
 	}
 	return params
+}
+
+/**
+ * The filters the list shows now. The state field is auditTrailFilters —
+ * reading `filters` silently dropped every active filter, including the
+ * dateFrom/dateTo range the compliance export requires. The list's own
+ * filters carry the category too, so the file holds the rows on screen.
+ *
+ * @return {object|undefined} The active filters
+ */
+function activeAuditFilters() {
+	return auditTrailStore.listFilters
+		? auditTrailStore.listFilters()
+		: auditTrailStore.auditTrailFilters
 }
 
 /**
@@ -346,10 +354,149 @@ function settingValueText(value) {
  * @return {object|null} Its `changed` block
  */
 function settingsChangeOf(row) {
-	if (!row || typeof row.action !== 'string' || !row.action.startsWith('settings.')) {
+	if (!isSettingsRow(row)) {
 		return null
 	}
 	return row.changed && typeof row.changed === 'object' ? row.changed : null
+}
+
+/**
+ * Whether a row records a settings change.
+ *
+ * @param {object} row The audit trail row
+ * @return {boolean} Whether its action is a `settings.` action
+ */
+function isSettingsRow(row) {
+	return Boolean(row) && typeof row.action === 'string' && row.action.startsWith('settings.')
+}
+
+/**
+ * The columns of the settings category: what changed, how and by whom.
+ *
+ * @return {Array<object>} The columns
+ */
+function settingsColumns() {
+	return [
+		actionColumn(),
+		timestampColumn(),
+		constrainedColumn('setting', t('openregister', 'Setting')),
+		{ key: 'diff', label: t('openregister', 'Change') },
+		constrainedColumn('userName', t('openregister', 'User')),
+	]
+}
+
+/**
+ * The columns of every other category: the object and where it lives.
+ *
+ * @return {Array<object>} The columns
+ */
+function objectColumns() {
+	return [
+		actionColumn(),
+		timestampColumn(),
+		constrainedColumn('object', t('openregister', 'Object ID')),
+		constrainedColumn('register', t('openregister', 'Register ID')),
+		constrainedColumn('userName', t('openregister', 'User')),
+		constrainedColumn('schema', t('openregister', 'Schema ID')),
+		{ key: 'size', label: t('openregister', 'Size'), width: '100px' },
+	]
+}
+
+/**
+ * The copy entry of a row's action menu.
+ *
+ * @param {boolean} copied Whether the row was just copied
+ * @param {() => void} run The copy handler
+ * @return {object} The ActionMenu entry
+ */
+function copyAction(copied, run) {
+	return {
+		label: copied
+			? t('openregister', 'Copied!')
+			: t('openregister', 'Copy data'),
+
+		icon: copied ? Check : ContentCopy,
+		iconClass: copied ? 'copySuccessIcon' : undefined,
+		run,
+	}
+}
+
+/**
+ * Put a value on the clipboard as indented JSON, through the clipboard API
+ * or, where that fails, a hidden textarea.
+ *
+ * @param {object} value The value to copy
+ * @return {Promise<boolean>} Whether either way copied it
+ */
+async function copyJson(value) {
+	try {
+		await navigator.clipboard.writeText(JSON.stringify(value, null, 2))
+		return true
+	} catch (error) {
+		console.error('Error copying to clipboard:', error)
+		// Fallback for older browsers or when clipboard API is not available
+		return copyJsonViaTextArea(value)
+	}
+}
+
+/**
+ * The fallback copy: select the JSON in a hidden textarea and copy it.
+ *
+ * @param {object} value The value to copy
+ * @return {boolean} Whether it was copied
+ */
+function copyJsonViaTextArea(value) {
+	try {
+		const textArea = document.createElement('textarea')
+		textArea.value = JSON.stringify(value, null, 2)
+		document.body.appendChild(textArea)
+		textArea.select()
+		document.execCommand('copy')
+		document.body.removeChild(textArea)
+		return true
+	} catch (fallbackError) {
+		console.error('Fallback copy failed:', fallbackError)
+		return false
+	}
+}
+
+/**
+ * The sort a table header asks for: its key, or null, and the direction.
+ *
+ * @param {{key: string, order: string}|null} payload The header and direction
+ * @return {{key: string|null, order: string}} The sort
+ */
+function sortOf(payload) {
+	return {
+		key: payload && payload.key ? payload.key : null,
+		order: payload && payload.order === 'desc' ? 'desc' : 'asc',
+	}
+}
+
+/**
+ * The store's sort for a column: the API field name and the direction, or
+ * no sort for a column the API cannot sort on.
+ *
+ * @param {string|null} key The column key
+ * @param {string} order The direction, `asc` or `desc`
+ * @return {object} The sort
+ */
+function sortQueryOf(key, order) {
+	const field = AUDIT_SORT_FIELDS[key]
+	return field ? { [field]: order.toUpperCase() } : {}
+}
+
+/**
+ * Whether an audit trail row records any change.
+ *
+ * @param {object} auditTrail The audit trail row
+ * @return {boolean} Whether its `changed` block holds anything
+ */
+function hasAnyChange(auditTrail) {
+	const changed = auditTrail ? auditTrail.changed : null
+	if (!changed) return false
+	if (Array.isArray(changed)) return changed.length > 0
+	return typeof changed === 'object' && Object.keys(changed).length > 0
 }
 
 export default {
@@ -417,24 +564,9 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tableColumns() {
-			if (auditTrailStore.auditTrailCategory === 'settings') {
-				return [
-					actionColumn(),
-					timestampColumn(),
-					constrainedColumn('setting', t('openregister', 'Setting')),
-					{ key: 'diff', label: t('openregister', 'Change') },
-					constrainedColumn('userName', t('openregister', 'User')),
-				]
-			}
-			return [
-				actionColumn(),
-				timestampColumn(),
-				constrainedColumn('object', t('openregister', 'Object ID')),
-				constrainedColumn('register', t('openregister', 'Register ID')),
-				constrainedColumn('userName', t('openregister', 'User')),
-				constrainedColumn('schema', t('openregister', 'Schema ID')),
-				{ key: 'size', label: t('openregister', 'Size'), width: '100px' },
-			]
+			return auditTrailStore.auditTrailCategory === 'settings'
+				? settingsColumns()
+				: objectColumns()
 		},
 
 		/**
@@ -523,7 +655,6 @@ export default {
 		 * @return {Array<object>} The ActionMenu entries
 		 */
 		auditTrailActions(row) {
-			const copied = this.copyStates[row.id]
 			return [
 				{
 					label: t('openregister', 'View details'),
@@ -536,15 +667,7 @@ export default {
 					run: () => this.viewChanges(row),
 					hidden: !this.hasChanges(row),
 				},
-				{
-					label: copied
-						? t('openregister', 'Copied!')
-						: t('openregister', 'Copy data'),
-
-					icon: copied ? Check : ContentCopy,
-					iconClass: copied ? 'copySuccessIcon' : undefined,
-					run: () => this.copyData(row),
-				},
+				copyAction(this.copyStates[row.id], () => this.copyData(row)),
 			]
 		},
 
@@ -715,29 +838,11 @@ export default {
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 */
 		async copyData(auditTrail) {
-			try {
-				const data = JSON.stringify(auditTrail, null, 2)
-				await navigator.clipboard.writeText(data)
-
+			if (await copyJson(auditTrail)) {
 				this.markCopied(auditTrail)
-			} catch (error) {
-				console.error('Error copying to clipboard:', error)
-				// Fallback for older browsers or when clipboard API is not available
-				try {
-					const textArea = document.createElement('textarea')
-					textArea.value = JSON.stringify(auditTrail, null, 2)
-					document.body.appendChild(textArea)
-					textArea.select()
-					document.execCommand('copy')
-					document.body.removeChild(textArea)
-
-					// Same success state for the fallback method
-					this.markCopied(auditTrail)
-				} catch (fallbackError) {
-					console.error('Fallback copy failed:', fallbackError)
-					showError(t('openregister', 'Failed to copy data to clipboard'))
-				}
+				return
 			}
+			showError(t('openregister', 'Failed to copy data to clipboard'))
 		},
 
 		/**
@@ -836,13 +941,10 @@ export default {
 		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		async onSort(payload) {
-			const key = payload && payload.key ? payload.key : null
+			const { key, order } = sortOf(payload)
 			this.sortKey = key
-			this.sortOrder = payload && payload.order === 'desc' ? 'desc' : 'asc'
-			const field = AUDIT_SORT_FIELDS[key]
-			auditTrailStore.setAuditTrailSort(
-				field ? { [field]: this.sortOrder.toUpperCase() } : {},
-			)
+			this.sortOrder = order
+			auditTrailStore.setAuditTrailSort(sortQueryOf(key, order))
 			try {
 				await auditTrailStore.fetchAuditTrails({
 					page: 1,
@@ -863,17 +965,7 @@ export default {
 		 */
 		hasChanges(auditTrail) {
 			try {
-				if (!auditTrail || !auditTrail.changed) return false
-
-				if (Array.isArray(auditTrail.changed)) {
-					return auditTrail.changed.length > 0
-				}
-
-				if (typeof auditTrail.changed === 'object') {
-					return Object.keys(auditTrail.changed).length > 0
-				}
-
-				return false
+				return hasAnyChange(auditTrail)
 			} catch (error) {
 				console.error('Error checking changes:', error)
 				return false
