@@ -297,13 +297,11 @@ OpenRegister SHALL offer an audit trail page listing entries newest first with t
 - **GIVEN** the same filters set
 - **WHEN** the administrator exports as CSV
 - **THEN** the file holds exactly the filtered entries
-- @e2e exclude {task 2.1}
 
 #### Scenario: An entry shows what changed
 - **GIVEN** an update entry where `status` went from `nieuw` to `in behandeling`
 - **WHEN** the administrator opens the entry
 - **THEN** the old and the new value of `status` are shown
-- @e2e exclude {task 2.1}
 
 ### Requirement: The audit-trail list counts its total without reading the rows
 
