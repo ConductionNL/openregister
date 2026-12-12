@@ -56,14 +56,14 @@ final class ConsumerSecretMask {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public static function masked(Consumer $consumer): array {
+	public function masked(Consumer $consumer): array {
 		$serialized = $consumer->jsonSerialize();
 		$configuration = ($serialized['authorizationConfiguration'] ?? null);
 		if (is_array($configuration) === false) {
 			return $serialized;
 		}
 
-		foreach (self::secretKeys(configuration: $configuration) as $key) {
+		foreach ($this->secretKeys(configuration: $configuration) as $key) {
 			if (is_string($configuration[$key] ?? null) === true && $configuration[$key] !== '') {
 				$configuration[$key] = self::MASK;
 			}
@@ -82,7 +82,7 @@ final class ConsumerSecretMask {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public static function carriesMask(array $configuration): bool {
+	public function carriesMask(array $configuration): bool {
 		foreach (SecretAtRest::CONSUMER_SECRET_KEYS as $key) {
 			if (($configuration[$key] ?? null) === self::MASK) {
 				return true;
@@ -105,7 +105,7 @@ final class ConsumerSecretMask {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
-	public static function restored(array $submitted, array $stored): array {
+	public function restored(array $submitted, array $stored): array {
 		foreach (SecretAtRest::CONSUMER_SECRET_KEYS as $key) {
 			if (($submitted[$key] ?? null) !== self::MASK) {
 				continue;
@@ -129,7 +129,7 @@ final class ConsumerSecretMask {
 	 *
 	 * @return array<int, string> The keys.
 	 */
-	private static function secretKeys(array $configuration): array {
+	private function secretKeys(array $configuration): array {
 		$algorithm = strtoupper((string)($configuration['algorithm'] ?? ''));
 		if (in_array(substr($algorithm, 0, 2), self::ASYMMETRIC_PREFIXES, true) === false) {
 			return SecretAtRest::CONSUMER_SECRET_KEYS;

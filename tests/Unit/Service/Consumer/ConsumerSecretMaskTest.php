@@ -19,7 +19,7 @@ class ConsumerSecretMaskTest extends TestCase {
 	}
 
 	public function testAnHmacSecretIsMasked(): void {
-		$masked = ConsumerSecretMask::masked(
+		$masked = (new ConsumerSecretMask())->masked(
 			consumer: $this->consumer(['algorithm' => 'HS256', 'publicKey' => 'shared-secret'])
 		);
 
@@ -28,7 +28,7 @@ class ConsumerSecretMaskTest extends TestCase {
 	}
 
 	public function testEverySecretKeyIsMasked(): void {
-		$masked = ConsumerSecretMask::masked(
+		$masked = (new ConsumerSecretMask())->masked(
 			consumer: $this->consumer(['apiKey' => 'k', 'secret' => 's', 'client_secret' => 'c', 'password' => 'p', 'private_key' => 'x', 'token' => 't'])
 		);
 
@@ -38,7 +38,7 @@ class ConsumerSecretMaskTest extends TestCase {
 	}
 
 	public function testAnRsaPublicKeyStaysReadable(): void {
-		$masked = ConsumerSecretMask::masked(
+		$masked = (new ConsumerSecretMask())->masked(
 			consumer: $this->consumer(['algorithm' => 'RS256', 'publicKey' => 'PEM', 'secret' => 's'])
 		);
 
@@ -47,7 +47,7 @@ class ConsumerSecretMaskTest extends TestCase {
 	}
 
 	public function testEmptyValuesAndOtherKeysAreLeftAlone(): void {
-		$masked = ConsumerSecretMask::masked(
+		$masked = (new ConsumerSecretMask())->masked(
 			consumer: $this->consumer(['publicKey' => '', 'grant' => ['verbs' => ['read']]])
 		);
 
@@ -58,19 +58,19 @@ class ConsumerSecretMaskTest extends TestCase {
 	public function testMaskingDoesNotChangeTheEntity(): void {
 		$consumer = $this->consumer(['publicKey' => 'shared-secret']);
 
-		ConsumerSecretMask::masked(consumer: $consumer);
+		(new ConsumerSecretMask())->masked(consumer: $consumer);
 
 		$this->assertSame('shared-secret', $consumer->getAuthorizationConfiguration()['publicKey']);
 	}
 
 	public function testCarriesMask(): void {
-		$this->assertTrue(ConsumerSecretMask::carriesMask(configuration: ['apiKey' => ConsumerSecretMask::MASK]));
-		$this->assertFalse(ConsumerSecretMask::carriesMask(configuration: ['apiKey' => 'new']));
-		$this->assertFalse(ConsumerSecretMask::carriesMask(configuration: ['name' => ConsumerSecretMask::MASK]));
+		$this->assertTrue((new ConsumerSecretMask())->carriesMask(configuration: ['apiKey' => ConsumerSecretMask::MASK]));
+		$this->assertFalse((new ConsumerSecretMask())->carriesMask(configuration: ['apiKey' => 'new']));
+		$this->assertFalse((new ConsumerSecretMask())->carriesMask(configuration: ['name' => ConsumerSecretMask::MASK]));
 	}
 
 	public function testRestoredPutsTheStoredSecretBackAndKeepsANewOne(): void {
-		$restored = ConsumerSecretMask::restored(
+		$restored = (new ConsumerSecretMask())->restored(
 			submitted: ['publicKey' => ConsumerSecretMask::MASK, 'apiKey' => 'new-key', 'algorithm' => 'HS512'],
 			stored: ['publicKey' => 'stored-secret', 'apiKey' => 'old-key', 'algorithm' => 'HS256']
 		);
@@ -79,7 +79,7 @@ class ConsumerSecretMaskTest extends TestCase {
 	}
 
 	public function testAMaskWithNothingStoredIsNeverSaved(): void {
-		$restored = ConsumerSecretMask::restored(
+		$restored = (new ConsumerSecretMask())->restored(
 			submitted: ['secret' => ConsumerSecretMask::MASK, 'algorithm' => 'HS256'],
 			stored: []
 		);
