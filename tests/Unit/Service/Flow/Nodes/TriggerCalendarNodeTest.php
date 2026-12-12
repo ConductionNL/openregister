@@ -105,6 +105,28 @@ class TriggerCalendarNodeTest extends TestCase {
 	}//end testTheDeclaration()
 
 	/**
+	 * The form: which fields are required, which carry help, all as text fields.
+	 *
+	 * @return void
+	 */
+	public function testTheConfigForm(): void {
+		$form = $this->node()->configForm();
+
+		$this->assertSame(['text'], array_values(array_unique(array_column($form, 'type'))));
+		$this->assertSame(
+			['register', 'schema', 'dateProperty', 'offset', 'runAs'],
+			array_column(array_filter($form, static fn (array $field): bool => ($field['required'] ?? false) === true), 'key')
+		);
+		$this->assertSame(
+			['dateProperty', 'offset', 'workingCalendar', 'runAs'],
+			array_column(array_filter($form, static fn (array $field): bool => isset($field['help'])), 'key')
+		);
+		$this->assertSame('Run as user', $form[5]['label']);
+		$this->assertStringContainsString('"-P30D" is thirty days before', $form[3]['help']);
+		$this->assertStringContainsString('the flow\'s author is never used in its place.', $form[5]['help']);
+	}//end testTheConfigForm()
+
+	/**
 	 * Valid configs pass: a date, a date-time, a positive offset, a working calendar.
 	 *
 	 * @return void
