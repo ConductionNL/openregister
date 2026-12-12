@@ -1119,6 +1119,24 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	}//end testAnIncompleteIndexFallsBackToTheScan()
 
 	/**
+	 * An index that fails while answering is not trusted: the scan finds the object.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIndexFallsBackToTheScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 3, uuid: 'x', slug: 'behind-a-broken-index', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->method('locate')->willThrowException(new \RuntimeException('index table locked'));
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'behind-a-broken-index'));
+
+		$this->assertSame('x', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries(), 'the failed index probe hands over to the scan');
+	}//end testAFailingIndexFallsBackToTheScan()
+
+	/**
 	 * A numeric identifier also matches a table's own `_id`, which the index does not hold: it still scans.
 	 *
 	 * @return void
