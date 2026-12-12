@@ -111,6 +111,36 @@ class LinkedEntityEnricherGoldenTest extends TestCase {
 		$this->assertSame(json_decode((string) file_get_contents(self::FIXTURE), true), $actual);
 	}//end testEnrichedEntriesMatchGolden()
 
+	/**
+	 * A second row naming the same linked ids reuses the first row's entries and asks nothing again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
+	 */
+	public function testTheSameIdsOnAnotherRowAreNotLookedUpAgain(): void {
+		$queries = 0;
+		$db      = $this->createMock(IDBConnection::class);
+		$db->method('prepare')->willReturnCallback(function (string $sql) use (&$queries): IPreparedStatement {
+			$queries++;
+			$stmt = $this->createMock(IPreparedStatement::class);
+			$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+			$stmt->method('fetch')->willReturn(['subject' => 'Hello', 'sender' => 'a@example.org', 'sent_at' => 1]);
+			return $stmt;
+		});
+		$comments = $this->createMock(ICommentsManager::class);
+		$comments->expects($this->once())->method('get')->willThrowException(new RuntimeException('gone'));
+		$enricher = new LinkedEntityEnricher($db, $comments, $this->users(), $this->createMock(LoggerInterface::class));
+		$extend   = ['_mail' => '1', '_notes' => '1'];
+
+		$first  = $enricher->enrich(['_mail' => ['1/5', '1/6'], '_notes' => ['c9']], $extend);
+		$second = $enricher->enrich(['_mail' => ['1/6', '1/5'], '_notes' => ['c9']], $extend);
+
+		$this->assertSame(2, $queries);
+		$this->assertSame(array_reverse($first['_mail']), $second['_mail']);
+		$this->assertSame($first['_notes'], $second['_notes']);
+	}//end testTheSameIdsOnAnotherRowAreNotLookedUpAgain()
+
 	private function comments(): ICommentsManager {
 		$known = [];
 		foreach (['c1' => 'anna', 'c2' => 'ghost'] as $id => $actor) {

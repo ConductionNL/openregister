@@ -499,6 +499,25 @@ class NoteServiceTest extends TestCase {
 		$this->service->deleteNotesForObject('obj-uuid');
 	}
 
+	public function testDeletingAnObjectsNotesWalksEveryFullPage(): void {
+		$full = [];
+		for ($i = 1; $i <= 100; $i++) {
+			$full[] = $this->createComment((string) $i, 'Note', 'admin');
+		}
+
+		$last = $this->createComment('101', 'Last', 'admin');
+		$this->commentsManager->expects($this->exactly(2))
+			->method('getForObject')
+			->willReturnCallback(static fn (string $type, string $id, int $limit, int $offset): array => match ($offset) {
+				0 => $full,
+				100 => [$last],
+			});
+
+		$this->versions->expects($this->once())->method('forget')->with(range(1, 101));
+
+		$this->service->deleteNotesForObject('obj-uuid');
+	}
+
 	public function testAnEditIsAuditedThroughTheHistory(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
 		$this->versions->expects($this->once())

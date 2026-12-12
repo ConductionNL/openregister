@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 
 /**
  * The domain services of the entity relations API.
@@ -36,7 +36,7 @@ final class EntityRelationsDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PermissionHandlerInterface       $permissionHandler  RBAC verdict for object-bound relations.
+	 * @param ObjectAccessInterface            $permissionHandler  RBAC verdict for object-bound relations (Core's port).
 	 * @param RelationDecisionServiceInterface $relationDecisions  Takes the decision as its own object, under the ownership rule.
 	 * @param DecisionVisibilityInterface      $decisionVisibility Masks a decision the caller may not see (REQ-ROD-002).
 	 * @param ReviewPolicyFileOwners|null      $fileOwners         The object that owns a file in OpenRegister's own tree.
@@ -44,7 +44,7 @@ final class EntityRelationsDomain {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function __construct(
-		public readonly PermissionHandlerInterface $permissionHandler,
+		public readonly ObjectAccessInterface $permissionHandler,
 		public readonly RelationDecisionServiceInterface $relationDecisions,
 		public readonly DecisionVisibilityInterface $decisionVisibility,
 		public readonly ?ReviewPolicyFileOwners $fileOwners = null,

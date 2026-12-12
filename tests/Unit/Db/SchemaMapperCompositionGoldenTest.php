@@ -123,6 +123,7 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

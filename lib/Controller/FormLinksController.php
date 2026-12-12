@@ -127,6 +127,9 @@ class FormLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt FormLinksController::onObject resolves the object through ObjectService (ResolvesLinkedObjectTrait, read RBAC +
+	 *   multitenancy) and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->listForms(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -149,6 +152,10 @@ class FormLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt FormLinksController::onObject resolves the object through ObjectService (ResolvesLinkedObjectTrait, read RBAC +
+	 *   multitenancy) and answers 404 when the caller cannot read it; FormLinkService::requireOwnedForm then links only a form the caller owns
+	 *   (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
@@ -249,6 +256,9 @@ class FormLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt FormLinksController::onObject resolves the object through ObjectService (ResolvesLinkedObjectTrait, read RBAC +
+	 *   multitenancy) and answers 404 when the caller cannot read it; the form is created in NC Forms with the session user as owner.
 	 */
 	public function create(string $register, string $schema, string $id): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
@@ -270,6 +280,9 @@ class FormLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt FormLinksController::onObject resolves the object through ObjectService (ResolvesLinkedObjectTrait, read RBAC +
+	 *   multitenancy) and answers 404 when the caller cannot read it; the delete is scoped to that object's uuid.
 	 */
 	public function destroyForm(string $register, string $schema, string $id, string $formId): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
@@ -292,6 +305,9 @@ class FormLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt FormLinksController::onObject resolves the object through ObjectService (ResolvesLinkedObjectTrait, read RBAC +
+	 *   multitenancy) and answers 404 when the caller cannot read it; the delete is scoped to that object's uuid.
 	 */
 	public function destroySubmission(string $register, string $schema, string $id, string $formId, string $submissionId): JSONResponse {
 		$submission = new FormSubmissionRef(formId: (int)$formId, submissionId: (int)$submissionId);

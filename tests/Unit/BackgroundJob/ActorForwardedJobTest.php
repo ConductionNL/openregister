@@ -254,4 +254,34 @@ class ActorForwardedJobTest extends TestCase {
 
 		$this->assertSame([['uuid' => 'u1']], $this->job->executed[0]->getEntries());
 	}
+
+	public function testTheStoreGivenAtConstructionIsTheOneAnEntryIsReadBackFrom(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$aside = new InMemoryDeferredEntryStore(test: $this);
+		$job = new class(
+			time: $this->createMock(ITimeFactory::class),
+			userSession: $this->userSession,
+			userManager: $this->userManager,
+			organisation: $this->organisation,
+			logger: $this->logger,
+			entryStore: $aside->store,
+		) extends ActorForwardedJob {
+			/** @var DeferredListenerContext[] */
+			public array $executed = [];
+
+			protected function runDeferred(DeferredListenerContext $context): void {
+				$this->executed[] = $context;
+			}
+		};
+		$full = ['uuid' => 'u2', 'register' => 'r', 'schema' => 's', 'oldData' => ['title' => str_repeat('y', 100)]];
+		$stub = $aside->store->put(entry: $full);
+		$this->logger->expects($this->never())->method('error');
+
+		$method = (new \ReflectionClass($job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($job, (new DeferredListenerContext(userId: null, orgUuid: null, entries: [$stub]))->toJobArguments());
+
+		$this->assertSame([$full], $job->executed[0]->getEntries());
+		$this->assertSame([], $aside->files);
+	}
 }

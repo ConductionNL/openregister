@@ -202,7 +202,8 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * @throws Exception When Talk is unavailable (503) or the room is not found (404).
 	 */
 	private function requireRoom(string $roomToken, string $userUid): object {
-		$room = $this->talk->findRoom(session: new TalkSession(manager: $this->requireManager(), userUid: $userUid), roomToken: $roomToken);
+		// A room the user cannot see answers the same 404 as a missing one.
+		$room = $this->talk->findRoomForUser(session: new TalkSession(manager: $this->requireManager(), userUid: $userUid), roomToken: $roomToken);
 		if ($room === null) {
 			throw new Exception('Talk room not found', 404);
 		}

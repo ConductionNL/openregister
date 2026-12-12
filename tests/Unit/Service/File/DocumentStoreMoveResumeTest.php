@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use OCP\Files\Node;
 use OCP\IDBConnection;
@@ -37,6 +38,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
  * @uses   \OCA\OpenRegister\Service\File\DocumentReferenceMap
  * @uses   \OCA\OpenRegister\Service\File\DocumentStreamHash
+ * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
+ * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
+ * @uses   \OCA\OpenRegister\Service\File\DocumentMoveTarget
  * @uses   \OCA\OpenRegister\Db\DocumentMove
  * @uses   \OCA\OpenRegister\Db\Register
  */
@@ -65,7 +69,7 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function copy(DocumentMoveOutcome $outcome): array {
-		return $this->move()->copyRegister(register: $this->registers[0], target: $this->target, keepsVersions: true, withoutVersions: false, outcome: $outcome);
+		return $this->move()->copyRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
 	}//end copy()
 
 	/**
@@ -171,7 +175,7 @@ final class DocumentStoreMoveResumeTest extends TestCase {
 		$this->versionsByFile[102] = [self::version(time: 1700000000, bytes: 'v1'), self::version(time: 1710000000, bytes: 'v2')];
 		$this->state[11]['children'] = array_merge($this->state[11]['children'], [$this->createMock(Node::class)]);
 
-		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: $this->target, keepsVersions: false, options: $this->options(dryRun: true));
+		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: false, options: $this->options(dryRun: true)));
 
 		$this->assertSame(
 			['/openregister/files/Open Registers/Woo/obj-1/bijlage.pdf: has 2 earlier versions and the target keeps none.'],

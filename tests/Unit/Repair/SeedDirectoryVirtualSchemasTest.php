@@ -268,4 +268,33 @@ class SeedDirectoryVirtualSchemasTest extends TestCase {
 		$this->assertSame(['nc-organisation'], $writable);
 	}//end testOnlyTheOrganisationRowIsWritable()
 
+	/**
+	 * A save that answers with something other than a schema keeps the schema
+	 * the step corrected, so the register still attaches the right id.
+	 *
+	 * @return void
+	 */
+	public function testASaveThatReturnsNoSchemaKeepsTheCorrectedSchema(): void {
+		$this->schemaMapper->method('find')->willReturnCallback(
+			function (string $slug): Schema {
+				return $this->virtualSchema(slug: $slug, readOnly: true, id: 10);
+			}
+		);
+		$stranger = new Register();
+		$stranger->setId(99);
+		$this->schemaMapper->method('update')->willReturn($stranger);
+
+		$output = $this->createMock(IOutput::class);
+		$infos  = [];
+		$output->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+		$output->expects($this->never())->method('warning');
+
+		$this->step()->run($output);
+
+		$this->assertContains('Directory schema "nc-organisation" (id 10) ready', $infos);
+	}//end testASaveThatReturnsNoSchemaKeepsTheCorrectedSchema()
 }//end class

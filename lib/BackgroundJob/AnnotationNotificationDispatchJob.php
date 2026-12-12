@@ -223,9 +223,32 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		}
 
 		$change = self::changeOf(object: $object, oldData: $oldData, changes: ($entry['changes'] ?? null));
-		$this->dispatcher->dispatch(object: $object, trigger: 'updated', context: $change);
-		$this->dispatcher->dispatch(object: $object, trigger: 'calculatedChange', context: $change);
+		$atUpdate = self::withData(object: $object, data: $change['_newData']);
+		$this->dispatcher->dispatch(object: $atUpdate, trigger: 'updated', context: $change);
+		$this->dispatcher->dispatch(object: $atUpdate, trigger: 'calculatedChange', context: $change);
 	}//end dispatchUpdated()
+
+	/**
+	 * The object as this update left it: a copy of the live row carrying the rebuilt data.
+	 *
+	 * Recipients (`field`, `relation`), the subject and the action links are
+	 * read from the dispatched object's data. The live row can already hold a
+	 * later update queued before this job ran: two reassignments in a row then
+	 * told the second assignee twice and the first not at all (planninq bulk
+	 * assignee, 12 Dec 2026). The live row itself is not changed.
+	 *
+	 * @param ObjectEntity         $object The live object.
+	 * @param array<string, mixed> $data   The data as this update left it.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function withData(ObjectEntity $object, array $data): ObjectEntity {
+		$atUpdate = clone $object;
+		$atUpdate->setObject($data);
+		return $atUpdate;
+	}//end withData()
 
 	/**
 	 * The old/new context of an update.

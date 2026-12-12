@@ -135,7 +135,6 @@ task and the run's suspension unchanged.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-- @e2e exclude {a decision posted to the run resume endpoint is an API call with no screen, and the outcome is an absence of change inside the user-task node; PHPUnit UserTaskNodeTest::testASignalWithADecisionDoesNotAnswerForThePerformer}
 
 #### Scenario: A suspended user task is reachable by the clock
 

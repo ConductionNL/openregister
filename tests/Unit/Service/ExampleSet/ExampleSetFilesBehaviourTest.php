@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\ExampleSet\AttachedFile;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
 /**
  * Behaviour of the files an example set attaches to its objects.
@@ -325,5 +326,33 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
 		$this->addToAssertionCount(1);
+	}
+	public function testBeforeNextcloud34TheOwnAccountIsSetUpThroughItsUserFolder(): void {
+		$account = $this->createMock(\OCP\IUser::class);
+		$account->method('getUID')->willReturn('openregister');
+		$service = $this->createMock(FileService::class);
+		$service->method('getUser')->willReturn($account);
+		$home = $this->createMock(\OCP\Files\Folder::class);
+		$home->expects($this->once())->method('getStorage');
+		$root = $this->createMock(\OCP\Files\IRootFolder::class);
+		$root->expects($this->once())->method('getUserFolder')->with('openregister')->willReturn($home);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $service,
+				\OCP\Files\IRootFolder::class => $root,
+				default => $this->fail('only the account and the root folder are asked for, not '.$id),
+			}
+		);
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === \OCP\Files\ISetupManager::class ? false : $real(...$args)
+		);
+
+		try {
+			(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 }//end class

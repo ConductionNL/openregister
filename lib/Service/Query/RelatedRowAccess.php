@@ -76,6 +76,21 @@ class RelatedRowAccess {
 	}//end mayReadProperty()
 
 	/**
+	 * Whether the caller may filter a property on one exact value (see PropertyReadGuard::mayFilterOnValue()).
+	 *
+	 * @param Schema $schema   The schema.
+	 * @param string $property The property.
+	 * @param array  $query    The search query, which holds the filter value under the property's name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
+	 */
+	public function mayFilterOnValue(Schema $schema, string $property, array $query): bool {
+		return $this->guard->mayFilterOnValue(schema: $schema, property: $property, value: ($query[$property] ?? null));
+	}//end mayFilterOnValue()
+
+	/**
 	 * The related rows' access predicate: the RBAC row rule AND the organisation boundary.
 	 *
 	 * 🔴 THE ORGANISATION BOUNDARY IS A SEPARATE TERM FROM THE ROW RULE. The row

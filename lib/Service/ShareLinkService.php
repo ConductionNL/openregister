@@ -141,10 +141,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	public function getLinkedShares(string $objectUuid): array {
 		$shareManager = $this->getShareManager();
-		$userId = $this->shares->currentUserId();
-		if ($userId === null) {
-			throw new Exception('No user logged in', 401);
-		}
+		$userId       = $this->requireUserId();
 
 		$folder = $this->shares->objectFolder(objectUuid: $objectUuid);
 		if ($folder === null) {
@@ -153,23 +150,55 @@ class ShareLinkService implements ShareLinkServiceInterface {
 
 		$run = new ShareListingRun(manager: $shareManager, sharers: $this->sharersOf(userId: $userId, objectUuid: $objectUuid));
 
+		return $this->rowsIn(run: $run, folder: $folder);
+	}//end getLinkedShares()
+
+	/**
+	 * The normalised, deduplicated share rows of a folder's first MAX_NODES readable children.
+	 *
+	 * @param ShareListingRun $run    The share manager, the sharers and the share ids already listed (extended).
+	 * @param Folder          $folder The object's folder.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsIn(ShareListingRun $run, Folder $folder): array {
 		$rows = [];
-		$count = 0;
-		foreach ($this->readableChildren(folder: $folder) as $node) {
-			if ($count >= self::MAX_NODES) {
-				break;
-			}
-
-			$count++;
-
+		foreach ($this->boundedChildren(folder: $folder) as $node) {
 			$rows = array_merge(
 				$rows,
 				$this->newRowsForNode(run: $run, node: $node)
 			);
-		}//end foreach
+		}
 
 		return $rows;
-	}//end getLinkedShares()
+	}//end rowsIn()
+
+	/**
+	 * The uid of the caller, refused when nobody is logged in.
+	 *
+	 * @return string The uid.
+	 *
+	 * @throws Exception 401 when no user is logged in.
+	 */
+	private function requireUserId(): string {
+		$userId = $this->shares->currentUserId();
+		if ($userId === null) {
+			throw new Exception('No user logged in', 401);
+		}
+
+		return $userId;
+	}//end requireUserId()
+
+	/**
+	 * The first MAX_NODES readable children of a folder.
+	 *
+	 * @param Folder $folder The object's folder.
+	 *
+	 * @return array<int, Node> The nodes.
+	 */
+	private function boundedChildren(Folder $folder): array {
+		return array_slice($this->readableChildren(folder: $folder), 0, self::MAX_NODES);
+	}//end boundedChildren()
 
 	/**
 	 * Whose shares are listed: the caller's, and the app account's when the caller may update the object.
@@ -226,13 +255,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 		$found = [];
 		foreach ($run->sharers as $sharer) {
 			foreach (self::SHARE_TYPES as $type) {
-				try {
-					$shares = $run->manager->getSharesBy($sharer, $type, $node);
-				} catch (Throwable $e) {
-					continue;
-				}
-
-				foreach ($shares as $share) {
+				foreach ($this->sharesOrNone(fetch: fn (): array => $run->manager->getSharesBy($sharer, $type, $node)) as $share) {
 					$found[] = [$sharer, $share];
 				}
 			}
@@ -240,6 +263,21 @@ class ShareLinkService implements ShareLinkServiceInterface {
 
 		return $found;
 	}//end sharesOn()
+
+	/**
+	 * The shares a lookup returns, or none when the share manager fails on it.
+	 *
+	 * @param callable(): array<int, IShare> $fetch The lookup.
+	 *
+	 * @return array<int, IShare> The shares.
+	 */
+	private function sharesOrNone(callable $fetch): array {
+		try {
+			return $fetch();
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end sharesOrNone()
 
 	/**
 	 * The uid of the app's account, which holds the objects' files and shares them.
@@ -403,37 +441,70 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	public function createShare(string $objectUuid, ShareDraft $draft): IShare {
 		$shareManager = $this->getShareManager();
-		$userId = $this->shares->currentUserId();
-		if ($userId === null) {
-			throw new Exception('No user logged in', 401);
-		}
+		$this->requireUserId();
 
 		$target = $this->shareTarget(objectUuid: $objectUuid, draft: $draft);
-
-		$entity = $this->shares->objectEntity(objectUuid: $objectUuid);
-		if ($this->mayUpdateObject(entity: $entity) === false) {
-			throw new Exception('You may not change this object, so you cannot share its files.', 403);
-		}
-
-		$sharer = $this->systemUserId();
-		if ($sharer === null) {
-			throw new Exception('The OpenRegister account is not available', 503);
-		}
-
-		$share = $this->buildShare(request: $target, sharer: $sharer);
+		$entity = $this->updatableEntity(objectUuid: $objectUuid);
+		$share  = $this->buildShare(request: $target, sharer: $this->requireSystemUserId());
 
 		try {
 			$created = $shareManager->createShare($share);
 			$this->auditGrant(entity: $entity, share: $created);
 			return $created;
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'ShareLinkService::createShare failed: ' . $e->getMessage(),
-				['app' => 'openregister']
-			);
-			throw new Exception($e->getMessage(), 400);
+			throw $this->shareCreationFailed(error: $e);
 		}
 	}//end createShare()
+
+	/**
+	 * The object, refused unless the caller may update it.
+	 *
+	 * @param string $objectUuid Owning object uuid.
+	 *
+	 * @return object|null The object entity.
+	 *
+	 * @throws Exception 403 when the caller may not change the object.
+	 */
+	private function updatableEntity(string $objectUuid): ?object {
+		$entity = $this->shares->objectEntity(objectUuid: $objectUuid);
+		if ($this->mayUpdateObject(entity: $entity) === false) {
+			throw new Exception('You may not change this object, so you cannot share its files.', 403);
+		}
+
+		return $entity;
+	}//end updatableEntity()
+
+	/**
+	 * The uid of the app's account, refused when it is not available.
+	 *
+	 * @return string The uid.
+	 *
+	 * @throws Exception 503 when the account is not available.
+	 */
+	private function requireSystemUserId(): string {
+		$sharer = $this->systemUserId();
+		if ($sharer === null) {
+			throw new Exception('The OpenRegister account is not available', 503);
+		}
+
+		return $sharer;
+	}//end requireSystemUserId()
+
+	/**
+	 * Log a share manager failure and turn it into a 400.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return Exception The 400.
+	 */
+	private function shareCreationFailed(Throwable $error): Exception {
+		$this->logger->warning(
+			'ShareLinkService::createShare failed: ' . $error->getMessage(),
+			['app' => 'openregister']
+		);
+
+		return new Exception($error->getMessage(), 400);
+	}//end shareCreationFailed()
 
 	/**
 	 * The node and share type a draft targets, refused unless the node is in the object's folder and the draft is complete.
@@ -546,10 +617,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	public function revokeShare(string $objectUuid, string $shareId): void {
 		$shareManager = $this->getShareManager();
-		$userId = $this->shares->currentUserId();
-		if ($userId === null) {
-			throw new Exception('No user logged in', 401);
-		}
+		$this->requireUserId();
 
 		$share = $this->shareInObjectFolder(objectUuid: $objectUuid, shareId: $shareId);
 
@@ -622,28 +690,30 @@ class ShareLinkService implements ShareLinkServiceInterface {
 		}
 
 		$files = [];
-		$count = 0;
-		foreach ($this->readableChildren(folder: $folder) as $node) {
-			if ($count >= self::MAX_NODES) {
-				break;
+		foreach ($this->boundedChildren(folder: $folder) as $node) {
+			if ($node->getType() === \OCP\Files\FileInfo::TYPE_FILE) {
+				$files[] = $this->fileDescriptor(node: $node);
 			}
-
-			$count++;
-
-			if ($node->getType() !== \OCP\Files\FileInfo::TYPE_FILE) {
-				continue;
-			}
-
-			$files[] = [
-				'fileId' => (int)$node->getId(),
-				'fileName' => (string)$node->getName(),
-				'mimetype' => (string)$node->getMimetype(),
-				'size' => (int)$node->getSize(),
-			];
 		}
 
 		return $files;
 	}//end getShareableFiles()
+
+	/**
+	 * The descriptor of a shareable file.
+	 *
+	 * @param Node $node The file.
+	 *
+	 * @return array{fileId: int, fileName: string, mimetype: string, size: int} The descriptor.
+	 */
+	private function fileDescriptor(Node $node): array {
+		return [
+			'fileId' => (int)$node->getId(),
+			'fileName' => (string)$node->getName(),
+			'mimetype' => (string)$node->getMimetype(),
+			'size' => (int)$node->getSize(),
+		];
+	}//end fileDescriptor()
 
 	/**
 	 * Resolve the NC share manager or throw a 503.
@@ -752,39 +822,58 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 */
 	private function normaliseShare(IShare $share, string $userId): ?array {
 		try {
-			$shareId = (string)$share->getId();
-			$shareType = (int)$share->getShareType();
-			$sharedWith = (string)($share->getSharedWith() ?? '');
-			$displayName = (string)($share->getSharedWithDisplayName() ?? $sharedWith);
-			$permissions = (int)$share->getPermissions();
-			$hasPassword = $share->getPassword() !== null && $share->getPassword() !== '';
-			$expiration = $this->atomOrNull(date: $share->getExpirationDate());
-			$createdAt = $this->atomOrNull(date: $share->getShareTime());
-
-			$owner = (string)($share->getSharedBy() ?? '');
-			// IShare::getNode() is declared to return Node and throws when the
-			// node is gone, so the null guard here was unreachable.
-			$node = $share->getNode();
-			$fileName = (string)$node->getName();
-			$fileId = (int)$node->getId();
-
-			return [
-				'shareId' => $shareId,
-				'shareType' => $shareType,
-				'shareWith' => $sharedWith,
-				'shareWithDisplayName' => $displayName,
-				'permissions' => $permissions,
-				'passwordProtected' => $hasPassword,
-				'expiration' => $expiration,
-				'createdAt' => $createdAt,
-				'fileId' => $fileId,
-				'fileName' => $fileName,
-				'canRevoke' => $owner === $userId,
-			];
+			return array_merge(
+				[
+					'shareId' => (string)$share->getId(),
+					'shareType' => (int)$share->getShareType(),
+				],
+				$this->recipientFields(share: $share),
+				$this->fileFields(share: $share),
+				['canRevoke' => (string)($share->getSharedBy() ?? '') === $userId]
+			);
 		} catch (Throwable $e) {
 			return null;
-		}//end try
+		}
 	}//end normaliseShare()
+
+	/**
+	 * Who a share is with, what it allows and when it runs, in leaf-row form.
+	 *
+	 * @param IShare $share The share.
+	 *
+	 * @return array<string, mixed> shareWith, shareWithDisplayName, permissions, passwordProtected, expiration, createdAt.
+	 */
+	private function recipientFields(IShare $share): array {
+		$sharedWith = (string)($share->getSharedWith() ?? '');
+
+		return [
+			'shareWith' => $sharedWith,
+			'shareWithDisplayName' => (string)($share->getSharedWithDisplayName() ?? $sharedWith),
+			'permissions' => (int)$share->getPermissions(),
+			'passwordProtected' => $share->getPassword() !== null && $share->getPassword() !== '',
+			'expiration' => $this->atomOrNull(date: $share->getExpirationDate()),
+			'createdAt' => $this->atomOrNull(date: $share->getShareTime()),
+		];
+	}//end recipientFields()
+
+	/**
+	 * The shared file's id and name, in leaf-row form.
+	 *
+	 * IShare::getNode() is declared to return Node and throws when the node
+	 * is gone; the caller turns that into "no row".
+	 *
+	 * @param IShare $share The share.
+	 *
+	 * @return array{fileId: int, fileName: string} The fields.
+	 */
+	private function fileFields(IShare $share): array {
+		$node = $share->getNode();
+
+		return [
+			'fileId' => (int)$node->getId(),
+			'fileName' => (string)$node->getName(),
+		];
+	}//end fileFields()
 
 	/**
 	 * A date as an ATOM string, or null.

@@ -138,24 +138,33 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 			return null;
 		}
 
-		$entries = ($authorization[self::ACTION] ?? null);
-		if (is_array($entries) === false || $entries === [] || (($authorization['public'] ?? null) === true)) {
-			return null;
-		}
-
 		$matcher = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
-		foreach ($entries as $entry) {
-			if (self::isRuleEntry(entry: $entry) === false) {
-				continue;
-			}
-
-			if ($this->entryAdmits(matcher: $matcher, entry: $entry, authorization: $authorization, object: $object, caller: $caller) === true) {
+		foreach (self::ruleEntries(authorization: $authorization) as $entry) {
+			if ($this->entryAdmits(matcher: $matcher, entry: $entry, authorization: (array)$authorization, object: $object, caller: $caller) === true) {
 				return new ReadRuleMatch(rule: $entry, digest: RuleDigest::ofEntry(entry: $entry), version: $version);
 			}
 		}
 
 		return null;
 	}//end matchFor()
+
+	/**
+	 * The `read` entries of an authorization block a read can be admitted by, in order.
+	 *
+	 * A block without `read` entries, or one that is public, mediates no read: it yields none.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's authorization block.
+	 *
+	 * @return array<int|string, array<mixed>|string> The rule entries.
+	 */
+	private static function ruleEntries(?array $authorization): array {
+		$entries = ($authorization[self::ACTION] ?? null);
+		if (is_array($entries) === false || (($authorization['public'] ?? null) === true)) {
+			return [];
+		}
+
+		return array_filter($entries, self::isRuleEntry(...));
+	}//end ruleEntries()
 
 	/**
 	 * Whether an entry is a rule a read can be admitted by: a string or an object, and not an MCP scope entry.
