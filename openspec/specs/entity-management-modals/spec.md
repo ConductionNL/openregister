@@ -133,7 +133,6 @@ A functional administrator SHALL be able to add, edit and remove a schema's prop
 - **GIVEN** the property form open
 - **WHEN** the administrator saves without a name
 - **THEN** the form shows that the name is required and the schema is not saved
-- @e2e exclude {task 3.1}
 
 ## Cross-References
 - **object-lifecycle** — modal save actions ultimately call the object save pipeline described there
