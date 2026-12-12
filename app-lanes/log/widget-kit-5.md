@@ -27,3 +27,4 @@
 - 2026-12-12T08:11:21Z (PR watcher) coordinator merged nextcloud-vue#3510 (check:docs, docs-mdx, docs-fresh green). Still queued: #3515
 - 2026-12-12T08:11:30Z coordinator merged nextcloud-vue#3517 (CnWidgetPicker layout + CnDialog board header top 22; dialog-shell 5.2 ticked). dialog-shell has only 4.3 open. Still queued from this lane: #3507, #3510
 - 2026-12-12T08:39:25Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE (widget-kit-1..4 leases expired, no open items)
+- 2026-12-12T08:40:18Z START OVERFLOW nextcloud-vue/dialog-shell 4.3 (e2e on remaining apps: planninq/keepiq/stackiq first), lease overflow-nextcloud-vue-dialog-shell-4-3
