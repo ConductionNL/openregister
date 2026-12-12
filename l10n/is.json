@@ -4317,7 +4317,16 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "\"runAs\" kveikjunnar fyrir innkomandi webhook tilgreinir \"%s\", sem er ekki fyrirliggjandi notandaaðgangur.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "\"runAs\" tímaáætlunarkveikjunnar tilgreinir \"%s\", sem er ekki fyrirliggjandi notandaaðgangur. Keyrslu sem getur ekki ákvarðað auðkennið sem hún keyrir undir er hafnað í stað þess að hún sé ræst.",
         "The schema \"%s\" has no property \"%s\".": "Skemað \"%s\" hefur engan eiginleika \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-kveikjan \"%s\" skilgreinir svar, en flæðið keyrir ósamstillt, svo sá sem kallar fengi það aldrei. Stilltu keyrsluham flæðisins á \"sync\" eða fjarlægðu svarið."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Webhook-kveikjan \"%s\" skilgreinir svar, en flæðið keyrir ósamstillt, svo sá sem kallar fengi það aldrei. Stilltu keyrsluham flæðisins á \"sync\" eða fjarlægðu svarið.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Hlutarkveikja verður að tilgreina nákvæmlega eitt \"%s\". Kveikja án %s passar annaðhvort við ekkert og fer aldrei af stað, eða passar við allt — og hvort tveggja gerist án þess að eftir því sé tekið.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "\"transition\"-sía er hlutur með listum: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Tómur hlutur ræsir flæðið við hverja umbreytingu.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "\"transition\"-sía hefur engan lista \"%s\"; hún inniheldur: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" síar aðeins %s; þessi kveikja tilgreinir \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" verður að vera listi yfir heiti sem er ekki tómur. Slepptu honum til að passa við öll gildi.",
+        "\"%s\" holds only non-blank names.": "\"%s\" má aðeins innihalda heiti sem eru ekki auð.",
+        "An object trigger must name an \"event\" — one of: %s": "Hlutarkveikja verður að tilgreina \"event\" — eitt af: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Óþekktur kveikjuatburður \"%s\". Vélin sendir frá sér: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Umfang hlutarkveikju tilgreinir eitt \"property\" og eitt einfalt \"value\", til dæmis {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
