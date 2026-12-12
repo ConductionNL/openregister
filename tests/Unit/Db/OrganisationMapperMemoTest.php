@@ -91,7 +91,7 @@ class OrganisationMapperMemoTest extends TestCase {
 		$this->config->method('getUserValue')->willReturnCallback(
 			function (string $userId, string $appName, string $key, mixed $default): mixed {
 				$this->selectCount++;
-				$this->assertSame(['openregister', 'active_organisation', ''], [$appName, $key, $default]);
+				$this->assertSame(expected: ['openregister', 'active_organisation', ''], actual: [$appName, $key, $default]);
 				if ($this->storedConfigValue === false) {
 					return $default;
 				}
