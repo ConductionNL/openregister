@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(DraftVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
 final class DraftPromoterBlankBaseTest extends TestCase {
 
 	/**

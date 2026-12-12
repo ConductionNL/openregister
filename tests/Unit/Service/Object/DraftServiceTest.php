@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @covers \OCA\OpenRegister\Service\Object\DraftAccess
+ * @covers \OCA\OpenRegister\Service\Object\NewDraft
  */
 final class DraftServiceTest extends TestCase {
 
