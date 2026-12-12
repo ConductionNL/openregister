@@ -267,6 +267,60 @@ class ImportHandlerCoverageTest extends TestCase {
 
 	}//end testImportMappingSetsVersionFromParam()
 
+	/**
+	 * A stored mapping at least as new as the import is kept as it is.
+	 */
+	public function testImportMappingKeepsACurrentStoredMapping(): void {
+		$stored = $this->makeMapping(5, 'test-mapping', '2.0.0');
+		$this->mappingMapper->method('find')->willReturn($stored);
+		$this->mappingMapper->expects($this->never())->method('updateFromArray');
+		$this->mappingMapper->expects($this->never())->method('createFromArray');
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '2.0.0';
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['slug' => 'test-mapping']]);
+
+		$this->assertSame($stored, $result);
+	}//end testImportMappingKeepsACurrentStoredMapping()
+
+	/**
+	 * A newer import updates the stored mapping with its own version and the configuration link.
+	 */
+	public function testImportMappingUpdatesAnOlderStoredMapping(): void {
+		$this->mappingMapper->method('find')->willReturn($this->makeMapping(5, 'test-mapping', '1.0.0'));
+		$updated = $this->makeMapping(5, 'test-mapping', '1.5.0');
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => $data['version'] === '1.5.0' && count($data['configurations']) === 1))
+			->willReturn($updated);
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '9.0.0';
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['slug' => 'test-mapping', 'version' => '1.5.0']]);
+
+		$this->assertSame($updated, $result);
+	}//end testImportMappingUpdatesAnOlderStoredMapping()
+
+	/**
+	 * A forced import updates a stored mapping even when it is not newer, under the configuration's version.
+	 */
+	public function testImportMappingForcedUpdatesACurrentStoredMapping(): void {
+		$this->mappingMapper->method('find')->willReturn($this->makeMapping(5, 'test-mapping', '3.0.0'));
+		$updated = $this->makeMapping(5, 'test-mapping', '1.0.0');
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => $data['version'] === '1.0.0'))
+			->willReturn($updated);
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '1.0.0';
+		$run->force = true;
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['name' => 'test-mapping']]);
+
+		$this->assertSame($updated, $result);
+	}//end testImportMappingForcedUpdatesACurrentStoredMapping()
+
 	// =========================================================================
 	// getDuplicateRegisterInfo — date formatting (line 777)
 	// =========================================================================

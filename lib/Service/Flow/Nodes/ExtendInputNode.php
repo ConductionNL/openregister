@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
 use OCA\OpenRegister\Service\Flow\FieldAssignment;
 use OCA\OpenRegister\Service\Flow\FlowFieldPath;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
@@ -54,7 +55,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUser;
 use OCP\IUserManager;
 use RuntimeException;
@@ -85,11 +85,13 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing).
 	 * @param IUserManager              $userManager  Resolves the acting identity.
 	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param LookupReadInterface       $lookups      Labels the reads as lookups.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly IUserManager $userManager,
 		private readonly FlowNodePresentation $presentation,
+		private readonly LookupReadInterface $lookups,
 	) {
 	}//end __construct()
 
@@ -383,7 +385,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 				$owner,
 				// The object is handed on to the next step, so the read is audited, as a
 				// lookup: a flow step reading an object is not a person opening it.
-				fn () => WriteCause::asLookup(fn () => $this->objects->find(id: $identifier))
+				fn () => $this->lookups->asLookup(fn () => $this->objects->find(id: $identifier))
 					?? throw new RuntimeException('Object not found')
 			);
 		} catch (Throwable $e) {

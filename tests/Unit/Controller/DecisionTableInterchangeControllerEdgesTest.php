@@ -56,6 +56,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Dmn\TableValidationRun
  * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
  * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestValue
+ * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter
  */
 class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 

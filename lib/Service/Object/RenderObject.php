@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
@@ -876,6 +877,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function planRowRedaction(RowRedaction $pass, int|string $schemaId): void {
+		// A page is mostly one schema: its plan is made once, not per row.
+		if ($pass->plannedFor !== null && (string)$pass->plannedFor === (string)$schemaId) {
+			return;
+		}
+
+		$pass->plannedFor = $schemaId;
 		$pass->schema = $this->getSchema(id: $schemaId);
 		$pass->doWriteOnly = $this->schemaHasWriteOnlyRule(schema: $pass->schema);
 		$pass->doGated = ($pass->applyGatedStrips === true && $this->schemaNeedsReadStrip(schema: $pass->schema) === true);
@@ -931,22 +938,46 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function redactEntityRow(RowRedaction $pass, ObjectEntity $row): void {
 		$this->planRowRedaction(pass: $pass, schemaId: $row->getSchema());
-		$filtered = ($pass->doWriteOnly === true || $pass->doGated === true);
-		if ($filtered === true) {
-			$this->redactEntityObject(pass: $pass, row: $row);
-		}
-
-		if ($filtered === false) {
-			$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
-		}
-
+		$this->redactEntityBody(pass: $pass, row: $row);
 		$this->maskEntityReveals(entity: $row, schema: $pass->schema);
+		$this->redactEntityRelations(pass: $pass, row: $row);
+	}//end redactEntityRow()
 
+	/**
+	 * Filter a row's body when the pass strips anything, else only decrypt it.
+	 *
+	 * @param RowRedaction $pass The pass, planned for this row.
+	 * @param ObjectEntity $row  The row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function redactEntityBody(RowRedaction $pass, ObjectEntity $row): void {
+		if ($pass->doWriteOnly === true || $pass->doGated === true) {
+			$this->redactEntityObject(pass: $pass, row: $row);
+			return;
+		}
+
+		$row->setObject($this->decryptRedactedRow(pass: $pass, data: $row->getObject()));
+	}//end redactEntityBody()
+
+	/**
+	 * Strip writeOnly values from a row's `relations` index, the mirror surfaced as `@self.relations` (#429).
+	 *
+	 * @param RowRedaction $pass The pass, planned for this row.
+	 * @param ObjectEntity $row  The row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function redactEntityRelations(RowRedaction $pass, ObjectEntity $row): void {
 		$relations = $row->getRelations();
 		if ($pass->doWriteOnly === true && is_array($relations) === true) {
 			$row->setRelations($this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $relations));
 		}
-	}//end redactEntityRow()
+	}//end redactEntityRelations()
 
 	/**
 	 * Filter an entity's object data for the pass, and decrypt what stays.
@@ -1037,6 +1068,20 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @var int
 	 */
 	private const MAX_BASE64_BYTES = (10 * 1024 * 1024);
+
+	/**
+	 * The `_extend` names that ask for the reader's watch markers (`watching`, `watchNotify`, `watcherCount`).
+	 *
+	 * @var array<int, string>
+	 */
+	public const WATCHER_EXTENDS = ['@self.watching', '@self.watcherCount'];
+
+	/**
+	 * The `_extend` name that asks for the reader's `unread` marker.
+	 *
+	 * @var string
+	 */
+	public const UNREAD_EXTEND = '@self.unread';
 
 	/**
 	 * The schema configuration keys that copy a property into `@self` metadata.
@@ -3308,8 +3353,15 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$this->applyUrn(entity: $run->entity);
 		$this->applyTranslationCompleteness(entity: $run->entity, schema: $run->schema);
 		$this->applyRegistryState(entity: $run->entity, schema: $run->schema);
-		$this->applyWatcherMarkers(entity: $run->entity);
-		$this->applyReadStateMarkers(entity: $run->entity);
+		$extend = $run->context->selection->extend;
+		if (self::asksFor(extend: $extend, names: self::WATCHER_EXTENDS) === true) {
+			$this->applyWatcherMarkers(entity: $run->entity);
+		}
+
+		if (self::asksFor(extend: $extend, names: [self::UNREAD_EXTEND]) === true) {
+			$this->applyReadStateMarkers(entity: $run->entity);
+		}
+
 		$this->applyUpdateRightMarker(run: $run);
 		$annotations = new RecordAnnotations(logger: $this->runtime->logger, archival: $this->runtime->extensions->archivalReading);
 		$annotations->attachRetention(entity: $run->entity, schema: $run->schema);
@@ -3422,11 +3474,30 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$registryState = $registrySubscriptions->stateFor((string) $entity->getUuid());
+		$registryState = $this->registryStateOf(registrySubscriptions: $registrySubscriptions, uuid: (string) $entity->getUuid());
 		if ($registryState !== null) {
 			$entity->setRegistryState($registryState);
 		}
 	}//end setRegistryState()
+
+	/**
+	 * The subscription state of one object: from the page memo when the page asked it, else on its own.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param string                      $uuid                  The object uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function registryStateOf(RegistrySubscriptionService $registrySubscriptions, string $uuid): ?array {
+		$primed = ($this->memo()->registryStates ?? []);
+		if (array_key_exists($uuid, $primed) === true) {
+			return $primed[$uuid];
+		}
+
+		return $registrySubscriptions->stateFor($uuid);
+	}//end registryStateOf()
 
 	/**
 	 * Log a render step that failed without failing the render.
@@ -3798,12 +3869,26 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-req-rfce-002-a-cell-in-the-records-list-can-be-edited-in-place
 	 */
 	private static function asksForRights(array|string|null $extend): bool {
+		return self::asksFor(extend: $extend, names: ['@self.can']);
+	}//end asksForRights()
+
+	/**
+	 * Whether an extend parameter asks for any of the given `@self` extras.
+	 *
+	 * @param array|string|null  $extend The _extend parameter.
+	 * @param array<int, string> $names  The extras, such as `@self.unread`.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	private static function asksFor(array|string|null $extend, array $names): bool {
 		if (is_string($extend) === true) {
 			$extend = array_map('trim', explode(',', $extend));
 		}
 
-		return in_array('@self.can', ($extend ?? []), true);
-	}//end asksForRights()
+		return array_intersect($names, ($extend ?? [])) !== [];
+	}//end asksFor()
 
 	/**
 	 * Set the `can` marker: the actions the caller may run, and PermissionHandlerInterface's verdict on update.
@@ -4016,18 +4101,34 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				continue;
 			}
 
-			try {
-				$slot   = new TranslationSlot(objectUuid: $uuid, property: $property, language: $entry['served']);
-				$status = $this->enrichers->translations->translationMapper->rowStatus(slot: $slot);
-			} catch (\Throwable $e) {
-				$status = null;
-			}
-
-			$languageMeta[$property]['status'] = $status ?? 'missing';
+			$slot = new TranslationSlot(objectUuid: $uuid, property: $property, language: $entry['served']);
+			$languageMeta[$property]['status'] = $this->sidecarStatusOf(slot: $slot);
 		}
 
 		return $languageMeta;
 	}//end withSidecarStatus()
+
+	/**
+	 * The sidecar status of one slot: from the page memo when the page asked it, else from its own row.
+	 *
+	 * @param TranslationSlot $slot The object, property and served language.
+	 *
+	 * @return string The row's status, or 'missing' when there is no row or it cannot be read.
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private function sidecarStatusOf(TranslationSlot $slot): string {
+		$primed = $this->memo()->sidecarStatuses;
+		if ($primed !== null && $primed['language'] === $slot->language && array_key_exists($slot->objectUuid, $primed['rows']) === true) {
+			return ($primed['rows'][$slot->objectUuid][$slot->property] ?? 'missing');
+		}
+
+		try {
+			return ($this->enrichers->translations->translationMapper->rowStatus(slot: $slot) ?? 'missing');
+		} catch (\Throwable $e) {
+			return 'missing';
+		}
+	}//end sidecarStatusOf()
 
 	/**
 	 * Resolve the source language for a single property from object override
@@ -4931,10 +5032,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $identifier;
 		}
 
-		$related = $run->provider->find(
-			source: new SourcedTable(table: new RegisterSchema(register: $run->register, schema: $run->target), config: $run->config),
-			id: (string)$identifier
-		);
+		$related = $this->findSourceRow(run: $run, identifier: (string) $identifier);
 		if ($related === null) {
 			return $identifier;
 		}
@@ -4944,6 +5042,43 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			request: RenderRequest::nested(extend: [], path: new RenderPath(depth: ($run->depth + 1), visitedIds: $run->visitedIds))
 		)->jsonSerialize();
 	}//end resolveSourceRef()
+
+	/**
+	 * The external row a raw key names: asked once per page render, every time outside one.
+	 *
+	 * A list extends the same few external rows on many rows; during a page render
+	 * the first answer (found or absent) is kept, by provider, register, target,
+	 * source config and key, until the page ends. A single read asks as before.
+	 *
+	 * @param SourceRefRun $run        The pass, on one property's target.
+	 * @param string       $identifier The raw key.
+	 *
+	 * @return ObjectEntity|null The row, or null when the source has none.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function findSourceRow(SourceRefRun $run, string $identifier): ?ObjectEntity {
+		$source = new SourcedTable(table: new RegisterSchema(register: $run->register, schema: $run->target), config: $run->config);
+		if ($this->pageRenderActive() === false) {
+			return $run->provider->find(source: $source, id: $identifier);
+		}
+
+		$key = implode(
+			'|',
+			[
+				spl_object_id($run->provider),
+				(string) $run->register?->getId(),
+				(string) $run->target?->getId(),
+				md5((string) json_encode($run->config)),
+				$identifier,
+			]
+		);
+		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
+			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
+		}
+
+		return $this->memo()->sourceRows[$key];
+	}//end findSourceRow()
 
 	/**
 	 * Collect all UUIDs from object data for properties that will be extended.
@@ -5320,7 +5455,152 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$this->batchPreloadFileObjects(entities: $entities);
 
 		$this->prefetchPageTranslationCompleteness(entities: $entities);
+		$this->prefetchPageRegistryStates(entities: $entities);
+		$this->prefetchPageSidecarStatuses(entities: $entities);
 	}//end preloadPage()
+
+	/**
+	 * Ask the registry subscription state of a page's rows in one query, for the schemas that declare a registry.
+	 *
+	 * One query for the page instead of one per row (a 20-row list of a
+	 * registry schema: 20 queries -> 1). A page without a registry schema asks
+	 * nothing. A failure leaves the rows to ask per row.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function prefetchPageRegistryStates(array $entities): void {
+		if ($this->runtime->container === null) {
+			return;
+		}
+
+		try {
+			$this->primeRegistryStates(registrySubscriptions: $this->runtime->container->get(RegistrySubscriptionService::class), entities: $entities);
+		} catch (\Throwable $e) {
+			$this->logRenderFailure(failure: 'page registry subscription state lookup failed; rows ask one by one', error: $e);
+		}
+	}//end prefetchPageRegistryStates()
+
+	/**
+	 * Ask the state of the page's registry rows in one query and keep it in the page memo.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param array                       $entities              The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function primeRegistryStates(RegistrySubscriptionService $registrySubscriptions, array $entities): void {
+		$uuids = $this->registryRowUuids(registrySubscriptions: $registrySubscriptions, entities: $entities);
+		if ($uuids === []) {
+			return;
+		}
+
+		$states = $registrySubscriptions->statesFor($uuids);
+		$primed = [];
+		foreach ($uuids as $uuid) {
+			$primed[$uuid] = ($states[$uuid] ?? null);
+		}
+
+		$this->memo()->registryStates = $primed;
+	}//end primeRegistryStates()
+
+	/**
+	 * The uuids of a page's rows whose schema declares a registry.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param array                       $entities              The page of entities.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function registryRowUuids(RegistrySubscriptionService $registrySubscriptions, array $entities): array {
+		$declares = [];
+		$uuids    = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+				continue;
+			}
+
+			$schemaId = (string) $entity->getSchema();
+			$declares[$schemaId] ??= $this->declaresRegistry(registrySubscriptions: $registrySubscriptions, schemaId: $schemaId);
+			if ($declares[$schemaId] === true) {
+				$uuids[] = (string) $entity->getUuid();
+			}
+		}
+
+		return array_values(array_unique($uuids));
+	}//end registryRowUuids()
+
+	/**
+	 * Whether a schema declares a registry.
+	 *
+	 * @param RegistrySubscriptionService $registrySubscriptions The registry subscription service.
+	 * @param string                      $schemaId              The schema id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	private function declaresRegistry(RegistrySubscriptionService $registrySubscriptions, string $schemaId): bool {
+		$schema = $this->getSchema(id: $schemaId);
+		return ($schema !== null && $registrySubscriptions->annotationFor(schema: $schema) !== null);
+	}//end declaresRegistry()
+
+	/**
+	 * Ask the translation sidecar statuses of a page's rows in one query, when the caller asked for the language meta.
+	 *
+	 * One query for the page instead of one per row and translatable property
+	 * served outside its source language. A failure, or a status reader without
+	 * the batch contract, leaves the rows to ask per property.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private function prefetchPageSidecarStatuses(array $entities): void {
+		$statusReader = $this->enrichers->translations->translationMapper;
+		$uuids        = self::pageUuids(entities: $entities);
+		if ($statusReader instanceof TranslationRowStatusBatchInterface === false || $uuids === [] || $this->shouldAttachLanguageMeta() === false) {
+			return;
+		}
+
+		try {
+			$language = $this->enrichers->translations->languageService->getPreferredLanguage();
+			$statuses = $statusReader->rowStatusesFor($uuids, $language);
+		} catch (\Throwable $e) {
+			$this->logRenderFailure(failure: 'page translation status lookup failed; rows ask one by one', error: $e);
+			return;
+		}
+
+		$this->memo()->sidecarStatuses = ['language' => $language, 'rows' => self::statusesPerRow(uuids: $uuids, statuses: $statuses)];
+	}//end prefetchPageSidecarStatuses()
+
+	/**
+	 * Every page row's sidecar statuses, empty for a row without stored translations.
+	 *
+	 * @param list<string>                         $uuids    The page's object uuids.
+	 * @param array<string, array<string, string>> $statuses The statuses found, by uuid and property.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	private static function statusesPerRow(array $uuids, array $statuses): array {
+		$rows = [];
+		foreach ($uuids as $uuid) {
+			$rows[$uuid] = ($statuses[$uuid] ?? []);
+		}
+
+		return $rows;
+	}//end statusesPerRow()
 
 	/**
 	 * Ask the translation completeness of a page's rows once per schema, when the completeness service can.
@@ -5342,25 +5622,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$bySchema = [];
-		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
-				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
-			}
-		}
-
-		$primed = [];
 		try {
-			foreach ($bySchema as $schemaId => $uuids) {
-				$schema = $this->getSchema(id: $schemaId);
-				if ($schema === null) {
-					continue;
-				}
-
-				foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
-					$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
-				}
-			}
+			$primed = $this->completenessBySchema(service: $service, bySchema: self::pageUuidsBySchema(entities: $entities));
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'page translation completeness lookup failed; rows ask one by one', error: $e);
 			return;
@@ -5368,6 +5631,50 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$this->memo()->completeness = $primed;
 	}//end prefetchPageTranslationCompleteness()
+
+	/**
+	 * The uuids of a page's rows, grouped by schema id; rows without a uuid or schema are left out.
+	 *
+	 * @param array $entities The page of entities.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private static function pageUuidsBySchema(array $entities): array {
+		$bySchema = [];
+		foreach ($entities as $entity) {
+			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null && $entity->getSchema() !== null) {
+				$bySchema[(string) $entity->getSchema()][] = (string) $entity->getUuid();
+			}
+		}
+
+		return $bySchema;
+	}//end pageUuidsBySchema()
+
+	/**
+	 * The translation completeness of every grouped uuid, one grouped query per known schema.
+	 *
+	 * @param TranslationCompletenessBatchInterface $service  The completeness service.
+	 * @param array<string, list<string>>           $bySchema The uuids by schema id.
+	 *
+	 * @return array<string, array{schema: int|null, completeness: mixed}> The completeness by uuid.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function completenessBySchema(TranslationCompletenessBatchInterface $service, array $bySchema): array {
+		$primed = [];
+		foreach ($bySchema as $schemaId => $uuids) {
+			$schema = $this->getSchema(id: $schemaId);
+			if ($schema === null) {
+				continue;
+			}
+
+			foreach ($service->completenessForObjects($uuids, $schema) as $uuid => $completeness) {
+				$primed[$uuid] = ['schema' => $schema->getId(), 'completeness' => $completeness];
+			}
+		}
+
+		return $primed;
+	}//end completenessBySchema()
 
 	/**
 	 * Load the own-folder file ids of every page object that has a file property value, in one query.
@@ -5379,9 +5686,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function prefetchPageOwnFileIds(array $entities): void {
 		$uuids = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === true && $entity->getUuid() !== null
-				&& $this->referencedFileIds(entity: $entity) !== []
-			) {
+			if ($this->hasFilePropertyValue(entity: $entity) === true) {
 				$uuids[] = $entity->getUuid();
 			}
 		}
@@ -5390,6 +5695,20 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$this->memo()->ownFileIds = $this->stores->files->fileMapper->getFileIdsForObjects($uuids);
 		}
 	}//end prefetchPageOwnFileIds()
+
+	/**
+	 * Whether a page row is a saved object with a file property value.
+	 *
+	 * @param mixed $entity The page row.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectEntity $entity
+	 */
+	private function hasFilePropertyValue(mixed $entity): bool {
+		return $entity instanceof ObjectEntity === true && $entity->getUuid() !== null
+			&& $this->referencedFileIds(entity: $entity) !== [];
+	}//end hasFilePropertyValue()
 
 	/**
 	 * An extend option as a list: a comma-separated string split, null as no extends.
@@ -5512,6 +5831,34 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function extendTargetSchemaIds(array $entities, array $extend): ?array {
+		$properties = self::extendedPropertyNames(extend: $extend);
+		if ($properties === null) {
+			return null;
+		}
+
+		$targets = [];
+		foreach ($entities as $entity) {
+			$ids = $this->entityTargetSchemaIds(entity: $entity, properties: $properties);
+			if ($ids === null) {
+				return null;
+			}
+
+			$targets += array_fill_keys($ids, true);
+		}
+
+		return array_keys($targets);
+	}//end extendTargetSchemaIds()
+
+	/**
+	 * The top-level property names an extend list reaches, or null when it extends everything.
+	 *
+	 * `@self` style metadata extends reach no property and are left out.
+	 *
+	 * @param array $extend The extend list.
+	 *
+	 * @return array<int, string>|null The names, or null for none or `all`.
+	 */
+	private static function extendedPropertyNames(array $extend): ?array {
 		$properties = array_filter(
 			array_unique(array_map(fn ($key) => explode('.', (string)$key)[0], $extend)),
 			fn ($name) => str_starts_with($name, '@') === false
@@ -5520,39 +5867,72 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return null;
 		}
 
-		$targets = [];
-		foreach ($entities as $entity) {
-			$schema = null;
-			if ($entity instanceof ObjectEntity === true && $entity->getSchema() !== null) {
-				$schema = $this->getSchema(id: $entity->getSchema());
-			}
+		return $properties;
+	}//end extendedPropertyNames()
 
-			if ($schema === null) {
+	/**
+	 * The schemas one entity's extended properties reference, or null when any is unknown.
+	 *
+	 * @param mixed              $entity     The entity being extended.
+	 * @param array<int, string> $properties The extended property names.
+	 *
+	 * @return list<int|null>|null The target schema ids, or null when one cannot be resolved.
+	 */
+	private function entityTargetSchemaIds(mixed $entity, array $properties): ?array {
+		$schema = $this->entitySchemaOf(entity: $entity);
+		if ($schema === null) {
+			return null;
+		}
+
+		$ids = [];
+		foreach ($properties as $name) {
+			$target = $this->refTargetSchema(schema: $schema, name: $name);
+			if ($target === null) {
 				return null;
 			}
 
-			foreach ($properties as $name) {
-				$definition = ($schema->getProperties()[$name] ?? null);
-				$ref = null;
-				if (is_array($definition) === true) {
-					$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-				}
+			$ids[] = $target->getId();
+		}
 
-				$target = null;
-				if (self::isSchemaRef(ref: $ref) === true) {
-					$target = $this->getSchema(id: $ref);
-				}
+		return $ids;
+	}//end entityTargetSchemaIds()
 
-				if ($target === null) {
-					return null;
-				}
+	/**
+	 * The schema of a page entity, or null when it is no object or has no known schema.
+	 *
+	 * @param mixed $entity The entity.
+	 *
+	 * @return Schema|null
+	 */
+	private function entitySchemaOf(mixed $entity): ?Schema {
+		if ($entity instanceof ObjectEntity === false || $entity->getSchema() === null) {
+			return null;
+		}
 
-				$targets[$target->getId()] = true;
-			}
-		}//end foreach
+		return $this->getSchema(id: $entity->getSchema());
+	}//end entitySchemaOf()
 
-		return array_keys($targets);
-	}//end extendTargetSchemaIds()
+	/**
+	 * The schema a property references through its own or its items' `$ref`, or null.
+	 *
+	 * @param Schema $schema The schema declaring the property.
+	 * @param string $name   The property name.
+	 *
+	 * @return Schema|null
+	 */
+	private function refTargetSchema(Schema $schema, string $name): ?Schema {
+		$definition = ($schema->getProperties()[$name] ?? null);
+		if (is_array($definition) === false) {
+			return null;
+		}
+
+		$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		if (self::isSchemaRef(ref: $ref) === false) {
+			return null;
+		}
+
+		return $this->getSchema(id: $ref);
+	}//end refTargetSchema()
 
 	/**
 	 * Batch-prefetch the lightweight @self.files ids of the whole page.

@@ -849,6 +849,22 @@ pre-spec behaviour MUST be preserved: importFromApp creates only the
 Configuration + Schemas rows and the caller is responsible for any
 Register wiring.
 
+An `application`-type configuration that declares at least one register
+under `components.registers` MUST NOT get an application register: its
+declared registers already say which register holds which schema, and a
+register listing every imported schema would duplicate them and their
+magic tables. Registers and tables such duplicates left on earlier
+installs are not removed by this rule.
+
+#### Scenario: Application import that declares its own registers
+- **WHEN** `importFromApp` runs against a configuration carrying
+  `x-openregister.type=application`, `x-openregister.app=opencatalogi`
+  and a `components.registers` entry `publication` listing its schemas
+- **THEN** no Register row with slug `opencatalogi` is created or
+  reconciled, and each schema belongs only to the register(s) that
+  declare it
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ImportHandlerApplicationTypeTest::testApplicationConfigDeclaringRegistersCreatesNoApplicationRegister
+
 #### Scenario: Application import without an existing register
 - **WHEN** `importFromApp` runs against a configuration carrying
   `x-openregister.type=application`, `x-openregister.app=openbuild`,
