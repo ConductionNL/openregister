@@ -19,7 +19,7 @@ ok() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^(OK|Tests:)' | tai
 stan() { [ -n "$1" ] && vendor/bin/phpstan analyse --no-progress --error-format=raw $1 2>/dev/null | sed -E 's/:[0-9]+:/:/' | sort -u; }
 
 if [ $# -eq 0 ]; then
-	set -- $(gh api "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XYU][0-9][0-9]-"))|.number')
+	set -- $(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100&sort=created&direction=asc" -q '.[]|select(.head.ref|test("^cloud/mod-[XYU][0-9][0-9]-"))|.number')
 fi
 RESULTS=""
 for p in "$@"; do
