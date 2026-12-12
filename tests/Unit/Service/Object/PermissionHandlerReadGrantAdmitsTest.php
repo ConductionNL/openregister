@@ -80,6 +80,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantLookup
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
@@ -93,6 +95,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope

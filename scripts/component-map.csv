@@ -5715,3 +5715,7 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
+Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
+Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
+Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core

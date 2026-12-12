@@ -442,7 +442,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return ObjectScopeResolverInterface The one definition of the scope vocabulary.
 	 */
 	private function objectScope(): ObjectScopeResolverInterface {
-		return ($this->rules->objectScopeResolver ?? new ObjectScopeResolver());
+		return ($this->rules->scopes->objectScopeResolver ?? new ObjectScopeResolver());
 	}//end objectScope()
 
 	/**
@@ -455,8 +455,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return ObjectGrantResolver|null The resolver, or null when unavailable.
 	 */
 	private function objectGrants(): ?ObjectGrantResolver {
-		if ($this->rules->objectGrantResolver !== null) {
-			return $this->rules->objectGrantResolver;
+		if ($this->rules->scopes->objectGrantResolver !== null) {
+			return $this->rules->scopes->objectGrantResolver;
 		}
 
 		try {
@@ -482,8 +482,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return PartyRoleSlotResolver|null The resolver, or null when unavailable.
 	 */
 	private function partyRoleSlots(): ?PartyRoleSlotResolver {
-		if ($this->rules->partyRoleSlots !== null) {
-			return $this->rules->partyRoleSlots;
+		if ($this->rules->parties->partyRoleSlots !== null) {
+			return $this->rules->parties->partyRoleSlots;
 		}
 
 		try {
@@ -709,7 +709,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $verdict;
 		}
 
-		return ($this->rules->writeElevation?->permits(ask: $ask) ?? false);
+		return ($this->rules->scopes->writeElevation?->permits(ask: $ask) ?? false);
 	}//end elevated()
 
 	/**
@@ -1870,8 +1870,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return PartyRelationshipGrantResolver|null The resolver.
 	 */
 	private function relationshipGrantResolver(): ?PartyRelationshipGrantResolver {
-		if ($this->rules->relationshipGrants !== null) {
-			return $this->rules->relationshipGrants;
+		if ($this->rules->parties->relationshipGrants !== null) {
+			return $this->rules->parties->relationshipGrants;
 		}
 
 		try {
@@ -1893,8 +1893,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return BreakGlassService|null The service.
 	 */
 	private function breakGlass(): ?BreakGlassService {
-		if ($this->rules->breakGlass !== null) {
-			return $this->rules->breakGlass;
+		if ($this->rules->parties->breakGlass !== null) {
+			return $this->rules->parties->breakGlass;
 		}
 
 		try {
