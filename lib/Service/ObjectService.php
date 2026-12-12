@@ -3798,17 +3798,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $messages = [];
-
         $incompleteness = $this->notSupplied()->validate(object: $object, schema: $this->currentSchema);
-        foreach ($incompleteness as $violation) {
-            $messages[] = $violation['message'];
-        }
-
-        $groups = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
-        foreach ($groups as $violation) {
-            $messages[] = $violation['message'];
-        }
+        $groups         = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
 
         // A geometry is checked on every write, like the bounds above: a
         // polygon that does not close cannot be searched or drawn, and the
@@ -3817,28 +3808,82 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             object: $object,
             schema: $this->currentSchema
         );
-        foreach ($geometries as $property => $errors) {
-            $messages[] = sprintf("Property '%s' is not a valid geometry: %s.", $property, implode('; ', $errors));
-        }
 
+        $messages = array_merge(
+            $this->violationMessages(violations: $incompleteness),
+            $this->violationMessages(violations: $groups),
+            $this->geometryMessages(geometries: $geometries)
+        );
         if ($messages === []) {
             return;
         }
 
+        $this->refuseDeclaredShapes(
+            messages: $messages,
+            violations: ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries]
+        );
+    }//end enforceDeclaredShapes()
+
+    /**
+     * Log and refuse a write whose repeating groups, not-supplied record or geometries are invalid.
+     *
+     * @param string[]             $messages   The refusal messages, in order.
+     * @param array<string, array> $violations The groups, incompleteness and geometries findings.
+     *
+     * @return never
+     *
+     * @throws ValidationException Always.
+     */
+    private function refuseDeclaredShapes(array $messages, array $violations): never
+    {
         $this->logger->info(
             message: '[ObjectService] repeating-group / not-supplied / geometry enforcement rejected the write',
             context: [
                 'file'           => __FILE__,
                 'line'           => __LINE__,
-                'schemaId'       => $this->currentSchema->getId(),
-                'groups'         => $groups,
-                'incompleteness' => $incompleteness,
-                'geometries'     => $geometries,
+                'schemaId'       => $this->currentSchema?->getId(),
+                'groups'         => $violations['groups'],
+                'incompleteness' => $violations['incompleteness'],
+                'geometries'     => $violations['geometries'],
             ]
         );
 
         throw new ValidationException(message: implode(' ', $messages));
-    }//end enforceDeclaredShapes()
+    }//end refuseDeclaredShapes()
+
+    /**
+     * The messages of a list of shape violations, in order.
+     *
+     * @param array<int, array{message: string}> $violations The violations.
+     *
+     * @return string[]
+     */
+    private function violationMessages(array $violations): array
+    {
+        $messages = [];
+        foreach ($violations as $violation) {
+            $messages[] = $violation['message'];
+        }
+
+        return $messages;
+    }//end violationMessages()
+
+    /**
+     * One refusal message per property whose geometry is not valid.
+     *
+     * @param array<string, string[]> $geometries The geometry errors, per property.
+     *
+     * @return string[]
+     */
+    private function geometryMessages(array $geometries): array
+    {
+        $messages = [];
+        foreach ($geometries as $property => $errors) {
+            $messages[] = sprintf("Property '%s' is not a valid geometry: %s.", $property, implode('; ', $errors));
+        }
+
+        return $messages;
+    }//end geometryMessages()
 
     /**
      * Enforce JSON-Schema `readOnly: true` and `immutable: true` on the
@@ -4472,10 +4517,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // so the MagicMapper lookups below can only miss, and a scoped miss
         // would be rethrown as "not found" before the delete handler's
         // provider dispatch runs.
-        $sourcedSchema = null;
-        if ($this->currentSchema !== null && $this->currentSchema->getObjectSource() !== null) {
-            $sourcedSchema = $this->currentSchema;
-        }
+        $sourcedSchema = $this->sourcedCurrentSchema();
 
         $this->rejectRefusedDelete(request: $request, sourcedSchema: $sourcedSchema);
 
@@ -4495,21 +4537,48 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
         return $this->removal->deleteHandler->deleteObject(
-            request: new DeletionRequest(
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                uuid: $request->uuid,
-                options: new DeletionOptions(
-                    scoped: $request->scoped,
-                    permanent: $permanent,
-                    actingUserId: $request->actingUserId(),
-                    reach: $request->reach
-                )
-            ),
+            request: $this->deletionRequest(request: $request, permanent: $permanent),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
     }//end deleteWithinScope()
+
+    /**
+     * The current schema when an object source serves it; null otherwise.
+     *
+     * @return Schema|null
+     */
+    private function sourcedCurrentSchema(): ?Schema
+    {
+        if ($this->currentSchema !== null && $this->currentSchema->getObjectSource() !== null) {
+            return $this->currentSchema;
+        }
+
+        return null;
+    }//end sourcedCurrentSchema()
+
+    /**
+     * The delete handler's request for a scoped delete in the current register and schema.
+     *
+     * @param ObjectDeleteRequest $request   The delete as the caller asked it.
+     * @param bool                $permanent Whether the object is removed for good.
+     *
+     * @return DeletionRequest
+     */
+    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent): DeletionRequest
+    {
+        return new DeletionRequest(
+            register: $this->currentRegister,
+            schema: $this->currentSchema,
+            uuid: $request->uuid,
+            options: new DeletionOptions(
+                scoped: $request->scoped,
+                permanent: $permanent,
+                actingUserId: $request->actingUserId(),
+                reach: $request->reach
+            )
+        );
+    }//end deletionRequest()
 
     /**
      * Resolve a delete call's register and schema onto the current context.
@@ -5831,26 +5900,59 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $result['@self']['multi']   = $_multitenancy;
         $result['@self']['deleted'] = $options->deleted;
 
-        $result = $this->extendSearchResult(result: $result, query: $query);
-        // `_snippet=true` adds `@self.snippet` to each row (search-dutch-language-quality
-        // REQ-SDL-002); without it the result is returned untouched.
-        if (SearchSnippetAttacher::asked(query: $query) === true) {
-            $result = (new SearchSnippetAttacher(
-                schemas: $this->schemaMapper,
-                snippets: $this->snippetBuilder(),
-                content: $this->contentSnippetFinder()
-            ))->attach(result: $result, query: $query);
-        }
+        $result = $this->attachSearchSnippets(
+            result: $this->extendSearchResult(result: $result, query: $query),
+            query: $query
+        );
 
-        (new SearchTrailRecorder(
-            searchQueryHandler: $this->search->searchQueryHandler,
-            logger: $this->logger,
-            startTime: $searchStartTime
-        ))->record(query: $query, result: $result);
-        $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
+        $this->recordSearch(query: $query, result: $result, startTime: $searchStartTime);
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * Add `@self.snippet` to each row when the query asks `_snippet=true`
+     * (search-dutch-language-quality REQ-SDL-002); otherwise the result is returned untouched.
+     *
+     * @param array<string, mixed> $result The paginated search result.
+     * @param array<string, mixed> $query  The scoped search query.
+     *
+     * @return array<string, mixed>
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SearchSnippetAttacher::asked() reads the query only.
+     */
+    private function attachSearchSnippets(array $result, array $query): array
+    {
+        if (SearchSnippetAttacher::asked(query: $query) === false) {
+            return $result;
+        }
+
+        return (new SearchSnippetAttacher(
+            schemas: $this->schemaMapper,
+            snippets: $this->snippetBuilder(),
+            content: $this->contentSnippetFinder()
+        ))->attach(result: $result, query: $query);
+    }//end attachSearchSnippets()
+
+    /**
+     * Record a finished search: its search trail (with the real response time) and the
+     * processing log of the objects it read.
+     *
+     * @param array<string, mixed> $query     The scoped search query.
+     * @param array<string, mixed> $result    The paginated search result.
+     * @param float                $startTime When the search started (microtime).
+     *
+     * @return void
+     */
+    private function recordSearch(array $query, array $result, float $startTime): void
+    {
+        (new SearchTrailRecorder(
+            searchQueryHandler: $this->search->searchQueryHandler,
+            logger: $this->logger,
+            startTime: $startTime
+        ))->record(query: $query, result: $result);
+        $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
+    }//end recordSearch()
 
     /**
      * The finder that quotes a content hit from a clean, published anonymised copy; null when it cannot be built.
@@ -6997,14 +7099,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
 
         // A move removes rows from the source and writes rows into the target.
-        $targetRegister = $this->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
-        $targetRegisterId = null;
-        if ($targetRegister instanceof Register) {
-            $targetRegisterId = $targetRegister->getId();
-        }
-
         $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
-        $this->rejectSharedMasterDataDelete(registerId: $targetRegisterId, schemaId: $targetSchema->getId());
+        $this->rejectSharedMasterDataDelete(
+            registerId: $this->migrationTargetRegisterId(migration: $migration),
+            schemaId: $targetSchema->getId()
+        );
 
         $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
         $report    = $this->removal->migrationHandler->migrateObjects(
@@ -7021,6 +7120,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
         );
     }//end migrate()
+
+    /**
+     * The id of a migration's target register; null when it does not resolve.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return int|null
+     */
+    private function migrationTargetRegisterId(ObjectMigration $migration): ?int
+    {
+        $targetRegister = $this->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
+        if ($targetRegister instanceof Register) {
+            return $targetRegister->getId();
+        }
+
+        return null;
+    }//end migrationTargetRegisterId()
 
     /**
      * The source table of a migration, or null when its register or schema does not resolve.

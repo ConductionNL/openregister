@@ -18,7 +18,6 @@ declare.
 - **GIVEN** a schema `person` declaring `x-openregister-registry` with owned property `birthDate` that the schema lacks
 - **WHEN** the schema is saved
 - **THEN** the save is refused naming `birthDate`
-- @e2e exclude {schema validation is a service boundary covered by unit tests}
 
 ### Requirement: An object carries a subscription state a user can request or end
 
@@ -65,4 +64,3 @@ can be listed.
 - **GIVEN** two active persons, one updated a year ago and one yesterday
 - **WHEN** the list is queried with `_registry[state]=active` and `_registry[updatedBefore]` of a month ago
 - **THEN** only the person updated a year ago is returned
-- @e2e exclude {lenses are covered by unit tests on the query parser}
