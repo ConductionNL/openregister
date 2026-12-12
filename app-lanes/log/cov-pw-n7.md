@@ -37,3 +37,4 @@
 - 2026-12-12T17:56:04Z MERGED decidiq#2961 (by coordinator) menu-structure-setting-and-brand.spec.ts [skip ci]
 - 2026-12-12T18:11:08Z MERGED learniq#3338 (by coordinator) menu-structure-setting-and-brand.spec.ts; openregister#15341 still waiting [skip ci]
 - 2026-12-12T18:11:24Z MERGED openregister#15341 (by coordinator) aggregation savepoint fix. Run 6 all landed [skip ci]
+- 2026-12-12T18:16:35Z RUN START cov-pw-n7 run 7 (holder cov-pw-n7-20261212T181557-run7). gate-19 before: decidiq (main 38e8076) covered 635 uncovered 1512; learniq (main 19c6dd7) covered 256 uncovered 1159. Leases cov-pw-decidiq-p4-collaboration (55), cov-pw-learniq-course-management (49). Stack NC34 + system PG16 :5433 [skip ci]
