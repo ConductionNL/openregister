@@ -10,7 +10,7 @@
 # verified head with [skip ci]. Anything else is skipped with a reason; the run goes on.
 set -u
 REPO=ConductionNL/openregister
-GEN="scripts/component-map.csv sigrid.components.yaml tools/sig/deptrac/areas.yaml tools/sig/modularity-baseline.json tests/Unit/Architecture/component-dependency-baseline.json tools/sig/unit-baseline.json"
+GEN="scripts/component-map.csv sigrid.components.yaml sigrid.yaml tools/sig/deptrac/areas.yaml tools/sig/modularity-baseline.json tests/Unit/Architecture/component-dependency-baseline.json tools/sig/unit-baseline.json"
 ARCH="tests/Unit/Architecture/ComponentDependencyRulesTest.php tests/Unit/Architecture/ComponentDefinitionTest.php tests/Unit/Architecture/DataProvidersAreAttributesTest.php"
 CDB=tests/Unit/Architecture/component-dependency-baseline.json
 who() { git -c user.name="Ruben van der Linde" -c user.email=ruben@conduction.nl "$@"; }

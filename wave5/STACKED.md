@@ -7,7 +7,7 @@ Since 2026-12-07 a package no longer waits until the packages it needs are on ma
 1. `git fetch origin main modularity/packages` plus every branch in your stack (the routine prompt lists `#N=branch`).
 2. `git checkout -b cloud/mod-X<nn>-<topic> origin/main`, then `git merge --no-edit origin/<branch>` for each stack branch in the order given. Never rebase.
 3. If `#13938` (`fix/register-lists-schema`, main's modularity red) is still open, merge `origin/fix/register-lists-schema` too and add it to your stack.
-4. A merge conflict between two stack branches is in the shared generated files only (`scripts/component-map.csv`, `sigrid.components.yaml`, `tools/sig/deptrac/areas.yaml`, `tools/sig/modularity-baseline.json`): keep the rows of both sides, run `python3 scripts/component-patterns.py` and `python3 tools/sig/deptrac_areas.py`, and re-record the baseline at the end.
+4. A merge conflict between two stack branches is in the shared generated files only (`scripts/component-map.csv`, `sigrid.components.yaml`, `sigrid.yaml`, `tools/sig/deptrac/areas.yaml`, `tools/sig/modularity-baseline.json`): keep the rows of both sides, run `python3 scripts/component-patterns.py` and `python3 tools/sig/deptrac_areas.py`, and re-record the baseline at the end.
 
 ## The PR
 
