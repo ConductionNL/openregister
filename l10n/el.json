@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "Το \"days\" πρέπει να είναι πίνακας ακεραίων 0-6.",
         "\"days\" entries must be integers 0-6.": "Οι καταχωρίσεις του \"days\" πρέπει να είναι ακέραιοι 0-6.",
         "A feed token must name the schema or view it covers.": "Ένα διακριτικό ροής πρέπει να ορίζει το σχήμα ή την προβολή που καλύπτει.",
-        "A logged-in user is required to mint a calendar feed token.": "Απαιτείται συνδεδεμένος χρήστης για τη δημιουργία διακριτικού ροής ημερολογίου."
+        "A logged-in user is required to mint a calendar feed token.": "Απαιτείται συνδεδεμένος χρήστης για τη δημιουργία διακριτικού ροής ημερολογίου.",
+        "\"nodeRights\" must be an object of node type to right.": "Το \"nodeRights\" πρέπει να είναι αντικείμενο από τύπο κόμβου σε δικαίωμα.",
+        "Each address allowlist must be a list of addresses and ranges.": "Κάθε λίστα επιτρεπόμενων διευθύνσεων πρέπει να είναι λίστα διευθύνσεων και περιοχών.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "Το _cursor πρέπει να είναι κενό για την πρώτη σελίδα ή να είναι το _nextCursor της προηγούμενης σελίδας",
+        "A logged-in user is required to register a series": "Απαιτείται συνδεδεμένος χρήστης για την καταχώριση σειράς",
+        "seriesKey is required to register a series": "Το seriesKey απαιτείται για την καταχώριση σειράς",
+        "A query-backed schema may contain only one statement.": "Ένα σχήμα βασισμένο σε ερώτημα μπορεί να περιέχει μόνο μία εντολή.",
+        "A query-backed schema must begin with SELECT or WITH.": "Ένα σχήμα βασισμένο σε ερώτημα πρέπει να αρχίζει με SELECT ή WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Ένα σχήμα βασισμένο σε ερώτημα δεν μπορεί να δεσμεύει δεσμευτικά θέσης· εκτελείται ως παράγωγος πίνακας.",
+        "A query is required.": "Απαιτείται ερώτημα."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

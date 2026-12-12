@@ -66,6 +66,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'title' => 'titel',
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
+					'A query is required.' => 'Een query is vereist.',
 					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
 					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
 					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
@@ -2436,4 +2437,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheFileTextOrDelegationRefusalsAreInEveryCatalogue()
+	/**
+	 * An action rights, address allowlist, listing cursor, analytics series or query preview refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAQueryPreviewRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A query is required.'], 400));
+		$this->assertSame('Een query is vereist.', $out->getData()['error']);
+	}//end testAQueryPreviewRefusalIsTranslated()
+
+	/**
+	 * The action rights, address allowlist, listing cursor, analytics series and query preview refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheQueryPreviewOrSeriesRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'"nodeRights" must be an object of node type to right.',
+			'Each address allowlist must be a list of addresses and ranges.',
+			'_cursor must be empty for the first page or the _nextCursor of the previous page',
+			'A logged-in user is required to register a series',
+			'seriesKey is required to register a series',
+			'A query-backed schema may contain only one statement.',
+			'A query-backed schema must begin with SELECT or WITH.',
+			'A query-backed schema may not bind placeholders; it runs as a derived table.',
+			'A query is required.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheQueryPreviewOrSeriesRefusalsAreInEveryCatalogue()
 }//end class

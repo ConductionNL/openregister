@@ -4295,7 +4295,16 @@
         "\"days\" must be an array of integers 0-6.": "Caithfidh \"days\" a bheith ina eagar slánuimhreacha 0-6.",
         "\"days\" entries must be integers 0-6.": "Caithfidh iontrálacha \"days\" a bheith ina slánuimhreacha 0-6.",
         "A feed token must name the schema or view it covers.": "Caithfidh comhartha fotha an scéimre nó an t-amharc a chlúdaíonn sé a ainmniú.",
-        "A logged-in user is required to mint a calendar feed token.": "Teastaíonn úsáideoir logáilte isteach chun comhartha fotha féilire a chruthú."
+        "A logged-in user is required to mint a calendar feed token.": "Teastaíonn úsáideoir logáilte isteach chun comhartha fotha féilire a chruthú.",
+        "\"nodeRights\" must be an object of node type to right.": "Ní mór do \"nodeRights\" a bheith ina réad ó chineál nóid go ceart.",
+        "Each address allowlist must be a list of addresses and ranges.": "Ní mór do gach liosta seoltaí ceadaithe a bheith ina liosta seoltaí agus raonta.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "Ní mór do _cursor a bheith folamh don chéad leathanach nó a bheith ina _nextCursor den leathanach roimhe",
+        "A logged-in user is required to register a series": "Tá úsáideoir logáilte isteach ag teastáil chun sraith a chlárú",
+        "seriesKey is required to register a series": "Tá seriesKey ag teastáil chun sraith a chlárú",
+        "A query-backed schema may contain only one statement.": "Ní féidir ach ráiteas amháin a bheith i scéimre bunaithe ar cheist.",
+        "A query-backed schema must begin with SELECT or WITH.": "Ní mór do scéimre bunaithe ar cheist tosú le SELECT nó WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Ní féidir le scéimre bunaithe ar cheist sealbhóirí áite a cheangal; ritheann sé mar thábla díorthaithe.",
+        "A query is required.": "Tá ceist ag teastáil."
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {
