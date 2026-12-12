@@ -205,3 +205,6 @@ These stay EXTERNAL, but each starts with a request only you (or Conduction) can
 11. openregister local-changes 5.3: REQUIRE an e2e (Playwright) test; the integration test is not enough.
 12. flow-code sidecar image: a lane WRITES its release workflow.
 13. dossiq 1.0: no date now.
+
+- 2026-12-12T08:38:43Z Ruben (12 Dec, via the laptop coordinator): **Dependabot PRs: merge patch and minor bumps on local green** (build + unit tests of that repo), one repo at a time, each merge with [skip ci], into the integration branch (main for openregister, thematiq, launchpad, pipelinq, dossiq; development elsewhere; nextcloud-vue development only). Major bumps are parked for Ruben. openregister keeps mail-mime-parser on 3.x. Only app/dependabot authored PRs; never another developer's.
+- 2026-12-12T08:38:43Z Ruben (12 Dec): **two merge lanes on cody**: refresh-c1 (merges the base branch into our own conflicting lane PRs, resolves, re-verifies, pushes) and merge-c1 (merges ready PRs and the Dependabot rule above on local green). Neither touches cloud/mod-* (the or-mod lander owns those).
