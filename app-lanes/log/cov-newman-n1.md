@@ -1,0 +1,1 @@
+- 2026-12-12T09:54:56Z run 1 start (holder cov-newman-n1-20261212T095440-fa0ea40c). Route gaps closed (cov-newman-5, 11 Dec); ParameterRangeMiddleware already ported fleet-wide (c1, live-c1, integriq-c1). Lease cov-newman-openregister-parameter-range: assert limit 0/1000/abc -> 400 parameter_out_of_range + auth in an openregister Newman collection (c1's open next item). [skip ci]
