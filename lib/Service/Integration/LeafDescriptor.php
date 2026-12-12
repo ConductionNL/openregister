@@ -231,22 +231,22 @@ final class LeafDescriptor {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The flat form is the published call shape of the apps' leaf listeners.
 	 */
 	public function __construct(
-		?LeafIdentity $identity = null,
+		LeafIdentity|null $identity = null,
 		private readonly array $kinds = [],
-		?LeafAvailability $availability = null,
-		?LeafRendering $rendering = null,
-		?string $id = null,
-		?string $label = null,
-		?string $icon = null,
-		?string $requiredApp = null,
-		?string $group = null,
+		LeafAvailability|null $availability = null,
+		LeafRendering|null $rendering = null,
+		string|null $id = null,
+		string|null $label = null,
+		string|null $icon = null,
+		string|null $requiredApp = null,
+		string|null $group = null,
 		array $surfaces = [],
-		?string $referenceType = null,
-		?string $requiresPermission = null,
+		string|null $referenceType = null,
+		string|null $requiresPermission = null,
 		string $renderMode = self::RENDER_MODE_COMPONENT,
-		?string $loadStrategy = null,
+		string|null $loadStrategy = null,
 	) {
-		if ($identity === null && ($id === null || $label === null || $icon === null)) {
+		if ($identity === null && in_array(null, [$id, $label, $icon], true) === true) {
 			throw new InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
 		}
 

@@ -72,23 +72,37 @@ final class SeedReferenceResolver {
 				continue;
 			}
 
-			$target = $this->scalarTarget(property: $property);
-			if ($target !== null) {
-				$data[$name] = $this->resolveValue(value: $data[$name], target: $target, where: [$schemaSlug, (string)$name]);
-				continue;
-			}
-
-			$target = $this->itemsTarget(property: $property);
-			if ($target !== null && is_array($data[$name]) === true) {
-				$data[$name] = array_map(
-					fn (mixed $value): mixed => $this->resolveValue(value: $value, target: $target, where: [$schemaSlug, (string)$name]),
-					$data[$name]
-				);
-			}
+			$data[$name] = $this->resolveProperty(value: $data[$name], property: $property, where: [$schemaSlug, (string)$name]);
 		}
 
 		return $data;
 	}//end resolve()
+
+	/**
+	 * One property's value resolved: a single reference, each item of an array reference, or
+	 * the value as it is when the property is no reference.
+	 *
+	 * @param mixed                       $value    The value.
+	 * @param array<string, mixed>        $property The property.
+	 * @param array{0: string, 1: string} $where    The schema and the property, for the warning.
+	 *
+	 * @return mixed The value.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 */
+	private function resolveProperty(mixed $value, array $property, array $where): mixed {
+		$target = $this->scalarTarget(property: $property);
+		if ($target !== null) {
+			return $this->resolveValue(value: $value, target: $target, where: $where);
+		}
+
+		$target = $this->itemsTarget(property: $property);
+		if ($target !== null && is_array($value) === true) {
+			return array_map(fn (mixed $item): mixed => $this->resolveValue(value: $item, target: $target, where: $where), $value);
+		}
+
+		return $value;
+	}//end resolveProperty()
 
 	/**
 	 * The schema a single reference property points to, or null when it is not one.
@@ -143,15 +157,28 @@ final class SeedReferenceResolver {
 			return null;
 		}
 
+		return $this->lastSegment(value: $value);
+	}//end referenceOf()
+
+	/**
+	 * The last path segment of a `$ref`, without `#` and trailing slashes, or null when empty.
+	 *
+	 * @param string $value The `$ref` value.
+	 *
+	 * @return string|null The slug or id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 */
+	private function lastSegment(string $value): ?string {
 		$segments = explode('/', rtrim($value, '/#'));
-		$slug = trim((string)end($segments), '#');
+		$slug     = trim((string)end($segments), '#');
 
 		if ($slug === '') {
 			return null;
 		}
 
 		return $slug;
-	}//end referenceOf()
+	}//end lastSegment()
 
 	/**
 	 * One value resolved: a uuid or a non-string stays, a slug becomes the uuid it names.
@@ -165,7 +192,7 @@ final class SeedReferenceResolver {
 	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private function resolveValue(mixed $value, string $target, array $where): mixed {
-		if (is_string($value) === false || trim($value) === '' || preg_match(self::UUID, $value) === 1) {
+		if (self::isSlug(value: $value) === false) {
 			return $value;
 		}
 
@@ -174,6 +201,36 @@ final class SeedReferenceResolver {
 			return $uuid;
 		}
 
+		$this->warnUnresolved(value: $value, target: $target, where: $where);
+
+		return $value;
+	}//end resolveValue()
+
+	/**
+	 * Whether a value is a slug to look up: a non-blank string that is not already a uuid.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when it should be looked up.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 */
+	private static function isSlug(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '' && preg_match(self::UUID, $value) !== 1;
+	}//end isSlug()
+
+	/**
+	 * Logs a slug that named no object; the seed keeps it as written.
+	 *
+	 * @param string                      $value  The slug.
+	 * @param string                      $target The target schema slug.
+	 * @param array{0: string, 1: string} $where  The schema and the property.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+	 */
+	private function warnUnresolved(string $value, string $target, array $where): void {
 		$this->logger->warning(
 			message: sprintf(
 				'[ImportHandler] Seed reference "%s" on property "%s" of schema "%s" did not resolve to a "%s" object; it was kept as written',
@@ -184,7 +241,5 @@ final class SeedReferenceResolver {
 			),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-
-		return $value;
-	}//end resolveValue()
+	}//end warnUnresolved()
 }//end class
