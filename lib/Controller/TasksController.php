@@ -366,6 +366,8 @@ class TasksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC + multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$route = new ObjectLinkRoute(register: $register, schema: $schema, id: $id);

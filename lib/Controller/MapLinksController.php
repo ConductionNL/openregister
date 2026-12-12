@@ -103,6 +103,8 @@ class MapLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC + multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkedPois(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -122,6 +124,8 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); MapLinkService reads the favorite through Maps' FavoritesService::getFavoriteFromDB with the caller's uid.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->poiLinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -141,6 +145,8 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); the favorite is created through Maps as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		return $this->poiCreated(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -192,6 +198,8 @@ class MapLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $favoriteId): JSONResponse {
 		return $this->poiUnlinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), favoriteId: $favoriteId);

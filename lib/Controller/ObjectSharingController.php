@@ -115,6 +115,8 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The scope.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for a record the caller cannot read (RBAC + multitenancy on the lookup); scope returns only that readable record's sharing scope.
 	 */
 	#[NoAdminRequired]
 	public function scope(string $register, string $schema, string $id): JSONResponse {
@@ -131,6 +133,8 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The stored block, or an error.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for an unreadable record; ObjectSharingService::setScope then calls requireOwnerOrAdmin (403 for anyone but the owner or an admin).
 	 */
 	#[NoAdminRequired]
 	public function setScope(string $register, string $schema, string $id): JSONResponse {
