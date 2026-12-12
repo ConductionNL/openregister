@@ -146,4 +146,24 @@ class OdtHouseStyleTest extends TestCase {
 		$this->assertNotNull($style);
 		$this->assertSame(['https://example.org/privacy'], $style->footerLines);
 	}
+
+	public function testWithFontsKeepsTheLastFontOfARole(): void {
+		require_once __DIR__ . '/OdtFontTest.php';
+		$first = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Eerste', OdtFontTest::sfnt());
+		$last = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Laatste', OdtFontTest::sfnt());
+
+		$style = OdtHouseStyle::withFonts(null, [$first, $last]);
+
+		$this->assertSame($last, $style?->headingFont);
+		$this->assertNull($style->bodyFont);
+	}
+
+	public function testOnlyTheFooterLinksMakeAStyle(): void {
+		$style = OdtHouseStyle::fromProfile(profile: ['colours' => 'rood', 'footer' => ['accessibilityUrl' => ' https://example.org/a11y ', 'privacyUrl' => '']]);
+
+		$this->assertNotNull($style);
+		$this->assertNull($style->headBackground);
+		$this->assertSame(['https://example.org/a11y'], $style->footerLines);
+		$this->assertNull(OdtHouseStyle::fromProfile(profile: ['footer' => ['lines' => ['', '  '], 'privacyUrl' => 42]]));
+	}
 }//end class

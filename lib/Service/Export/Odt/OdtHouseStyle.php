@@ -94,16 +94,8 @@ final class OdtHouseStyle {
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function withFonts(?self $style, array $fonts): ?self {
-		$heading = null;
-		$body = null;
-		foreach ($fonts as $font) {
-			if ($font->role === OdtFont::ROLE_HEADING) {
-				$heading = $font;
-			} else if ($font->role === OdtFont::ROLE_BODY) {
-				$body = $font;
-			}
-		}
-
+		$heading = self::fontOfRole(fonts: $fonts, role: OdtFont::ROLE_HEADING);
+		$body = self::fontOfRole(fonts: $fonts, role: OdtFont::ROLE_BODY);
 		if ($heading === null && $body === null) {
 			return $style;
 		}
@@ -117,6 +109,25 @@ final class OdtHouseStyle {
 			bodyFont: $body
 		);
 	}//end withFonts()
+
+	/**
+	 * The last of the fonts read for a role, or null when none was.
+	 *
+	 * @param list<OdtFont> $fonts The fonts that could be embedded.
+	 * @param string        $role  OdtFont::ROLE_HEADING or OdtFont::ROLE_BODY.
+	 *
+	 * @return OdtFont|null
+	 */
+	private static function fontOfRole(array $fonts, string $role): ?OdtFont {
+		$found = null;
+		foreach ($fonts as $font) {
+			if ($font->role === $role) {
+				$found = $font;
+			}
+		}
+
+		return $found;
+	}//end fontOfRole()
 
 	/**
 	 * A style with the logo added, or the style unchanged when there is no logo.
@@ -163,9 +174,28 @@ final class OdtHouseStyle {
 		}
 
 		$colours = self::section(profile: $profile, key: 'colours');
-		$footer = self::section(profile: $profile, key: 'footer');
+		$style = new self(
+			headBackground: self::colour(value: ($colours['primary'] ?? null)),
+			headText: self::colour(value: ($colours['primaryText'] ?? null)),
+			footerLines: self::footerLines(footer: self::section(profile: $profile, key: 'footer'))
+		);
 
-		$lines = [];
+		if ($style->carriesNothing() === true) {
+			return null;
+		}
+
+		return $style;
+	}//end fromProfile()
+
+	/**
+	 * The footer lines of the profile's footer section: its `lines`, then the
+	 * accessibility and privacy links, each checked, at most MAX_FOOTER_LINES.
+	 *
+	 * @param array<string, mixed> $footer The footer section.
+	 *
+	 * @return list<string>
+	 */
+	private static function footerLines(array $footer): array {
 		$candidates = ($footer['lines'] ?? []);
 		if (is_array($candidates) === false) {
 			$candidates = [];
@@ -173,25 +203,26 @@ final class OdtHouseStyle {
 
 		$candidates[] = ($footer['accessibilityUrl'] ?? null);
 		$candidates[] = ($footer['privacyUrl'] ?? null);
+
+		$lines = [];
 		foreach ($candidates as $candidate) {
 			$line = self::line(value: $candidate);
-			if ($line !== null && count($lines) < self::MAX_FOOTER_LINES) {
+			if ($line !== null) {
 				$lines[] = $line;
 			}
 		}
 
-		$style = new self(
-			headBackground: self::colour(value: ($colours['primary'] ?? null)),
-			headText: self::colour(value: ($colours['primaryText'] ?? null)),
-			footerLines: $lines
-		);
+		return array_slice($lines, 0, self::MAX_FOOTER_LINES);
+	}//end footerLines()
 
-		if ($style->headBackground === null && $style->headText === null && $style->footerLines === []) {
-			return null;
-		}
-
-		return $style;
-	}//end fromProfile()
+	/**
+	 * Whether this style has no colour and no footer line to apply.
+	 *
+	 * @return bool
+	 */
+	private function carriesNothing(): bool {
+		return $this->headBackground === null && $this->headText === null && $this->footerLines === [];
+	}//end carriesNothing()
 
 	/**
 	 * One array section of the profile, or an empty array.
