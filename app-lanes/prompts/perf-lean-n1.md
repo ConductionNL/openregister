@@ -71,3 +71,8 @@ CPU PER REQUEST IS THE LOAD METRIC (checker coordinator, 12 Dec, after the first
 - A change that only waits less (fewer round trips, caching I/O) helps the 1-user grade but not the load grade. A change that does less work (fewer PHP objects built, less boot, fewer listeners, no session, less JSON work, smaller rendering) helps both.
 - The default path still runs the full OC::init() on every request.
 Report relative wording only.
+
+PHASE 3 WORK ITEMS (from local-lab-or's CPU profile of the default path, 12 Dec; its queue NOTEs give detail):
+1. No session writes by OpenRegister on token requests. TenantQuotaMiddleware -> OrganisationService::getActiveOrganisation writes the encrypted session twice per request, and its session cache can never hit for a token. Memoise per request, or cache the active organisation per user and token in the distributed cache. This is the cheapest large CPU cut on our side.
+2. The rest of the session cost comes from Nextcloud core (base.php: CSRF token for the CSP nonce, OC_Util::checkServer). Write it up as an upstream proposal draft in ~/sig-lanes/inbox/upstream-nextcloud/ (the laptop copies it to Ruben). Ruben files upstream himself.
+3. Boot for 47 apps: OpenRegister's own register() is the largest single app in it. Make it lazier.

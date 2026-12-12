@@ -31,3 +31,8 @@ CPU PER REQUEST IS THE LOAD METRIC (checker coordinator, 12 Dec, after the first
 - A change that only waits less (fewer round trips, caching I/O) helps the 1-user grade but not the load grade. A change that does less work (fewer PHP objects built, less boot, fewer listeners, no session, less JSON work, smaller rendering) helps both.
 - The default path still runs the full OC::init() on every request.
 Report relative wording only.
+
+WORK ITEMS FROM THE CPU PROFILE (local-lab-or, 12 Dec; see its queue NOTEs):
+1. The ObjectCreatedEvent fan-out (21 listeners) is the largest part of MagicMapper::insertWith: activity publish, webhook lookup, flow lookup, translation projection, metrics, facet and aggregation cache bumps. Cache "this schema has no webhooks, flows or translations" across requests, and skip listener work that does not apply to the schema.
+2. The pre-save dispatch and ObjectIndexMapper::record on create.
+3. 2 of 1,000 seed creates hit the 30 s timeout in the very first concurrent burst: the first-create race may not be fully gone after #14996. Reproduce it with PgBouncer in transaction pooling and fix it.
