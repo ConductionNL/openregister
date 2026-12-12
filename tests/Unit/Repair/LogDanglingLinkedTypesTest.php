@@ -228,4 +228,17 @@ class LogDanglingLinkedTypesTest extends TestCase {
 
 		$this->assertSame([], $warnings);
 	}//end testNonEntityRowsAreSkippedWithoutFatal()
+	/**
+	 * The repair step names what it does in the upgrade output, and reading the
+	 * name loads no schema.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItLogs(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$step = new LogDanglingLinkedTypes(registry: $this->registry, container: $this->container, logger: $this->logger);
+
+		$this->assertSame('Log schemas with linkedTypes referencing unregistered integrations', $step->getName());
+	}//end testTheStepNamesWhatItLogs()
 }//end class
