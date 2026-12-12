@@ -481,4 +481,3 @@ outrank an inherited one for the same purpose.
 - **GIVEN** the same case holding its own point
 - **WHEN** its features are read
 - **THEN** the case's own point is used and the inherited one is marked as superseded
-- @e2e exclude {collector behaviour, covered by unit tests}

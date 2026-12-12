@@ -52,7 +52,6 @@ rather than wrong.
 Adding a spelling to the alias list SHALL be safe; removing one SHALL NOT be
 done without evidence that no producer writes it.
 
-@e2e exclude covered by tests/Unit/Controller/FederationControllerConfidentialityTest.php
 (7 data-provider cases through the private `applyShareVisibility()` filter); the
 filter is reachable only by a REMOTE instance presenting a share token, so there
 is no browser path in this repo's Playwright suite that can reach it.
@@ -111,7 +110,6 @@ behalf for the broader scopes.
 The filter therefore applies to `register`, `schema` and `query` scopes only,
 where breadth IS the grant and confidentiality is the only remaining guard.
 
-@e2e exclude covered by
 tests/Unit/Controller/FederationControllerConfidentialityTest.php::testObjectScopeShareStillBypassesTheGuard;
 same reason as above — the serving surface answers a remote instance holding a
 share token, not a browser session.

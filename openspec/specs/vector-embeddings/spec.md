@@ -375,21 +375,18 @@ optional parameter at the end):
 - **GIVEN** an agent user who can read the register `beleid` and two of three files in a knowledge folder
 - **WHEN** hermiq calls `searchSemantic("parkeervergunning", 10, [<beleid view>])` as that user
 - **THEN** the rows come from `beleid` objects and the two readable files only, ranked by similarity
-- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.1}
 
 #### Scenario: the file search route no longer leaks other users' files
 
 - **GIVEN** a file of another user that was vectorised
 - **WHEN** a user calls `POST /api/search/files/semantic` with a query that matches it
 - **THEN** that file is not in the results
-- @e2e exclude {API contract; covered by FileSearchControllerTest in task 2.2}
 
 #### Scenario: no embedding provider
 
 - **GIVEN** an instance without an embedding provider
 - **WHEN** hermiq calls `isAvailable()`
 - **THEN** it is false, and hermiq keeps its keyword search
-- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.1}
 
 ### Requirement: A caller can narrow a vector search to files
 
@@ -400,4 +397,3 @@ optional parameter at the end):
 - **GIVEN** files 10 and 30 are vectorised and the caller can read both
 - **WHEN** hermiq calls `searchHybrid("plan", 10, [], [10])`
 - **THEN** only passages of file 10 come back, and no object row
-- @e2e exclude {specified only; covered by VectorSearchFacadeTest in task 3.3}

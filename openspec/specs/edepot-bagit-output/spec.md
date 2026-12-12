@@ -39,7 +39,6 @@ the tag files, and the SIP content (per-object MDTO XML, metadata JSON, and payl
 
 #### Scenario: Manifest completeness is enforced
 
-@e2e exclude unchecksummable payload — a payload file that cannot be read is not reachable through the UI or API; covered by PHPUnit SipPackageBuilderTest (the build fails, no bag is handed to a transport).
 
 - **WHEN** the builder assembles a bag and any payload file cannot be checksummed
 - **THEN** the build fails (no bag with an incomplete manifest is ever handed to a transport)

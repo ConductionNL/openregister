@@ -34,7 +34,6 @@ tried and why it failed.
 - **GIVEN** the same schema with a second entry matching `{ "assignees": { "$contains": "$userId" } }`
 - **WHEN** a user named in `assignees` but not in `assignee` lists cases and then finds one by uuid
 - **THEN** both answer the same set, and neither admits a case that names neither
-- @e2e exclude {the layer-agreement assertion is a unit test on MagicRbacHandler against PermissionHandler}
 
 #### Scenario: a stranger is refused, and the refusal is the least privileged probe
 
@@ -59,14 +58,12 @@ schema says `open`.
 - **GIVEN** a schema with no `onUndecidable`
 - **WHEN** the access evaluation cannot resolve the object
 - **THEN** access is refused and a warning names the object and the missing input
-- @e2e exclude {an injected resolution failure is a unit test, not a browser path}
 
 #### Scenario: a schema that says open is honoured and still logged
 
 - **GIVEN** a schema declaring `onUndecidable: open`
 - **WHEN** the same evaluation cannot resolve the object
 - **THEN** access is granted and a warning still names the object and the missing input
-- @e2e exclude {as above}
 
 ### Requirement: The issuer of a grant holds the access they issued from
 
@@ -84,14 +81,12 @@ Access SHALL NOT be inferred from any other property of any other object. A
 - **GIVEN** a user who issued a read grant on an object they could reach
 - **WHEN** the schema rule that once admitted them stops matching
 - **THEN** they still read that object, because their own grant stands
-- @e2e exclude {issuer derive and revoke are unit-tested in ObjectGrantIssuerTest; the e2e probe covers the declared rule only}
 
 #### Scenario: revoking the grant revokes the issuer's derived access
 
 - **GIVEN** the same user and grant
 - **WHEN** the grant is revoked
 - **THEN** the issuer is refused on that object
-- @e2e exclude {as above}
 
 ### Requirement: A grant is validated before it is issued
 
@@ -110,7 +105,6 @@ A validator with no production caller SHALL be removed rather than kept.
 
 - **WHEN** a caller issues a grant naming a verb they do not themselves hold
 - **THEN** issuance is refused naming that verb
-- @e2e exclude {as above}
 
 ### Requirement: An app can ask one question instead of guessing
 
@@ -126,4 +120,3 @@ cannot drift from what the read path does.
 - **GIVEN** an object an ordinary user may not read
 - **WHEN** the app asks whether that user may read it, and then reads it as that user
 - **THEN** the answer is no and the read is refused
-- @e2e exclude {specs only in this change; the agreement assertion is a unit test over both paths}

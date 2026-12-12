@@ -405,13 +405,11 @@ This widens the governed facade surface from two public methods to three
 - **GIVEN** any registered tool
 - **WHEN** `listTools()` is called
 - **THEN** each descriptor MUST carry only `name`, `description` and `parameters`
-- @e2e exclude asserted in `ToolRegistryFacadeTest`
 
 #### Scenario: Every described tool is distinguishable
 - **GIVEN** the full registry
 - **WHEN** `describeTools()` is called
 - **THEN** every `app | tool | right` label MUST be distinct
-- @e2e exclude asserted in `ToolRegistryFacadeTest`
 
 ### Requirement: REQ-DERIVED-003 — Hand-written provider tools take precedence over derived tools
 
@@ -692,7 +690,6 @@ invocation behavior.
 - **WHEN** the descriptor is built and its reach resolved
 - **THEN** the descriptor MUST NOT carry a `reach` key
 - **AND** `ToolReachResolver::resolve('dossiq.reassignCase', $descriptor)` MUST return `external`
-@e2e exclude Fail-closed default reachable only by constructing a descriptor; asserted by unit tests.
 
 #### Scenario: An unrecognised reach is rejected at scan time
 - **GIVEN** a method `#[McpTool(reach: 'everyone')]`
@@ -706,7 +703,6 @@ invocation behavior.
 - **WHEN** it is read from `McpToolsService::listTools()` and from `ToolRegistryFacade::listTools()`
 - **THEN** `ToolReachResolver::resolve()` MUST return `user` for both entries
 - **AND** `ToolGrantResolver::requiresGrant()` MUST return false for a tool that is also read-only
-@e2e exclude Wiring assertion through the real registry, bridge and facade chain; asserted by AttributeToolDualSurfaceTest.
 
 ### Requirement: REQ-ATTR-007 — A curated attribute tool forwards free-form annotations
 
@@ -716,7 +712,6 @@ invocation behavior.
 - **GIVEN** app `dossiq` exposes `#[McpTool(scope: 'create', action: 'create', annotations: ['citizenIntake' => true])] fileCase(string $title)`
 - **WHEN** the descriptor is read from `McpToolsService::listTools()` and from `ToolRegistryFacade::listTools()`
 - **THEN** both entries MUST carry `annotations: {citizenIntake: true}`, `scope: 'create'` and `action: 'create'`
-@e2e exclude Wiring assertion through the real registry, bridge and facade chain; asserted by AttributeToolDualSurfaceTest.
 
 #### Scenario: No declaration, no key
 - **GIVEN** a method `#[McpTool(scope: 'update')] reassignCase(string $id)`

@@ -37,5 +37,4 @@ ignored when resuming.
 - **WHEN** execution continues
 - **THEN** the run resumes from its stored marking, not from any start node
 
-@e2e exclude engine-level — covered by FlowEngineTest and live-verified on 8080;
 the interactive run-from-here surface is a separate change
