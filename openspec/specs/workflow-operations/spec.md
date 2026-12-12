@@ -264,7 +264,6 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 - AND each entry MUST show: timestamp, objectUuid, status (color-coded), duration, and a link to the full detail
 
 #### Scenario: Test hook button in UI
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a hook is configured with engine and workflowId
 - WHEN the admin clicks "Test" on the hook row
