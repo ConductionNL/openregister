@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "e5eff3906ec6",
+ "generated_on": "76d78f97cbfd",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -328,6 +328,7 @@
   "lib/Controller/EntityRelationsController.php -> lib/Db/EntityRelation.php",
   "lib/Controller/EntityRelationsController.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/FederatedConfigController.php -> lib/Controller/Support/ControllerSession.php",
+  "lib/Controller/FederationController.php -> lib/Service/Federation/CreatorPropertyFilter.php",
   "lib/Controller/FederationController.php -> lib/Service/WriteCause.php",
   "lib/Controller/FlowLinksController.php -> lib/Controller/Support/LinkedSourceResponses.php",
   "lib/Controller/FlowLinksController.php -> lib/Controller/Support/ObjectLinkRoute.php",
@@ -434,6 +435,7 @@
   "lib/Controller/Support/EntityRelationsMappers.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/Support/EntityRelationsPlatform.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/FederatedConfigControllerServices.php -> lib/Controller/Support/ControllerSession.php",
+  "lib/Controller/Support/FederationControllerServices.php -> lib/Service/Federation/CreatorPropertyFilter.php",
   "lib/Controller/Support/FlowNodeRunControllerServices.php -> lib/Controller/Support/DsarCasePlatform.php",
   "lib/Controller/Support/FlowNodeRunExecution.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/FlowRunAccess.php -> lib/Service/OrganisationServiceInterface.php",
@@ -845,6 +847,8 @@
   "lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php -> lib/Service/WriteCause.php",
   "lib/Mcp/BuiltIn/SchemaDerivedToolServices.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Mcp/BuiltIn/SchemasToolProvider.php -> lib/Service/Rbac/DefinitionWriteRightsInterface.php",
+  "lib/Mcp/BuiltIn/SchemasToolProvider.php -> lib/Service/Rbac/RbacChecks.php",
+  "lib/Mcp/BuiltIn/SchemasToolProvider.php -> lib/Service/Rbac/RbacRuleChecks.php",
   "lib/Mcp/BuiltIn/ToolInvocationAudit.php -> lib/Db/AuditTrail/AuditedObject.php",
   "lib/Mcp/BuiltIn/ToolInvocationAudit.php -> lib/Db/AuditTrail/ToolInvocation.php",
   "lib/Mcp/BuiltIn/ToolInvocationAudit.php -> lib/Db/AuditTrailMapperInterface.php",

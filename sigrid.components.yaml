@@ -1519,7 +1519,6 @@ components:
       - ".*/lib/Service/Rbac/RoleBlockExpander[.]php"
       - ".*/lib/Service/Rbac/RuleColumns[.]php"
       - ".*/lib/Service/Rbac/RuleOrigin[.]php"
-      - ".*/lib/Service/Rbac/SchemaAuthorizationRules[.]php"
       - ".*/lib/Service/Rbac/SchemaManageGate[.]php"
       - ".*/lib/Service/Rbac/SchemaManageGateInterface[.]php"
       - ".*/lib/Service/Rbac/SchemaPermissionCheck[.]php"
