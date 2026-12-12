@@ -503,13 +503,12 @@ annotated `@NoAdminRequired` + `@NoCSRFRequired`.
 - **AND** it MUST require no admin role and no CSRF token
 
 ### Requirement: Subsystem Administration Dials
-The system SHALL expose admin-gated operational dials for cache, object validation, and
-security rate limiting. `CacheSettingsController` provides cache statistics, granular
+The system SHALL expose admin-gated operational dials for cache and object validation. `CacheSettingsController` provides cache statistics, granular
 cache clearing (`all`/`object`/`schema`/`facet`/`distributed`/`names`), names-cache
 warmup, a configurable warmup interval (`0` to disable, otherwise `>= 300s`), and Nextcloud
 app-store cache invalidation. `ValidationSettingsController` provides whole-corpus object
-validation, mass re-save validation, and a memory-usage prediction. `SecuritySettingsController`
-provides clearing of IP, user, and combined rate limits.
+validation, mass re-save validation, and a memory-usage prediction. No endpoint clears
+IP or user lockouts: the app keeps no login lockout of its own, so there is nothing to clear.
 
 #### Scenario: Clear a specific cache type
 - **GIVEN** an admin posts `{type: "facet"}` to the cache-clear endpoint
@@ -526,10 +525,9 @@ provides clearing of IP, user, and combined rate limits.
 - **THEN** it MUST delegate to `SettingsService::massValidateObjects()` and return per-batch save statistics
 - **AND** invalid parameters MUST produce HTTP 400
 
-#### Scenario: Clear IP rate limit requires an IP
-- **WHEN** `SecuritySettingsController::clearIpRateLimits` runs without an `ip` param
-- **THEN** it MUST return HTTP 400 with an `error` field
-- **AND** a valid request MUST delegate to `SecurityService::clearIpRateLimits()` and log the admin action
+#### Scenario: No lockout reset endpoint exists
+- **WHEN** an administrator posts to `/api/settings/security/unblock-ip`, `/api/settings/security/unblock-user` or `/api/settings/security/unblock`
+- **THEN** no route MUST answer it, because no app-owned login lockout exists to clear
 
 ### Requirement: Integration Administration Endpoints
 The system SHALL expose admin-gated endpoints for configuring external integration

@@ -4053,7 +4053,7 @@ Db/MappingMapperInterface.php,,Db,,,,,Integrations
 Db/MigrationPackMapperInterface.php,,Db,,,,,Configuration
 Db/NewRowStamps.php,,Db,,,,,Compliance
 Db/ObjectEntity/ObjectEntityFieldTypes.php,,Db,,,,,Kernel
-Db/ObjectLinkTypesTrait.php,,Db,,,,,Kernel
+Db/ObjectLinkTypesTrait.php,,Db,,,,,Core
 Db/ObjectReadState/ReadStateScope.php,,Db,,,,,Core
 Db/ObjectReadStateMapperInterface.php,,Db,,,,,Core
 Db/ObjectRelationMapperInterface.php,,Db,,,,,Core
@@ -5003,7 +5003,7 @@ Service/Export/ExportPage.php,,Service,,,,,Configuration
 Service/Export/PublicExportResult.php,,Service,,,,,Configuration
 Service/Export/PublicExportService.php,,Service,,,,,Configuration
 Service/Export/SheetTitle.php,,Service,,,,,Configuration
-Service/Export/SpreadsheetCell.php,,Service,,,,,Kernel
+Service/Export/SpreadsheetCell.php,,Service,,,,,Core
 Contract/ObjectFileReaderInterface.php,4,Contract,Contract,Contract/ObjectFileReaderInterface.php,1,,Kernel
 Service/File/ObjectFileReader.php,14,Service,Service,Service/File/ObjectFileReader.php,0,,Core
 Controller/FileEntityRelationsController.php,,Controller,,,,,Processes
@@ -5709,7 +5709,5 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
-Controller/Support/LinkedSourceActions.php,,Controller,,,,,Kernel
-Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Kernel
-Controller/Support/RegisterUpdate.php,,Controller,,,,,Kernel
-Service/Rbac/GrantLookup.php,,Service,,,,,Kernel
+Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
+Controller/FlowPinController.php,,Controller,,,,,Processes
