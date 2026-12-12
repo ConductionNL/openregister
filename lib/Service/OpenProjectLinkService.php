@@ -132,6 +132,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 * @return OpenProjectLink The persisted link row.
 	 *
 	 * @throws Exception On missing user (401), duplicate (409),
+	 *                   a work package OpenProject does not know (404),
 	 *                   OpenConnector/source unavailable (503).
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
@@ -147,10 +148,12 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 
 		// Best-effort metadata fetch — when the source is unconfigured /
 		// down we still persist the link with the id so the row survives,
-		// then refresh later (wave-5.2 graceful degradation).
+		// then refresh later (wave-5.2 graceful degradation). When OpenProject
+		// answers that the work package does not exist, the link is refused.
 		$info = $this->fetchWorkPackage(
 			ref: new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid),
-			workPackageId: $workPackageId
+			workPackageId: $workPackageId,
+			refuseMissing: true
 		);
 
 		$link = $this->hydrateLink(workPackageId: $workPackageId, info: ($info ?? ['subject' => '#' . $workPackageId]));
@@ -490,10 +493,13 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
 	 * @param int       $workPackageId OpenProject work-package id.
+	 * @param bool      $refuseMissing Throw 404 when OpenProject answers that the work package does not exist.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @throws Exception When $refuseMissing is set and OpenProject answers 404/410.
 	 */
-	private function fetchWorkPackage(ObjectRef $ref, int $workPackageId): ?array {
+	private function fetchWorkPackage(ObjectRef $ref, int $workPackageId, bool $refuseMissing=false): ?array {
 		if ($this->isOpenConnectorAvailable() === false) {
 			return null;
 		}
@@ -504,6 +510,13 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 				ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
 				entityId: (string)$workPackageId
 			);
+		} catch (ProviderUnavailableException $e) {
+			if ($refuseMissing === true && $e->isUpstreamNotFound() === true) {
+				throw new Exception('OpenProject work package not found', 404);
+			}
+
+			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
+			return null;
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
 			return null;
