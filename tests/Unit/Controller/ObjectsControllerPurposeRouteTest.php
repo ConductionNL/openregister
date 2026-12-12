@@ -51,6 +51,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait
  * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerPurposeRouteTest extends TestCase {
 
