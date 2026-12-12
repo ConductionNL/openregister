@@ -47,7 +47,6 @@ own; every one of those belongs to `flow-tasks`.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
-- @e2e exclude covered by UserTaskNode unit tests over a resumed context
 
 #### Scenario: An empty branch creates nothing
 
@@ -81,14 +80,12 @@ never as the cast of an array.
 - **WHEN** the run reaches it with a case that has no `assignee`
 - **THEN** the task MUST be assigned to the group `behandelaars`
 - **AND** only members of `behandelaars` MUST be able to answer it
-- @e2e exclude covered by UserTaskItemPerformers unit tests
 
 #### Scenario: A case with a handler goes to the handler
 
 - **GIVEN** the same step
 - **WHEN** the run reaches it with a case whose `assignee` is `sanne`
 - **THEN** the task MUST be assigned to `sanne`
-- @e2e exclude covered by UserTaskItemPerformers unit tests
 
 ### Requirement: The run continues on task TERMINALITY, never on a nudge
 
@@ -130,7 +127,6 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node whose task is unclaimed
 - **WHEN** a pool member claims it
 - **THEN** the run MUST remain suspended
-- @e2e exclude covered by UserTaskNode unit tests over a claimed task
 
 #### Scenario: The resume endpoint cannot answer for a performer
 
@@ -146,10 +142,8 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
-- @e2e exclude covered by a unit test asserting the thrown suspension
 
 #### Scenario: The wake carries the outcome bag
-- @e2e exclude bridge payload, covered by PHPUnit (FlowTaskBridgeTest)
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its task is completed with outcome `approved` by `alice`
 - **THEN** the run's signal slot SHALL hold the task's outcome bag, with `outcome: approved` and `completedBy: alice`
@@ -200,7 +194,6 @@ was collected and then discarded.
 - **WHEN** the run continues
 - **THEN** the item payload MUST name the delegate as the completing
   identity and the assignee as the on-behalf-of identity
-- @e2e exclude covered by UserTaskNode unit tests over a delegated
   completion
 
 #### Scenario: A form answer reaches the following step
@@ -210,14 +203,12 @@ was collected and then discarded.
 - **THEN** the items leaving the step MUST carry `answers.reason` and
   `answers.amount`
 - **AND** a Switch on `answers.reason` MUST be able to route on it
-- @e2e exclude {the answers bag on items leaving a user-task step is engine item data a switch reads, not laid out on any screen; PHPUnit UserTaskNodeTest::testWhatThePerformerFilledInReachesTheFollowingStep}
 
 #### Scenario: A step with no form yields an empty answers set
 
 - **GIVEN** a user-task step declaring no form
 - **WHEN** it is completed
 - **THEN** the bag MUST carry `answers` as an empty set, not omit it
-- @e2e exclude {an empty answers set on items leaving a user-task step is engine item data with nothing to show; PHPUnit UserTaskNodeTest::testAStepWithNoFormStillCarriesAnEmptyAnswersSet}
 
 ### Requirement: A rejecting outcome is a branch, not a failure
 
@@ -241,21 +232,18 @@ person's decision.
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST continue past the node
 - **AND** the run MUST NOT be marked failed
-- @e2e exclude covered by UserTaskNode unit tests
 
 #### Scenario: A flow that opts in stops on a rejection
 
 - **GIVEN** a user-task node with the fail-on-reject setting on
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST end with a reason naming the rejection
-- @e2e exclude covered by UserTaskNode unit tests
 
 #### Scenario: A terminated task is not a rejection
 
 - **GIVEN** a task terminated by expiry rather than completed
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish it from a rejecting completion
-- @e2e exclude covered by UserTaskNode unit tests over a terminated task
 
 ### Requirement: A withdrawn task fails the step when the step opts in
 
@@ -273,14 +261,12 @@ a completed task does, and SHALL be off by default.
 - **GIVEN** a run suspended on a user-task node with `failOnWithdraw: true`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the step MUST fail with an error naming the task as withdrawn
-- @e2e exclude covered by UserTaskNodeTest
 
 #### Scenario: A cancelled task continues a step that did not opt in
 
 - **GIVEN** a run suspended on a user-task node without `failOnWithdraw`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the run MUST continue with `decided: false` in the outcome bag
-- @e2e exclude covered by UserTaskNodeTest
 
 ### Requirement: Several user-task nodes in one flow keep independent state
 
@@ -362,7 +348,6 @@ when the continuation did not finish.
 - **WHEN** the node's configuration is validated
 - **THEN** validation MUST fail with an error naming the value and stating
   that unlimited is spelled `"all"`
-- @e2e exclude covered by UserTaskNode config-validation unit tests
 
 #### Scenario: An oversight veto still applies in-request
 
@@ -371,7 +356,6 @@ when the continuation did not finish.
 - **WHEN** its task is completed
 - **THEN** the run MUST stop with the veto's reason and the check's id
 - **AND** the hop MUST NOT be taken
-- @e2e exclude covered by unit tests with a vetoing oversight check
 
 #### Scenario: A failed continuation does not lose the answer
 
@@ -380,7 +364,6 @@ when the continuation did not finish.
 - **WHEN** its task is completed
 - **THEN** the task MUST remain completed
 - **AND** the completing caller MUST be told the task was accepted
-- @e2e exclude covered by unit tests with an injected downstream failure
 
 ### Requirement: A task whose run or branch has died is terminated, not orphaned
 
@@ -418,14 +401,12 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the first branch's task is completed
 - **THEN** the second branch's task MUST be terminated with a reason naming
   the branch
-- @e2e exclude covered by cancellation-propagation unit tests
 
 #### Scenario: Observing terminality twice terminates once
 
 - **GIVEN** a stopped run whose task was already terminated by propagation
 - **WHEN** the worker observes the run's terminality again
 - **THEN** no second termination MUST be recorded
-- @e2e exclude covered by cancellation-propagation unit tests
 
 ### Requirement: The node describes its own form, served from the node catalog
 
@@ -470,7 +451,6 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **GIVEN** a step saved before this change with `candidateGroups: "juristen"`
 - **WHEN** the step is loaded
 - **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
-- @e2e exclude {reading a step saved with the legacy candidateGroups field needs a stored pre-change flow and happens in node config reading; PHPUnit UserTaskTypedPerformersTest::testTheLegacyCandidateFieldsAreReadAsTheirOwnTypes}
 
 #### Scenario: The catalog serves the node's form
 
@@ -487,7 +467,6 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **WHEN** its configuration is validated
 - **THEN** validation MUST fail with an error saying no performer can be
   resolved
-- @e2e exclude covered by UserTaskNode config-validation unit tests
 
 ### Requirement: The signal node keeps machine-to-machine work
 
@@ -510,7 +489,6 @@ continue an awaiting signal node.
   capability
 - **WHEN** it is run and signalled
 - **THEN** it MUST behave identically to before
-- @e2e exclude regression covered by the existing AwaitSignalNode tests
 
 #### Scenario: The two wait mechanisms do not answer each other
 
@@ -520,7 +498,6 @@ continue an awaiting signal node.
   delivered
 - **THEN** the user task MUST remain non-terminal and the run MUST remain
   suspended
-- @e2e exclude covered by unit tests over a mixed flow
 
 ### Requirement: A step may attach its task to a declared subject
 
@@ -588,7 +565,6 @@ was ever asked.
 - **AND** the run MUST suspend until that task is terminal
 - **AND** the outcome MUST reach the following steps in the ordinary outcome
   bag
-- @e2e exclude {an agent performer is asked through a PHP event an agent app listens for, with no agent on a test instance; PHPUnit UserTaskAgentPerformerTest::testAnAgentPerformerIsAskedWithItsPrompt, ::testTheEventCarriesTheTaskTheAgentMustComplete and UserTaskNodeTest::testACompletedTaskContinuesWithTheOutcomeOnEveryItem}
 
 #### Scenario: An unanswered agent task can be given to a person
 
@@ -596,7 +572,6 @@ was ever asked.
 - **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
 - **THEN** alice MUST be able to answer it
 - **AND** the reassignment MUST be recorded on the task's audit
-- @e2e exclude {the task page has no reassign action and an agent-performed task needs an agent app, so reassignment is an API contract; PHPUnit FlowRunAssigneeTypedTest::testAnAgentTaskReassignedToAPersonIsAnswerableByThatPerson and TaskServiceTest::testAssignAndReassignSetTheHolder}
 
 ### Requirement: A step that names nobody is refused before it can run
 
@@ -619,4 +594,3 @@ would make a flow unauthorable for a reason that has nothing to do with it.
 - **THEN** the save MUST be refused
 - **AND** a step naming an existing but empty group MUST save without
   complaint
-- @e2e exclude {an unknown performer type is refused by save-time node validation that needs a type with no registered resolver; PHPUnit UserTaskTypedPerformersTest::testAnUnknownTypeIsRefusedAtSaveNamingTypeAndId and ::testAKnownTypeThatResolvesToNobodyStillSaves}

@@ -449,14 +449,12 @@ parent SHALL answer with the root alone.
 - **AND** a holding with two subsidiaries, one of which has a subsidiary of its own
 - **WHEN** a client reads the tree of the holding
 - **THEN** it gets four nodes with levels 0, 1, 1 and 2, each with its name and parent
-- @e2e exclude {API read, covered by ObjectTreeServiceTest with a real schema fragment}
 
 #### Scenario: a cycle in the data ends the walk
 
 - **GIVEN** three organisations whose parents form a cycle
 - **WHEN** a client reads the tree of one of them
 - **THEN** each organisation appears once and the answer returns
-- @e2e exclude {cycle guard, covered by ObjectTreeServiceTest}
 
 #### Scenario: a level wider than the node cap is not read in full
 
@@ -464,7 +462,6 @@ parent SHALL answer with the root alone.
 - **WHEN** a client reads the holding's tree
 - **THEN** the level is read with a row limit of at most one more than the cap still admits, never in full
 - **AND** `truncated` is true with `truncatedBy` `cap`
-- @e2e exclude {work bound, covered by ObjectTreeServiceTest}
 
 #### Scenario: a depth below the tree's height is reported
 
@@ -472,7 +469,6 @@ parent SHALL answer with the root alone.
 - **WHEN** a client reads its tree with depth 1
 - **THEN** it gets the holding and its two subsidiaries
 - **AND** `truncated` is true with `truncatedBy` `depth`
-- @e2e exclude {bound logic, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree read honours the caller's read access (REQ-OTR-002)
 
@@ -486,14 +482,12 @@ SHALL be answered with 404 before anything is walked.
 - **GIVEN** the holding of REQ-OTR-001 and a user who may read the holding, the second subsidiary and the grandchild, but not the first subsidiary
 - **WHEN** that user reads the holding's tree
 - **THEN** only the holding and the second subsidiary are returned
-- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest; a live check is task 3.1}
 
 #### Scenario: an unreadable root is not found
 
 - **GIVEN** an organisation the user may not read
 - **WHEN** the user requests its tree
 - **THEN** the answer is 404 and no level is read
-- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
 
 #### Scenario: a failing access check is an incomplete tree
 
@@ -501,14 +495,12 @@ SHALL be answered with 404 before anything is walked.
 - **WHEN** a client reads the holding's tree
 - **THEN** no subsidiary is returned
 - **AND** `truncated` is true with `truncatedBy` `unreadable`, not `null`
-- @e2e exclude {fail-closed path, covered by ObjectTreeServiceTest}
 
 #### Scenario: the topmost ancestor does not name a hidden parent
 
 - **GIVEN** a subsidiary below a parent the caller may read, which is below a grandparent the caller may not
 - **WHEN** the caller reads the subsidiary's ancestors
 - **THEN** the parent is returned with `parent` null
-- @e2e exclude {RBAC pruning, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree carries only what the caller may read of an object's properties (REQ-OTR-003)
 
@@ -523,7 +515,6 @@ and descendant, and `fields` is a projection of that result.
 - **GIVEN** a schema property `secret` with `writeOnly: true` and a property the caller's groups may not read
 - **WHEN** the caller reads the tree with both names in `fields`
 - **THEN** neither value is returned on any node
-- @e2e exclude {redaction seam, covered by ObjectTreeServiceTest}
 
 ### Requirement: The tree read honours doelbinding (REQ-OTR-004)
 
@@ -536,7 +527,6 @@ object read answers, after the read check and before anything is walked.
 - **GIVEN** a schema that requires a declared purpose and a caller who may read the object
 - **WHEN** the caller reads the tree without a purpose
 - **THEN** the answer is 403 and no level is read
-- @e2e exclude {covered by ObjectRelationsControllerTreeTest}
 
 ### Requirement: A reference property declares how it reads from both sides
 
@@ -557,7 +547,6 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** a schema declaring `x-openregister-relation-types: [{key: "blocks", label: "blocks", inverseLabel: "blocked by"}]` and two properties with `type: "blocks"`
 - **WHEN** the schema is saved and read back
 - **THEN** both properties resolve to the same label pair
-- @e2e exclude {a schema read with no object in it; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php}
 
 ### Requirement: Relation rows carry the property and the label for each direction
 
@@ -577,7 +566,6 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** a property `owner` with a `$ref` and no relation annotation
 - **WHEN** `GET .../used` is called on the referenced object
 - **THEN** the row carries property `owner`, the property's title as label and "referenced by" as the inverse label
-- @e2e exclude {needs a second schema declaring nothing, which the e2e register does not carry; asserted in tests/Unit/Service/Relation/RelationTypeResolverTest.php and tests/Unit/Service/Object/RelationHandlerLabelsTest.php}
 
 ### Requirement: A split keeps its provenance, and a relation may declare inheritance (REQ-RTI-003)
 
@@ -624,7 +612,6 @@ sides, and removing the text SHALL remove the row.
 - **GIVEN** a declared reference pattern and a note naming another object
 - **WHEN** the note is saved
 - **THEN** both objects hold a typed relation, and deleting the text removes it
-- @e2e exclude {the pattern resolution that turns a note into a reference is owned by timeline-entries-are-records; this change owns the row, driven over HTTP in tests/newman/openregister-relation-types.postman_collection.json and asserted in tests/Unit/Service/Relation/ObjectRelationServiceTest.php}
 
 ### Requirement: The relation graph is readable and exportable within a bounded depth (REQ-RTI-005)
 
@@ -665,14 +652,12 @@ report truncation by depth or by cap exactly as the graph read does.
 - **GIVEN** a reachable object the caller has no read access to
 - **WHEN** the affected set is read
 - **THEN** that object is not in the answer
-- @e2e exclude {access evaluation, covered by unit tests}
 
 #### Scenario: a truncated answer says so
 
 - **GIVEN** a graph deeper than the administered maximum
 - **WHEN** the affected set is read
 - **THEN** the answer is bounded and marked truncated
-- @e2e exclude {traversal bound, covered by unit tests}
 
 ### Requirement: A branch of the walk is pruned, and the prune is reported (REQ-RTE-002)
 
@@ -716,7 +701,6 @@ is read from.
 - **GIVEN** a relationship type declaring person at both ends
 - **WHEN** a relationship is created with an organisation at one end
 - **THEN** it is refused with HTTP 422 naming that end
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: an ended relationship stops being current
 

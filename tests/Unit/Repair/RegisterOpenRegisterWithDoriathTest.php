@@ -62,6 +62,9 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 		return [
 			'keypair generation' => ['openssl_pkey_new', 'RSA keypair generation failed'],
 			'public key export' => ['openssl_pkey_get_details', 'RSA public key export failed'],
+			'private key export' => ['openssl_pkey_export', 'RSA private key export failed'],
+			'CSR generation' => ['openssl_csr_new', 'CSR generation failed'],
+			'CSR export' => ['openssl_csr_export', 'CSR export failed'],
 		];
 	}
 
