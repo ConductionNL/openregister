@@ -72,6 +72,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
 class MagicMapperFilterReadableUuidsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;

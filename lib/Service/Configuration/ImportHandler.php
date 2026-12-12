@@ -5250,19 +5250,11 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function applicationRegisterDetails(array $data, string $appId): ?array {
+		if ($this->wantsApplicationRegister(data: $data, appId: $appId) === false) {
+			return null;
+		}
+
 		$xOpenregister = $data['x-openregister'] ?? [];
-		if (($xOpenregister['type'] ?? null) !== 'application') {
-			return null;
-		}
-
-		if (self::declaresOwnRegisters(data: $data) === true) {
-			$this->logger->debug(
-				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
-			);
-			return null;
-		}
-
 		$slug = $xOpenregister['app'] ?? $appId;
 		if (is_string($slug) === false || $slug === '') {
 			$this->logger->warning(
@@ -5272,13 +5264,55 @@ class ImportHandler {
 			return null;
 		}
 
+		return ['slug' => $slug] + self::applicationRegisterLabels(data: $data, appId: $appId);
+	}//end applicationRegisterDetails()
+
+	/**
+	 * Whether a configuration asks for an application register: it is of type
+	 * `application` and declares no registers of its own (which is logged).
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier.
+	 *
+	 * @return bool True when the application register is wanted.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function wantsApplicationRegister(array $data, string $appId): bool {
+		if (($data['x-openregister']['type'] ?? null) !== 'application') {
+			return false;
+		}
+
+		if (self::declaresOwnRegisters(data: $data) === true) {
+			$this->logger->debug(
+				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
+			);
+			return false;
+		}
+
+		return true;
+	}//end wantsApplicationRegister()
+
+	/**
+	 * The title and description of the application register: the document's info first, then x-openregister.
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier, the fallback title.
+	 *
+	 * @return array{title: mixed, description: mixed}
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function applicationRegisterLabels(array $data, string $appId): array {
 		$info = $data['info'] ?? [];
+		$xOpenregister = $data['x-openregister'] ?? [];
+
 		return [
-			'slug' => $slug,
 			'title' => $info['title'] ?? $xOpenregister['title'] ?? $appId,
 			'description' => $info['description'] ?? $xOpenregister['description'] ?? null,
 		];
-	}//end applicationRegisterDetails()
+	}//end applicationRegisterLabels()
 
 	/**
 	 * Whether a configuration declares at least one register under `components.registers`.
