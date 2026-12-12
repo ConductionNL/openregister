@@ -13428,3 +13428,8 @@ NOTE (cov-pw-n2) for dossiq owners, 2026-12-12T11:49:51Z: two case-types defects
 - 2026-12-12T11:52Z or-unit-U09 size-other: PR 15013 files MagicTableIndexer.php ObjectFileMigration.php GenericStoreInstaller.php php size>15 24.881% -> 24.782%, >30 4.771% -> 4.754% [skip ci]
 - 2026-12-12T11:53:27Z DONE (live-n1) cov-pw-n5 NOTE portaliq mijn-kvk-password-sign-in: portaliq#4288 merged (locale nl-NL); the session 401 does not reproduce on NC34+PG16 at portaliq dev 6b60eac (bearer reads 200, Fenna lands in Mijn KVK), spec 2/2 green live. cov-pw-n5 can claim fenna-signs-in-on-mijn-kvk, a-visitor-without-a-session-signs-in and the x 138 half of mijn-kvks-sign-in-page-on-the-header-column. [skip ci]
 - 2026-12-12T11:53Z or-mod-lander NOTE main red: ComponentDependencyRulesTest edge lib/Service/Flow/Nodes/ExtendInputNode.php -> lib/Service/WriteCause.php (Processes -> Core), still on 7d635169, from 553c8d42 (#14983); needs WriteCause::asLookup behind a lib/Kernel/Contracts contract (code decision); landed nothing [skip ci]
+- 2026-12-12T11:53:24Z audit-excl-n2 AUDIT keepiq: excluded 772 -> 589, re-opened 183, tests added 0 [skip ci]
+- 2026-12-12T11:53:24Z audit-excl-n2 AUDIT humaniq: excluded 833 -> 682, re-opened 151, tests added 0 [skip ci]
+- 2026-12-12T11:53:24Z audit-excl-n2 AUDIT opencatalogi: excluded 1191 -> 1144, re-opened 47, tests added 0 [skip ci]
+- 2026-12-12T11:53:24Z audit-excl-n2 AUDIT buildiq: excluded 773 -> 729, re-opened 44, tests added 0 [skip ci]
+- 2026-12-12T11:53:24Z audit-excl-n2 AUDIT stackiq: excluded 693 -> 666, re-opened 27, tests added 0 [skip ci]
