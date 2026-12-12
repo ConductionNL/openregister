@@ -353,6 +353,14 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			$this->assertSame([], SubscriptionApcu::$store);
 		}//end testWithApcuDisabledNothingIsBuffered()
 
+		public function testASequenceApcuCannotCountBuffersNothing(): void {
+			SubscriptionApcu::$store[self::SEQUENCE] = 'not-a-counter';
+
+			$this->service->pushEvent('create', $this->object());
+
+			$this->assertSame([self::SEQUENCE => 'not-a-counter'], SubscriptionApcu::$store);
+		}//end testASequenceApcuCannotCountBuffersNothing()
+
 		public function testACreateIsBufferedWithTheObjectAndItsData(): void {
 			$before = time();
 			$this->service->pushEvent('create', $this->object());
