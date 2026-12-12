@@ -20,3 +20,10 @@ GRADE TARGETS (the checker grades every run now):
 - On 2 CPUs that means less CPU per request. Under load the token path still opens a PHP session per request; removing that is part of the work.
 - The laptop coordinator relays exact figures privately; never write them in public text.
  OFFICIAL GRADE = DEFAULT PATH (Ruben 12 Dec): the grade is measured on the default setup (index.php, full boot, no lean entry). Every improvement must show on that path.
+
+
+CPU PER REQUEST IS THE LOAD METRIC (checker coordinator, 12 Dec, after the first OpenRegister wave): the wave cut wall time per request at 1 user and removed every server error under load, but throughput on 2 CPUs did not move at all, so the load grade did not move either.
+- Measure CPU time per request, not wall time: getrusage ru_utime + ru_stime around the request, or SPX CPU mode. Track the throughput a fixed 2-CPU stack reaches at 10 users as your primary load figure.
+- A change that only waits less (fewer round trips, caching I/O) helps the 1-user grade but not the load grade. A change that does less work (fewer PHP objects built, less boot, fewer listeners, no session, less JSON work, smaller rendering) helps both.
+- The default path still runs the full OC::init() on every request.
+Report relative wording only.
