@@ -1,1 +1,2 @@
 - 2026-12-12T11:43:36Z START audit learniq (all 59 specs, one lease audit-excl-learniq-all-specs) branch app-lane/audit-excl-n2/learniq-exclusions
+- 2026-12-12T11:44:18Z MERGED learniq#3287 audit learniq: excluded 1530 -> 995, re-opened 535 (11 false whole-spec excludes removed, 140 concrete per-scenario excludes written under them; 176 vague per-scenario excludes removed), covered 122 -> 189, tests added 0. Not yet re-read: the ~430 per-scenario reasons that name a PHPUnit/unit-js test with a server-side surface (kept as written)
