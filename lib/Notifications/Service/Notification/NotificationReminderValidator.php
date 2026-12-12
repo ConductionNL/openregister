@@ -106,19 +106,33 @@ final class NotificationReminderValidator {
 			return [$this->error(rule: $rule, field: 'reminder.anchor', value: $anchor, message: 'reminder.anchor must name a date property')];
 		}
 
-		$problem = null;
-		if (array_key_exists($anchor, $rule->schema->properties) === false) {
-			$problem = 'reminder.anchor "%s" is not a property of this schema';
-		} else if (self::isDate(property: $rule->schema->properties[$anchor]) === false) {
-			$problem = 'reminder.anchor "%s" is not a date property';
-		}
-
+		$problem = self::anchorProblem(rule: $rule, anchor: $anchor);
 		if ($problem === null) {
 			return [];
 		}
 
 		return [$this->error(rule: $rule, field: 'reminder.anchor', value: $anchor, message: sprintf($problem, $anchor))];
 	}//end anchorErrors()
+
+	/**
+	 * What is wrong with a named anchor, as a format taking the name; null when it names a date property.
+	 *
+	 * @param NotificationRuleContext $rule   The rule.
+	 * @param string                  $anchor The declared anchor.
+	 *
+	 * @return string|null
+	 */
+	private static function anchorProblem(NotificationRuleContext $rule, string $anchor): ?string {
+		if (array_key_exists($anchor, $rule->schema->properties) === false) {
+			return 'reminder.anchor "%s" is not a property of this schema';
+		}
+
+		if (self::isDate(property: $rule->schema->properties[$anchor]) === false) {
+			return 'reminder.anchor "%s" is not a date property';
+		}
+
+		return null;
+	}//end anchorProblem()
 
 	/**
 	 * An amount must be `{value, unit}` with a number and a timer unit; an interval must also be positive.
@@ -131,34 +145,79 @@ final class NotificationReminderValidator {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function amountErrors(NotificationRuleContext $rule, string $field, mixed $amount, bool $positive): array {
-		$value = null;
-		$unit  = null;
-		if (is_array($amount) === true) {
-			$value = ($amount['value'] ?? null);
-			$unit  = ($amount['unit'] ?? null);
+		[$value, $unit] = self::amountParts(amount: $amount);
+		$problem        = (self::valueProblem(field: $field, value: $value, positive: $positive) ?? self::unitProblem(field: $field, unit: $unit));
+		if ($problem === null) {
+			return [];
 		}
 
-		if (is_int($value) === false && is_float($value) === false) {
-			return [$this->error(rule: $rule, field: $field, value: $amount, message: sprintf('%s must be {"value": <number>, "unit": <unit>}', $field))];
+		return [$this->error(rule: $rule, field: $field, value: $amount, message: $problem)];
+	}//end amountErrors()
+
+	/**
+	 * The value and the unit of a declared amount; both null when it is not an object.
+	 *
+	 * @param mixed $amount The declared amount.
+	 *
+	 * @return array{0: mixed, 1: mixed}
+	 */
+	private static function amountParts(mixed $amount): array {
+		if (is_array($amount) === false) {
+			return [null, null];
+		}
+
+		return [($amount['value'] ?? null), ($amount['unit'] ?? null)];
+	}//end amountParts()
+
+	/**
+	 * What is wrong with an amount's value: not a number, or not above zero where it must be.
+	 *
+	 * @param string $field    The field path, for the message.
+	 * @param mixed  $value    The declared value.
+	 * @param bool   $positive Whether the value must be above zero.
+	 *
+	 * @return string|null Null when the value is fine.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the amount's declared constraint, passed through.
+	 */
+	private static function valueProblem(string $field, mixed $value, bool $positive): ?string {
+		if (self::isNumber(value: $value) === false) {
+			return sprintf('%s must be {"value": <number>, "unit": <unit>}', $field);
 		}
 
 		if ($positive === true && $value <= 0) {
-			return [$this->error(rule: $rule, field: $field, value: $amount, message: sprintf('%s.value must be above zero', $field))];
+			return sprintf('%s.value must be above zero', $field);
 		}
 
+		return null;
+	}//end valueProblem()
+
+	/**
+	 * Whether a declared value is a number.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 */
+	private static function isNumber(mixed $value): bool {
+		return is_int($value) === true || is_float($value) === true;
+	}//end isNumber()
+
+	/**
+	 * What is wrong with an amount's unit: not a timer unit.
+	 *
+	 * @param string $field The field path, for the message.
+	 * @param mixed  $unit  The declared unit.
+	 *
+	 * @return string|null Null when the unit is a timer unit.
+	 */
+	private static function unitProblem(string $field, mixed $unit): ?string {
 		if (in_array($unit, TimerUnits::UNITS, true) === false) {
-			return [
-				$this->error(
-					rule: $rule,
-					field: $field,
-					value: $amount,
-					message: sprintf('%s.unit must be one of [%s]', $field, implode(', ', TimerUnits::UNITS))
-				),
-			];
+			return sprintf('%s.unit must be one of [%s]', $field, implode(', ', TimerUnits::UNITS));
 		}
 
-		return [];
-	}//end amountErrors()
+		return null;
+	}//end unitProblem()
 
 	/**
 	 * A repeat declares a positive interval and a maximum of at least one.
@@ -212,19 +271,28 @@ final class NotificationReminderValidator {
 
 		// The parser names the paths of a trigger filter; these are the stop
 		// condition's, so the field and the message say so.
-		$errors = [];
-		foreach ($this->filterParser->parse(filter: $stopWhen, ruleKey: $rule->name)['errors'] as $error) {
-			foreach ($error as $key => $part) {
-				if (is_string($part) === true) {
-					$error[$key] = str_replace('trigger.filter', 'reminder.stopWhen', $part);
-				}
-			}
+		return array_map(
+			static fn (array $error): array => self::asStopError(error: $error),
+			$this->filterParser->parse(filter: $stopWhen, ruleKey: $rule->name)['errors']
+		);
+	}//end stopErrors()
 
-			$errors[] = $error;
+	/**
+	 * A filter error renamed to the stop condition's paths.
+	 *
+	 * @param array<string, mixed> $error One error of the filter parser.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function asStopError(array $error): array {
+		foreach ($error as $key => $part) {
+			if (is_string($part) === true) {
+				$error[$key] = str_replace('trigger.filter', 'reminder.stopWhen', $part);
+			}
 		}
 
-		return $errors;
-	}//end stopErrors()
+		return $error;
+	}//end asStopError()
 
 	/**
 	 * Whether a property declaration holds a date.

@@ -198,6 +198,23 @@ final class OpenConnectorHttpProviderTest extends TestCase {
 		$this->assertSame([], OpenConnectorHttpProvider::rows(['other' => []], '_embedded.adressen'));
 	}
 
+	public function testRowsAtANestedPathKeepOnlyTheRecords(): void {
+		$body = ['_embedded' => ['adressen' => [['id' => 1], 'noise', ['id' => 2]]]];
+
+		$this->assertSame([0 => ['id' => 1], 2 => ['id' => 2]], OpenConnectorHttpProvider::rows($body, '_embedded.adressen'));
+		$this->assertSame([], OpenConnectorHttpProvider::rows(['_embedded' => 'flat'], '_embedded.adressen'));
+	}
+
+	public function testLookupWithoutADeclaredFindPathIsNotConfigured(): void {
+		$this->router->expects($this->never())->method('call');
+
+		$lookup = $this->provider()->lookup(['source' => 'bag'], 'k');
+
+		$this->assertSame('k', $lookup['key']);
+		$this->assertFalse($lookup['configured']);
+		$this->assertFalse($lookup['answered']);
+	}
+
 	public function testLookupAnswersTheRecordWithEveryFlagSet(): void {
 		$this->answer(['identificatie' => '0363200000006110', 'straat' => 'Dam']);
 
