@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\Deferral\DeferralOptions;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
@@ -58,10 +57,6 @@ class ProcessesCallerPortsTest extends TestCase {
 	public function testTheDeferralServiceFlushesThroughThePort(): void {
 		$this->assertTrue(is_subclass_of(ListenerDeferralService::class, ListenerDeferralInterface::class));
 		$this->assertSame(ListenerDeferralInterface::class, (new ReflectionMethod(ListenerDeferralInterface::class, 'flushAll'))->getDeclaringClass()->getName());
-	}
-
-	public function testTheDefaultChunkSizeIsThePortsOwn(): void {
-		$this->assertSame(ListenerDeferralInterface::DEFAULT_CHUNK_SIZE, (new DeferralOptions())->chunkSize);
 	}
 
 	public function testAdmissionIsTheSharedScopeResolversAnswer(): void {

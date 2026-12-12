@@ -77,7 +77,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
  * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
@@ -122,7 +122,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
  * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions

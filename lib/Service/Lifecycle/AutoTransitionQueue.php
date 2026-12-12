@@ -27,8 +27,6 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Deferral\DeferralOptions;
-use OCA\OpenRegister\Service\Deferral\DeferredEntry;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -111,10 +109,11 @@ class AutoTransitionQueue {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function queue(AutoTransitionDecision $decision, array $lineage): void {
-		$entry = self::entryFor(decision: $decision, lineage: $lineage);
-		$this->deferral->deferEntry(
-			deferred: new DeferredEntry(jobClass: ProcessesJobHandlesInterface::AUTO_TRANSITION, entry: $entry),
-			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $decision->uuid . '|' . ((string)$decision->version))
+		$this->deferral->defer(
+			jobClass: ProcessesJobHandlesInterface::AUTO_TRANSITION,
+			entry: self::entryFor(decision: $decision, lineage: $lineage),
+			chunkSize: self::CHUNK_SIZE,
+			dedupeKey: $decision->uuid . '|' . ((string)$decision->version)
 		);
 
 		$this->logger->debug(
