@@ -48,6 +48,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
+use OCP\DB\IPreparedStatement;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
@@ -75,6 +76,19 @@ class MagicBulkHandler {
 	 *
 	 * @var array<int, string>
 	 */
+	/**
+	 * The packet buffer per packet size: the first bound the packet size exceeds sets the buffer.
+	 *
+	 * Above 64MB 60%, above 32MB 50%, above 16MB 40%; smaller packets keep 30%.
+	 *
+	 * @var array<int, float>
+	 */
+	private const PACKET_BUFFERS = [
+		67108864 => 0.6,
+		33554432 => 0.5,
+		16777216 => 0.4,
+	];
+
 	private const COLUMNS_KEPT_ON_UPDATE = ['_uuid', '_created', '_version', '_owner', '_organisation'];
 
 	/**
@@ -332,10 +346,7 @@ class MagicBulkHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
 	private function displayColumns(array $object, bool $managedSlug=false): array {
-		$selfData = $object;
-		if (($object['@self'] ?? null) !== null) {
-			$selfData = $object['@self'];
-		}
+		$selfData = self::selfDataOf(object: $object);
 
 		$columns = [];
 		$columns['_name'] = MagicRowMetadata::displayName(value: $selfData['name'] ?? $object['name'] ?? null);
@@ -350,6 +361,21 @@ class MagicBulkHandler {
 
 		return $columns;
 	}//end displayColumns()
+
+	/**
+	 * The metadata block of an object: its non-null `@self`, or the object itself.
+	 *
+	 * @param array<string, mixed> $object The raw object payload.
+	 *
+	 * @return mixed The metadata block.
+	 */
+	private static function selfDataOf(array $object): mixed {
+		if (($object['@self'] ?? null) !== null) {
+			return $object['@self'];
+		}
+
+		return $object;
+	}//end selfDataOf()
 
 	/**
 	 * Copy an object's expiry into the prepared row's `_expires` column, when it has one.
@@ -488,24 +514,7 @@ class MagicBulkHandler {
 	 */
 	private function initializeMaxPacketSize(): void {
 		try {
-			$maxPacketSize = $this->getMaxAllowedPacketSize();
-
-			// Adjust buffer based on detected packet size.
-			// 30% buffer for smaller packet sizes.
-			$this->maxPacketSizeBuffer = 0.3;
-			if ($maxPacketSize > 67108864) {
-				// > 64MB.
-				// 60% buffer.
-				$this->maxPacketSizeBuffer = 0.6;
-			} elseif ($maxPacketSize > 33554432) {
-				// > 32MB.
-				// 50% buffer.
-				$this->maxPacketSizeBuffer = 0.5;
-			} elseif ($maxPacketSize > 16777216) {
-				// > 16MB.
-				// 40% buffer.
-				$this->maxPacketSizeBuffer = 0.4;
-			}
+			$this->maxPacketSizeBuffer = self::bufferFor(maxPacketSize: $this->getMaxAllowedPacketSize());
 		} catch (\Exception $e) {
 			// Use default buffer on error.
 			$this->sql->logger->debug(
@@ -516,6 +525,23 @@ class MagicBulkHandler {
 			);
 		}//end try
 	}//end initializeMaxPacketSize()
+
+	/**
+	 * The packet buffer for a detected packet size.
+	 *
+	 * @param int $maxPacketSize The detected max_allowed_packet, in bytes.
+	 *
+	 * @return float The buffer fraction.
+	 */
+	private static function bufferFor(int $maxPacketSize): float {
+		foreach (self::PACKET_BUFFERS as $bound => $buffer) {
+			if ($maxPacketSize > $bound) {
+				return $buffer;
+			}
+		}
+
+		return 0.3;
+	}//end bufferFor()
 
 	/**
 	 * Run one bulk upsert, chunk by chunk, each chunk in its own transaction.
@@ -538,17 +564,7 @@ class MagicBulkHandler {
 	 */
 	public function upsert(BulkUpsertCommand $command): array {
 		$tableName = $command->tableName;
-		if ($command->objects === []) {
-			return [];
-		}
-
-		// Prepare objects for dynamic table structure.
-		$preparedObjects = $this->prepareObjectsForDynamicTable(
-			objects: $command->objects,
-			register: $command->table->register,
-			schema: $command->table->schema
-		);
-
+		$preparedObjects = $this->preparedRows(command: $command);
 		if ($preparedObjects === []) {
 			return [];
 		}
@@ -565,6 +581,25 @@ class MagicBulkHandler {
 		// $this->dispatchBulkEvents(results: $allResults, register: $register, schema: $schema).
 		return $this->upsertChunks(command: $command, chunks: array_chunk($preparedObjects, $chunkSize));
 	}//end upsert()
+
+	/**
+	 * The command's objects prepared for the dynamic table structure.
+	 *
+	 * @param BulkUpsertCommand $command The upsert.
+	 *
+	 * @return array The prepared rows; empty for a command without objects.
+	 */
+	private function preparedRows(BulkUpsertCommand $command): array {
+		if ($command->objects === []) {
+			return [];
+		}
+
+		return $this->prepareObjectsForDynamicTable(
+			objects: $command->objects,
+			register: $command->table->register,
+			schema: $command->table->schema
+		);
+	}//end preparedRows()
 
 	/**
 	 * Refuse the batch when a row holds a number its column cannot store.
@@ -603,23 +638,38 @@ class MagicBulkHandler {
 	private function upsertChunks(BulkUpsertCommand $command, array $chunks): array {
 		$allResults = [];
 		foreach ($chunks as $chunkIndex => $chunk) {
-			$this->sql->db->beginTransaction();
-			try {
-				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
-				// The read-back rows carry the slug as stored (a managed slug may be frozen).
-				$this->objectIndex?->recordMany(tableName: $command->tableName, rows: $chunkResults);
-
-				$this->sql->db->commit();
-			} catch (\Throwable $e) {
-				$this->rollBackChunk(error: $e, where: ['chunk' => ($chunkIndex + 1), 'table' => $command->tableName]);
-				throw $e;
-			}
-
-			$allResults = array_merge($allResults, $chunkResults);
+			$run        = $command->chunkRun(chunkNumber: ($chunkIndex + 1));
+			$allResults = array_merge($allResults, $this->upsertChunkInTransaction(run: $run, chunk: $chunk));
 		}
 
 		return $allResults;
 	}//end upsertChunks()
+
+	/**
+	 * Upsert one chunk in its own transaction, rolling it back on any failure.
+	 *
+	 * @param MagicUpsertChunkRun $run   The chunk run.
+	 * @param array               $chunk The prepared rows of the chunk.
+	 *
+	 * @return array The chunk's complete objects with object_status field.
+	 *
+	 * @throws \Throwable The failure, after the rollback.
+	 */
+	private function upsertChunkInTransaction(MagicUpsertChunkRun $run, array $chunk): array {
+		$this->sql->db->beginTransaction();
+		try {
+			$chunkResults = $this->executeUpsertChunk(run: $run, chunk: $chunk);
+			// The read-back rows carry the slug as stored (a managed slug may be frozen).
+			$this->objectIndex?->recordMany(tableName: $run->tableName, rows: $chunkResults);
+
+			$this->sql->db->commit();
+		} catch (\Throwable $e) {
+			$this->rollBackChunk(error: $e, where: ['chunk' => $run->chunkNumber, 'table' => $run->tableName]);
+			throw $e;
+		}
+
+		return $chunkResults;
+	}//end upsertChunkInTransaction()
 
 	/**
 	 * Roll back the failed chunk's transaction and log why.
@@ -661,17 +711,44 @@ class MagicBulkHandler {
 		$run->objectCount = count($chunk);
 		// Record operation start time for precise created/updated detection.
 		$run->operationStartTime = (new DateTime())->format('Y-m-d H:i:s');
+		if ($this->collectRows(run: $run, chunk: $chunk) === false) {
+			return [];
+		}
 
+		$this->upsertCollectedRows(run: $run);
+		if (empty($run->uuids) === true) {
+			return [];
+		}
+
+		return $this->readBackClassified(run: $run);
+	}//end executeUpsertChunk()
+
+	/**
+	 * Put the chunk's rows on the run: only the table's columns, one row per uuid.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 * @param array $chunk The prepared rows.
+	 *
+	 * @return bool False when no row is left to write.
+	 */
+	private function collectRows(MagicUpsertChunkRun $run, array $chunk): bool {
 		$filteredChunk = $this->filterToTableColumns(chunk: $chunk, tableName: $run->tableName);
 		if (empty($filteredChunk) === true) {
-			return [];
+			return false;
 		}
 
 		$run->rows = $this->deduplicateByUuid(rows: $filteredChunk);
-		if (empty($run->rows) === true) {
-			return [];
-		}
+		return empty($run->rows) === false;
+	}//end collectRows()
 
+	/**
+	 * Write the run's rows in one upsert, after reading which of them already exist.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 *
+	 * @return void
+	 */
+	private function upsertCollectedRows(MagicUpsertChunkRun $run): void {
 		$run->collectColumnsAndUuids();
 		$run->isPostgres = $this->sql->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 		$run->fullTableName = $this->getFullTableName(tableName: $run->tableName);
@@ -681,13 +758,7 @@ class MagicBulkHandler {
 		}
 
 		$this->executeUpsertStatement(run: $run);
-
-		if (empty($run->uuids) === true) {
-			return [];
-		}
-
-		return $this->readBackClassified(run: $run);
-	}//end executeUpsertChunk()
+	}//end upsertCollectedRows()
 
 	/**
 	 * Keep only the columns the table has, dropping objects left without any.
@@ -704,19 +775,8 @@ class MagicBulkHandler {
 
 		$filteredChunk = [];
 		foreach ($chunk as $objectData) {
-			$filteredObject = [];
-			foreach ($objectData as $columnName => $value) {
-				if (in_array($columnName, $tableColumns, true) === true) {
-					$filteredObject[$columnName] = $value;
-					continue;
-				}
-
-				$this->sql->logger->debug(
-					message: '[MagicBulkHandler] Dropping column not in table',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'column' => $columnName, 'table' => $tableName]
-				);
-			}
-
+			$filteredObject = self::filterRowToColumns(row: $objectData, tableColumns: $tableColumns);
+			$this->logDroppedColumns(tableName: $tableName, columns: array_keys(array_diff_key($objectData, $filteredObject)));
 			if (empty($filteredObject) === false) {
 				$filteredChunk[] = $filteredObject;
 			}
@@ -724,6 +784,42 @@ class MagicBulkHandler {
 
 		return $filteredChunk;
 	}//end filterToTableColumns()
+
+	/**
+	 * One row cut to the table's columns.
+	 *
+	 * @param array $row          The prepared row.
+	 * @param array $tableColumns The columns the table has.
+	 *
+	 * @return array The row's fields the table has a column for.
+	 */
+	private static function filterRowToColumns(array $row, array $tableColumns): array {
+		$filteredObject = [];
+		foreach ($row as $columnName => $value) {
+			if (in_array($columnName, $tableColumns, true) === true) {
+				$filteredObject[$columnName] = $value;
+			}
+		}
+
+		return $filteredObject;
+	}//end filterRowToColumns()
+
+	/**
+	 * Log each column a row carried that the table does not have.
+	 *
+	 * @param string            $tableName The table name.
+	 * @param array<int|string> $columns   The dropped columns, in row order.
+	 *
+	 * @return void
+	 */
+	private function logDroppedColumns(string $tableName, array $columns): void {
+		foreach ($columns as $columnName) {
+			$this->sql->logger->debug(
+				message: '[MagicBulkHandler] Dropping column not in table',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'column' => $columnName, 'table' => $tableName]
+			);
+		}
+	}//end logDroppedColumns()
 
 	/**
 	 * Deduplicate rows by `_uuid`, keeping the last occurrence in the place of
@@ -743,16 +839,8 @@ class MagicBulkHandler {
 		$deduplicated = [];
 		$seenUuids = [];
 		foreach ($rows as $objectData) {
-			$uuid = $objectData['_uuid'] ?? null;
-			if ($uuid === null || $uuid === '') {
-				$uuid = Uuid::v4()->toRfc4122();
-				$objectData['_uuid'] = $uuid;
-				$this->sql->logger->debug(
-					message: '[MagicBulkHandler] Generated missing _uuid for bulk object',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-				);
-			}
-
+			$objectData = $this->withUuid(row: $objectData);
+			$uuid = $objectData['_uuid'];
 			if (isset($seenUuids[$uuid]) === true) {
 				$deduplicated[$seenUuids[$uuid]] = $objectData;
 				continue;
@@ -760,10 +848,31 @@ class MagicBulkHandler {
 
 			$seenUuids[$uuid] = count($deduplicated);
 			$deduplicated[] = $objectData;
-		}//end foreach
+		}
 
 		return array_values($deduplicated);
 	}//end deduplicateByUuid()
+
+	/**
+	 * The row with a `_uuid`: a missing or empty one is generated, and logged.
+	 *
+	 * @param array $row The row.
+	 *
+	 * @return array The row with a non-empty `_uuid`.
+	 */
+	private function withUuid(array $row): array {
+		$uuid = $row['_uuid'] ?? null;
+		if ($uuid === null || $uuid === '') {
+			$uuid = Uuid::v4()->toRfc4122();
+			$row['_uuid'] = $uuid;
+			$this->sql->logger->debug(
+				message: '[MagicBulkHandler] Generated missing _uuid for bulk object',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+			);
+		}
+
+		return $row;
+	}//end withUuid()
 
 	/**
 	 * Find which uuids exist before the upsert, so created and updated rows are
@@ -783,24 +892,10 @@ class MagicBulkHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function loadExistingRows(MagicUpsertChunkRun $run): void {
-		$needsPreUpdateState = $run->needsPreUpdateState;
-		$existsColumns = '*';
-		if ($needsPreUpdateState === false) {
-			$existsColumns = ['`_uuid`', '"_uuid"'][(int)$run->isPostgres];
-		}
-
 		try {
-			$existsStmt = $this->sql->db->prepare($run->selectByUuidSql(columns: $existsColumns));
+			$existsStmt = $this->sql->db->prepare($run->selectByUuidSql(columns: self::existsColumns(run: $run)));
 			$existsStmt->execute(array_values($run->uuids));
-			foreach ($existsStmt->fetchAll() as $row) {
-				$run->existingUuids[$row['_uuid']] = true;
-				if ($needsPreUpdateState === true) {
-					// Left empty on the narrow path: a changeset built from
-					// uuid-only rows would read as "every field became null".
-					$run->preUpdateRows[$row['_uuid']] = $row;
-				}
-			}
-
+			$this->recordExistingRows(run: $run, rows: $existsStmt->fetchAll());
 			$this->logExistingRows(run: $run);
 		} catch (\Exception $e) {
 			$this->sql->logger->warning(
@@ -809,6 +904,43 @@ class MagicBulkHandler {
 			);
 		}//end try
 	}//end loadExistingRows()
+
+	/**
+	 * The columns the existence check reads: every column when the run needs the pre-update state, else only the quoted `_uuid`.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 *
+	 * @return string The column list.
+	 */
+	private static function existsColumns(MagicUpsertChunkRun $run): string {
+		$needsPreUpdateState = $run->needsPreUpdateState;
+		$existsColumns = '*';
+		if ($needsPreUpdateState === false) {
+			$existsColumns = ['`_uuid`', '"_uuid"'][(int)$run->isPostgres];
+		}
+
+		return $existsColumns;
+	}//end existsColumns()
+
+	/**
+	 * Mark the rows read back as existing, and keep them as the pre-update state when the run needs it.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 * @param array $rows The existing rows read back.
+	 *
+	 * @return void
+	 */
+	private function recordExistingRows(MagicUpsertChunkRun $run, array $rows): void {
+		$needsPreUpdateState = $run->needsPreUpdateState;
+		foreach ($rows as $row) {
+			$run->existingUuids[$row['_uuid']] = true;
+			if ($needsPreUpdateState === true) {
+				// Left empty on the narrow path: a changeset built from
+				// uuid-only rows would read as "every field became null".
+				$run->preUpdateRows[$row['_uuid']] = $row;
+			}
+		}
+	}//end recordExistingRows()
 
 	/**
 	 * Log how many of the chunk's uuids already existed.
@@ -852,24 +984,35 @@ class MagicBulkHandler {
 		try {
 			$stmt = $this->sql->db->prepare($sql);
 			$stmt->execute($parameters);
-
-			$this->sql->logger->info(
-				message: '[MagicBulkHandler] Executed UPSERT chunk',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'chunk' => $run->chunkNumber,
-					'objects' => $run->objectCount,
-					'table' => $run->tableName,
-					'sql_size_kb' => round(strlen($sql) / 1024, 2),
-					'sql_preview' => substr($sql, 0, 150),
-				]
-			);
+			$this->logUpsertDone(run: $run, sql: $sql);
 		} catch (\Exception $e) {
 			$this->logUpsertFailure(run: $run, error: $e);
 			throw $e;
-		}//end try
+		}
 	}//end executeUpsertStatement()
+
+	/**
+	 * Record an executed upsert chunk, with the size and start of its SQL.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 * @param string $sql The executed SQL.
+	 *
+	 * @return void
+	 */
+	private function logUpsertDone(MagicUpsertChunkRun $run, string $sql): void {
+		$this->sql->logger->info(
+			message: '[MagicBulkHandler] Executed UPSERT chunk',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'chunk' => $run->chunkNumber,
+				'objects' => $run->objectCount,
+				'table' => $run->tableName,
+				'sql_size_kb' => round(strlen($sql) / 1024, 2),
+				'sql_preview' => substr($sql, 0, 150),
+			]
+		);
+	}//end logUpsertDone()
 
 	/**
 	 * Log a failed upsert statement.
@@ -969,6 +1112,19 @@ class MagicBulkHandler {
 			$completeObjects[] = $run->classify(obj: $obj);
 		}
 
+		$this->logClassification(run: $run, completeObjects: $completeObjects);
+		return $completeObjects;
+	}//end readBackClassified()
+
+	/**
+	 * Record how the read-back rows of a chunk were classified.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk run.
+	 * @param array $completeObjects The classified rows.
+	 *
+	 * @return void
+	 */
+	private function logClassification(MagicUpsertChunkRun $run, array $completeObjects): void {
 		$counts = array_count_values(array_column($completeObjects, 'object_status'));
 		$this->sql->logger->info(
 			message: '[MagicBulkHandler] Classification complete (using pre-upsert UUID check)',
@@ -983,9 +1139,7 @@ class MagicBulkHandler {
 				'unchanged' => $counts['unchanged'] ?? 0,
 			]
 		);
-
-		return $completeObjects;
-	}//end readBackClassified()
+	}//end logClassification()
 
 	/**
 	 * Get list of columns that exist in a table
@@ -1010,15 +1164,10 @@ class MagicBulkHandler {
 		} catch (\Exception $e) {
 			$this->sql->logger->error(
 				message: '[MagicBulkHandler] Failed to get table columns',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'table' => $tableName,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'error' => $e->getMessage()]
 			);
 			return [];
-		}//end try
+		}
 	}//end getTableColumns()
 
 	/**
@@ -1042,8 +1191,25 @@ class MagicBulkHandler {
 			return array_column((new SqliteCatalogue(db: $this->sql->db))->columns(fullTableName: $fullTableName), 'column_name');
 		}
 
-		// MySQL/MariaDB: SHOW COLUMNS, no parameters. PostgreSQL: information_schema, with the prefixed table name.
-		[$sql, $stmtParams, $columnKey] = match ($isPostgres) {
+		[$sql, $stmtParams, $columnKey] = self::columnsQuery(isPostgres: $isPostgres, fullTableName: $fullTableName);
+		$stmt = $this->sql->db->prepare($sql);
+		$stmt->execute($stmtParams);
+
+		return self::fetchColumn(stmt: $stmt, columnKey: $columnKey);
+	}//end readTableColumns()
+
+	/**
+	 * The query that lists a table's columns.
+	 *
+	 * SHOW COLUMNS without parameters on MySQL/MariaDB, information_schema with the prefixed table name on PostgreSQL.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 * @param string $fullTableName The prefixed table name.
+	 *
+	 * @return array{0: string, 1: array<int, string>, 2: string} The SQL, its parameters and the key of the column name.
+	 */
+	private static function columnsQuery(bool $isPostgres, string $fullTableName): array {
+		return match ($isPostgres) {
 			false => ["SHOW COLUMNS FROM `$fullTableName`", [], 'Field'],
 			true => [
 				"SELECT column_name
@@ -1053,10 +1219,17 @@ class MagicBulkHandler {
 				'column_name',
 			],
 		};
+	}//end columnsQuery()
 
-		$stmt = $this->sql->db->prepare($sql);
-		$stmt->execute($stmtParams);
-
+	/**
+	 * One field of every row an executed statement returns.
+	 *
+	 * @param IPreparedStatement $stmt The executed statement.
+	 * @param string $columnKey The key of the field.
+	 *
+	 * @return array<int, mixed> The fields, in row order.
+	 */
+	private static function fetchColumn(IPreparedStatement $stmt, string $columnKey): array {
 		$columns = [];
 		$row = $stmt->fetch();
 		while ($row !== false) {
@@ -1065,7 +1238,7 @@ class MagicBulkHandler {
 		}
 
 		return $columns;
-	}//end readTableColumns()
+	}//end fetchColumn()
 
 	/**
 	 * Format a datetime value to MySQL-compatible format
@@ -1154,12 +1327,8 @@ class MagicBulkHandler {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
 	 */
 	public function purgeExpiredRows(RegisterSchema $table, string $tableName): int {
-		$columns = $this->getTableColumns(tableName: $tableName);
+		$columns = $this->purgeColumns(tableName: $tableName);
 		if ($columns === []) {
-			$this->sql->logger->warning(
-				message: '[MagicBulkHandler] Skipped the expiry purge: the table columns could not be read',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName]
-			);
 			return 0;
 		}
 
@@ -1171,21 +1340,46 @@ class MagicBulkHandler {
 			$this->objectIndex?->resync(tableName: $tableName);
 		}
 
-		// Info, not debug: this is destruction, and the count is the only record of it.
-		$this->sql->logger->info(
-			message: '[MagicBulkHandler] Purged expired raw rows',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'register' => $table->register->getId(),
-				'schema' => $table->schema->getId(),
-				'table' => $tableName,
-				'purged' => $purged,
-			]
-		);
-
+		$this->logPurge(table: $table, where: ['table' => $tableName, 'purged' => $purged]);
 		return $purged;
 	}//end purgeExpiredRows()
+
+	/**
+	 * The columns of the table to purge; when they cannot be read the purge is skipped, and that is logged.
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array<int, string> The columns, empty when they could not be read.
+	 */
+	private function purgeColumns(string $tableName): array {
+		$columns = $this->getTableColumns(tableName: $tableName);
+		if ($columns === []) {
+			$this->sql->logger->warning(
+				message: '[MagicBulkHandler] Skipped the expiry purge: the table columns could not be read',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName]
+			);
+		}
+
+		return $columns;
+	}//end purgeColumns()
+
+	/**
+	 * Record a purge: info, not debug, since this is destruction and the count is the only record of it.
+	 *
+	 * @param RegisterSchema       $table The register and schema of the table.
+	 * @param array<string, mixed> $where The table name and the number of rows purged.
+	 *
+	 * @return void
+	 */
+	private function logPurge(RegisterSchema $table, array $where): void {
+		$this->sql->logger->info(
+			message: '[MagicBulkHandler] Purged expired raw rows',
+			context: array_merge(
+				['file' => __FILE__, 'line' => __LINE__, 'register' => $table->register->getId(), 'schema' => $table->schema->getId()],
+				$where
+			)
+		);
+	}//end logPurge()
 
 	/**
 	 * The DELETE of a register+schema table's rows whose `_expires` has passed, by the database clock.
