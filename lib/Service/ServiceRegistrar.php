@@ -35,6 +35,10 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerRuntime;
 use OCA\OpenRegister\Service\Object\CacheHandlerStores;
 use OCA\OpenRegister\Service\Object\CacheNameScopeSources;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
@@ -194,9 +198,30 @@ final class ServiceRegistrar {
 	private static function registerObjectServices(IRegistrationContext $context): void {
 		$context->registerService(CacheHandler::class, self::buildCacheHandler(...));
 
+		// The write bundle is built on first use: a read request never constructs the save, removal and history handlers.
+		$context->registerService(ObjectService::class, self::buildObjectService(...));
+
 		// FolderManagementHandler without FileService to break circular dependency.
 		$context->registerService(FolderManagementHandler::class, self::buildFolderManagementHandler(...));
 	}//end registerObjectServices()
+
+	/**
+	 * Build the ObjectService with its write bundle deferred until a write property is first used.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectService
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	private static function buildObjectService(ContainerInterface $container): ObjectService {
+		return new ObjectService(
+			write: static fn (): ObjectWriteServices => $container->get(ObjectWriteServices::class),
+			query: $container->get(ObjectQueryServices::class),
+			access: $container->get(ObjectAccessServices::class),
+			platform: $container->get(ObjectPlatformServices::class)
+		);
+	}//end buildObjectService()
 
 	/**
 	 * Build the RegisterSlugResolver service.
