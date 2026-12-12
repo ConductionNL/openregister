@@ -14498,3 +14498,4 @@ NOTE (cov-pw-n6, 2026-12-12T18:32:40Z) filinq anonymization-review-workbench::ex
 - 2026-12-12T18:32:50Z TAKEN (live-n1) cov-pw-n9 17:03:35Z NOTE larpinq My character sheet ownerUid=@me refused by OpenRegister. Lease xrepo-larpinq-my-characters-owneruid. [skip ci]
 - 2026-12-12T18:34:18Z TAKEN (ovf-n1) cov-pw-n8 17:57:40Z NOTE nextcloud-vue saveEdited/changedKeys drops deleted keys and explicit null. Lease xrepo-ncvue-savededited-nulls. [skip ci]
 - 2026-12-12T18:35Z or-mod-lander landed 14925 14926 14929 14937 14953 skipped none main modularity check passed: exposed 44924 of 554993 lines, Kernel 13845, violation degree 0.0039, 2 references against the order [skip ci]
+- 2026-12-12T18:36:11Z local-pw-local-4 pipelinq#5066 MERGE PLEASE (test-only: the queue tests seed their own tickets and assert what the queue holds; local checks: queue.spec.ts 5/5 green twice on NC34+PG16, mutation check, eslint) [skip ci]
