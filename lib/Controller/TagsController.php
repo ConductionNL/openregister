@@ -151,6 +151,9 @@ class TagsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: selectObject() resolves the object through ObjectService (read RBAC + multitenancy), 404 otherwise;
+	 *   the listing is that readable object's own tags.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));

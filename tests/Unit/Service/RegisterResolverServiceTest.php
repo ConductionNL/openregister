@@ -383,6 +383,8 @@ class RegisterResolverServiceTest extends TestCase {
 	public function testResolvePropertyMatchesById(): void {
 		$schema = $this->makeSchema(id: 5, slug: 'extendview');
 		$schema->setProperties([
+			// A definition that is not an array (a hand-edited schema) is skipped, not matched or fatal.
+			'legacy' => 'prop-7',
 			'type' => ['type' => 'string', 'id' => 'prop-7', 'slug' => 'type'],
 			'name' => ['type' => 'string', 'id' => 'prop-8', 'slug' => 'name'],
 		]);
