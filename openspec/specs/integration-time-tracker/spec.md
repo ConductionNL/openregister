@@ -57,7 +57,6 @@ The system SHALL render the standard four surfaces; the detail-page SHALL show a
 
 - **WHEN** the Time Tracker integration renders
 - **THEN** the system MUST provide the standard four surfaces, with the detail-page showing a per-user/week breakdown
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); gap: no test renders the four surfaces or the per-user/week breakdown
 
 ### Requirement: Reference-Property Auto-Rendering
 
@@ -67,7 +66,6 @@ The system SHALL render the standard four surfaces; the detail-page SHALL show a
 
 - **WHEN** a property with `referenceType: 'time-tracker'` is rendered
 - **THEN** the system MUST render the hours chip
-- @e2e exclude needs the TimeManager app, which the test stack does not install (the time-capture Newman collection checks 'TimeManager present?' first); gap: no test renders the hours chip
 
 ### Requirement: Permission Inheritance
 
