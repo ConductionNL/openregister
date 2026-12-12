@@ -319,6 +319,46 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->assertCount(1, $this->deliveries->kept);
 	}//end testARepeatedDeliveryIsRememberedWithoutADistributedCache()
 
+	public function testADurableStoreThatFailsToRememberStillAnswersTheRun(): void {
+		// Remembering the delivery id is bookkeeping: when the durable store fails, the call that
+		// queued the run still answers it, and a repeat starts a new run instead of failing.
+		$this->deliveries = new class implements IdempotentAnswerStoreInterface {
+			public int $attempts = 0;
+
+			public function bindingFor(string $subject, array $payload): string {
+				return $subject;
+			}
+
+			public function tryReserve(string $scope, string $key): bool {
+				return true;
+			}
+
+			public function release(string $scope, string $key): void {
+			}
+
+			public function remembered(string $scope, string $key, string $binding): array {
+				return ['state' => self::NONE, 'answer' => null];
+			}
+
+			public function remember(string $scope, string $key, string $binding, array $answer): void {
+				$this->attempts++;
+				throw new \RuntimeException('database gone');
+			}
+		};
+		$this->sign();
+		$this->headers['X-Delivery-Id'] = '7f3a';
+		$this->runs->expects($this->exactly(2))->method('queueRun')->willReturnOnConsecutiveCalls(self::queued(uuid: 'R1'), self::queued(uuid: 'R2'));
+
+		$first = $this->controller()->receive(token: self::TOKEN);
+		$retry = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $first->getStatus());
+		$this->assertSame(['runId' => 'R1'], $first->getData());
+		$this->assertSame(['runId' => 'R2'], $retry->getData());
+		$this->assertSame(2, $this->deliveries->attempts);
+		$this->assertSame([], $this->cache, 'a failed durable write does not fall back to the null cache');
+	}//end testADurableStoreThatFailsToRememberStillAnswersTheRun()
+
 	public function testABodyOverOneMegabyteIsRefused(): void {
 		$body = '"' . str_repeat('x', FlowWebhookController::MAX_BODY) . '"';
 		$this->sign(body: $body);
