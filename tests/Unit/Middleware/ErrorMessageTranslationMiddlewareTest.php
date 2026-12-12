@@ -57,6 +57,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object %s not found' => 'Object %s niet gevonden',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
+					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
+					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
 					'title' => 'titel',
 				];
@@ -153,6 +155,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
 		$this->assertSame($longer, $out->getData()['error']);
 	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A refusal that lists its values after a fixed sentence (#1904) reads Dutch with
+	 * the list kept as sent.
+	 *
+	 * @return void
+	 */
+	public function testAListedValueRefusalCarriesItsList(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Unknown link kind: foo, bar.'], 422));
+		$this->assertSame('Onbekende soort koppeling: foo, bar.', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'You may not change these fields on this view: owner, isPublic'], 403));
+		$this->assertSame('Je mag deze velden van deze weergave niet wijzigen: owner, isPublic', $out->getData()['error']);
+	}//end testAListedValueRefusalCarriesItsList()
 
 	/**
 	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a
@@ -469,6 +485,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The object API, consistency repair, permissions audit, revert, schema migration,
+	 * selectielijst, settings, transfer, webhook and configuration fetch refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "plan" array is required',
+			'Both "property" and "to" are required',
+			'Configuration has no source URL',
+			'Configuration is not from a remote source',
+			'Failed to initiate transfer.',
+			'Failed to list webhooks',
+			'Failed to retrieve webhook logs',
+			'Interval must be 0 (disabled) or at least 300 seconds (5 minutes)',
+			'Invalid config',
+			'Invalid migration plan',
+			'Missing provider',
+			'Must specify either datetime, auditTrailId, or version',
+			'Name the check whose finding this repairs.',
+			'POST on presence only departs, with _method=DELETE',
+			'Send the selectielijst as an uploaded "file", or inline as "contents" with a "filename"',
+			'The auditor group is not available',
+			'_upsertOn and _failIfExists ask opposite things; send one of them.',
+			'accentInsensitive must be true or false.',
+			'format must be csv or json, and level group or user',
+			'geocode requires either ?q=<address> or ?lon=&lat=',
+			'include must be a list of relationRows, incoming or files.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The calculation, configuration, contact, deleted-object, flow, mapping, message
 	 * dispatch, names, OpenAPI, purpose, quality audit and record export refusals are keys
 	 * in every backend locale, translated everywhere but English (#1904).
@@ -612,6 +672,64 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheUploadCredentialAndStoreRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The trash recovery-window, register template, redaction review/custody, record template
+	 * and anonymisation refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Administrator privileges are required to access anonymisation backend settings',
+			'Administrator privileges are required to read the anonymisation pipeline',
+			'Invalid method; expected one of: %s',
+			'Only a signed-in person can check a document.',
+			'Register or schema not found: %s',
+			'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
+			'You cannot read this file.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The sync record, MCP, API token, rate-limit and malware scan
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'No %s token provided',
+			'No OAuth authorization server is configured for the MCP endpoint',
+			'This source has no such record',
+			'Too many requests',
+			'Upload refused: archive member "%s" could not be scanned (%s)',
+			'Upload refused: malware found in "%s" (%s)',
+			'resolutions must be a list of {recordId, action}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
