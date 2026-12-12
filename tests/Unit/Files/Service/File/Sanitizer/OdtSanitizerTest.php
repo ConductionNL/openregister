@@ -202,7 +202,7 @@ class OdtSanitizerTest extends TestCase {
 			. '<text:changed-region text:id="c1"><text:insertion/></text:changed-region>'
 			. '<text:changed-region text:id="c2"><text:deletion><text:p>DELETED</text:p></text:deletion></text:changed-region>'
 			. '</text:tracked-changes>'
-			. '<text:p><office:annotation><text:p>comment one</text:p></office:annotation>para</text:p>'
+			. '<text:p><office:annotation><text:p>comment one</text:p></office:annotation>para<office:annotation-end/></text:p>'
 			. '<text:p><office:annotation><text:p>comment two</text:p></office:annotation></text:p>'
 			. '<text:p><office:annotation><text:p>comment three</text:p></office:annotation></text:p>'
 			. '<text:p><text:change-start text:change-id="c1"/>INSERTED-TEXT<text:change-end text:change-id="c1"/></text:p>'
