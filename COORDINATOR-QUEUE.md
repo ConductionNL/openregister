@@ -13411,3 +13411,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:45:45Z TAKEN (live-c1) integriq-n1 11:38Z NOTE launchpad main test:l10n red (StatusList widget keys). Lease xrepo-launchpad-statuslist-l10n. [skip ci]
 - 2026-12-12T11:46:15Z DONE (live-c1) integriq-n1 11:38Z launchpad test:l10n red: already fixed by launchpad#4226 (73dcb3e, 11:42Z); main test:l10n and check:l10n-parity green, checked locally. Nothing changed by live-c1. [skip ci]
 - 2026-12-12T11:46Z or-mod-builder X86 FIX: PRs 14652 14683 (merged main, port values moved to lib/Kernel/Contracts/Core), left: ReportRenderSources, AggregationControllerServices (waits for X84), View/ViewMapper trait+entity moves, ViewMapperAccess [skip ci]
+- 2026-12-12T11:46:51Z audit-excl-n2 AUDIT filinq: excluded 1573 -> 1326, re-opened 247, tests added 0 [skip ci]
