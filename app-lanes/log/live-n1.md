@@ -21,3 +21,4 @@
 - 2026-12-12T12:57:43Z MERGED shillinq#3779 (5d518786, development): SBRDocumentType deadlineApproaching used ge/le (unknown to OR; logged on every save) -> gte/lte; evaluated with OR main's evaluator true/false/false as expected. [skip ci]
 - 2026-12-12T12:59:24Z MERGED shillinq#3780 (33bd6dff, development): engagement wipBalance / recognisedRevenue failed on empty operands on every save; operands coalesce(...,0); evaluated with OR main's evaluator (250/250/0/0, wip 100). [skip ci]
 - 2026-12-12T13:00:13Z MERGED shillinq#3781 (97f5f66e, development): UrenRegistratie utilizationPercent failed on every save without billable hours (7x in log); numerator coalesce(...,0); evaluated 75/0/0. [skip ci]
+- 2026-12-12T13:01:59Z MERGED filinq#2814 (31f10f21, development): batchCorrespondenceJob errorRate/successRate were prose strings OR renders literally; now JSON-AST divisions guarded on recipientCount (0.2/0.8/0/0.75 evaluated). [skip ci]
