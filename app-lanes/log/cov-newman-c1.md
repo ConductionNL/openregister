@@ -1,0 +1,1 @@
+- 2026-12-12T06:54:22Z REPURPOSED coverage AXIS=newman. run 1 start (holder cov-newman-c1-20261212T065411-4e1b38ba). Route gaps in DELTA-2026-12-10 were closed by cov-newman-5 on 11 Dec (fleet 100% routes hit). Lease cov-newman-versioniq: strengthen weak assertions (status, body shape, error path, auth per resource).
