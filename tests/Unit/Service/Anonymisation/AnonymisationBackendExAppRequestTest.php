@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -124,6 +125,7 @@ class AnonymisationBackendExAppRequestTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		if ($this->originalServer !== null) {
 			\OC::$server = $this->originalServer;
 		}
@@ -145,6 +147,24 @@ class AnonymisationBackendExAppRequestTest extends TestCase {
 		$this->assertSame(['openanonymiser_light', '/api/v1/analyze', null, 'POST', ['text' => 'Jan']], $appApi->lastCall);
 		$this->assertSame([], $this->logged);
 	}//end testAJsonAnswerIsDecoded()
+
+	/**
+	 * Without AppAPI's PublicFunctions the ExApp cannot be reached: no result, a
+	 * warning, and no request goes out.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAppApiPublicFunctionsTheExAppIsNotCalled(): void {
+		$appApi = $this->serve(answer: $this->response(status: 200, body: '{"entities":[]}'));
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === 'OCA\\AppAPI\\PublicFunctions' ? false : $real(...$args)
+		);
+
+		$this->assertNull($this->service()->requestOpenAnonymiser(self::call()));
+		$this->assertSame([], $appApi->lastCall);
+		$this->assertSame(['warning [AnonymisationBackendService] AppAPI PublicFunctions unavailable; cannot reach ExApp'], $this->logged);
+	}//end testWithoutAppApiPublicFunctionsTheExAppIsNotCalled()
 
 	/**
 	 * A 2xx answer that is not a JSON object is no result, and is not logged as an error.
