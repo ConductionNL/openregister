@@ -41,6 +41,30 @@ final class LeanGate {
 	public const FLAG_CREATE = 'lean_api_create';
 
 	/**
+	 * Debug response header naming why a request did not take the minimal boot (or the lean path at all).
+	 * Set on every answer the lean entry point hands to a fuller boot; absent on a `lean-minimal` answer.
+	 */
+	public const REASON_HEADER = 'X-OpenRegister-Lean-Reason';
+
+	/**
+	 * The `X-OpenRegister-Lean-Reason` header line for a reason: one line of printable ASCII, at most 100 characters.
+	 *
+	 * @param string $reason The reason.
+	 *
+	 * @return string The header line.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function reasonHeader(string $reason): string {
+		$value = trim((string)preg_replace('/[^\x20-\x7E]+/', ' ', $reason));
+		if ($value === '') {
+			$value = 'other';
+		}
+
+		return self::REASON_HEADER . ': ' . substr($value, 0, 100);
+	}//end reasonHeader()
+
+	/**
 	 * Whether the credential is a consumer JWT: a Bearer token of three dot-separated parts.
 	 *
 	 * @param string $authorization The Authorization header, empty when absent.
@@ -101,27 +125,46 @@ final class LeanGate {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function serves(LeanRoute $route, array $state): bool {
-		if (self::opens(state: $state) === false) {
-			return false;
-		}
-
-		if ($route->writes() === false) {
-			return true;
-		}
-
-		return ($state['createEnabled'] ?? false) === true && ($state['listenersMatch'] ?? false) === true;
+		return $this->reason(route: $route, state: $state) === null;
 	}//end serves()
 
 	/**
-	 * Whether the lean path is open at all: flag on, instance available, consumer JWT.
+	 * Why the lean path does not serve this request, for the `X-OpenRegister-Lean-Reason` header.
 	 *
+	 * @param LeanRoute                  $route The matched route.
 	 * @param array<string, bool|string> $state See {@see self::serves()}.
 	 *
-	 * @return bool True when open.
+	 * @return string|null The reason, or null when the lean path serves.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	private static function opens(array $state): bool {
-		return ($state['enabled'] ?? false) === true
-			&& ($state['instanceAvailable'] ?? false) === true
-			&& self::isBearerJwt(authorization: (string)($state['authorization'] ?? '')) === true;
-	}//end opens()
+	public function reason(LeanRoute $route, array $state): ?string {
+		return self::firstFailed(
+			checks: [
+				'lean_api_enabled off' => ($state['enabled'] ?? false) === true,
+				'instance unavailable' => ($state['instanceAvailable'] ?? false) === true,
+				'no consumer JWT'      => self::isBearerJwt(authorization: (string)($state['authorization'] ?? '')),
+				'lean_api_create off'  => $route->writes() === false || ($state['createEnabled'] ?? false) === true,
+				'listener manifest'    => $route->writes() === false || ($state['listenersMatch'] ?? false) === true,
+			]
+		);
+	}//end reason()
+
+	/**
+	 * The key of the first failed check, in order.
+	 *
+	 * @param array<string, bool> $checks Reason to passed.
+	 *
+	 * @return string|null The first failed check's reason, or null when all passed.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function firstFailed(array $checks): ?string {
+		$failed = array_search(false, $checks, true);
+		if ($failed === false) {
+			return null;
+		}
+
+		return (string)$failed;
+	}//end firstFailed()
 }//end class

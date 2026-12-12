@@ -82,7 +82,7 @@ final class LeanPreflight {
 	 */
 	private static function checks(array $request): array {
 		return [
-			'flag off'                        => self::flagOn(request: $request),
+			'lean_boot off'                   => self::flagOn(request: $request),
 			'config needs Nextcloud loaded'   => isset(($request['config'] ?? [])[self::CONFIG_UNREADABLE]) === false,
 			'not installed or in maintenance' => self::installed(request: $request),
 			'unsupported Nextcloud version'   => self::supportedMajor(request: $request),
