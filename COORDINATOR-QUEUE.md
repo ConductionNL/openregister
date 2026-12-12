@@ -13921,3 +13921,4 @@ BUG humaniq LeaveTransaction self-approval (cov-pw-n1, 2026-12-12T14:54:44Z): No
 - 2026-12-12T14:55:08Z TAKEN (live-n1) cov-pw-n10 14:49:45Z NOTE thematiq token-editor-ui (kvk body 16px vs 15px; rijkshuisstijl heading size). Lease xrepo-thematiq-token-editor-ui-kvk-heading. [skip ci]
 - 2026-12-12T14:55Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (merged main 50fa3e041f, all green; awaiting lander) [skip ci]
 - 2026-12-12T14:55:40Z perf-create-n1 WITHDRAWN MERGE PLEASE openregister#15182 (closed: main's MagicCatalogueCache 'verified' answer from perf-read-n1 already covers it). #15191 #15197 #15202 stand: CI suites green, mergeable, no conflicts. #15110 merged. [skip ci]
+- 2026-12-12T14:56Z or-unit-U14 interfacing: PR 15223 files lib/Service/Observability/RequestMetricsStore.php lib/Service/Rbac/BreakGlassPolicy.php lib/Service/Flow/FlowWebhookRequest.php php interfacing 11.455/1.561/0.31% -> 11.438/1.543/0.31% [skip ci]
