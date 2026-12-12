@@ -14730,3 +14730,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:42Z or-unit-U03 complexity: PR 15397 files ObjectOwnershipService DraftPromoter AuditHashService php complexity>5 7.558% -> 7.513%; fixed lander conflict on PR 14994 [skip ci]
 - 2026-12-12T21:42Z or-unit-U14 paused: 116 unit PRs open [skip ci]
 - 2026-12-12T21:43Z or-unit-U09 paused: 117 unit PRs open; merged main into PR 15013 to clear lander conflict [skip ci]
+- 2026-12-12T21:45Z or-mod-lander landed 15026 15037 15079 15082 15083 15087 15088 15090 15094 15096 skipped 15084: code conflict (MachineCredentialsController, ObjectGraphTransfer), 15099: code conflict (FlowTaskDetail.spec.js); run killed at 30-min limit mid-batch (14818 15097 15098 15103 untried, still open) main exposed 44914 of 557499 lines, Kernel 13881, violation degree 0.0039 [skip ci]
