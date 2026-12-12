@@ -136,7 +136,12 @@ class PollLinkService implements PollLinkServiceInterface {
 			throw new Exception('Polls is not available', 503);
 		}
 
-		$pollRow = $this->fetchPollRow(pollId: $pollId) ?? throw new Exception('Poll not found', 404);
+		$pollRow = $this->fetchPollRow(pollId: $pollId);
+		// Only a poll the caller owns, as the picker lists them; another user's poll answers the same 404.
+		if ($pollRow === null || (string)($pollRow['owner'] ?? '') !== $user->getUID()) {
+			throw new Exception('Poll not found', 404);
+		}
+
 		$stats   = $this->liveStats(pollId: $pollId, pollRow: $pollRow);
 		$title   = (string)($pollRow['title'] ?? '');
 		$link    = $this->newPollLink(poll: new PollIdentity(id: $pollId, title: $title, type: (string)($pollRow['type'] ?? '')), stats: $stats);

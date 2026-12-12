@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -42,17 +43,101 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<Flow>
  *
  * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) insert, update and delete are QBMapper's own write methods, overridden only to drop the
+ * shared lookup answers (FlowReadCache) on every flow write.
  */
 class FlowMapper extends QBMapper implements FlowMapperInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db The database connection.
+	 * @param IDBConnection      $db    The database connection.
+	 * @param FlowReadCache|null $reads The per-write lookup answers shared across requests, null to read every time.
 	 */
-	public function __construct(IDBConnection $db) {
+	public function __construct(
+		IDBConnection $db,
+		private readonly ?FlowReadCache $reads = null,
+	) {
 		parent::__construct(db: $db, tableName: 'openregister_flows', entityClass: Flow::class);
 
 	}//end __construct()
+
+	/**
+	 * Insert a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The inserted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function insert(Entity $entity): Entity {
+		$this->reads?->forget();
+		$inserted = parent::insert(entity: $entity);
+		$this->reads?->forget();
+
+		return $inserted;
+	}//end insert()
+
+	/**
+	 * Update a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The updated flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function update(Entity $entity): Entity {
+		$this->reads?->forget();
+		$updated = parent::update(entity: $entity);
+		$this->reads?->forget();
+
+		return $updated;
+	}//end update()
+
+	/**
+	 * Delete a flow; the shared lookup answers are read again afterwards.
+	 *
+	 * @param Flow $entity The flow.
+	 *
+	 * @return Flow The deleted flow.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
+	 */
+	public function delete(Entity $entity): Entity {
+		$this->reads?->forget();
+		$deleted = parent::delete(entity: $entity);
+		$this->reads?->forget();
+
+		return $deleted;
+	}//end delete()
+
+	/**
+	 * The flows a select answers, from the answers shared across requests when there are any.
+	 *
+	 * @param IQueryBuilder $qb The select, run only when nothing is shared.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function sharedFlows(IQueryBuilder $qb): array {
+		if ($this->reads === null) {
+			return $this->findEntities(query: $qb);
+		}
+
+		$rows = $this->reads->remember(
+			question: 'flows' . "\0" . $qb->getSQL() . "\0" . json_encode($qb->getParameters()),
+			read: static function () use ($qb): array {
+				$result = $qb->executeQuery();
+				$rows = $result->fetchAll();
+				$result->closeCursor();
+
+				return $rows;
+			}
+		);
+
+		return array_map(callback: fn (array $row): Flow => $this->mapRowToEntity(row: $row), array: $rows);
+	}//end sharedFlows()
 
 	/**
 	 * Find a flow by its public uuid.
@@ -208,9 +293,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			);
 		}
 
-		if ($selection->viewer !== null) {
-			$this->applyViewer(qb: $qb, viewer: $selection->viewer, sharedOnly: $selection->sharedOnly);
-		}
+		$this->applyViewer(qb: $qb, selection: $selection);
 	}//end applySelection()
 
 	/**
@@ -220,26 +303,24 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * whose `,a,b,` share columns name the caller or one of their groups, and,
 	 * for a caller who may adopt, flows nobody owns yet.
 	 *
-	 * @param IQueryBuilder $qb         The query.
-	 * @param FlowViewer    $viewer     The caller.
-	 * @param bool          $sharedOnly Leave out the caller's own and the unowned flows.
+	 * No viewer on the selection leaves the query as it is; `sharedOnly` on the
+	 * selection leaves out the caller's own and the unowned flows.
+	 *
+	 * @param IQueryBuilder $qb        The query.
+	 * @param FlowSelection $selection Which flows, with the caller as its viewer.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A fact about the listing, read from the selection.
-	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
-	private function applyViewer(IQueryBuilder $qb, FlowViewer $viewer, bool $sharedOnly): void {
-		$admits = [];
-		if ($viewer->uid !== '') {
-			$admits[] = $qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'));
-			foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
-				$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
-			}
+	private function applyViewer(IQueryBuilder $qb, FlowSelection $selection): void {
+		$viewer = $selection->viewer;
+		if ($viewer === null) {
+			return;
 		}
 
-		if ($sharedOnly === true) {
+		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
+		if ($selection->sharedOnly === true) {
 			if ($admits === []) {
 				$qb->andWhere('1 = 0');
 				return;
@@ -266,6 +347,27 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		$qb->andWhere($qb->expr()->orX(...$admits));
 	}//end applyViewer()
+
+	/**
+	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param FlowViewer    $viewer The caller.
+	 *
+	 * @return array<int, mixed> The conditions; none for a caller without a uid.
+	 */
+	private function sharedAdmits(IQueryBuilder $qb, FlowViewer $viewer): array {
+		if ($viewer->uid === '') {
+			return [];
+		}
+
+		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'))];
+		foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
+			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
+		}
+
+		return $admits;
+	}//end sharedAdmits()
 
 	/**
 	 * Count flows matching the same scoping as findAllFlows().
@@ -332,7 +434,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		$this->applySelection(qb: $qb, selection: new FlowSelection(organisation: $lookup->organisation));
 
-		return $this->findEntities(query: $qb);
+		return $this->sharedFlows(qb: $qb);
 	}//end findByTrigger()
 
 	/**
@@ -398,7 +500,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 				)
 			);
 
-		return $this->findEntities(query: $qb);
+		return $this->sharedFlows(qb: $qb);
 	}//end findWithNodeType()
 
 	/**

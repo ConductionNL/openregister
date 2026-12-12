@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\ReadStateInvalidationListener;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluatorInterface;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -67,7 +67,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 		$evaluator = $this->createMock(SubstantiveChangeEvaluatorInterface::class);
 		$evaluator->expects($this->once())->method('isSubstantive')
 			->with($this->identicalTo($new), $this->identicalTo($old))->willReturn(true);
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
 		$readState->expects($this->once())->method('invalidate')->with('obj-1', 'ann')->willReturn(3);
 
 		(new ReadStateInvalidationListener($readState, $evaluator, $this->session('ann'), $this->createMock(LoggerInterface::class)))
@@ -75,7 +75,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 	}
 
 	public function testWithoutASignedInUserTheActorIsNull(): void {
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
 		$readState->expects($this->once())->method('invalidate')->with('obj-1', null)->willReturn(1);
 
 		(new ReadStateInvalidationListener($readState, $this->evaluator(true), $this->session(null), $this->createMock(LoggerInterface::class)))
@@ -83,7 +83,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 	}
 
 	public function testANonSubstantiveChangeKeepsReadState(): void {
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
 		$readState->expects($this->never())->method('invalidate');
 
 		(new ReadStateInvalidationListener($readState, $this->evaluator(false), $this->session('ann'), $this->createMock(LoggerInterface::class)))
@@ -93,7 +93,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 	public function testAnObjectWithoutUuidIsSkippedBeforeEvaluation(): void {
 		$evaluator = $this->createMock(SubstantiveChangeEvaluatorInterface::class);
 		$evaluator->expects($this->never())->method('isSubstantive');
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
 		$readState->expects($this->never())->method('invalidate');
 
 		(new ReadStateInvalidationListener($readState, $evaluator, $this->session('ann'), $this->createMock(LoggerInterface::class)))
@@ -101,7 +101,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 	}
 
 	public function testAFailureIsLoggedAtDebugAndSwallowed(): void {
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(ObjectUnreadMarkerInterface::class);
 		$readState->method('invalidate')->willThrowException(new RuntimeException('table missing'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
@@ -115,7 +115,7 @@ class ReadStateInvalidationListenerBehaviourTest extends TestCase {
 		$evaluator = $this->createMock(SubstantiveChangeEvaluatorInterface::class);
 		$evaluator->expects($this->never())->method('isSubstantive');
 
-		(new ReadStateInvalidationListener($this->createMock(ReadStateServiceInterface::class), $evaluator, $this->session('ann'), $this->createMock(LoggerInterface::class)))
+		(new ReadStateInvalidationListener($this->createMock(ObjectUnreadMarkerInterface::class), $evaluator, $this->session('ann'), $this->createMock(LoggerInterface::class)))
 			->handle(new ObjectCreatedEvent($this->object('obj-1')));
 	}
 }

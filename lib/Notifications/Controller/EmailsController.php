@@ -127,6 +127,9 @@ class EmailsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: validateObject() resolves the object through ObjectService (read RBAC + multitenancy), 404
+	 *   otherwise; the listing is that readable object's own mail links.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->listFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));

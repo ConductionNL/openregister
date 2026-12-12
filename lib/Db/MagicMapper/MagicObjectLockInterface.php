@@ -23,8 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -55,20 +57,15 @@ interface MagicObjectLockInterface {
 	/**
 	 * Claim a lock on an object for an explicit owner, atomically, without a session.
 	 *
-	 * @param ObjectEntity $entity       The object to lock.
-	 * @param Register     $register     The register context.
-	 * @param Schema       $schema       The schema context.
-	 * @param string       $ownerId      The owner the lock is taken for.
-	 * @param int|null     $lockDuration Lock duration in seconds (null for no expiry).
-	 * @param string|null  $process      What the lock was taken for.
-	 * @param string|null  $runUuid      Flow run taking the lock, for a run-scoped lock.
+	 * @param ObjectEntity   $entity  The object to lock.
+	 * @param RegisterSchema $table   The register and schema the object is stored under.
+	 * @param string         $ownerId The owner the lock is taken for.
+	 * @param LockTerms      $terms   What the lock is taken for, its duration in seconds (null for no expiry)
+	 *                                and the flow run taking it, for a run-scoped lock.
 	 *
 	 * @return bool True when this caller now holds the lock; false when another holder has it.
 	 */
-	public function claimObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, string $ownerId, ?int $lockDuration = null,
-		?string $process = null, ?string $runUuid = null
-	): bool;
+	public function claimObjectEntity(ObjectEntity $entity, RegisterSchema $table, string $ownerId, LockTerms $terms): bool;
 
 	/**
 	 * Unlock object in register+schema table.

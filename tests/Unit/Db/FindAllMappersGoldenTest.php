@@ -93,6 +93,7 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
  * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses \OCA\OpenRegister\Db\RegisterListing
  */
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

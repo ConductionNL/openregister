@@ -199,7 +199,7 @@ class GrantCeilingCoverageTest extends TestCase {
 	 * @return array<int, string> The route names.
 	 */
 	private function writeRouteNames(): array {
-		$file  = include dirname(__DIR__, 4).'/appinfo/routes.php';
+		$file  = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include dirname(__DIR__, 4).'/appinfo/routes.php');
 		$names = [];
 		foreach (array_merge(($file['routes'] ?? []), ($file['ocs'] ?? [])) as $route) {
 			if (in_array(strtoupper((string)($route['verb'] ?? 'GET')), ['POST', 'PUT', 'PATCH'], true) === true) {

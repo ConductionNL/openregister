@@ -32,7 +32,6 @@ use DateTime;
 use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\BulkActionInvoker;
 use OCA\OpenRegister\BulkAction\BulkActionOutcomeInterface;
-use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
@@ -40,6 +39,7 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\BulkJobMemberMapperInterface;
 use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
@@ -96,29 +96,53 @@ class BulkJobExecutor {
 			return;
 		}
 
+		$versions = $this->versionCounts(objects: $objects);
+		if (count($versions) < 2) {
+			return;
+		}
+
+		throw new BulkJobRefusedException(
+			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
+				.'This selection holds '.$this->describeVersions(versions: $versions).'.',
+			reason: 'homogeneity',
+			details: ['versions' => $versions]
+		);
+	}//end assertGuards()
+
+	/**
+	 * Count the objects per schema version, sorted by version.
+	 *
+	 * @param ObjectEntity[] $objects The resolved selection
+	 *
+	 * @return array<string, int> Object count keyed by version ('unversioned' for none)
+	 */
+	private function versionCounts(array $objects): array {
 		$versions = [];
 		foreach ($objects as $object) {
 			$version = ($this->schemaVersionOf(object: $object) ?? 'unversioned');
 			$versions[$version] = (($versions[$version] ?? 0) + 1);
 		}
 
-		if (count($versions) < 2) {
-			return;
-		}
-
 		ksort($versions);
+
+		return $versions;
+	}//end versionCounts()
+
+	/**
+	 * Name each version with its count, e.g. "1.0.0 (3), 2.0.0 (1)".
+	 *
+	 * @param array<string, int> $versions Object count keyed by version
+	 *
+	 * @return string The readable list
+	 */
+	private function describeVersions(array $versions): string {
 		$named = [];
 		foreach ($versions as $version => $count) {
 			$named[] = $version.' ('.$count.')';
 		}
 
-		throw new BulkJobRefusedException(
-			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
-				.'This selection holds '.implode(', ', $named).'.',
-			reason: 'homogeneity',
-			details: ['versions' => $versions]
-		);
-	}//end assertGuards()
+		return implode(', ', $named);
+	}//end describeVersions()
 
 	/**
 	 * Write the member rows of a preview, and the counts they add up to.
@@ -168,12 +192,7 @@ class BulkJobExecutor {
 	private function previewRow(BulkJobPass $pass, string $uuid): array {
 		$object = $pass->object(uuid: $uuid);
 		$result = $this->rehearse(pass: $pass, object: $object);
-
-		$version = null;
-		if ($object !== null) {
-			$version = $this->schemaVersionOf(object: $object);
-		}
-
+		$version = ($object === null) ? null : $this->schemaVersionOf(object: $object);
 		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
 
 		return [
@@ -199,26 +218,54 @@ class BulkJobExecutor {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function processBatch(BulkJob $job, int $batchSize): bool {
-		$pass = null;
 		$members = $this->stores->memberMapper->findPendingBatch(
 			jobId: (int)$job->getId(),
 			cursor: new IdCursor(afterId: $job->getCursor(), limit: $batchSize)
 		);
 
 		if ($members === []) {
-			$this->refreshCounts(job: $job);
-			$job->setState(BulkJob::STATE_COMPLETED);
-			$this->stampReversalDeadline(job: $job);
-			$this->stores->jobMapper->save($job);
+			$this->complete(job: $job);
 
 			return false;
 		}
 
+		if ($this->commitMembers(job: $job, members: $members) === false) {
+			return false;
+		}
+
+		$this->refreshCounts(job: $job);
+		$this->stores->jobMapper->save($job);
+
+		return true;
+	}//end processBatch()
+
+	/**
+	 * Mark a job whose members are all walked as completed.
+	 *
+	 * @param BulkJob $job The job
+	 *
+	 * @return void
+	 */
+	private function complete(BulkJob $job): void {
+		$this->refreshCounts(job: $job);
+		$job->setState(BulkJob::STATE_COMPLETED);
+		$this->stampReversalDeadline(job: $job);
+		$this->stores->jobMapper->save($job);
+	}//end complete()
+
+	/**
+	 * Commit one batch of members in order, stopping at a member boundary when
+	 * the job was asked to cancel.
+	 *
+	 * @param BulkJob         $job     The job
+	 * @param BulkJobMember[] $members The pending batch
+	 *
+	 * @return bool False when the job stopped on a cancel
+	 */
+	private function commitMembers(BulkJob $job, array $members): bool {
+		$pass = null;
 		$actor = $this->actorOf(job: $job);
-		$objects = $this->services->resolver->hydrate(
-			uuids: array_map(static fn (BulkJobMember $member): string => (string)$member->getObjectUuid(), $members),
-			scope: new BulkJobSelection(criteria: ($job->getSelection() ?? []), registerId: $job->getRegisterId(), schemaId: $job->getSchemaId())
-		);
+		$objects = $this->hydrateMembers(job: $job, members: $members);
 
 		foreach ($members as $member) {
 			if ($this->stores->jobMapper->readState((int)$job->getId()) === BulkJob::STATE_CANCELLING) {
@@ -230,13 +277,25 @@ class BulkJobExecutor {
 			$pass ??= new BulkJobPass(job: $job, action: $this->actionOf(job: $job), actor: $actor, objects: $objects);
 			$this->commitMember(pass: $pass, member: $member);
 			$job->setCursor((int)$member->getId());
-		}//end foreach
-
-		$this->refreshCounts(job: $job);
-		$this->stores->jobMapper->save($job);
+		}
 
 		return true;
-	}//end processBatch()
+	}//end commitMembers()
+
+	/**
+	 * Load the objects of a batch through the job's own selection scope.
+	 *
+	 * @param BulkJob         $job     The job
+	 * @param BulkJobMember[] $members The pending batch
+	 *
+	 * @return array<string, ObjectEntity> The visible objects keyed by uuid
+	 */
+	private function hydrateMembers(BulkJob $job, array $members): array {
+		return $this->services->resolver->hydrate(
+			uuids: array_map(static fn (BulkJobMember $member): string => (string)$member->getObjectUuid(), $members),
+			scope: new BulkJobSelection(criteria: ($job->getSelection() ?? []), registerId: $job->getRegisterId(), schemaId: $job->getSchemaId())
+		);
+	}//end hydrateMembers()
 
 	/**
 	 * Recompute the job's counters from its member rows.
@@ -284,20 +343,8 @@ class BulkJobExecutor {
 			return new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE);
 		}
 
-		$refusal = $this->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy());
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return (new BulkActionInvoker())->apply(
-			action: $pass->action,
-			step: new BulkStep(
-				object: $object,
-				parameters: ($pass->job->getParameters() ?? []),
-				commit: false,
-				actor: $pass->actor
-			)
-		);
+		return ($this->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy())
+			?? (new BulkActionInvoker())->apply(action: $pass->action, step: $pass->stepFor(object: $object, commit: false)));
 	}//end rehearse()
 
 	/**
@@ -309,18 +356,11 @@ class BulkJobExecutor {
 	 * @return void
 	 */
 	private function commitMember(BulkJobPass $pass, BulkJobMember $member): void {
-		$job = $pass->job;
 		$object = $pass->object(uuid: (string)$member->getObjectUuid());
 
-		if ($object === null) {
-			$this->recordOutcome(member: $member, result: new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE));
-
-			return;
-		}
-
-		$refusal = $this->refusalFor(object: $object, actorUid: (string)$job->getStartedBy());
-		if ($refusal !== null) {
-			$this->recordOutcome(member: $member, result: $refusal);
+		$refusal = $this->gateOf(pass: $pass, object: $object);
+		if ($refusal !== null || $object === null) {
+			$this->recordOutcome(member: $member, result: ($refusal ?? new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE)));
 
 			return;
 		}
@@ -331,27 +371,49 @@ class BulkJobExecutor {
 		// left before this job ever wrote (D-2).
 		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
 
-		$result = (new BulkActionInvoker())->apply(
-			action: $pass->action,
-			step: new BulkStep(
-				object: $object,
-				parameters: ($job->getParameters() ?? []),
-				commit: true,
-				actor: $pass->actor
-			)
-		);
-
+		$result = (new BulkActionInvoker())->apply(action: $pass->action, step: $pass->stepFor(object: $object, commit: true));
 		if ($result->isApplied() === true) {
-			$this->recordAudit(job: $job, object: $object);
-
-			if ($plan !== null) {
-				$member->setPriorValues($plan[ReversibleBulkActionInterface::PLAN_PRIOR]);
-				$member->setAppliedValues($plan[ReversibleBulkActionInterface::PLAN_APPLIED]);
-			}
+			$this->recordAudit(job: $pass->job, object: $object);
+			$this->keepPlan(member: $member, plan: $plan);
 		}
 
 		$this->recordCommitted(member: $member, result: $result);
 	}//end commitMember()
+
+	/**
+	 * The refusal that stops a member before its action runs: the object is
+	 * not visible, or the starter may not update it.
+	 *
+	 * @param BulkJobPass       $pass   The job, its action and actor
+	 * @param ObjectEntity|null $object The member's object, null when not visible
+	 *
+	 * @return BulkActionOutcomeInterface|null The refusal, or null when the action may run
+	 */
+	private function gateOf(BulkJobPass $pass, ?ObjectEntity $object): ?BulkActionOutcomeInterface {
+		if ($object === null) {
+			return new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE);
+		}
+
+		return $this->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy());
+	}//end gateOf()
+
+	/**
+	 * Keep the reversal values of an applied write on its member.
+	 *
+	 * @param BulkJobMember $member The member that was written
+	 * @param array|null    $plan   The reversal plan read before the write, null when none
+	 *
+	 * @return void
+	 */
+	private function keepPlan(BulkJobMember $member, ?array $plan): void {
+		if ($plan === null) {
+			return;
+		}
+
+		$member->setPriorValues($plan[ReversibleBulkActionInterface::PLAN_PRIOR]);
+		$member->setAppliedValues($plan[ReversibleBulkActionInterface::PLAN_APPLIED]);
+	}//end keepPlan()
+
 
 	/**
 	 * The refusal for an object the actor may not write, or null.
@@ -365,9 +427,8 @@ class BulkJobExecutor {
 	 * @return BulkActionOutcomeInterface|null The refusal, or null when the write is allowed.
 	 */
 	private function refusalFor(ObjectEntity $object, string $actorUid): ?BulkActionOutcomeInterface {
-		try {
-			$schema = $this->stores->schemaMapper->find($object->getSchema());
-		} catch (\Throwable $exception) {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
 			return new BulkJobRefusal(rule: 'the schema of this object could not be resolved, so no write rule could be read');
 		}
 
@@ -385,6 +446,21 @@ class BulkJobExecutor {
 			rule: "the update rule on schema '".$schema->getTitle()."' does not include ".$actorUid
 		);
 	}//end refusalFor()
+
+	/**
+	 * The schema of an object, or null when it cannot be resolved.
+	 *
+	 * @param ObjectEntity $object The object
+	 *
+	 * @return Schema|null The schema
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
+		try {
+			return $this->stores->schemaMapper->find($object->getSchema());
+		} catch (\Throwable $exception) {
+			return null;
+		}
+	}//end schemaOf()
 
 	/**
 	 * What it would take to undo this action on this object, or null.
@@ -464,18 +540,7 @@ class BulkJobExecutor {
 	 */
 	private function recordAudit(BulkJob $job, ObjectEntity $object): void {
 		try {
-			$this->stores->auditTrailMapper->writeObjectEvent(
-				entry: new ObjectAuditEntry(
-					object: $object,
-					action: 'bulk.applied',
-					context: [
-						'bulkJob' => $job->getUuid(),
-						'bulkAction' => $job->getAction(),
-						'reason' => $job->getJustification(),
-					],
-					actorId: $job->getStartedBy()
-				)
-			);
+			$this->stores->auditTrailMapper->writeObjectEvent(entry: $this->auditEntry(job: $job, object: $object));
 		} catch (\Throwable $exception) {
 			// The write already happened. Losing the extra entry is bad;
 			// pretending the write did not happen would be worse.
@@ -487,8 +552,29 @@ class BulkJobExecutor {
 					'error' => $exception->getMessage(),
 				]
 			);
-		}//end try
+		}
 	}//end recordAudit()
+
+	/**
+	 * The audit entry for one member the job wrote.
+	 *
+	 * @param BulkJob      $job    The job
+	 * @param ObjectEntity $object The object that was written
+	 *
+	 * @return ObjectAuditEntry The entry
+	 */
+	private function auditEntry(BulkJob $job, ObjectEntity $object): ObjectAuditEntry {
+		return new ObjectAuditEntry(
+			object: $object,
+			action: 'bulk.applied',
+			context: [
+				'bulkJob' => $job->getUuid(),
+				'bulkAction' => $job->getAction(),
+				'reason' => $job->getJustification(),
+			],
+			actorId: $job->getStartedBy()
+		);
+	}//end auditEntry()
 
 	/**
 	 * Stop the job before the member it was about to act on.

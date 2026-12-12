@@ -152,6 +152,23 @@ final class GitHubAppInstallationTokens {
 			$this->refuse(reason: 'the stored document is not JSON', credentialId: $credentialId);
 		}
 
+		return $this->identityOf(data: $data, credentialId: $credentialId) + [
+			'repositories' => $this->repositoriesOf(value: $data['repositories'] ?? null, credentialId: $credentialId),
+			'permissions'  => $this->permissionsOf(value: $data['permissions'] ?? null, credentialId: $credentialId),
+		];
+	}//end parse()
+
+	/**
+	 * The App, installation and key a token is minted with.
+	 *
+	 * @param array<mixed> $data         The decoded document.
+	 * @param string       $credentialId The credential uuid (log context).
+	 *
+	 * @return array{appId: string, installationId: string, privateKey: string}
+	 *
+	 * @throws CredentialAccessDeniedException When a field is missing or malformed.
+	 */
+	private function identityOf(array $data, string $credentialId): array {
 		$appId          = trim((string)($data['appId'] ?? ''));
 		$installationId = trim((string)($data['installationId'] ?? ''));
 		$privateKey     = (string)($data['privateKey'] ?? '');
@@ -167,14 +184,8 @@ final class GitHubAppInstallationTokens {
 			$this->refuse(reason: 'privateKey is not a PEM private key', credentialId: $credentialId);
 		}
 
-		return [
-			'appId'          => $appId,
-			'installationId' => $installationId,
-			'privateKey'     => $privateKey,
-			'repositories'   => $this->repositoriesOf(value: $data['repositories'] ?? null, credentialId: $credentialId),
-			'permissions'    => $this->permissionsOf(value: $data['permissions'] ?? null, credentialId: $credentialId),
-		];
-	}//end parse()
+		return ['appId' => $appId, 'installationId' => $installationId, 'privateKey' => $privateKey];
+	}//end identityOf()
 
 	/**
 	 * The repository names a token is narrowed to: at least one, names only.
@@ -191,15 +202,29 @@ final class GitHubAppInstallationTokens {
 
 		$names = [];
 		foreach ($value as $name) {
-			if (is_string($name) === false || preg_match('/^[A-Za-z0-9._-]+$/', $name) !== 1) {
-				$this->refuse(reason: 'repositories holds an entry that is not a repository name', credentialId: $credentialId);
-			}
-
-			$names[] = $name;
+			$names[] = $this->repositoryName(name: $name, credentialId: $credentialId);
 		}
 
 		return array_values(array_unique($names));
 	}//end repositoriesOf()
+
+	/**
+	 * One repository name of the narrowing: a bare name, never owner/repo.
+	 *
+	 * @param mixed  $name         The entry.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return string The name.
+	 *
+	 * @throws CredentialAccessDeniedException When the entry is not a repository name.
+	 */
+	private function repositoryName(mixed $name, string $credentialId): string {
+		if (is_string($name) === false || preg_match('/^[A-Za-z0-9._-]+$/', $name) !== 1) {
+			$this->refuse(reason: 'repositories holds an entry that is not a repository name', credentialId: $credentialId);
+		}
+
+		return $name;
+	}//end repositoryName()
 
 	/**
 	 * The permissions a token is narrowed to: at least one, read or write, never `workflows`.
@@ -216,20 +241,33 @@ final class GitHubAppInstallationTokens {
 
 		$permissions = [];
 		foreach ($value as $name => $level) {
-			$name = (string)$name;
-			if (in_array($name, self::FORBIDDEN_PERMISSIONS, true) === true) {
-				$this->refuse(reason: 'the ' . $name . ' permission is never minted', credentialId: $credentialId);
-			}
-
-			if (preg_match('/^[a-z_]+$/', $name) !== 1 || in_array($level, ['read', 'write'], true) === false) {
-				$this->refuse(reason: 'permissions holds an entry that is not name => read|write', credentialId: $credentialId);
-			}
-
-			$permissions[$name] = $level;
+			$this->assertPermission(name: (string)$name, level: $level, credentialId: $credentialId);
+			$permissions[(string)$name] = $level;
 		}
 
 		return $permissions;
 	}//end permissionsOf()
+
+	/**
+	 * Refuse a permission entry that is forbidden or not `name => read|write`.
+	 *
+	 * @param string $name         The permission name.
+	 * @param mixed  $level        Its level.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the entry is not allowed.
+	 */
+	private function assertPermission(string $name, mixed $level, string $credentialId): void {
+		if (in_array($name, self::FORBIDDEN_PERMISSIONS, true) === true) {
+			$this->refuse(reason: 'the ' . $name . ' permission is never minted', credentialId: $credentialId);
+		}
+
+		if (preg_match('/^[a-z_]+$/', $name) !== 1 || in_array($level, ['read', 'write'], true) === false) {
+			$this->refuse(reason: 'permissions holds an entry that is not name => read|write', credentialId: $credentialId);
+		}
+	}//end assertPermission()
 
 	/**
 	 * Sign the App JWT and exchange it for an installation token.
@@ -271,23 +309,37 @@ final class GitHubAppInstallationTokens {
 			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
 		}
 
-		if (is_array($decoded) === false) {
-			$decoded = [];
-		}
-
-		$token   = $decoded['token'] ?? null;
-		$expires = strtotime((string)($decoded['expires_at'] ?? ''));
-		if (is_string($token) === false || $token === '') {
-			$this->logger->warning('[GitHubAppInstallationTokens] mint answered without a token', ['credential' => $credentialId]);
-			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
-		}
-
+		[$token, $expires] = $this->tokenFrom(decoded: $decoded, credentialId: $credentialId);
 		if ($expires === false) {
 			$expires = $now + 3600;
 		}
 
 		return [$token, $expires];
 	}//end mint()
+
+	/**
+	 * The token and its expiry from GitHub's answer.
+	 *
+	 * @param mixed  $decoded      GitHub's decoded answer.
+	 * @param string $credentialId The credential uuid (log context).
+	 *
+	 * @return array{0: string, 1: int|false} The token and its expiry (unix time), false when none is given.
+	 *
+	 * @throws CredentialUpstreamException When the answer carries no token.
+	 */
+	private function tokenFrom(mixed $decoded, string $credentialId): array {
+		if (is_array($decoded) === false) {
+			$decoded = [];
+		}
+
+		$token = $decoded['token'] ?? null;
+		if (is_string($token) === false || $token === '') {
+			$this->logger->warning('[GitHubAppInstallationTokens] mint answered without a token', ['credential' => $credentialId]);
+			throw new CredentialUpstreamException(message: 'GitHub did not issue an installation token.');
+		}
+
+		return [$token, strtotime((string)($decoded['expires_at'] ?? ''))];
+	}//end tokenFrom()
 
 	/**
 	 * Build and sign the App's RS256 JWT (`iss` = app id, nine-minute lifetime).

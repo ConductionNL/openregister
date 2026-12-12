@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser

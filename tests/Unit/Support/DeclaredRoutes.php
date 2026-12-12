@@ -34,7 +34,7 @@ final class DeclaredRoutes {
 	 * @return array<int, array<string, mixed>> The routes.
 	 */
 	public static function unversioned(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 
 		return array_values(array_filter(
 			($declared['routes'] ?? []),

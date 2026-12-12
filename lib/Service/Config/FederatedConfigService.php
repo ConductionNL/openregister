@@ -191,13 +191,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
 		// An install writes registers, schemas, objects or flows as the system,
 		// so who installed what, from where, is logged whether it lands or not.
-		$context = [
-			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
-			'type' => $typeId,
-			'source' => $source,
-		];
+		$context = $this->installContext(typeId: $typeId, source: $source);
 		try {
-			$result = $this->verifiedInstall(typeId: $typeId, bundle: $bundle, source: $source, prepare: $prepare);
+			$prepared = self::prepared(bundle: $this->vouchedBundle(bundle: $bundle, source: $source), prepare: $prepare);
+			$result   = $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $prepared);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: '[FederatedConfig] Refused a bundle install: ' . $e->getMessage(), context: $context);
 			throw $e;
@@ -209,30 +206,56 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	}//end install()
 
 	/**
-	 * The install itself: source, provenance, preparation, then the type's import.
+	 * The log context of an install: who installed which type from where.
 	 *
-	 * @param string                        $typeId  The shareable type id.
-	 * @param array                         $bundle  The bundle.
-	 * @param string                        $source  Where the bundle came from.
-	 * @param (callable(array): array)|null $prepare Runs on the verified bundle before it is imported.
+	 * @param string $typeId The shareable type id.
+	 * @param string $source Where the bundle came from.
 	 *
-	 * @return array The type's install result.
+	 * @return array{actor: string, type: string, source: string}
+	 */
+	private function installContext(string $typeId, string $source): array {
+		return [
+			'actor' => ($this->userSession?->getUser()?->getUID() ?? '(no user)'),
+			'type' => $typeId,
+			'source' => $source,
+		];
+	}//end installContext()
+
+	/**
+	 * The bundle, once its source is allowlisted and its signature and publisher are vouched for.
 	 *
-	 * @throws UnexpectedValueException When no type owns the id.
+	 * @param array  $bundle The bundle.
+	 * @param string $source Where the bundle came from.
+	 *
+	 * @return array The same bundle.
+	 *
 	 * @throws RuntimeException When the source, signature or trust refuses the bundle.
 	 */
-	private function verifiedInstall(string $typeId, array $bundle, string $source, ?callable $prepare): array {
+	private function vouchedBundle(array $bundle, string $source): array {
 		$this->assertSourceAllowed(source: $source);
 		$this->assertBundleVouchedFor(bundle: $bundle);
 
-		// Preparation runs AFTER the signature check: the publisher signed
-		// what it published, and where it lands is this organisation's choice.
-		if ($prepare !== null) {
-			$bundle = $prepare($bundle);
+		return $bundle;
+	}//end vouchedBundle()
+
+	/**
+	 * The vouched-for bundle after the caller's preparation, if any.
+	 *
+	 * Preparation runs AFTER the signature check: the publisher signed
+	 * what it published, and where it lands is this organisation's choice.
+	 *
+	 * @param array                         $bundle  The vouched-for bundle.
+	 * @param (callable(array): array)|null $prepare Runs on the bundle before it is imported.
+	 *
+	 * @return array The bundle to import.
+	 */
+	private static function prepared(array $bundle, ?callable $prepare): array {
+		if ($prepare === null) {
+			return $bundle;
 		}
 
-		return $this->typeOrFail(typeId: $typeId)->deserialise(bundle: $bundle);
-	}//end verifiedInstall()
+		return $prepare($bundle);
+	}//end prepared()
 
 	/**
 	 * Refuse a bundle from a source outside the org's allowlist.
@@ -706,14 +729,24 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			return [];
 		}
 
+		$access = GitHubReadAccess::of(credentialId: $credentialId, identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId));
+
+		return $this->topicCards(topic: $topic, access: $access);
+	}//end discover()
+
+	/**
+	 * The discovery cards of a non-empty topic; [] when the search fails.
+	 *
+	 * @param string           $topic  The trimmed discovery topic.
+	 * @param GitHubReadAccess $access How the search is read.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function topicCards(string $topic, GitHubReadAccess $access): array {
 		$path = '/search/repositories?q=' . rawurlencode('topic:' . $topic) . '&sort=updated&per_page=50';
 
 		try {
-			$body = $this->githubGet(
-				path: $path,
-				credentialId: $credentialId,
-				identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId)
-			);
+			$body = $this->githubGet(path: $path, access: $access);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ': ' . $e->getMessage(),
@@ -723,7 +756,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		return $this->repoCards(body: $body);
-	}//end discover()
+	}//end topicCards()
 
 	/**
 	 * Discover published bundles and say how the search went (see the interface).
@@ -740,14 +773,26 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
-			return $this->discoveryAnswer(read: self::readResult(status: 200, body: '', brokerUsed: false), cards: []);
+			return $this->discoveryAnswer(read: self::readResult(status: 200, body: ''), cards: []);
 		}
 
 		$read = $this->githubRead(
 			path: self::discoveryPath(topic: $topic, term: trim($term)),
-			credentialId: $credentialId,
-			identity: ($identity ?? BrokerIdentity::of())
+			access: GitHubReadAccess::of(credentialId: $credentialId, identity: $identity)
 		);
+
+		return $this->searchAnswer(topic: $topic, read: $read);
+	}//end discoverOutcome()
+
+	/**
+	 * The answer of discoverOutcome() for a search read; a failed read is logged and answers no cards.
+	 *
+	 * @param string                                                                         $topic The trimmed discovery topic.
+	 * @param array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool} $read  The search read.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
+	 */
+	private function searchAnswer(string $topic, array $read): array {
 		if ($read['ok'] === false) {
 			$this->logger->warning(
 				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ' with HTTP ' . $read['status'],
@@ -757,7 +802,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		return $this->discoveryAnswer(read: $read, cards: $this->repoCards(body: $read['body']));
-	}//end discoverOutcome()
+	}//end searchAnswer()
 
 	/**
 	 * The repository-search path for a topic, with the free-text term beside it.
@@ -805,24 +850,15 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * GET a GitHub API path with its status: through the broker with a
 	 * credential, and anonymously without one or when the broker refuses.
 	 *
-	 * @param string         $path         The API path (with query string).
-	 * @param string|null    $credentialId The broker credential, or null/'' for anonymous.
-	 * @param BrokerIdentity $identity     Who a brokered read is made for.
+	 * @param string           $path   The API path (with query string).
+	 * @param GitHubReadAccess $access Brokered with a credential, anonymous without one.
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 */
-	private function githubRead(string $path, ?string $credentialId, BrokerIdentity $identity): array {
-		if ($credentialId !== null && $credentialId !== '') {
+	private function githubRead(string $path, GitHubReadAccess $access): array {
+		if ($access->isBrokered() === true) {
 			try {
-				$result = $this->transport->broker->request(
-					credentialId: $credentialId,
-					appId: $identity->appId,
-					method: 'GET',
-					path: $path,
-					headers: ['Accept' => 'application/vnd.github+json'],
-					actingUserId: $identity->actingUserId
-				);
-				return self::readResult(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''), brokerUsed: true);
+				return $this->brokeredRead(path: $path, access: $access);
 			} catch (Throwable $e) {
 				$this->logger->debug(
 					message: '[FederatedConfigService] broker refused a read, retrying anonymously: ' . $e->getMessage(),
@@ -833,6 +869,22 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		return $this->anonymousRead(path: $path);
 	}//end githubRead()
+
+	/**
+	 * GET a GitHub API path through the broker, with its status.
+	 *
+	 * @param string           $path   The API path (with query string).
+	 * @param GitHubReadAccess $access A brokered access.
+	 *
+	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
+	 */
+	private function brokeredRead(string $path, GitHubReadAccess $access): array {
+		$result = $this->brokeredGet(path: $path, access: $access);
+		$read   = self::readResult(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''));
+		$read['brokerUsed'] = true;
+
+		return $read;
+	}//end brokeredRead()
 
 	/**
 	 * GET a GitHub API path anonymously, with its status; status 0 when the request failed.
@@ -849,28 +901,27 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
 				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
 			);
-			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody(), brokerUsed: false);
+			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody());
 		} catch (Throwable $e) {
-			return self::readResult(status: 0, body: '', brokerUsed: false);
+			return self::readResult(status: 0, body: '');
 		}
 	}//end anonymousRead()
 
 	/**
-	 * A read's result from its status and body.
+	 * A read's result from its status and body; `brokerUsed` is false until the broker path sets it.
 	 *
-	 * @param int    $status     The HTTP status, 0 when no answer came.
-	 * @param string $body       The response body.
-	 * @param bool   $brokerUsed Whether the broker carried the read.
+	 * @param int    $status The HTTP status, 0 when no answer came.
+	 * @param string $body   The response body.
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 */
-	private static function readResult(int $status, string $body, bool $brokerUsed): array {
+	private static function readResult(int $status, string $body): array {
 		return [
 			'ok' => ($status >= 200 && $status < 300),
 			'status' => $status,
 			'body' => $body,
 			'rateLimited' => ($status === 403 || $status === 429),
-			'brokerUsed' => $brokerUsed,
+			'brokerUsed' => false,
 		];
 	}//end readResult()
 
@@ -897,25 +948,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	/**
 	 * GET a GitHub API path: through the broker with a credential, anonymously otherwise.
 	 *
-	 * @param string      $path         The API path (with query string).
-	 * @param string|null    $credentialId The broker credential, or null/'' for anonymous.
-	 * @param BrokerIdentity $identity     Who a brokered read is made for.
+	 * @param string           $path   The API path (with query string).
+	 * @param GitHubReadAccess $access Brokered with a credential, anonymous without one.
 	 *
 	 * @return string The response body.
 	 *
 	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
 	 */
-	private function githubGet(string $path, ?string $credentialId, BrokerIdentity $identity): string {
-		if ($credentialId !== null && $credentialId !== '') {
-			$result = $this->transport->broker->request(
-				credentialId: $credentialId,
-				appId: $identity->appId,
-				method: 'GET',
-				path: $path,
-				headers: ['Accept' => 'application/vnd.github+json'],
-				actingUserId: $identity->actingUserId
-			);
-			return (string)($result['body'] ?? '');
+	private function githubGet(string $path, GitHubReadAccess $access): string {
+		if ($access->isBrokered() === true) {
+			return (string)($this->brokeredGet(path: $path, access: $access)['body'] ?? '');
 		}
 
 		$response = $this->transport->clientService->newClient()->get(
@@ -924,6 +966,25 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		);
 		return (string)$response->getBody();
 	}//end githubGet()
+
+	/**
+	 * GET a GitHub API path through the broker, as the access's identity.
+	 *
+	 * @param string           $path   The API path (with query string).
+	 * @param GitHubReadAccess $access A brokered access.
+	 *
+	 * @return array The broker's answer: status, headers and body.
+	 */
+	private function brokeredGet(string $path, GitHubReadAccess $access): array {
+		return $this->transport->broker->request(
+			credentialId: (string)$access->credentialId,
+			appId: $access->identity->appId,
+			method: 'GET',
+			path: $path,
+			headers: ['Accept' => 'application/vnd.github+json'],
+			actingUserId: $access->identity->actingUserId
+		);
+	}//end brokeredGet()
 
 	/**
 	 * The `items` list of a repository-search response body, or [].
@@ -1067,8 +1128,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			throw new RuntimeException('Fetching a bundle needs a repo and a path.');
 		}
 
+		$access = GitHubReadAccess::of(credentialId: $request->credentialId, identity: $request->identity());
 		try {
-			$body = $this->githubGet(path: $request->contentsPath(), credentialId: $request->credentialId, identity: $request->identity());
+			$body = $this->githubGet(path: $request->contentsPath(), access: $access);
 		} catch (Throwable $e) {
 			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
 		}

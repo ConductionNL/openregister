@@ -207,6 +207,20 @@ class FormUploadStoreTest extends TestCase {
 	}//end testAClaimedOrExpiredTokenIsRefused()
 
 	/**
+	 * Before any upload there is no upload folder: a token is refused as unknown, and asking does not create the folder.
+	 */
+	public function testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated(): void {
+		try {
+			$this->store->materialise(formId: 'f', token: 'never-issued');
+			$this->fail('A token materialised before any upload.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame('upload-token-unknown', $refused->getFindings()[0]['code']);
+		}
+
+		$this->assertSame([], $this->appData->getDirectoryListing());
+	}//end testATokenIsUnknownBeforeAnyUploadAndTheFolderIsNotCreated()
+
+	/**
 	 * The purge deletes unclaimed expired tokens, bytes and record, and counts tokens.
 	 */
 	public function testThePurgeCountsExpiredTokens(): void {

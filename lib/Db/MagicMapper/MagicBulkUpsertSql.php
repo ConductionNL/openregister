@@ -131,6 +131,91 @@ class MagicBulkUpsertSql {
 	}//end touchClause()
 
 	/**
+	 * The MySQL/MariaDB `_updated` assignment that only stamps a row a write changes.
+	 *
+	 * It must come first in the update list: MySQL evaluates the assignments in
+	 * order, so a later one would compare against values already overwritten.
+	 *
+	 * @param string $changed The predicate of changedPredicate(), or '' when nothing is compared.
+	 *
+	 * @return string The assignment.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
+	 */
+	public static function conditionalTouchClause(string $changed): string {
+		if ($changed === '') {
+			return self::touchClause(isPostgres: false);
+		}
+
+		return "`_updated` = IF({$changed}, NOW(), `_updated`)";
+	}//end conditionalTouchClause()
+
+	/**
+	 * The predicate that is true when the incoming row differs from the stored one.
+	 *
+	 * Compares every column the upsert would overwrite. On PostgreSQL it is the
+	 * `ON CONFLICT DO UPDATE ... WHERE` condition, so an identical row is not
+	 * rewritten at all and keeps its `_updated`; values are compared as text
+	 * because a `json` column has no equality operator. On MySQL/MariaDB it
+	 * guards the `_updated` stamp (an identical row is then not written either).
+	 *
+	 * @param array<int, string> $columns       The overwritten columns (not `_updated`).
+	 * @param bool               $isPostgres    True for `ON CONFLICT`, false for MySQL/MariaDB.
+	 * @param string             $fullTableName The table name, qualifying the stored value on PostgreSQL.
+	 * @param bool               $freezeSlug    Whether `_slug` takes frozenSlugClause().
+	 *
+	 * @return string The predicate, or '' when there is no column to compare.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
+	 */
+	public static function changedPredicate(array $columns, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
+		$parts = [];
+		foreach ($columns as $column) {
+			$parts[] = self::columnChanged(column: $column, isPostgres: $isPostgres, fullTableName: $fullTableName, freezeSlug: $freezeSlug);
+		}
+
+		if ($parts === []) {
+			return '';
+		}
+
+		return '(' . implode(' OR ', $parts) . ')';
+	}//end changedPredicate()
+
+	/**
+	 * Whether one column's stored value would change.
+	 *
+	 * @param string $column        The column name.
+	 * @param bool   $isPostgres    True for `ON CONFLICT`, false for MySQL/MariaDB.
+	 * @param string $fullTableName The table name, qualifying the stored value on PostgreSQL.
+	 * @param bool   $freezeSlug    Whether `_slug` takes frozenSlugClause().
+	 *
+	 * @return string The condition.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The platform and slug facts the one statement varies on.
+	 */
+	private static function columnChanged(string $column, bool $isPostgres, string $fullTableName, bool $freezeSlug): string {
+		$frozen = ($column === '_slug' && $freezeSlug === true);
+		if ($isPostgres === true) {
+			$stored   = "\"{$fullTableName}\".\"{$column}\"";
+			$incoming = "EXCLUDED.\"{$column}\"";
+			if ($frozen === true) {
+				$incoming = "COALESCE(NULLIF({$stored}, ''), EXCLUDED.\"_slug\")";
+			}
+
+			return "({$stored})::text IS DISTINCT FROM ({$incoming})::text";
+		}
+
+		$incoming = "VALUES(`{$column}`)";
+		if ($frozen === true) {
+			$incoming = "COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))";
+		}
+
+		return "NOT (`{$column}` <=> {$incoming})";
+	}//end columnChanged()
+
+	/**
 	 * The `_slug` assignment that keeps a stored slug and only fills an empty one.
 	 *
 	 * With managed slugs a stored slug is frozen (#4037): the slug decision
