@@ -46,3 +46,4 @@
 - 2026-12-12T17:44:50Z PR nextcloud-vue#3540 (MERGE PLEASE): CnPageEditor Ctrl+Z/Ctrl+Y also with focus on the page body (document keydown while editing; skips handled keys and other targets); jest 39/39, mutant red, eslint
 - 2026-12-12T17:45:54Z MERGED openregister#15339 (029b29b3, [skip ci], spec only): geo-metadata-kaart layer-toggling scenarios name PDOK BRT (default)/BRT grijs/Luchtfoto/OSM as the app and REQ-GEO-007 do; cadastral overlay left open (#1843)
 - 2026-12-12T17:49:42Z PR hermiq#2352 (MERGE PLEASE; own merge refused): setup status admin-only so a non-admin gets no set-up wizard (live NC34 admin 200 / non-admin 403, was 200; PHPUnit 1538; Newman case updated)
+- 2026-12-12T17:53:42Z START xrepo openregister previewConfiguration modal branch app-lane/widget-kit-6/preview-configuration-modal (pushed: modal + helpers, jest 2852 modals/cards/views green, l10n gates OK); live check next
