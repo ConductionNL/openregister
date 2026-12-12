@@ -1,3 +1,4 @@
 - 2026-12-12T11:45Z refresh-c1 run: ended at once, shared lease leases/refresh-c1.lease held live by refresh-n1 (since 11:45Z, expires 13:45Z) [skip ci]
 - 2026-12-12T13:46Z refresh-c1 run: ended at once, shared lease leases/refresh-c1.lease held live by refresh-n1 (since 13:45Z, expires 15:45Z) [skip ci]
 - 2026-12-12T15:49Z refresh-c1 run: no work; nothing CONFLICTING outside already-decided, inside-2h, cloud/mod-* or excluded PRs (details in COORDINATOR-QUEUE.md 2026-12-12T15:49Z NOTE) [skip ci]
+- 2026-12-12T16:45Z refresh-c1 run: ended at once, shared lease leases/refresh-c1.lease held live by session-20261212T164508-e1b19cd0 (likely refresh-n1, since 16:45Z, expires 18:00Z) [skip ci]
