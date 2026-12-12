@@ -132,12 +132,19 @@ def main(coll_path, reports):
                 slots.append(p)
                 p += 1
                 continue
+            # A forward jump: setNextRequest skipped items (a conditional branch). The skipped items get no
+            # observation in this report, so they are left alone unless every report ran them.
+            ahead = [q for q in range(p, len(items)) if items[q]['name'] == name]
+            if ahead:
+                slots.append(ahead[0])
+                p = ahead[0] + 1
+                continue
             back = [q for q in range(p - 1, -1, -1) if items[q]['name'] == name]
             if not back:
                 sys.exit(f'{rp}: executions do not match the collection order (a different file?)')
             slots.append(back[0])
         if p != len(items):
-            sys.exit(f'{rp}: {len(items) - p} requests never ran (setNextRequest skipped them?)')
+            print(f'{rp}: {len(items) - p} trailing requests never ran (setNextRequest ended the run early?)', file=sys.stderr)
         for n, ex in zip(slots, execs):
             resp = ex.get('response') or {}
             body = bytes((resp.get('stream') or {}).get('data') or []).decode('utf-8', 'replace')
