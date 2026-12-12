@@ -23,3 +23,4 @@ Suspects:
 - deadlocks between concurrent saves (audit, search index, relation writes);
 - lock-wait timeouts.
 Log the exception behind each 5xx and fix the cause in small PRs with tests. A save failure stays 5xx or 409, but concurrency must not produce failures at all.
+ OFFICIAL GRADE = DEFAULT PATH (Ruben 12 Dec): the grade is measured on the default setup (index.php, full boot, no lean entry). Every improvement must show on that path.
