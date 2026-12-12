@@ -46,6 +46,22 @@ for f in sys.argv[1:]:
             print('jar-clear present but not recognised, left alone', f); continue
         pre[0]['script']['exec'] = ex[:i] + new + ex[i + len(SNIPPET):]
     elif pre:
+        # v3: prepend as text into the top-level prerequest's exec array, so the rest of the file stays byte-identical.
+        import re as _re
+        m = _re.search(r'\n([ \t]+)"item": \[', src)
+        ev_at = src.find('\n' + m.group(1) + '"event": [') if m else -1
+        if ev_at >= 0:  # the collection-level "event" sits at the same indent as the top-level "item"
+            ex_at = src.find('"exec": [', src.find('"prerequest"', ev_at))
+            nl = src.find('\n', ex_at) + 1
+            ind = _re.match(r'[ \t]*', src[nl:]).group(0)
+            esc = '\\u' in src
+            ins = ''.join(ind + json.dumps(l, ensure_ascii=esc) + ',\n' for l in new)
+            if src[nl:].lstrip().startswith(']'):
+                ins = ins[:-2] + '\n'
+            out = src[:nl] + ins + src[nl:]
+            json.loads(out)
+            if MARK in out and json.loads(out)['event'][[e.get('listen') for e in json.loads(out)['event']].index('prerequest')]['script']['exec'][:len(new)] == new:
+                open(f, 'w').write(out); print('jar-clear written', f, '(inherited = anonymous)' if anon else '', '(text prepend)'); continue
         pre[0]['script']['exec'] = new + list(pre[0]['script'].get('exec', []))
     else:
         # v3 (cov-newman-d1, run 2): no collection-level event yet -> insert the block as text before the
