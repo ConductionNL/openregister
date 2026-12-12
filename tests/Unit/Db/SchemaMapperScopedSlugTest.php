@@ -68,6 +68,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  *
  * @spec openspec/specs/schema-slug-resolution/spec.md
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class SchemaMapperScopedSlugTest extends TestCase {
 	use RecordingQueryBuilderTrait;

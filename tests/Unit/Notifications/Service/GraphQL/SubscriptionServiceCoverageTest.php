@@ -5,7 +5,7 @@
  * eventsMatching() reads back.
  *
  * APCu is absent in the unit sandbox, so function_exists(), apcu_enabled(),
- * apcu_fetch() and apcu_store() are shadowed in SubscriptionService's namespace
+ * apcu_fetch(), apcu_store(), apcu_add(), apcu_inc() and apcu_delete() are shadowed in SubscriptionService's namespace
  * by doubles below backed by an in-memory store. They pass through to the real
  * functions unless a test switches the double on, so the sibling tests that
  * rely on APCu being absent are unaffected.
@@ -90,6 +90,69 @@ namespace OCA\OpenRegister\Notifications\Service\GraphQL {
 
 		return \apcu_store($key, $value, $ttl);
 	}//end apcu_store()
+	/**
+	 * Shadows apcu_add() for SubscriptionService.
+	 *
+	 * @param string  $key   The key.
+	 * @param mixed   $value The value.
+	 * @param integer $ttl   The time to live.
+	 *
+	 * @return bool
+	 */
+	function apcu_add(string $key, mixed $value, int $ttl = 0): bool {
+		if (SubscriptionApcu::$installed === true) {
+			if (array_key_exists($key, SubscriptionApcu::$store) === true) {
+				return false;
+			}
+
+			SubscriptionApcu::$store[$key] = $value;
+			SubscriptionApcu::$ttls[$key]  = $ttl;
+			return true;
+		}
+
+		return \apcu_add($key, $value, $ttl);
+	}//end apcu_add()
+
+	/**
+	 * Shadows apcu_inc() for SubscriptionService; a missing key fails, as on older APCu.
+	 *
+	 * @param string    $key     The key.
+	 * @param integer   $step    The step.
+	 * @param bool|null $success Whether it counted.
+	 *
+	 * @return int|false
+	 */
+	function apcu_inc(string $key, int $step = 1, ?bool &$success = null): int|false {
+		if (SubscriptionApcu::$installed === true) {
+			if (is_int(SubscriptionApcu::$store[$key] ?? null) === false) {
+				$success = false;
+				return false;
+			}
+
+			SubscriptionApcu::$store[$key] += $step;
+			$success = true;
+			return SubscriptionApcu::$store[$key];
+		}
+
+		return \apcu_inc($key, $step, $success);
+	}//end apcu_inc()
+
+	/**
+	 * Shadows apcu_delete() for SubscriptionService.
+	 *
+	 * @param string $key The key.
+	 *
+	 * @return bool
+	 */
+	function apcu_delete(string $key): bool {
+		if (SubscriptionApcu::$installed === true) {
+			$had = array_key_exists($key, SubscriptionApcu::$store);
+			unset(SubscriptionApcu::$store[$key], SubscriptionApcu::$ttls[$key]);
+			return $had;
+		}
+
+		return \apcu_delete($key);
+	}//end apcu_delete()
 }
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
@@ -164,7 +227,9 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 	 */
 	final class SubscriptionServiceCoverageTest extends TestCase {
 
-		private const KEY = 'openregister_graphql_events';
+		private const SEQUENCE = 'openregister_graphql_events_seq';
+
+		private const PREFIX = 'openregister_graphql_event_';
 
 		/**
 		 * Schema mapper mock.
@@ -236,6 +301,42 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			return ['id' => $id, 'action' => 'create', 'timestamp' => (time() - $age), 'object' => $object];
 		}//end event()
 
+		/**
+		 * Puts events in the buffer as consecutive pushes ending at the given sequence number.
+		 *
+		 * @param array<int, array<string, mixed>> $events The events, oldest first.
+		 * @param int                              $newest The sequence number of the last one.
+		 *
+		 * @return void
+		 */
+		private function buffered(array $events, ?int $newest = null): void {
+			$newest   = ($newest ?? count($events));
+			$sequence = ($newest - count($events) + 1);
+			foreach ($events as $event) {
+				SubscriptionApcu::$store[self::PREFIX.$sequence] = $event;
+				$sequence++;
+			}
+
+			SubscriptionApcu::$store[self::SEQUENCE] = $newest;
+		}//end buffered()
+
+		/**
+		 * The buffered events with their sequence numbers, in sequence order.
+		 *
+		 * @return array<int, array<string, mixed>>
+		 */
+		private function bufferContents(): array {
+			$events = [];
+			foreach (SubscriptionApcu::$store as $key => $value) {
+				if (str_starts_with($key, self::PREFIX) === true) {
+					$events[(int) substr($key, strlen(self::PREFIX))] = $value;
+				}
+			}
+
+			ksort($events);
+			return $events;
+		}//end bufferContents()
+
 		public function testWithoutApcuNothingIsBuffered(): void {
 			SubscriptionApcu::$installed = false;
 
@@ -256,10 +357,11 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			$before = time();
 			$this->service->pushEvent('create', $this->object());
 
-			$buffer = SubscriptionApcu::$store[self::KEY];
-			$this->assertCount(1, $buffer);
-			$event = $buffer[0];
-			$this->assertStringStartsWith('gql_', $event['id']);
+			$this->assertSame(1, SubscriptionApcu::$store[self::SEQUENCE]);
+			$buffer = $this->bufferContents();
+			$this->assertSame([1], array_keys($buffer));
+			$event = $buffer[1];
+			$this->assertStringStartsWith('gql_1_', $event['id']);
 			$this->assertSame('create', $event['action']);
 			$this->assertGreaterThanOrEqual($before, $event['timestamp']);
 			$this->assertSame(
@@ -272,46 +374,67 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 				],
 				$event['object']
 			);
-			$this->assertSame(300, SubscriptionApcu::$ttls[self::KEY]);
+			$this->assertSame(300, SubscriptionApcu::$ttls[self::PREFIX.'1']);
 		}//end testACreateIsBufferedWithTheObjectAndItsData()
 
 		public function testADeleteIsBufferedWithoutTheObjectData(): void {
 			$this->service->pushEvent('delete', $this->object());
 
-			$event = SubscriptionApcu::$store[self::KEY][0];
+			$event = $this->bufferContents()[1];
 			$this->assertSame('delete', $event['action']);
 			$this->assertArrayNotHasKey('data', $event['object']);
 			$this->assertSame('obj-1', $event['object']['uuid']);
 		}//end testADeleteIsBufferedWithoutTheObjectData()
 
-		public function testAPushAppendsAndDropsEventsOlderThanFiveMinutes(): void {
-			SubscriptionApcu::$store[self::KEY] = [
-				$this->event('stale', null, 301),
-				$this->event('fresh', null, 10),
-			];
+		public function testAPushWritesOnlyItsOwnEvent(): void {
+			$this->buffered([$this->event('old')], 41);
+			$stored = SubscriptionApcu::$store[self::PREFIX.'41'];
 
 			$this->service->pushEvent('update', $this->object());
 
-			$buffer = SubscriptionApcu::$store[self::KEY];
-			$this->assertCount(2, $buffer);
-			$this->assertSame('fresh', $buffer[0]['id']);
-			$this->assertSame('update', $buffer[1]['action']);
-		}//end testAPushAppendsAndDropsEventsOlderThanFiveMinutes()
+			$this->assertSame(42, SubscriptionApcu::$store[self::SEQUENCE]);
+			$this->assertSame($stored, SubscriptionApcu::$store[self::PREFIX.'41']);
+			$this->assertStringStartsWith('gql_42_', SubscriptionApcu::$store[self::PREFIX.'42']['id']);
+			$this->assertSame('update', SubscriptionApcu::$store[self::PREFIX.'42']['action']);
+		}//end testAPushWritesOnlyItsOwnEvent()
+
+		public function testTwoPushesGetDistinctOrderedSlots(): void {
+			$this->permissions->method('hasPermission')->willReturn(true);
+			$this->service->pushEvent('create', $this->object());
+			$this->service->pushEvent('update', $this->object());
+
+			$events = $this->service->eventsMatching(new EventStreamFilter());
+
+			$this->assertSame(['create', 'update'], array_column($events, 'action'));
+			$this->assertNotSame($events[0]['id'], $events[1]['id']);
+		}//end testTwoPushesGetDistinctOrderedSlots()
+
+		public function testEventsOlderThanFiveMinutesAreNotReturned(): void {
+			$this->buffered([$this->event('stale', null, 301), $this->event('fresh', null, 10)]);
+
+			$this->assertSame(['fresh'], array_column($this->service->eventsMatching(new EventStreamFilter()), 'id'));
+		}//end testEventsOlderThanFiveMinutesAreNotReturned()
 
 		public function testTheBufferIsCappedAtAThousandEvents(): void {
+			$this->permissions->method('hasPermission')->willReturn(true);
 			$events = [];
 			for ($i = 0; $i < 1000; $i++) {
 				$events[] = $this->event('e'.$i);
 			}
 
-			SubscriptionApcu::$store[self::KEY] = $events;
+			$this->buffered($events);
 
 			$this->service->pushEvent('create', $this->object());
 
-			$buffer = SubscriptionApcu::$store[self::KEY];
+			$buffer = $this->bufferContents();
 			$this->assertCount(1000, $buffer);
-			$this->assertSame('e1', $buffer[0]['id']);
-			$this->assertSame('obj-1', $buffer[999]['object']['uuid']);
+			$this->assertArrayNotHasKey(1, $buffer);
+			$this->assertSame('e1', $buffer[2]['id']);
+			$this->assertSame('obj-1', $buffer[1001]['object']['uuid']);
+
+			$returned = $this->service->eventsMatching(new EventStreamFilter());
+			$this->assertCount(1000, $returned);
+			$this->assertSame('e1', $returned[0]['id']);
 		}//end testTheBufferIsCappedAtAThousandEvents()
 
 		public function testAnEmptyBufferMatchesNothing(): void {
@@ -319,13 +442,31 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 
 			$this->assertSame([], $this->service->eventsMatching(new EventStreamFilter()));
 
-			SubscriptionApcu::$store[self::KEY] = [];
+			SubscriptionApcu::$store[self::SEQUENCE] = 0;
 			$this->assertSame([], $this->service->eventsMatching(new EventStreamFilter()));
 		}//end testAnEmptyBufferMatchesNothing()
 
+		public function testAClientResumesAfterItsLastEvent(): void {
+			$this->permissions->method('hasPermission')->willReturn(true);
+			$this->service->pushEvent('create', $this->object());
+			$this->service->pushEvent('update', $this->object());
+			$this->service->pushEvent('delete', $this->object());
+			$first = $this->service->eventsMatching(new EventStreamFilter());
+
+			$after = $this->service->eventsMatching(new EventStreamFilter($first[0]['id']));
+
+			$this->assertSame(['update', 'delete'], array_column($after, 'action'));
+		}//end testAClientResumesAfterItsLastEvent()
+
+		public function testALastIdWhoseSlotHoldsAnotherEventMatchesNothing(): void {
+			$this->buffered([$this->event('gql_1_other'), $this->event('gql_2_x')]);
+
+			$this->assertSame([], $this->service->eventsMatching(new EventStreamFilter('gql_1_gone')));
+		}//end testALastIdWhoseSlotHoldsAnotherEventMatchesNothing()
+
 		public function testWithApcuDisabledNothingMatches(): void {
 			SubscriptionApcu::$enabled = false;
-			SubscriptionApcu::$store[self::KEY] = [$this->event('e1')];
+			$this->buffered([$this->event('e1')]);
 
 			$this->assertSame([], $this->service->eventsMatching(new EventStreamFilter()));
 		}//end testWithApcuDisabledNothingMatches()
@@ -333,13 +474,15 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 		public function testOnlyEventsAfterTheLastIdOnReadableSchemasAreReturned(): void {
 			$readable   = new Schema();
 			$unreadable = new Schema();
-			SubscriptionApcu::$store[self::KEY] = [
-				$this->event('e1', 1),
-				$this->event('e2', 1),
-				$this->event('e3', 2),
-				$this->event('e4'),
-				$this->event('e5', 3),
-			];
+			$this->buffered(
+				[
+					$this->event('e1', 1),
+					$this->event('e2', 1),
+					$this->event('e3', 2),
+					$this->event('e4'),
+					$this->event('e5', 3),
+				]
+			);
 
 			$this->schemas->expects($this->exactly(3))
 				->method('find')
