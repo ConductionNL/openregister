@@ -469,6 +469,50 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The object API, consistency repair, permissions audit, revert, schema migration,
+	 * selectielijst, settings, transfer, webhook and configuration fetch refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "plan" array is required',
+			'Both "property" and "to" are required',
+			'Configuration has no source URL',
+			'Configuration is not from a remote source',
+			'Failed to initiate transfer.',
+			'Failed to list webhooks',
+			'Failed to retrieve webhook logs',
+			'Interval must be 0 (disabled) or at least 300 seconds (5 minutes)',
+			'Invalid config',
+			'Invalid migration plan',
+			'Missing provider',
+			'Must specify either datetime, auditTrailId, or version',
+			'Name the check whose finding this repairs.',
+			'POST on presence only departs, with _method=DELETE',
+			'Send the selectielijst as an uploaded "file", or inline as "contents" with a "filename"',
+			'The auditor group is not available',
+			'_upsertOn and _failIfExists ask opposite things; send one of them.',
+			'accentInsensitive must be true or false.',
+			'format must be csv or json, and level group or user',
+			'geocode requires either ?q=<address> or ?lon=&lat=',
+			'include must be a list of relationRows, incoming or files.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The calculation, configuration, contact, deleted-object, flow, mapping, message
 	 * dispatch, names, OpenAPI, purpose, quality audit and record export refusals are keys
 	 * in every backend locale, translated everywhere but English (#1904).
