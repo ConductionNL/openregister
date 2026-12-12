@@ -162,4 +162,62 @@ describe('QueryConsoleSection', () => {
 		expect(vm.save).not.toHaveBeenCalled()
 		expect(vm.error).toBe('The query could not run: The result has no list to download.')
 	})
+	it('sends empty variables as an empty object and refuses JSON null', async () => {
+		axios.post.mockResolvedValue({ data: connection(0) })
+		const vm = section({ query: '{ a }', variablesText: '   ' })
+
+		await vm.run()
+		expect(axios.post).toHaveBeenCalledWith(`/gen${RUN_ROUTE}`, { query: '{ a }', variables: {} })
+
+		vm.variablesText = 'null'
+		await vm.run()
+		expect(vm.error).toBe('The variables are not valid JSON.')
+		expect(axios.post).toHaveBeenCalledTimes(1)
+	})
+
+	it('names the network failure when the run has no response body', async () => {
+		axios.post.mockRejectedValue(new Error('Network Error'))
+		const vm = section({ query: '{ a }', result: connection(1) })
+
+		await vm.run()
+
+		expect(vm.result).toBeNull()
+		expect(vm.error).toBe('The query could not run: Network Error')
+		expect(vm.running).toBe(false)
+	})
+
+	it('saves under query.<format> when the server names no file', async () => {
+		const blob = { size: 1 }
+		axios.post.mockResolvedValue({ data: blob, headers: {} })
+		const vm = section({ query: '{ a }' })
+		vm.save = jest.fn()
+
+		await vm.download('json')
+
+		expect(vm.save).toHaveBeenCalledWith(blob, 'query.json')
+		expect(vm.running).toBe(false)
+	})
+
+	it('keeps the shown result and falls back to the failure message for an unreadable blob error', async () => {
+		const body = { text: () => Promise.resolve('<html>oops</html>') }
+		axios.post.mockRejectedValue({ message: 'Request failed with status code 500', response: { status: 500, data: body } })
+		const shown = connection(1)
+		const vm = section({ query: '{ a }', result: shown })
+		vm.save = jest.fn()
+
+		await vm.download('csv')
+
+		expect(vm.result).toBe(shown)
+		expect(vm.error).toBe('The query could not run: Request failed with status code 500')
+		expect(vm.running).toBe(false)
+	})
+
+	it('does not call the export route for invalid variables', async () => {
+		const vm = section({ query: '{ a }', variablesText: '"text"' })
+
+		await vm.download('csv')
+
+		expect(vm.error).toBe('The variables are not valid JSON.')
+		expect(axios.post).not.toHaveBeenCalled()
+	})
 })

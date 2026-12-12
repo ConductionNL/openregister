@@ -117,6 +117,9 @@ final class ConfigurationEntryRules {
 		'jsonld',
 		'implements',
 		'x-schema-org',
+		// The OOAPI 5.0 resource annotation (opencatalogi OOAPI-004); folded in
+		// from the top level by TopLevelAnnotationFold.
+		'x-ooapi',
 		'handoffContract',
 		'importSource',
 		'tmloDefaults',

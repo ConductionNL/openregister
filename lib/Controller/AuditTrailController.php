@@ -88,6 +88,40 @@ use InvalidArgumentException;
  *     would force a route-table reshuffle without removing any actual branching.
  */
 class AuditTrailController extends Controller {
+	/**
+	 * Request parameters that steer paging, sorting, routing or the export and
+	 * are therefore never a column filter.
+	 *
+	 * @var list<string>
+	 */
+	private const NON_FILTER_PARAMS = [
+		'limit',
+		'_limit',
+		'offset',
+		'_offset',
+		'page',
+		'_page',
+		'search',
+		'_search',
+		'sort',
+		'_sort',
+		'order',
+		'_order',
+		'_route',
+		'id',
+		'register',
+		'schema',
+		'format',
+		'from',
+		'to',
+		'identifier',
+		// The scoped list's cursor is where a walk resumes, not a column.
+		'cursor',
+		'_cursor',
+		// Validated and set by index() itself (REQ-HSA-011).
+		'category',
+	];
+
 	use HandlesExceptionsTrait;
 
 	/**
@@ -374,33 +408,7 @@ class AuditTrailController extends Controller {
 	 * @return array<string,mixed>
 	 */
 	private function buildFiltersFromParams(array $params): array {
-		$systemKeys = [
-			'limit',
-			'_limit',
-			'offset',
-			'_offset',
-			'page',
-			'_page',
-			'search',
-			'_search',
-			'sort',
-			'_sort',
-			'order',
-			'_order',
-			'_route',
-			'id',
-			'register',
-			'schema',
-			'format',
-			'from',
-			'to',
-			'identifier',
-			// The scoped list's cursor is where a walk resumes, not a column.
-			'cursor',
-			'_cursor',
-			// Validated and set by index() itself (REQ-HSA-011).
-			'category',
-		];
+		$systemKeys = self::NON_FILTER_PARAMS;
 
 		return array_filter(
 			$params,
@@ -633,6 +641,17 @@ class AuditTrailController extends Controller {
 			return $this->cursorPage();
 		}
 
+		return $this->offsetPage(category: $category);
+	}//end index()
+
+	/**
+	 * The instance-wide list paged by offset, with the total the page belongs to.
+	 *
+	 * @param string $category The validated audit category (REQ-HSA-011).
+	 *
+	 * @return JSONResponse The page of entries, or 400 for an invalid scope.
+	 */
+	private function offsetPage(string $category): JSONResponse {
 		// Extract common parameters.
 		$params = $this->extractRequestParameters();
 		try {
@@ -652,18 +671,26 @@ class AuditTrailController extends Controller {
 		// Get total count for pagination.
 		$total = $this->logService->countAllLogs($params['filters']);
 
-		// Return paginated results.
-		return new JSONResponse(
-			data: [
-				'results' => $logs,
-				'total' => $total,
-				'page' => $params['page'],
-				'pages' => ceil($total / $params['limit']),
-				'limit' => $params['limit'],
-				'offset' => $params['offset'],
-			]
-		);
-	}//end index()
+		return new JSONResponse(data: ['results' => $logs] + $this->paging(total: $total, params: $params));
+	}//end offsetPage()
+
+	/**
+	 * Where a page of an offset-paged list sits in the whole.
+	 *
+	 * @param int|float $total  How many entries the whole list holds.
+	 * @param array     $params The parsed paging parameters (page, limit, offset).
+	 *
+	 * @return array<string,mixed> total, page, pages, limit and offset.
+	 */
+	private function paging(int|float $total, array $params): array {
+		return [
+			'total' => $total,
+			'page' => $params['page'],
+			'pages' => ceil($total / $params['limit']),
+			'limit' => $params['limit'],
+			'offset' => $params['offset'],
+		];
+	}//end paging()
 
 	/**
 	 * Get the audit trail as far as the calling user may read it
@@ -973,16 +1000,10 @@ class AuditTrailController extends Controller {
 
 			// Return paginated results. An administrator always sees read entries,
 			// and explicit-reveal values masked, like every other reader.
+			$results = $this->logService->maskExplicitReveal(entries: $logs);
+
 			return new JSONResponse(
-				data: [
-					'results' => $this->logService->maskExplicitReveal(entries: $logs),
-					'total' => $total,
-					'page' => $params['page'],
-					'pages' => ceil($total / $params['limit']),
-					'limit' => $params['limit'],
-					'offset' => $params['offset'],
-					'readEventsVisible' => true,
-				]
+				data: ['results' => $results] + $this->paging(total: $total, params: $params) + ['readEventsVisible' => true]
 			);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
@@ -1441,20 +1462,40 @@ class AuditTrailController extends Controller {
 		}
 
 		if ($outcome['queued'] === true) {
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'queued' => true,
-					'message' => sprintf(
-						'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
-						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
-						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
-					),
-				],
-				statusCode: Http::STATUS_ACCEPTED
-			);
+			return $this->queuedExportResponse();
 		}
 
+		return $this->inlineExportResponse(outcome: $outcome);
+	}//end exportPage()
+
+	/**
+	 * The 202 of an export too large to answer in the request.
+	 *
+	 * @return JSONResponse Says the file arrives in the requester's Files.
+	 */
+	private function queuedExportResponse(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'success' => true,
+				'queued' => true,
+				'message' => sprintf(
+					'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
+					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
+					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
+				),
+			],
+			statusCode: Http::STATUS_ACCEPTED
+		);
+	}//end queuedExportResponse()
+
+	/**
+	 * The file of an export answered in the request.
+	 *
+	 * @param array $outcome The export outcome: its `file` and `rows`.
+	 *
+	 * @return JSONResponse The file content, name, type, size and row count.
+	 */
+	private function inlineExportResponse(array $outcome): JSONResponse {
 		$file = $outcome['file'];
 
 		return new JSONResponse(
@@ -1469,7 +1510,7 @@ class AuditTrailController extends Controller {
 				],
 			]
 		);
-	}//end exportPage()
+	}//end inlineExportResponse()
 
 	/**
 	 * Reject audit trail deletion (immutability enforcement).
@@ -1523,6 +1564,9 @@ class AuditTrailController extends Controller {
 	 * @return JSONResponse A 405.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-has-no-clear-all-req-immu-002
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAll(): JSONResponse {
 		return new JSONResponse(
