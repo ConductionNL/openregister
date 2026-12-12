@@ -385,13 +385,9 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
 		$bsn = trim($bsn);
 		$relations = array_values(array_intersect(self::FAMILY_RELATIONS, $relations));
-		if ($bsn === '' || $relations === []) {
-			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta(), 'relativesMeta' => null];
-		}
-
-		$secret = $this->instanceSecret();
-		if ($secret === '') {
-			return $this->degraded(cause: self::CAUSE_NO_INSTANCE_SECRET);
+		$refusal = $this->familyRefusal(bsn: $bsn, relations: $relations);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -417,6 +413,27 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 
 		return $this->familyAnswer(results: $results, residentCall: $residentCall, relativesCall: $relativesCall);
 	}//end lookupFamily()
+
+	/**
+	 * The answer for a family lookup that makes no call: empty for no BSN or no
+	 * relation, degraded without an instance secret; null when the lookup may go ahead.
+	 *
+	 * @param string            $bsn       The trimmed BSN.
+	 * @param array<int,string> $relations The known relations asked.
+	 *
+	 * @return array<string,mixed>|null The answer, or null.
+	 */
+	private function familyRefusal(string $bsn, array $relations): ?array {
+		if ($bsn === '' || $relations === []) {
+			return ['results' => [], 'total' => 0, 'meta' => $this->emptyMeta(), 'relativesMeta' => null];
+		}
+
+		if ($this->instanceSecret() === '') {
+			return $this->degraded(cause: self::CAUSE_NO_INSTANCE_SECRET);
+		}
+
+		return null;
+	}//end familyRefusal()
 
 	/**
 	 * The current relatives of the asked relations, as BSN => relation.
@@ -488,11 +505,23 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	public function resolveFamilyReference(string $bsn, string $reference): ?string {
 		$bsn = trim($bsn);
 		$reference = strtolower(trim($reference));
-		$secret = $this->instanceSecret();
-		if ($bsn === '' || $secret === '' || preg_match('/^[0-9a-f]{' . self::REFERENCE_LENGTH . '}$/', $reference) !== 1) {
+		if ($bsn === '' || $this->instanceSecret() === '' || preg_match('/^[0-9a-f]{' . self::REFERENCE_LENGTH . '}$/', $reference) !== 1) {
 			return null;
 		}
 
+		return $this->relativeOfReference(bsn: $bsn, reference: $reference);
+	}//end resolveFamilyReference()
+
+	/**
+	 * The current relative whose reference matches, after the resident call, or null.
+	 *
+	 * @param string $bsn       The trimmed resident's BSN.
+	 * @param string $reference A well-formed, lowercased reference.
+	 *
+	 * @return string|null The relative's BSN, or null.
+	 */
+	private function relativeOfReference(string $bsn, string $reference): ?string {
+		$secret = $this->instanceSecret();
 		try {
 			$residentCall = $this->familyCall(bsns: [$bsn], fields: self::FAMILY_RESIDENT_FIELDS);
 		} catch (Throwable $e) {
@@ -508,7 +537,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		return null;
-	}//end resolveFamilyReference()
+	}//end relativeOfReference()
 
 	/**
 	 * One `RaadpleegMetBurgerservicenummer` call with its transport metadata.
@@ -645,14 +674,9 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	private function familyResults(string $residentBsn, string $residentAddress, array $relatives, array $relationOf, bool $sameAddressOnly): array {
 		$secret = $this->instanceSecret();
 		$results = [];
-		foreach ($relatives as $relative) {
-			$relativeBsn = trim((string)($relative['burgerservicenummer'] ?? ''));
-			if (isset($relationOf[$relativeBsn]) === false || empty($relative['overlijden']) === false) {
-				continue;
-			}
-
-			$address = self::addressObjectOf(person: $relative);
-			$sameAddress = ($residentAddress !== '' && $address === $residentAddress);
+		foreach (self::livingRelatives(relatives: $relatives, relationOf: $relationOf) as $relative) {
+			$relativeBsn = self::bsnOf(person: $relative);
+			$sameAddress = self::livesAt(person: $relative, address: $residentAddress);
 			if ($sameAddressOnly === true && $sameAddress === false) {
 				continue;
 			}
@@ -668,6 +692,47 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 
 		return $results;
 	}//end familyResults()
+
+	/**
+	 * The relatives the second call returned that were asked for and are alive.
+	 *
+	 * @param array<int,array<string,mixed>> $relatives  The relatives as the BRP answered.
+	 * @param array<string,string>           $relationOf BSN => relation, of the relatives asked.
+	 *
+	 * @return array<int,array<string,mixed>> The asked, living relatives, in answer order.
+	 */
+	private static function livingRelatives(array $relatives, array $relationOf): array {
+		return array_values(
+			array_filter(
+				$relatives,
+				static fn (array $relative): bool => isset($relationOf[self::bsnOf(person: $relative)]) === true
+					&& empty($relative['overlijden']) === true
+			)
+		);
+	}//end livingRelatives()
+
+	/**
+	 * A person's trimmed BSN, or ''.
+	 *
+	 * @param array<string,mixed> $person The person as the BRP answered.
+	 *
+	 * @return string
+	 */
+	private static function bsnOf(array $person): string {
+		return trim((string)($person['burgerservicenummer'] ?? ''));
+	}//end bsnOf()
+
+	/**
+	 * Whether a person lives at a known address object.
+	 *
+	 * @param array<string,mixed> $person  The person as the BRP answered.
+	 * @param string              $address The address object id, or '' when unknown.
+	 *
+	 * @return bool False when the address is unknown.
+	 */
+	private static function livesAt(array $person, string $address): bool {
+		return $address !== '' && self::addressObjectOf(person: $person) === $address;
+	}//end livesAt()
 
 	/**
 	 * The reference of one relative: HMAC-SHA256 over resident and relative, truncated (design D3).
@@ -746,19 +811,41 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	private static function birthYearOf(array $person): ?int {
 		$date = ($person['geboorte']['datum'] ?? null);
 		if (is_array($date) === true) {
-			if (isset($date['jaar']) === true && is_numeric($date['jaar']) === true) {
-				return (int)$date['jaar'];
-			}
-
-			$date = ($date['datum'] ?? null);
+			return self::yearOfPartialDate(date: $date);
 		}
 
+		return self::yearOfDateString(date: $date);
+	}//end birthYearOf()
+
+	/**
+	 * The year of a BRP partial date: its `jaar`, else the year of its `datum`.
+	 *
+	 * @param array<string,mixed> $date The partial date.
+	 *
+	 * @return int|null
+	 */
+	private static function yearOfPartialDate(array $date): ?int {
+		if (isset($date['jaar']) === true && is_numeric($date['jaar']) === true) {
+			return (int)$date['jaar'];
+		}
+
+		return self::yearOfDateString(date: ($date['datum'] ?? null));
+	}//end yearOfPartialDate()
+
+	/**
+	 * The year a date string starts with, or null.
+	 *
+	 * @param mixed $date The date value, a `YYYY...` string when usable.
+	 *
+	 * @return int|null
+	 */
+	private static function yearOfDateString(mixed $date): ?int {
 		if (is_string($date) === true && preg_match('/^(\d{4})/', $date, $match) === 1) {
 			return (int)$match[1];
 		}
 
 		return null;
-	}//end birthYearOf()
+	}//end yearOfDateString()
 
 	/**
 	 * Count the people the BRP registers at an address object.
