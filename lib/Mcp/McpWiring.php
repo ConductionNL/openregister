@@ -25,8 +25,11 @@ namespace OCA\OpenRegister\Mcp;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
+use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Service\ChatService;
@@ -60,6 +63,17 @@ final class McpWiring
     ];
 
     /**
+     * The listener contracts the ordered listener list (Processes) registers,
+     * bound to their Mcp listener, so the list names no Mcp class.
+     *
+     * @var array<class-string, class-string>
+     */
+    public const LISTENER_BINDINGS = [
+        ContextChatObjectListenerInterface::class    => ContextChatSubmissionListener::class,
+        McpDeclarationChecksListenerInterface::class => McpDeclarationChecksListener::class,
+    ];
+
+    /**
      * Interface => the factory-registered service behind it.
      *
      * Kept apart from BINDINGS because McpToolsService is not autowired: its
@@ -81,7 +95,7 @@ final class McpWiring
      */
     public static function register(IRegistrationContext $context): void
     {
-        foreach ([...self::BINDINGS, ...self::FACTORY_BINDINGS] as $contract => $service) {
+        foreach ([...self::BINDINGS, ...self::LISTENER_BINDINGS, ...self::FACTORY_BINDINGS] as $contract => $service) {
             $context->registerServiceAlias($contract, $service);
         }
 

@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
@@ -51,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Scenario: No provider installed, queue mode)
  */
-class HandoffQueueDrainListener implements IEventListener {
+class HandoffQueueDrainListener implements IEventListener, HandoffQueueDrainListenerInterface {
 	/**
 	 * Constructor.
 	 *

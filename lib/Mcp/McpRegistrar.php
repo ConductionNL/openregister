@@ -39,6 +39,13 @@ final class McpRegistrar
     public const BINDINGS = McpWiring::BINDINGS;
 
     /**
+     * The listener contracts the ordered listener list registers, bound to their Mcp listener.
+     *
+     * @var array<class-string, class-string>
+     */
+    public const LISTENER_BINDINGS = McpWiring::LISTENER_BINDINGS;
+
+    /**
      * Register the Mcp component's bindings.
      *
      * @param IRegistrationContext $context The registration context.

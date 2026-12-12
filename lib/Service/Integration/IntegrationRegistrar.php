@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Listener\IntegrationsListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -48,6 +49,13 @@ final class IntegrationRegistrar {
 	public const BINDINGS = IntegrationWiring::BINDINGS;
 
 	/**
+	 * The listener contracts the ordered listener list registers, bound to their Integrations listener.
+	 *
+	 * @var array<class-string, class-string>
+	 */
+	public const LISTENER_BINDINGS = IntegrationsListenerBindings::BINDINGS;
+
+	/**
 	 * Register the IntegrationRegistry + ExternalIntegrationRouter
 	 * services used by the pluggable integration registry.
 	 *
@@ -67,6 +75,9 @@ final class IntegrationRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		IntegrationWiring::register(context: $context);
 		IntegrationWiring::registerOutboundClient(context: $context);
+		foreach (self::LISTENER_BINDINGS as $contract => $listener) {
+			$context->registerServiceAlias($contract, $listener);
+		}
 	}//end register()
 
 	/**

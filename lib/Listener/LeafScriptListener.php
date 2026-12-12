@@ -70,6 +70,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
 use OCA\OpenRegister\Service\EntryScripts;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -86,7 +87,7 @@ use Throwable;
  *
  * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
  */
-class LeafScriptListener implements IEventListener {
+class LeafScriptListener implements IEventListener, LeafScriptListenerInterface {
 
 	/**
 	 * The webpack entry name a providing app must expose.

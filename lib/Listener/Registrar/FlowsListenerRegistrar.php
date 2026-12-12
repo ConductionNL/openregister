@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Listener\ApprovalChainAdvanceListener;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\BulkActionRegistrationListener;
@@ -80,7 +82,6 @@ final class FlowsListenerRegistrar {
 		self::registerFileAndDiscoveryListeners(context: $context);
 		self::registerTriggerListeners(context: $context);
 		self::registerPageScriptListeners(context: $context);
-		IntegrationsListenerRegistrar::appEventWebhookListener(context: $context);
 	}//end register()
 
 	/**
@@ -151,7 +152,7 @@ final class FlowsListenerRegistrar {
 	private static function registerTriggerListeners(IRegistrationContext $context): void {
 		self::registerObjectStateAndNativeTriggerListeners(context: $context);
 		self::registerAppIntegrationListeners(context: $context);
-		IntegrationsListenerRegistrar::objectStateWebhooks(context: $context);
+		self::registerObjectStateWebhookListeners(context: $context);
 	}//end registerTriggerListeners()
 
 	/**
@@ -231,6 +232,22 @@ final class FlowsListenerRegistrar {
 	}//end registerAppIntegrationListeners()
 
 	/**
+	 * Webhook delivery on lock, unlock and revert (Integrations, through its Kernel contract).
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 */
+	private static function registerObjectStateWebhookListeners(IRegistrationContext $context): void {
+		// OPS-2: register for EVERY event the listener's extractPayload() handles,
+		// not just create — otherwise update/delete/lock/revert/register/schema
+		// webhooks silently never deliver.
+		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
+	}//end registerObjectStateWebhookListeners()
+
+	/**
 	 * Register the page script and comments listeners.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -273,7 +290,7 @@ final class FlowsListenerRegistrar {
 		//
 		// This enqueues each providing app's dedicated `leaves` entry, scoped
 		// to pages of apps that ship a register descriptor of their own.
-		IntegrationsListenerRegistrar::leafScripts(context: $context);
+		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, LeafScriptListenerInterface::class);
 
 		// PushClientScriptListener loads the always-on, opt-in Web Push
 		// subscribe client on EVERY full-page render (openregister-web-push-engine).

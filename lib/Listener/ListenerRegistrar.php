@@ -46,10 +46,14 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
-use OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
@@ -136,7 +140,7 @@ final class ListenerRegistrar {
 	private static function registerComponentListeners(IRegistrationContext $context): void {
 		Registrar\AccessListenerRegistrar::register(context: $context);
 		Registrar\FlowsListenerRegistrar::register(context: $context);
-		IntegrationsListenerRegistrar::mcp(context: $context);
+		\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::register(context: $context);
 		NotificationsListenerRegistrar::register(context: $context);
 		Registrar\WorkListenerRegistrar::register(context: $context);
 		self::registerSchemaDeclarationChecks(context: $context);
@@ -159,9 +163,9 @@ final class ListenerRegistrar {
 	private static function registerSchemaDeclarationChecks(IRegistrationContext $context): void {
 		$context->registerEventListener(SchemaDeclarationChecksEvent::class, SchemaDeclarationChecksListener::class);
 		ComplianceListenerRegistrar::declarationChecks(context: $context);
-		IntegrationsListenerRegistrar::handoffDeclarationChecks(context: $context, checksEvent: SchemaDeclarationChecksEvent::class);
+		$context->registerEventListener(SchemaDeclarationChecksEvent::class, HandoffDeclarationChecksListenerInterface::class);
 		NotificationsListenerRegistrar::declarationCheck(context: $context, checksEvent: SchemaDeclarationChecksEvent::class);
-		IntegrationsListenerRegistrar::mcpDeclarationChecks(context: $context, checksEvent: SchemaDeclarationChecksEvent::class);
+		$context->registerEventListener(SchemaDeclarationChecksEvent::class, McpDeclarationChecksListenerInterface::class);
 		SearchListenerRegistrar::declarationChecks(context: $context);
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end registerSchemaDeclarationChecks()
@@ -740,8 +744,13 @@ final class ListenerRegistrar {
 		// Fail-soft: never blocks the removal it observes.
 		ComplianceListenerRegistrar::contentReportRemoval(context: $context);
 
-		// Context Chat submission of object content (Integrations).
-		IntegrationsListenerRegistrar::contextChatSubmission(context: $context);
+		// Context Chat submission listener (Integrations) — submits/removes object
+		// content to OCP\ContextChat on create/update/delete for schemas opted in via
+		// x-openregister-contextchat. Fail-soft: never aborts the write it
+		// observes; safe no-op when `context_chat` is not installed.
+		$context->registerEventListener(ObjectCreatedEvent::class, ContextChatObjectListenerInterface::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, ContextChatObjectListenerInterface::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, ContextChatObjectListenerInterface::class);
 
 		// Notifications annotation listener — fires INotificationManager
 		// notifications declared on the schema's x-openregister-notifications.
@@ -850,8 +859,10 @@ final class ListenerRegistrar {
 		// A state that declares `freezesObject: true` freezes the object on entry,
 		// so a closed phase's data stops changing without anybody clicking Freeze.
 		$context->registerEventListener(ObjectTransitionedEvent::class, StateEntryFreezeListener::class);
-		// Queue-mode handoff drain on schema save and app enable: a provider may have appeared (Integrations).
-		IntegrationsListenerRegistrar::handoffQueueDrain(context: $context);
+		$context->registerEventListener(SchemaCreatedEvent::class, HandoffQueueDrainListenerInterface::class);
+		$context->registerEventListener(SchemaUpdatedEvent::class, HandoffQueueDrainListenerInterface::class);
+		// Queue-mode handoff drain on app enable: a provider may have appeared.
+		$context->registerEventListener(\OCP\App\Events\AppEnableEvent::class, HandoffQueueDrainListenerInterface::class);
 	}//end registerProjectionAndHandoffListeners()
 
 	/**
@@ -908,8 +919,19 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerWebhookAndGraphQlListeners(IRegistrationContext $context): void {
-		// Webhook delivery on object, register and schema changes (Integrations).
-		IntegrationsListenerRegistrar::webhooks(context: $context);
+		// Webhook delivery (Integrations).
+		// OPS-2: register for EVERY event the listener's extractPayload() handles,
+		// not just create — otherwise update/delete/lock/revert/register/schema
+		// webhooks silently never deliver.
+		$context->registerEventListener(ObjectCreatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(RegisterCreatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(RegisterUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(RegisterDeletedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(SchemaCreatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(SchemaUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(SchemaDeletedEvent::class, WebhookDeliveryListenerInterface::class);
 
 		// GraphQL subscription event listeners.
 		NotificationsListenerRegistrar::graphQlSubscriptions(context: $context);

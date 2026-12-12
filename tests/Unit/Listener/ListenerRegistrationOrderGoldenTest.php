@@ -75,8 +75,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Files at once; 292 -> 293).
 	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
 	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
+	 * Then the Integrations listeners (webhook delivery, leaf scripts, hand-off queue drain, hand-off and
+	 * MCP declaration checks, Context Chat submission) are registered by their Kernel contract at the same
+	 * positions, and the app-event webhook alias moved to IntegrationRegistrar (X61; count unchanged, 295).
 	 */
-	private const SEQUENCE_SHA256 = '4170a27495fb87976f24241b612210bb6f6a1590abc50b859ef77839ea5ce9e7';
+	private const SEQUENCE_SHA256 = '99b989b873c352aba598053a8b3ec387b22f7183fdf1658b32d97e14ac708e5e';
 
 	/**
 	 * The registration calls, in call order, with every argument.

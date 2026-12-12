@@ -5,9 +5,9 @@
 	"OCA\\OpenRegister\\Db\\SchemaMapper\\SchemaDeclarationChecksEvent": [
 		"OCA\\OpenRegister\\Listener\\SchemaDeclarationChecksListener",
 		"OCA\\OpenRegister\\Listener\\ArchivalDeclarationChecksListener",
-		"OCA\\OpenRegister\\Listener\\HandoffDeclarationChecksListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffDeclarationChecksListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDeclarationCheckListener",
-		"OCA\\OpenRegister\\Mcp\\Listener\\McpDeclarationChecksListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\McpDeclarationChecksListenerInterface",
 		"OCA\\OpenRegister\\Search\\Listener\\SearchDeclarationChecksListener",
 		"OCA\\OpenRegister\\Listener\\TeamResourcesDeclarationCheckListener"
 	],
@@ -74,7 +74,7 @@
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
 		"OCA\\OpenRegister\\Listener\\SourceRecordChangeListener",
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
-		"OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ContextChatObjectListenerInterface",
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener",
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
@@ -83,7 +83,7 @@
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener"
@@ -119,7 +119,7 @@
 		"OCA\\OpenRegister\\Listener\\SourceRecordChangeListener",
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
 		"OCA\\OpenRegister\\Listener\\ContentReportRemovalListener",
-		"OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ContextChatObjectListenerInterface",
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener",
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
@@ -130,7 +130,7 @@
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Listener\\ObjectCleanupListener",
@@ -150,14 +150,14 @@
 	],
 	"OCA\\OpenRegister\\Event\\ObjectLockedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener"
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectNoteAddedEvent": [
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectRevertedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener"
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectTransitionedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
@@ -174,7 +174,7 @@
 	],
 	"OCA\\OpenRegister\\Event\\ObjectUnlockedEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener"
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
@@ -189,7 +189,7 @@
 		"OCA\\OpenRegister\\Listener\\RelatedRetentionRecalculationListener",
 		"OCA\\OpenRegister\\Listener\\SourceRecordChangeListener",
 		"OCA\\OpenRegister\\Search\\Listener\\ObjectMetricsListener",
-		"OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ContextChatObjectListenerInterface",
 		"OCA\\OpenRegister\\Listener\\AnnotationNotificationListener",
 		"OCA\\OpenRegister\\Listener\\AggregationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWriteCacheFollowerInterface",
@@ -199,7 +199,7 @@
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Listener\\ReadStateInvalidationListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
@@ -256,14 +256,14 @@
 	"OCA\\OpenRegister\\Event\\RegisterCreatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
 	"OCA\\OpenRegister\\Event\\RegisterDeletedEvent": [
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
@@ -272,7 +272,7 @@
 		"OCA\\OpenRegister\\Listener\\RegisterFilesShareListener",
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
@@ -284,9 +284,9 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\NotificationsAnnotationInstallListener",
-		"OCA\\OpenRegister\\Listener\\HandoffQueueDrainListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffQueueDrainListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupeAnnotationSyncListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
@@ -295,7 +295,7 @@
 		"OCA\\OpenRegister\\Listener\\GrantableRightsInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
 	],
@@ -309,9 +309,9 @@
 		"OCA\\OpenRegister\\Listener\\AuthorizationCacheInvalidationListener",
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
 		"OCA\\OpenRegister\\Listener\\NotificationsAnnotationInstallListener",
-		"OCA\\OpenRegister\\Listener\\HandoffQueueDrainListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffQueueDrainListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupeAnnotationSyncListener",
-		"OCA\\OpenRegister\\Listener\\WebhookEventListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener",
 		"OCA\\OpenRegister\\Listener\\SchemaAuthorizationAuditListener",
 		"OCA\\OpenRegister\\Listener\\EntityEditAuditListener"
@@ -364,7 +364,7 @@
 		"OCA\\OpenRegister\\Listener\\MailAppScriptListener",
 		"OCA\\OpenRegister\\Listener\\TalkAppScriptListener",
 		"OCA\\OpenRegister\\Listener\\IntegrationGlobalScriptListener",
-		"OCA\\OpenRegister\\Listener\\LeafScriptListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafScriptListenerInterface",
 		"OCA\\OpenRegister\\Listener\\PushClientScriptListener"
 	],
 	"OCP\\App\\Events\\AppDisableEvent": [
@@ -372,7 +372,7 @@
 	],
 	"OCP\\App\\Events\\AppEnableEvent": [
 		"OCA\\OpenRegister\\Listener\\SemanticProviderCacheListener",
-		"OCA\\OpenRegister\\Listener\\HandoffQueueDrainListener"
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffQueueDrainListenerInterface"
 	],
 	"OCP\\Authentication\\Events\\TokenInvalidatedEvent": [
 		"OCA\\OpenRegister\\Listener\\PersonalTokenGrantRevokedListener"
