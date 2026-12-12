@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Http\Client\IResponse;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -703,23 +704,16 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
-		$match = ($detected['policyMatch'] ?? null);
-		if (is_array($match) === false || (string) ($match['rule'] ?? '') === '') {
+		$match = self::ruleMatch(detected: $detected);
+		if ($match === []) {
 			return;
 		}
 
-		$decision = EntityRelation::DECISION_REDACT;
-		if (($match['decision'] ?? null) === EntityRelation::DECISION_RELEASE) {
-			$decision = EntityRelation::DECISION_RELEASE;
-		}
-
+		$decision = self::policyDecision(match: $match);
 		$relation->setRedactionDecision($decision);
 		$relation->setSkipAnonymization($decision === EntityRelation::DECISION_RELEASE);
 		$relation->setPolicyMatch((string) $match['rule']);
-		$bases = array_values(array_map('strval', (array) ($match['bases'] ?? [])));
-		if (empty($relation->getBases()) === true && $bases !== []) {
-			$relation->setBases($bases);
-		}
+		self::fillPolicyBases(relation: $relation, match: $match);
 
 		$this->logger->info(
 			message: '[EntityRecognitionHandler] Term rule matched a detection',
@@ -731,6 +725,52 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			]
 		);
 	}//end presetFromPolicy()
+
+	/**
+	 * The detection's term-rule match, or an empty array when no rule matched.
+	 *
+	 * @param array<string, mixed> $detected The detection.
+	 *
+	 * @return array<string, mixed> The match, with a non-empty `rule`, or [].
+	 */
+	private static function ruleMatch(array $detected): array {
+		$match = ($detected['policyMatch'] ?? null);
+		if (is_array($match) === false || (string) ($match['rule'] ?? '') === '') {
+			return [];
+		}
+
+		return $match;
+	}//end ruleMatch()
+
+	/**
+	 * The decision a rule match pre-sets: release for a never-only match, else redact.
+	 *
+	 * @param array<string, mixed> $match The rule match.
+	 *
+	 * @return string One of EntityRelation's decisions.
+	 */
+	private static function policyDecision(array $match): string {
+		if (($match['decision'] ?? null) === EntityRelation::DECISION_RELEASE) {
+			return EntityRelation::DECISION_RELEASE;
+		}
+
+		return EntityRelation::DECISION_REDACT;
+	}//end policyDecision()
+
+	/**
+	 * Fill the relation's grounds from the rule, only when the relation holds none.
+	 *
+	 * @param EntityRelation       $relation The relation being built.
+	 * @param array<string, mixed> $match    The rule match.
+	 *
+	 * @return void
+	 */
+	private static function fillPolicyBases(EntityRelation $relation, array $match): void {
+		$bases = array_values(array_map('strval', (array) ($match['bases'] ?? [])));
+		if (empty($relation->getBases()) === true && $bases !== []) {
+			$relation->setBases($bases);
+		}
+	}//end fillPolicyBases()
 
 	/**
 	 * The method a relation records: a pattern's own `pattern:<slug>`, else the run's method.
@@ -1396,14 +1436,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	private function fetchOpenAnonymiserEntityTypes(OpenAnonymiserTransport $transport): ?array {
 		$data = null;
 		if ($transport->useExternal === false) {
-			try {
-				$data = $this->backends->anonymiser->requestOpenAnonymiser(
-					call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
-				);
-			} catch (AnalyzeRequestRejectedException $e) {
-				// An ExApp without the route (an older anonymiq) refuses it: no list.
-				$data = null;
-			}
+			$data = $this->exAppEntityTypes();
 		}
 
 		if ($data === null && $transport->endpoint !== '') {
@@ -1415,6 +1448,24 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 
 		return $data;
 	}//end fetchOpenAnonymiserEntityTypes()
+
+	/**
+	 * The entity-types document from the OpenAnonymiser ExApp.
+	 *
+	 * @return array|null The decoded answer, or null when the ExApp gives none.
+	 *
+	 * @throws Exception When the ExApp call fails other than by refusing the route.
+	 */
+	private function exAppEntityTypes(): ?array {
+		try {
+			return $this->backends->anonymiser->requestOpenAnonymiser(
+				call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
+			);
+		} catch (AnalyzeRequestRejectedException $e) {
+			// An ExApp without the route (an older anonymiq) refuses it: no list.
+			return null;
+		}
+	}//end exAppEntityTypes()
 
 	/**
 	 * GET a JSON document from an external OpenAnonymiser; null on any failure.
@@ -1441,6 +1492,17 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return null;
 		}
 
+		return self::successfulJson(response: $response);
+	}//end getOpenAnonymiserJson()
+
+	/**
+	 * The decoded body of a 2xx JSON answer, else null.
+	 *
+	 * @param IResponse $response The answer.
+	 *
+	 * @return array<string, mixed>|null The decoded body, or null.
+	 */
+	private static function successfulJson(IResponse $response): ?array {
 		if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
 			return null;
 		}
@@ -1451,7 +1513,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		return null;
-	}//end getOpenAnonymiserJson()
+	}//end successfulJson()
 
 	/**
 	 * The analyze request for OpenAnonymiser: Dutch, anonymiq's entity names, 0.85 for a missing score.
@@ -1542,13 +1604,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
 	 */
 	private function sendOpenAnonymiserRequest(array $requestBody, OpenAnonymiserTransport $transport, ?TextDisclosureSource $source=null): ?array {
-		$responseData = null;
-		if ($transport->useExternal === false) {
-			$responseData = $this->backends->anonymiser->requestOpenAnonymiser(
-				call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
-			);
-		}
-
+		$responseData = $this->analyzeViaExApp(requestBody: $requestBody, transport: $transport);
 		if ($responseData !== null) {
 			return $responseData;
 		}
@@ -1568,6 +1624,26 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			)
 		);
 	}//end sendOpenAnonymiserRequest()
+
+	/**
+	 * The analyze answer from the OpenAnonymiser ExApp, when the internal transport is chosen.
+	 *
+	 * @param array                   $requestBody The analyze request body.
+	 * @param OpenAnonymiserTransport $transport   The configured transport.
+	 *
+	 * @return array|null The response data, or null when external is chosen or the ExApp is unreachable.
+	 *
+	 * @throws AnalyzeRequestRejectedException When OpenAnonymiser refuses the request.
+	 */
+	private function analyzeViaExApp(array $requestBody, OpenAnonymiserTransport $transport): ?array {
+		if ($transport->useExternal === true) {
+			return null;
+		}
+
+		return $this->backends->anonymiser->requestOpenAnonymiser(
+			call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
+		);
+	}//end analyzeViaExApp()
 
 	/**
 	 * Warn when the operator chose the external endpoint but configured none.
@@ -2082,7 +2158,23 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 */
 	private function entityOrganisation(Chunk $chunk): ?string {
 		$organisation = $chunk->getOrganisation();
-		if (($organisation !== null && $organisation !== '') || $this->backends->container === null) {
+		if ($organisation !== null && $organisation !== '') {
+			return $organisation;
+		}
+
+		return $this->resolvedOrganisation(organisation: $organisation);
+	}//end entityOrganisation()
+
+	/**
+	 * The organisation the resolver picks for a chunk without one, or the chunk's own value
+	 * when there is no container or no resolver.
+	 *
+	 * @param string|null $organisation The chunk's organisation (null or empty).
+	 *
+	 * @return string|null The organisation UUID, or null.
+	 */
+	private function resolvedOrganisation(?string $organisation): ?string {
+		if ($this->backends->container === null) {
 			return $organisation;
 		}
 
@@ -2093,7 +2185,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		return $resolver->forSource(sourceOrganisation: $organisation);
-	}//end entityOrganisation()
+	}//end resolvedOrganisation()
 
 	/**
 	 * Get category for entity type.
