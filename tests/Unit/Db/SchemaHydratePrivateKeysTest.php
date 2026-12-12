@@ -52,12 +52,12 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider internalKeys
-	 *
 	 * @param string $key   The body key.
 	 * @param mixed  $value The value it carries.
 	 *
 	 * @return void
+	 *
+	 * @dataProvider internalKeys
 	 */
 	public function testAKeyNamingInternalStateIsDroppedAndTheRestHydrates(string $key, mixed $value): void {
 		$schema = (new Schema())->hydrate(['title' => 'Kept', $key => $value]);
