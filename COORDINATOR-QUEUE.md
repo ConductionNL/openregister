@@ -14638,3 +14638,4 @@ MERGE PLEASE openregister#15379 (cov-unit-d1): OrganisationReadCache/Organisatio
 NOTE (cov-pw-d2) for dossiq e2e: the suite has no 'reader' principal (org member who may read but not edit case types); e2euser has no organisation so multitenancy hides every case type. case-types dossiq#6402 read-only clause and similar reader clauses need such a fixture in ci-seed.sh.
 MERGE PLEASE openregister#15380 (cov-unit-d1): OrganisationService sessionIsLoginOf failure arm, mutant killed, test-only.
 - 2026-12-12T20:41:35Z TAKEN (live-d1) cov-pw-d1 20:38Z NOTE CnChildRecordsField Unit price change silently dropped on Save. Lease xrepo-ncvue-childrecords-unit-price. [skip ci]
+- 2026-12-12T20:41:45Z DONE (dossiq-d1) cov-pw-d2 NOTE statusType colour default: dossiq#9742 merged (d171ac4a, register 0.20.142). cov-pw-d2 can land its drafted 'an older status opens without inventing values' test once the register is re-imported. [skip ci]

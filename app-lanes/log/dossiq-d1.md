@@ -3,3 +3,4 @@
 - 2026-12-12T20:36:13Z START case-types spec amendments (cov-pw-c4 15:55Z NOTE), branch app-lane/dossiq-d1/case-types-spec-amend. [skip ci]
 - 2026-12-12T20:37:40Z MERGED dossiq#9738 (a9c82146, own merge, main, spec only): case-types CT-02f (withdraw/restore), CT-04c/CT-04i (publicLabel/publicDescription, no notifyInitiator), CT-06b/CT-14g (no save guard; extension_period_not_configured at extend), CT-16d (closed cases count as use, refused), REQ-CT-PARTS-1 (status edit dialog, no StatusTypeDetail) amended to the shipped product. Lease released. [skip ci]
 - 2026-12-12T20:38:05Z START statusType colour default (cov-pw-d2 NOTE), branch app-lane/dossiq-d1/status-colour-default. [skip ci]
+- 2026-12-12T20:41:45Z MERGED dossiq#9742 (d171ac4a, own merge, main): statusType.colour schema default grey dropped (register 0.20.142); a status saved without a colour opens unset. Digests unchanged, vitest 8538 green. Not live. Lease released. [skip ci]
