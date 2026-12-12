@@ -672,7 +672,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2, 'u-3' => 5]);
 		$watchers->expects($this->once())->method('primeWatcherCounts')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.watcherCount']);
 
 		$this->assertSame([2, 0, 5], array_map(fn (ObjectEntity $row): ?int => (fn () => $this->watcherCount)->call($row), $rows));
 	}//end testAPagePrimesItsWatcherCountsOnce()
@@ -688,12 +688,12 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$hidden = $this->watchers(maySee: false);
 		$hidden->expects($this->never())->method('primeWatcherCounts');
-		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']), _extend: ['@self.watcherCount']);
 
 		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
 		$single->expects($this->never())->method('primeWatcherCounts');
 		$render = $this->render(container: $this->containerWithWatchers($single));
-		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity())));
+		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity(), _extend: ['@self.watcherCount'])));
 	}//end testNoPrimeWithoutAVisibleCountOrOutsideAPage()
 
 	/**
@@ -829,10 +829,29 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
 		$readState->expects($this->once())->method('primeUnreadMarkers')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.unread']);
 
 		$this->assertSame([false, true, false], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
 	}//end testAPagePrimesItsReadStateOnce()
+
+	/**
+	 * Without `_extend` asking for them, a page asks neither the watchers nor the read state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
+	 */
+	public function testAPageWithoutTheExtrasAsksNoMarkers(): void {
+		$this->givenSchema();
+		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
+		$readState->expects($this->never())->method('primeUnreadMarkers');
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame([null, null], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
+
+		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2]);
+		$watchers->expects($this->never())->method('callerUid');
+		$this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1']));
+	}//end testAPageWithoutTheExtrasAsksNoMarkers()
 
 	/**
 	 * An anonymous page and a single read prime nothing.
@@ -876,6 +895,66 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			$messages->getArrayCopy()
 		);
 	}//end testRegistryStateIsReadForAnAnnotatedSchema()
+
+	/**
+	 * A page of a registry schema asks the subscription state of all its rows once, and no row asks on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testAPageAsksTheRegistryStateOfItsRowsOnce(): void {
+		$this->givenSchema();
+		$registry = $this->createMock(RegistrySubscriptionService::class);
+		$registry->method('annotationFor')->willReturn(['source' => 'x']);
+		$registry->expects($this->once())->method('statesFor')->with(['u-1', 'u-2', 'u-3'])
+			->willReturn(['u-1' => ['status' => 'subscribed'], 'u-3' => ['status' => 'requested']]);
+		$registry->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(RegistrySubscriptionService::class)->willReturn($registry);
+
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+
+		$this->assertSame(
+			[['status' => 'subscribed'], null, ['status' => 'requested']],
+			array_map(fn (ObjectEntity $row): ?array => $row->getRegistryState(), $rows)
+		);
+	}//end testAPageAsksTheRegistryStateOfItsRowsOnce()
+
+	/**
+	 * A page without a registry schema asks nothing, a failed page ask falls back per row, and a single read asks per row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function testARegistryStatePagePrimeOnlyWhenItCan(): void {
+		$this->givenSchema();
+		$plain = $this->createMock(RegistrySubscriptionService::class);
+		$plain->method('annotationFor')->willReturn(null);
+		$plain->expects($this->never())->method('statesFor');
+		$plain->expects($this->never())->method('stateFor');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($plain);
+		$this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+
+		$failing = $this->createMock(RegistrySubscriptionService::class);
+		$failing->method('annotationFor')->willReturn(['source' => 'x']);
+		$failing->method('statesFor')->willThrowException(new RuntimeException('down'));
+		$failing->expects($this->exactly(2))->method('stateFor')->willReturn(['status' => 'subscribed']);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($failing);
+		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->assertSame(['status' => 'subscribed'], $rows[1]->getRegistryState());
+
+		$single = $this->createMock(RegistrySubscriptionService::class);
+		$single->method('annotationFor')->willReturn(['source' => 'x']);
+		$single->expects($this->never())->method('statesFor');
+		$single->expects($this->once())->method('stateFor')->with(self::UUID)->willReturn(null);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($single);
+		$this->assertNull($this->render(container: $container)->renderEntity(entity: $this->entity())->getRegistryState());
+	}//end testARegistryStatePagePrimeOnlyWhenItCan()
 
 	/**
 	 * A failing language-meta attach is logged and leaves the object rendered.
