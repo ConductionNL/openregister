@@ -339,6 +339,22 @@ final class OrganisationFilterTraitTest extends TestCase {
 	}//end testAnAdminOverrideAddsNoClauseAndIsLogged()
 
 	/**
+	 * Without a logger the admin override still adds no clause, and the actor is read once (the admin check), not again for a line nobody writes.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminOverrideWithoutALoggerReadsNoActor(): void {
+		$admin = $this->createMock(IUser::class);
+		$admin->expects($this->once())->method('getUID')->willReturn('root');
+
+		$host = $this->host(active: self::ORG, config: ['multitenancy' => '{"adminOverride":true}'], groups: ['admin'], withLog: false);
+		$host->call(method: 'applyActiveOrgFilter', args: ['qb' => $this->queryBuilder(), 'scope' => self::scope(overrides: ['user' => $admin])]);
+
+		$this->assertSame([], $this->where);
+		$this->assertSame([], $this->logged);
+	}//end testAnAdminOverrideWithoutALoggerReadsNoActor()
+
+	/**
 	 * Without an active organisation: rows without one when allowed, otherwise none.
 	 *
 	 * @return void

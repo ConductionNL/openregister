@@ -101,9 +101,6 @@ class MigrationHandler {
 	 */
 	private function migrate(MigrationRun $run, array $objectIds): array {
 		$this->loadSides(run: $run);
-		if ($run->source->isLoaded() === false || $run->target->isLoaded() === false) {
-			throw new OcpDoesNotExistException('One or more registers/schemas not found');
-		}
 
 		$sourceObjects = $this->storage->objectMapper->findMultiple($objectIds);
 
@@ -147,12 +144,18 @@ class MigrationHandler {
 	 *
 	 * @return void
 	 *
+	 * @throws OcpDoesNotExistException If register or schema not found.
+	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function loadSides(MigrationRun $run): void {
 		foreach ([$run->source, $run->target] as $side) {
 			$side->registerEntity = $this->mapping->utilityHandler->normalizeEntity(entity: $side->register, type: 'register');
 			$side->schemaEntity = $this->mapping->utilityHandler->normalizeEntity(entity: $side->schema, type: 'schema', register: $side->registerEntity);
+		}
+
+		if ($run->source->isLoaded() === false || $run->target->isLoaded() === false) {
+			throw new OcpDoesNotExistException('One or more registers/schemas not found');
 		}
 	}//end loadSides()
 
@@ -170,47 +173,11 @@ class MigrationHandler {
 	 */
 	private function migrateOne(ObjectEntity $sourceObject, MigrationRun $run): void {
 		$objectId = $sourceObject->getUuid();
-		$objectDetail = [
-			'objectId' => $objectId,
-			'objectTitle' => null,
-			'success' => false,
-			'error' => null,
-		];
+		$objectDetail = $this->pendingDetail(objectId: $objectId);
 
 		try {
 			$objectDetail['objectTitle'] = $sourceObject->getName() ?? $sourceObject->getUuid();
-			$this->assertInSource(sourceObject: $sourceObject, run: $run);
-
-			$stored = $this->storedObject(sourceObject: $sourceObject, run: $run);
-			$this->assertMayLeave(stored: $stored);
-			$sourceData = $stored->getObject();
-			$mappedData = $this->mapping->dataManipHandler->mapObjectProperties(
-				sourceData: $sourceData,
-				mapping: $run->mapping
-			);
-			$run->countMapping(sourceData: $sourceData, mappedData: $mappedData);
-
-			$this->logger->debug(
-				message: '[MigrationHandler] Object properties mapped',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'objectUuid' => $sourceObject->getUuid(),
-					'mappedProperties' => array_keys($mappedData),
-				]
-			);
-
-			$before = clone $stored;
-
-			// Relations are keyed by property, so the mapping decides which survive and under which name.
-			$stored->setObject($mappedData);
-			$stored->setRelations(
-				$this->mapping->relationScanner->scanForRelations(data: $mappedData, schema: $run->target->schemaEntity)
-			);
-			$move = $this->moveOf(stored: $stored, run: $run)->storedAs(stored: $before);
-			$objectDetail['newObjectId'] = $this->moveToTarget(move: $move, run: $run);
-			$this->recordMapping(before: $before, after: $stored);
-
+			$objectDetail['newObjectId'] = $this->moveMapped(sourceObject: $sourceObject, run: $run);
 			$objectDetail['success'] = true;
 			$run->migrated();
 		} catch (Exception $e) {
@@ -220,6 +187,100 @@ class MigrationHandler {
 
 		$run->addDetail(detail: $objectDetail);
 	}//end migrateOne()
+
+	/**
+	 * The report detail of an object not migrated yet.
+	 *
+	 * @param string|null $objectId The uuid of the object.
+	 *
+	 * @return array The detail: id, no title, no success and no error.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function pendingDetail(?string $objectId): array {
+		return [
+			'objectId' => $objectId,
+			'objectTitle' => null,
+			'success' => false,
+			'error' => null,
+		];
+	}//end pendingDetail()
+
+	/**
+	 * Check one object may move, map its data and move it to the target, recording the mapping.
+	 *
+	 * @param ObjectEntity $sourceObject The object as loaded.
+	 * @param MigrationRun $run          The migration.
+	 *
+	 * @return string The uuid of the moved object.
+	 *
+	 * @throws InvalidArgumentException When the object lives elsewhere, has to stay or was not moved.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function moveMapped(ObjectEntity $sourceObject, MigrationRun $run): string {
+		$this->assertInSource(sourceObject: $sourceObject, run: $run);
+
+		$stored = $this->storedObject(sourceObject: $sourceObject, run: $run);
+		$this->assertMayLeave(stored: $stored);
+		$mappedData = $this->mappedData(stored: $stored, run: $run);
+
+		$before = clone $stored;
+
+		// Relations are keyed by property, so the mapping decides which survive and under which name.
+		$stored->setObject($mappedData);
+		$stored->setRelations(
+			$this->mapping->relationScanner->scanForRelations(data: $mappedData, schema: $run->target->schemaEntity)
+		);
+		$newObjectId = $this->moveToTarget(move: $this->moveOf(stored: $stored, run: $run)->storedAs(stored: $before), run: $run);
+		$this->recordMapping(before: $before, after: $stored);
+
+		return $newObjectId;
+	}//end moveMapped()
+
+	/**
+	 * The object's data mapped onto the target properties, counted on the run.
+	 *
+	 * @param ObjectEntity $stored The object as stored in the source table.
+	 * @param MigrationRun $run    The migration.
+	 *
+	 * @return array The mapped data.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function mappedData(ObjectEntity $stored, MigrationRun $run): array {
+		$sourceData = $stored->getObject();
+		$mappedData = $this->mapping->dataManipHandler->mapObjectProperties(
+			sourceData: $sourceData,
+			mapping: $run->mapping
+		);
+		$run->countMapping(sourceData: $sourceData, mappedData: $mappedData);
+		$this->logMapped(objectUuid: $stored->getUuid(), mappedData: $mappedData);
+
+		return $mappedData;
+	}//end mappedData()
+
+	/**
+	 * Log which properties the mapping produced for one object.
+	 *
+	 * @param string|null $objectUuid The object.
+	 * @param array       $mappedData The mapped data.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logMapped(?string $objectUuid, array $mappedData): void {
+		$this->logger->debug(
+			message: '[MigrationHandler] Object properties mapped',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'objectUuid' => $objectUuid,
+				'mappedProperties' => array_keys($mappedData),
+			]
+		);
+	}//end logMapped()
 
 	/**
 	 * The object as stored in the source table, with its owner, organisation and relations.
@@ -353,24 +414,32 @@ class MigrationHandler {
 	 */
 	private function assertInSource(ObjectEntity $sourceObject, MigrationRun $run): void {
 		$source = $run->source;
-		$actualRegister = $sourceObject->getRegister();
-		$actualSchema = $sourceObject->getSchema();
-		if ((int)$actualRegister === (int)$source->registerEntity->getId()
-			&& (int)$actualSchema === (int)$source->schemaEntity->getId()
+		if ((int)$sourceObject->getRegister() === (int)$source->registerEntity->getId()
+			&& (int)$sourceObject->getSchema() === (int)$source->schemaEntity->getId()
 		) {
 			return;
 		}
 
-		$expected = "register='{$source->register}', schema='{$source->schema}'";
-		$actual = "register='{$actualRegister}', schema='{$actualSchema}'";
-		throw new InvalidArgumentException(
-			sprintf(
-				'Object %s does not belong to the specified source register/schema. Expected: %s. Actual: %s',
-				$sourceObject->getUuid(),
-				$expected,
-				$actual
-			)
-		);
+		throw new InvalidArgumentException($this->notInSource(sourceObject: $sourceObject, source: $source));
 	}//end assertInSource()
+
+	/**
+	 * Why an object is refused that lives outside the requested source register and schema.
+	 *
+	 * @param ObjectEntity  $sourceObject The object as loaded.
+	 * @param MigrationSide $source       The requested source.
+	 *
+	 * @return string The message, naming the expected and the actual register and schema.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function notInSource(ObjectEntity $sourceObject, MigrationSide $source): string {
+		return sprintf(
+			'Object %s does not belong to the specified source register/schema. Expected: %s. Actual: %s',
+			$sourceObject->getUuid(),
+			"register='{$source->register}', schema='{$source->schema}'",
+			"register='{$sourceObject->getRegister()}', schema='{$sourceObject->getSchema()}'"
+		);
+	}//end notInSource()
 
 }//end class

@@ -222,36 +222,53 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$grants = [];
 		foreach ($shares as $fullId => $found) {
-			$share = $found['share'];
 			// The provider-prefixed form (`ocinternal:7`) is what
 			// getShareById() accepts; getId() is the bare number and does
 			// NOT round-trip. Returning the wrong one made revoke fail
 			// with "No such grant".
-			$grants[$fullId] = [
-				'id' => $fullId,
-				'type' => $found['type'],
-				'sharedWith' => $share->getSharedWith(),
-				'permissions' => $share->getPermissions(),
-				'expiration' => $share->getExpirationDate()?->format('c'),
-				// The sharer's note; a migration marks the grants it made with it.
-				'note' => $share->getNote(),
-				// Ledger row 13.41: an access review can only be
-				// FINISHED when every grant is either explained or
-				// explicitly local. The provenance answers the first
-				// half; this answers the second, beside it and in the
-				// same row rather than in a second call nobody makes.
-				'inherited' => false,
-				'inheritable' => $this->records->grantResolver->isInheritable(
-					(string)$object->getUuid()
-				),
-			];
-		}//end foreach
+			$grants[] = ['id' => $fullId, 'type' => $found['type']]
+				+ self::shareTerms(share: $found['share'])
+				+ $this->localness(object: $object);
+		}
 
-		return array_merge(
-			array_values($grants),
-			$this->records->inheritedGrants->inheritedGrantsFor(object: $object)
-		);
+		return array_merge($grants, $this->records->inheritedGrants->inheritedGrantsFor(object: $object));
 	}//end listGrants()
+
+	/**
+	 * What one listed share grants: to whom, which permissions, until when, and the sharer's note.
+	 *
+	 * @param IShare $share The share.
+	 *
+	 * @return array{sharedWith: string, permissions: int, expiration: string|null, note: string} The terms.
+	 */
+	private static function shareTerms(IShare $share): array {
+		return [
+			'sharedWith' => $share->getSharedWith(),
+			'permissions' => $share->getPermissions(),
+			'expiration' => $share->getExpirationDate()?->format('c'),
+			// The sharer's note; a migration marks the grants it made with it.
+			'note' => $share->getNote(),
+		];
+	}//end shareTerms()
+
+	/**
+	 * Whether a direct grant on the object is local or passes to its children.
+	 *
+	 * Ledger row 13.41: an access review can only be FINISHED when every grant
+	 * is either explained or explicitly local. The provenance answers the first
+	 * half; this answers the second, beside it and in the same row rather than
+	 * in a second call nobody makes.
+	 *
+	 * @param ObjectEntity $object The object the grant is on.
+	 *
+	 * @return array{inherited: false, inheritable: bool} The two flags.
+	 */
+	private function localness(ObjectEntity $object): array {
+		return [
+			'inherited' => false,
+			'inheritable' => $this->records->grantResolver->isInheritable((string)$object->getUuid()),
+		];
+	}//end localness()
 
 	/**
 	 * Grant one principal access to one object with core permissions only.
@@ -296,30 +313,17 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
-		$terms = $request->terms;
 		$admittedAs = $this->requireMayManageGrants(object: $object, grantee: $this->principalOf(request: $request));
 		$this->assertGrantRequest(request: $request);
 
-		$permissions = $this->withoutReshare(permissions: $terms->permissions);
-		$share = $this->shareOnFolder(
-			object: $object,
-			shareType: self::GRANTABLE_TYPES[$request->type],
-			permissions: $permissions,
-			admittedAs: $admittedAs
-		);
+		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
+		$shareType = self::GRANTABLE_TYPES[$request->type];
+		$share = $this->shareOnFolder(object: $object, shareType: $shareType, permissions: $permissions, admittedAs: $admittedAs);
 		$share->setSharedWith(trim($request->shareWith));
 		$share->setPermissions($permissions);
-		$this->applyVerbs(share: $share, verbs: $terms->verbs);
-		if ($terms->expiresAt !== null) {
-			$share->setExpirationDate($terms->expiresAt);
-		}
+		$this->applyTerms(share: $share, terms: $request->terms);
 
-		// The platform share's own note field (platform-share-provider 1.3).
-		if ($terms->note !== null && trim($terms->note) !== '') {
-			$share->setNote($terms->note);
-		}
-
-		$created = $this->createDated(share: $share, sharedAt: $terms->sharedAt);
+		$created = $this->createDated(share: $share, sharedAt: $request->terms->sharedAt);
 
 		// The caller may re-decide access within this same request.
 		$this->records->grantResolver->forget();
@@ -330,11 +334,43 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		// to be able to answer, whoever the caller was admitted as.
 		$this->context->auditor?->recordGrant(object: $object, grant: $grant, admittedAs: $admittedAs);
 
-		// The created share's identity, so a caller that keeps the grant can later tell it from another share.
-		$identity = ['nodeId' => (int)$created->getNodeId(), 'sharedBy' => (string)$created->getSharedBy()];
-
-		return $grant + $identity + ['shareType' => (int)$created->getShareType()];
+		return $grant + self::shareIdentity(created: $created);
 	}//end grantWithTerms()
+
+	/**
+	 * Put a grant's verbs, end and note on the share being built.
+	 *
+	 * @param IShare     $share The share being built.
+	 * @param GrantTerms $terms The declared terms.
+	 *
+	 * @return void
+	 */
+	private function applyTerms(IShare $share, GrantTerms $terms): void {
+		$this->applyVerbs(share: $share, verbs: $terms->verbs);
+		if ($terms->expiresAt !== null) {
+			$share->setExpirationDate($terms->expiresAt);
+		}
+
+		// The platform share's own note field (platform-share-provider 1.3).
+		if ($terms->note !== null && trim($terms->note) !== '') {
+			$share->setNote($terms->note);
+		}
+	}//end applyTerms()
+
+	/**
+	 * The created share's identity, so a caller that keeps the grant can later tell it from another share.
+	 *
+	 * @param IShare $created The created share.
+	 *
+	 * @return array{nodeId: int, sharedBy: string, shareType: int} The identity.
+	 */
+	private static function shareIdentity(IShare $created): array {
+		return [
+			'nodeId' => (int)$created->getNodeId(),
+			'sharedBy' => (string)$created->getSharedBy(),
+			'shareType' => (int)$created->getShareType(),
+		];
+	}//end shareIdentity()
 
 	/**
 	 * Refuse a grant of an unknown type, or to nobody.
@@ -408,12 +444,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @return void
 	 */
 	private function applyVerbs(IShare $share, array $verbs): void {
-		$clean = array_values(
-			array_unique(
-				array_filter($verbs, static fn ($verb) => is_string($verb) === true && trim($verb) !== '')
-			)
-		);
-
+		$clean = self::cleanVerbs(verbs: $verbs);
 		if (empty($clean) === true) {
 			return;
 		}
@@ -426,6 +457,21 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		);
 		$share->setAttributes($attributes);
 	}//end applyVerbs()
+
+	/**
+	 * The verbs that are non-empty strings, each once, in order.
+	 *
+	 * @param array<mixed> $verbs The verbs asked for.
+	 *
+	 * @return string[] The verbs to store.
+	 */
+	private static function cleanVerbs(array $verbs): array {
+		return array_values(
+			array_unique(
+				array_filter($verbs, static fn ($verb) => is_string($verb) === true && trim($verb) !== '')
+			)
+		);
+	}//end cleanVerbs()
 
 	/**
 	 * Create a tokenised LINK to an object, optionally expiring and passworded.
@@ -506,6 +552,17 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			admittedAs: null
 		);
 
+		return self::emailInvitation(created: $created);
+	}//end inviteByEmail()
+
+	/**
+	 * An e-mail invitation as it is returned: its address and token, never its password.
+	 *
+	 * @param IShare $created The created share.
+	 *
+	 * @return array<string, mixed> The invitation.
+	 */
+	private static function emailInvitation(IShare $created): array {
 		return [
 			'id' => $created->getFullId(),
 			'type' => 'email',
@@ -514,7 +571,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			'permissions' => $created->getPermissions(),
 			'expiration' => $created->getExpirationDate()?->format('c'),
 		];
-	}//end inviteByEmail()
+	}//end emailInvitation()
 
 	/**
 	 * Build an owner-checked link-style share on the object's folder, protect it, and create it.
@@ -584,27 +641,12 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	private function shareOnFolder(
-		ObjectEntity $object,
-		int $shareType,
-		int $permissions,
-		string $admittedAs = GrantManageGuard::AS_OWNER
-	): IShare {
-		$folder = $this->resolveFolder(object: $object);
-		if ($folder === null) {
-			throw new InvalidArgumentException('Could not resolve the object folder to share');
-		}
-
-		$uid = $this->callerUid();
-		if ($uid === null) {
-			throw new NotAuthorizedException(message: 'No user session');
-		}
-
+	private function shareOnFolder(ObjectEntity $object, int $shareType, int $permissions, string $admittedAs = GrantManageGuard::AS_OWNER): IShare {
+		$folder = $this->folderToShare(object: $object);
+		$uid = $this->requireCallerUid();
 		$sharer = $uid;
 		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
-			$ceiling = ($this->shares->holderCeiling
-				?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
-			$sharer  = $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
+			$sharer = $this->holderSharer(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
 		}
 
 		// The folder's own account needs no view; ensureFor() returns at once for it.
@@ -612,6 +654,63 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 			$this->shares->sharerAccess->ensureFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
 		}
 
+		return $this->newFolderShare(folder: $folder, shareType: $shareType, sharer: $sharer, uid: $uid);
+	}//end shareOnFolder()
+
+	/**
+	 * The object's folder, to share.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @throws InvalidArgumentException When the folder cannot be resolved.
+	 *
+	 * @return Folder The folder.
+	 */
+	private function folderToShare(ObjectEntity $object): Folder {
+		return ($this->resolveFolder(object: $object)
+			?? throw new InvalidArgumentException('Could not resolve the object folder to share'));
+	}//end folderToShare()
+
+	/**
+	 * The caller's uid, which a share needs as its sharer.
+	 *
+	 * @throws NotAuthorizedException When there is no user session.
+	 *
+	 * @return string The uid.
+	 */
+	private function requireCallerUid(): string {
+		return ($this->callerUid() ?? throw new NotAuthorizedException(message: 'No user session'));
+	}//end requireCallerUid()
+
+	/**
+	 * The account a holder of the right to manage grants shares in the name of, capped by the schema's rules.
+	 *
+	 * @param ObjectEntity $object      The object.
+	 * @param Folder       $folder      The object's folder.
+	 * @param string       $uid         The caller.
+	 * @param int          $permissions The core permissions the share will carry.
+	 *
+	 * @throws NotAuthorizedException When the share asks for more than the caller holds.
+	 *
+	 * @return string The sharer.
+	 */
+	private function holderSharer(ObjectEntity $object, Folder $folder, string $uid, int $permissions): string {
+		$ceiling = ($this->shares->holderCeiling
+			?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
+		return $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
+	}//end holderSharer()
+
+	/**
+	 * A new, unsaved share of one type on a folder, by a sharer.
+	 *
+	 * @param Folder $folder    The folder.
+	 * @param int    $shareType Core share type.
+	 * @param string $sharer    The account the share is made in the name of.
+	 * @param string $uid       The caller.
+	 *
+	 * @return IShare The unsaved share.
+	 */
+	private function newFolderShare(Folder $folder, int $shareType, string $sharer, string $uid): IShare {
 		$share = $this->shares->shareManager->newShare();
 		$share->setNode($folder);
 		$share->setShareType($shareType);
@@ -622,7 +721,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		}
 
 		return $share;
-	}//end shareOnFolder()
+	}//end newFolderShare()
 
 	/**
 	 * Revoke one grant.
@@ -643,22 +742,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	public function revoke(ObjectEntity $object, string $shareId): void {
 		$admittedAs = $this->requireMayManageGrants(object: $object);
-
-		$folder = $this->resolveFolder(object: $object);
-		if ($folder === null) {
-			throw new InvalidArgumentException('Could not resolve the object folder');
-		}
-
-		try {
-			$share = $this->shares->shareManager->getShareById($shareId);
-		} catch (Throwable $e) {
-			throw new InvalidArgumentException('No such grant');
-		}
-
-		if ($share->getNodeId() !== $folder->getId()) {
-			throw new InvalidArgumentException('That grant does not belong to this object');
-		}
-
+		$share = $this->shareOnObject(object: $object, shareId: $shareId);
 		$revoked = [
 			'id' => $share->getFullId(),
 			'type' => $this->typeLabel(shareType: (int)$share->getShareType()),
@@ -671,6 +755,32 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$this->context->auditor?->recordRevoke(object: $object, grant: $revoked, admittedAs: $admittedAs);
 	}//end revoke()
+
+	/**
+	 * One share, which must hang on the object's own folder.
+	 *
+	 * @param ObjectEntity $object  The object the grant belongs to.
+	 * @param string       $shareId The share's full id.
+	 *
+	 * @throws InvalidArgumentException When the folder is gone, the share unknown or on another object.
+	 *
+	 * @return IShare The share.
+	 */
+	private function shareOnObject(ObjectEntity $object, string $shareId): IShare {
+		$folder = ($this->resolveFolder(object: $object)
+			?? throw new InvalidArgumentException('Could not resolve the object folder'));
+		try {
+			$share = $this->shares->shareManager->getShareById($shareId);
+		} catch (Throwable $e) {
+			throw new InvalidArgumentException('No such grant');
+		}
+
+		if ($share->getNodeId() !== $folder->getId()) {
+			throw new InvalidArgumentException('That grant does not belong to this object');
+		}
+
+		return $share;
+	}//end shareOnObject()
 
 	/**
 	 * The label of a core share type, as the grants name it.
@@ -726,18 +836,13 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function requireOwnerOrAdmin(ObjectEntity $object): void {
 		$uid = $this->callerUid();
-		$groups = [];
-		if ($uid !== null) {
-			$groups = $this->context->groupManager->getUserGroupIds($this->context->userSession->getUser());
-		}
-
-		if ($this->records->scopeResolver->admitsUnconditionally(
+		$admitted = $this->records->scopeResolver->admitsUnconditionally(
 			userId: $uid,
-			userGroups: $groups,
+			userGroups: $this->callerGroups(uid: $uid),
 			objectOwner: $object->getOwner(),
 			authorization: $object->getAuthorization()
-		) === false
-		) {
+		);
+		if ($admitted === false) {
 			throw new NotAuthorizedException(
 				message: 'Only the owner or an administrator may change sharing on this object'
 			);
@@ -767,21 +872,11 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 */
 	private function requireMayManageGrants(ObjectEntity $object, ?GrantedPrincipal $grantee = null): string {
 		$uid = $this->callerUid();
-		$groups = $this->callerGroups(uid: $uid);
-
-		$admittedAs = $this->grantManage->admittedAs(caller: new GrantCaller(userId: $uid, userGroups: $groups), object: $object);
-		if ($admittedAs === null) {
-			throw new NotAuthorizedException(
-				message: 'Only the owner or an administrator may change sharing on this object'
-			);
-		}
-
-		if ($this->grantManage->letsItselfIn(
-			admittedAs: $admittedAs,
-			caller: new GrantCaller(userId: $uid, userGroups: $groups),
-			principal: ($grantee ?? new GrantedPrincipal())
-		) === true
-		) {
+		$caller = new GrantCaller(userId: $uid, userGroups: $this->callerGroups(uid: $uid));
+		$admittedAs = ($this->grantManage->admittedAs(caller: $caller, object: $object)
+			?? throw new NotAuthorizedException(message: 'Only the owner or an administrator may change sharing on this object'));
+		$principal = ($grantee ?? new GrantedPrincipal());
+		if ($this->grantManage->letsItselfIn(admittedAs: $admittedAs, caller: $caller, principal: $principal) === true) {
 			throw new NotAuthorizedException(
 				message: 'The right to manage grants does not let its holder grant access to itself'
 			);

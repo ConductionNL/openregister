@@ -111,6 +111,9 @@ class RevertController extends Controller {
 	 * @return JSONResponse JSON response with reverted object or error
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-11
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: RevertHandler::revertAt finds the object under RBAC + multitenancy, checks the address, and
+	 *   assertMayRevert refuses without the update permission, on another user's lock, or on an archived/frozen object.
 	 */
 	public function revert(string $register, string $schema, string $id): JSONResponse {
 		return $this->revertOrRefuse(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));

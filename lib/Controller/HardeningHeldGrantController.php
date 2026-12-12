@@ -25,23 +25,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\AuthorizationAuditService;
-use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Administrator-only. Confirming and rejecting need an elevated session and a
@@ -59,32 +53,20 @@ class HardeningHeldGrantController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                         $request        The incoming request.
-	 * @param GrantHold                        $holds          The held grants.
-	 * @param ElevationServiceInterface        $elevation      Guards the writes with a fresh sign-in.
-	 * @param IUserSession                     $userSession    The administrator.
-	 * @param RegisterServiceInterface         $registers      Applies a register grant.
-	 * @param SchemaMapperInterface            $schemas        Applies a schema grant.
-	 * @param RegisterCacheHandlerInterface    $registerCache  Dropped after a register grant.
-	 * @param AuthorizationAuditService        $registerLog    Records an applied register grant.
-	 * @param AuthorizationAuditService        $schemaLog      Records an applied schema grant.
-	 * @param LoggerInterface                  $logger         Records a log row that could not be written.
+	 * @param IRequest                  $request     The incoming request.
+	 * @param GrantHold                 $holds       The held grants.
+	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
+	 * @param IUserSession              $userSession The administrator.
+	 * @param HeldGrantApplier          $applier     Reads and writes the grant's register or schema.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Every collaborator of applying a confirmed grant.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly GrantHold $holds,
 		private readonly ElevationServiceInterface $elevation,
 		private readonly IUserSession $userSession,
-		private readonly RegisterServiceInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly RegisterCacheHandlerInterface $registerCache,
-		private readonly AuthorizationAuditService $registerLog,
-		private readonly AuthorizationAuditService $schemaLog,
-		private readonly LoggerInterface $logger,
+		private readonly HeldGrantApplier $applier,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -95,6 +77,9 @@ class HardeningHeldGrantController extends Controller {
 	 * @return JSONResponse The held grants, by id.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function index(): JSONResponse {
 		return new JSONResponse(data: ['threshold' => $this->holds->threshold(), 'heldGrants' => (object) $this->holds->all()]);
@@ -110,6 +95,9 @@ class HardeningHeldGrantController extends Controller {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function confirm(string $id): JSONResponse {
 		$refusal = $this->settleRefusal(id: $id);
@@ -133,7 +121,7 @@ class HardeningHeldGrantController extends Controller {
 			return new JSONResponse(data: ['error' => 'No such held grant.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$this->apply(held: $held);
+		$this->applier->apply(held: $held);
 
 		return new JSONResponse(data: ['id' => $id, 'confirmed' => true, 'kind' => $held['kind'], 'targetId' => $held['targetId']]);
 	}//end confirm()
@@ -148,6 +136,9 @@ class HardeningHeldGrantController extends Controller {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function reject(string $id): JSONResponse {
 		$refusal = $this->settleRefusal(id: $id);
@@ -202,82 +193,10 @@ class HardeningHeldGrantController extends Controller {
 		return LastAdministratorGuard::refusal(
 			kind: $held['kind'],
 			name: (string) $held['name'],
-			stored: $this->storedAuthorization(held: $held),
+			stored: $this->applier->storedAuthorization(held: $held),
 			document: ['authorization' => $held['authorization']]
 		);
 	}//end lastAdministratorRefusal()
-
-	/**
-	 * The authorization block the held grant's register or schema holds now.
-	 *
-	 * @param array<string, mixed> $held The held grant.
-	 *
-	 * @return array|null The stored block.
-	 */
-	private function storedAuthorization(array $held): ?array {
-		if ($held['kind'] === 'register') {
-			return $this->registers->find(id: $held['targetId'], _multitenancy: false)->getAuthorization();
-		}
-
-		return $this->schemas->find(id: $held['targetId'], _multitenancy: false)->getAuthorization();
-	}//end storedAuthorization()
-
-	/**
-	 * Write a confirmed grant to its register or schema and log the change.
-	 *
-	 * @param array<string, mixed> $held The confirmed grant.
-	 *
-	 * @return void
-	 */
-	private function apply(array $held): void {
-		if ($held['kind'] === 'register') {
-			$before  = $this->storedAuthorization(held: $held);
-			$updated = $this->registers->updateFromArray(id: $held['targetId'], data: ['authorization' => $held['authorization']]);
-			$this->registerCache->invalidate(registerId: $updated->getId());
-			$this->log(
-				write: fn () => $this->registerLog->recordRegisterChange(
-					change: new AuthorizationChange(
-						entityId: $updated->getId(),
-						entityTitle: (string) $updated->getTitle(),
-						before: $before,
-						after: $updated->getAuthorization()
-					)
-				)
-			);
-			return;
-		}
-
-		$before  = $this->storedAuthorization(held: $held);
-		$updated = $this->schemas->updateFromArray(id: $held['targetId'], object: ['authorization' => $held['authorization']]);
-		$this->log(
-			write: fn () => $this->schemaLog->recordSchemaChange(
-				change: new AuthorizationChange(
-					entityId: $updated->getId(),
-					entityTitle: (string) $updated->getTitle(),
-					before: $before,
-					after: $updated->getAuthorization()
-				)
-			)
-		);
-	}//end apply()
-
-	/**
-	 * Write an access change log row; a failing log never undoes the applied grant.
-	 *
-	 * @param callable $write Writes the row.
-	 *
-	 * @return void
-	 */
-	private function log(callable $write): void {
-		try {
-			$write();
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				message: '[HardeningHeldGrantController] A confirmed grant was applied but not written to the access change log',
-				context: ['exception' => $failure->getMessage()]
-			);
-		}
-	}//end log()
 
 	/**
 	 * The signed-in administrator's account.

@@ -53,7 +53,9 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -76,6 +78,7 @@ use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -200,6 +203,20 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private readonly SchemaRowCache $rowCache;
 
 	/**
+	 * Probe answers kept across requests, under the shared catalogue generation.
+	 *
+	 * @var MagicCatalogueCache|null
+	 */
+	private ?MagicCatalogueCache $lookups = null;
+
+	/**
+	 * The cache factory the cross-request caches are built from.
+	 *
+	 * @var ICacheFactory|null
+	 */
+	private readonly ?ICacheFactory $cacheFactory;
+
+	/**
 	 * The encoded parameterless list a signed-in reader gets, across requests.
 	 *
 	 * @var SchemaListAnswerCache
@@ -285,6 +302,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->logger             = $services->logger;
 		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
+		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
 
 		// Assign appConfig to trait's protected property.
@@ -527,10 +545,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$this->filterByOrganisation(qb: $qb, multitenancy: $lookup->multitenancy);
 			$qb->setMaxResults(2);
 
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-
+			$rows = $this->probeAnswer(qb: $qb, first: false);
 			if ($rows === []) {
 				continue;
 			}
@@ -982,10 +997,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $this->firstResolved(qb: $qb);
 		}
 
-		$result = $qb->executeQuery();
-		$probe  = $result->fetch();
-		$result->closeCursor();
-
+		$probe = ($this->probeAnswer(qb: $qb, first: true)[0] ?? null);
 		if (is_array($probe) === false) {
 			return null;
 		}
@@ -997,6 +1009,70 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $this->composition()->resolve(schema: Schema::fromRow($row));
 	}//end firstStoredResolved()
+
+	/**
+	 * The rows an identifier query answers, kept across requests.
+	 *
+	 * The key is the query itself (SQL and parameters), so the organisation
+	 * filter it carries is part of the key. Only a probe is worth keeping: the
+	 * full row it picks comes from the row cache by its `updated` stamp. Every
+	 * schema write starts a new generation (see bumpLookups()).
+	 *
+	 * @param IQueryBuilder $qb    The query.
+	 * @param bool          $first Whether only the first row is read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 */
+	private function probeAnswer(IQueryBuilder $qb, bool $first): array {
+		$key    = MagicCatalogueCache::queryKey(qb: $qb);
+		$cached = $this->lookups()->get(kind: 'schema-probe', table: $key);
+		if (is_array($cached) === true) {
+			return $cached;
+		}
+
+		$result = $qb->executeQuery();
+		$rows   = [];
+		if ($first === true) {
+			$row = $result->fetch();
+			if (is_array($row) === true) {
+				$rows = [$row];
+			}
+		}
+
+		if ($first === false) {
+			$rows = $result->fetchAll();
+		}
+
+		$result->closeCursor();
+		$this->lookups()->set(kind: 'schema-probe', table: $key, value: $rows);
+
+		return $rows;
+	}//end probeAnswer()
+
+	/**
+	 * The cross-request lookup cache, built on first use.
+	 *
+	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of the cache.
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 */
+	private function lookups(): MagicCatalogueCache {
+		if ($this->lookups !== null) {
+			return $this->lookups;
+		}
+
+		$this->lookups = new MagicCatalogueCache(local: null, shared: null);
+		if ($this->cacheFactory !== null) {
+			$version       = $this->appConfig->getValueString('openregister', 'installed_version', '');
+			$this->lookups = MagicCatalogueCache::fromFactory(factory: $this->cacheFactory, version: $version);
+		}
+
+		return $this->lookups;
+	}//end lookups()
 
 	/**
 	 * The match of the id column against a list.
@@ -1276,6 +1352,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->findCache->forget(entityId: $schemaId);
 		$this->forgetRequestLoads();
 		$this->rowCache->forget(schemaId: $schemaId);
+		$this->lookups()->bump();
 	}//end clearFindCache()
 
 	/**
@@ -1651,21 +1728,32 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		int $offset = 0,
 	): array {
 		if (is_int($query) === true) {
-			$limit = $query;
-			$query = null;
-			if (is_int($_rbac) === true) {
-				$offset = $_rbac;
-			}
-
-			$_rbac         = $_multitenancy;
-			$_multitenancy = $positionalTenancy;
+			$offset = match (is_int($_rbac)) {
+				true => $_rbac,
+				false => $offset,
+			};
+			return $this->slugMatches(slug: $slug, query: new ListQuery(limit: $query, offset: $offset), multitenancy: $positionalTenancy);
 		}
 
-		$query ??= new ListQuery(limit: $limit, offset: $offset);
+		return $this->slugMatches(slug: $slug, query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
+	}//end findBySlug()
+
+	/**
+	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
+	 *
+	 * @param string    $slug         The slug to search for.
+	 * @param ListQuery $query        The page: its limit and offset.
+	 * @param bool      $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	private function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
 		$this->readTrace()->record(method: 'findBySlug');
 
 		$qb = $this->exactSlugQuery(slug: $slug);
-		$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 		$qb->setMaxResults($query->limit)
 			->setFirstResult($query->offset ?? 0);
 
@@ -1674,8 +1762,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $schemas;
 		}
 
-		return $this->findByFormerSlug(slug: $slug, query: $query, multitenancy: $_multitenancy);
-	}//end findBySlug()
+		return $this->findByFormerSlug(slug: $slug, query: $query, multitenancy: $multitenancy);
+	}//end slugMatches()
 
 	/**
 	 * The schemas that answered to a slug before they were renamed.
@@ -1785,31 +1873,50 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): array {
+		return $this->listSchemas(
+			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])),
+			search: new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? [])),
+			multitenancy: $_multitenancy
+		);
+	}//end findAll()
+
+	/**
+	 * The schemas of a listing; an unfiltered read of every row is answered once per request.
+	 *
+	 * @param ListQuery              $query        The limit, offset and column filters.
+	 * @param SchemaSearchConditions $search       The search conditions, ORed together, and their parameters.
+	 * @param bool                   $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 */
+	private function listSchemas(ListQuery $query, SchemaSearchConditions $search, bool $multitenancy): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
-		$everyRow = self::asksEveryRow(limit: $limit, offset: $offset, filters: $filters, searchConditions: $searchConditions);
+		$everyRow = self::asksEveryRow(query: $query, search: $search);
 		if ($everyRow === true) {
-			$remembered = $this->findCache->all(multitenancy: $_multitenancy);
+			$remembered = $this->findCache->all(multitenancy: $multitenancy);
 			if ($remembered !== null) {
 				return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
 			}
 		}
 
 		$this->readTrace()->record(method: 'findAll');
-		$qb = $this->listedQuery(query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])));
-		if (empty($searchConditions) === false) {
-			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-			$this->bindSearchParams(qb: $qb, params: $searchParams);
+		$qb = $this->listedQuery(query: $query);
+		if ($search->isEmpty() === false) {
+			$qb->andWhere('(' . implode(' OR ', $search->conditions) . ')');
+			$this->bindSearchParams(qb: $qb, params: $search->params);
 		}
 
-		$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 
 		$schemas = $this->findEntities(query: $qb);
 		if ($everyRow === true) {
-			$this->findCache->rememberAll(multitenancy: $_multitenancy, entities: $schemas);
+			$this->findCache->rememberAll(multitenancy: $multitenancy, entities: $schemas);
 		}
 
 		return $schemas;
-	}//end findAll()
+	}//end listSchemas()
 
 	/**
 	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
@@ -1900,17 +2007,15 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.
 	 *
-	 * @param int|null   $limit            The limit.
-	 * @param int|null   $offset           The offset.
-	 * @param array|null $filters          The column filters.
-	 * @param array|null $searchConditions The search conditions.
+	 * @param ListQuery              $query  The limit, offset and column filters.
+	 * @param SchemaSearchConditions $search The search conditions.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	private static function asksEveryRow(?int $limit, ?int $offset, ?array $filters, ?array $searchConditions): bool {
-		return $limit === null && ($offset ?? 0) === 0 && empty($filters) === true && empty($searchConditions) === true;
+	private static function asksEveryRow(ListQuery $query, SchemaSearchConditions $search): bool {
+		return $query->isUnbounded() === true && ($query->offset ?? 0) === 0 && $query->filters === [] && $search->isEmpty() === true;
 	}//end asksEveryRow()
 
 	/**
@@ -1975,6 +2080,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$entity = parent::insert(entity: $entity);
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 
 		// Dispatch creation event.
 		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
@@ -2468,6 +2574,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$entity = parent::update(entity: $prepared);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 		$this->announceUpdate(old: $oldSchema, new: $entity);
 
 		return $entity;
@@ -2725,6 +2832,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$result = parent::delete(entity: $entity);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
 		$this->listAnswers->forget();
+		$this->lookups()->bump();
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(

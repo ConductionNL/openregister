@@ -70,6 +70,9 @@ class ScheduledMessagesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: ReadableObject::resolve answers 404 unless the caller can read the object (read RBAC + multitenancy);
+	 *   the listing is that object's scheduled-message metadata (channel, state, times), not message bodies or recipients.
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {
@@ -96,6 +99,10 @@ class ScheduledMessagesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 *
+	 * @no-admin-idor-exempt Guarded in-body and downstream: ReadableObject::resolve answers 404 unless the caller can read the object, and
+	 *   ScheduledMessageScheduler::cancel refuses 403 unless the caller wrote the message or may update the object, 404 when the
+	 *   message belongs to another object.
 	 */
 	#[NoAdminRequired]
 	public function cancel(string $register, string $schema, string $id, string $messageId): JSONResponse {

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend MDTO/XML export service — covered by PHPUnit
 TBD - created by archiving change tmlo-metadata. Update Purpose after archive.
 ## Requirements
 ### Requirement: MDTO-compliant XML export
@@ -62,6 +61,7 @@ MDTO marks "Verplicht: Ja, indien bekend"; refusing such a record is a
 transfer-time policy and belongs to `edepot-transfer`.
 
 #### Scenario: Export single object as MDTO XML
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a GET request is made to `/api/tmlo/{register}/{schema}/{id}/export`
 - **THEN** the response SHALL be an XML document with Content-Type `application/xml`
@@ -69,6 +69,7 @@ transfer-time policy and belongs to `edepot-transfer`.
 - **AND** each TMLO fact SHALL appear under the MDTO element that carries it, per the table above
 
 #### Scenario: Export object without TMLO metadata
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** an export is requested for an object with no TMLO metadata
 - **THEN** the response SHALL return a 422 error indicating TMLO metadata is required for MDTO export
@@ -86,11 +87,13 @@ on its own. An object without TMLO metadata SHALL be skipped rather than
 failing the batch.
 
 #### Scenario: Batch envelope carries whole MDTO documents
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** two objects with TMLO metadata are exported as a batch
 - **THEN** the envelope element MUST be in openregister's namespace, not MDTO's
 - **AND** it MUST contain one `mdto:MDTO` document per object, each valid against the vendored XSD
 
 #### Scenario: Batch export objects as MDTO XML
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a GET request is made to `/api/tmlo/{register}/{schema}/export` with optional query filters
 - **THEN** the response SHALL be an XML document whose root is openregister's envelope element

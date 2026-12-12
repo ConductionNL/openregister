@@ -252,4 +252,36 @@ test.describe('admin list views — action menus mount on demand', () => {
 		await expect(row.locator('[aria-expanded="true"]')).toHaveCount(1)
 		await expect.poll(async () => (await holdsFocus(row)) || (await holdsFocus(menu))).toBe(true)
 	})
+
+	/**
+	 * @e2e admin-list-views::the-schemas-page-renders-its-cards
+	 */
+	test('a schema card renders with no action menu and one header stand-in labelled Actions', async ({ page }) => {
+		const card = await schemaCard(page)
+
+		await expect(card.locator('.action-item')).toHaveCount(0)
+		await expect(page.getByRole('menu')).toHaveCount(0)
+		const standIn = card.locator('.headerActionsStandIn button')
+		await expect(standIn).toHaveCount(1)
+		await expect(standIn).toHaveText(/^\s*Actions\s*$/)
+		await expect(standIn).toHaveAttribute('aria-haspopup', 'menu')
+	})
+
+	/**
+	 * @e2e admin-list-views::the-audit-trails-list-renders-its-rows
+	 */
+	test('every audit trail row renders one stand-in labelled Actions and no action menu', async ({ page }) => {
+		await firstAuditRow(page)
+		const rows = page.locator('tbody tr')
+		const count = await rows.count()
+		expect(count).toBeGreaterThan(0)
+
+		await expect(page.locator('tbody .action-item')).toHaveCount(0)
+		await expect(page.locator('tbody .actionMenuStandIn')).toHaveCount(count)
+		for (let i = 0; i < count; i++) {
+			const standIn = rows.nth(i).locator('.actionMenuStandIn')
+			await expect(standIn).toHaveCount(1)
+			await expect(standIn).toHaveAttribute('aria-label', 'Actions')
+		}
+	})
 })
