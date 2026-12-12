@@ -188,6 +188,19 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	private const NO_LOG_STATS = ['total' => 0, 'size' => 0];
 
 	/**
+	 * The object statistics of a schema without objects.
+	 *
+	 * @var array<string, int>
+	 */
+	private const NO_OBJECT_STATS = [
+		'total' => 0,
+		'size' => 0,
+		'invalid' => 0,
+		'deleted' => 0,
+		'locked' => 0,
+	];
+
+	/**
 	 * The shared register-scoped schema resolver.
 	 *
 	 * Built here rather than injected: it is a stateless collaborator over the
@@ -795,13 +808,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		foreach ($schemasArr as &$schema) {
 			$schema['stats'] = [
-				'objects' => $objectStats[$schema['id']] ?? [
-					'total' => 0,
-					'size' => 0,
-					'invalid' => 0,
-					'deleted' => 0,
-					'locked' => 0,
-				],
+				'objects' => $objectStats[$schema['id']] ?? self::NO_OBJECT_STATS,
 				'logs' => $logStats[$schema['id']] ?? self::NO_LOG_STATS,
 				'files' => [ 'total' => 0, 'size' => 0 ],
 				// Add the number of registers referencing this schema.
@@ -1987,10 +1994,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		if ($this->checkSchemaManagePermission(schema: $schema) === false) {
-			return new JSONResponse(
-				data: ['error' => 'User does not have permission to manage this schema'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::manageForbidden();
 		}
 
 		return $schema;
@@ -2243,17 +2247,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function gatedDefinitionChange(Schema $existing, array $update): array|JSONResponse {
 		$data      = $update['data'];
-		$renames   = $this->requestedRenames();
-		$changeSet = $this->schemaVersioning->classify(
-			existing: $existing,
-			incoming: new IncomingDefinition(
-				definition: [
-					'properties' => ($data['properties'] ?? $existing->getProperties()),
-					'required' => ($data['required'] ?? $existing->getRequired()),
-				],
-				renames: $renames
-			)
-		);
+		$changeSet = $this->classifyDefinitionChange(existing: $existing, data: $data);
 
 		try {
 			$this->schemaVersioning->gateChange(
@@ -2271,6 +2265,27 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$update['changeSet'] = $changeSet;
 		return $update;
 	}//end gatedDefinitionChange()
+
+	/**
+	 * Classify an update's properties and required list against the stored schema, with the requested renames.
+	 *
+	 * @param Schema               $existing The stored schema.
+	 * @param array<string, mixed> $data     The update body.
+	 *
+	 * @return SchemaChangeSet The classified change.
+	 */
+	private function classifyDefinitionChange(Schema $existing, array $data): SchemaChangeSet {
+		return $this->schemaVersioning->classify(
+			existing: $existing,
+			incoming: new IncomingDefinition(
+				definition: [
+					'properties' => ($data['properties'] ?? $existing->getProperties()),
+					'required' => ($data['required'] ?? $existing->getRequired()),
+				],
+				renames: $this->requestedRenames()
+			)
+		);
+	}//end classifyDefinitionChange()
 
 	/**
 	 * Refuse an authorization block granting an external principal without an end date (D-6).
@@ -2714,20 +2729,10 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// Authorization: deleting a schema requires manage permission.
 			// Reading schema metadata stays open for frontends.
 			if ($this->checkSchemaManagePermission(schema: $schemaToDelete) === false) {
-				return new JSONResponse(
-					data: ['error' => 'User does not have permission to manage this schema'],
-					statusCode: Http::STATUS_FORBIDDEN
-				);
+				return self::manageForbidden();
 			}
 
-			// Count objects still referencing this schema across all registers.
-			// Use getStatistics() (single-axis schemaId path) — countSearchObjects()
-			// only returns a real count when BOTH register AND schema are present
-			// in the @self filter, and silently returns 0 on single-axis queries,
-			// which would let DELETE silently succeed on schemas with objects.
-			$objectStats = $this->objectEntityMapper->getStatistics(scope: new StatisticsScope(schemaId: $schemaToDelete->getId()));
-			$objectCount = (int)($objectStats['total'] ?? 0);
-
+			$objectCount = $this->attachedObjectCount(schema: $schemaToDelete);
 			if ($deleteObjects === true) {
 				return $this->cascadeDeleteSchema(schema: $schemaToDelete);
 			}
@@ -2739,6 +2744,35 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $this->deletionFailure(e: $e);
 		}//end try
 	}//end destroy()
+
+	/**
+	 * The number of objects still referencing a schema across all registers.
+	 *
+	 * Uses getStatistics() (single-axis schemaId path): countSearchObjects()
+	 * only returns a real count when BOTH register AND schema are present in
+	 * the @self filter, and silently returns 0 on single-axis queries, which
+	 * would let DELETE silently succeed on schemas with objects.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return int The object count.
+	 */
+	private function attachedObjectCount(Schema $schema): int {
+		$objectStats = $this->objectEntityMapper->getStatistics(scope: new StatisticsScope(schemaId: $schema->getId()));
+		return (int)($objectStats['total'] ?? 0);
+	}//end attachedObjectCount()
+
+	/**
+	 * The 403 answer for a caller without manage permission on a schema.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function manageForbidden(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'User does not have permission to manage this schema'],
+			statusCode: Http::STATUS_FORBIDDEN
+		);
+	}//end manageForbidden()
 
 	/**
 	 * A refusal of the asked delete dispositions before anything is read, or null.
@@ -3622,42 +3656,51 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// id throws DoesNotExistException, answered 404 below.
 			$this->schemaMapper->find($id, _multitenancy: false);
 
-			// Get detailed object statistics for this schema using the existing method.
-			// Default every key: mapper variants (and mocked test doubles) may
-			// return partial maps, which otherwise emits "Undefined array key"
-			// PHP warnings for empty schemas.
-			$objectStats = $this->objectEntityMapper->getStatistics(scope: new StatisticsScope(schemaId: $id));
-			$objectStats = array_merge(
-				['total' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0],
-				$objectStats
-			);
-
-			// Calculate comprehensive statistics for this schema.
-			$stats = [
-				'objectCount' => ($objectStats['total'] ?? 0),
-				// Keep for backward compatibility.
-				'objects_count' => ($objectStats['total'] ?? 0),
-				// Alternative field name for compatibility.
-				'objects' => [
-					'total' => ($objectStats['total'] ?? 0),
-					'invalid' => ($objectStats['invalid'] ?? 0),
-					'deleted' => ($objectStats['deleted'] ?? 0),
-					'locked' => ($objectStats['locked'] ?? 0),
-					'size' => ($objectStats['size'] ?? 0),
-				],
-				'logs' => $this->auditLogStats(schemaId: $id),
-				'files' => ['total' => 0, 'size' => 0],
-				// Placeholder for future file statistics.
-				'registers' => $this->schemaMapper->getRegisterCountPerSchema()[$id] ?? 0,
-			];
-
-			return new JSONResponse(data: $stats);
+			// Get detailed object statistics for this schema.
+			return new JSONResponse(data: $this->schemaStats(id: $id));
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Schema stats read failed');
 		}//end try
 	}//end stats()
+
+	/**
+	 * The statistics of one schema: its objects, audit-log entries, files and the registers that use it.
+	 *
+	 * @param int $id The ID of the schema.
+	 *
+	 * @return array<string, mixed> The statistics.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 */
+	private function schemaStats(int $id): array {
+		// Default every key: mapper variants (and mocked test doubles) may
+		// return partial maps, which otherwise emits "Undefined array key"
+		// PHP warnings for empty schemas.
+		$objectStats = array_merge(
+			self::NO_OBJECT_STATS,
+			$this->objectEntityMapper->getStatistics(scope: new StatisticsScope(schemaId: $id))
+		);
+
+		return [
+			'objectCount' => ($objectStats['total'] ?? 0),
+			// Keep for backward compatibility.
+			'objects_count' => ($objectStats['total'] ?? 0),
+			// Alternative field name for compatibility.
+			'objects' => [
+				'total' => ($objectStats['total'] ?? 0),
+				'invalid' => ($objectStats['invalid'] ?? 0),
+				'deleted' => ($objectStats['deleted'] ?? 0),
+				'locked' => ($objectStats['locked'] ?? 0),
+				'size' => ($objectStats['size'] ?? 0),
+			],
+			'logs' => $this->auditLogStats(schemaId: $id),
+			// Placeholder for future file statistics.
+			'files' => ['total' => 0, 'size' => 0],
+			'registers' => $this->schemaMapper->getRegisterCountPerSchema()[$id] ?? 0,
+		];
+	}//end schemaStats()
 
 	/**
 	 * The indexes on the schema's magic tables, with the property flag that asked for each.
@@ -3799,32 +3842,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 				return new JSONResponse(data: ['error' => 'No property updates provided'], statusCode: 400);
 			}
 
-			$updateCount = count($propertyUpdates);
-			$this->logger->info(
-				message: "[SchemasController] Updating schema {$id} with {$updateCount} property updates",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			$updatedSchema = $this->services->schemas->schemaService->updateSchemaFromExploration(
-				schemaId: $id,
-				propertyUpdates: $propertyUpdates
-			);
-
-			// Clear schema cache to ensure fresh data.
-			$this->schemaCacheService->clearSchemaCache($id);
-
-			$this->logger->info(
-				message: '[SchemasController] Schema ' . $id . ' successfully updated with exploration results',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'schema' => $updatedSchema->jsonSerialize(),
-					'message' => 'Schema updated successfully with ' . count($propertyUpdates) . ' properties',
-				]
-			);
+			return $this->applyExplorationUpdates(id: $id, propertyUpdates: $propertyUpdates);
 		} catch (\Exception $e) {
 			$this->logger->error(
 				message: '[SchemasController] Failed to update schema from exploration: ' . $e->getMessage(),
@@ -3833,6 +3851,44 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $this->errorResponse(e: $e);
 		}//end try
 	}//end updateFromExploration()
+
+	/**
+	 * Write confirmed exploration property updates into a schema the caller may manage, and clear its cache.
+	 *
+	 * @param int                  $id              The ID of the schema to update.
+	 * @param array<string, mixed> $propertyUpdates The confirmed property updates, keyed by property.
+	 *
+	 * @return JSONResponse The updated schema.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#requirement-schema-authoring-sub-resources-and-meta-entity-operational-endpoints
+	 */
+	private function applyExplorationUpdates(int $id, array $propertyUpdates): JSONResponse {
+		$updateCount = count($propertyUpdates);
+		$this->logger->info(
+			message: "[SchemasController] Updating schema {$id} with {$updateCount} property updates",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		$updatedSchema = $this->services->schemas->schemaService->updateSchemaFromExploration(schemaId: $id, propertyUpdates: $propertyUpdates);
+
+		// Clear schema cache to ensure fresh data.
+		$this->schemaCacheService->clearSchemaCache($id);
+
+		$this->logger->info(
+			message: '[SchemasController] Schema ' . $id . ' successfully updated with exploration results',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		return new JSONResponse(
+			data: [
+				'success' => true,
+				'schema' => $updatedSchema->jsonSerialize(),
+				'message' => 'Schema updated successfully with ' . $updateCount . ' properties',
+			]
+		);
+	}//end applyExplorationUpdates()
 
 	/**
 	 * Resolve a canonical semantic-type URI to the installed provider schema.

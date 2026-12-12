@@ -111,6 +111,58 @@ class MagicSearchHandler {
 	private const FUZZY_ON = [true, 'true', '1', 1];
 
 	/**
+	 * The reserved underscore query parameters: pagination, sorting, lenses and internal flags, never property filters.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RESERVED_PARAMS = [
+		'_limit',
+		'_offset',
+		'_page',
+		'_order',
+		'_sort',
+		'_search',
+		'_snippet',
+		'_extend',
+		'_fields',
+		'_filter',
+		'_unset',
+		'_facets',
+		'_facetable',
+		'_aggregations',
+		'_debug',
+		'_rbac',
+		'_multitenancy',
+		'_validation',
+		'_events',
+		'_register',
+		'_schema',
+		'_schemas',
+		'_ids',
+		'_unread',
+		'_unreadFor',
+		'_favourite',
+		'_watching',
+		'_watchingFor',
+		'_recent',
+		'_recentFor',
+		'_recentViews',
+		'_recentLens',
+		'_count',
+		'_childCount',
+		'_roots',
+		'_includeDeleted',
+		'_deleted',
+		'_archived',
+		DraftListLens::PARAMETER,
+		PreservedListLens::PARAMETER,
+		'_relations_contains',
+		'_multitenancy_explicit',
+		'_fuzzy',
+		'_empty',
+	];
+
+	/**
 	 * Comparison operators accepted inside a filter's value bag.
 	 *
 	 * Declared once and shared by the schema-property path and the `@self`
@@ -558,9 +610,6 @@ class MagicSearchHandler {
 			return (int)$this->countQueryBuilder(query: $query, tableSearch: $tableSearch)->executeQuery()->fetchOne();
 		}
 
-		$register  = $tableSearch->table->register;
-		$schema    = $tableSearch->table->schema;
-		$tableName = $tableSearch->tableName;
 		// Reset ignored filters tracking for this search.
 		$this->ignoredFilters = [];
 
@@ -572,12 +621,12 @@ class MagicSearchHandler {
 		// `LIMIT 0` — an empty page, HTTP 200, no explanation.
 		$limit = QueryLimit::normalise($query['_limit'] ?? null);
 		$offset = $this->pageOffset(query: $query, limit: $limit);
-		$order = (new OrderParameter(order: $query['_order'] ?? []))->fields();
 
 		// Build filtered query (applies all WHERE conditions).
+		$table        = $tableSearch->table;
 		$queryBuilder = $this->buildFilteredQuery(
 			query: $query,
-			table: new MagicReadTable(schema: $schema, registerId: $register->getId(), tableName: $tableName)
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
 		);
 
 		// A `_roots=true` read of a hierarchy: the roots, plus the readable
@@ -585,36 +634,9 @@ class MagicSearchHandler {
 		// Applied before the count branch, so the total matches the page.
 		$hiddenParents = $this->applyRootScope(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
 
-		$searchTerm = $this->searchTermOf(query: $query);
-
-		// Check if fuzzy search is enabled for relevance scoring.
-		$fuzzyEnabled = $this->fuzzyEnabled(query: $query);
-
-		// A count returned above (countQueryBuilder()); this is a search.
-		$queryBuilder->select('t.*');
-
-		$folding = $this->foldingFor(query: $query, searchTerm: $searchTerm);
-
-		// Add relevance score column when fuzzy search is enabled.
-		// This allows us to return the similarity score as a percentage in @self.relevance.
-		if ($fuzzyEnabled === true && $searchTerm !== null) {
-			$score = $this->relevanceScore(
-				termParameter: (string)$queryBuilder->createNamedParameter($searchTerm),
-				folding: $folding
-			);
-			$queryBuilder->addSelect($queryBuilder->createFunction('ROUND(' . $score . ' * 100)::integer AS _relevance'));
-		}
-
-		// Apply sorting BEFORE pagination so the query optimizer can use
-		// indexes for ORDER BY … LIMIT instead of sorting the full result set.
-		$sort = new SortRequest(order: $order, schema: $schema);
-		$sort->searchTerm = $searchTerm;
-		$sort->folding = $folding;
-		$sort->recentViews = ($query['_recentViews'] ?? null);
-		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
-		$sort->sortLanguages = $this->sortLanguageChain(register: $register);
-		$sort->referenceOrder = $this->referenceOrderJoin(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
-		$this->applyResultOrder(qb: $queryBuilder, sort: $sort);
+		// Relevance column and sorting, BEFORE pagination so the query optimizer
+		// can use indexes for ORDER BY … LIMIT instead of sorting the full result set.
+		$this->selectAndOrderPage(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
 
 		$queryBuilder->setMaxResults($limit)
 			->setFirstResult($offset);
@@ -628,6 +650,42 @@ class MagicSearchHandler {
 
 		return $objects;
 	}//end searchTable()
+
+	/**
+	 * Select the page's columns, with a relevance score when fuzzy search asks for one, and apply its order.
+	 *
+	 * @param IQueryBuilder        $qb          The filtered query.
+	 * @param array<string, mixed> $query       The search query.
+	 * @param TableSearch          $tableSearch The table being searched.
+	 *
+	 * @return void
+	 */
+	private function selectAndOrderPage(IQueryBuilder $qb, array $query, TableSearch $tableSearch): void {
+		$sort       = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $tableSearch->table->schema);
+		$searchTerm = $this->searchTermOf(query: $query);
+
+		// Check if fuzzy search is enabled for relevance scoring.
+		$fuzzyEnabled = $this->fuzzyEnabled(query: $query);
+
+		// A count returned before this (countQueryBuilder()); this is a search.
+		$qb->select('t.*');
+
+		$sort->searchTerm = $searchTerm;
+		$sort->folding    = $this->foldingFor(query: $query, searchTerm: $searchTerm);
+
+		// Add relevance score column when fuzzy search is enabled.
+		// This allows us to return the similarity score as a percentage in @self.relevance.
+		if ($fuzzyEnabled === true && $searchTerm !== null) {
+			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($searchTerm), folding: $sort->folding);
+			$qb->addSelect($qb->createFunction('ROUND(' . $score . ' * 100)::integer AS _relevance'));
+		}
+
+		$sort->recentViews     = ($query['_recentViews'] ?? null);
+		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
+		$sort->sortLanguages   = $this->sortLanguageChain(register: $tableSearch->table->register);
+		$sort->referenceOrder  = $this->referenceOrderJoin(qb: $qb, query: $query, tableSearch: $tableSearch);
+		$this->applyResultOrder(qb: $qb, sort: $sort);
+	}//end selectAndOrderPage()
 
 	/**
 	 * The row offset of a search: `_offset`, or else the start of the 1-indexed `_page`
@@ -774,27 +832,45 @@ class MagicSearchHandler {
 			return $hidden;
 		}
 
+		$hidden = $this->readHiddenParents(column: $column, context: $context, tableSearch: $tableSearch);
+		if ($memoKey !== false && $hidden !== null) {
+			$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
+		}
+
+		$hidden = ($hidden ?? []);
+		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+
+		return $hidden;
+	}//end applyRootScope()
+
+	/**
+	 * The readable records whose parent the caller may not read; null when they could not be read.
+	 *
+	 * @param string               $column      The quoted parent column.
+	 * @param array<string, mixed> $context     The access context of the query.
+	 * @param TableSearch          $tableSearch The table being searched.
+	 *
+	 * @return array<int, mixed>|null The hidden parents, or null on a failed read (logged).
+	 */
+	private function readHiddenParents(string $column, array $context, TableSearch $tableSearch): ?array {
 		try {
-			$hidden = $this->hiddenParentsOf(
+			return $this->hiddenParentsOf(
 				column: $column,
 				query: $context,
-				table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
+				table: new MagicReadTable(
+					schema: $tableSearch->table->schema,
+					registerId: $tableSearch->table->register->getId(),
+					tableName: $tableSearch->tableName
+				)
 			);
-			if ($memoKey !== false) {
-				$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
-			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicSearchHandler] Hidden parents could not be read; the root page holds only records without a parent',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableSearch->tableName, 'exception' => $e->getMessage()]
 			);
-			$hidden = [];
+			return null;
 		}
-
-		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
-
-		return $hidden;
-	}//end applyRootScope()
+	}//end readHiddenParents()
 
 	/**
 	 * Narrow a query to the records without a parent and those under a hidden parent.
@@ -1136,17 +1212,7 @@ class MagicSearchHandler {
 		$this->explicitReveal?->refuseOracleQuery(query: $query, schema: $schema);
 		$this->refuseUnreadablePropertyQuery(query: $query, schema: $schema);
 
-		// Extract options from query (prefixed with _).
-		$_rbac = $query['_rbac'] ?? true;
-		$_multitenancy = $query['_multitenancy'] ?? true;
-
-		// Resolve multitenancy flag based on public schema access and explicit request.
-		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
-		$_multitenancy = $this->resolveMultitenancyFlag(
-			_multitenancy: $_multitenancy,
-			multitenancyExplicit: $multitenancyExplicit,
-			schema: $schema
-		);
+		$posture = $this->readPostureOf(query: $query, schema: $schema);
 
 		$queryBuilder = $this->db->getQueryBuilder();
 		$queryBuilder->from((string) $table->tableName, 't');
@@ -1167,10 +1233,7 @@ class MagicSearchHandler {
 		$this->applyBasicFilters(run: $run);
 
 		// Apply multi-tenancy and RBAC access control filters.
-		$this->applyAccessControlFilters(
-			run: $run,
-			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: $multitenancyExplicit)
-		);
+		$this->applyAccessControlFilters(run: $run, posture: $posture);
 
 		// Apply metadata, object-field and ID filters.
 		$this->applyContentFilters(run: $run);
@@ -1194,6 +1257,27 @@ class MagicSearchHandler {
 
 		return $queryBuilder;
 	}//end buildFilteredQuery()
+
+	/**
+	 * The read posture a query asks for: `_rbac`, and `_multitenancy` resolved against public schema access and an explicit request.
+	 *
+	 * @param array<string, mixed> $query  The search query.
+	 * @param Schema               $schema The schema being read.
+	 *
+	 * @return ReadPosture The posture.
+	 */
+	private function readPostureOf(array $query, Schema $schema): ReadPosture {
+		$multitenancyExplicit = $this->isExplicitlyTrue(value: $query['_multitenancy_explicit'] ?? false);
+		return new ReadPosture(
+			rbac: ($query['_rbac'] ?? true),
+			multitenancy: $this->resolveMultitenancyFlag(
+				_multitenancy: ($query['_multitenancy'] ?? true),
+				multitenancyExplicit: $multitenancyExplicit,
+				schema: $schema
+			),
+			multitenancyExplicit: $multitenancyExplicit
+		);
+	}//end readPostureOf()
 
 	/**
 	 * Narrow the query by `_element` blocks: an object matches when one element
@@ -1657,9 +1741,6 @@ class MagicSearchHandler {
 		$isPostgres = $this->isPostgresPlatform();
 		$run = new ConditionSqlRun(query: $query, table: $request->table, connection: $connection, isPostgres: $isPostgres);
 
-		// Extract options from query.
-		$search = $query['_search'] ?? null;
-
 		$conditions = array_merge(
 			$this->lifecycleConditionsSql(run: $run),
 			$this->boundaryConditionsSql(run: $run)
@@ -1683,37 +1764,55 @@ class MagicSearchHandler {
 		}
 
 		// 4. Full-text search filter with optional fuzzy matching.
-		if ($search !== null && trim($search) !== '') {
-			$scope = new SearchLeafScope(schema: $schema, isPostgres: $isPostgres);
-			$scope->fuzzyEnabled = $this->isFuzzySearchEnabled(fuzzyParam: $query['_fuzzy'] ?? null);
-			$scope->connection = $connection;
-			$scope->existingColumns = $request->existingColumns;
-			$scope->folding = $this->searchFolding(query: $query);
-			$scope->stemming = $this->stemmingConfiguration(isPostgres: $isPostgres, query: $query);
-			$conditions[] = $this->buildSearchConditionSql(search: trim($search), scope: $scope);
+		$searchCondition = $this->fullTextConditionSql(run: $run, existingColumns: $request->existingColumns);
+		if ($searchCondition !== null) {
+			$conditions[] = $searchCondition;
 		}
 
-		// 5. Object field filters (non-reserved, non-metadata).
-		$objectConditions = $this->buildObjectFilterConditionsSql(run: $run);
-		$conditions = array_merge($conditions, $objectConditions);
-
-		// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
-		$tmloConditions = $this->buildTmloFilterConditionsSql(
-			query: $query,
-			connection: $connection,
-			isPostgres: $isPostgres
-		);
-		$conditions = array_merge($conditions, $tmloConditions);
-
-		// 7. Dotted relation-field filters (`_relations.<field>` => <id>).
-		$relationConditions = $this->buildRelationFilterConditionsSql(
-			query: $query,
-			connection: $connection
-		);
-		$conditions = array_merge($conditions, $relationConditions);
-
-		return $conditions;
+		return array_merge($conditions, $this->fieldConditionsSql(run: $run));
 	}//end buildWhereClause()
+
+	/**
+	 * The full-text `_search` condition of one UNION arm, with optional fuzzy matching; null without a search term.
+	 *
+	 * @param ConditionSqlRun         $run             The query, the table, the connection and the platform.
+	 * @param array<int, string>|null $existingColumns The columns the table has; null when unknown.
+	 *
+	 * @return string|null The SQL condition.
+	 */
+	private function fullTextConditionSql(ConditionSqlRun $run, ?array $existingColumns): ?string {
+		$query  = $run->query;
+		$search = $query['_search'] ?? null;
+		if ($search === null || trim($search) === '') {
+			return null;
+		}
+
+		$scope = new SearchLeafScope(schema: $run->schema(), isPostgres: $run->isPostgres);
+		$scope->fuzzyEnabled    = $this->isFuzzySearchEnabled(fuzzyParam: $query['_fuzzy'] ?? null);
+		$scope->connection      = $run->connection;
+		$scope->existingColumns = $existingColumns;
+		$scope->folding         = $this->searchFolding(query: $query);
+		$scope->stemming        = $this->stemmingConfiguration(isPostgres: $run->isPostgres, query: $query);
+		return $this->buildSearchConditionSql(search: trim($search), scope: $scope);
+	}//end fullTextConditionSql()
+
+	/**
+	 * The field conditions of one UNION arm: object fields, TMLO metadata fields and dotted relation fields.
+	 *
+	 * @param ConditionSqlRun $run The query, the table, the connection and the platform.
+	 *
+	 * @return array<int, string> The SQL conditions.
+	 */
+	private function fieldConditionsSql(ConditionSqlRun $run): array {
+		return array_merge(
+			// 5. Object field filters (non-reserved, non-metadata).
+			$this->buildObjectFilterConditionsSql(run: $run),
+			// 6. TMLO metadata JSON field filters (tmlo.archiefstatus, tmlo.archiefnominatie, etc.).
+			$this->buildTmloFilterConditionsSql(query: $run->query, connection: $run->connection, isPostgres: $run->isPostgres),
+			// 7. Dotted relation-field filters (`_relations.<field>` => <id>).
+			$this->buildRelationFilterConditionsSql(query: $run->query, connection: $run->connection)
+		);
+	}//end fieldConditionsSql()
 
 	/**
 	 * The `_ids` restriction, as one SQL fragment: uuid or slug.
@@ -3808,50 +3907,7 @@ class MagicSearchHandler {
 	 */
 	private function getReservedParams(): array {
 		return [
-			'_limit',
-			'_offset',
-			'_page',
-			'_order',
-			'_sort',
-			'_search',
-			'_snippet',
-			'_extend',
-			'_fields',
-			'_filter',
-			'_unset',
-			'_facets',
-			'_facetable',
-			'_aggregations',
-			'_debug',
-			'_rbac',
-			'_multitenancy',
-			'_validation',
-			'_events',
-			'_register',
-			'_schema',
-			'_schemas',
-			'_ids',
-			'_unread',
-			'_unreadFor',
-			'_favourite',
-			'_watching',
-			'_watchingFor',
-			'_recent',
-			'_recentFor',
-			'_recentViews',
-			'_recentLens',
-			'_count',
-			'_childCount',
-			'_roots',
-			'_includeDeleted',
-			'_deleted',
-			'_archived',
-			DraftListLens::PARAMETER,
-			PreservedListLens::PARAMETER,
-			'_relations_contains',
-			'_multitenancy_explicit',
-			'_fuzzy',
-			'_empty',
+			...self::RESERVED_PARAMS,
 			// The non-underscore tail lives in FilterParams, because the
 			// filter-spelling normalisation has to exclude exactly the same
 			// names (openregister#3611). Two hand-kept copies of this list
