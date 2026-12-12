@@ -1,0 +1,1 @@
+- 2026-12-12T20:14:05Z START case-types (dossiq, AXIS=playwright) branch app-lane/cov-pw-d2/case-types-e2e; before: gate-19 dossiq 1226/6739 covered, case-types 74 uncovered
