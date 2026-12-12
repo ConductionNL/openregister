@@ -5721,3 +5721,4 @@ Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Db/FlowReadCache.php,,Db,,,,,Processes
+Service/Lifecycle/LifecycleEdgeQuestion.php,,Service,,,,,Processes

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistryInterface;
 use PHPUnit\Framework\TestCase;
@@ -58,8 +59,7 @@ class LifecycleEdgeVerdictsTest extends TestCase {
 				['action' => 'move', 'to' => 'c', 'requires' => 'App\\Guard', 'description' => 'As written.'],
 				['action' => 'free', 'to' => 'd', 'requires' => null, 'description' => null],
 			],
-			object: ['status' => 'a'],
-			userId: 'jan'
+			question: new LifecycleEdgeQuestion(object: ['status' => 'a'], userId: 'jan')
 		);
 
 		self::assertSame(['action' => 'close', 'to' => 'b', 'requires' => 'App\\Guard', 'description' => 'Pick a result first.', 'blocked' => true], $marked[0]);
@@ -80,7 +80,7 @@ class LifecycleEdgeVerdictsTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		$listed = [['action' => 'close', 'to' => 'b', 'requires' => 'Missing\\Guard', 'description' => null]];
-		$marked = (new LifecycleEdgeVerdicts(guards: $registry, logger: $logger))->mark(available: $listed, object: [], userId: '');
+		$marked = (new LifecycleEdgeVerdicts(guards: $registry, logger: $logger))->mark(available: $listed, question: new LifecycleEdgeQuestion(object: [], userId: ''));
 
 		self::assertSame($listed, $marked);
 	}//end testAGuardThatCannotBeAskedLeavesTheMoveAsListed()
@@ -98,8 +98,7 @@ class LifecycleEdgeVerdictsTest extends TestCase {
 
 		$marked = $verdicts->mark(
 			available: [['action' => 'close', 'to' => 'b', 'requires' => 'App\\Guard', 'description' => 'Close it.']],
-			object: [],
-			userId: 'jan'
+			question: new LifecycleEdgeQuestion(object: [], userId: 'jan')
 		);
 
 		self::assertTrue($marked[0]['blocked']);
@@ -130,9 +129,7 @@ class LifecycleEdgeVerdictsTest extends TestCase {
 				['action' => 'close', 'to' => 'b', 'requires' => 'App\\Guard', 'inputs' => []],
 				['action' => 'move', 'to' => 'c', 'requires' => 'App\\Guard', 'inputs' => [['field' => 'note', 'required' => false]]],
 			],
-			object: [],
-			userId: 'jan',
-			declared: ['close' => ['resultType', 'moveComment'], 'move' => ['note']]
+			question: (new LifecycleEdgeQuestion(object: [], userId: 'jan'))->withDeclared(declared: ['close' => ['resultType', 'moveComment'], 'move' => ['note']])
 		);
 
 		self::assertSame(
