@@ -20,4 +20,3 @@ A list read of objects SHALL carry every lens the schema declares, resolved as o
 - GIVEN a schema that declares no lens
 - WHEN its objects are listed
 - THEN no referenced object is looked up
-- @e2e exclude a lookup that does not happen is invisible in a browser; PHPUnit RenderObjectLensRowsTest::testARowOfASchemaWithoutLensesIsLeftAlone and QueryHandlerDeclaresLensesTest::testEachAskForRenderingCountsOnItsOwn
