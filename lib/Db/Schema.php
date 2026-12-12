@@ -862,6 +862,13 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	public const INDEXES_ANNOTATION = 'x-openregister-indexes';
 
 	/**
+	 * The read-audit annotation: `false` stops the audit trail recording reads of this schema's objects.
+	 *
+	 * @var string
+	 */
+	public const AUDIT_READS_ANNOTATION = 'x-openregister-audit-reads';
+
+	/**
 	 * The geographic-inheritance annotation: which references carry map features.
 	 *
 	 * A record may show the point its address holds. Every inherited feature

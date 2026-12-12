@@ -397,6 +397,7 @@ class MagicSearchHandler {
 	 *                                                           passes it
 	 * @param TextSearchConfiguration|null $textSearch The configuration an operator-free `_search` is also matched with
 	 *                                                 on PostgreSQL (stemmed); none keeps the substring match alone
+	 * @param \OCP\ICache|null            $probeCache Keeps the catalogue probes' present answers across requests; null asks every request
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) All parameters are DI-injected dependencies
 	 */
@@ -414,6 +415,7 @@ class MagicSearchHandler {
 		private readonly ?IAppConfig $appConfig = null,
 		private readonly ?PropertySearchProfileInterface $searchProfile = null,
 		private readonly ?TextSearchConfiguration $textSearch = null,
+		private readonly ?\OCP\ICache $probeCache = null,
 	) {
 		$this->termParser = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
@@ -430,7 +432,7 @@ class MagicSearchHandler {
 	 * @return bool True if pg_trgm is available, false otherwise.
 	 */
 	public function hasPgTrgmExtension(): bool {
-		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger);
+		$this->trgmProbe ??= new MagicPgTrgmProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
 
 		return $this->trgmProbe->available();
 	}//end hasPgTrgmExtension()
@@ -466,7 +468,7 @@ class MagicSearchHandler {
 				return null;
 			}
 
-			$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
+			$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
 			$folding = $this->unaccentProbe->folding(wanted: true);
 		} catch (\Throwable $e) {
 			return null;
@@ -759,12 +761,27 @@ class MagicSearchHandler {
 		}
 
 		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
+		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
+		$keyed   = $context;
+		ksort($keyed);
+		// The page and its total count ask the same question back to back; the
+		// answer depends on the table, the access context and the caller.
+		$memoKey = json_encode([$tableSearch->tableName, $column, $keyed, $this->rbacHandler->getCurrentUserId()]);
+		if ($memoKey !== false && $this->hiddenParentsMemo !== null && $this->hiddenParentsMemo['key'] === $memoKey) {
+			$hidden = $this->hiddenParentsMemo['hidden'];
+			$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+			return $hidden;
+		}
+
 		try {
 			$hidden = $this->hiddenParentsOf(
 				column: $column,
-				query: array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT)),
+				query: $context,
 				table: new MagicReadTable(schema: $schema, registerId: $tableSearch->table->register->getId(), tableName: $tableSearch->tableName)
 			);
+			if ($memoKey !== false) {
+				$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
+			}
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[MagicSearchHandler] Hidden parents could not be read; the root page holds only records without a parent',
@@ -773,15 +790,30 @@ class MagicSearchHandler {
 			$hidden = [];
 		}
 
+		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+
+		return $hidden;
+	}//end applyRootScope()
+
+	/**
+	 * Narrow a query to the records without a parent and those under a hidden parent.
+	 *
+	 * @param IQueryBuilder      $qb     The query.
+	 * @param string             $column The quoted parent column, `t.`-prefixed.
+	 * @param array<int, string> $hidden The hidden parent uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 */
+	private function addRootScope(IQueryBuilder $qb, string $column, array $hidden): void {
 		$top = [$qb->expr()->isNull($qb->createFunction($column))];
 		if ($hidden !== []) {
 			$top[] = $qb->expr()->in($qb->createFunction($column), $qb->createNamedParameter($hidden, IQueryBuilder::PARAM_STR_ARRAY));
 		}
 
 		$qb->andWhere($qb->expr()->orX(...$top));
-
-		return $hidden;
-	}//end applyRootScope()
+	}//end addRootScope()
 
 	/**
 	 * The parents that readable records name but the caller may not read.
@@ -855,6 +887,16 @@ class MagicSearchHandler {
 			}
 		}
 	}//end markHiddenParents()
+
+	/**
+	 * The last hidden-parents answer of a root read, keyed by table, column, access context and caller.
+	 *
+	 * One entry only: a root page and its total count ask the same question
+	 * one after the other, and nothing older is kept.
+	 *
+	 * @var array{key: string, hidden: array<int, string>}|null
+	 */
+	private ?array $hiddenParentsMemo = null;
 
 	/**
 	 * The id an object's hierarchy parent property holds, or null when it holds none
