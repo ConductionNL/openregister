@@ -5,3 +5,4 @@
 - 2026-12-12T21:19:26Z RUN START cov-pw-d1 run 2 AXIS=playwright pipelinq/product-catalog-quoting (lease renewed 90m). gate-19 pipelinq before covered 630 uncovered 3203, spec 55. [skip ci]
 - 2026-12-12T21:19:26Z MERGED pipelinq#5131 (65c59ffd) tests/e2e/quote-page-own-line.spec.ts: add-custom-line-item-without-product, cannot-send-empty-quote. 2/2 x2 NC34+PG16. spec 55 -> 53. [skip ci]
 - 2026-12-12T21:19:26Z OPEN nextcloud-vue#3547 (MERGE PLEASE queued) fix CnDetailWidgetHost Add ignoring editableWhen (sent quote showed Add product/Add own line). OPEN pipelinq#5132 e2e editing-locked-for-non-concept-quotes, green with #3547 patched, red without: merge after the -dev bump. [skip ci]
+- 2026-12-12T21:23:18Z MERGED pipelinq#5133 (6f1a068c) tests/e2e/quote-lifecycle-menu.spec.ts: valid-status-transitions, decline-quote (send via header, accept/expire/reject via More). 2/2 x2. spec 53 -> 51. [skip ci]
