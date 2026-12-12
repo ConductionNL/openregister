@@ -8,3 +8,5 @@
 - 2026-12-12T06:49:03Z PR nextcloud-vue#3507 (schema 2.249.0: workspace-filter style input validates; dossiq manifest-migrate now passes) MERGE PLEASE queued
 - 2026-12-12T06:50:09Z nextcloud-vue#3507 +upFollowsHealth (OR main manifest refused by schema); MERGE PLEASE re-posted
 - 2026-12-12T06:51:38Z PR nextcloud-vue#3508 (dialog-shell 4.1 + 6.1 ticked with evidence) MERGE PLEASE queued. Left of dialog-shell: 4.3 live e2e per remaining app, 5.2 CnAddWidgetModal pixel check
+- 2026-12-12T07:04:14Z MERGED buildiq#2341 (7c51f57b, [skip ci]): DeleteAppDialog danger variant (opened on close button, unfilled Delete) + tests/e2e/dialog-shell.spec.ts; live NC34 sqlite + OR main 5e007c6b: red before fix, 4/4 with it; vitest 29, eslint. nc-vue#3508 extended with the 4.3 note, re-posted
+- 2026-12-12T07:09:07Z PR nextcloud-vue#3509 (CnDeleteDialog danger: opens on Cancel; found live on portaliq Glossary) MERGE PLEASE queued. NEXT: after it is in a -dev, portaliq tests/e2e/dialog-shell.spec.ts (Glossary delete confirm + New portal form) on a live stack, tick dialog-shell 4.3 portaliq

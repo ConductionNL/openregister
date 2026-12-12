@@ -1,0 +1,1 @@
+- 2026-12-12T07:00:57Z RUN START cov-unit-c3 phpunit openregister slice since1211 (lib code merged after e994e6a8/#14704, 11 Dec); leased cov-phpunit-openregister-since1211 [skip ci]
