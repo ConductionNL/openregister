@@ -25,6 +25,9 @@ namespace OCA\OpenRegister\Service;
 /**
  * A register slug together with the app that ships the configuration declaring it.
  *
+ * A plain parameter value with no dependencies, so it counts to Kernel: the register
+ * descriptor service in Core and the example sets in another area both pass it.
+ *
  * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
  */
 final class ShippedRegister {
