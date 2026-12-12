@@ -300,9 +300,11 @@ class AnnotationNotifier implements INotifier {
 	 * label wins, falling back to `en` then the first available locale.
 	 *
 	 * A `task-verb` target arrives with `method: POST` and is rendered as a
-	 * state-changing action; everything else renders GET, as before. The
-	 * method is whitelisted here so a resolved action can never smuggle an
-	 * arbitrary verb into the client.
+	 * state-changing action; everything else is a link the client opens
+	 * (WEB): the notifications app sends any other type as a background
+	 * request and then drops the notification. The method is whitelisted
+	 * here so a resolved action can never smuggle an arbitrary verb into the
+	 * client.
 	 *
 	 * @param NotificationPrepareRun $run     The notification, the recipient locale and the count so far.
 	 * @param array<int, mixed>      $actions Resolved actions (each element validated at runtime).
@@ -430,16 +432,17 @@ class AnnotationNotifier implements INotifier {
 	}//end englishLabelIn()
 
 	/**
-	 * The whitelisted HTTP method of a declared action; GET for anything else.
+	 * The request type of a declared action: POST, PUT or DELETE as declared,
+	 * a link to open (WEB) for GET and anything else.
 	 *
 	 * @param array<string, mixed> $action One resolved action.
 	 *
-	 * @return string GET, POST, PUT or DELETE.
+	 * @return string WEB, POST, PUT or DELETE.
 	 */
 	private function actionMethod(array $action): string {
 		$method = strtoupper((string)($action['method'] ?? 'GET'));
-		if (in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true) === false) {
-			return 'GET';
+		if (in_array($method, ['POST', 'PUT', 'DELETE'], true) === false) {
+			return IAction::TYPE_WEB;
 		}
 
 		return $method;
