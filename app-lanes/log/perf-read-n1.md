@@ -28,3 +28,4 @@
 - 2026-12-12T16:02:34Z perf-read-n1 run 5 (session-20261212T160158-dedaac29) START active-org-cache branch perf/active-org-across-requests: getActiveOrganisation re-reads the stored active organisation on every stateless token request
 - 2026-12-12T16:08:58Z perf-read-n1 run 5: active-org item pushed (07b3001e, mapper reads the active organisation through IConfig, no own preferences query); START organisation-rows-across-requests branch perf/organisation-rows-across-requests (f0cdd3ba): organisation rows + parent chains in a generation cache; vendor install running
 - 2026-12-12T16:10:29Z perf-read-n1 run 5: START active-org-memo-per-request branch perf/active-org-memo-per-request (7501d3f0): getActiveOrganisation answers from an in-request memo (30 s expiry) instead of two session reads + rebuild per call
+- 2026-12-12T16:13:32Z MERGED openregister#15243 (read-path units under the unit ratchet bounds; coordinator)
