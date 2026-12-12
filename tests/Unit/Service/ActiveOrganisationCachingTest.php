@@ -503,7 +503,7 @@ class ActiveOrganisationCachingTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->mockUser);
 
 		$cachedOrgData = ['id' => 1, 'uuid' => 'memo-org', 'name' => 'Memo', 'owner' => 'alice', 'users' => ['alice']];
-		$this->session->expects($this->exactly(2))
+		$this->session->expects($this->exactly(count: 2))
 			->method('get')
 			->willReturnMap([
 				['openregister_active_organisation_alice', $cachedOrgData],
@@ -513,10 +513,10 @@ class ActiveOrganisationCachingTest extends TestCase {
 
 		$first = $this->organisationService->getActiveOrganisation();
 		for ($i = 0; $i < 20; $i++) {
-			$this->assertSame($first, $this->organisationService->getActiveOrganisation());
+			$this->assertSame(expected: $first, actual: $this->organisationService->getActiveOrganisation());
 		}
 
-		$this->assertSame('memo-org', $first?->getUuid());
+		$this->assertSame(expected: 'memo-org', actual: $first?->getUuid());
 	}
 
 	/**
@@ -540,9 +540,9 @@ class ActiveOrganisationCachingTest extends TestCase {
 			}
 		);
 
-		$this->assertSame('org-1', $this->organisationService->getActiveOrganisation()?->getUuid());
-		$this->assertSame('org-1', $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'org-1', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'org-1', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
 		$this->organisationService->clearCache();
-		$this->assertSame('org-2', $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'org-2', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
 	}
 }

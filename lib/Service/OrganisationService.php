@@ -186,7 +186,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	/**
 	 * The active organisation per user, for the rest of this request.
 	 *
-	 * getActiveOrganisation() is asked many times per request (tenant filters,
+	 * Callers ask getActiveOrganisation() many times per request (tenant filters,
 	 * permission checks, attribution); without this each call read two session
 	 * keys and rebuilt the organisation from them, parsing its timestamps.
 	 * Kept coherent with the session cache: set where it is set, dropped where
