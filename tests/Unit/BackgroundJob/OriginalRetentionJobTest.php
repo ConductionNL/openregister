@@ -51,6 +51,8 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionJob
  * @uses   \OCA\OpenRegister\Db\OriginalCustody
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionReads
+ * @covers \OCA\OpenRegister\BackgroundJob\OriginalRetentionWrites
  */
 class OriginalRetentionJobTest extends TestCase {
 

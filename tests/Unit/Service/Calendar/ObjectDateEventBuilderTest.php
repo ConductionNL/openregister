@@ -345,4 +345,40 @@ class ObjectDateEventBuilderTest extends TestCase {
 		$this->assertStringContainsString('SUMMARY:Beslistermijn Z-2026-114 |', $body);
 		$this->assertStringNotContainsString('Array', $body);
 	}
+
+	public function testTheConfigurationsLocationFieldBecomesTheEventsLocation(): void {
+		$declarations = ObjectDateDeclaration::allFromConfig(calendarConfig: [
+			'locationField' => 'location',
+			'dates' => ['scheduledDate' => ['kind' => 'appointment', 'durationMinutes' => 120]],
+		]);
+		$this->assertCount(1, $declarations);
+
+		$event = $this->builder->build(new ObjectDateOccurrence(
+			object: $this->object(['title' => 'Raad', 'scheduledDate' => '2031-01-15T12:00:00Z', 'location' => 'Raadzaal, Markt 1']),
+			schemaId: 9,
+			declaration: $declarations[0],
+			timeZone: $this->amsterdam
+		));
+
+		$this->assertNotNull($event);
+		$this->assertContains('LOCATION:Raadzaal\\, Markt 1', $event['lines']);
+	}
+
+	public function testNoLocationLineWithoutALocationFieldOrValue(): void {
+		$withoutField = $this->builder->build(new ObjectDateOccurrence(
+			object: $this->object(['scheduledDate' => '2031-01-15T12:00:00Z', 'location' => 'Online']),
+			schemaId: 9,
+			declaration: $this->declaration('scheduledDate', ['kind' => 'appointment']),
+			timeZone: $this->amsterdam
+		));
+		$withoutValue = $this->builder->build(new ObjectDateOccurrence(
+			object: $this->object(['scheduledDate' => '2031-01-15T12:00:00Z', 'location' => '  ']),
+			schemaId: 9,
+			declaration: $this->declaration('scheduledDate', ['kind' => 'appointment', 'locationField' => 'location']),
+			timeZone: $this->amsterdam
+		));
+
+		$this->assertStringNotContainsString('LOCATION:', implode("\n", $withoutField['lines']));
+		$this->assertStringNotContainsString('LOCATION:', implode("\n", $withoutValue['lines']));
+	}
 }
