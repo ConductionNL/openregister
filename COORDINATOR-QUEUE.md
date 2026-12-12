@@ -14253,3 +14253,4 @@ QUESTION pipelinq callback-management: POST /api/callbacks/{id}/reassign is admi
 - 2026-12-12T17:02Z or-unit-U04 interfacing: PR 15315 files lib/Service/SettingsService.php (LeafDescriptor.php, CredentialBrokerService.php leased but left: published flat-form ctor / Kernel port) php interfacing >4 1.421% -> 1.419%, >6 0.268% -> 0.262% [skip ci]
 - 2026-12-12T17:03Z or-unit-U04 interfacing: PR 15317 files lib/Service/Archival/ArchivalOverviewService.php lib/Files/Service/File/Pdf/PdfPayloadStripper.php lib/Service/Form/JourneyRepeatingCommit.php php interfacing 11.258/1.421/0.268% -> 11.219/1.408/0.265% [skip ci]
 - 2026-12-12T17:03Z or-unit-U06 paused: 163 unit PRs open [skip ci]
+- 2026-12-12T17:03Z or-unit-U06 paused: 164 unit PRs open [skip ci]
