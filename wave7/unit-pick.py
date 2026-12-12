@@ -29,7 +29,7 @@ def score(row, keys):
 
 def open_pr_files():
     q = '.[]|select(.head.ref|test("^cloud/mod-[XYU][0-9][0-9]-"))|.number'
-    out = subprocess.run(["gh", "api", "repos/ConductionNL/openregister/pulls?state=open&per_page=100", "-q", q],
+    out = subprocess.run(["gh", "api", "--paginate", "repos/ConductionNL/openregister/pulls?state=open&per_page=100", "-q", q],
                          capture_output=True, text=True).stdout.split()
     files = set()
     for n in out:
