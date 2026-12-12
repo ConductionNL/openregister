@@ -36,3 +36,4 @@
 - 2026-12-12T17:51:05Z perf-dossiq-n1 MERGED dossiq#9723 case-type-lean-reads (merged 17:50Z)
 - 2026-12-12T18:13:46Z perf-dossiq-n1 MERGED dossiq#9721 bind-after-commit (term binding + custody opening after commit, merged 18:13Z). All PRs of this run merged.
 - 2026-12-12T18:14:04Z perf-dossiq-n1 MERGED dossiq#9726 created-case-memo (merged by the coordinator 18:13Z)
+- 2026-12-12T18:36:55Z perf-dossiq-n1 START wave 3: remaining dossiq work on case create and per-request CPU (lease perf-dossiq-create-cpu)
