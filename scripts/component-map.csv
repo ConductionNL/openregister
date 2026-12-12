@@ -5454,7 +5454,9 @@ Kernel/Contracts/ActiveOrganisationReaderInterface.php,,Kernel,,,,,Kernel
 Service/ActiveOrganisationReader.php,,Service,,,,,Core
 Repair/PrepareAuditSealing.php,,Repair,,,,,Compliance
 Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
+Controller/Support/ShellAppReads.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
+Controller/Support/ShellUserReads.php,,Controller,,,,,Core
 Kernel/Contracts/ControllerMiddlewareReplayInterface.php,25,Kernel,Kernel,Kernel/Contracts/ControllerMiddlewareReplayInterface.php,0,,Kernel
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Middleware/Support/MiddlewareReplay.php,70,Middleware,Platform,Platform/Middleware/Support/MiddlewareReplay.php,0,,Platform
