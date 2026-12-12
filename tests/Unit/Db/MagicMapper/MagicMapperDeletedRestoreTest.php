@@ -62,6 +62,14 @@ use Psr\Log\LoggerInterface;
  *    against an unknown table.
  */
 class MagicMapperDeletedRestoreTest extends TestCase {
+
+	/**
+	 * Tables the deleted scan logged as skipped.
+	 *
+	 * @var int
+	 */
+	private int $skipped = 0;
+
 	use BuildsObjectSlugHandler;
 
 
@@ -224,6 +232,48 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame('newer', $found[0]->getUuid());
 		$this->assertSame('older', $found[1]->getUuid());
 	}//end testFindDeletedMergesAllTablesNewestFirst()
+
+	public function testATableWhoseDeletedRowsCannotBeReadIsSkippedAndLogged(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning([['table_name' => 'oc_openregister_table_1_1'], ['table_name' => 'oc_openregister_table_1_2']])
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		// Table 1_1 cannot be read; table 1_2 still answers.
+		$broken = $this->createMock(IQueryBuilder::class);
+		$expr   = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$expr->method('isNotNull')->willReturn('cond');
+		$broken->method('expr')->willReturn($expr);
+		foreach (['select', 'from', 'where', 'orderBy', 'andWhere'] as $chain) {
+			$broken->method($chain)->willReturnSelf();
+		}
+
+		$broken->method('executeQuery')->willThrowException(new \RuntimeException('table is being rebuilt'));
+		$working = $this->makeSelectQbReturning(
+			[['_uuid' => 'kept', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z']]
+		);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls($broken, $working);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$this->logger->expects($this->atLeastOnce())->method('debug')->willReturnCallback(
+			function (string $message, array $context=[]): void {
+				if ($message === '[MagicMapper] findDeletedAcrossAllMagicTables: skipping table') {
+					$this->assertSame('oc_openregister_table_1_1', $context['table']);
+					$this->assertSame('table is being rebuilt', $context['error']);
+					$this->skipped++;
+				}
+			}
+		);
+
+		$found = $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+
+		$this->assertSame(['kept'], array_map(static fn (ObjectEntity $object): ?string => $object->getUuid(), $found));
+		$this->assertSame(1, $this->skipped);
+	}//end testATableWhoseDeletedRowsCannotBeReadIsSkippedAndLogged()
 
 	public function testFindDeletedAppliesPaginationAfterMerge(): void {
 		$mapper = $this->makeMapper();
