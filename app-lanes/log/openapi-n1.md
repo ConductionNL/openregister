@@ -1,3 +1,4 @@
 - 2026-12-12T12:13:15Z START versioniq-openapi branch app-lane/openapi-n1/versioniq-openapi (versioniq openapi.json was a 1-path stub since #992: extractor stopped; regenerated, 82 paths)
 - 2026-12-12T12:18:49Z PR versioniq#994 (MERGE PLEASE queued); shillinq and keepiq need no PR (openapi.json present and valid on development, main gets it on release). Leases released. DONE
 - 2026-12-12T12:37:11Z MERGED versioniq#994 (coordinator)
+- 2026-12-12T13:00:59Z RECHECK nothing to do: openapi.json valid (redocly) on development for shillinq, keepiq, versioniq; shillinq documents its OpenRegister register like dossiq; keepiq/versioniq do not store in OpenRegister. main lacks it for shillinq/keepiq until the release window (not ours to push). DONE
