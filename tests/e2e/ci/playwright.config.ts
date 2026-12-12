@@ -234,12 +234,21 @@ export default defineConfig({
 		// delete, favorite, list filter, default view). Seeds its own schema,
 		// register, objects and views, removed in afterAll.
 		'spec-coverage/saved-search-views-sidebar.spec.ts',
+		// Admitted 2026-12-12. The save form's "Show as" choices (saved-search-views):
+		// calendar refused without a date field, Board and Calendar field pickers.
+		// Seeds two schemas, a register and two objects, removed in afterAll;
+		// saves nothing. No `test.skip`, no conditional asserts.
+		'spec-coverage/saved-search-views-save-form.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
 		// afterAll. No `test.skip`, no conditional-assert guards (the only
 		// branch steps the list pager until the seeded card is on screen).
 		'spec-coverage/admin-list-views-actions.spec.ts',
+		// Admitted 2026-12-12. Header filter and sort on the schemas and registers
+		// tables (admin-list-views). Writes three schemas and three registers in
+		// beforeAll, removed in afterAll. No `test.skip`, no conditional asserts.
+		'spec-coverage/admin-list-views-header-filter.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
@@ -489,6 +498,19 @@ export default defineConfig({
 		//   3. No conditional asserts: every assertion is unconditional.
 		//   4. No test.skip at all.
 		'connections-page.spec.ts',
+		// Admitted 2026-12-12 (saved-search-views tree, schema-catalogue-metadata).
+		// tree-view: a department tree is browsed with the mouse and by keyboard,
+		// a record opens from it and closing it returns to the tree as it was left.
+		// schema-catalogue-metadata: a classification chosen on the Catalogue tab
+		// is saved, and the table's Classification header filter keeps only it.
+		//
+		// Checked per criterion:
+		//   1. Hermetic: each makes its own register, schemas, objects and view.
+		//   2. Self-cleaning: all of it is deleted in afterAll.
+		//   3. No conditional asserts: every assertion is unconditional.
+		//   4. No test.skip: the tree view's save is asserted, not skipped on.
+		'tree-view.spec.ts',
+		'schema-catalogue-metadata.spec.ts',
 	],
 	globalSetup: path.resolve(__dirname, '../global-setup.ts'),
 	timeout: 45_000,

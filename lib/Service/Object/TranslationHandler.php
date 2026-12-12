@@ -139,31 +139,82 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function translatedName(array $stored, array $resolved, Schema $schema, ?string $name): ?string {
-		if ($name === null || $name === '') {
+		if ((string) $name === '') {
 			return null;
 		}
 
 		$candidates = [];
 		foreach ($this->propertiesToResolve(schema: $schema) as $propName) {
-			$map = ($stored[$propName] ?? null);
-			$text = ($resolved[$propName] ?? null);
-			if ($this->isLanguageKeyedValue(value: $map) === false || is_string($text) === false || $text === '') {
-				continue;
-			}
-
-			if (in_array($name, $map, true) === true) {
-				$candidates[$propName] = $text;
-			}
+			$candidates[$propName] = $this->nameTranslation(map: ($stored[$propName] ?? null), text: ($resolved[$propName] ?? null), name: $name);
 		}
 
-		// Several properties can carry the name in the source language (a title
-		// and an untranslated subject); the configured name field decides, else
-		// the first one that has a translation for this reader.
+		$candidates = array_filter($candidates, 'is_string');
+		return $this->preferredName(candidates: $candidates, schema: $schema, name: $name);
+	}//end translatedName()
+
+	/**
+	 * A property's resolved text when its stored language map carries the object name, else null.
+	 *
+	 * @param mixed  $map  The property's stored value.
+	 * @param mixed  $text The property's resolved value.
+	 * @param string $name The stored object name.
+	 *
+	 * @return string|null
+	 */
+	private function nameTranslation(mixed $map, mixed $text, string $name): ?string {
+		if ($this->isLanguageKeyedValue(value: $map) === false || in_array($name, $map, true) === false) {
+			return null;
+		}
+
+		return $this->nonEmptyText(text: $text);
+	}//end nameTranslation()
+
+	/**
+	 * The value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $text The value.
+	 *
+	 * @return string|null
+	 */
+	private function nonEmptyText(mixed $text): ?string {
+		if (is_string($text) === true && $text !== '') {
+			return $text;
+		}
+
+		return null;
+	}//end nonEmptyText()
+
+	/**
+	 * The name among the candidates a reader should see, or null when the stored name stays.
+	 *
+	 * Several properties can carry the name in the source language (a title
+	 * and an untranslated subject); the configured name field decides, else
+	 * the first one that has a translation for this reader.
+	 *
+	 * @param array<string, string> $candidates The translated texts per property.
+	 * @param Schema                $schema     The object's schema.
+	 * @param string                $name       The stored object name.
+	 *
+	 * @return string|null
+	 */
+	private function preferredName(array $candidates, Schema $schema, string $name): ?string {
 		$nameField = ($schema->getConfiguration()['objectNameField'] ?? null);
 		if (is_string($nameField) === true && isset($candidates[$nameField]) === true) {
 			return $candidates[$nameField];
 		}
 
+		return $this->firstOtherText(candidates: $candidates, name: $name);
+	}//end preferredName()
+
+	/**
+	 * The first candidate that differs from the stored name, or null.
+	 *
+	 * @param array<string, string> $candidates The translated texts per property.
+	 * @param string                $name       The stored object name.
+	 *
+	 * @return string|null
+	 */
+	private function firstOtherText(array $candidates, string $name): ?string {
 		foreach ($candidates as $text) {
 			if ($text !== $name) {
 				return $text;
@@ -171,7 +222,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 		}
 
 		return null;
-	}//end translatedName()
+	}//end firstOtherText()
 
 	/**
 	 * The translatable properties a render resolves: none when all translations are returned.
@@ -298,19 +349,34 @@ class TranslationHandler implements TranslationHandlerInterface {
 			$chain = $this->languageChain(register: $scope->register);
 		}
 
-		foreach ($translatableProps as $propName) {
-			if (isset($objectData[$propName]) === true) {
-				$objectData[$propName] = $this->valueForSave(
-					value: $objectData[$propName],
-					target: $target->forProperty(property: (string)$propName),
-					stored: ($stored[$propName] ?? null),
-					readChain: $chain
-				);
-			}
+		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
+			$objectData[$propName] = $this->valueForSave(
+				value: $objectData[$propName],
+				target: $target->forProperty(property: (string)$propName),
+				stored: ($stored[$propName] ?? null),
+				readChain: $chain
+			);
 		}
 
 		return $objectData;
 	}//end normalizeTranslationsForSave()
+
+	/**
+	 * The properties the object data carries a non-null value for, in the given order.
+	 *
+	 * @param array $objectData The object data.
+	 * @param array $properties The property names.
+	 *
+	 * @return array The property names that are set.
+	 */
+	private function presentProperties(array $objectData, array $properties): array {
+		return array_values(
+			array_filter(
+				$properties,
+				static fn ($propName): bool => isset($objectData[$propName]) === true
+			)
+		);
+	}//end presentProperties()
 
 	/**
 	 * The language a save writes (`X-Translation-Target-Language`), or null.
@@ -354,25 +420,66 @@ class TranslationHandler implements TranslationHandlerInterface {
 	private function valueForSave(mixed $value, TranslationSaveTarget $target, mixed $stored=null, array $readChain=[]): mixed {
 		// A stored map can arrive as its JSON text (a partial update merges the raw
 		// column); wrapping that again nests the map one level per save (#4477).
-		$value  = $this->decodedLanguageMap(value: $value);
-		$stored = $this->decodedLanguageMap(value: $stored);
-		$storedMap = null;
-		if ($this->isLanguageKeyedValue(value: $stored) === true) {
-			$storedMap = $stored;
-		}
+		$value     = $this->decodedLanguageMap(value: $value);
+		$storedMap = $this->storedLanguageMap(stored: $stored);
 
 		if ($this->isLanguageKeyedValue(value: $value) === false) {
-			// The string this reader was shown, written back unchanged with another
-			// field: the stored languages stay as they are (an English reader's
-			// 'Received' is not a new Dutch value).
-			if ($storedMap !== null && $target->hasTarget() === false && $value === $this->readValue(map: $storedMap, chain: $readChain)) {
-				return $storedMap;
-			}
-
-			// Writing one language of an existing object keeps the other languages.
-			return array_merge(($storedMap ?? []), [$target->wrappingLanguage() => $value]);
+			return $this->simpleValueForSave(value: $value, target: $target, storedMap: $storedMap, readChain: $readChain);
 		}
 
+		return $this->languageMapForSave(value: $value, target: $target, storedMap: $storedMap);
+	}//end valueForSave()
+
+	/**
+	 * The stored value as a language map, or null when it is none.
+	 *
+	 * @param mixed $stored The property's stored value.
+	 *
+	 * @return array|null
+	 */
+	private function storedLanguageMap(mixed $stored): ?array {
+		$stored = $this->decodedLanguageMap(value: $stored);
+		if ($this->isLanguageKeyedValue(value: $stored) === true) {
+			return $stored;
+		}
+
+		return null;
+	}//end storedLanguageMap()
+
+	/**
+	 * A simple value wrapped under its language, merged into the stored languages.
+	 *
+	 * @param mixed                 $value     The simple value.
+	 * @param TranslationSaveTarget $target    The languages and the property.
+	 * @param array|null            $storedMap The stored language map, when there is one.
+	 * @param list<string>          $readChain The reader's language chain, for a save without a target language.
+	 *
+	 * @return array The language map to save.
+	 */
+	private function simpleValueForSave(mixed $value, TranslationSaveTarget $target, ?array $storedMap, array $readChain): array {
+		// The string this reader was shown, written back unchanged with another
+		// field: the stored languages stay as they are (an English reader's
+		// 'Received' is not a new Dutch value).
+		if ($storedMap !== null && $target->hasTarget() === false && $value === $this->readValue(map: $storedMap, chain: $readChain)) {
+			return $storedMap;
+		}
+
+		// Writing one language of an existing object keeps the other languages.
+		return array_merge(($storedMap ?? []), [$target->wrappingLanguage() => $value]);
+	}//end simpleValueForSave()
+
+	/**
+	 * A language map after its check against the stored map and the target language.
+	 *
+	 * @param array                 $value     The language map.
+	 * @param TranslationSaveTarget $target    The languages and the property.
+	 * @param array|null            $storedMap The stored language map, when there is one.
+	 *
+	 * @return array The language map to save.
+	 *
+	 * @throws TranslationTargetConflictException When the language map meets a target language.
+	 */
+	private function languageMapForSave(array $value, TranslationSaveTarget $target, ?array $storedMap): array {
 		if ($storedMap !== null && self::sameLanguageMap(left: $value, right: $storedMap) === true) {
 			// The stored map, unchanged: a PATCH merges the untouched properties
 			// of the stored object into its body. That is no conflicting intent.
@@ -383,15 +490,26 @@ class TranslationHandler implements TranslationHandlerInterface {
 			throw new TranslationTargetConflictException(property: $target->property, targetLanguage: (string)$target->targetLanguage);
 		}
 
+		$this->warnWithoutDefaultLanguage(value: $value, target: $target);
+		return $value;
+	}//end languageMapForSave()
+
+	/**
+	 * Log a warning when a language map lacks the register's default language.
+	 *
+	 * @param array                 $value  The language map.
+	 * @param TranslationSaveTarget $target The languages and the property.
+	 *
+	 * @return void
+	 */
+	private function warnWithoutDefaultLanguage(array $value, TranslationSaveTarget $target): void {
 		if (isset($value[$target->defaultLanguage]) === false) {
 			$this->logger->warning(
 				message: '[TranslationHandler] Translatable property missing default language value',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $target->property, 'defaultLanguage' => $target->defaultLanguage]
 			);
 		}
-
-		return $value;
-	}//end valueForSave()
+	}//end warnWithoutDefaultLanguage()
 
 	/**
 	 * The value a reader with this language chain was shown, without marking a fallback.
@@ -454,29 +572,57 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 */
 	private function unwrappedOnce(mixed $value): mixed {
 		if (is_string($value) === true) {
-			$trimmed = ltrim($value);
-			if (str_starts_with($trimmed, '{') === false) {
-				return $value;
-			}
-
-			$decoded = json_decode($trimmed, true);
-			if (is_array($decoded) === true && $decoded !== [] && $this->isLanguageKeyedObject(value: $decoded) === true) {
-				return $decoded;
-			}
-
-			return $value;
+			return $this->decodedJsonMap(text: $value);
 		}
 
-		if (is_array($value) === true && count($value) === 1 && $this->isLanguageKeyedValue(value: $value) === true) {
-			$inner = reset($value);
-			$decoded = $this->unwrappedOnce(value: $inner);
-			if (is_array($decoded) === true && $decoded !== $inner) {
-				return $decoded;
-			}
+		if (is_array($value) === true) {
+			return $this->unwrappedSingleton(value: $value);
 		}
 
 		return $value;
 	}//end unwrappedOnce()
+
+	/**
+	 * A language map from its JSON text, or the text unchanged when it holds none.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return array|string
+	 */
+	private function decodedJsonMap(string $text): array|string {
+		$trimmed = ltrim($text);
+		if (str_starts_with($trimmed, '{') === false) {
+			return $text;
+		}
+
+		$decoded = json_decode($trimmed, true);
+		if (is_array($decoded) === true && $decoded !== [] && $this->isLanguageKeyedObject(value: $decoded) === true) {
+			return $decoded;
+		}
+
+		return $text;
+	}//end decodedJsonMap()
+
+	/**
+	 * The inner map of a one-language map whose only value is a map (or its JSON text); else the map unchanged.
+	 *
+	 * @param array $value The map.
+	 *
+	 * @return array
+	 */
+	private function unwrappedSingleton(array $value): array {
+		if (count($value) !== 1 || $this->isLanguageKeyedObject(value: $value) === false) {
+			return $value;
+		}
+
+		$inner   = reset($value);
+		$decoded = $this->unwrappedOnce(value: $inner);
+		if (is_array($decoded) === true && $decoded !== $inner) {
+			return $decoded;
+		}
+
+		return $value;
+	}//end unwrappedSingleton()
 
 	/**
 	 * Whether two language maps hold the same values per language, in any key order.

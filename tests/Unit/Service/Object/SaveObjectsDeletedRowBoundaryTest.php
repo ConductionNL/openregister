@@ -78,7 +78,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
@@ -103,7 +103,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
