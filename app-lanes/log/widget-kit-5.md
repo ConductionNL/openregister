@@ -6,3 +6,4 @@
 - 2026-12-12T06:46:39Z PR nextcloud-vue#3505 (manifest-delta-merge-and-flex-columns 7.3 --backfill-widget-ids built, 7.1/7.2 ticked with evidence, change archived + specs synced) MERGE PLEASE queued
 - 2026-12-12T06:47:13Z PR nextcloud-vue#3506 (check:docs red on development: useFlowStore doc kind/force) MERGE PLEASE queued
 - 2026-12-12T06:49:03Z PR nextcloud-vue#3507 (schema 2.249.0: workspace-filter style input validates; dossiq manifest-migrate now passes) MERGE PLEASE queued
+- 2026-12-12T06:50:09Z nextcloud-vue#3507 +upFollowsHealth (OR main manifest refused by schema); MERGE PLEASE re-posted
