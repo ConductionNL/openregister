@@ -206,6 +206,9 @@ class VerwerkingsactiviteitenController extends Controller {
 	 * @return JSONResponse The persisted activity (201) or a 422 envelope.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		if ($this->access->isAdmin() === false) {
@@ -230,6 +233,9 @@ class VerwerkingsactiviteitenController extends Controller {
 	 * @return JSONResponse The updated activity, 404, 403, or 422.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function update(string $id): JSONResponse {
 		$entity = $this->administered(identifier: $id);
@@ -258,6 +264,9 @@ class VerwerkingsactiviteitenController extends Controller {
 	 * @return JSONResponse 204 on success, 404, or 403.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroy(string $id): JSONResponse {
 		$entity = $this->administered(identifier: $id);

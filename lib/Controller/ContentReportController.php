@@ -106,6 +106,9 @@ class ContentReportController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: the object is found through MagicObjectFinderInterface::find with RBAC + multitenancy on (404
+	 *   otherwise); the report is filed as the session user and only names that readable object.
 	 */
 	public function create(): JSONResponse {
 		$user = $this->userSession->getUser();

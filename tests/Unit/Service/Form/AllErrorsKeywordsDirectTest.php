@@ -105,6 +105,20 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 		$this->assertCount(1, self::leaves(self::validate($grouped, ['x' => 1], true)));
 	}//end testAnObjectSchemaReportsEveryFailingKeywordGroup()
 
+	/**
+	 * An integer is checked against the number keywords too: its JSON super type's group runs beside its own.
+	 *
+	 * @return void
+	 */
+	public function testAnIntegerIsCheckedAgainstTheNumberKeywords(): void {
+		$schema = ['minimum' => 5];
+
+		$this->assertSame(['minimum'], self::leaves(self::validate($schema, 3, false)));
+		$this->assertSame(['minimum'], self::leaves(self::validate($schema, 3.5, false)));
+		$this->assertNull(self::validate($schema, 6, false));
+		$this->assertNull(self::validate($schema, 'drie', false), 'a string is not held to the number keywords');
+	}//end testAnIntegerIsCheckedAgainstTheNumberKeywords()
+
 	public function testOfKeepsTheBranchesAndTheParserSwapsTheKeyword(): void {
 		$this->assertInstanceOf(AllErrorsAllOfKeyword::class, AllErrorsAllOfKeyword::of(new AllOfKeyword([true])));
 
