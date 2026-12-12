@@ -14058,3 +14058,4 @@ MERGE PLEASE shillinq#3814 (cov-newman-n1, 2026-12-12T15:34:51Z): 60 status-only
 - 2026-12-12T15:42Z or-unit-U14 paused: 172 unit PRs open [skip ci]
 - 2026-12-12T15:42:56Z or-mod-builder X61 FIX: PRs 14499, left: nothing (merged main, edges only shrink; awaiting lander) [skip ci]
 MERGE PLEASE humaniq#1512 (cov-pw-n1, 2026-12-12T15:43:12Z): test-only, tests/e2e/onboarding-lifecycle.spec.ts, onboarding-wizard detail-page-drives-the-lifecycle + cancellation-from-any-pre-afgerond-state, 2/2 x3 on NC34+PG16; merge API answered 405 'Cannot update this protected ref' (humaniq#1495/#1496 merged fine 20 min earlier). [skip ci]
+- 2026-12-12T15:43:47Z audit-excl-n2 AUDIT launchpad: excluded 742 -> 742, re-opened 0, tests added 0 (#4262: 2 dangling anchors re-pointed, covered 2863 -> 2865) [skip ci]
