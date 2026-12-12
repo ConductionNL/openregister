@@ -239,6 +239,25 @@ final class BulkJobExecutorTest extends TestCase {
 		$this->executor()->assertGuards($this->action([BulkActionInterface::GUARD_HOMOGENEITY]), $objects);
 	}
 
+	public function testTheHomogeneityGuardListsVersionsSortedWithUnversionedObjectsNamed(): void {
+		$objects = [
+			'a' => $this->object('a', '2.0.0'),
+			'b' => $this->object('b', ''),
+			'c' => $this->object('c', '1.0.0'),
+			'd' => $this->object('d', '2.0.0'),
+		];
+
+		try {
+			$this->executor()->assertGuards($this->action([BulkActionInterface::GUARD_HOMOGENEITY]), $objects);
+			$this->fail('A selection spanning three versions passed the homogeneity guard.');
+		} catch (BulkJobRefusedException $exception) {
+			$this->assertStringEndsWith(
+				'This selection holds 1.0.0 (1), 2.0.0 (2), unversioned (1).',
+				$exception->getMessage()
+			);
+		}
+	}
+
 	public function testAnActionWithoutTheGuardAcceptsMixedVersions(): void {
 		$objects = [
 			'a' => $this->object('a', '1.0.0'),

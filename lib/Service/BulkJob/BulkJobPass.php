@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\BulkJob;
 
 use OCA\OpenRegister\BulkAction\BulkActionInterface;
+use OCA\OpenRegister\BulkAction\BulkStep;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUser;
@@ -62,4 +63,21 @@ final readonly class BulkJobPass {
 	public function object(string $uuid): ?ObjectEntity {
 		return ($this->objects[$uuid] ?? null);
 	}//end object()
+
+	/**
+	 * The step the job's action takes on one object, as a rehearsal or for real.
+	 *
+	 * @param ObjectEntity $object The object to act on.
+	 * @param bool         $commit True to write, false to rehearse.
+	 *
+	 * @return BulkStep The step, carrying the job's parameters and actor.
+	 */
+	public function stepFor(ObjectEntity $object, bool $commit): BulkStep {
+		return new BulkStep(
+			object: $object,
+			parameters: ($this->job->getParameters() ?? []),
+			commit: $commit,
+			actor: $this->actor
+		);
+	}//end stepFor()
 }//end class

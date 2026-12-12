@@ -130,31 +130,45 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$filePath = ImportSourceCheck::requireFile(params: $params);
 		$sourceName = (string)($params['sourceName'] ?? basename($filePath));
 		$format = $this->sourceFormat(params: $params, sourceName: $sourceName);
-
-		$register = $this->resolveRegister(value: ($params['register'] ?? null));
-		$schema = $this->resolveSchema(value: ($params['schema'] ?? null));
-		$policy = ConflictPolicy::resolve(policy: ($params['policy'] ?? null));
-		$matchKey = MatchResolver::normaliseKey(matchKey: ($params['matchKey'] ?? null));
-		$packSlug = $this->checkedPackSlug(packSlug: ($params['packSlug'] ?? null), schema: $schema);
-		$causeRun = $this->checkedCauseRun(causeRun: ($params['causeRun'] ?? null));
+		$settings = $this->previewSettings(params: $params);
 
 		return $this->store->previewMapper->createFromArray(
 			data: [
-				'registerId' => $register->getId(),
-				'schemaId' => $schema->getId(),
-				'packSlug' => $packSlug,
-				'policy' => $policy,
-				'matchKey' => $matchKey,
+				...$settings,
 				'sourceName' => $sourceName,
 				'sourceFormat' => $format,
 				'sourceHash' => $this->store->reader->hash(filePath: $filePath),
 				'sourcePath' => $filePath,
 				'state' => ImportPreview::STATE_PENDING,
 				'createdBy' => $currentUser?->getUID(),
-				'causeRun' => $causeRun,
 			]
 		);
 	}//end createPreview()
+
+	/**
+	 * The checked destination and matching settings of a new preview.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> registerId, schemaId, packSlug, policy, matchKey and causeRun.
+	 *
+	 * @throws InvalidArgumentException When a setting is missing or refused.
+	 */
+	private function previewSettings(array $params): array {
+		$register = $this->resolveRegister(value: ($params['register'] ?? null));
+		$schema = $this->resolveSchema(value: ($params['schema'] ?? null));
+		$policy = ConflictPolicy::resolve(policy: ($params['policy'] ?? null));
+		$matchKey = MatchResolver::normaliseKey(matchKey: ($params['matchKey'] ?? null));
+
+		return [
+			'registerId' => $register->getId(),
+			'schemaId' => $schema->getId(),
+			'packSlug' => $this->checkedPackSlug(packSlug: ($params['packSlug'] ?? null), schema: $schema),
+			'policy' => $policy,
+			'matchKey' => $matchKey,
+			'causeRun' => $this->checkedCauseRun(causeRun: ($params['causeRun'] ?? null)),
+		];
+	}//end previewSettings()
 
 	/**
 	 * The run a retry names as its cause, checked to exist.
@@ -244,53 +258,21 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$this->store->previewMapper->persist(preview: $preview);
 
 		try {
-			$register = $this->resolveRegister(value: $preview->getRegisterId());
-			$schema = $this->resolveSchema(value: $preview->getSchemaId());
-			$pack = null;
-
-			if ($preview->getPackSlug() !== null) {
-				$pack = $this->resolvePack(packSlug: $preview->getPackSlug(), schema: $schema);
-			}
-
+			$run = $this->previewRun(preview: $preview);
 			$rows = $this->store->reader->read(
 				filePath: (string)$preview->getSourcePath(),
 				format: (string)$preview->getSourceFormat()
 			);
 
-			// Re-deciding a preview replaces its decisions rather than adding
-			// a second set beside them.
-			$this->store->rowMapper->deleteByPreview(previewId: (int)$preview->getId());
-
-			$preview->setTotal(count($rows));
-			$preview->setProcessed(0);
-			$preview->setToCreate(0);
-			$preview->setToUpdate(0);
-			$preview->setToSkip(0);
-			$preview->setToRefuse(0);
-			$this->store->previewMapper->persist(preview: $preview);
-
-			$run = new ImportRun(
-				preview: $preview,
-				destination: new ImportDestination(register: $register, schema: $schema),
-				pack: $pack
-			);
-			foreach ($rows as $index => $row) {
-				$this->persistDecision(run: $run, row: $row);
-				$preview->setProcessed($index + 1);
-
-				if ((($index + 1) % self::PROGRESS_EVERY) === 0) {
-					$this->flushProgress(preview: $preview);
-				}
-			}
+			$this->restartCounts(preview: $preview, total: count($rows));
+			$this->decideRows(run: $run, rows: $rows);
 
 			$preview->setState(ImportPreview::STATE_PREVIEWED);
 			$preview->setReport($this->buildReport(preview: $preview));
 
 			return $this->store->previewMapper->persist(preview: $preview);
 		} catch (Throwable $exception) {
-			$preview->setState(ImportPreview::STATE_FAILED);
-			$preview->setReport(['error' => $exception->getMessage()]);
-			$this->store->previewMapper->persist(preview: $preview);
+			$this->markFailed(preview: $preview, exception: $exception);
 
 			throw $exception;
 		} finally {
@@ -300,6 +282,85 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			$this->releaseSource(preview: $preview);
 		}//end try
 	}//end runPreview()
+
+	/**
+	 * The run a preview decides its rows in: its register, schema and column mapping.
+	 *
+	 * @param ImportPreview $preview The preview.
+	 *
+	 * @return ImportRun The run.
+	 */
+	private function previewRun(ImportPreview $preview): ImportRun {
+		$register = $this->resolveRegister(value: $preview->getRegisterId());
+		$schema = $this->resolveSchema(value: $preview->getSchemaId());
+		$pack = null;
+
+		if ($preview->getPackSlug() !== null) {
+			$pack = $this->resolvePack(packSlug: $preview->getPackSlug(), schema: $schema);
+		}
+
+		return new ImportRun(
+			preview: $preview,
+			destination: new ImportDestination(register: $register, schema: $schema),
+			pack: $pack
+		);
+	}//end previewRun()
+
+	/**
+	 * Drop a preview's earlier decisions and zero its counters for a new pass.
+	 *
+	 * Re-deciding a preview replaces its decisions rather than adding a
+	 * second set beside them.
+	 *
+	 * @param ImportPreview $preview The preview.
+	 * @param int           $total   The number of rows in the source.
+	 *
+	 * @return void
+	 */
+	private function restartCounts(ImportPreview $preview, int $total): void {
+		$this->store->rowMapper->deleteByPreview(previewId: (int)$preview->getId());
+
+		$preview->setTotal($total);
+		$preview->setProcessed(0);
+		$preview->setToCreate(0);
+		$preview->setToUpdate(0);
+		$preview->setToSkip(0);
+		$preview->setToRefuse(0);
+		$this->store->previewMapper->persist(preview: $preview);
+	}//end restartCounts()
+
+	/**
+	 * Decide and persist every source row, flushing progress as it goes.
+	 *
+	 * @param ImportRun                         $run  The run.
+	 * @param array<int, array<string, mixed>> $rows The source rows.
+	 *
+	 * @return void
+	 */
+	private function decideRows(ImportRun $run, array $rows): void {
+		foreach ($rows as $index => $row) {
+			$this->persistDecision(run: $run, row: $row);
+			$run->preview->setProcessed($index + 1);
+
+			if ((($index + 1) % self::PROGRESS_EVERY) === 0) {
+				$this->flushProgress(preview: $run->preview);
+			}
+		}
+	}//end decideRows()
+
+	/**
+	 * Mark a preview failed with the error that stopped it.
+	 *
+	 * @param ImportPreview $preview   The preview.
+	 * @param Throwable     $exception What went wrong.
+	 *
+	 * @return void
+	 */
+	private function markFailed(ImportPreview $preview, Throwable $exception): void {
+		$preview->setState(ImportPreview::STATE_FAILED);
+		$preview->setReport(['error' => $exception->getMessage()]);
+		$this->store->previewMapper->persist(preview: $preview);
+	}//end markFailed()
 
 	/**
 	 * Remove a staged copy of the source, and forget where it was.
@@ -412,12 +473,10 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 			return $this->store->previewMapper->persist(preview: $preview);
 		} catch (Throwable $exception) {
-			$preview->setState(ImportPreview::STATE_FAILED);
-			$preview->setReport(['error' => $exception->getMessage()]);
-			$this->store->previewMapper->persist(preview: $preview);
+			$this->markFailed(preview: $preview, exception: $exception);
 
 			throw $exception;
-		}//end try
+		}
 	}//end applyDecisions()
 
 	/**
@@ -507,39 +566,50 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *              must be walked row by row instead.
 	 */
 	private function writeBulk(ImportRun $run, array $batch): bool {
-		$preview = $run->preview;
-		$destination = $run->destination;
-		$objects = ImportRowPayload::payloadsOf(batch: $batch);
-
 		try {
-			$result = $this->targets->objectService->saveObjects(
-				objects: $objects,
-				options: new BulkSaveOptions(
-					defaults: new BulkBatchDefaults(register: $destination->register, schema: $destination->schema),
-					validation: false,
-					events: false
-				)
-			);
-
-			$refused = $this->refusalsIn(batch: $batch, invalid: ($result['invalid'] ?? []));
-			if ($refused !== null) {
-				$this->stampRefusedRows(preview: $preview, rows: $this->withRefusalReasons(batch: $batch, refused: $refused));
-				$this->stampApplied(preview: $preview, rows: array_diff_key($batch, $refused));
-
-				return true;
-			}
+			return $this->saveBatch(run: $run, batch: $batch);
 		} catch (Throwable $exception) {
 			// A batch that threw says nothing about which row was at fault, and
 			// a per-row outcome is the whole point of a previewed import. Walk
 			// the batch one row at a time so every row gets its own verdict.
 			$this->store->logger->warning(
 				message: '[ImportPreviewService] Batch write failed, isolating rows: '.$exception->getMessage(),
-				context: ['previewId' => $preview->getId()]
+				context: ['previewId' => $run->preview->getId()]
 			);
-		}//end try
+		}
 
 		return false;
 	}//end writeBulk()
+
+	/**
+	 * Save a batch in one call and stamp its rows when the result names the refused ones.
+	 *
+	 * @param ImportRun                    $run   The run.
+	 * @param array<int, ImportPreviewRow> $batch The rows to write.
+	 *
+	 * @return bool True when every row got its outcome, false when the batch must be walked row by row.
+	 */
+	private function saveBatch(ImportRun $run, array $batch): bool {
+		$destination = $run->destination;
+		$result = $this->targets->objectService->saveObjects(
+			objects: ImportRowPayload::payloadsOf(batch: $batch),
+			options: new BulkSaveOptions(
+				defaults: new BulkBatchDefaults(register: $destination->register, schema: $destination->schema),
+				validation: false,
+				events: false
+			)
+		);
+
+		$refused = $this->refusalsIn(batch: $batch, invalid: ($result['invalid'] ?? []));
+		if ($refused === null) {
+			return false;
+		}
+
+		$this->stampRefusedRows(preview: $run->preview, rows: $this->withRefusalReasons(batch: $batch, refused: $refused));
+		$this->stampApplied(preview: $run->preview, rows: array_diff_key($batch, $refused));
+
+		return true;
+	}//end saveBatch()
 
 	/**
 	 * The refused rows of a bulk save, each carrying the reason it was refused.
@@ -583,21 +653,28 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 */
 	private function writeRow(ImportRun $run, ImportPreviewRow $row): void {
 		try {
-			$this->targets->objectService->saveObject(
-				object: ($row->getPayload() ?? []),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $run->destination->register, schema: $run->destination->schema),
-					policy: new SavePolicy(validation: false),
-					actor: new SaveActor(currentUser: $run->currentUser)
-				)
-			);
-
+			$this->targets->objectService->saveObject(object: ($row->getPayload() ?? []), options: $this->rowSaveOptions(run: $run));
 			$this->stampApplied(preview: $run->preview, rows: [$row]);
 		} catch (Throwable $exception) {
 			$row->setReason('The write failed: '.$exception->getMessage());
 			$this->stampFailed(preview: $run->preview, row: $row);
-		}//end try
+		}
 	}//end writeRow()
+
+	/**
+	 * The save options for one row of a run: its destination, no validation, its actor.
+	 *
+	 * @param ImportRun $run The run.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private function rowSaveOptions(ImportRun $run): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $run->destination->register, schema: $run->destination->schema),
+			policy: new SavePolicy(validation: false),
+			actor: new SaveActor(currentUser: $run->currentUser)
+		);
+	}//end rowSaveOptions()
 
 	/**
 	 * The reason per batch row that the bulk save refused.
@@ -714,18 +791,30 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			return ImportRowPayload::refusal(reason: 'The row could not be mapped onto the schema: '.$exception->getMessage());
 		}
 
-		$validation = $this->targets->validateObject->validate(object: $object, schema: $destination->schema);
+		return ($this->validationRefusal(object: $object, schema: $destination->schema)
+			?? $this->decideValidObject(object: $object, run: $run, provenance: $provenance));
+	}//end decideMappedRow()
 
-		if ($validation->isValid() === false) {
-			return ImportRowPayload::refusal(
-				reason: 'The row does not validate against the schema: '
-					.$this->targets->validateObject->generateErrorMessage(result: $validation),
-				payload: $object
-			);
+	/**
+	 * The refusal for a mapped object that does not validate, or null when it does.
+	 *
+	 * @param array<string, mixed> $object The mapped object.
+	 * @param Schema               $schema The destination schema.
+	 *
+	 * @return array<string, mixed>|null The refusal decision.
+	 */
+	private function validationRefusal(array $object, Schema $schema): ?array {
+		$validation = $this->targets->validateObject->validate(object: $object, schema: $schema);
+		if ($validation->isValid() === true) {
+			return null;
 		}
 
-		return $this->decideValidObject(object: $object, run: $run, provenance: $provenance);
-	}//end decideMappedRow()
+		return ImportRowPayload::refusal(
+			reason: 'The row does not validate against the schema: '
+				.$this->targets->validateObject->generateErrorMessage(result: $validation),
+			payload: $object
+		);
+	}//end validationRefusal()
 
 	/**
 	 * Decide a valid object: match it, and apply the policy.
@@ -779,16 +868,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		}
 
 		if ($matchKey === [Provenance::MATCH_KEY]) {
-			if ($this->matching->provenance === null) {
-				throw new MatchLookupFailedException('The provenance ledger is not available.');
-			}
-
-			$candidates = $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
-			if ($candidates === null) {
-				throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
-			}
-
-			return $candidates;
+			return $this->provenanceCandidates(run: $run, provenance: $provenance);
 		}
 
 		return $this->matching->matchResolver->matchesOf(
@@ -799,6 +879,29 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			)
 		);
 	}//end candidatesOf()
+
+	/**
+	 * The candidates the provenance ledger names for a row matched on @provenance.
+	 *
+	 * @param ImportRun       $run        The run.
+	 * @param Provenance|null $provenance The row's migration record.
+	 *
+	 * @return array<int, string> The candidate uuids.
+	 *
+	 * @throws MatchLookupFailedException When the ledger is missing or the record cannot be matched.
+	 */
+	private function provenanceCandidates(ImportRun $run, ?Provenance $provenance): array {
+		if ($this->matching->provenance === null) {
+			throw new MatchLookupFailedException('The provenance ledger is not available.');
+		}
+
+		$candidates = $this->matching->provenance->candidatesFor(preview: $run->preview, provenance: $provenance);
+		if ($candidates === null) {
+			throw new MatchLookupFailedException('The match key @provenance needs a migration record with a provider and a source identifier.');
+		}
+
+		return $candidates;
+	}//end provenanceCandidates()
 
 	/**
 	 * Decide one row, persist the decision and move the preview's counts.
@@ -823,14 +926,25 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		$entity->setSource($row['data']);
 
 		$this->store->rowMapper->persist(row: $entity);
+		$this->countDecision(preview: $preview, decision: (string)$decision['decision']);
+	}//end persistDecision()
 
-		match ($decision['decision']) {
+	/**
+	 * Add one row's decision to the preview's counters.
+	 *
+	 * @param ImportPreview $preview  The preview.
+	 * @param string        $decision The row's decision.
+	 *
+	 * @return void
+	 */
+	private function countDecision(ImportPreview $preview, string $decision): void {
+		match ($decision) {
 			ImportPreviewRow::DECISION_CREATE => $preview->setToCreate(($preview->getToCreate() + 1)),
 			ImportPreviewRow::DECISION_UPDATE => $preview->setToUpdate(($preview->getToUpdate() + 1)),
 			ImportPreviewRow::DECISION_SKIP => $preview->setToSkip(($preview->getToSkip() + 1)),
 			default => $preview->setToRefuse(($preview->getToRefuse() + 1)),
 		};
-	}//end persistDecision()
+	}//end countDecision()
 
 	/**
 	 * The summary an operator reads, with every refusal's reason.
@@ -840,19 +954,6 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return array<string, mixed> The report.
 	 */
 	private function buildReport(ImportPreview $preview): array {
-		$refusals = [];
-
-		foreach ($this->store->rowMapper->findByPreview(
-			previewId: (int)$preview->getId(),
-			query: ListQuery::unbounded(filters: ['decision' => ImportPreviewRow::DECISION_REFUSE])
-		) as $row) {
-			$refusals[] = [
-				'row' => $row->getSourceRow(),
-				'reason' => $row->getReason(),
-				'candidates' => ($row->getCandidates() ?? []),
-			];
-		}
-
 		return [
 			'policy' => $preview->getPolicy(),
 			'matchKey' => ($preview->getMatchKey() ?? []),
@@ -864,9 +965,32 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 			],
 			'applied' => $preview->getApplied(),
 			'failed' => $preview->getFailed(),
-			'refusals' => $refusals,
+			'refusals' => $this->refusalsOf(preview: $preview),
 		];
 	}//end buildReport()
+
+	/**
+	 * The refused rows of a preview, each with its reason and candidates.
+	 *
+	 * @param ImportPreview $preview The preview.
+	 *
+	 * @return array<int, array<string, mixed>> The refusals, in row order.
+	 */
+	private function refusalsOf(ImportPreview $preview): array {
+		$refusals = [];
+		foreach ($this->store->rowMapper->findByPreview(
+			previewId: (int)$preview->getId(),
+			query: ListQuery::unbounded(filters: ['decision' => ImportPreviewRow::DECISION_REFUSE])
+		) as $row) {
+			$refusals[] = [
+				'row' => $row->getSourceRow(),
+				'reason' => $row->getReason(),
+				'candidates' => ($row->getCandidates() ?? []),
+			];
+		}
+
+		return $refusals;
+	}//end refusalsOf()
 
 	/**
 	 * Resolve a register by id, uuid or slug.
@@ -932,12 +1056,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
 	private function resolvePack(string $packSlug, Schema $schema): array {
-		try {
-			$definition = $this->matching->packService->findByPackSlug(packSlug: $packSlug)->getDefinitionArray();
-		} catch (DoesNotExistException $exception) {
-			throw new InvalidArgumentException('Column mapping "'.$packSlug.'" was not found.', 0, $exception);
-		}
-
+		$definition = $this->packDefinition(packSlug: $packSlug);
 		$unknown = SchemaMappingCheck::unknownTargets(definition: $definition, schema: $schema);
 
 		if ($unknown !== []) {
@@ -954,4 +1073,21 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 		return $definition;
 	}//end resolvePack()
+
+	/**
+	 * The definition of a stored column mapping.
+	 *
+	 * @param string $packSlug The mapping's slug.
+	 *
+	 * @return array<string, mixed> The definition.
+	 *
+	 * @throws InvalidArgumentException When no mapping has this slug.
+	 */
+	private function packDefinition(string $packSlug): array {
+		try {
+			return $this->matching->packService->findByPackSlug(packSlug: $packSlug)->getDefinitionArray();
+		} catch (DoesNotExistException $exception) {
+			throw new InvalidArgumentException('Column mapping "'.$packSlug.'" was not found.', 0, $exception);
+		}
+	}//end packDefinition()
 }//end class
