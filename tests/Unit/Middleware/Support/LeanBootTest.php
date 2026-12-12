@@ -80,6 +80,28 @@ class LeanBootTest extends TestCase {
 	}//end refusals()
 
 	/**
+	 * A read that asks to extend into related objects takes the normal boot; other parameters do not.
+	 *
+	 * @return void
+	 */
+	public function testExtendTakesTheNormalBoot(): void {
+		foreach (['_extend=owner', '_extend[]=owner&_limit=2', 'extend=owner', '_limit=5&_extend=a,b'] as $query) {
+			$this->assertSame(
+				'extend asked',
+				LeanBoot::preflight(config: self::config(), ocVersion: self::VERSION, host: 'localhost', baseSource: self::BASE, query: $query),
+				$query
+			);
+		}
+
+		foreach (['', '_limit=5&_page=2', '_search=extend', '_order[n]=desc'] as $query) {
+			$this->assertNull(
+				LeanBoot::preflight(config: self::config(), ocVersion: self::VERSION, host: 'localhost', baseSource: self::BASE, query: $query),
+				$query
+			);
+		}
+	}//end testExtendTakesTheNormalBoot()
+
+	/**
 	 * Each refusal names its reason.
 	 *
 	 * @param array<string, mixed> $config  The system config.

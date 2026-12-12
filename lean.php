@@ -134,6 +134,7 @@ if ($openRegisterLeanRoute->writes() === false) {
 		ocVersion: $openRegisterLeanVersion,
 		host: $openRegisterLeanHost,
 		baseSource: $openRegisterLeanBase,
+		query: $openRegisterLeanQuery,
 	);
 	if ($openRegisterLeanPreflight === null) {
 		chdir($openRegisterLeanRoot);

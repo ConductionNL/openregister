@@ -42,6 +42,29 @@ php occ config:app:set openregister lean_api_enabled --value=1
 php occ config:app:set openregister lean_api_create --value=1
 ```
 
+## 3. Optional: boot reads without the rest of Nextcloud
+
+With the switch above, a lean request still runs Nextcloud's full `OC::init()` (every app's registration,
+a PHP session, the server checks). Reads can skip that as well. In `config/config.php`:
+
+```php
+'openregister.lean_boot' => true,
+```
+
+A read (list, search, show) then registers only core, OpenRegister and the authentication apps, uses no PHP
+session and sends no cookies. It answers `X-OpenRegister-Entry: lean-minimal`. It needs:
+
+- Nextcloud 34, installed, not in maintenance, no upgrade pending;
+- the requested host written out in `trusted_domains` (no wildcard; not behind `overwritehost` or
+  `trusted_proxies`);
+- a writable data directory: OpenRegister keeps a copy of Nextcloud's `lib/base.php` without its last line in
+  `<datadirectory>/openregister_lean/`;
+- one normal request to OpenRegister after every app change, which records that no other app listens to an
+  OpenRegister event.
+
+When any of these does not hold, or the read asks for `_extend`, the request boots Nextcloud completely and is
+answered as before. Creates always boot completely. Why each skipped part is safe is in ADR-015, Rule 2a.
+
 ## What it serves
 
 | Request | Served lean when |

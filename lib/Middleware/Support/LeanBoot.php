@@ -72,12 +72,13 @@ final class LeanBoot {
 	 * @param array<int, int>      $ocVersion  `$OC_Version` from `version.php`.
 	 * @param string               $host       The Host the client asked for, without port.
 	 * @param string               $baseSource The source of `lib/base.php`.
+	 * @param string               $query      The query string of the request.
 	 *
 	 * @return string|null The reason to use the normal boot, or null when the minimal boot may run.
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public static function preflight(array $config, array $ocVersion, string $host, string $baseSource): ?string {
+	public static function preflight(array $config, array $ocVersion, string $host, string $baseSource, string $query=''): ?string {
 		if (($config[self::SYSTEM_FLAG] ?? false) !== true) {
 			return 'flag off';
 		}
@@ -101,6 +102,12 @@ final class LeanBoot {
 
 		if (self::strippable(source: $baseSource) === false) {
 			return 'unexpected base.php';
+		}
+
+		// `_extend` can reach a provider of another app, which the minimal boot does not register.
+		parse_str($query, $parameters);
+		if (array_key_exists('_extend', $parameters) === true || array_key_exists('extend', $parameters) === true) {
+			return 'extend asked';
 		}
 
 		return null;
