@@ -1592,6 +1592,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeclaredErrorMessage[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeferredFileAccess[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeferredFileAccessRegistrar[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeleteCaller[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteObject[.]php$'

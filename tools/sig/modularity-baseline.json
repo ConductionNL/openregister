@@ -507,6 +507,7 @@
   "lib/Kernel/Contracts/Core/ObjectTablesInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTimelineLinksInterface.php",
   "lib/Kernel/Contracts/Core/ObjectTrailReaderInterface.php",
+  "lib/Kernel/Contracts/Core/ObjectUnreadMarkerInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWatchMarkersInterface.php",
   "lib/Kernel/Contracts/Core/ObjectWriterInterface.php",
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
@@ -1286,10 +1287,10 @@
  "exposed_loc": {
   "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24614,
+  "Core": 24623,
   "Files": 279,
   "Integrations": 3123,
-  "Kernel": 11746,
+  "Kernel": 11749,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1915,7 +1916,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13842,
- "total_loc": 554348,
+ "kernel_loc": 13845,
+ "total_loc": 554548,
  "violation_degree": 0.0039
 }

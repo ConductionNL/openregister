@@ -812,6 +812,8 @@ components:
       - ".*/lib/Service/Object/CorrectionTargetsInterface[.]php"
       - ".*/lib/Service/Object/DataManipulationHandler[.]php"
       - ".*/lib/Service/Object/DeclaredErrorMessage[.]php"
+      - ".*/lib/Service/Object/DeferredFileAccess[.]php"
+      - ".*/lib/Service/Object/DeferredFileAccessRegistrar[.]php"
       - ".*/lib/Service/Object/DeleteCaller[.]php"
       - ".*/lib/Service/Object/DeleteObject[.]php"
       - ".*/lib/Service/Object/DeleteRowRules[.]php"
