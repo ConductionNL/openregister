@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "7759de6b320d",
+ "generated_on": "20643f8887ea",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -258,8 +258,6 @@
   "lib/Command/FederationSharesExpiringCommand.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Command/ReconcileMagicTablesCommand.php -> lib/Db/MagicMapperInterface.php",
   "lib/Command/RotateTenantKeyCommand.php -> lib/Service/TenantKeyRotationInterface.php",
-  "lib/Command/Support/RematerialiseStorage.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Command/Support/RematerialiseStorage.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Command/Support/SchemaColumnDriftPass.php -> lib/Db/MagicMapper/MagicColumnDrift.php",
   "lib/Command/Support/SchemaColumnDriftPass.php -> lib/Db/MagicMapperInterface.php",
   "lib/Command/TablesSyncCommand.php -> lib/Repair/AdminUserIds.php",
@@ -429,7 +427,6 @@
   "lib/Controller/Support/EmailLinksControllerServices.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/EndpointsControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/EntityRelationPatch.php -> lib/Db/EntityRelation.php",
-  "lib/Controller/Support/EntityRelationsDomain.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/EntityRelationsMappers.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Controller/Support/EntityRelationsPlatform.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/FederatedConfigControllerServices.php -> lib/Controller/Support/ControllerSession.php",
@@ -791,7 +788,6 @@
   "lib/Listener/PartyMergeListener.php -> lib/Service/PersonLinkRef.php",
   "lib/Listener/QualityScoreOnSaveListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/QualityScoreOnSaveListener.php -> lib/Service/Quality/QualityScorerInterface.php",
-  "lib/Listener/ReadStateInvalidationListener.php -> lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Listener/ReadStatePruneListener.php -> lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/ReadStatePruneListener.php -> lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Listener/RedactionPolicyCacheListener.php -> lib/Listener/WrittenObjectOfEvent.php",
