@@ -1583,4 +1583,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheTaskConditionAndViewRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The case-plan, case transition, bulk-job undo/pause/retry, reindex selection,
+	 * import commit, flow timer (SLA, suspension, extension, escalation, working calendar)
+	 * and consistency repair refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheCasePlanJobAndTimerRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'An ad-hoc item cannot declare its own authorization; it derives it from its parent stage or the plan root.',
+			'An ad-hoc item cannot be discretionary; it is entered by the act of attaching it.',
+			'An ad-hoc item cannot carry children or a flow binding.',
+			'A case-plan definition needs a non-empty `items` list.',
+			'`settings` must be an object.',
+			'`settings.results` must be a list of result names.',
+			'`settings.writeThrough` must be an object of field names.',
+			'A `zaaktype` document is required.',
+			'A `result` is required to finish a case.',
+			'A target state `to` is required.',
+			'This job wrote nothing, so there is nothing to undo.',
+			'An import job cannot be paused. Cancel it and run the import again.',
+			'Every member of this job has already been applied, so there is nothing to retry.',
+			'This selection holds no objects, so there is nothing to reindex.',
+			'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.',
+			'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.',
+			'A register selection names both the register and the schema by their numeric id.',
+			'The filters are an object of object list filters.',
+			'The ids are a non-empty list of object ids.',
+			'Every id in the list is a non-empty object id.',
+			'A commit must name the source file it is committing. Send the file again, or pass its sha256 as sourceHash.',
+			'An SLA must have the shape {value, unit}.',
+			'Suspending a term requires a non-empty reason: the suspension is itself a decision that has to be evidenced.',
+			'An extension override requires an authorizing identity.',
+			'Escalation rules must be an array of rules.',
+			'An escalation rule is refused without an SLA: a warning before a breach is meaningless without the term it warns about.',
+			'An extension requires a non-empty rationale.',
+			'A working calendar requires a non-empty slug.',
+			'An anchor moment is required; the diagnostic explains a term from a date you choose.',
+			'A repair is performed by somebody, and no actor was named.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheCasePlanJobAndTimerRefusalsAreInEveryCatalogue()
 }//end class
