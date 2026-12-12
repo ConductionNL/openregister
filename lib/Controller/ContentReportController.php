@@ -113,42 +113,78 @@ class ContentReportController extends Controller {
 			return $this->unauthorized();
 		}
 
-		$objectId = trim((string)($this->request->getParam(key: 'object') ?? ''));
-		if ($objectId === '') {
-			return new JSONResponse(
-				data: ['error' => 'object is required'],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+		$filing = $this->filingFor(reporter: $user->getUID());
+		if ($filing instanceof JSONResponse) {
+			return $filing;
 		}
 
-		$reason = trim((string)($this->request->getParam(key: 'reason') ?? ''));
-		if ($reason === '') {
-			return new JSONResponse(
-				data: ['error' => 'reason is required'],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+		return $this->fileReport(filing: $filing);
+	}//end create()
+
+	/**
+	 * The filing the request asks for: the object and the reason, both required.
+	 *
+	 * @param string $reporter The uid of the caller filing the report.
+	 *
+	 * @return ContentReportFiling|JSONResponse The filing, or 422 for a missing field and 404 for an unknown object.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function filingFor(string $reporter): ContentReportFiling|JSONResponse {
+		$objectId = $this->trimmedParam(key: 'object');
+		$reason = $this->trimmedParam(key: 'reason');
+		$missing = $this->missingField(objectId: $objectId, reason: $reason);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		try {
 			$object = $this->objects->find($objectId);
 		} catch (Throwable $notFound) {
-			return new JSONResponse(
-				data: ['error' => 'Not Found', 'object' => $objectId],
-				statusCode: Http::STATUS_NOT_FOUND
-			);
+			return $this->objectNotFound(objectId: $objectId);
 		}
 
+		return new ContentReportFiling(object: $object, reason: $reason, reporter: $reporter);
+	}//end filingFor()
+
+	/**
+	 * The refusal for the first required field left empty, the object before the reason.
+	 *
+	 * @param string $objectId The trimmed object parameter.
+	 * @param string $reason   The trimmed reason parameter.
+	 *
+	 * @return JSONResponse|null HTTP 422 naming the field, or null when both are given.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function missingField(string $objectId, string $reason): ?JSONResponse {
+		foreach (['object' => $objectId, 'reason' => $reason] as $field => $value) {
+			if ($value === '') {
+				return $this->unprocessable(error: $field.' is required');
+			}
+		}
+
+		return null;
+	}//end missingField()
+
+	/**
+	 * File the report, which takes the copy.
+	 *
+	 * @param ContentReportFiling $filing The object, the reason and the reporter.
+	 *
+	 * @return JSONResponse HTTP 201 with the report, or 422 with the message of a failed write.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function fileReport(ContentReportFiling $filing): JSONResponse {
 		try {
-			$report = $this->service->file(filing: new ContentReportFiling(object: $object, reason: $reason, reporter: $user->getUID()));
+			$report = $this->service->file(filing: $filing);
 		} catch (Throwable $writeFailed) {
-			return new JSONResponse(
-				data: ['error' => $writeFailed->getMessage()],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return $this->unprocessable(error: $writeFailed->getMessage());
 		}
 
 		return new JSONResponse(data: $report->jsonSerialize(), statusCode: Http::STATUS_CREATED);
-	}//end create()
+	}//end fileReport()
 
 	/**
 	 * GET /api/content-reports — the reports, for reviewers.
@@ -175,13 +211,23 @@ class ContentReportController extends Controller {
 		$filters = ['status' => $this->optionalParam(key: 'status'), 'organisation_id' => $this->optionalParam(key: 'organisation')];
 		$rows = $this->reports->findAll(query: ListQuery::unbounded(filters: $filters));
 
-		$results = [];
-		foreach ($rows as $row) {
-			$results[] = $row->jsonSerialize();
-		}
-
-		return new JSONResponse(data: ['count' => count($results), 'results' => $results]);
+		return new JSONResponse(data: self::listEnvelope(rows: $rows));
 	}//end index()
+
+	/**
+	 * The list envelope of the reports.
+	 *
+	 * @param array<int|string, ContentReport> $rows The reports.
+	 *
+	 * @return array{count: int, results: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function listEnvelope(array $rows): array {
+		$results = array_map(static fn ($row): array => $row->jsonSerialize(), array_values($rows));
+
+		return ['count' => count($results), 'results' => $results];
+	}//end listEnvelope()
 
 	/**
 	 * GET /api/content-reports/{id} — one report, for reviewers.
@@ -256,20 +302,32 @@ class ContentReportController extends Controller {
 			return $this->forbidden();
 		}
 
-		return new JSONResponse(
-			data: [
-				'report' => $report->getUuid(),
-				'objectUuid' => $report->getObjectUuid(),
-				'removed' => $report->isRemoved(),
-				'removedAt' => $report->getRemovedAt()?->format('c'),
-				'removalAudit' => $report->getRemovalAudit(),
-				'copyHash' => $report->getCopyHash(),
-				'copyIntact' => $report->copyIsIntact(),
-				'expires' => $report->getExpires()?->format('c'),
-				'copy' => $copy,
-			]
-		);
+		return new JSONResponse(data: self::copyEnvelope(report: $report, copy: $copy));
 	}//end copy()
+
+	/**
+	 * The copy with the report's removal and integrity facts.
+	 *
+	 * @param ContentReport        $report The report the copy belongs to.
+	 * @param array<string, mixed> $copy   The frozen content.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private static function copyEnvelope(ContentReport $report, array $copy): array {
+		return [
+			'report' => $report->getUuid(),
+			'objectUuid' => $report->getObjectUuid(),
+			'removed' => $report->isRemoved(),
+			'removedAt' => $report->getRemovedAt()?->format('c'),
+			'removalAudit' => $report->getRemovalAudit(),
+			'copyHash' => $report->getCopyHash(),
+			'copyIntact' => $report->copyIsIntact(),
+			'expires' => $report->getExpires()?->format('c'),
+			'copy' => $copy,
+		];
+	}//end copyEnvelope()
 
 	/**
 	 * PUT /api/content-reports/{id} — record a review outcome.
@@ -418,6 +476,45 @@ class ContentReportController extends Controller {
 
 		return trim($value);
 	}//end optionalParam()
+
+	/**
+	 * A request parameter, trimmed; an empty string when it is absent.
+	 *
+	 * @param string $key The parameter name.
+	 *
+	 * @return string The trimmed value.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function trimmedParam(string $key): string {
+		return trim((string)($this->request->getParam(key: $key) ?? ''));
+	}//end trimmedParam()
+
+	/**
+	 * The refusal of a filing that cannot be taken.
+	 *
+	 * @param string $error The reason.
+	 *
+	 * @return JSONResponse HTTP 422.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function unprocessable(string $error): JSONResponse {
+		return new JSONResponse(data: ['error' => $error], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
+	}//end unprocessable()
+
+	/**
+	 * The response for a report on content that does not resolve.
+	 *
+	 * @param string $objectId The object identifier that matched nothing.
+	 *
+	 * @return JSONResponse HTTP 404.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 */
+	private function objectNotFound(string $objectId): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Not Found', 'object' => $objectId], statusCode: Http::STATUS_NOT_FOUND);
+	}//end objectNotFound()
 
 	/**
 	 * The unauthenticated response.
