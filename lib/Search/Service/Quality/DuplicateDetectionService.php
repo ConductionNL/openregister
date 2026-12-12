@@ -37,7 +37,6 @@ namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -82,31 +81,58 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	private readonly PayloadComparator $comparator;
 
 	/**
+	 * Object query path (RBAC + tenant scoped).
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Pairs a person has already ruled out.
+	 *
+	 * @var DismissedPairStore
+	 */
+	private readonly DismissedPairStore $dismissals;
+
+	/**
+	 * PSR logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Groups files by their text signatures.
+	 *
+	 * @var TextGroupFinder
+	 */
+	private readonly TextGroupFinder $textGroups;
+
+	/**
+	 * Scores the `text` match rule; without it a text rule counts for nothing.
+	 *
+	 * @var ObjectTextSimilarity|null
+	 */
+	private readonly ?ObjectTextSimilarity $objectTexts;
+
+	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
-	 * @param DedupScoringSources $sources Schema and register lookup and the similarity primitives.
-	 * @param SchemaLookupInterface $schemaLookup Resolves a schema inside its register (Core port).
-	 * @param DismissedPairStore $dismissals Pairs a person has already ruled out.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param TextGroupFinder $textGroups Groups files by their text signatures.
-	 * @param ObjectTextSimilarity|null $objectTexts Scores the `text` match rule; without it a text rule counts for nothing.
+	 * @param DuplicateDetectionServices $services The object query path, the dismissed pairs, the text groups and the logger.
+	 * @param DedupScoringSources        $sources  The register-scoped schema lookup and the similarity primitives.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-6
 	 */
-	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
-		DedupScoringSources $sources,
-		SchemaLookupInterface $schemaLookup,
-		private readonly DismissedPairStore $dismissals,
-		private readonly LoggerInterface $logger,
-		private readonly TextGroupFinder $textGroups,
-		private readonly ?ObjectTextSimilarity $objectTexts = null,
-	) {
-		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $schemaLookup);
-		$this->comparator = new PayloadComparator(similarity: $sources->similarity);
+	public function __construct(DuplicateDetectionServices $services, DedupScoringSources $sources) {
+		$this->objectService = $services->objectService;
+		$this->dismissals    = $services->dismissals;
+		$this->logger        = $services->logger;
+		$this->textGroups    = $services->textGroups;
+		$this->objectTexts   = $sources->objectTexts;
+		$this->ruleResolver  = new DedupRuleResolver(scopedSchemaResolver: $sources->schemaLookup);
+		$this->comparator    = new PayloadComparator(similarity: $sources->similarity);
 	}//end __construct()
 
 

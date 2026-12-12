@@ -5710,3 +5710,5 @@ Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Search/Service/Quality/DuplicateDetectionServices.php,,Search,,,,,Search
+BackgroundJob/TokenGrantLapseSources.php,,BackgroundJob,,,,,Core

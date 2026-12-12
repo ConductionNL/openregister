@@ -2287,8 +2287,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $result;
 		}
 
-		$result['results'] = DraftKeysOnList::annotate(
-			results: $result['results'],
+		$annotation = new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
@@ -2297,6 +2296,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
 			)
 		);
+		$result['results'] = $annotation->annotate(results: $result['results']);
 
 		return $result;
 	}//end withDraftKeys()
