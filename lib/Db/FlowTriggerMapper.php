@@ -66,10 +66,12 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db The database connection.
+	 * @param IDBConnection      $db    The database connection.
+	 * @param FlowReadCache|null $reads The answers shared across requests, null to read every time.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
+		private readonly ?FlowReadCache $reads = null,
 	) {
 
 	}//end __construct()
@@ -113,11 +115,30 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 			return $held['uuids'];
 		}
 
-		$uuids = $this->flowUuidsOf(qb: $qb);
+		$uuids = $this->sharedFlowUuids(key: $key, qb: $qb);
+
 		$this->held[$key] = ['until' => time() + self::HELD_SECONDS, 'uuids' => $uuids];
 
 		return $uuids;
 	}//end heldFlowUuids()
+
+	/**
+	 * The flow UUIDs a select answers, from the answers shared across requests when there are any.
+	 *
+	 * @param string        $key The question the select asks.
+	 * @param IQueryBuilder $qb  The select, run only when nothing is shared.
+	 *
+	 * @return array<int, string> The flow UUIDs.
+	 */
+	private function sharedFlowUuids(string $key, IQueryBuilder $qb): array {
+		if ($this->reads === null) {
+			return $this->flowUuidsOf(qb: $qb);
+		}
+
+		$uuids = $this->reads->remember(question: 'triggers' . "\0" . $key, read: fn (): array => $this->flowUuidsOf(qb: $qb));
+
+		return array_values(array: array_map(callback: 'strval', array: $uuids));
+	}//end sharedFlowUuids()
 
 	/**
 	 * Run a select of the flow_uuid column and return the uuids as strings.
@@ -262,7 +283,9 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 		$values['enabled'] = $qb->createNamedParameter($enabled, IQueryBuilder::PARAM_BOOL);
 		$qb->insert(self::TABLE)->values($values);
 		$this->held = [];
+		$this->reads?->forget();
 		$qb->executeStatement();
+		$this->reads?->forget();
 	}//end insertRow()
 
 	/**
@@ -279,7 +302,10 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 		$qb->delete(self::TABLE)
 			->where($qb->expr()->eq('flow_uuid', $qb->createNamedParameter($flowUuid)));
 		$this->held = [];
+		$this->reads?->forget();
+		$deleted = $qb->executeStatement();
+		$this->reads?->forget();
 
-		return $qb->executeStatement();
+		return $deleted;
 	}//end deleteFor()
 }//end class
