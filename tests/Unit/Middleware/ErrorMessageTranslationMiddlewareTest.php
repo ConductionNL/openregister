@@ -64,6 +64,15 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'schema' => 'het schema',
+					"property '%s'" => "eigenschap '%s'",
+					"action '%s' in %s" => "actie '%s' in %s",
+					"%s, property '%s'" => "%s, eigenschap '%s'",
+					'Authorization rules for %s must be an array' => 'De autorisatieregels voor %s moeten een lijst zijn',
+					"Authorization match for %s uses the unsupported operator '%s'; supported are %s" => "De autorisatievergelijking voor %s gebruikt de niet-ondersteunde operator '%s'; ondersteund zijn %s",
+					"Role '%s' in %s must list at least one group id" => "Rol '%s' in %s moet minstens één groeps-ID noemen",
+					"'_registry[state]' takes %s." => "'_registry[state]' neemt %s.",
+					"'_registry[state]' takes a state or a list of states." => "'_registry[state]' neemt een status of een lijst met statussen.",
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -1868,4 +1877,96 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheRemainingNamedServiceRefusalsAreInEveryCatalogue()
+	/**
+	 * A schema authorization refusal reads in one language: the location it names
+	 * (action, property, schema) is translated too, while the names it quotes stay (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorizationRefusalTranslatesItsLocation(): void {
+		$cases = [
+			"Authorization rules for action 'read' in schema must be an array"
+				=> "De autorisatieregels voor actie 'read' in het schema moeten een lijst zijn",
+			"Authorization match for action 'read' in property 'title', property 'schema' uses the unsupported operator '\$near'; supported are \$eq, \$in"
+				=> "De autorisatievergelijking voor actie 'read' in eigenschap 'title', eigenschap 'schema' gebruikt de niet-ondersteunde operator '\$near'; ondersteund zijn \$eq, \$in",
+			"Role 'editor' in property 'title' must list at least one group id"
+				=> "Rol 'editor' in eigenschap 'title' moet minstens één groeps-ID noemen",
+		];
+		foreach ($cases as $message => $dutch) {
+			$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $message], 400));
+			$this->assertSame($dutch, $out->getData()['error']);
+		}
+	}//end testAnAuthorizationRefusalTranslatesItsLocation()
+
+	/**
+	 * A `_registry` lens refusal reads Dutch, whole or with the states it lists (#1904).
+	 *
+	 * @return void
+	 */
+	public function testARegistryLensRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "'_registry[state]' takes active, archived."], 400));
+		$this->assertSame("'_registry[state]' neemt active, archived.", $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => "'_registry[state]' takes a state or a list of states."], 400));
+		$this->assertSame("'_registry[state]' neemt een status of een lijst met statussen.", $out->getData()['error']);
+	}//end testARegistryLensRefusalIsTranslated()
+
+	/**
+	 * The authorization validator's and query lenses' refusals, and the locations
+	 * the validator splices in, are keys in every backend locale, translated
+	 * everywhere but English, with as many values (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAuthorizationAndLensRefusalsAreInEveryCatalogue(): void {
+		$keys = [
+			'schema',
+			'property \'%s\'',
+			'action \'%s\' in %s',
+			'%s, property \'%s\'',
+			'Invalid authorization action \'%s\' in %s. Must be one of: %s',
+			'Authorization rules for %s must be an array',
+			'Authorization for property \'%s\' must be an array',
+			'Authorization rule for %s must be a string or conditional object',
+			'Group ID in authorization for %s must be a non-empty string',
+			'Conditional authorization \'match\' for %s must be an array',
+			'Conditional authorization rule for %s must have a \'group\' key',
+			'Conditional authorization \'group\' for %s must be a non-empty string',
+			'Authorization \'crossOrganisation\' for %s must be true or false; set it to true only on a rule that may read other organisations\' rows',
+			'Authorization match for %s needs a list as the \'%s\' operand',
+			'Authorization match for %s needs an object naming \'schema\' and \'property\' as the \'$memberOf\' operand',
+			'Authorization match for %s uses the unsupported operator \'%s\'; supported are %s',
+			'Authorization flag \'%s\' in %s must be a boolean',
+			'Authorization \'roles\' in %s must be a map of role name to group ids',
+			'Authorization \'roles\' in %s names a role with no name',
+			'Role \'%s\' in %s must list at least one group id',
+			'Role \'%s\' in %s lists a group id that is not a non-empty string',
+			'Authorization scope in %s must be one of: %s',
+			'Authorization key \'onUndecidable\' in %s must be "closed" or "open"',
+			'Authorization key \'reveal\' in %s must be "explicit"',
+			'\'_registry\' does not know \'%s\'; it takes \'state\' and \'updatedBefore\'.',
+			'\'_registry[state]\' takes %s.',
+			'\'_element[%s]\' must name the fields one of its elements carries.',
+			'\'_element\' block %s must name the fields one element carries.',
+			'\'_registry\' takes \'state\' and/or \'updatedBefore\', as _registry[state]=active.',
+			'\'_registry[state]\' takes a state or a list of states.',
+			'\'_registry[updatedBefore]\' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.',
+			'\'_element\' must name an array property and the fields one of its elements carries.',
+		];
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, ErrorMessageTranslationMiddleware::TEMPLATES)));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, $keys)));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATIONS, $keys)));
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAuthorizationAndLensRefusalsAreInEveryCatalogue()
 }//end class
