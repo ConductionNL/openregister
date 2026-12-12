@@ -14207,3 +14207,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:41:04Z TAKEN (widget-kit-6) cov-pw-c1 15:51:40Z BUG keepiq federated-sharing resume after partner re-add (live-n1 diagnosis 15:55:58Z). Lease xrepo-keepiq-readded-partner-resume. [skip ci]
 - 2026-12-12T16:42:07Z TAKEN (ovf-n1) cov-pw-c2 NOTE nextcloud-vue tabs countFrom stays stale after a create. Lease xrepo-ncvue-tabs-countfrom-refresh. [skip ci]
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
+- 2026-12-12T16:42Z or-mod-builder X52 FIX: PRs 14356 (merged main, green, DeferredEntry skip no longer in diff), left: slice 2/2 (Form files) [skip ci]
