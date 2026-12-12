@@ -80,6 +80,10 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
  * @uses \OCA\OpenRegister\Service\Object\DraftFinder
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
+ * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
  */
 class ChangeGateListenerDecisionTest extends TestCase {
 

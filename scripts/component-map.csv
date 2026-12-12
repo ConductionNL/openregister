@@ -5739,3 +5739,4 @@ Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
+Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
