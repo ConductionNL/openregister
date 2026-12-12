@@ -72,41 +72,37 @@ class BaseSchemaProposer {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function propose(BaseSet $set): array {
-		$slugs = $this->schemaSlugs(set: $set);
-
-		$schemas   = [];
-		$relations = [];
-		foreach ($set->tables as $tableName => $table) {
-			$columns    = $this->propertyNames(table: $table);
-			$properties = [];
-			foreach ($table->columns as $column) {
-				$property = $columns[$column->name];
-				$properties[$property] = $this->property(column: $column, slugs: $slugs);
-				if ($column->isLink() === true) {
-					$relations[] = [
-						'schema' => $slugs[$tableName],
-						'property' => $property,
-						'target' => $slugs[$column->linkTable],
-						'multiple' => $column->multiple,
-					];
-				}
-			}
-
-			$schemas[$tableName] = [
-				'title' => $tableName,
-				'slug' => $slugs[$tableName],
-				'columns' => $columns,
-				'properties' => $properties,
-			];
-		}//end foreach
+		$schemas = $this->schemas(set: $set, slugs: $this->schemaSlugs(set: $set));
 
 		return [
 			'register' => ['title' => $set->name, 'slug' => $this->slug(value: $set->name, fallback: 'base'), 'source' => $set->source],
 			'schemas' => $schemas,
-			'relations' => $relations,
+			'relations' => $this->relations(set: $set, schemas: $schemas),
 			'outcomes' => $this->danglingLinks(set: $set),
 		];
 	}//end propose()
+
+	/**
+	 * One schema per table, keyed by table name.
+	 *
+	 * @param BaseSet               $set   The base.
+	 * @param array<string, string> $slugs Schema slugs by table name.
+	 *
+	 * @return array<string, array{title: string, slug: string, columns: array<string, string>, properties: array<string, array<string, mixed>>}>
+	 */
+	private function schemas(BaseSet $set, array $slugs): array {
+		$schemas = [];
+		foreach ($set->tables as $tableName => $table) {
+			$schemas[$tableName] = [
+				'title' => $tableName,
+				'slug' => $slugs[$tableName],
+				'columns' => $this->propertyNames(table: $table),
+				'properties' => $this->properties(table: $table, slugs: $slugs),
+			];
+		}
+
+		return $schemas;
+	}//end schemas()
 
 	/**
 	 * The links that point at a row not in the set, one outcome per missing row.
@@ -119,34 +115,111 @@ class BaseSchemaProposer {
 	 */
 	public function danglingLinks(BaseSet $set): array {
 		$outcomes = [];
-		foreach ($set->tables as $tableName => $table) {
-			foreach ($table->columns as $column) {
-				if ($column->isLink() === false) {
-					continue;
-				}
+		foreach ($this->links(set: $set) as $link) {
+			$target = $set->table(name: (string) $link['column']->linkTable);
+			if ($target !== null && $target->hasRow(rowId: $link['linked']) === true) {
+				continue;
+			}
 
-				$target = $set->table(name: (string) $column->linkTable);
-				foreach ($table->rows as $rowId => $values) {
-					foreach ((array) ($values[$column->name] ?? []) as $linked) {
-						if ($target !== null && $target->hasRow(rowId: (string) $linked) === true) {
-							continue;
-						}
-
-						$outcomes[] = [
-							'table' => $tableName,
-							'row' => (string) $rowId,
-							'column' => $column->name,
-							'missing' => (string) $linked,
-							'message' => 'Row '.$rowId.' of "'.$tableName.'" links through "'.$column->name.'" to row '.$linked
-								.' of "'.$column->linkTable.'", which is not in the export; it is imported without that link.',
-						];
-					}
-				}
-			}//end foreach
-		}//end foreach
+			$outcomes[] = $this->danglingOutcome(link: $link);
+		}
 
 		return $outcomes;
 	}//end danglingLinks()
+
+	/**
+	 * Every link value in the set, in table, column, row and value order.
+	 *
+	 * @param BaseSet $set The base.
+	 *
+	 * @return \Generator<int, array{table: BaseTable, column: BaseColumn, row: string, linked: string}>
+	 */
+	private function links(BaseSet $set): \Generator {
+		foreach ($set->tables as $table) {
+			foreach ($this->linkColumns(table: $table) as $column) {
+				foreach ($table->rows as $rowId => $values) {
+					foreach ((array) ($values[$column->name] ?? []) as $linked) {
+						yield ['table' => $table, 'column' => $column, 'row' => (string) $rowId, 'linked' => (string) $linked];
+					}
+				}
+			}
+		}
+	}//end links()
+
+	/**
+	 * The outcome for one link whose row is not in the set.
+	 *
+	 * @param array{table: BaseTable, column: BaseColumn, row: string, linked: string} $link The dangling link.
+	 *
+	 * @return array{table: string, row: string, column: string, missing: string, message: string}
+	 */
+	private function danglingOutcome(array $link): array {
+		$table  = $link['table']->name;
+		$column = $link['column'];
+
+		return [
+			'table' => $table,
+			'row' => $link['row'],
+			'column' => $column->name,
+			'missing' => $link['linked'],
+			'message' => 'Row '.$link['row'].' of "'.$table.'" links through "'.$column->name.'" to row '.$link['linked']
+				.' of "'.$column->linkTable.'", which is not in the export; it is imported without that link.',
+		];
+	}//end danglingOutcome()
+
+	/**
+	 * The columns of a table that link to a table in the set.
+	 *
+	 * @param BaseTable $table The table.
+	 *
+	 * @return array<int|string, BaseColumn>
+	 */
+	private function linkColumns(BaseTable $table): array {
+		return array_filter($table->columns, static fn (BaseColumn $column): bool => $column->isLink());
+	}//end linkColumns()
+
+	/**
+	 * The property fragments of a table, keyed by property name.
+	 *
+	 * @param BaseTable             $table The table.
+	 * @param array<string, string> $slugs Schema slugs by table name.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function properties(BaseTable $table, array $slugs): array {
+		$names      = $this->propertyNames(table: $table);
+		$properties = [];
+		foreach ($table->columns as $column) {
+			$properties[$names[$column->name]] = $this->property(column: $column, slugs: $slugs);
+		}
+
+		return $properties;
+	}//end properties()
+
+	/**
+	 * One relation per link column, in table and column order.
+	 *
+	 * @param BaseSet                                                            $set     The base.
+	 * @param array<string, array{slug: string, columns: array<string, string>}> $schemas The proposed schemas by table name.
+	 *
+	 * @return array<int, array{schema: string, property: string, target: string, multiple: bool}>
+	 */
+	private function relations(BaseSet $set, array $schemas): array {
+		$relations = [];
+		foreach ($set->tables as $tableName => $table) {
+			$schema = $schemas[$tableName];
+			foreach ($this->linkColumns(table: $table) as $column) {
+				$relations[] = [
+					'schema' => $schema['slug'],
+					'property' => $schema['columns'][$column->name],
+					'target' => $schemas[$column->linkTable]['slug'],
+					'multiple' => $column->multiple,
+				];
+			}
+		}
+
+		return $relations;
+	}//end relations()
 
 	/**
 	 * One property fragment for a column.
