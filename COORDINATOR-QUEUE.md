@@ -13981,3 +13981,5 @@ MERGE PLEASE versioniq#1022 (cov-pw-n8) e2e: dismissed server advisory stops cou
 - 2026-12-12T15:16:19Z audit-excl-n1 AUDIT integriq: excluded 1548 -> 1540, re-opened 8, tests added 0 (covered 223 -> 227; #4714 #4715) [skip ci]
 - 2026-12-12T15:16:19Z audit-excl-n1 AUDIT shillinq: excluded 1213 -> 1213, re-opened 0, tests added 0 (covered 186 -> 194 from re-pointed apostrophe-split anchors; #3791) [skip ci]
 - 2026-12-12T15:16:19Z audit-excl-n1 AUDIT dossiq: excluded 1784 -> 1784, re-opened 0, tests added 0 (#9683: dangling document-review path anchors re-pointed, already credited) [skip ci]
+- 2026-12-12T15:16:35Z local-pw-local-2 learniq example-sets: +2 covered (#3303 the-assessor-has-candidates, #3304 esdoornveens-home; 95 -> 93 uncovered) [skip ci]
+- 2026-12-12T15:16:35Z local-pw-local-2 NOTE learniq: occ learniq:example-set:load mbo on a fresh NC34 leaves portal esdoornveen with no organisation ("3 wait for the portal's organisation"), and with none the portal accepts no sign-in (dev-login for an unknown organisation is unauthenticated). A fresh-install loader could link the instance's default organisation. [skip ci]
