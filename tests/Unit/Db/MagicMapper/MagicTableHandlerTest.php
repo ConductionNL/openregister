@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCP\IConfig;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
@@ -194,5 +195,65 @@ class MagicTableHandlerTest extends TestCase {
 
 		$this->assertTrue($result);
 	}//end testFastPathSkipsInfoSchemaQueryWhenVerified()
+
+	/**
+	 * A handler over a catalogue cache that outlives the request.
+	 *
+	 * @param MagicCatalogueCache $catalogue The cache.
+	 *
+	 * @return MagicTableHandler
+	 */
+	private function handlerWith(MagicCatalogueCache $catalogue): MagicTableHandler {
+		return new MagicTableHandler(
+			sql: new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $this->logger),
+			appConfig: $this->appConfig,
+			magicMapper: $this->magicMapper,
+			catalogue: $catalogue
+		);
+	}//end handlerWith()
+
+	/**
+	 * Columns verified by an earlier request are not read from the catalogue again.
+	 */
+	public function testALaterRequestTrustsTheVerifiedColumns(): void {
+		MagicCatalogueCache::reset();
+		$catalogue = new MagicCatalogueCache(local: MagicCatalogueCacheTest::memoryCache(), shared: MagicCatalogueCacheTest::memoryCache());
+		$columnMap = ['_uuid' => ['name' => '_uuid', 'type' => 'string', 'nullable' => false, 'default' => null]];
+		$this->magicMapper->method('hasRegisterSchemaChanged')->willReturn(false);
+		$this->magicMapper->method('buildTableColumnsFromSchema')->willReturn($columnMap);
+		$this->magicMapper->expects($this->once())->method('getExistingTableColumns')->willReturn($columnMap);
+
+		$this->assertTrue($this->handlerWith($catalogue)->ensureTargetTable(target: new MagicTableTarget(register: $this->register, schema: $this->schema)));
+
+		// The next request: the process statics are gone, the shared answer is not.
+		MagicMapper::clearAllStaticCaches();
+		$this->assertTrue($this->handlerWith($catalogue)->ensureTargetTable(target: new MagicTableTarget(register: $this->register, schema: $this->schema)));
+		MagicCatalogueCache::reset();
+	}//end testALaterRequestTrustsTheVerifiedColumns()
+
+	/**
+	 * A changed schema still syncs, whatever an earlier request verified.
+	 */
+	public function testAChangedSchemaSyncsDespiteAnEarlierVerification(): void {
+		MagicCatalogueCache::reset();
+		$catalogue = new MagicCatalogueCache(local: MagicCatalogueCacheTest::memoryCache(), shared: MagicCatalogueCacheTest::memoryCache());
+		$catalogue->set(kind: 'verified', table: self::CACHE_KEY, value: true);
+		$this->magicMapper->method('hasRegisterSchemaChanged')->willReturn(true);
+
+		$handler = $this->getMockBuilder(MagicTableHandler::class)
+			->setConstructorArgs([
+				'sql' => new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $this->logger),
+				'appConfig' => $this->appConfig,
+				'magicMapper' => $this->magicMapper,
+				'metadataColumns' => null,
+				'catalogue' => $catalogue,
+			])
+			->onlyMethods(['syncTableForRegisterSchema'])
+			->getMock();
+		$handler->expects($this->once())->method('syncTableForRegisterSchema')->willReturn(['success' => true]);
+
+		$this->assertTrue($handler->ensureTargetTable(target: new MagicTableTarget(register: $this->register, schema: $this->schema)));
+		MagicCatalogueCache::reset();
+	}//end testAChangedSchemaSyncsDespiteAnEarlierVerification()
 
 }//end class

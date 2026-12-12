@@ -27,7 +27,11 @@ use DateTime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\AppFramework\Db\Entity;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use Throwable;
 
 /**
  * Class SchemaChangelogMapper
@@ -36,14 +40,88 @@ use OCP\IDBConnection;
  */
 class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInterface {
 	/**
+	 * How long a schema's newest breaking entry is kept, in seconds.
+	 *
+	 * @var int
+	 */
+	public const NEWEST_BREAKING_TTL = 300;
+
+	/**
+	 * What the cache keeps for a schema without a breaking entry.
+	 *
+	 * @var string
+	 */
+	private const NONE = 'none';
+
+	/**
+	 * Each schema's newest breaking entry, across requests; null without a distributed cache.
+	 *
+	 * @var ICache|null
+	 */
+	private readonly ?ICache $newestBreaking;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
+	 * @param IDBConnection      $db           Database connection.
+	 * @param ICacheFactory|null $cacheFactory Builds the cross-request cache of the newest breaking entries; null for none.
 	 */
-	public function __construct(IDBConnection $db) {
+	public function __construct(IDBConnection $db, ?ICacheFactory $cacheFactory = null) {
 		parent::__construct(db: $db, tableName: 'openregister_schema_changelog', entityClass: SchemaChangelog::class);
 
+		$cache = null;
+		try {
+			if ($cacheFactory !== null && $cacheFactory->isAvailable() === true) {
+				$cache = $cacheFactory->createDistributed('openregister_schema_breaking');
+			}
+		} catch (Throwable $e) {
+			$cache = null;
+		}
+
+		$this->newestBreaking = $cache;
 	}//end __construct()
+
+	/**
+	 * Insert an entry and forget its schema's kept newest breaking entry.
+	 *
+	 * @param SchemaChangelog $entity The entry.
+	 *
+	 * @return SchemaChangelog The inserted entry.
+	 */
+	public function insert(Entity $entity): Entity {
+		$inserted = parent::insert(entity: $entity);
+		$this->forgetNewestBreaking(entity: $inserted);
+
+		return $inserted;
+	}//end insert()
+
+	/**
+	 * Update an entry and forget its schema's kept newest breaking entry.
+	 *
+	 * @param SchemaChangelog $entity The entry.
+	 *
+	 * @return SchemaChangelog The updated entry.
+	 */
+	public function update(Entity $entity): Entity {
+		$updated = parent::update(entity: $entity);
+		$this->forgetNewestBreaking(entity: $updated);
+
+		return $updated;
+	}//end update()
+
+	/**
+	 * Delete an entry and forget its schema's kept newest breaking entry.
+	 *
+	 * @param SchemaChangelog $entity The entry.
+	 *
+	 * @return SchemaChangelog The deleted entry.
+	 */
+	public function delete(Entity $entity): Entity {
+		$deleted = parent::delete(entity: $entity);
+		$this->forgetNewestBreaking(entity: $deleted);
+
+		return $deleted;
+	}//end delete()
 
 	/**
 	 * Find a changelog entry by id.
@@ -112,14 +190,105 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function findLatestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
+		$newest = $this->newestBreaking(schemaId: $schemaId);
+		if ($newest === false) {
+			return $this->readLatestBreakingSince(schemaId: $schemaId, since: $since);
+		}
+
+		if ($newest === null || $newest->getCreated() === null || $newest->getCreated() < $since) {
+			return null;
+		}
+
+		return $newest;
+	}//end findLatestBreakingSince()
+
+	/**
+	 * A schema's newest breaking entry, kept across requests.
+	 *
+	 * The answer for any `since` follows from the newest entry alone: it is the
+	 * answer when it was created since then, and otherwise there is none. An
+	 * insert, update or delete of an entry forgets it; the TTL bounds a change
+	 * made outside this mapper.
+	 *
+	 * @param int $schemaId The schema.
+	 *
+	 * @return SchemaChangelog|null|false The entry, null when there is none, false without a cache.
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	private function newestBreaking(int $schemaId): SchemaChangelog|null|false {
+		if ($this->newestBreaking === null) {
+			return false;
+		}
+
+		try {
+			$kept = $this->newestBreaking->get((string)$schemaId);
+			if ($kept === self::NONE) {
+				return null;
+			}
+
+			if (is_string($kept) === true) {
+				$entry = unserialize($kept, ['allowed_classes' => [SchemaChangelog::class, DateTime::class, \DateTimeImmutable::class]]);
+				if ($entry instanceof SchemaChangelog) {
+					return $entry;
+				}
+			}
+
+			$entry = $this->readLatestBreakingSince(schemaId: $schemaId, since: null);
+			$kept  = self::NONE;
+			if ($entry !== null) {
+				$kept = serialize($entry);
+			}
+
+			$this->newestBreaking->set((string)$schemaId, $kept, self::NEWEST_BREAKING_TTL);
+
+			return $entry;
+		} catch (Throwable $e) {
+			return false;
+		}
+	}//end newestBreaking()
+
+	/**
+	 * Forget the kept newest breaking entry of an entry's schema.
+	 *
+	 * @param Entity $entity The entry written.
+	 *
+	 * @return void
+	 */
+	private function forgetNewestBreaking(Entity $entity): void {
+		if ($this->newestBreaking === null || $entity instanceof SchemaChangelog === false) {
+			return;
+		}
+
+		try {
+			$this->newestBreaking->remove((string)$entity->getSchemaId());
+		} catch (Throwable $e) {
+			// The TTL bounds an entry that could not be forgotten.
+			return;
+		}
+	}//end forgetNewestBreaking()
+
+	/**
+	 * Read the newest breaking entry of a schema, created since a moment when one is given.
+	 *
+	 * @param int           $schemaId The schema.
+	 * @param DateTime|null $since    The earliest creation, or null for any.
+	 *
+	 * @return SchemaChangelog|null The entry.
+	 *
+	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 */
+	private function readLatestBreakingSince(int $schemaId, ?DateTime $since): ?SchemaChangelog {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('classification', $qb->createNamedParameter('breaking')))
-			->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->orderBy('id', 'DESC')
 			->setMaxResults(1);
+		if ($since !== null) {
+			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($since, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
+		}
 
 		$entries = $this->findEntities(query: $qb);
 		if ($entries === []) {
@@ -127,7 +296,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 		}
 
 		return $entries[0];
-	}//end findLatestBreakingSince()
+	}//end readLatestBreakingSince()
 
 	/**
 	 * Record on an entry how many the breaking-change notice told, and when.
