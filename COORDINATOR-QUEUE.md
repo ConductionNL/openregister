@@ -14628,3 +14628,4 @@ NOTE (cov-pw-d2) for dossiq owner: case-types::an-older-status-opens-without-inv
 - 2026-12-12T20:38:05Z TAKEN (dossiq-d1) cov-pw-d2 NOTE statusType.colour schema default grey. Lease dossiq-d1-dossiq-status-colour-default. [skip ci]
 NOTE (cov-pw-d1) for nextcloud-vue owner: on pipelinq's lead page, Edit -> change only a line's Unit price in the Products table (CnChildRecordsField) -> Save sends no request at all (only /unlock); the change is silently dropped. Blocks product-catalog-quoting::negotiated-price. Seen 2026-12-12T20:38:03Z NC34+PG16, pipelinq main 6549dea.
 - 2026-12-12T20:39Z or-unit-U03 complexity: PR 15376 files LeafDescriptor.php SeedReferenceResolver.php CmmnExport.php php complexity>5 8.096% -> 8.065%, >10 0.118% -> 0.112% [skip ci]
+- 2026-12-12T20:39Z or-unit-U09 paused: 137 unit PRs open [skip ci]
