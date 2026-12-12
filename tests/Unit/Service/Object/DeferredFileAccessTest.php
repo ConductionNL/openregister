@@ -78,6 +78,31 @@ class DeferredFileAccessTest extends TestCase {
 	}//end testRefusesAnythingButFileService()
 
 	/**
+	 * The folder access is refused when the container answers something else, or the deferred access itself.
+	 *
+	 * @return void
+	 */
+	public function testTheFolderAccessRefusesAnythingButTheFolderAccessService(): void {
+		$other = $this->createMock(ContainerInterface::class);
+		$other->method('get')->willReturn(new \stdClass());
+
+		try {
+			(new DeferredFileAccess(container: $other))->resetFolderAccessRevalidationCache();
+			$this->fail('a container answering something else must be refused');
+		} catch (LogicException $e) {
+			$this->assertSame('The container did not return the folder access service.', $e->getMessage());
+		}
+
+		$looping = $this->createMock(ContainerInterface::class);
+		$access  = new DeferredFileAccess(container: $looping);
+		$looping->method('get')->willReturn($access);
+
+		$this->expectException(LogicException::class);
+		$this->expectExceptionMessage('The container did not return the folder access service.');
+		$access->resetFolderAccessRevalidationCache();
+	}//end testTheFolderAccessRefusesAnythingButTheFolderAccessService()
+
+	/**
 	 * The storage bundle and the render sources get the deferred access, and building them resolves no FileService.
 	 *
 	 * @return void
