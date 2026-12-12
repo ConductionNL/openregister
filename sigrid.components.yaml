@@ -64,7 +64,7 @@ components:
       - ".*/lib/Search/Service/Aggregation/AggregationSlot[.]php"
       - ".*/lib/Search/Service/Aggregation/CrossSchemaTarget[.]php"
       - ".*/lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface[.]php"
-      - ".*/lib/Service/(ActivityEntriesOptions|AppPrincipalContext|AuthorizationChange|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface)[.]php"
+      - ".*/lib/Service/(AppPrincipalContext|AuthorizationChange|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface)[.]php"
       - ".*/lib/Service/Anonymisation/OfficialsSource[.]php"
       - ".*/lib/Service/Anonymisation/PersonRegisterSource[.]php"
       - ".*/lib/Service/Authorization/AddedGrants[.]php"
