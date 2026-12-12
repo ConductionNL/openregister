@@ -14226,3 +14226,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:47:48Z audit-excl-n2 AUDIT stackiq: excluded 626 -> 626, re-opened 0, tests added 0 (stackiq#2648: 2 anchors, covered 312 -> 314) [skip ci]
 - 2026-12-12T16:47:48Z audit-excl-n2 AUDIT thematiq: excluded 929 -> 929, re-opened 0, tests added 0 (thematiq#3312: 2 anchors, covered 620 -> 622) [skip ci]
 - 2026-12-12T16:47:50Z DONE (live-n1) local-pw-local-1 16:29:29Z NOTE dossiq custody holding starts after it ends: dossiq#9717 merged (aefa3369, main): the first holding is capped at now (a future startDate no longer dates it ahead); existing chains with such a holding are not rewritten. [skip ci]
+- 2026-12-12T16:48:20Z TAKEN (live-n1) cov-pw-n1 16:37:14Z FINDING humaniq items (2) AttendanceRecordDetail Close sends no clockOut/workedHours and (3) Attendance today Status raw keys. Lease xrepo-humaniq-attendance-close-and-status. [skip ci]
