@@ -1,0 +1,4253 @@
+[
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "manifest#manifest",
+"req": {},
+"url": "/api/manifest",
+"verb": "GET"
+},
+{
+"name": "myTeam#show",
+"req": {},
+"url": "/api/me/team",
+"verb": "GET"
+},
+{
+"name": "ai#classify",
+"req": {},
+"url": "/api/ai/classify",
+"verb": "POST"
+},
+{
+"name": "ai#extract",
+"req": {},
+"url": "/api/ai/extract",
+"verb": "POST"
+},
+{
+"name": "ai#ask",
+"req": {},
+"url": "/api/ai/ask",
+"verb": "POST"
+},
+{
+"name": "ai#summarize",
+"req": {},
+"url": "/api/ai/summarize",
+"verb": "POST"
+},
+{
+"name": "ai#suggestRouting",
+"req": {},
+"url": "/api/ai/suggest-routing",
+"verb": "POST"
+},
+{
+"name": "ai#suggestNext",
+"req": {},
+"url": "/api/ai/suggest-next",
+"verb": "POST"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "setup#runAction",
+"req": {},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "ai#recordAction",
+"req": {},
+"url": "/api/ai/record-action",
+"verb": "POST"
+},
+{
+"name": "ai#auditIndex",
+"req": {},
+"url": "/api/ai/audit",
+"verb": "GET"
+},
+{
+"name": "aiAuditExport#export",
+"req": {},
+"url": "/api/ai/audit/export",
+"verb": "GET"
+},
+{
+"name": "aiSettings#getSettings",
+"req": {},
+"url": "/api/ai/settings",
+"verb": "GET"
+},
+{
+"name": "aiSettings#updateSettings",
+"req": {},
+"url": "/api/ai/settings",
+"verb": "POST"
+},
+{
+"name": "aiSettings#healthCheck",
+"req": {},
+"url": "/api/ai/health",
+"verb": "POST"
+},
+{
+"name": "assistant#availability",
+"req": {},
+"url": "/api/assistant/availability",
+"verb": "GET"
+},
+{
+"name": "assistant#converse",
+"req": {},
+"url": "/api/assistant/converse",
+"verb": "POST"
+},
+{
+"name": "assistant#aiFeatures",
+"req": {},
+"url": "/api/assistant/ai-features",
+"verb": "GET"
+},
+{
+"name": "assistant#prompts",
+"req": {},
+"url": "/api/assistant/prompts",
+"verb": "GET"
+},
+{
+"name": "reportGroup#show",
+"req": {},
+"url": "/api/report-group",
+"verb": "GET"
+},
+{
+"name": "kccRouting#evaluate",
+"req": {},
+"url": "/api/kcc/routing/evaluate",
+"verb": "POST"
+},
+{
+"name": "kccRouting#index",
+"req": {},
+"url": "/api/kcc/routing-rules",
+"verb": "GET"
+},
+{
+"name": "kccRouting#create",
+"req": {},
+"url": "/api/kcc/routing-rules",
+"verb": "POST"
+},
+{
+"name": "kccRouting#update",
+"req": {},
+"url": "/api/kcc/routing-rules/{id}",
+"verb": "PUT"
+},
+{
+"name": "kccRouting#destroy",
+"req": {},
+"url": "/api/kcc/routing-rules/{id}",
+"verb": "DELETE"
+},
+{
+"name": "kccContact#indexCallbacks",
+"req": {},
+"url": "/api/kcc/callback-requests",
+"verb": "GET"
+},
+{
+"name": "kccContact#scheduleCallback",
+"req": {},
+"url": "/api/kcc/callback-requests",
+"verb": "POST"
+},
+{
+"name": "kccContact#cancelCallback",
+"req": {},
+"url": "/api/kcc/callback-requests/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "kccContact#index",
+"req": {},
+"url": "/api/kcc/contact-moments",
+"verb": "GET"
+},
+{
+"name": "kccContact#create",
+"req": {},
+"url": "/api/kcc/contact-moments",
+"verb": "POST"
+},
+{
+"name": "kccContact#related",
+"req": {},
+"url": "/api/kcc/contact-moments/{id}/related",
+"verb": "GET"
+},
+{
+"name": "kccContact#show",
+"req": {},
+"url": "/api/kcc/contact-moments/{id}",
+"verb": "GET"
+},
+{
+"name": "kccContact#update",
+"req": {},
+"url": "/api/kcc/contact-moments/{id}",
+"verb": "PUT"
+},
+{
+"name": "subsidieRegister#export",
+"req": {},
+"url": "/api/subsidies/register/export",
+"verb": "GET"
+},
+{
+"name": "subsidie#index",
+"req": {},
+"url": "/api/subsidies",
+"verb": "GET"
+},
+{
+"name": "subsidie#create",
+"req": {},
+"url": "/api/subsidies",
+"verb": "POST"
+},
+{
+"name": "subsidie#createTussenrapportage",
+"req": {},
+"url": "/api/subsidies/uitvoeringen/{uitvoeringId}/tussenrapportages",
+"verb": "POST"
+},
+{
+"name": "subsidie#approveTussenrapportage",
+"req": {},
+"url": "/api/subsidies/tussenrapportages/{reportId}/beoordelen",
+"verb": "POST"
+},
+{
+"name": "subsidie#finalizeVaststelling",
+"req": {},
+"url": "/api/subsidies/vaststellingen/{determinationId}/vast",
+"verb": "POST"
+},
+{
+"name": "grantRecovery#impose",
+"req": {},
+"url": "/api/subsidies/terugvorderingen/{recoveryId}/opleggen",
+"verb": "POST"
+},
+{
+"name": "subsidie#signBeschikking",
+"req": {},
+"url": "/api/subsidies/beschikkingen/{decisionId}/sign",
+"verb": "POST"
+},
+{
+"name": "subsidie#publishBeschikking",
+"req": {},
+"url": "/api/subsidies/beschikkingen/{decisionId}/publish",
+"verb": "POST"
+},
+{
+"name": "subsidie#transition",
+"req": {},
+"url": "/api/subsidies/{id}/transition",
+"verb": "POST"
+},
+{
+"name": "subsidie#createBeschikking",
+"req": {},
+"url": "/api/subsidies/{id}/beschikking",
+"verb": "POST"
+},
+{
+"name": "zgwMapping#index",
+"req": {},
+"url": "/api/zgw-mappings",
+"verb": "GET"
+},
+{
+"name": "zgwMapping#show",
+"req": {},
+"url": "/api/zgw-mappings/{resourceKey}",
+"verb": "GET"
+},
+{
+"name": "zgwMapping#update",
+"req": {},
+"url": "/api/zgw-mappings/{resourceKey}",
+"verb": "PUT"
+},
+{
+"name": "zgwMapping#destroy",
+"req": {},
+"url": "/api/zgw-mappings/{resourceKey}",
+"verb": "DELETE"
+},
+{
+"name": "zgwMapping#reset",
+"req": {},
+"url": "/api/zgw-mappings/{resourceKey}/reset",
+"verb": "POST"
+},
+{
+"name": "caseDefinition#export",
+"req": {},
+"url": "/api/case-definitions/export",
+"verb": "POST"
+},
+{
+"name": "caseDefinition#validate",
+"req": {},
+"url": "/api/case-definitions/validate",
+"verb": "POST"
+},
+{
+"name": "caseDefinition#import",
+"req": {},
+"url": "/api/case-definitions/import",
+"verb": "POST"
+},
+{
+"name": "caseDefinition#copy",
+"req": {},
+"url": "/api/case-definitions/{id}/copy",
+"verb": "POST"
+},
+{
+"name": "caseDefinition#newVersion",
+"req": {},
+"url": "/api/case-definitions/{id}/new-version",
+"verb": "POST"
+},
+{
+"name": "caseType#blueprint",
+"req": {},
+"url": "/api/case-types/{id}/blueprint",
+"verb": "GET"
+},
+{
+"name": "caseTypePhases#index",
+"req": {},
+"url": "/api/case-types/{id}/phases",
+"verb": "GET"
+},
+{
+"name": "caseTypeTerms#index",
+"req": {},
+"url": "/api/case-types/{id}/terms",
+"verb": "GET"
+},
+{
+"name": "caseTypePhaseCards#handling",
+"req": {},
+"url": "/api/case-types/{id}/handling",
+"verb": "GET"
+},
+{
+"name": "caseTypePhaseCards#reusableSteps",
+"req": {},
+"url": "/api/case-types/{id}/reusable-steps",
+"verb": "GET"
+},
+{
+"name": "caseTypePhaseCards#boundForms",
+"req": {},
+"url": "/api/case-types/{id}/bound-forms",
+"verb": "GET"
+},
+{
+"name": "caseTypeRules#index",
+"req": {},
+"url": "/api/case-types/{id}/rules",
+"verb": "GET"
+},
+{
+"name": "priorityRaiseRule#index",
+"req": {},
+"url": "/api/priority/raise-rule",
+"verb": "GET"
+},
+{
+"name": "caseTypeRights#index",
+"req": {},
+"url": "/api/case-types/{id}/rights-by-role",
+"verb": "GET"
+},
+{
+"name": "caseType#validatePublish",
+"req": {},
+"url": "/api/case-types/{id}/publish/validate",
+"verb": "GET"
+},
+{
+"name": "caseType#publish",
+"req": {},
+"url": "/api/case-types/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "caseTypeListColumns#update",
+"req": {},
+"url": "/api/case-types/{id}/list-columns/{name}",
+"verb": "PUT"
+},
+{
+"name": "partyTicket#openTicketCounts",
+"req": {},
+"url": "/api/parties/open-tickets",
+"verb": "GET"
+},
+{
+"name": "partyTicket#openTickets",
+"req": {},
+"url": "/api/parties/open-tickets/list",
+"verb": "GET"
+},
+{
+"name": "partyOwnership#show",
+"req": {},
+"url": "/api/parties/{id}/ownership",
+"verb": "GET"
+},
+{
+"name": "personReachability#show",
+"req": {},
+"url": "/api/people/{id}/reachability",
+"verb": "GET"
+},
+{
+"name": "personLookup#lookup",
+"req": {},
+"url": "/api/people/lookup",
+"verb": "POST"
+},
+{
+"name": "companyLookup#lookup",
+"req": {},
+"url": "/api/companies/lookup",
+"verb": "POST"
+},
+{
+"name": "caseNextStatus#show",
+"req": {},
+"url": "/api/cases/{caseId}/next-status",
+"verb": "GET"
+},
+{
+"name": "caseApprovalRoute#show",
+"req": {},
+"url": "/api/cases/{caseId}/approval-route",
+"verb": "GET"
+},
+{
+"name": "caseApprovalRoute#record",
+"req": {},
+"url": "/api/cases/{caseId}/approval-route/actions",
+"verb": "POST"
+},
+{
+"name": "paymentSchedule#forCase",
+"req": {},
+"url": "/api/cases/{caseId}/payment-schedule",
+"verb": "GET"
+},
+{
+"name": "paymentSchedule#advance",
+"req": {},
+"url": "/api/cases/{caseId}/payment-schedule/advance",
+"verb": "POST"
+},
+{
+"name": "caseFinding#index",
+"req": {},
+"url": "/api/cases/{caseId}/findings",
+"verb": "GET"
+},
+{
+"name": "caseFinding#create",
+"req": {},
+"url": "/api/cases/{caseId}/findings",
+"verb": "POST"
+},
+{
+"name": "caseFindingFollowUp#approve",
+"req": {},
+"url": "/api/cases/{caseId}/findings/{findingId}/approve",
+"verb": "POST"
+},
+{
+"name": "caseFindingFollowUp#letter",
+"req": {},
+"url": "/api/cases/{caseId}/findings/{findingId}/letter",
+"verb": "POST"
+},
+{
+"name": "settlement#forCase",
+"req": {},
+"url": "/api/cases/{caseId}/settlements",
+"verb": "GET"
+},
+{
+"name": "settlement#grantChain",
+"req": {},
+"url": "/api/cases/{caseId}/grant-chain",
+"verb": "GET"
+},
+{
+"name": "settlement#accountability",
+"req": {},
+"url": "/api/cases/{caseId}/grant-accountability",
+"verb": "GET"
+},
+{
+"name": "caseSession#index",
+"req": {},
+"url": "/api/cases/{caseId}/sessions",
+"verb": "GET"
+},
+{
+"name": "caseSession#create",
+"req": {},
+"url": "/api/cases/{caseId}/sessions",
+"verb": "POST"
+},
+{
+"name": "caseSession#minutes",
+"req": {},
+"url": "/api/cases/{caseId}/sessions/{sessionId}/minutes",
+"verb": "POST"
+},
+{
+"name": "caseSession#waive",
+"req": {},
+"url": "/api/cases/{caseId}/sessions/waive",
+"verb": "POST"
+},
+{
+"name": "caseSession#attendance",
+"req": {},
+"url": "/api/cases/{caseId}/sessions/{sessionId}/attendance",
+"verb": "POST"
+},
+{
+"name": "scoring#matrix",
+"req": {},
+"url": "/api/cases/{caseId}/scoring/matrix",
+"verb": "GET"
+},
+{
+"name": "scoring#sheet",
+"req": {},
+"url": "/api/cases/{caseId}/scoring",
+"verb": "GET"
+},
+{
+"name": "scoring#score",
+"req": {},
+"url": "/api/cases/{caseId}/scoring",
+"verb": "POST"
+},
+{
+"name": "pipelinqContactMoment#contactMoments",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/contact-moments",
+"verb": "GET"
+},
+{
+"name": "pipelinqContactMoment#logContactMoment",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/contact-moments",
+"verb": "POST"
+},
+{
+"name": "pipelinqContactMoment#fileContactMoment",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/contact-moments/{momentId}/file",
+"verb": "POST"
+},
+{
+"name": "pipelinqContactMoment#unfileContactMoment",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/contact-moments/{momentId}",
+"verb": "DELETE"
+},
+{
+"name": "pipelinqCase#partyKinds",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/party-kinds",
+"verb": "GET"
+},
+{
+"name": "pipelinqCase#partyLanguage",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/parties/{partyId}/language",
+"verb": "GET"
+},
+{
+"name": "pipelinqProgramme#programme",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/programme",
+"verb": "GET"
+},
+{
+"name": "pipelinqProgramme#linkProgramme",
+"req": {},
+"url": "/api/cases/{caseId}/pipelinq/programme",
+"verb": "POST"
+},
+{
+"name": "pipelinqProgramme#programmeOptions",
+"req": {},
+"url": "/api/pipelinq/programmes",
+"verb": "GET"
+},
+{
+"name": "pipelinqCase#caseTypePartyKinds",
+"req": {},
+"url": "/api/case-types/{caseTypeId}/pipelinq/party-kinds",
+"verb": "GET"
+},
+{
+"name": "pipelinqCase#declarePartyKinds",
+"req": {},
+"url": "/api/case-types/{caseTypeId}/pipelinq/party-kinds",
+"verb": "PUT"
+},
+{
+"name": "contractDecision#request",
+"req": {},
+"url": "/api/contracts/{id}/decision-request",
+"verb": "POST"
+},
+{
+"name": "caseVersion#chain",
+"req": {},
+"url": "/api/case-types/{id}/chain",
+"verb": "GET"
+},
+{
+"name": "caseVersion#deprecate",
+"req": {},
+"url": "/api/case-types/{id}/deprecate",
+"verb": "POST"
+},
+{
+"name": "caseVersion#options",
+"req": {},
+"url": "/api/case/{caseId}/version-move",
+"verb": "GET"
+},
+{
+"name": "caseVersion#moveToVersion",
+"req": {},
+"url": "/api/case/{caseId}/version-move",
+"verb": "POST"
+},
+{
+"name": "caseRebind#permission",
+"req": {},
+"url": "/api/rebind/permission",
+"verb": "GET"
+},
+{
+"name": "caseRebind#options",
+"req": {},
+"url": "/api/case/{caseId}/rebind",
+"verb": "GET"
+},
+{
+"name": "caseRebind#rebind",
+"req": {},
+"url": "/api/case/{caseId}/rebind",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#plan",
+"req": {},
+"url": "/api/family-plans/{planId}",
+"verb": "GET"
+},
+{
+"name": "sociaalDomeinPlan#planOfCase",
+"req": {},
+"url": "/api/cases/{caseId}/family-plan",
+"verb": "GET"
+},
+{
+"name": "sociaalDomeinPlan#saveGoal",
+"req": {},
+"url": "/api/family-plans/{planId}/goals",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#saveIntervention",
+"req": {},
+"url": "/api/family-plans/{planId}/interventions",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#recordReview",
+"req": {},
+"url": "/api/family-plans/{planId}/reviews",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#closeGoal",
+"req": {},
+"url": "/api/family-plan-goals/{goalId}/close",
+"verb": "POST"
+},
+{
+"name": "caseGoal#index",
+"req": {},
+"url": "/api/cases/{caseId}/goals",
+"verb": "GET"
+},
+{
+"name": "caseGoal#create",
+"req": {},
+"url": "/api/cases/{caseId}/goals",
+"verb": "POST"
+},
+{
+"name": "caseGoal#close",
+"req": {},
+"url": "/api/cases/{caseId}/goals/{goalId}/close",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#grounds",
+"req": {},
+"url": "/api/cross-domain/grounds",
+"verb": "GET"
+},
+{
+"name": "sociaalDomeinPlan#lookUp",
+"req": {},
+"url": "/api/cross-domain/lookup",
+"verb": "POST"
+},
+{
+"name": "sociaalDomeinPlan#lookupsAbout",
+"req": {},
+"url": "/api/cross-domain/lookups/{bsn}",
+"verb": "GET"
+},
+{
+"name": "householdCases#index",
+"req": {},
+"url": "/api/cases/{caseId}/household-cases",
+"verb": "GET"
+},
+{
+"name": "householdCases#lookUp",
+"req": {},
+"url": "/api/cases/{caseId}/household-cases/lookup",
+"verb": "POST"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "zgwOpenApi#index",
+"req": {},
+"url": "/api/zgw/openapi",
+"verb": "GET"
+},
+{
+"name": "zgwOpenApi#spec",
+"req": {},
+"url": "/api/zgw/{api}/openapi.yaml",
+"verb": "GET"
+},
+{
+"name": "drcFile#download",
+"req": {},
+"url": "/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/download",
+"verb": "GET"
+},
+{
+"name": "drcFile#lock",
+"req": {},
+"url": "/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/lock",
+"verb": "POST"
+},
+{
+"name": "drcFile#unlock",
+"req": {},
+"url": "/api/zgw/documenten/v1/enkelvoudiginformatieobjecten/{uuid}/unlock",
+"verb": "POST"
+},
+{
+"name": "drcFile#uploadChunk",
+"req": {},
+"url": "/api/zgw/documenten/v1/bestandsdelen/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "drc#audittrailIndex",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}/audittrail",
+"verb": "GET"
+},
+{
+"name": "drc#audittrailShow",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}/audittrail/{auditUuid}",
+"verb": "GET"
+},
+{
+"name": "drc#index",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "drc#create",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}",
+"verb": "POST"
+},
+{
+"name": "drc#show",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "drc#update",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "drc#patch",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "drc#destroy",
+"req": {},
+"url": "/api/zgw/documenten/v1/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "zrcNested#zaakeigenschappenIndex",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen",
+"verb": "GET"
+},
+{
+"name": "zrcNested#zaakeigenschappenCreate",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen",
+"verb": "POST"
+},
+{
+"name": "zrcNested#zaakeigenschappenShow",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen/{uuid}",
+"verb": "GET"
+},
+{
+"name": "zrcNested#zaakeigenschappenUpdate",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "zrcNested#zaakeigenschappenPatch",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "zrcNested#zaakeigenschappenDestroy",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/zaakeigenschappen/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "zrcNested#zaakbesluitenIndex",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/{zaakUuid}/besluiten",
+"verb": "GET"
+},
+{
+"name": "zrc#zoek",
+"req": {},
+"url": "/api/zgw/zaken/v1/zaken/_zoek",
+"verb": "POST"
+},
+{
+"name": "zrc#audittrailIndex",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}/audittrail",
+"verb": "GET"
+},
+{
+"name": "zrc#audittrailShow",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}/audittrail/{auditUuid}",
+"verb": "GET"
+},
+{
+"name": "zrc#index",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "zrc#create",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}",
+"verb": "POST"
+},
+{
+"name": "zrc#show",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "zrc#update",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "zrc#patch",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "zrc#destroy",
+"req": {},
+"url": "/api/zgw/zaken/v1/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "ztcPublish#publishZaaktype",
+"req": {},
+"url": "/api/zgw/catalogi/v1/zaaktypen/{uuid}/publish",
+"verb": "POST"
+},
+{
+"name": "ztcPublish#publishBesluittype",
+"req": {},
+"url": "/api/zgw/catalogi/v1/besluittypen/{uuid}/publish",
+"verb": "POST"
+},
+{
+"name": "ztcPublish#publishInformatieobjecttype",
+"req": {},
+"url": "/api/zgw/catalogi/v1/informatieobjecttypen/{uuid}/publish",
+"verb": "POST"
+},
+{
+"name": "ztc#audittrailIndex",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}/audittrail",
+"verb": "GET"
+},
+{
+"name": "ztc#audittrailShow",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}/audittrail/{auditUuid}",
+"verb": "GET"
+},
+{
+"name": "ztc#index",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "ztc#create",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}",
+"verb": "POST"
+},
+{
+"name": "ztc#show",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "ztc#update",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "ztc#patch",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "ztc#destroy",
+"req": {},
+"url": "/api/zgw/catalogi/v1/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "brc#audittrailIndex",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}/audittrail",
+"verb": "GET"
+},
+{
+"name": "brc#audittrailShow",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}/audittrail/{auditUuid}",
+"verb": "GET"
+},
+{
+"name": "brc#index",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "brc#create",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}",
+"verb": "POST"
+},
+{
+"name": "brc#show",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "brc#update",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "brc#patch",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "brc#destroy",
+"req": {},
+"url": "/api/zgw/besluiten/v1/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "ac#index",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties",
+"verb": "GET"
+},
+{
+"name": "ac#create",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties",
+"verb": "POST"
+},
+{
+"name": "ac#show",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties/{uuid}",
+"verb": "GET"
+},
+{
+"name": "ac#update",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "ac#patch",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "ac#destroy",
+"req": {},
+"url": "/api/zgw/autorisaties/v1/applicaties/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "nrc#notificatieCreate",
+"req": {},
+"url": "/api/zgw/notificaties/v1/notificaties",
+"verb": "POST"
+},
+{
+"name": "nrc#audittrailIndex",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}/audittrail",
+"verb": "GET"
+},
+{
+"name": "nrc#audittrailShow",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}/audittrail/{auditUuid}",
+"verb": "GET"
+},
+{
+"name": "nrc#index",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "nrc#create",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}",
+"verb": "POST"
+},
+{
+"name": "nrc#show",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}",
+"verb": "GET"
+},
+{
+"name": "nrc#update",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "nrc#patch",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "nrc#destroy",
+"req": {},
+"url": "/api/zgw/notificaties/v1/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "locationBagCheck#state",
+"req": {},
+"url": "/api/locations/bag-check",
+"verb": "GET"
+},
+{
+"name": "brk#parcel",
+"req": {},
+"url": "/api/external/brk/parcel",
+"verb": "GET"
+},
+{
+"name": "brk#object",
+"req": {},
+"url": "/api/external/brk/parcel/{id}",
+"verb": "GET"
+},
+{
+"name": "woz#value",
+"req": {},
+"url": "/api/external/woz/value",
+"verb": "GET"
+},
+{
+"name": "woz#object",
+"req": {},
+"url": "/api/external/woz/value/{wozobjectnummer}",
+"verb": "GET"
+},
+{
+"name": "stuf#endpoints",
+"req": {},
+"url": "/api/stuf/endpoints",
+"verb": "GET"
+},
+{
+"name": "stuf#messages",
+"req": {},
+"url": "/api/stuf/messages",
+"verb": "GET"
+},
+{
+"name": "stuf#outbound",
+"req": {},
+"url": "/api/stuf/outbound",
+"verb": "POST"
+},
+{
+"name": "doorlooptijd#metrics",
+"req": {},
+"url": "/api/doorlooptijd/metrics",
+"verb": "GET"
+},
+{
+"name": "processMining#report",
+"req": {},
+"url": "/api/reports/process-mining",
+"verb": "GET"
+},
+{
+"name": "processingTimeReport#show",
+"req": {},
+"url": "/api/reports/processing-time",
+"verb": "GET"
+},
+{
+"name": "sub_case#counts",
+"req": {},
+"url": "/api/deelzaken/counts",
+"verb": "GET"
+},
+{
+"name": "sub_case#validate",
+"req": {},
+"url": "/api/deelzaken/validate",
+"verb": "POST"
+},
+{
+"name": "sub_case#create",
+"req": {},
+"url": "/api/deelzaken",
+"verb": "POST"
+},
+{
+"name": "sub_case#list",
+"req": {},
+"url": "/api/deelzaken/{caseId}/children",
+"verb": "GET"
+},
+{
+"name": "sub_case#parent",
+"req": {},
+"url": "/api/deelzaken/{caseId}/parent",
+"verb": "GET"
+},
+{
+"name": "sub_case#unlink",
+"req": {},
+"url": "/api/deelzaken/{caseId}/unlink",
+"verb": "POST"
+},
+{
+"name": "caseRelation#list",
+"req": {},
+"url": "/api/cases/{caseId}/relations",
+"verb": "GET"
+},
+{
+"name": "caseRelation#create",
+"req": {},
+"url": "/api/cases/{caseId}/relations",
+"verb": "POST"
+},
+{
+"name": "caseRelation#start",
+"req": {},
+"url": "/api/cases/{caseId}/related-case",
+"verb": "POST"
+},
+{
+"name": "caseRelatedFacts#index",
+"req": {},
+"url": "/api/cases/{caseId}/related-facts",
+"verb": "GET"
+},
+{
+"name": "caseMeeting#show",
+"req": {},
+"url": "/api/cases/{caseId}/case-meeting",
+"verb": "GET"
+},
+{
+"name": "caseRelation#destroy",
+"req": {},
+"url": "/api/cases/{caseId}/relations/{targetId}/{natureRelationship}",
+"verb": "DELETE"
+},
+{
+"name": "caseLink#roles",
+"req": {},
+"url": "/api/cases/{caseId}/links",
+"verb": "GET"
+},
+{
+"name": "caseLink#link",
+"req": {},
+"url": "/api/cases/{caseId}/links/{role}",
+"verb": "POST"
+},
+{
+"name": "caseLink#cascade",
+"req": {},
+"url": "/api/links/cascades/{name}/{targetId}",
+"verb": "POST"
+},
+{
+"name": "caseConversation#availability",
+"req": {},
+"url": "/api/conversations/availability",
+"verb": "GET"
+},
+{
+"name": "caseConversation#start",
+"req": {},
+"url": "/api/cases/{caseId}/conversations",
+"verb": "POST"
+},
+{
+"name": "caseConversation#end",
+"req": {},
+"url": "/api/cases/{caseId}/conversations/end",
+"verb": "POST"
+},
+{
+"name": "caseConversation#capture",
+"req": {},
+"url": "/api/cases/{caseId}/captures",
+"verb": "POST"
+},
+{
+"name": "caseConversation#declareMajor",
+"req": {},
+"url": "/api/cases/{caseId}/major",
+"verb": "POST"
+},
+{
+"name": "caseConversation#closeMajorChannel",
+"req": {},
+"url": "/api/cases/{caseId}/major/channel",
+"verb": "DELETE"
+},
+{
+"name": "kpi#index",
+"req": {},
+"url": "/api/dashboard/kpis",
+"verb": "GET"
+},
+{
+"name": "widgetVisibility#index",
+"req": {},
+"url": "/api/dashboard/widget-visibility",
+"verb": "GET"
+},
+{
+"name": "workQueue#index",
+"req": {},
+"url": "/api/work-queue",
+"verb": "GET"
+},
+{
+"name": "workQueue#workload",
+"req": {},
+"url": "/api/work-queue/workload",
+"verb": "GET"
+},
+{
+"name": "workQueueSources#index",
+"req": {},
+"url": "/api/work-queue/sources",
+"verb": "GET"
+},
+{
+"name": "personalQueue#index",
+"req": {},
+"url": "/api/personal-queue",
+"verb": "GET"
+},
+{
+"name": "endOfDay#show",
+"req": {},
+"url": "/api/personal-queue/end-of-day",
+"verb": "GET"
+},
+{
+"name": "personalQueue#setGrouping",
+"req": {},
+"url": "/api/personal-queue/grouping",
+"verb": "POST"
+},
+{
+"name": "personalQueue#hideGroup",
+"req": {},
+"url": "/api/personal-queue/groups/{group}/hide",
+"verb": "POST"
+},
+{
+"name": "personalQueue#showGroup",
+"req": {},
+"url": "/api/personal-queue/groups/{group}/show",
+"verb": "POST"
+},
+{
+"name": "personalQueue#planItem",
+"req": {},
+"url": "/api/personal-queue/planned-items",
+"verb": "POST"
+},
+{
+"name": "plannedItemDefaults#show",
+"req": {},
+"url": "/api/personal-queue/planned-items/defaults",
+"verb": "GET"
+},
+{
+"name": "personalQueue#digestSettings",
+"req": {},
+"url": "/api/personal-queue/digest",
+"verb": "GET"
+},
+{
+"name": "personalQueue#saveDigestSettings",
+"req": {},
+"url": "/api/personal-queue/digest",
+"verb": "POST"
+},
+{
+"name": "personalQueue#stage",
+"req": {},
+"url": "/api/personal-queue/stages/{caseId}",
+"verb": "GET"
+},
+{
+"name": "personalQueue#setStage",
+"req": {},
+"url": "/api/personal-queue/stages/{caseId}",
+"verb": "POST"
+},
+{
+"name": "dashboard#serviceWorker",
+"req": {},
+"url": "/service-worker.js",
+"verb": "GET"
+},
+{
+"name": "dashboard#webManifest",
+"req": {},
+"url": "/manifest.webmanifest",
+"verb": "GET"
+},
+{
+"name": "dashboard#filesSurfaces",
+"req": {},
+"url": "/files-surfaces",
+"verb": "GET"
+},
+{
+"name": "advice#transitionStatus",
+"req": {},
+"url": "/api/advice/{id}/transition",
+"verb": "POST"
+},
+{
+"name": "advice#dispatchReminder",
+"req": {},
+"url": "/api/advice/{id}/remind",
+"verb": "POST"
+},
+{
+"name": "notes#mention",
+"req": {},
+"url": "/api/notes/mention",
+"verb": "POST"
+},
+{
+"name": "workflowDefinition#publish",
+"req": {},
+"url": "/api/workflow-definitions/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "workflowDefinition#deprecate",
+"req": {},
+"url": "/api/workflow-definitions/{id}/deprecate",
+"verb": "POST"
+},
+{
+"name": "workflowDefinition#cloneDefinition",
+"req": {},
+"url": "/api/workflow-definitions/{id}/clone",
+"verb": "POST"
+},
+{
+"name": "workflowDefinition#active",
+"req": {},
+"url": "/api/workflow-definitions/active/{caseTypeId}",
+"verb": "GET"
+},
+{
+"name": "workflowDefinition#forCase",
+"req": {},
+"url": "/api/workflow-definitions/for-case/{caseId}",
+"verb": "GET"
+},
+{
+"name": "statusTransition#available",
+"req": {},
+"url": "/api/case/{caseId}/available-transitions",
+"verb": "GET"
+},
+{
+"name": "statusTransition#execute",
+"req": {},
+"url": "/api/case/{caseId}/transition",
+"verb": "POST"
+},
+{
+"name": "statusTransition#freeform",
+"req": {},
+"url": "/api/case/{caseId}/transition-freeform",
+"verb": "POST"
+},
+{
+"name": "statusTransition#history",
+"req": {},
+"url": "/api/case/{caseId}/transition-history",
+"verb": "GET"
+},
+{
+"name": "caseLifecycle#state",
+"req": {},
+"url": "/api/case/{caseId}/lifecycle",
+"verb": "GET"
+},
+{
+"name": "caseLifecycle#suspend",
+"req": {},
+"url": "/api/case/{caseId}/suspend",
+"verb": "POST"
+},
+{
+"name": "caseLifecycle#resume",
+"req": {},
+"url": "/api/case/{caseId}/resume",
+"verb": "POST"
+},
+{
+"name": "caseLifecycle#extend",
+"req": {},
+"url": "/api/case/{caseId}/extend",
+"verb": "POST"
+},
+{
+"name": "caseLifecycle#reopen",
+"req": {},
+"url": "/api/case/{caseId}/reopen",
+"verb": "POST"
+},
+{
+"name": "caseLifecycle#delete",
+"req": {},
+"url": "/api/case/{caseId}/delete",
+"verb": "POST"
+},
+{
+"name": "caseActs#acts",
+"req": {},
+"url": "/api/case/{caseId}/acts",
+"verb": "GET"
+},
+{
+"name": "caseActs#archiveReadiness",
+"req": {},
+"url": "/api/case/{caseId}/archive/readiness",
+"verb": "GET"
+},
+{
+"name": "caseApproval#raise",
+"req": {},
+"url": "/api/case/{caseId}/approvals/{act}",
+"verb": "POST"
+},
+{
+"name": "caseActs#finish",
+"req": {},
+"url": "/api/case/{caseId}/finish",
+"verb": "POST"
+},
+{
+"name": "caseActs#abort",
+"req": {},
+"url": "/api/case/{caseId}/abort",
+"verb": "POST"
+},
+{
+"name": "caseArchive#archive",
+"req": {},
+"url": "/api/case/{caseId}/archive",
+"verb": "POST"
+},
+{
+"name": "caseArchive#unarchive",
+"req": {},
+"url": "/api/case/{caseId}/unarchive",
+"verb": "POST"
+},
+{
+"name": "caseActs#hold",
+"req": {},
+"url": "/api/case/{caseId}/hold",
+"verb": "POST"
+},
+{
+"name": "caseActs#releaseHold",
+"req": {},
+"url": "/api/case/{caseId}/release-hold",
+"verb": "POST"
+},
+{
+"name": "caseActs#draft",
+"req": {},
+"url": "/api/case/{caseId}/draft",
+"verb": "POST"
+},
+{
+"name": "caseActs#promote",
+"req": {},
+"url": "/api/case/{caseId}/promote",
+"verb": "POST"
+},
+{
+"name": "caseActs#incompleteness",
+"req": {},
+"url": "/api/case/{caseId}/incompleteness",
+"verb": "POST"
+},
+{
+"name": "caseChanges#index",
+"req": {},
+"url": "/api/cases/changes",
+"verb": "GET"
+},
+{
+"name": "retentionClocks#clocks",
+"req": {},
+"url": "/api/case/{caseId}/retention-clocks",
+"verb": "GET"
+},
+{
+"name": "caseAssignment#state",
+"req": {},
+"url": "/api/case/{caseId}/assignment",
+"verb": "GET"
+},
+{
+"name": "caseAssignment#claim",
+"req": {},
+"url": "/api/case/{caseId}/claim",
+"verb": "POST"
+},
+{
+"name": "caseAssignment#release",
+"req": {},
+"url": "/api/case/{caseId}/release",
+"verb": "POST"
+},
+{
+"name": "caseMerge#merge",
+"req": {},
+"url": "/api/case/{caseId}/merge",
+"verb": "POST"
+},
+{
+"name": "publicCaseSurvivor#survivor",
+"req": {
+"token": "[^/]+"
+},
+"url": "/api/public/case-tokens/{token}/survivor",
+"verb": "GET"
+},
+{
+"name": "caseTermFollow#accept",
+"req": {},
+"url": "/api/case/{caseId}/term-follow/{taskId}/accept",
+"verb": "POST"
+},
+{
+"name": "caseTermFollow#decline",
+"req": {},
+"url": "/api/case/{caseId}/term-follow/{taskId}/decline",
+"verb": "POST"
+},
+{
+"name": "acknowledgement#duty",
+"req": {},
+"url": "/api/case/{caseId}/acknowledgement",
+"verb": "GET"
+},
+{
+"name": "acknowledgement#recordMet",
+"req": {},
+"url": "/api/case/{caseId}/acknowledgement/met",
+"verb": "POST"
+},
+{
+"name": "caseAttention#state",
+"req": {},
+"url": "/api/case/{caseId}/attention",
+"verb": "GET"
+},
+{
+"name": "caseAttention#raise",
+"req": {},
+"url": "/api/case/{caseId}/attention/raise",
+"verb": "POST"
+},
+{
+"name": "caseAttention#clear",
+"req": {},
+"url": "/api/case/{caseId}/attention/clear",
+"verb": "POST"
+},
+{
+"name": "caseActions#copy",
+"req": {},
+"url": "/api/case/{caseId}/copy",
+"verb": "POST"
+},
+{
+"name": "caseActions#startableFlows",
+"req": {},
+"url": "/api/case/{caseId}/startable-flows",
+"verb": "GET"
+},
+{
+"name": "caseActions#plan",
+"req": {},
+"url": "/api/case/{caseId}/plan",
+"verb": "POST"
+},
+{
+"name": "caseActions#planned",
+"req": {},
+"url": "/api/case/{caseId}/planned",
+"verb": "GET"
+},
+{
+"name": "caseActions#stopSeries",
+"req": {},
+"url": "/api/case/{caseId}/planned/{flowId}/stop",
+"verb": "POST"
+},
+{
+"name": "caseTask#capabilities",
+"req": {},
+"url": "/api/case-tasks/capabilities",
+"verb": "GET"
+},
+{
+"name": "inspect#availability",
+"req": {},
+"url": "/api/inspect/availability",
+"verb": "GET"
+},
+{
+"name": "caseTask#complete",
+"req": {},
+"url": "/api/case-tasks/{taskId}/complete",
+"verb": "POST"
+},
+{
+"name": "caseTask#claim",
+"req": {},
+"url": "/api/case-tasks/{taskId}/claim",
+"verb": "POST"
+},
+{
+"name": "caseTaskCancel#cancel",
+"req": {},
+"url": "/api/case-tasks/{taskId}/cancel",
+"verb": "POST"
+},
+{
+"name": "caseTask#attach",
+"req": {},
+"url": "/api/case/{caseId}/tasks/{taskId}/attachments",
+"verb": "POST"
+},
+{
+"name": "caseTask#detach",
+"req": {},
+"url": "/api/case/{caseId}/tasks/{taskId}/attachments/{fileId}",
+"verb": "DELETE"
+},
+{
+"name": "bulkJobHandoff#create",
+"req": {},
+"url": "/api/cases/bulk-jobs",
+"verb": "POST"
+},
+{
+"name": "caseAnonymisedExport#export",
+"req": {},
+"url": "/api/cases/anonymised-export",
+"verb": "POST"
+},
+{
+"name": "caseConsent#withdraw",
+"req": {},
+"url": "/api/cases/{caseId}/consents/{consentId}/withdraw",
+"verb": "POST"
+},
+{
+"name": "tenantBilling#overview",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/billing-overview",
+"verb": "GET"
+},
+{
+"name": "tenantBilling#summary",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/billing/{month}",
+"verb": "GET"
+},
+{
+"name": "tenantBilling#run",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/billing/{month}/run",
+"verb": "POST"
+},
+{
+"name": "tenantOnboarding#initialise",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/onboarding/initialise",
+"verb": "POST"
+},
+{
+"name": "tenantOnboarding#progress",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/onboarding/progress",
+"verb": "GET"
+},
+{
+"name": "tenantOnboarding#complete",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/onboarding/{step}/complete",
+"verb": "POST"
+},
+{
+"name": "tenantOnboarding#activate",
+"req": {},
+"url": "/api/saas/tenants/{tenantId}/onboarding/activate",
+"verb": "POST"
+},
+{
+"name": "appointment#timeslots",
+"req": {},
+"url": "/api/appointments/timeslots",
+"verb": "GET"
+},
+{
+"name": "appointment#noShow",
+"req": {},
+"url": "/api/appointments/{appointmentId}/no-show",
+"verb": "POST"
+},
+{
+"name": "appointment#index",
+"req": {},
+"url": "/api/appointments",
+"verb": "GET"
+},
+{
+"name": "appointment#create",
+"req": {},
+"url": "/api/appointments",
+"verb": "POST"
+},
+{
+"name": "appointment#cancel",
+"req": {},
+"url": "/api/appointments/{appointmentId}",
+"verb": "DELETE"
+},
+{
+"name": "publicAppointment#view",
+"req": {},
+"url": "/api/public/appointment/{token}",
+"verb": "GET"
+},
+{
+"name": "publicAppointment#cancel",
+"req": {},
+"url": "/api/public/appointment/{token}/cancel",
+"verb": "POST"
+},
+{
+"name": "caseSharing#createShare",
+"req": {},
+"url": "/api/shares",
+"verb": "POST"
+},
+{
+"name": "caseSharing#revokeShare",
+"req": {},
+"url": "/api/shares/{shareId}",
+"verb": "DELETE"
+},
+{
+"name": "caseAccessLink#index",
+"req": {},
+"url": "/api/access-links/case/{caseId}",
+"verb": "GET"
+},
+{
+"name": "caseShare#index",
+"req": {},
+"url": "/api/cases/{caseId}/shares",
+"verb": "GET"
+},
+{
+"name": "caseShare#destroy",
+"req": {},
+"url": "/api/cases/{caseId}/shares/{shareId}",
+"verb": "DELETE"
+},
+{
+"name": "caseAccessLink#preview",
+"req": {},
+"url": "/api/access-links/{linkId}/preview",
+"verb": "GET"
+},
+{
+"name": "caseAccessLink#pause",
+"req": {},
+"url": "/api/access-links/{linkId}",
+"verb": "PUT"
+},
+{
+"name": "caseAccessLink#revoke",
+"req": {},
+"url": "/api/access-links/{linkId}",
+"verb": "DELETE"
+},
+{
+"name": "caseSharing#initiateTransfer",
+"req": {},
+"url": "/api/transfers",
+"verb": "POST"
+},
+{
+"name": "caseSharing#handleTransfer",
+"req": {},
+"url": "/api/transfers/{transferId}",
+"verb": "PUT"
+},
+{
+"name": "caseFederation#createFederatedShare",
+"req": {},
+"url": "/api/federation/shares",
+"verb": "POST"
+},
+{
+"name": "caseFederation#revokeFederatedShare",
+"req": {},
+"url": "/api/federation/shares/{shareId}",
+"verb": "DELETE"
+},
+{
+"name": "caseFederation#postActivity",
+"req": {},
+"url": "/api/federation/activity/{federatedShareId}",
+"verb": "POST"
+},
+{
+"name": "caseFederation#listActivity",
+"req": {},
+"url": "/api/federation/activity/{federatedShareId}",
+"verb": "GET"
+},
+{
+"name": "caseFederation#handleFederatedTransfer",
+"req": {},
+"url": "/api/public/federation/transfers/{shareToken}/{transferId}",
+"verb": "PUT"
+},
+{
+"name": "caseFederation#postRemoteActivity",
+"req": {},
+"url": "/api/public/federation/activity/{shareToken}/{federatedShareId}",
+"verb": "POST"
+},
+{
+"name": "caseFederation#listRemoteActivity",
+"req": {},
+"url": "/api/public/federation/activity/{shareToken}/{federatedShareId}",
+"verb": "GET"
+},
+{
+"name": "caseAccessPurpose#record",
+"req": {},
+"url": "/api/cases/{id}/access-purpose",
+"verb": "POST"
+},
+{
+"name": "caseAccessPurpose#check",
+"req": {},
+"url": "/api/cases/{id}/access-purpose",
+"verb": "GET"
+},
+{
+"name": "routing#reroute",
+"req": {},
+"url": "/api/cases/{id}/reroute",
+"verb": "POST"
+},
+{
+"name": "routing#route",
+"req": {},
+"url": "/api/cases/{id}/route",
+"verb": "POST"
+},
+{
+"name": "lhs#lookup",
+"req": {},
+"url": "/api/vth/lhs/lookup",
+"verb": "GET"
+},
+{
+"name": "lhs#recommend",
+"req": {},
+"url": "/api/lhs/recommend",
+"verb": "POST"
+},
+{
+"name": "lhs#override",
+"req": {},
+"url": "/api/lhs/override",
+"verb": "POST"
+},
+{
+"name": "violationFacts#show",
+"req": {},
+"url": "/api/lhs/recommendations/{id}/violation",
+"verb": "GET"
+},
+{
+"name": "decisionAdvice#form",
+"req": {},
+"url": "/api/decision-advice/case/{caseId}/form",
+"verb": "GET"
+},
+{
+"name": "decisionAdvice#recommend",
+"req": {},
+"url": "/api/decision-advice/recommend",
+"verb": "POST"
+},
+{
+"name": "decisionAdvice#override",
+"req": {},
+"url": "/api/decision-advice/override",
+"verb": "POST"
+},
+{
+"name": "checklistTemplate#index",
+"req": {},
+"url": "/api/checklists",
+"verb": "GET"
+},
+{
+"name": "checklistTemplate#create",
+"req": {},
+"url": "/api/checklists",
+"verb": "POST"
+},
+{
+"name": "checklistTemplate#update",
+"req": {},
+"url": "/api/checklists/{id}",
+"verb": "PUT"
+},
+{
+"name": "checklistTemplate#destroy",
+"req": {},
+"url": "/api/checklists/{id}",
+"verb": "DELETE"
+},
+{
+"name": "checklistTemplate#indexLegacyPath",
+"req": {},
+"url": "/api/vth/checklists",
+"verb": "GET"
+},
+{
+"name": "checklistTemplate#createLegacyPath",
+"req": {},
+"url": "/api/vth/checklists",
+"verb": "POST"
+},
+{
+"name": "checklistTemplate#updateLegacyPath",
+"req": {},
+"url": "/api/vth/checklists/{id}",
+"verb": "PUT"
+},
+{
+"name": "checklistTemplate#destroyLegacyPath",
+"req": {},
+"url": "/api/vth/checklists/{id}",
+"verb": "DELETE"
+},
+{
+"name": "taskChecklist#submit",
+"req": {},
+"url": "/api/cases/{id}/checklist-results",
+"verb": "POST"
+},
+{
+"name": "taskChecklist#runs",
+"req": {},
+"url": "/api/cases/{id}/checklist-results",
+"verb": "GET"
+},
+{
+"name": "externalInspectionRun#assign",
+"req": {},
+"url": "/api/cases/{id}/checklist-runs/external",
+"verb": "POST"
+},
+{
+"name": "taskChecklist#submitLegacyPath",
+"req": {},
+"url": "/api/vth/cases/{id}/inspection-result",
+"verb": "POST"
+},
+{
+"name": "taskChecklist#runsLegacyPath",
+"req": {},
+"url": "/api/vth/cases/{id}/inspection-results",
+"verb": "GET"
+},
+{
+"name": "fieldEvidence#capture",
+"req": {},
+"url": "/api/inspections/{inspectionRef}/evidence",
+"verb": "POST"
+},
+{
+"name": "conflictRecord#resolve",
+"req": {},
+"url": "/api/conflict-records/{id}/resolve",
+"verb": "POST"
+},
+{
+"name": "supervisionPlan#plannedMap",
+"req": {},
+"url": "/api/supervision-plans/planned-map",
+"verb": "GET"
+},
+{
+"name": "supervisionPlan#progressForYear",
+"req": {},
+"url": "/api/supervision-plans/year/{year}/progress",
+"verb": "GET"
+},
+{
+"name": "supervisionPlan#scheduleProposalForYear",
+"req": {},
+"url": "/api/supervision-plans/year/{year}/schedule-proposal",
+"verb": "GET"
+},
+{
+"name": "supervisionPlan#progress",
+"req": {},
+"url": "/api/supervision-plans/{id}/progress",
+"verb": "GET"
+},
+{
+"name": "supervisionPlan#scheduleProposal",
+"req": {},
+"url": "/api/supervision-plans/{id}/schedule-proposal",
+"verb": "GET"
+},
+{
+"name": "advice#createForCase",
+"req": {},
+"url": "/api/cases/{id}/advice-requests",
+"verb": "POST"
+},
+{
+"name": "advice#getForCase",
+"req": {},
+"url": "/api/cases/{id}/advice-requests",
+"verb": "GET"
+},
+{
+"name": "advice#createForCaseLegacyPath",
+"req": {},
+"url": "/api/vth/cases/{id}/advice-requests",
+"verb": "POST"
+},
+{
+"name": "advice#getForCaseLegacyPath",
+"req": {},
+"url": "/api/vth/cases/{id}/advice-requests",
+"verb": "GET"
+},
+{
+"name": "berichtenbox#send",
+"req": {},
+"url": "/api/berichtenbox/send",
+"verb": "POST"
+},
+{
+"name": "berichtenbox#messages",
+"req": {},
+"url": "/api/berichtenbox/messages",
+"verb": "GET"
+},
+{
+"name": "beschikking#create",
+"req": {},
+"url": "/api/beschikkingen",
+"verb": "POST"
+},
+{
+"name": "beschikking#show",
+"req": {},
+"url": "/api/beschikkingen/{id}",
+"verb": "GET"
+},
+{
+"name": "beschikking#auditPakket",
+"req": {},
+"url": "/api/beschikkingen/{id}/audit-pakket",
+"verb": "GET"
+},
+{
+"name": "beschikking#akkoord",
+"req": {},
+"url": "/api/beschikkingen/{id}/akkoord",
+"verb": "PATCH"
+},
+{
+"name": "beschikking#onderteken",
+"req": {},
+"url": "/api/beschikkingen/{id}/onderteken",
+"verb": "PATCH"
+},
+{
+"name": "beschikking#verzend",
+"req": {},
+"url": "/api/beschikkingen/{id}/verzend",
+"verb": "PATCH"
+},
+{
+"name": "beschikking#successor",
+"req": {},
+"url": "/api/beschikkingen/{id}/successor",
+"verb": "POST"
+},
+{
+"name": "caseDecisionLetterChain#index",
+"req": {},
+"url": "/api/cases/{id}/decision-letters",
+"verb": "GET"
+},
+{
+"name": "beschikking#update",
+"req": {},
+"url": "/api/beschikkingen/{id}",
+"verb": "PATCH"
+},
+{
+"name": "consultation#index",
+"req": {},
+"url": "/api/consultations/case/{caseId}",
+"verb": "GET"
+},
+{
+"name": "consultation#create",
+"req": {},
+"url": "/api/consultations",
+"verb": "POST"
+},
+{
+"name": "consultationReport#dueSoon",
+"req": {},
+"url": "/api/consultations/due-soon",
+"verb": "GET"
+},
+{
+"name": "consultationReport#bottlenecks",
+"req": {},
+"url": "/api/consultations/bottlenecks",
+"verb": "GET"
+},
+{
+"name": "consultationReport#board",
+"req": {},
+"url": "/api/consultations/board",
+"verb": "GET"
+},
+{
+"name": "consultationReport#inbox",
+"req": {},
+"url": "/api/consultations/inbox",
+"verb": "GET"
+},
+{
+"name": "consultation#overdue",
+"req": {},
+"url": "/api/consultations/overdue",
+"verb": "GET"
+},
+{
+"name": "consultation#show",
+"req": {},
+"url": "/api/consultations/{id}",
+"verb": "GET"
+},
+{
+"name": "consultation#delete",
+"req": {},
+"url": "/api/consultations/{id}",
+"verb": "DELETE"
+},
+{
+"name": "consultation#updateStatus",
+"req": {},
+"url": "/api/consultations/{id}/status",
+"verb": "POST"
+},
+{
+"name": "consultation#submitResponse",
+"req": {},
+"url": "/api/consultations/{id}/response",
+"verb": "POST"
+},
+{
+"name": "consultation#requestExtension",
+"req": {},
+"url": "/api/consultations/{id}/extension",
+"verb": "POST"
+},
+{
+"name": "consultation#approveExtension",
+"req": {},
+"url": "/api/consultations/{id}/extension/approve",
+"verb": "POST"
+},
+{
+"name": "consultationLink#externalLink",
+"req": {},
+"url": "/api/consultations/{id}/external-link",
+"verb": "POST"
+},
+{
+"name": "consultationLink#collectAdvice",
+"req": {},
+"url": "/api/consultations/{id}/advice",
+"verb": "POST"
+},
+{
+"name": "advisoryBody#listAdvisoryBodies",
+"req": {},
+"url": "/api/advisory-bodies",
+"verb": "GET"
+},
+{
+"name": "advisoryBody#searchAdvisoryBodies",
+"req": {},
+"url": "/api/advisory-bodies/search",
+"verb": "GET"
+},
+{
+"name": "email#send",
+"req": {},
+"url": "/api/email/{caseId}/send",
+"verb": "POST"
+},
+{
+"name": "email#sendFromTemplate",
+"req": {},
+"url": "/api/email/{caseId}/send-template",
+"verb": "POST"
+},
+{
+"name": "email#preview",
+"req": {},
+"url": "/api/email/{caseId}/preview",
+"verb": "POST"
+},
+{
+"name": "email#templates",
+"req": {},
+"url": "/api/email/templates/{caseTypeId}",
+"verb": "GET"
+},
+{
+"name": "emailTemplate#listTemplates",
+"req": {},
+"url": "/api/casetypes/{caseTypeId}/email-templates",
+"verb": "GET"
+},
+{
+"name": "emailTemplate#createTemplate",
+"req": {},
+"url": "/api/casetypes/{caseTypeId}/email-templates",
+"verb": "POST"
+},
+{
+"name": "emailTemplate#variables",
+"req": {},
+"url": "/api/casetypes/{caseTypeId}/email-templates/variables",
+"verb": "GET"
+},
+{
+"name": "emailTemplate#updateTemplate",
+"req": {},
+"url": "/api/email-templates/{templateId}",
+"verb": "PUT"
+},
+{
+"name": "emailTemplate#prefillDraft",
+"req": {},
+"url": "/api/cases/{caseId}/email-templates/{templateId}/draft",
+"verb": "POST"
+},
+{
+"name": "backgroundServiceAccount#show",
+"req": {},
+"url": "/api/settings/background-service-account",
+"verb": "GET"
+},
+{
+"name": "backgroundServiceAccount#save",
+"req": {},
+"url": "/api/settings/background-service-account",
+"verb": "PUT"
+},
+{
+"name": "widgetAudience#show",
+"req": {},
+"url": "/api/settings/widget-audience",
+"verb": "GET"
+},
+{
+"name": "widgetAudience#save",
+"req": {},
+"url": "/api/settings/widget-audience",
+"verb": "PUT"
+},
+{
+"name": "residentNoticeTexts#index",
+"req": {},
+"url": "/api/settings/notice-texts",
+"verb": "GET"
+},
+{
+"name": "residentNoticeTexts#save",
+"req": {},
+"url": "/api/settings/notice-texts/{key}",
+"verb": "PUT"
+},
+{
+"name": "residentNoticeTexts#restore",
+"req": {},
+"url": "/api/settings/notice-texts/{key}/restore",
+"verb": "POST"
+},
+{
+"name": "residentNoticeTexts#preview",
+"req": {},
+"url": "/api/settings/notice-texts/{key}/preview",
+"verb": "POST"
+},
+{
+"name": "emailSettings#getSettings",
+"req": {},
+"url": "/api/settings/email",
+"verb": "GET"
+},
+{
+"name": "emailSettings#saveSettings",
+"req": {},
+"url": "/api/settings/email",
+"verb": "PUT"
+},
+{
+"name": "emailSettings#mailAccounts",
+"req": {},
+"url": "/api/settings/email/mail-accounts",
+"verb": "GET"
+},
+{
+"name": "mailIntake#index",
+"req": {},
+"url": "/api/mail-intake/log",
+"verb": "GET"
+},
+{
+"name": "mailIntake#show",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}",
+"verb": "GET"
+},
+{
+"name": "mailIntake#release",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}/release",
+"verb": "POST"
+},
+{
+"name": "mailIntake#junk",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}/junk",
+"verb": "POST"
+},
+{
+"name": "mailIntake#bounce",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}/bounce",
+"verb": "POST"
+},
+{
+"name": "mailIntake#move",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}/move",
+"verb": "POST"
+},
+{
+"name": "mailIntake#fileOnCase",
+"req": {},
+"url": "/api/mail-intake/log/{entryId}/file-on-case",
+"verb": "POST"
+},
+{
+"name": "intakeTriage#requirements",
+"req": {},
+"url": "/api/intake/case-types/{caseTypeId}/requirements",
+"verb": "GET"
+},
+{
+"name": "intakeTriage#refuse",
+"req": {},
+"url": "/api/cases/{caseId}/refuse",
+"verb": "POST"
+},
+{
+"name": "intakeTriage#judgeAdmissibility",
+"req": {},
+"url": "/api/cases/{caseId}/admissibility",
+"verb": "POST"
+},
+{
+"name": "caseCompleteness#show",
+"req": {},
+"url": "/api/cases/{caseId}/completeness",
+"verb": "GET"
+},
+{
+"name": "intakeTriage#queue",
+"req": {},
+"url": "/api/intake/triage",
+"verb": "GET"
+},
+{
+"name": "intakeTriage#sleepItem",
+"req": {},
+"url": "/api/intake/triage/{entryId}/sleep",
+"verb": "POST"
+},
+{
+"name": "intakeTriage#fanOut",
+"req": {},
+"url": "/api/intake/fan-out",
+"verb": "POST"
+},
+{
+"name": "caseEmailMatch#getSettings",
+"req": {},
+"url": "/api/settings/email-case-matching",
+"verb": "GET"
+},
+{
+"name": "caseEmailMatch#saveSettings",
+"req": {},
+"url": "/api/settings/email-case-matching",
+"verb": "PUT"
+},
+{
+"name": "caseEmailMatch#getInstanceSettings",
+"req": {},
+"url": "/api/settings/email-case-matching/instance",
+"verb": "GET"
+},
+{
+"name": "caseEmailMatch#saveInstanceSettings",
+"req": {},
+"url": "/api/settings/email-case-matching/instance",
+"verb": "PUT"
+},
+{
+"name": "template#index",
+"req": {},
+"url": "/api/templates",
+"verb": "GET"
+},
+{
+"name": "template#show",
+"req": {},
+"url": "/api/templates/{id}",
+"verb": "GET"
+},
+{
+"name": "template#activate",
+"req": {},
+"url": "/api/templates/{id}/activate",
+"verb": "POST"
+},
+{
+"name": "documentAssessment#outstanding",
+"req": {},
+"url": "/api/cases/{id}/document-assessments/outstanding",
+"verb": "GET"
+},
+{
+"name": "documentAssessment#index",
+"req": {},
+"url": "/api/cases/{id}/document-assessments",
+"verb": "GET"
+},
+{
+"name": "wOOAssessment#bulkAssess",
+"req": {},
+"url": "/api/cases/{id}/woo/assessment",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#extendDeadline",
+"req": {},
+"url": "/api/cases/{id}/woo/extend-deadline",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#createDecision",
+"req": {},
+"url": "/api/cases/{id}/woo/decision",
+"verb": "POST"
+},
+{
+"name": "caseLetter#show",
+"req": {},
+"url": "/api/cases/{id}/letters/{purpose}",
+"verb": "GET"
+},
+{
+"name": "caseLetter#draft",
+"req": {},
+"url": "/api/cases/{id}/letters/{purpose}",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#publishDecision",
+"req": {},
+"url": "/api/cases/{id}/woo/publish",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#withdrawPublication",
+"req": {},
+"url": "/api/cases/{id}/woo/withdraw",
+"verb": "POST"
+},
+{
+"name": "remedy#lodge",
+"req": {},
+"url": "/api/cases/{id}/remedy",
+"verb": "POST"
+},
+{
+"name": "wooReport#throughput",
+"req": {},
+"url": "/api/document-review/reports/throughput",
+"verb": "GET"
+},
+{
+"name": "wooReport#throughputLegacyPath",
+"req": {},
+"url": "/api/woo/reports/throughput",
+"verb": "GET"
+},
+{
+"name": "wooReport#offered",
+"req": {},
+"url": "/api/reports/offered",
+"verb": "GET"
+},
+{
+"name": "mailPartiesReport#show",
+"req": {},
+"url": "/api/cases/{id}/reports/mail-parties",
+"verb": "GET"
+},
+{
+"name": "documentReview#summary",
+"req": {},
+"url": "/api/cases/{id}/review/summary",
+"verb": "GET"
+},
+{
+"name": "documentVerdicts#forCase",
+"req": {},
+"url": "/api/cases/{id}/review/verdicts",
+"verb": "GET"
+},
+{
+"name": "caseReplyDraft#show",
+"req": {},
+"url": "/api/cases/{id}/reply-draft",
+"verb": "GET"
+},
+{
+"name": "caseReplyDraft#save",
+"req": {},
+"url": "/api/cases/{id}/reply-draft",
+"verb": "PUT"
+},
+{
+"name": "caseResidentThread#thread",
+"req": {},
+"url": "/api/cases/{id}/resident-thread",
+"verb": "GET"
+},
+{
+"name": "documentReview#relevance",
+"req": {},
+"url": "/api/cases/{id}/review/documents/{documentRef}/relevance",
+"verb": "POST"
+},
+{
+"name": "documentReview#batches",
+"req": {},
+"url": "/api/cases/{id}/review/batches",
+"verb": "GET"
+},
+{
+"name": "documentReview#createBatch",
+"req": {},
+"url": "/api/cases/{id}/review/batches",
+"verb": "POST"
+},
+{
+"name": "documentReview#pagesSeen",
+"req": {},
+"url": "/api/cases/{id}/review/documents/{documentRef}/pages-seen",
+"verb": "POST"
+},
+{
+"name": "triageRule#index",
+"req": {},
+"url": "/api/cases/{id}/review/triage/rules",
+"verb": "GET"
+},
+{
+"name": "triageRule#create",
+"req": {},
+"url": "/api/cases/{id}/review/triage/rules",
+"verb": "POST"
+},
+{
+"name": "triageRule#update",
+"req": {},
+"url": "/api/cases/{id}/review/triage/rules/{ruleId}",
+"verb": "PUT"
+},
+{
+"name": "triageRule#destroy",
+"req": {},
+"url": "/api/cases/{id}/review/triage/rules/{ruleId}",
+"verb": "DELETE"
+},
+{
+"name": "triageRule#apply",
+"req": {},
+"url": "/api/cases/{id}/review/triage/apply",
+"verb": "POST"
+},
+{
+"name": "recall#recall",
+"req": {},
+"url": "/api/cases/{id}/review/recall",
+"verb": "GET"
+},
+{
+"name": "recall#declareStoppingRule",
+"req": {},
+"url": "/api/cases/{id}/review/stopping-rule",
+"verb": "POST"
+},
+{
+"name": "recall#drawSample",
+"req": {},
+"url": "/api/cases/{id}/review/recall/samples",
+"verb": "POST"
+},
+{
+"name": "recall#judge",
+"req": {},
+"url": "/api/cases/{id}/review/recall/samples/{sampleId}/judgements",
+"verb": "POST"
+},
+{
+"name": "portalRequest#start",
+"req": {},
+"url": "/api/portal/woo-verzoek",
+"verb": "POST"
+},
+{
+"name": "wooDeliveredSet#verify",
+"req": {},
+"url": "/api/cases/{id}/woo/delivered-sets/{setId}/verify",
+"verb": "GET"
+},
+{
+"name": "wooDeliveredSet#item",
+"req": {
+"index": "\\d+"
+},
+"url": "/api/cases/{id}/woo/delivered-sets/{setId}/items/{index}",
+"verb": "GET"
+},
+{
+"name": "wooDeliveredSet#file",
+"req": {
+"index": "\\d+",
+"side": "original|delivered"
+},
+"url": "/api/cases/{id}/woo/delivered-sets/{setId}/items/{index}/{side}",
+"verb": "GET"
+},
+{
+"name": "portalPermit#changePlate",
+"req": {},
+"url": "/api/portal/vergunning/kenteken",
+"verb": "POST"
+},
+{
+"name": "portalObligation#settle",
+"req": {},
+"url": "/api/portal/obligations/settle",
+"verb": "POST"
+},
+{
+"name": "portalObligation#open",
+"req": {},
+"url": "/api/portal/obligations/open",
+"verb": "POST"
+},
+{
+"name": "portalFee#pay",
+"req": {},
+"url": "/api/portal/fee/pay",
+"verb": "POST"
+},
+{
+"name": "portalFee#status",
+"req": {},
+"url": "/api/portal/fee/status",
+"verb": "POST"
+},
+{
+"name": "wooSources#index",
+"req": {},
+"url": "/api/cases/{id}/woo/sources",
+"verb": "GET"
+},
+{
+"name": "wooSources#search",
+"req": {},
+"url": "/api/cases/{id}/woo/sources/search",
+"verb": "POST"
+},
+{
+"name": "wooSources#add",
+"req": {},
+"url": "/api/cases/{id}/woo/sources/add",
+"verb": "POST"
+},
+{
+"name": "wooCollection#plan",
+"req": {},
+"url": "/api/cases/{id}/woo/plan",
+"verb": "GET"
+},
+{
+"name": "wooCollection#recordPlan",
+"req": {},
+"url": "/api/cases/{id}/woo/plan",
+"verb": "PUT"
+},
+{
+"name": "wooCollection#report",
+"req": {},
+"url": "/api/cases/{id}/woo/collection",
+"verb": "GET"
+},
+{
+"name": "wooCollection#exclude",
+"req": {},
+"url": "/api/cases/{id}/woo/documents/{documentRef}/exclude",
+"verb": "POST"
+},
+{
+"name": "wooCollection#queries",
+"req": {},
+"url": "/api/cases/{id}/woo/collection/queries",
+"verb": "GET"
+},
+{
+"name": "wooCollection#storeQuery",
+"req": {},
+"url": "/api/cases/{id}/woo/collection/queries",
+"verb": "POST"
+},
+{
+"name": "wooCollection#rerun",
+"req": {},
+"url": "/api/cases/{id}/woo/collection/queries/{queryId}/rerun",
+"verb": "POST"
+},
+{
+"name": "caseReviewerAccess#reconcile",
+"req": {},
+"url": "/api/cases/reviewer-access/reconcile",
+"verb": "POST"
+},
+{
+"name": "portalWooAnswer#answer",
+"req": {},
+"url": "/api/portal/vragen/antwoord",
+"verb": "POST"
+},
+{
+"name": "portalInspection#complete",
+"req": {},
+"url": "/api/portal/inspectie/checklist",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#proposeRedaction",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/woo/documents/{documentRef}/redaction-proposal",
+"verb": "POST"
+},
+{
+"name": "wOOAssessment#reviewRedactionProposal",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/woo/documents/{documentRef}/redaction-proposal/review",
+"verb": "POST"
+},
+{
+"name": "documentRedaction#index",
+"req": {},
+"url": "/api/cases/{id}/redactions",
+"verb": "GET"
+},
+{
+"name": "documentRedaction#detect",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/redactions/{documentRef}/detect",
+"verb": "POST"
+},
+{
+"name": "documentRedaction#check",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/redactions/{documentRef}/check",
+"verb": "POST"
+},
+{
+"name": "documentRedaction#redact",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/redactions/{documentRef}/redact",
+"verb": "POST"
+},
+{
+"name": "documentRedaction#upload",
+"req": {
+"documentRef": "[^/]+"
+},
+"url": "/api/cases/{id}/redactions/{documentRef}/upload",
+"verb": "POST"
+},
+{
+"name": "milestoneBoard#index",
+"req": {},
+"url": "/api/milestones/board",
+"verb": "GET"
+},
+{
+"name": "milestone#progress",
+"req": {},
+"url": "/api/cases/{caseId}/milestones/progress/{caseTypeId}",
+"verb": "GET"
+},
+{
+"name": "milestone#caseProgress",
+"req": {},
+"url": "/api/cases/{caseId}/milestones/progress",
+"verb": "GET"
+},
+{
+"name": "milestone#mark",
+"req": {},
+"url": "/api/cases/{caseId}/milestones/{milestoneId}/mark",
+"verb": "POST"
+},
+{
+"name": "milestone#reverse",
+"req": {},
+"url": "/api/cases/{caseId}/milestones/{milestoneId}/reverse",
+"verb": "POST"
+},
+{
+"name": "plannedAction#next",
+"req": {},
+"url": "/api/cases/{caseId}/planned-actions/next",
+"verb": "GET"
+},
+{
+"name": "plannedAction#complete",
+"req": {},
+"url": "/api/cases/{caseId}/planned-actions/{actionId}/complete",
+"verb": "POST"
+},
+{
+"name": "package#index",
+"req": {},
+"url": "/api/packages",
+"verb": "GET"
+},
+{
+"name": "package#reload",
+"req": {},
+"url": "/api/packages/reload",
+"verb": "POST"
+},
+{
+"name": "package#install",
+"req": {},
+"url": "/api/packages/{id}/install",
+"verb": "POST"
+},
+{
+"name": "publication#publish",
+"req": {},
+"url": "/api/besluitvorming/cases/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "dso#dashboard",
+"req": {},
+"url": "/api/dso/dashboard",
+"verb": "GET"
+},
+{
+"name": "dso#transitionStatus",
+"req": {},
+"url": "/api/dso/cases/{caseId}/transition",
+"verb": "POST"
+},
+{
+"name": "dso#generateBeschikking",
+"req": {},
+"url": "/api/dso/cases/{caseId}/beschikking",
+"verb": "POST"
+},
+{
+"name": "dso#initiateSamenwerking",
+"req": {},
+"url": "/api/dso/cases/{caseId}/samenwerking",
+"verb": "POST"
+},
+{
+"name": "dso#respondSamenwerking",
+"req": {},
+"url": "/api/dso/samenwerking/{samenwerkId}/respond",
+"verb": "POST"
+},
+{
+"name": "dso#doorsturen",
+"req": {},
+"url": "/api/dso/cases/{caseId}/doorsturen",
+"verb": "POST"
+},
+{
+"name": "dossierExport#export",
+"req": {},
+"url": "/api/dossier/{caseId}/export",
+"verb": "GET"
+},
+{
+"name": "contactMoment#create",
+"req": {},
+"url": "/api/contactmomenten",
+"verb": "POST"
+},
+{
+"name": "contactMoment#index",
+"req": {},
+"url": "/api/contactmomenten",
+"verb": "GET"
+},
+{
+"name": "contactMoment#voorblad",
+"req": {},
+"url": "/api/kcc/voorblad",
+"verb": "GET"
+},
+{
+"name": "contactMoment#statusGeven",
+"req": {},
+"url": "/api/kcc/quick-actions/status-geven",
+"verb": "POST"
+},
+{
+"name": "contactMoment#nieuweZaak",
+"req": {},
+"url": "/api/kcc/quick-actions/nieuwe-zaak",
+"verb": "POST"
+},
+{
+"name": "contactMoment#klachtRegistreren",
+"req": {},
+"url": "/api/kcc/quick-actions/klacht-registreren",
+"verb": "POST"
+},
+{
+"name": "contactMoment#doorverbinden",
+"req": {},
+"url": "/api/kcc/quick-actions/doorverbinden",
+"verb": "POST"
+},
+{
+"name": "contactMoment#acceptDoorverbinding",
+"req": {},
+"url": "/api/kcc/doorverbindingen/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "contactMoment#rejectDoorverbinding",
+"req": {},
+"url": "/api/kcc/doorverbindingen/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "belplan#route",
+"req": {},
+"url": "/api/kcc/belplannen/route",
+"verb": "POST"
+},
+{
+"name": "belplan#index",
+"req": {},
+"url": "/api/kcc/belplannen",
+"verb": "GET"
+},
+{
+"name": "belplan#create",
+"req": {},
+"url": "/api/kcc/belplannen",
+"verb": "POST"
+},
+{
+"name": "belplan#update",
+"req": {},
+"url": "/api/kcc/belplannen/{id}",
+"verb": "PUT"
+},
+{
+"name": "specialistBeschikbaarheid#index",
+"req": {},
+"url": "/api/kcc/specialist-beschikbaarheid",
+"verb": "GET"
+},
+{
+"name": "complaintPatterns#index",
+"req": {},
+"url": "/api/complaints/patterns",
+"verb": "GET"
+},
+{
+"name": "myComplaints#index",
+"req": {},
+"url": "/api/complaints/mine",
+"verb": "GET"
+},
+{
+"name": "retentionReport#index",
+"req": {},
+"url": "/api/reports/retention",
+"verb": "GET"
+},
+{
+"name": "bezwaarAdviceRequest#transition",
+"req": {},
+"url": "/api/bezwaar/advice-requests/{id}/transition",
+"verb": "POST"
+},
+{
+"name": "bezwaarDecision#draft",
+"req": {},
+"url": "/api/bezwaar/{objectionId}/decision",
+"verb": "POST"
+},
+{
+"name": "bezwaarDecision#publish",
+"req": {},
+"url": "/api/bezwaar/decisions/{decisionId}/publish",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#probe",
+"req": {},
+"url": "/api/mandate/authorize",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#importPreview",
+"req": {},
+"url": "/api/mandate/import",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#importApprove",
+"req": {},
+"url": "/api/mandate/import/{importId}/approve",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#escalateCreate",
+"req": {},
+"url": "/api/mandate/escalations",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#escalateApprove",
+"req": {},
+"url": "/api/mandate/escalations/{id}/approve",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#escalateReject",
+"req": {},
+"url": "/api/mandate/escalations/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "mandaatMatrix#auditTrail",
+"req": {},
+"url": "/api/mandate/cases/{caseId}/audit-trail",
+"verb": "GET"
+},
+{
+"name": "mandaatMatrix#applicable",
+"req": {},
+"url": "/api/mandate/cases/{caseId}/applicable",
+"verb": "GET"
+},
+{
+"name": "mandaatRegistry#besluiten",
+"req": {},
+"url": "/api/mandate/besluiten",
+"verb": "GET"
+},
+{
+"name": "mandaatRegistry#mandatenCreate",
+"req": {},
+"url": "/api/mandate/mandaten",
+"verb": "POST"
+},
+{
+"name": "mandaatRegistry#mandatenUpdate",
+"req": {},
+"url": "/api/mandate/mandaten/{id}",
+"verb": "PATCH"
+},
+{
+"name": "organisatieRol#rollenIndex",
+"req": {},
+"url": "/api/mandate/rollen",
+"verb": "GET"
+},
+{
+"name": "organisatieRol#rollenCreate",
+"req": {},
+"url": "/api/mandate/rollen",
+"verb": "POST"
+},
+{
+"name": "organisatieRol#rollenUpdate",
+"req": {},
+"url": "/api/mandate/rollen/{id}",
+"verb": "PATCH"
+},
+{
+"name": "organisatieRol#rollenDestroy",
+"req": {},
+"url": "/api/mandate/rollen/{id}",
+"verb": "DELETE"
+},
+{
+"name": "organisatieRol#toewijzingenIndex",
+"req": {},
+"url": "/api/mandate/toewijzingen",
+"verb": "GET"
+},
+{
+"name": "organisatieRol#toewijzingenCreate",
+"req": {},
+"url": "/api/mandate/toewijzingen",
+"verb": "POST"
+},
+{
+"name": "organisatieRol#toewijzingenUpdate",
+"req": {},
+"url": "/api/mandate/toewijzingen/{id}",
+"verb": "PATCH"
+},
+{
+"name": "substitution#index",
+"req": {},
+"url": "/api/substitutions",
+"verb": "GET"
+},
+{
+"name": "substitution#create",
+"req": {},
+"url": "/api/substitutions",
+"verb": "POST"
+},
+{
+"name": "substitution#substitutedWork",
+"req": {},
+"url": "/api/substitutions/work",
+"verb": "GET"
+},
+{
+"name": "substitution#releaseCaseload",
+"req": {},
+"url": "/api/substitutions/release-caseload",
+"verb": "POST"
+},
+{
+"name": "substitution#actions",
+"req": {},
+"url": "/api/substitutions/{id}/actions",
+"verb": "GET"
+},
+{
+"name": "substitution#revoke",
+"req": {},
+"url": "/api/substitutions/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "caseReassignment#reassignPreview",
+"req": {},
+"url": "/api/reassignments/preview",
+"verb": "POST"
+},
+{
+"name": "caseHandover#hand",
+"req": {},
+"url": "/api/case/{caseId}/handover",
+"verb": "POST"
+},
+{
+"name": "caseHandover#accept",
+"req": {},
+"url": "/api/case/{caseId}/handover/{transferId}/accept",
+"verb": "POST"
+},
+{
+"name": "caseHandover#refuse",
+"req": {},
+"url": "/api/case/{caseId}/handover/{transferId}/refuse",
+"verb": "POST"
+},
+{
+"name": "caseHandover#outstanding",
+"req": {},
+"url": "/api/teams/{team}/outstanding-handovers",
+"verb": "GET"
+},
+{
+"name": "caseCustody#chain",
+"req": {},
+"url": "/api/case/{caseId}/custody",
+"verb": "GET"
+},
+{
+"name": "caseCustody#holder",
+"req": {},
+"url": "/api/case/{caseId}/custody/holder",
+"verb": "GET"
+},
+{
+"name": "caseCustody#unit",
+"req": {},
+"url": "/api/units/{unit}/custody",
+"verb": "GET"
+},
+{
+"name": "caseTakeover#ask",
+"req": {},
+"url": "/api/case/{caseId}/takeover",
+"verb": "POST"
+},
+{
+"name": "caseTakeover#onCase",
+"req": {},
+"url": "/api/case/{caseId}/takeovers",
+"verb": "GET"
+},
+{
+"name": "caseTakeover#accept",
+"req": {},
+"url": "/api/case/{caseId}/takeover/{takeoverId}/accept",
+"verb": "POST"
+},
+{
+"name": "caseTakeover#refuse",
+"req": {},
+"url": "/api/case/{caseId}/takeover/{takeoverId}/refuse",
+"verb": "POST"
+},
+{
+"name": "caseSplit#divisible",
+"req": {},
+"url": "/api/case/{caseId}/split",
+"verb": "GET"
+},
+{
+"name": "caseSplit#split",
+"req": {},
+"url": "/api/case/{caseId}/split",
+"verb": "POST"
+},
+{
+"name": "caseIncident#index",
+"req": {},
+"url": "/api/case/{caseId}/incidents",
+"verb": "GET"
+},
+{
+"name": "caseIncident#record",
+"req": {},
+"url": "/api/case/{caseId}/incidents",
+"verb": "POST"
+},
+{
+"name": "caseIncident#assign",
+"req": {},
+"url": "/api/case/{caseId}/incidents/{incidentId}/assign",
+"verb": "POST"
+},
+{
+"name": "caseIncident#settle",
+"req": {},
+"url": "/api/case/{caseId}/incidents/{incidentId}/settle",
+"verb": "POST"
+},
+{
+"name": "caseSeats#show",
+"req": {},
+"url": "/api/case/{caseId}/seats",
+"verb": "GET"
+},
+{
+"name": "caseSeats#nameCoordinator",
+"req": {},
+"url": "/api/case/{caseId}/seats/coordinator",
+"verb": "PUT"
+},
+{
+"name": "leaverHandover#preview",
+"req": {},
+"url": "/api/leaver-handover/preview",
+"verb": "POST"
+},
+{
+"name": "leaverHandover#execute",
+"req": {},
+"url": "/api/leaver-handover/execute",
+"verb": "POST"
+},
+{
+"name": "payoutCallback#callback",
+"req": {},
+"url": "/api/payments/callback",
+"verb": "POST"
+},
+{
+"name": "payoutCallback#callbackLegacyPath",
+"req": {},
+"url": "/api/dossiq/openconnector/dwangsom-payment-callback",
+"verb": "POST"
+},
+{
+"name": "termijn#create",
+"req": {},
+"url": "/api/deadlines/instances",
+"verb": "POST"
+},
+{
+"name": "termijn#show",
+"req": {},
+"url": "/api/deadlines/instances/{id}",
+"verb": "GET"
+},
+{
+"name": "termijn#pauze",
+"req": {},
+"url": "/api/deadlines/instances/{id}/pause",
+"verb": "POST"
+},
+{
+"name": "termijn#hervat",
+"req": {},
+"url": "/api/deadlines/instances/{id}/resume",
+"verb": "POST"
+},
+{
+"name": "termijn#verleng",
+"req": {},
+"url": "/api/deadlines/instances/{id}/extend",
+"verb": "POST"
+},
+{
+"name": "termijn#voltooi",
+"req": {},
+"url": "/api/deadlines/instances/{id}/complete",
+"verb": "POST"
+},
+{
+"name": "deadlineInstanceLegacyPath#create",
+"req": {},
+"url": "/api/termijn/instances",
+"verb": "POST"
+},
+{
+"name": "deadlineInstanceLegacyPath#show",
+"req": {},
+"url": "/api/termijn/instances/{id}",
+"verb": "GET"
+},
+{
+"name": "deadlineInstanceLegacyPath#pauze",
+"req": {},
+"url": "/api/termijn/instances/{id}/pauze",
+"verb": "POST"
+},
+{
+"name": "deadlineInstanceLegacyPath#hervat",
+"req": {},
+"url": "/api/termijn/instances/{id}/hervat",
+"verb": "POST"
+},
+{
+"name": "deadlineInstanceLegacyPath#verleng",
+"req": {},
+"url": "/api/termijn/instances/{id}/verleng",
+"verb": "POST"
+},
+{
+"name": "deadlineInstanceLegacyPath#voltooi",
+"req": {},
+"url": "/api/termijn/instances/{id}/voltooi",
+"verb": "POST"
+},
+{
+"name": "caseTerms#index",
+"req": {},
+"url": "/api/cases/{caseId}/terms",
+"verb": "GET"
+},
+{
+"name": "caseTerms#citizen",
+"req": {},
+"url": "/api/cases/{caseId}/terms/citizen",
+"verb": "GET"
+},
+{
+"name": "caseTerms#requestInformation",
+"req": {},
+"url": "/api/cases/{caseId}/information-request",
+"verb": "POST"
+},
+{
+"name": "caseTerms#receiveInformation",
+"req": {},
+"url": "/api/cases/{caseId}/information-request/received",
+"verb": "POST"
+},
+{
+"name": "caseTerms#aanvullingsverzoeken",
+"req": {},
+"url": "/api/cases/{caseId}/aanvullingsverzoeken",
+"verb": "GET"
+},
+{
+"name": "caseTerms#workloadAge",
+"req": {},
+"url": "/api/deadlines/reports/open-workload-age",
+"verb": "GET"
+},
+{
+"name": "caseTerms#workloadAgeLegacyPath",
+"req": {},
+"url": "/api/termijn/reports/open-workload-age",
+"verb": "GET"
+},
+{
+"name": "dataSubjectRequest#preview",
+"req": {},
+"url": "/api/cases/{caseId}/avg/erasure-preview",
+"verb": "POST"
+},
+{
+"name": "dataSubjectRequest#run",
+"req": {},
+"url": "/api/cases/{caseId}/avg/erasure-run",
+"verb": "POST"
+},
+{
+"name": "dataSubjectRequest#requestExport",
+"req": {},
+"url": "/api/cases/{caseId}/avg/subject-export",
+"verb": "POST"
+},
+{
+"name": "dataSubjectRequest#exportState",
+"req": {},
+"url": "/api/cases/{caseId}/avg/subject-export",
+"verb": "GET"
+},
+{
+"name": "termijnDefinitie#index",
+"req": {},
+"url": "/api/deadlines/definitions",
+"verb": "GET"
+},
+{
+"name": "termijnDefinitie#calendar",
+"req": {},
+"url": "/api/deadlines/calendar",
+"verb": "GET"
+},
+{
+"name": "termijnDefinitie#create",
+"req": {},
+"url": "/api/deadlines/definitions",
+"verb": "POST"
+},
+{
+"name": "termijnDefinitie#update",
+"req": {},
+"url": "/api/deadlines/definitions/{id}",
+"verb": "PATCH"
+},
+{
+"name": "termijnDefinitie#indexLegacyPath",
+"req": {},
+"url": "/api/termijn/definities",
+"verb": "GET"
+},
+{
+"name": "termijnDefinitie#calendarLegacyPath",
+"req": {},
+"url": "/api/termijn/calendar",
+"verb": "GET"
+},
+{
+"name": "termijnDefinitie#createLegacyPath",
+"req": {},
+"url": "/api/termijn/definities",
+"verb": "POST"
+},
+{
+"name": "termijnDefinitie#updateLegacyPath",
+"req": {},
+"url": "/api/termijn/definities/{id}",
+"verb": "PATCH"
+},
+{
+"name": "accrualNotice#register",
+"req": {},
+"url": "/api/notices-of-default",
+"verb": "POST"
+},
+{
+"name": "accrualNotice#show",
+"req": {},
+"url": "/api/notices-of-default/{id}",
+"verb": "GET"
+},
+{
+"name": "caseNoticesOfDefault#index",
+"req": {},
+"url": "/api/cases/{caseId}/notices-of-default",
+"verb": "GET"
+},
+{
+"name": "accruingAmount#show",
+"req": {},
+"url": "/api/accruing-amounts/{id}",
+"verb": "GET"
+},
+{
+"name": "accruingAmount#settle",
+"req": {},
+"url": "/api/accruing-amounts/{id}/settle",
+"verb": "POST"
+},
+{
+"name": "payout#prepare",
+"req": {},
+"url": "/api/accruing-amounts/{id}/payout",
+"verb": "POST"
+},
+{
+"name": "accruingAmount#objection",
+"req": {},
+"url": "/api/accruing-amounts/{id}/objection",
+"verb": "POST"
+},
+{
+"name": "accruingAmount#reconsider",
+"req": {},
+"url": "/api/accruing-amounts/{id}/objection/reconsider",
+"verb": "POST"
+},
+{
+"name": "accrualNotice#registerLegacyPath",
+"req": {},
+"url": "/api/termijn/ingebrekestellingen",
+"verb": "POST"
+},
+{
+"name": "accrualNotice#showLegacyPath",
+"req": {},
+"url": "/api/termijn/ingebrekestellingen/{id}",
+"verb": "GET"
+},
+{
+"name": "accruingAmount#showLegacyPath",
+"req": {},
+"url": "/api/termijn/dwangsom/{id}",
+"verb": "GET"
+},
+{
+"name": "accruingAmount#settleLegacyPath",
+"req": {},
+"url": "/api/termijn/dwangsom/{id}/beschikking",
+"verb": "POST"
+},
+{
+"name": "payout#prepareLegacyPath",
+"req": {},
+"url": "/api/termijn/dwangsom/{id}/uitbetaling",
+"verb": "POST"
+},
+{
+"name": "accruingAmount#objectionLegacyPath",
+"req": {},
+"url": "/api/termijn/dwangsom/{id}/bezwaar",
+"verb": "POST"
+},
+{
+"name": "accruingAmount#reconsiderLegacyPath",
+"req": {},
+"url": "/api/termijn/dwangsom/{id}/bezwaar/heroverweging",
+"verb": "POST"
+},
+{
+"name": "deadlineReporting#dashboard",
+"req": {},
+"url": "/api/deadlines/dashboard/kpi",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#quarterlyReport",
+"req": {},
+"url": "/api/deadlines/reports/quarterly",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#annualStatement",
+"req": {},
+"url": "/api/deadlines/reports/annual",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#penaltyPayments",
+"req": {},
+"url": "/api/deadlines/reports/penalty-payments",
+"verb": "GET"
+},
+{
+"name": "deadlineNotices#notices",
+"req": {},
+"url": "/api/deadlines/notices",
+"verb": "GET"
+},
+{
+"name": "deadlineEndingFirst#index",
+"req": {},
+"url": "/api/deadlines/ending-first",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#firstResponseReport",
+"req": {},
+"url": "/api/deadlines/reports/first-response",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#dashboardLegacyPath",
+"req": {},
+"url": "/api/termijn/dashboard/kpi",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#quarterlyReportLegacyPath",
+"req": {},
+"url": "/api/termijn/reports/kwartaal",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#annualStatementLegacyPath",
+"req": {},
+"url": "/api/termijn/reports/jaarrekening",
+"verb": "GET"
+},
+{
+"name": "deadlineReporting#firstResponseReportLegacyPath",
+"req": {},
+"url": "/api/termijn/reports/eerste-reactie",
+"verb": "GET"
+},
+{
+"name": "case_documents#listDossier",
+"req": {},
+"url": "/api/cases/{caseId}/dossier",
+"verb": "GET"
+},
+{
+"name": "case_documents#uploadDocument",
+"req": {},
+"url": "/api/cases/{caseId}/dossier",
+"verb": "POST"
+},
+{
+"name": "linkedDocuments#index",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/linked",
+"verb": "GET"
+},
+{
+"name": "scanVerdict#show",
+"req": {},
+"url": "/api/files/{fileId}/scan",
+"verb": "GET"
+},
+{
+"name": "savedMail#read",
+"req": {},
+"url": "/api/cases/{caseId}/files/{fileId}/read-as-message",
+"verb": "POST"
+},
+{
+"name": "caseFileEditor#open",
+"req": {},
+"url": "/api/cases/{caseId}/files/{fileId}/editor",
+"verb": "POST"
+},
+{
+"name": "caseStartingDocument#index",
+"req": {},
+"url": "/api/cases/{caseId}/starting-documents",
+"verb": "GET"
+},
+{
+"name": "caseStartingDocument#create",
+"req": {},
+"url": "/api/cases/{caseId}/starting-documents/{documentTypeId}",
+"verb": "POST"
+},
+{
+"name": "caseFileVersions#index",
+"req": {},
+"url": "/api/cases/{caseId}/files/{fileId}/versions",
+"verb": "GET"
+},
+{
+"name": "caseFileVersions#download",
+"req": {},
+"url": "/api/cases/{caseId}/files/{fileId}/versions/{revision}",
+"verb": "GET"
+},
+{
+"name": "caseFileVersions#restore",
+"req": {},
+"url": "/api/cases/{caseId}/files/{fileId}/versions/{revision}/restore",
+"verb": "POST"
+},
+{
+"name": "fileRequest#parties",
+"req": {},
+"url": "/api/cases/{caseId}/file-requests/parties",
+"verb": "GET"
+},
+{
+"name": "fileRequest#create",
+"req": {},
+"url": "/api/cases/{caseId}/file-requests",
+"verb": "POST"
+},
+{
+"name": "case_documents_download#downloadZip",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/zip",
+"verb": "POST"
+},
+{
+"name": "caseDocumentMerge#merge",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/merge",
+"verb": "POST"
+},
+{
+"name": "caseDocumentGeneration#generateDocument",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/generate",
+"verb": "POST"
+},
+{
+"name": "case_documents#linkExisting",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/{infoObjectId}/link",
+"verb": "POST"
+},
+{
+"name": "case_documents#unlinkDocument",
+"req": {},
+"url": "/api/cases/{caseId}/dossier/{infoObjectId}/link",
+"verb": "DELETE"
+},
+{
+"name": "case_documents#approvalMarkers",
+"req": {},
+"url": "/api/informatieobjecten/approval-markers",
+"verb": "GET"
+},
+{
+"name": "case_documents#bulkTransitionStatus",
+"req": {},
+"url": "/api/informatieobjecten/bulk/status",
+"verb": "POST"
+},
+{
+"name": "case_documents#bulkUpdateMetadata",
+"req": {},
+"url": "/api/informatieobjecten/bulk/metadata",
+"verb": "POST"
+},
+{
+"name": "documentCopy#bulkCopy",
+"req": {},
+"url": "/api/informatieobjecten/bulk/copy",
+"verb": "POST"
+},
+{
+"name": "case_documents#transitionStatus",
+"req": {},
+"url": "/api/informatieobjecten/{infoObjectId}/status",
+"verb": "PATCH"
+},
+{
+"name": "documentAccessException#update",
+"req": {},
+"url": "/api/informatieobjecten/{infoObjectId}/access-exception",
+"verb": "PUT"
+},
+{
+"name": "documentAccessException#destroy",
+"req": {},
+"url": "/api/informatieobjecten/{infoObjectId}/access-exception",
+"verb": "DELETE"
+},
+{
+"name": "case_documents#updateMetadata",
+"req": {},
+"url": "/api/informatieobjecten/{infoObjectId}",
+"verb": "PATCH"
+},
+{
+"name": "case_documents_download#downloadFile",
+"req": {},
+"url": "/api/objects/{register}/{schema}/{objectId}/files/{fileId}/download",
+"verb": "GET"
+},
+{
+"name": "case_documents_download#downloadZgwDocumenten",
+"req": {},
+"url": "/api/informatieobjecten/{uuid}/download",
+"verb": "GET"
+},
+{
+"name": "catalogue#objectTypes",
+"req": {},
+"url": "/api/catalogue/object-types",
+"verb": "GET"
+},
+{
+"name": "caseObjectTypes#index",
+"req": {},
+"url": "/api/case-objects/types",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "storePackage#index",
+"req": {},
+"url": "/api/store/packages",
+"verb": "GET"
+},
+{
+"name": "storePackage#install",
+"req": {
+"id": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/packages/{id}/install",
+"verb": "POST"
+},
+{
+"name": "store#getSettings",
+"req": {},
+"url": "/api/store/settings",
+"verb": "GET"
+},
+{
+"name": "store#saveSettings",
+"req": {},
+"url": "/api/store/settings",
+"verb": "PUT"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "municipalRoleSet#roles",
+"req": {},
+"url": "/api/starter/roles",
+"verb": "GET"
+},
+{
+"name": "municipalRoleSet#adoptRoles",
+"req": {},
+"url": "/api/starter/roles/adopt",
+"verb": "POST"
+},
+{
+"name": "municipalRoleSet#undoRoles",
+"req": {},
+"url": "/api/starter/roles/undo",
+"verb": "POST"
+},
+{
+"name": "starterContent#shipped",
+"req": {},
+"url": "/api/starter/shipped/{schema}",
+"verb": "GET"
+},
+{
+"name": "starterContent#adoptShipped",
+"req": {},
+"url": "/api/starter/shipped/{schema}/{id}/adopt",
+"verb": "POST"
+},
+{
+"name": "starterContent#retire",
+"req": {},
+"url": "/api/starter/case-types/{caseTypeId}/retire",
+"verb": "POST"
+},
+{
+"name": "starterContent#restore",
+"req": {},
+"url": "/api/starter/case-types/{caseTypeId}/restore",
+"verb": "POST"
+},
+{
+"name": "starterContent#copyDomain",
+"req": {},
+"url": "/api/starter/domains/{domainId}/copy",
+"verb": "POST"
+},
+{
+"name": "starterContent#stepUsedBy",
+"req": {},
+"url": "/api/starter/steps/{stepId}/used-by",
+"verb": "GET"
+},
+{
+"name": "starterContent#deleteStep",
+"req": {},
+"url": "/api/starter/steps/{stepId}",
+"verb": "DELETE"
+},
+{
+"name": "starterContent#saveStep",
+"req": {},
+"url": "/api/starter/case-types/{caseTypeId}/steps",
+"verb": "POST"
+},
+{
+"name": "templateStart#caseTemplates",
+"req": {},
+"url": "/api/case-templates",
+"verb": "GET"
+},
+{
+"name": "templateStart#startFromTemplate",
+"req": {},
+"url": "/api/case-templates/{templateId}/start",
+"verb": "POST"
+},
+{
+"name": "templateStart#contentTemplates",
+"req": {},
+"url": "/api/content-templates/{kind}",
+"verb": "GET"
+},
+{
+"name": "connectionTest#testStufEndpoint",
+"req": {},
+"url": "/api/connections/stuf/{endpointId}/test",
+"verb": "POST"
+},
+{
+"name": "dashboard#publicPage",
+"req": {
+"path": ".+"
+},
+"url": "/public/{path}",
+"verb": "GET"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

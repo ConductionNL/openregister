@@ -1,0 +1,1957 @@
+[
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericDashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "unpublishedOverview#unpublished",
+"req": {},
+"url": "/api/dashboard/unpublished",
+"verb": "GET"
+},
+{
+"name": "catalogi#index",
+"req": {},
+"url": "/api/catalogi",
+"verb": "GET"
+},
+{
+"name": "catalogi#show",
+"req": {},
+"url": "/api/catalogi/{id}",
+"verb": "GET"
+},
+{
+"name": "changes#changes",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/changes",
+"verb": "GET"
+},
+{
+"name": "sitemap#index",
+"req": {},
+"url": "/api/{catalogSlug}/sitemaps/{categoryCode}",
+"verb": "GET"
+},
+{
+"name": "sitemap#sitemap",
+"req": {},
+"url": "/api/{catalogSlug}/sitemaps/{categoryCode}/publications",
+"verb": "GET"
+},
+{
+"name": "sitemap#diwooReport",
+"req": {},
+"url": "/api/{catalogSlug}/sitemaps/{categoryCode}/validate",
+"verb": "GET"
+},
+{
+"name": "dcat#validate",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/dcat/validate",
+"verb": "GET"
+},
+{
+"name": "dcat#donlReport",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/dcat/donl-validate",
+"verb": "GET"
+},
+{
+"name": "ooapi#validate",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/validate",
+"verb": "GET"
+},
+{
+"name": "feedConsumer#index",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers",
+"verb": "GET"
+},
+{
+"name": "feedConsumer#create",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers",
+"verb": "POST"
+},
+{
+"name": "feedConsumer#generateKey",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers/{id}/keys",
+"verb": "POST"
+},
+{
+"name": "feedConsumer#revokeKey",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers/{id}/keys/{keyId}/revoke",
+"verb": "POST"
+},
+{
+"name": "feedConsumer#disable",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers/{id}/disable",
+"verb": "POST"
+},
+{
+"name": "feedConsumer#signedInReaders",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/consumers/{id}/signed-in-readers",
+"verb": "PUT"
+},
+{
+"name": "robots#index",
+"req": {},
+"url": "/api/robots.txt",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "GET"
+},
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericPreferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericPreferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "settings#getPublishingOptions",
+"req": {},
+"url": "/api/settings/publishing",
+"verb": "GET"
+},
+{
+"name": "settings#updatePublishingOptions",
+"req": {},
+"url": "/api/settings/publishing",
+"verb": "POST"
+},
+{
+"name": "settings#getSyncOptions",
+"req": {},
+"url": "/api/settings/sync",
+"verb": "GET"
+},
+{
+"name": "settings#updateSyncOptions",
+"req": {},
+"url": "/api/settings/sync",
+"verb": "POST"
+},
+{
+"name": "settings#getVersionInfo",
+"req": {},
+"url": "/api/settings/version",
+"verb": "GET"
+},
+{
+"name": "instanceMode#getInstanceMode",
+"req": {},
+"url": "/api/settings/instance-mode",
+"verb": "GET"
+},
+{
+"name": "instanceMode#updateInstanceMode",
+"req": {},
+"url": "/api/settings/instance-mode",
+"verb": "POST"
+},
+{
+"name": "settings#manualImport",
+"req": {},
+"url": "/api/settings/import",
+"verb": "POST"
+},
+{
+"name": "retention#queueSummary",
+"req": {},
+"url": "/api/retention/queue",
+"verb": "GET"
+},
+{
+"name": "retention#getDefaults",
+"req": {},
+"url": "/api/retention/defaults",
+"verb": "GET"
+},
+{
+"name": "retention#setDefaults",
+"req": {},
+"url": "/api/retention/defaults",
+"verb": "POST"
+},
+{
+"name": "retention#decide",
+"req": {},
+"url": "/api/retention/publications/{id}/decision",
+"verb": "POST"
+},
+{
+"name": "retention#exportReport",
+"req": {},
+"url": "/api/retention/report",
+"verb": "GET"
+},
+{
+"name": "woo#weigeringsgronden",
+"req": {},
+"url": "/api/woo/weigeringsgronden",
+"verb": "GET"
+},
+{
+"name": "woo#categories",
+"req": {},
+"url": "/api/woo/categories",
+"verb": "GET"
+},
+{
+"name": "valueListChoices#publicCategories",
+"req": {},
+"url": "/api/woo/categories/public",
+"verb": "GET"
+},
+{
+"name": "valueListChoices#index",
+"req": {},
+"url": "/api/woo/value-list-choices",
+"verb": "GET"
+},
+{
+"name": "valueListChoices#update",
+"req": {},
+"url": "/api/woo/value-list-choices",
+"verb": "PUT"
+},
+{
+"name": "valueListChoices#reorder",
+"req": {},
+"url": "/api/woo/value-list-choices/order",
+"verb": "PUT"
+},
+{
+"name": "valueListChoices#organisationType",
+"req": {},
+"url": "/api/woo/organisation-type",
+"verb": "GET"
+},
+{
+"name": "valueListChoices#setOrganisationType",
+"req": {},
+"url": "/api/woo/organisation-type",
+"verb": "PUT"
+},
+{
+"name": "organisationActivation#index",
+"req": {},
+"url": "/api/woo/organisations",
+"verb": "GET"
+},
+{
+"name": "organisationActivation#active",
+"req": {},
+"url": "/api/woo/organisations/active",
+"verb": "GET"
+},
+{
+"name": "organisationActivation#publishers",
+"req": {},
+"url": "/api/woo/organisations/publishers",
+"verb": "GET"
+},
+{
+"name": "organisationActivation#update",
+"req": {},
+"url": "/api/woo/organisations/activation",
+"verb": "PUT"
+},
+{
+"name": "annualReport#availability",
+"req": {},
+"url": "/api/reports/annual",
+"verb": "GET"
+},
+{
+"name": "valueLists#index",
+"req": {},
+"url": "/api/value-lists",
+"verb": "GET"
+},
+{
+"name": "documentsoorten#index",
+"req": {},
+"url": "/api/woo/documentsoorten",
+"verb": "GET"
+},
+{
+"name": "handlingTypes#index",
+"req": {},
+"url": "/api/woo/documenthandelingen",
+"verb": "GET"
+},
+{
+"name": "dcat#licences",
+"req": {},
+"url": "/api/dcat/licences",
+"verb": "GET"
+},
+{
+"name": "woo#createBatch",
+"req": {},
+"url": "/api/woo/batches",
+"verb": "POST"
+},
+{
+"name": "woo#getBatch",
+"req": {},
+"url": "/api/woo/batches/{batchId}",
+"verb": "GET"
+},
+{
+"name": "woo#updateAssessment",
+"req": {},
+"url": "/api/woo/batches/{batchId}/documents/{docId}",
+"verb": "PUT"
+},
+{
+"name": "woo#verifyRedaction",
+"req": {},
+"url": "/api/woo/batches/{batchId}/documents/{docId}/verify-redaction",
+"verb": "POST"
+},
+{
+"name": "woo#markReadyForReview",
+"req": {},
+"url": "/api/woo/batches/{batchId}/ready-for-review",
+"verb": "POST"
+},
+{
+"name": "woo#inventarislijst",
+"req": {},
+"url": "/api/woo/batches/{batchId}/inventarislijst",
+"verb": "GET"
+},
+{
+"name": "woo#publishBatch",
+"req": {},
+"url": "/api/woo/batches/{batchId}/publish",
+"verb": "POST"
+},
+{
+"name": "batchReview#publicPreview",
+"req": {},
+"url": "/api/woo/batches/{batchId}/public-preview",
+"verb": "GET"
+},
+{
+"name": "batchReview#previewSeen",
+"req": {},
+"url": "/api/woo/batches/{batchId}/preview-seen",
+"verb": "POST"
+},
+{
+"name": "batchReview#approve",
+"req": {},
+"url": "/api/woo/batches/{batchId}/approve",
+"verb": "POST"
+},
+{
+"name": "batchReview#reject",
+"req": {},
+"url": "/api/woo/batches/{batchId}/reject",
+"verb": "POST"
+},
+{
+"name": "batchReview#sendBack",
+"req": {},
+"url": "/api/woo/assessments/{assessmentId}/send-back",
+"verb": "POST"
+},
+{
+"name": "wooReadiness#report",
+"req": {},
+"url": "/api/woo/readiness",
+"verb": "GET"
+},
+{
+"name": "wooReadiness#run",
+"req": {},
+"url": "/api/woo/readiness/run",
+"verb": "POST"
+},
+{
+"name": "pipelineIncidents#index",
+"req": {},
+"url": "/api/woo/incidents",
+"verb": "GET"
+},
+{
+"name": "federationBroadcasts#index",
+"req": {},
+"url": "/api/federation/broadcasts",
+"verb": "GET"
+},
+{
+"name": "pipelineIncidents#setGroup",
+"req": {},
+"url": "/api/woo/incidents/group",
+"verb": "PUT"
+},
+{
+"name": "harvestFeed#index",
+"req": {},
+"url": "/api/harvest/feeds",
+"verb": "GET"
+},
+{
+"name": "harvestFeed#create",
+"req": {},
+"url": "/api/harvest/feeds",
+"verb": "POST"
+},
+{
+"name": "harvestFeed#update",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/harvest/feeds/{id}",
+"verb": "PUT"
+},
+{
+"name": "harvestFeed#destroy",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/harvest/feeds/{id}",
+"verb": "DELETE"
+},
+{
+"name": "harvestFeed#status",
+"req": {
+"id": "\\d+"
+},
+"url": "/api/harvest/feeds/{id}/status",
+"verb": "GET"
+},
+{
+"name": "publiccodeHarvest#status",
+"req": {},
+"url": "/api/settings/publiccode-harvest",
+"verb": "GET"
+},
+{
+"name": "publiccodeHarvest#setup",
+"req": {},
+"url": "/api/settings/publiccode-harvest/setup",
+"verb": "POST"
+},
+{
+"name": "publiccodeHarvest#enable",
+"req": {},
+"url": "/api/settings/publiccode-harvest/enable",
+"verb": "POST"
+},
+{
+"name": "publiccodeHarvest#disable",
+"req": {},
+"url": "/api/settings/publiccode-harvest/disable",
+"verb": "POST"
+},
+{
+"name": "publiccodeHarvest#run",
+"req": {},
+"url": "/api/settings/publiccode-harvest/run",
+"verb": "POST"
+},
+{
+"name": "councilHarvest#status",
+"req": {},
+"url": "/api/settings/council-harvest",
+"verb": "GET"
+},
+{
+"name": "councilHarvest#setup",
+"req": {},
+"url": "/api/settings/council-harvest/setup",
+"verb": "POST"
+},
+{
+"name": "councilHarvest#enable",
+"req": {},
+"url": "/api/settings/council-harvest/enable",
+"verb": "POST"
+},
+{
+"name": "councilHarvest#disable",
+"req": {},
+"url": "/api/settings/council-harvest/disable",
+"verb": "POST"
+},
+{
+"name": "councilHarvest#publishOnArrival",
+"req": {},
+"url": "/api/settings/council-harvest/publish-on-arrival",
+"verb": "POST"
+},
+{
+"name": "councilHarvest#run",
+"req": {},
+"url": "/api/settings/council-harvest/run",
+"verb": "POST"
+},
+{
+"name": "wooRegistration#show",
+"req": {},
+"url": "/api/woo/registration",
+"verb": "GET"
+},
+{
+"name": "publishRights#show",
+"req": {},
+"url": "/api/settings/publish-rights",
+"verb": "GET"
+},
+{
+"name": "capabilityRights#index",
+"req": {},
+"url": "/api/settings/capability-rights",
+"verb": "GET"
+},
+{
+"name": "capabilityRights#update",
+"req": {
+"verb": "[A-Za-z]+"
+},
+"url": "/api/settings/capability-rights/{verb}",
+"verb": "PUT"
+},
+{
+"name": "wooRegistration#request",
+"req": {},
+"url": "/api/woo/registration",
+"verb": "POST"
+},
+{
+"name": "wooRegistration#confirm",
+"req": {},
+"url": "/api/woo/registration/confirm",
+"verb": "POST"
+},
+{
+"name": "community#setStatus",
+"req": {},
+"url": "/api/status",
+"verb": "POST"
+},
+{
+"name": "noticeBoard#banners",
+"req": {},
+"url": "/api/banners",
+"verb": "GET"
+},
+{
+"name": "noticeBoard#dismissBanner",
+"req": {},
+"url": "/api/banners/dismiss",
+"verb": "POST"
+},
+{
+"name": "noticeBoard#saveNoticeBoard",
+"req": {},
+"url": "/api/notice-boards",
+"verb": "POST"
+},
+{
+"name": "noticeBoard#saveNotice",
+"req": {},
+"url": "/api/notices",
+"verb": "POST"
+},
+{
+"name": "publicationRules#previewRule",
+"req": {},
+"url": "/api/publication-rules/preview",
+"verb": "POST"
+},
+{
+"name": "publicationRules#validateDecision",
+"req": {},
+"url": "/api/publication-rules/validate-decision",
+"verb": "POST"
+},
+{
+"name": "depublication#depublish",
+"req": {},
+"url": "/api/publications/depublish",
+"verb": "POST"
+},
+{
+"name": "depublication#acknowledgeWithdrawal",
+"req": {},
+"url": "/api/publications/depublish/acknowledge",
+"verb": "POST"
+},
+{
+"name": "publicationLifecycle#index",
+"req": {},
+"url": "/api/publications/lifecycle",
+"verb": "GET"
+},
+{
+"name": "readyPublications#index",
+"req": {},
+"url": "/api/publications/ready",
+"verb": "GET"
+},
+{
+"name": "publicationState#visibility",
+"req": {},
+"url": "/api/publications/{id}/visibility",
+"verb": "GET"
+},
+{
+"name": "publicationState#publish",
+"req": {},
+"url": "/api/publications/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "embargoLift#lift",
+"req": {},
+"url": "/api/publications/{id}/lift-embargo",
+"verb": "POST"
+},
+{
+"name": "errorReport#create",
+"req": {},
+"url": "/api/publications/{id}/error-reports",
+"verb": "POST"
+},
+{
+"name": "errorReport#preflightedCors",
+"req": {},
+"url": "/api/publications/{id}/error-reports",
+"verb": "OPTIONS"
+},
+{
+"name": "publicationState#withdraw",
+"req": {},
+"url": "/api/publications/{id}/withdraw",
+"verb": "POST"
+},
+{
+"name": "draftPurge#destroy",
+"req": {},
+"url": "/api/publications/{id}/draft",
+"verb": "DELETE"
+},
+{
+"name": "publicationState#unlist",
+"req": {},
+"url": "/api/publications/{id}/unlist",
+"verb": "POST"
+},
+{
+"name": "publicationState#relist",
+"req": {},
+"url": "/api/publications/{id}/list",
+"verb": "POST"
+},
+{
+"name": "publishedTableEdit#index",
+"req": {},
+"url": "/api/publications/{id}/tables",
+"verb": "GET"
+},
+{
+"name": "publishedTableEdit#create",
+"req": {},
+"url": "/api/publications/{id}/tables",
+"verb": "POST"
+},
+{
+"name": "publishedTableEdit#updateDictionary",
+"req": {},
+"url": "/api/publications/{id}/tables/{tableId}/dictionary",
+"verb": "PUT"
+},
+{
+"name": "publishedTableEdit#retry",
+"req": {},
+"url": "/api/publications/{id}/tables/{tableId}/retry",
+"verb": "POST"
+},
+{
+"name": "datasetViewEdit#index",
+"req": {},
+"url": "/api/publications/{id}/tables/{tableId}/views",
+"verb": "GET"
+},
+{
+"name": "datasetViewEdit#save",
+"req": {},
+"url": "/api/publications/{id}/tables/{tableId}/views",
+"verb": "POST"
+},
+{
+"name": "datasetViewEdit#remove",
+"req": {},
+"url": "/api/publications/{id}/tables/{tableId}/views/{viewId}",
+"verb": "DELETE"
+},
+{
+"name": "publicationState#withdrawFile",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/publications/{id}/files/{fileId}/withdraw",
+"verb": "POST"
+},
+{
+"name": "publicationState#republishFile",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/publications/{id}/files/{fileId}/republish",
+"verb": "POST"
+},
+{
+"name": "plainSummary#assistant",
+"req": {},
+"url": "/api/plain-summary/assistant",
+"verb": "GET"
+},
+{
+"name": "plainSummary#draft",
+"req": {},
+"url": "/api/publications/{id}/plain-summary-draft",
+"verb": "POST"
+},
+{
+"name": "plainSummary#poll",
+"req": {
+"taskId": "\\d+"
+},
+"url": "/api/publications/{id}/plain-summary-draft/{taskId}",
+"verb": "GET"
+},
+{
+"name": "plainSummary#accept",
+"req": {},
+"url": "/api/publications/{id}/plain-summary",
+"verb": "POST"
+},
+{
+"name": "publicationDisclosure#announce",
+"req": {},
+"url": "/api/publications/announce",
+"verb": "POST"
+},
+{
+"name": "metadataSuggestion#index",
+"req": {},
+"url": "/api/publications/{id}/metadata-suggestions",
+"verb": "GET"
+},
+{
+"name": "metadataSuggestion#create",
+"req": {},
+"url": "/api/publications/{id}/metadata-suggestions",
+"verb": "POST"
+},
+{
+"name": "metadataSuggestion#accept",
+"req": {},
+"url": "/api/metadata-suggestions/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "metadataSuggestion#reject",
+"req": {},
+"url": "/api/metadata-suggestions/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "attachmentReading#index",
+"req": {},
+"url": "/api/publications/{id}/attachment-readings",
+"verb": "GET"
+},
+{
+"name": "attachmentReading#readAgain",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/publications/{id}/attachment-readings/{fileId}/read-again",
+"verb": "POST"
+},
+{
+"name": "publicationDisclosure#publishedCollections",
+"req": {},
+"url": "/api/published-collections",
+"verb": "GET"
+},
+{
+"name": "publicationDisclosure#savePublishedCollections",
+"req": {},
+"url": "/api/published-collections",
+"verb": "POST"
+},
+{
+"name": "inspection#open",
+"req": {},
+"url": "/api/inspections",
+"verb": "POST"
+},
+{
+"name": "commentPeriod#open",
+"req": {},
+"url": "/api/comment-periods",
+"verb": "POST"
+},
+{
+"name": "obligation#index",
+"req": {},
+"url": "/api/obligations",
+"verb": "GET"
+},
+{
+"name": "serviceCatalogue#unavailableEntries",
+"req": {},
+"url": "/api/service-catalogue/unavailable",
+"verb": "GET"
+},
+{
+"name": "serviceCatalogue#importCaseType",
+"req": {},
+"url": "/api/case-types/import",
+"verb": "POST"
+},
+{
+"name": "serviceCatalogue#previewResync",
+"req": {},
+"url": "/api/case-types/{id}/resync",
+"verb": "GET"
+},
+{
+"name": "serviceCatalogue#applyResync",
+"req": {},
+"url": "/api/case-types/{id}/resync",
+"verb": "POST"
+},
+{
+"name": "dcat#preflightedCors",
+"req": {},
+"url": "/api/dcat",
+"verb": "OPTIONS"
+},
+{
+"name": "dcat#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/dcat",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/organizations",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/organizations/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/programs",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/programs/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses/{courseId}/offerings",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/offerings/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "catalogi#preflightedCors",
+"req": {},
+"url": "/api/catalogi",
+"verb": "OPTIONS"
+},
+{
+"name": "catalogi#preflightedCors",
+"req": {},
+"url": "/api/catalogi/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "glossary#preflightedCors",
+"req": {},
+"url": "/api/glossary",
+"verb": "OPTIONS"
+},
+{
+"name": "glossary#preflightedCors",
+"req": {},
+"url": "/api/glossary/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "themes#preflightedCors",
+"req": {},
+"url": "/api/themes",
+"verb": "OPTIONS"
+},
+{
+"name": "themes#preflightedCors",
+"req": {},
+"url": "/api/themes/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "themes#preflightedCors",
+"req": {},
+"url": "/api/themes/{id}/publications",
+"verb": "OPTIONS"
+},
+{
+"name": "directory#preflightedCors",
+"req": {},
+"url": "/api/directory",
+"verb": "OPTIONS"
+},
+{
+"name": "community#preflightedCors",
+"req": {},
+"url": "/api/status",
+"verb": "OPTIONS"
+},
+{
+"name": "community#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/feeds/{catalogSlug}",
+"verb": "OPTIONS"
+},
+{
+"name": "community#preflightedCors",
+"req": {},
+"url": "/api/markup/render",
+"verb": "OPTIONS"
+},
+{
+"name": "publicationRules#preflightedCors",
+"req": {},
+"url": "/api/publications/search",
+"verb": "OPTIONS"
+},
+{
+"name": "inspection#preflightedCors",
+"req": {},
+"url": "/api/inspections/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "serviceCatalogue#preflightedCors",
+"req": {},
+"url": "/api/service-catalogue",
+"verb": "OPTIONS"
+},
+{
+"name": "serviceCatalogue#preflightedCors",
+"req": {},
+"url": "/api/case-types/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "listings#preflightedCors",
+"req": {},
+"url": "/api/listings",
+"verb": "OPTIONS"
+},
+{
+"name": "listings#preflightedCors",
+"req": {},
+"url": "/api/listings/sync",
+"verb": "OPTIONS"
+},
+{
+"name": "listings#preflightedCors",
+"req": {},
+"url": "/api/listings/add",
+"verb": "OPTIONS"
+},
+{
+"name": "listings#preflightedCors",
+"req": {},
+"url": "/api/listings/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search/{id}/attachments",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search/{id}/download",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search/{id}/uses",
+"verb": "OPTIONS"
+},
+{
+"name": "search#preflightedCors",
+"req": {},
+"url": "/api/search/{id}/used",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications/{id}/attachments",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications/{id}/download",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications/{id}/uses",
+"verb": "OPTIONS"
+},
+{
+"name": "federation#preflightedCors",
+"req": {},
+"url": "/api/federation/publications/{id}/used",
+"verb": "OPTIONS"
+},
+{
+"name": "apiDocumentation#index",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "dcat#instance",
+"req": {},
+"url": "/api/dcat",
+"verb": "GET"
+},
+{
+"name": "dcat#donlRegistration",
+"req": {},
+"url": "/api/dcat/donl-registration",
+"verb": "GET"
+},
+{
+"name": "dcat#recordDonlRegistration",
+"req": {},
+"url": "/api/dcat/donl-registration",
+"verb": "POST"
+},
+{
+"name": "dcat#catalog",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/dcat",
+"verb": "GET"
+},
+{
+"name": "schemaOrg#catalog",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/schema",
+"verb": "GET"
+},
+{
+"name": "schemaOrg#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/schema",
+"verb": "OPTIONS"
+},
+{
+"name": "ooapi#organizations",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/organizations",
+"verb": "GET"
+},
+{
+"name": "ooapi#organization",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/organizations/{id}",
+"verb": "GET"
+},
+{
+"name": "ooapi#programs",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/programs",
+"verb": "GET"
+},
+{
+"name": "ooapi#program",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/programs/{id}",
+"verb": "GET"
+},
+{
+"name": "ooapi#courseOfferings",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses/{courseId}/offerings",
+"verb": "GET"
+},
+{
+"name": "ooapi#courses",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses",
+"verb": "GET"
+},
+{
+"name": "ooapi#course",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/courses/{id}",
+"verb": "GET"
+},
+{
+"name": "ooapi#offering",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{catalogSlug}/ooapi/v5/offerings/{id}",
+"verb": "GET"
+},
+{
+"name": "glossary#index",
+"req": {},
+"url": "/api/glossary",
+"verb": "GET"
+},
+{
+"name": "glossary#show",
+"req": {},
+"url": "/api/glossary/{id}",
+"verb": "GET"
+},
+{
+"name": "themes#index",
+"req": {},
+"url": "/api/themes",
+"verb": "GET"
+},
+{
+"name": "themes#show",
+"req": {},
+"url": "/api/themes/{id}",
+"verb": "GET"
+},
+{
+"name": "themes#publications",
+"req": {},
+"url": "/api/themes/{id}/publications",
+"verb": "GET"
+},
+{
+"name": "directory#index",
+"req": {},
+"url": "/api/directory",
+"verb": "GET"
+},
+{
+"name": "directory#update",
+"req": {},
+"url": "/api/directory",
+"verb": "POST"
+},
+{
+"name": "listings#index",
+"req": {},
+"url": "/api/listings",
+"verb": "GET"
+},
+{
+"name": "listings#create",
+"req": {},
+"url": "/api/listings",
+"verb": "POST"
+},
+{
+"name": "listings#synchronise",
+"req": {},
+"url": "/api/listings/sync",
+"verb": "POST"
+},
+{
+"name": "listings#add",
+"req": {},
+"url": "/api/listings/add",
+"verb": "POST"
+},
+{
+"name": "listings#show",
+"req": {},
+"url": "/api/listings/{id}",
+"verb": "GET"
+},
+{
+"name": "listings#update",
+"req": {},
+"url": "/api/listings/{id}",
+"verb": "PUT"
+},
+{
+"name": "listings#destroy",
+"req": {},
+"url": "/api/listings/{id}",
+"verb": "DELETE"
+},
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericMetrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "stats#publication",
+"req": {},
+"url": "/api/publications/{id}/stats",
+"verb": "GET"
+},
+{
+"name": "stats#catalog",
+"req": {
+"slug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{slug}/stats",
+"verb": "GET"
+},
+{
+"name": "stats#quality",
+"req": {
+"slug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{slug}/quality",
+"verb": "GET"
+},
+{
+"name": "stats#publicationQuality",
+"req": {
+"slug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{slug}/publications/{id}/quality",
+"verb": "GET"
+},
+{
+"name": "stats#export",
+"req": {
+"slug": "[A-Za-z0-9-]+"
+},
+"url": "/api/catalogs/{slug}/stats/export",
+"verb": "GET"
+},
+{
+"name": "stats#series",
+"req": {},
+"url": "/api/stats/series",
+"verb": "GET"
+},
+{
+"name": "stats#top",
+"req": {},
+"url": "/api/stats/top",
+"verb": "GET"
+},
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericHealth#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "community#statusPage",
+"req": {},
+"url": "/api/status",
+"verb": "GET"
+},
+{
+"name": "community#feed",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/feeds/{catalogSlug}",
+"verb": "GET"
+},
+{
+"name": "community#renderMarkup",
+"req": {},
+"url": "/api/markup/render",
+"verb": "POST"
+},
+{
+"name": "publicationRules#publicSearch",
+"req": {},
+"url": "/api/publications/search",
+"verb": "POST"
+},
+{
+"name": "inspection#follow",
+"req": {},
+"url": "/api/inspections/{id}",
+"verb": "GET"
+},
+{
+"name": "commentPeriod#show",
+"req": {},
+"url": "/api/comment-periods/{id}",
+"verb": "GET"
+},
+{
+"name": "serviceCatalogue#index",
+"req": {},
+"url": "/api/service-catalogue",
+"verb": "GET"
+},
+{
+"name": "serviceCatalogue#caseType",
+"req": {},
+"url": "/api/case-types/{id}",
+"verb": "GET"
+},
+{
+"name": "search#index",
+"req": {},
+"url": "/api/search",
+"verb": "GET"
+},
+{
+"name": "search#show",
+"req": {},
+"url": "/api/search/{id}",
+"verb": "GET"
+},
+{
+"name": "search#attachments",
+"req": {},
+"url": "/api/search/{id}/attachments",
+"verb": "GET"
+},
+{
+"name": "search#download",
+"req": {},
+"url": "/api/search/{id}/download",
+"verb": "GET"
+},
+{
+"name": "search#uses",
+"req": {},
+"url": "/api/search/{id}/uses",
+"verb": "GET"
+},
+{
+"name": "search#used",
+"req": {},
+"url": "/api/search/{id}/used",
+"verb": "GET"
+},
+{
+"name": "federation#publications",
+"req": {},
+"url": "/api/federation/publications",
+"verb": "GET"
+},
+{
+"name": "federation#publication",
+"req": {},
+"url": "/api/federation/publications/{id}",
+"verb": "GET"
+},
+{
+"name": "federation#publicationUses",
+"req": {},
+"url": "/api/federation/publications/{id}/uses",
+"verb": "GET"
+},
+{
+"name": "federation#publicationUsed",
+"req": {},
+"url": "/api/federation/publications/{id}/used",
+"verb": "GET"
+},
+{
+"name": "federation#publicationAttachments",
+"req": {},
+"url": "/api/federation/publications/{id}/attachments",
+"verb": "GET"
+},
+{
+"name": "federation#publicationDownload",
+"req": {},
+"url": "/api/federation/publications/{id}/download",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#config",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "setup#action",
+"req": {
+"actionId": "[a-z-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "portalCollection#addItem",
+"req": {},
+"url": "/api/portal/collections/items",
+"verb": "POST"
+},
+{
+"name": "portalCollection#removeItem",
+"req": {},
+"url": "/api/portal/collections/items/remove",
+"verb": "POST"
+},
+{
+"name": "portalCollection#view",
+"req": {},
+"url": "/api/portal/collections/view",
+"verb": "POST"
+},
+{
+"name": "portalCollection#note",
+"req": {},
+"url": "/api/portal/collections/note",
+"verb": "POST"
+},
+{
+"name": "portalCollection#share",
+"req": {},
+"url": "/api/portal/collections/share",
+"verb": "POST"
+},
+{
+"name": "portalCollection#unshare",
+"req": {},
+"url": "/api/portal/collections/unshare",
+"verb": "POST"
+},
+{
+"name": "portalCollection#delete",
+"req": {},
+"url": "/api/portal/collections/delete",
+"verb": "POST"
+},
+{
+"name": "portalSavedSearch#save",
+"req": {},
+"url": "/api/portal/saved-searches",
+"verb": "POST"
+},
+{
+"name": "portalSavedSearch#pause",
+"req": {},
+"url": "/api/portal/saved-searches/pause",
+"verb": "POST"
+},
+{
+"name": "portalSavedSearch#delete",
+"req": {},
+"url": "/api/portal/saved-searches/delete",
+"verb": "POST"
+},
+{
+"name": "sharedCollection#show",
+"req": {
+"token": "[0-9a-f-]{36}\\.[0-9a-f]{48}"
+},
+"url": "/api/collections/shared/{token}",
+"verb": "GET"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}",
+"verb": "OPTIONS"
+},
+{
+"name": "changes#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/changes",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/uses",
+"verb": "OPTIONS"
+},
+{
+"name": "publishedTable#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/rows",
+"verb": "OPTIONS"
+},
+{
+"name": "publishedTable#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/dictionary",
+"verb": "OPTIONS"
+},
+{
+"name": "datasetView#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/views",
+"verb": "OPTIONS"
+},
+{
+"name": "datasetView#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/views/{viewId}/data",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/used",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/attachments",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/download",
+"verb": "OPTIONS"
+},
+{
+"name": "publicDocument#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"documentId": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/documents/{documentId}",
+"verb": "OPTIONS"
+},
+{
+"name": "publicDocument#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"documentId": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/documents/{documentId}/diwoo",
+"verb": "OPTIONS"
+},
+{
+"name": "publicationVersion#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions",
+"verb": "OPTIONS"
+},
+{
+"name": "publicationVersion#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"version": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions/{version}",
+"verb": "OPTIONS"
+},
+{
+"name": "publicationVersion#preflightedCors",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"fileId": "[0-9]+",
+"version": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions/{version}/documents/{fileId}",
+"verb": "OPTIONS"
+},
+{
+"name": "publications#index",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}",
+"verb": "GET"
+},
+{
+"name": "publications#show",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}",
+"verb": "GET"
+},
+{
+"name": "publications#uses",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/uses",
+"verb": "GET"
+},
+{
+"name": "publishedTable#rows",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/rows",
+"verb": "GET"
+},
+{
+"name": "publishedTable#dictionary",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/dictionary",
+"verb": "GET"
+},
+{
+"name": "datasetView#index",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/views",
+"verb": "GET"
+},
+{
+"name": "datasetView#data",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{publicationId}/tables/{tableId}/views/{viewId}/data",
+"verb": "GET"
+},
+{
+"name": "publications#used",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/used",
+"verb": "GET"
+},
+{
+"name": "publications#attachments",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/attachments",
+"verb": "GET"
+},
+{
+"name": "publications#download",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/download",
+"verb": "GET"
+},
+{
+"name": "publicDocument#show",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"documentId": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/documents/{documentId}",
+"verb": "GET"
+},
+{
+"name": "publicDocument#diwoo",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"documentId": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/documents/{documentId}/diwoo",
+"verb": "GET"
+},
+{
+"name": "publicationVersion#index",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions",
+"verb": "GET"
+},
+{
+"name": "publicationVersion#show",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"version": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions/{version}",
+"verb": "GET"
+},
+{
+"name": "publicationVersion#document",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"fileId": "[0-9]+",
+"version": "[0-9]+"
+},
+"url": "/api/{catalogSlug}/{id}/versions/{version}/documents/{fileId}",
+"verb": "GET"
+},
+{
+"name": "ui#catalogi",
+"req": {},
+"url": "/catalogi",
+"verb": "GET"
+},
+{
+"name": "ui#publicationsIndex",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+"
+},
+"url": "/publications/{catalogSlug}",
+"verb": "GET"
+},
+{
+"name": "ui#publicationsPage",
+"req": {
+"catalogSlug": "[A-Za-z0-9-]+",
+"id": "[A-Za-z0-9-]+"
+},
+"url": "/publications/{catalogSlug}/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#search",
+"req": {},
+"url": "/search",
+"verb": "GET"
+},
+{
+"name": "ui#federatedPublication",
+"req": {
+"id": "[A-Za-z0-9-]+"
+},
+"url": "/federation/publications/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#organizations",
+"req": {},
+"url": "/organizations",
+"verb": "GET"
+},
+{
+"name": "ui#themes",
+"req": {},
+"url": "/themes",
+"verb": "GET"
+},
+{
+"name": "ui#glossary",
+"req": {},
+"url": "/glossary",
+"verb": "GET"
+},
+{
+"name": "ui#directory",
+"req": {},
+"url": "/directory",
+"verb": "GET"
+},
+{
+"name": "valueLists#page",
+"req": {},
+"url": "/value-lists",
+"verb": "GET"
+},
+{
+"name": "OCA\\OpenCatalogi\\AppHost\\Controller\\GenericDashboard#catchAll",
+"req": {
+"path": ".+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

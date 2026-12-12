@@ -1,0 +1,1635 @@
+[
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "fullExport#start",
+"req": {},
+"url": "/api/export/full",
+"verb": "POST"
+},
+{
+"name": "fullExport#latest",
+"req": {},
+"url": "/api/export/full",
+"verb": "GET"
+},
+{
+"name": "fullExport#download",
+"req": {},
+"url": "/api/export/full/{name}",
+"verb": "GET"
+},
+{
+"name": "caseSystem#status",
+"req": {},
+"url": "/api/case-system/status",
+"verb": "GET"
+},
+{
+"name": "caseSystem#linkCase",
+"req": {},
+"url": "/api/agenda-items/{id}/case",
+"verb": "POST"
+},
+{
+"name": "caseSystem#listDocuments",
+"req": {},
+"url": "/api/agenda-items/{id}/case-documents",
+"verb": "GET"
+},
+{
+"name": "caseSystem#fetchDocuments",
+"req": {},
+"url": "/api/agenda-items/{id}/case-documents",
+"verb": "POST"
+},
+{
+"name": "caseSystem#send",
+"req": {},
+"url": "/api/meetings/{id}/case-system/send",
+"verb": "POST"
+},
+{
+"name": "caseSystem#resend",
+"req": {},
+"url": "/api/case-exchange-records/{id}/resend",
+"verb": "POST"
+},
+{
+"name": "roomSystem#meeting",
+"req": {},
+"url": "/api/meetings/{id}/room-system",
+"verb": "GET"
+},
+{
+"name": "roomSystem#apply",
+"req": {},
+"url": "/api/room-system-messages/{id}/apply",
+"verb": "POST"
+},
+{
+"name": "roomSystem#floor",
+"req": {},
+"url": "/api/meetings/{id}/room-system/floor",
+"verb": "POST"
+},
+{
+"name": "exportBundle#formats",
+"req": {},
+"url": "/api/exports/decision-bundle/formats",
+"verb": "GET"
+},
+{
+"name": "exportBundle#create",
+"req": {},
+"url": "/api/exports/decision-bundle",
+"verb": "POST"
+},
+{
+"name": "plannedAgendaReport#create",
+"req": {},
+"url": "/api/planned-agenda/report",
+"verb": "POST"
+},
+{
+"name": "settings#getPublicationConfig",
+"req": {},
+"url": "/api/settings/publication-config",
+"verb": "GET"
+},
+{
+"name": "settings#setPublicationConfig",
+"req": {},
+"url": "/api/settings/publication-config",
+"verb": "PUT"
+},
+{
+"name": "decisionTypes#update",
+"req": {},
+"url": "/api/settings/decision-types",
+"verb": "PUT"
+},
+{
+"name": "roleRights#index",
+"req": {},
+"url": "/api/settings/role-rights",
+"verb": "GET"
+},
+{
+"name": "roleRights#update",
+"req": {},
+"url": "/api/settings/role-rights",
+"verb": "PUT"
+},
+{
+"name": "publication#publish",
+"req": {},
+"url": "/api/publications",
+"verb": "POST"
+},
+{
+"name": "publication#withdraw",
+"req": {},
+"url": "/api/publications/{recordId}/withdraw",
+"verb": "POST"
+},
+{
+"name": "publication#rectify",
+"req": {},
+"url": "/api/publications/{recordId}/rectify",
+"verb": "POST"
+},
+{
+"name": "theme#timeline",
+"req": {},
+"url": "/api/themes/{id}/timeline",
+"verb": "GET"
+},
+{
+"name": "accessibility#scan",
+"req": {},
+"url": "/api/accessibility/scan",
+"verb": "POST"
+},
+{
+"name": "approvalRoute#instantiate",
+"req": {},
+"url": "/api/approval-routes/instantiate",
+"verb": "POST"
+},
+{
+"name": "approvalRoute#record",
+"req": {},
+"url": "/api/approval-routes/actions",
+"verb": "POST"
+},
+{
+"name": "approvalRoute#clearance",
+"req": {},
+"url": "/api/approval-routes/clearance",
+"verb": "GET"
+},
+{
+"name": "approvalRoute#steps",
+"req": {},
+"url": "/api/approval-routes/steps",
+"verb": "GET"
+},
+{
+"name": "processTemplate#index",
+"req": {},
+"url": "/api/process-templates",
+"verb": "GET"
+},
+{
+"name": "processTemplate#validate",
+"req": {},
+"url": "/api/process-templates/validate",
+"verb": "POST"
+},
+{
+"name": "processTemplate#create",
+"req": {},
+"url": "/api/process-templates",
+"verb": "POST"
+},
+{
+"name": "processTemplate#show",
+"req": {},
+"url": "/api/process-templates/{id}",
+"verb": "GET"
+},
+{
+"name": "processTemplate#update",
+"req": {},
+"url": "/api/process-templates/{id}",
+"verb": "PUT"
+},
+{
+"name": "processTemplate#duplicate",
+"req": {},
+"url": "/api/process-templates/{id}/duplicate",
+"verb": "POST"
+},
+{
+"name": "processTemplate#destroy",
+"req": {},
+"url": "/api/process-templates/{id}",
+"verb": "DELETE"
+},
+{
+"name": "actionItem#create",
+"req": {},
+"url": "/api/action-items",
+"verb": "POST"
+},
+{
+"name": "actionItem#update",
+"req": {
+"uid": "[^/]+"
+},
+"url": "/api/action-items/{uid}",
+"verb": "PUT"
+},
+{
+"name": "actionItem#destroy",
+"req": {
+"uid": "[^/]+"
+},
+"url": "/api/action-items/{uid}",
+"verb": "DELETE"
+},
+{
+"name": "memberPathway#assignGroups",
+"req": {},
+"url": "/api/member-onboardings/{id}/assign-groups",
+"verb": "POST"
+},
+{
+"name": "memberPathway#deliverInductionPack",
+"req": {},
+"url": "/api/member-onboardings/{id}/induction-pack",
+"verb": "POST"
+},
+{
+"name": "memberPathway#revokeGroups",
+"req": {},
+"url": "/api/member-offboardings/{id}/revoke-groups",
+"verb": "POST"
+},
+{
+"name": "memberPathway#turnoverSuggestions",
+"req": {},
+"url": "/api/governance-bodies/{bodyId}/turnover/suggestions",
+"verb": "POST"
+},
+{
+"name": "memberPathway#confirmTurnover",
+"req": {},
+"url": "/api/governance-bodies/{bodyId}/turnover/confirm",
+"verb": "POST"
+},
+{
+"name": "stepDownSchedule#export",
+"req": {},
+"url": "/api/governance-bodies/{bodyId}/step-down-schedule/export",
+"verb": "GET"
+},
+{
+"name": "memberImport#groups",
+"req": {},
+"url": "/api/member-import/groups",
+"verb": "GET"
+},
+{
+"name": "memberImport#groupMembers",
+"req": {},
+"url": "/api/member-import/groups/{groupId}/members",
+"verb": "GET"
+},
+{
+"name": "memberImport#match",
+"req": {},
+"url": "/api/member-import/match",
+"verb": "POST"
+},
+{
+"name": "analytics#getMyItems",
+"req": {},
+"url": "/api/analytics/action-items/my-items",
+"verb": "GET"
+},
+{
+"name": "liveMeeting#recordLiveDecision",
+"req": {},
+"url": "/api/meetings/{meetingId}/live-decisions",
+"verb": "POST"
+},
+{
+"name": "minutes#generateDraft",
+"req": {},
+"url": "/api/minutes/{minutesId}/generate-draft",
+"verb": "POST"
+},
+{
+"name": "minutes#transition",
+"req": {},
+"url": "/api/minutes/{minutesId}/transition",
+"verb": "POST"
+},
+{
+"name": "minutes#generateALVDraft",
+"req": {},
+"url": "/api/minutes/{minutesId}/generate-alv",
+"verb": "POST"
+},
+{
+"name": "minutes#distributeALVMinutes",
+"req": {},
+"url": "/api/minutes/{minutesId}/distribute",
+"verb": "POST"
+},
+{
+"name": "minutes#extractActionItems",
+"req": {},
+"url": "/api/minutes/{minutesId}/extract-action-items",
+"verb": "POST"
+},
+{
+"name": "minutes#saveExtractedActionItems",
+"req": {},
+"url": "/api/minutes/{minutesId}/save-extracted-action-items",
+"verb": "POST"
+},
+{
+"name": "minutes#submitForApproval",
+"req": {},
+"url": "/api/minutes/{minutesId}/submit-for-approval",
+"verb": "POST"
+},
+{
+"name": "minutesCorrection#addCorrection",
+"req": {},
+"url": "/api/minutes/{minutesId}/corrections",
+"verb": "POST"
+},
+{
+"name": "minutesCorrection#resolveCorrection",
+"req": {},
+"url": "/api/minutes/{minutesId}/corrections/{correctionId}",
+"verb": "PUT"
+},
+{
+"name": "minutes#reject",
+"req": {},
+"url": "/api/minutes/{minutesId}/reject",
+"verb": "POST"
+},
+{
+"name": "minutes#generateDocument",
+"req": {},
+"url": "/api/minutes/{minutesId}/generate-document",
+"verb": "POST"
+},
+{
+"name": "worksCouncilConsultation#generateResponseDocument",
+"req": {},
+"url": "/api/works-council-consultations/{id}/response-document",
+"verb": "POST"
+},
+{
+"name": "meeting#proofPackage",
+"req": {},
+"url": "/api/meetings/{id}/proof-package",
+"verb": "POST"
+},
+{
+"name": "transcription#sources",
+"req": {},
+"url": "/api/meetings/{meetingId}/transcription/sources",
+"verb": "GET"
+},
+{
+"name": "transcription#attach",
+"req": {},
+"url": "/api/meetings/{meetingId}/transcription/attach",
+"verb": "POST"
+},
+{
+"name": "transcription#transcribe",
+"req": {},
+"url": "/api/transcripts/{transcriptId}/transcribe",
+"verb": "POST"
+},
+{
+"name": "transcription#realign",
+"req": {},
+"url": "/api/transcripts/{transcriptId}/re-align",
+"verb": "POST"
+},
+{
+"name": "recording#play",
+"req": {},
+"url": "/api/transcripts/{transcriptId}/recording",
+"verb": "GET"
+},
+{
+"name": "transcription#generateDraft",
+"req": {},
+"url": "/api/transcripts/{transcriptId}/generate-draft",
+"verb": "POST"
+},
+{
+"name": "transcription#retentionConfig",
+"req": {},
+"url": "/api/governance-bodies/{bodyId}/retention-config",
+"verb": "PUT"
+},
+{
+"name": "decision#publish",
+"req": {},
+"url": "/api/decisions/{decisionId}/publish",
+"verb": "POST"
+},
+{
+"name": "decision#withdraw",
+"req": {},
+"url": "/api/decisions/{decisionId}/withdraw",
+"verb": "POST"
+},
+{
+"name": "decision#transition",
+"req": {},
+"url": "/api/decisions/{decisionId}/transition",
+"verb": "POST"
+},
+{
+"name": "decision#transitions",
+"req": {},
+"url": "/api/decisions/{decisionId}/transitions",
+"verb": "GET"
+},
+{
+"name": "urgentProcedure#declareUrgency",
+"req": {},
+"url": "/api/decisions/{decisionId}/urgency",
+"verb": "POST"
+},
+{
+"name": "urgentProcedure#expeditedRound",
+"req": {},
+"url": "/api/decisions/{decisionId}/expedited-round",
+"verb": "POST"
+},
+{
+"name": "urgentProcedure#reported",
+"req": {},
+"url": "/api/decisions/{decisionId}/urgency/reported",
+"verb": "POST"
+},
+{
+"name": "decisionAuthority#show",
+"req": {},
+"url": "/api/decisions/{decisionId}/authority",
+"verb": "GET"
+},
+{
+"name": "meeting#lifecycle",
+"req": {},
+"url": "/api/meetings/{id}/lifecycle",
+"verb": "POST"
+},
+{
+"name": "meeting#transitions",
+"req": {},
+"url": "/api/meetings/{id}/transitions",
+"verb": "GET"
+},
+{
+"name": "meeting#createSeries",
+"req": {},
+"url": "/api/meetings/{id}/series",
+"verb": "POST"
+},
+{
+"name": "meeting#assemblePackage",
+"req": {},
+"url": "/api/meetings/{id}/package",
+"verb": "POST"
+},
+{
+"name": "boardBook#compile",
+"req": {},
+"url": "/api/meetings/{id}/board-book",
+"verb": "POST"
+},
+{
+"name": "boardBook#status",
+"req": {},
+"url": "/api/meetings/{id}/board-book/status",
+"verb": "GET"
+},
+{
+"name": "meeting#myRoles",
+"req": {},
+"url": "/api/meetings/{meetingId}/my-roles",
+"verb": "GET"
+},
+{
+"name": "guestInvitation#invite",
+"req": {},
+"url": "/api/meetings/{id}/guests",
+"verb": "POST"
+},
+{
+"name": "governingDocument#inForce",
+"req": {},
+"url": "/api/governing-documents/{id}/in-force",
+"verb": "GET"
+},
+{
+"name": "governingDocument#citedBy",
+"req": {},
+"url": "/api/governing-documents/{id}/cited-by",
+"verb": "GET"
+},
+{
+"name": "governingDocument#publicView",
+"req": {},
+"url": "/api/public/governing-documents/{id}",
+"verb": "GET"
+},
+{
+"name": "mandateSubstitution#seats",
+"req": {},
+"url": "/api/meetings/{meetingId}/seats",
+"verb": "GET"
+},
+{
+"name": "mandateSubstitution#substitute",
+"req": {},
+"url": "/api/meetings/{meetingId}/substitutions",
+"verb": "POST"
+},
+{
+"name": "mandateSubstitution#endSubstitution",
+"req": {},
+"url": "/api/meetings/{meetingId}/substitutions/{id}/end",
+"verb": "POST"
+},
+{
+"name": "paperConversion#convert",
+"req": {},
+"url": "/api/papers/{schema}/{objectId}/{fileId}/convert",
+"verb": "POST"
+},
+{
+"name": "paper#view",
+"req": {},
+"url": "/api/papers/{schema}/{objectId}/{fileId}/view",
+"verb": "GET"
+},
+{
+"name": "confidentialityRestriction#impose",
+"req": {},
+"url": "/api/confidentiality/restrictions/impose",
+"verb": "POST"
+},
+{
+"name": "confidentialityRestriction#ratify",
+"req": {},
+"url": "/api/confidentiality/restrictions/{id}/ratify",
+"verb": "POST"
+},
+{
+"name": "confidentialityRestriction#lift",
+"req": {},
+"url": "/api/confidentiality/restrictions/{id}/lift",
+"verb": "POST"
+},
+{
+"name": "confidentialityRestriction#views",
+"req": {},
+"url": "/api/confidentiality/restrictions/{id}/views",
+"verb": "GET"
+},
+{
+"name": "confidentialReader#create",
+"req": {},
+"url": "/api/agenda-items/{id}/readers",
+"verb": "POST"
+},
+{
+"name": "confidentialReader#destroy",
+"req": {},
+"url": "/api/agenda-items/{id}/readers/{personId}",
+"verb": "DELETE"
+},
+{
+"name": "paperSummary#create",
+"req": {},
+"url": "/api/agenda-items/{id}/paper-summaries",
+"verb": "POST"
+},
+{
+"name": "paperSummary#availability",
+"req": {},
+"url": "/api/paper-summaries/availability",
+"verb": "GET"
+},
+{
+"name": "teams_meeting#status",
+"req": {},
+"url": "/api/meetings/{meetingId}/teams-meeting",
+"verb": "GET"
+},
+{
+"name": "teams_meeting#create",
+"req": {},
+"url": "/api/meetings/{meetingId}/teams-meeting",
+"verb": "POST"
+},
+{
+"name": "broadcast#status",
+"req": {},
+"url": "/api/meetings/{meetingId}/broadcast",
+"verb": "GET"
+},
+{
+"name": "broadcast#test",
+"req": {},
+"url": "/api/meetings/{meetingId}/broadcast/test",
+"verb": "POST"
+},
+{
+"name": "broadcast#testResult",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/test-result",
+"verb": "POST"
+},
+{
+"name": "broadcast#start",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/start",
+"verb": "POST"
+},
+{
+"name": "broadcast#pause",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/pause",
+"verb": "POST"
+},
+{
+"name": "broadcast#resume",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/resume",
+"verb": "POST"
+},
+{
+"name": "broadcast#stop",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/stop",
+"verb": "POST"
+},
+{
+"name": "broadcast#captions",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/captions",
+"verb": "POST"
+},
+{
+"name": "broadcast#releaseCaptions",
+"req": {},
+"url": "/api/meeting-broadcasts/{id}/captions/{language}/release",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#create",
+"req": {},
+"url": "/api/speaking-requests",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#approve",
+"req": {},
+"url": "/api/speaking-requests/{id}/approve",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#reject",
+"req": {},
+"url": "/api/speaking-requests/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#refer",
+"req": {},
+"url": "/api/speaking-requests/{id}/refer",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#outcome",
+"req": {},
+"url": "/api/speaking-requests/{id}/outcome",
+"verb": "POST"
+},
+{
+"name": "speakingRequest#agenda",
+"req": {},
+"url": "/api/meetings/{meetingId}/speaking-slots",
+"verb": "GET"
+},
+{
+"name": "speakingRequest#publicAgenda",
+"req": {},
+"url": "/api/meetings/{meetingId}/speaking-slots/public",
+"verb": "GET"
+},
+{
+"name": "speakingRequest#queue",
+"req": {},
+"url": "/api/meetings/{meetingId}/speaking-queue",
+"verb": "GET"
+},
+{
+"name": "agenda#publish",
+"req": {},
+"url": "/api/agendas/{meetingId}/publish",
+"verb": "POST"
+},
+{
+"name": "agenda#revise",
+"req": {},
+"url": "/api/agendas/{meetingId}/revise",
+"verb": "PUT"
+},
+{
+"name": "agenda#advanceBobPhase",
+"req": {},
+"url": "/api/agenda-items/{id}/bob-phase",
+"verb": "PUT"
+},
+{
+"name": "agenda#processHamerstukken",
+"req": {},
+"url": "/api/agendas/{meetingId}/hamerstukken",
+"verb": "POST"
+},
+{
+"name": "agenda#reorder",
+"req": {},
+"url": "/api/agendas/{meetingId}/reorder",
+"verb": "PUT"
+},
+{
+"name": "agenda#formality",
+"req": {},
+"url": "/api/agendas/{meetingId}/items/{itemId}/formality",
+"verb": "PUT"
+},
+{
+"name": "agenda#currentItem",
+"req": {},
+"url": "/api/agendas/{meetingId}/current-item",
+"verb": "PUT"
+},
+{
+"name": "commitment#addProgress",
+"req": {},
+"url": "/api/commitments/{id}/progress",
+"verb": "POST"
+},
+{
+"name": "motion#transition",
+"req": {},
+"url": "/api/motions/{id}/transition",
+"verb": "POST"
+},
+{
+"name": "motion#transitions",
+"req": {},
+"url": "/api/motions/{id}/transitions",
+"verb": "GET"
+},
+{
+"name": "motion#coSignRequest",
+"req": {},
+"url": "/api/motions/{id}/co-sign-request",
+"verb": "POST"
+},
+{
+"name": "motion#coSignConfirm",
+"req": {},
+"url": "/api/motions/{id}/co-sign-confirm",
+"verb": "POST"
+},
+{
+"name": "motion#budgetImpact",
+"req": {},
+"url": "/api/motions/{id}/budget-impact",
+"verb": "POST"
+},
+{
+"name": "motion#amendmentTransition",
+"req": {},
+"url": "/api/amendments/{id}/transition",
+"verb": "POST"
+},
+{
+"name": "motion#amendmentOrder",
+"req": {},
+"url": "/api/motions/{id}/amendment-order",
+"verb": "POST"
+},
+{
+"name": "voting#open",
+"req": {},
+"url": "/api/voting-rounds",
+"verb": "POST"
+},
+{
+"name": "voting#cast",
+"req": {},
+"url": "/api/voting-rounds/{id}/cast",
+"verb": "POST"
+},
+{
+"name": "voting#close",
+"req": {},
+"url": "/api/voting-rounds/{id}/close",
+"verb": "POST"
+},
+{
+"name": "paperVote#record",
+"req": {},
+"url": "/api/voting-rounds/{id}/recorded-votes",
+"verb": "POST"
+},
+{
+"name": "changeRecommendation#accept",
+"req": {},
+"url": "/api/change-recommendations/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "changeRecommendation#reject",
+"req": {},
+"url": "/api/change-recommendations/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "voting#publish",
+"req": {},
+"url": "/api/voting-rounds/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "voting#tally",
+"req": {},
+"url": "/api/voting-rounds/{id}/tally",
+"verb": "POST"
+},
+{
+"name": "votingRoundLive#liveTally",
+"req": {},
+"url": "/api/voting-rounds/{id}/live-tally",
+"verb": "GET"
+},
+{
+"name": "namedVotes#record",
+"req": {},
+"url": "/api/voting-rounds/{id}/named-votes",
+"verb": "POST"
+},
+{
+"name": "voteBreakdown#show",
+"req": {},
+"url": "/api/voting-rounds/{id}/breakdown",
+"verb": "GET"
+},
+{
+"name": "votingRecord#forPerson",
+"req": {},
+"url": "/api/people/{personId}/voting-record",
+"verb": "GET"
+},
+{
+"name": "memberCompetence#createCompetence",
+"req": {},
+"url": "/api/competences",
+"verb": "POST"
+},
+{
+"name": "memberCompetence#updateCompetence",
+"req": {},
+"url": "/api/competences/{id}",
+"verb": "PUT"
+},
+{
+"name": "memberCompetence#record",
+"req": {},
+"url": "/api/member-competences",
+"verb": "POST"
+},
+{
+"name": "memberCompetence#update",
+"req": {},
+"url": "/api/member-competences/{id}",
+"verb": "PUT"
+},
+{
+"name": "memberCompetence#confirm",
+"req": {},
+"url": "/api/member-competences/{id}/confirm",
+"verb": "POST"
+},
+{
+"name": "archivalDossier#form",
+"req": {},
+"url": "/api/meetings/{meetingId}/archival-dossier",
+"verb": "POST"
+},
+{
+"name": "archivalDossier#assemble",
+"req": {},
+"url": "/api/dossiers/{id}/assemble",
+"verb": "POST"
+},
+{
+"name": "archivalDossier#close",
+"req": {},
+"url": "/api/dossiers/{id}/close",
+"verb": "POST"
+},
+{
+"name": "dossierDisposition#show",
+"req": {},
+"url": "/api/dossiers/{id}/disposition",
+"verb": "GET"
+},
+{
+"name": "dossierDisposition#propose",
+"req": {},
+"url": "/api/dossiers/{id}/disposition",
+"verb": "POST"
+},
+{
+"name": "dossierDisposition#outcome",
+"req": {},
+"url": "/api/dossiers/{id}/outcome",
+"verb": "POST"
+},
+{
+"name": "dossierDisposition#certificate",
+"req": {},
+"url": "/api/dossiers/{id}/certificate",
+"verb": "POST"
+},
+{
+"name": "dossierDisposition#category",
+"req": {},
+"url": "/api/dossiers/{id}/category",
+"verb": "PUT"
+},
+{
+"name": "votingRoundProxies#show",
+"req": {},
+"url": "/api/voting-rounds/{id}/proxy",
+"verb": "GET"
+},
+{
+"name": "voting#proxy",
+"req": {},
+"url": "/api/voting-rounds/{id}/proxy",
+"verb": "POST"
+},
+{
+"name": "voting#revokeProxy",
+"req": {},
+"url": "/api/voting-rounds/{id}/proxy",
+"verb": "DELETE"
+},
+{
+"name": "voting#permissions",
+"req": {},
+"url": "/api/meetings/{meetingId}/voting-permissions",
+"verb": "GET"
+},
+{
+"name": "voting#globalPermissions",
+"req": {},
+"url": "/api/voting-permissions",
+"verb": "GET"
+},
+{
+"name": "votingBehaviour#getStats",
+"req": {},
+"url": "/api/voting-behaviour/{participantId}",
+"verb": "GET"
+},
+{
+"name": "projection#publicState",
+"req": {},
+"url": "/api/voting-rounds/{id}/public-state",
+"verb": "GET"
+},
+{
+"name": "motion#forward",
+"req": {},
+"url": "/api/motions/{id}/forward",
+"verb": "POST"
+},
+{
+"name": "citizenAdvice#open",
+"req": {},
+"url": "/api/motions/{id}/citizen-advice/open",
+"verb": "POST"
+},
+{
+"name": "citizenAdvice#close",
+"req": {},
+"url": "/api/motions/{id}/citizen-advice/close",
+"verb": "POST"
+},
+{
+"name": "conflictOfInterest#declare",
+"req": {},
+"url": "/api/conflicts",
+"verb": "POST"
+},
+{
+"name": "conflictOfInterest#forMember",
+"req": {},
+"url": "/api/members/{id}/conflicts",
+"verb": "GET"
+},
+{
+"name": "conflictOfInterest#recordAction",
+"req": {},
+"url": "/api/conflicts/{id}/action",
+"verb": "PUT"
+},
+{
+"name": "auditLog#index",
+"req": {},
+"url": "/api/audit-log",
+"verb": "GET"
+},
+{
+"name": "auditLog#verify",
+"req": {},
+"url": "/api/audit-log/{id}/verify",
+"verb": "GET"
+},
+{
+"name": "auditLog#export",
+"req": {},
+"url": "/api/audit-log/export",
+"verb": "GET"
+},
+{
+"name": "eIDASSignature#initiate",
+"req": {},
+"url": "/api/minutes/{minutesId}/eidas/initiate",
+"verb": "POST"
+},
+{
+"name": "eIDASSignature#verify",
+"req": {},
+"url": "/api/minutes/{minutesId}/eidas/verify",
+"verb": "POST"
+},
+{
+"name": "eIDASSignature#finalize",
+"req": {},
+"url": "/api/minutes/{minutesId}/eidas/finalize",
+"verb": "POST"
+},
+{
+"name": "eIDASSignature#certStatus",
+"req": {},
+"url": "/api/eidas/validate-cert",
+"verb": "POST"
+},
+{
+"name": "onboarding#updateStep",
+"req": {
+"index": "\\d+",
+"kind": "onboarding|offboarding"
+},
+"url": "/api/onboarding/{kind}/{id}/steps/{index}",
+"verb": "PUT"
+},
+{
+"name": "signing#send",
+"req": {},
+"url": "/api/signing/{subjectType}/{subjectId}/send",
+"verb": "POST"
+},
+{
+"name": "signing#collect",
+"req": {},
+"url": "/api/signing/{subjectType}/{subjectId}/collect",
+"verb": "POST"
+},
+{
+"name": "proxyVote#index",
+"req": {},
+"url": "/api/proxies",
+"verb": "GET"
+},
+{
+"name": "proxyVote#suspend",
+"req": {},
+"url": "/api/proxies/{id}/suspend",
+"verb": "PUT"
+},
+{
+"name": "proxyVote#revoke",
+"req": {},
+"url": "/api/proxies/{id}",
+"verb": "DELETE"
+},
+{
+"name": "boardEvaluation#respond",
+"req": {},
+"url": "/api/board-evaluations/{id}/respond",
+"verb": "POST"
+},
+{
+"name": "boardEvaluation#close",
+"req": {},
+"url": "/api/board-evaluations/{id}/close",
+"verb": "POST"
+},
+{
+"name": "boardEvaluation#publish",
+"req": {},
+"url": "/api/board-evaluations/{id}/publish",
+"verb": "POST"
+},
+{
+"name": "boardEvaluation#report",
+"req": {},
+"url": "/api/board-evaluations/{id}/report",
+"verb": "POST"
+},
+{
+"name": "governanceReport#generate",
+"req": {},
+"url": "/api/governance-reports",
+"verb": "POST"
+},
+{
+"name": "governanceReport#index",
+"req": {},
+"url": "/api/governance-reports",
+"verb": "GET"
+},
+{
+"name": "governanceReport#show",
+"req": {},
+"url": "/api/governance-reports/{id}",
+"verb": "GET"
+},
+{
+"name": "governanceReport#export",
+"req": {},
+"url": "/api/governance-reports/{id}/export/{format}",
+"verb": "GET"
+},
+{
+"name": "regulatorExport#generate",
+"req": {},
+"url": "/api/regulator-exports",
+"verb": "POST"
+},
+{
+"name": "regulatorExport#index",
+"req": {},
+"url": "/api/regulator-exports",
+"verb": "GET"
+},
+{
+"name": "regulatorExport#download",
+"req": {},
+"url": "/api/regulator-exports/{id}",
+"verb": "GET"
+},
+{
+"name": "multilingualReconciliation#queue",
+"req": {},
+"url": "/api/multilingual/queue",
+"verb": "POST"
+},
+{
+"name": "multilingualReconciliation#status",
+"req": {},
+"url": "/api/multilingual/queue",
+"verb": "GET"
+},
+{
+"name": "multilingualReconciliation#process",
+"req": {},
+"url": "/api/multilingual/queue/process",
+"verb": "POST"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "health#statusOptions",
+"req": {},
+"url": "/api/health",
+"verb": "OPTIONS"
+},
+{
+"name": "decisionTypes#index",
+"req": {},
+"url": "/api/decision-types",
+"verb": "GET"
+},
+{
+"name": "api#preflight",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}",
+"verb": "OPTIONS"
+},
+{
+"name": "api#preflightItem",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "api#index",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}",
+"verb": "GET"
+},
+{
+"name": "api#show",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}/{id}",
+"verb": "GET"
+},
+{
+"name": "ori#preflight",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/ori/v1/{resource}",
+"verb": "OPTIONS"
+},
+{
+"name": "ori#preflightItem",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/ori/v1/{resource}/{id}",
+"verb": "OPTIONS"
+},
+{
+"name": "ori#index",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/ori/v1/{resource}",
+"verb": "GET"
+},
+{
+"name": "ori#show",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/ori/v1/{resource}/{id}",
+"verb": "GET"
+},
+{
+"name": "oriFeed#meetings",
+"req": {},
+"url": "/feed/ori/meetings.rss",
+"verb": "GET"
+},
+{
+"name": "oriFeed#agendaItems",
+"req": {},
+"url": "/feed/ori/agenda-items.rss",
+"verb": "GET"
+},
+{
+"name": "oriFeed#documents",
+"req": {},
+"url": "/feed/ori/documents.rss",
+"verb": "GET"
+},
+{
+"name": "notificationPreference#show",
+"req": {},
+"url": "/api/notification-preference",
+"verb": "GET"
+},
+{
+"name": "notificationPreference#update",
+"req": {},
+"url": "/api/notification-preference",
+"verb": "PUT"
+},
+{
+"name": "engagement#capture",
+"req": {},
+"url": "/api/engagement",
+"verb": "POST"
+},
+{
+"name": "engagement#index",
+"req": {},
+"url": "/api/engagement",
+"verb": "GET"
+},
+{
+"name": "motionCoauthor#addCoauthor",
+"req": {},
+"url": "/api/motions/{id}/coauthors",
+"verb": "POST"
+},
+{
+"name": "motionCoauthor#removeCoauthor",
+"req": {},
+"url": "/api/motions/{id}/coauthors/{personId}",
+"verb": "DELETE"
+},
+{
+"name": "motionCoauthor#updateText",
+"req": {},
+"url": "/api/motions/{id}/text",
+"verb": "POST"
+},
+{
+"name": "motionCoauthor#history",
+"req": {},
+"url": "/api/motions/{id}/history",
+"verb": "GET"
+},
+{
+"name": "integration#createDecision",
+"req": {},
+"url": "/api/decisions",
+"verb": "POST"
+},
+{
+"name": "integration#getOutcome",
+"req": {},
+"url": "/api/decisions/{id}/outcome",
+"verb": "GET"
+},
+{
+"name": "integration#subscribe",
+"req": {},
+"url": "/api/decisions/{id}/subscriptions",
+"verb": "POST"
+},
+{
+"name": "api#create",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}",
+"verb": "POST"
+},
+{
+"name": "api#update",
+"req": {
+"resource": "[a-z\\-]+"
+},
+"url": "/api/{resource}/{id}",
+"verb": "PUT"
+},
+{
+"name": "participation#transitionConsultation",
+"req": {},
+"url": "/api/participation/consultations/{consultationId}/transition",
+"verb": "POST"
+},
+{
+"name": "participation#submitReaction",
+"req": {},
+"url": "/api/participation/consultations/{consultationId}/reactions",
+"verb": "POST"
+},
+{
+"name": "participation#submitAnonymousReaction",
+"req": {},
+"url": "/api/participation/public/consultations/{consultationId}/reactions",
+"verb": "POST"
+},
+{
+"name": "participation#publishConsultationResults",
+"req": {},
+"url": "/api/participation/consultations/{consultationId}/publish",
+"verb": "POST"
+},
+{
+"name": "participation#approveReaction",
+"req": {},
+"url": "/api/participation/reactions/{reactionId}/approve",
+"verb": "POST"
+},
+{
+"name": "participation#rejectReaction",
+"req": {},
+"url": "/api/participation/reactions/{reactionId}/reject",
+"verb": "POST"
+},
+{
+"name": "participation#publishReaction",
+"req": {},
+"url": "/api/participation/reactions/{reactionId}/publish",
+"verb": "POST"
+},
+{
+"name": "participationBudget#transitionBudgetRound",
+"req": {},
+"url": "/api/participation/budgets/{budgetId}/transition",
+"verb": "POST"
+},
+{
+"name": "participationBudget#submitProposal",
+"req": {},
+"url": "/api/participation/budgets/{budgetId}/proposals",
+"verb": "POST"
+},
+{
+"name": "participationBudget#publishBudgetResults",
+"req": {},
+"url": "/api/participation/budgets/{budgetId}/publish",
+"verb": "POST"
+},
+{
+"name": "participationBudget#validateProposal",
+"req": {},
+"url": "/api/participation/proposals/{proposalId}/validate",
+"verb": "POST"
+},
+{
+"name": "participationBudget#castAdvisoryVote",
+"req": {},
+"url": "/api/participation/proposals/{proposalId}/vote",
+"verb": "POST"
+},
+{
+"name": "annotation#index",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/documents/{fileId}/annotations",
+"verb": "GET"
+},
+{
+"name": "annotation#create",
+"req": {
+"fileId": "\\d+"
+},
+"url": "/api/documents/{fileId}/annotations",
+"verb": "POST"
+},
+{
+"name": "annotation#counts",
+"req": {},
+"url": "/api/meetings/{meetingId}/annotation-counts",
+"verb": "GET"
+},
+{
+"name": "closedAgendaItem#index",
+"req": {},
+"url": "/api/meetings/{meetingId}/closed-items",
+"verb": "GET"
+},
+{
+"name": "annotation#export",
+"req": {},
+"url": "/api/annotations/export",
+"verb": "GET"
+},
+{
+"name": "annotation#destroyOwn",
+"req": {},
+"url": "/api/annotations/own",
+"verb": "DELETE"
+},
+{
+"name": "annotation#update",
+"req": {},
+"url": "/api/annotations/{id}",
+"verb": "PUT"
+},
+{
+"name": "annotation#destroy",
+"req": {},
+"url": "/api/annotations/{id}",
+"verb": "DELETE"
+},
+{
+"name": "syncConflict#create",
+"req": {},
+"url": "/api/sync-conflicts",
+"verb": "POST"
+},
+{
+"name": "syncConflict#resolve",
+"req": {},
+"url": "/api/sync-conflicts/{id}/resolve",
+"verb": "POST"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

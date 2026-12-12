@@ -1,0 +1,1530 @@
+[
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "exampleSets#exampleSets",
+"req": {},
+"url": "/api/setup/example-sets",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "page#index",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "page#manifest",
+"req": {},
+"url": "/api/manifest",
+"verb": "GET"
+},
+{
+"name": "credentialVerify#verify",
+"req": {},
+"url": "/api/credentials/{id}/verify",
+"verb": "GET"
+},
+{
+"name": "credentialVerifyPage#show",
+"req": {
+"id": "[^/]+"
+},
+"url": "/verify/{id}",
+"verb": "GET"
+},
+{
+"name": "credentialVerify#verifyEuropass",
+"req": {},
+"url": "/api/credentials/{id}/verify",
+"verb": "POST"
+},
+{
+"name": "accessibilityEvidence#page",
+"req": {},
+"url": "/public/accessibility-statement",
+"verb": "GET"
+},
+{
+"name": "accessibilityEvidence#evidence",
+"req": {},
+"url": "/api/accessibility/evidence",
+"verb": "GET"
+},
+{
+"name": "credentialEuropass#download",
+"req": {},
+"url": "/api/credentials/{id}/europass",
+"verb": "GET"
+},
+{
+"name": "credentialEuropass#download",
+"req": {},
+"url": "/api/credentials/{id}/europass/download",
+"verb": "POST"
+},
+{
+"name": "credentialEuropass#create",
+"req": {},
+"url": "/api/credentials/{id}/europass",
+"verb": "POST"
+},
+{
+"name": "credential#pdf",
+"req": {},
+"url": "/api/credentials/{id}/pdf",
+"verb": "GET"
+},
+{
+"name": "credential#pdf",
+"req": {},
+"url": "/api/credentials/{id}/pdf/download",
+"verb": "POST"
+},
+{
+"name": "keyAdmin#generateKey",
+"req": {},
+"url": "/api/credentials/admin/generate-key",
+"verb": "POST"
+},
+{
+"name": "keyAdmin#keyStatus",
+"req": {},
+"url": "/api/credentials/admin/key-status",
+"verb": "GET"
+},
+{
+"name": "keyAdmin#signingKeyStatus",
+"req": {},
+"url": "/api/settings/signing-key",
+"verb": "GET"
+},
+{
+"name": "keyAdmin#rotateSigningKey",
+"req": {},
+"url": "/api/settings/signing-key/rotate",
+"verb": "POST"
+},
+{
+"name": "cmi5KeyAdmin#generateKey",
+"req": {},
+"url": "/api/cmi5/admin/generate-key",
+"verb": "POST"
+},
+{
+"name": "cmi5KeyAdmin#keyStatus",
+"req": {},
+"url": "/api/cmi5/admin/key-status",
+"verb": "GET"
+},
+{
+"name": "cmi5Launch#launch",
+"req": {},
+"url": "/api/lessons/{lessonId}/cmi5-launch",
+"verb": "POST"
+},
+{
+"name": "lessonPackage#file",
+"req": {
+"path": ".+"
+},
+"url": "/api/lessons/{lessonId}/package/{path}",
+"verb": "GET"
+},
+{
+"name": "cmi5Launch#fetch",
+"req": {},
+"url": "/api/cmi5/fetch/{code}",
+"verb": "POST"
+},
+{
+"name": "lrs#postStatements",
+"req": {},
+"url": "/api/lrs/statements",
+"verb": "POST"
+},
+{
+"name": "lrs#getStatements",
+"req": {},
+"url": "/api/lrs/statements",
+"verb": "GET"
+},
+{
+"name": "lrsDocument#getState",
+"req": {},
+"url": "/api/lrs/activities/state",
+"verb": "GET"
+},
+{
+"name": "lrsDocument#putState",
+"req": {},
+"url": "/api/lrs/activities/state",
+"verb": "PUT"
+},
+{
+"name": "lrsDocument#postState",
+"req": {},
+"url": "/api/lrs/activities/state",
+"verb": "POST"
+},
+{
+"name": "lrsDocument#deleteState",
+"req": {},
+"url": "/api/lrs/activities/state",
+"verb": "DELETE"
+},
+{
+"name": "lrsDocument#getAgentProfile",
+"req": {},
+"url": "/api/lrs/agents/profile",
+"verb": "GET"
+},
+{
+"name": "lrsDocument#putAgentProfile",
+"req": {},
+"url": "/api/lrs/agents/profile",
+"verb": "PUT"
+},
+{
+"name": "lrsDocument#postAgentProfile",
+"req": {},
+"url": "/api/lrs/agents/profile",
+"verb": "POST"
+},
+{
+"name": "lrsDocument#deleteAgentProfile",
+"req": {},
+"url": "/api/lrs/agents/profile",
+"verb": "DELETE"
+},
+{
+"name": "aiTranslationReview#index",
+"req": {},
+"url": "/api/l10n/ai-translated",
+"verb": "GET"
+},
+{
+"name": "aiTranslationReview#reviewed",
+"req": {},
+"url": "/api/l10n/ai-translated/reviewed",
+"verb": "POST"
+},
+{
+"name": "auditPackExport#export",
+"req": {},
+"url": "/api/compliance/audit/export",
+"verb": "POST"
+},
+{
+"name": "complianceRollup#departments",
+"req": {},
+"url": "/api/compliance/departments",
+"verb": "GET"
+},
+{
+"name": "complianceRollup#regulations",
+"req": {},
+"url": "/api/compliance/coverage-by-regulation",
+"verb": "GET"
+},
+{
+"name": "complianceRollup#assignRegulation",
+"req": {},
+"url": "/api/compliance/regulations/{id}/assign",
+"verb": "POST"
+},
+{
+"name": "regulationAssignPreview#preview",
+"req": {},
+"url": "/api/compliance/regulations/{id}/assign/preview",
+"verb": "GET"
+},
+{
+"name": "qtiImport#import",
+"req": {},
+"url": "/api/assessment/qti-import",
+"verb": "POST"
+},
+{
+"name": "qtiExport#export",
+"req": {},
+"url": "/api/assessment/qti-export",
+"verb": "GET"
+},
+{
+"name": "coursePackageImport#import",
+"req": {},
+"url": "/api/course-management/course-package-import",
+"verb": "POST"
+},
+{
+"name": "coursePackageExport#export",
+"req": {},
+"url": "/api/course-management/course-package-export",
+"verb": "GET"
+},
+{
+"name": "courseSharing#share",
+"req": {},
+"url": "/api/course-management/course-package-share",
+"verb": "POST"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9\\-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "lessonOnboarding#folder",
+"req": {},
+"url": "/api/lesson-onboarding/folder",
+"verb": "GET"
+},
+{
+"name": "lessonOnboarding#setFolder",
+"req": {},
+"url": "/api/lesson-onboarding/folder",
+"verb": "PUT"
+},
+{
+"name": "lessonOnboarding#import",
+"req": {},
+"url": "/api/lesson-onboarding/files/{id}/import",
+"verb": "POST"
+},
+{
+"name": "rollover#proposeMapping",
+"req": {},
+"url": "/api/rollover/propose",
+"verb": "GET"
+},
+{
+"name": "rollover#preview",
+"req": {},
+"url": "/api/rollover/{planId}/preview",
+"verb": "POST"
+},
+{
+"name": "externalTraining#bulkRecord",
+"req": {},
+"url": "/api/external-training/bulk",
+"verb": "POST"
+},
+{
+"name": "externalTraining#import",
+"req": {},
+"url": "/api/external-training/import",
+"verb": "POST"
+},
+{
+"name": "externalTraining#issueCredential",
+"req": {},
+"url": "/api/external-training/{recordId}/credential",
+"verb": "POST"
+},
+{
+"name": "externalTraining#learnerCoverage",
+"req": {},
+"url": "/api/external-training/coverage",
+"verb": "GET"
+},
+{
+"name": "ltiToolPlacement#launch",
+"req": {},
+"url": "/api/lti-placements/{placementId}/launch",
+"verb": "POST"
+},
+{
+"name": "lessonRelease#status",
+"req": {},
+"url": "/api/lessons/{lessonId}/release-status",
+"verb": "GET"
+},
+{
+"name": "lessonRelease#assessmentStatus",
+"req": {},
+"url": "/api/assessments/{assessmentId}/release-status",
+"verb": "GET"
+},
+{
+"name": "courseEvaluationAnswer#mine",
+"req": {},
+"url": "/api/evaluations/mine",
+"verb": "GET"
+},
+{
+"name": "courseEvaluationAnswer#answer",
+"req": {},
+"url": "/api/evaluations/{invitationId}/answer",
+"verb": "POST"
+},
+{
+"name": "courseEvaluationAnswer#results",
+"req": {},
+"url": "/api/evaluations/campaigns/{campaignId}/results",
+"verb": "GET"
+},
+{
+"name": "lessonNextStep#nextStep",
+"req": {},
+"url": "/api/lessons/{lessonId}/next-step",
+"verb": "GET"
+},
+{
+"name": "lessonNextStep#coursePreview",
+"req": {},
+"url": "/api/courses/{courseId}/preview",
+"verb": "GET"
+},
+{
+"name": "courseTemplate#structure",
+"req": {},
+"url": "/api/courses/{id}/structure",
+"verb": "GET"
+},
+{
+"name": "courseTemplate#saveAsTemplate",
+"req": {},
+"url": "/api/courses/{id}/save-as-template",
+"verb": "POST"
+},
+{
+"name": "courseTemplate#instantiate",
+"req": {},
+"url": "/api/course-templates/{id}/instantiate",
+"verb": "POST"
+},
+{
+"name": "portalAssessment#available",
+"req": {},
+"url": "/api/portal/assessments",
+"verb": "POST"
+},
+{
+"name": "portalAssessment#start",
+"req": {},
+"url": "/api/portal/assessments/start",
+"verb": "POST"
+},
+{
+"name": "portalAssessment#answer",
+"req": {},
+"url": "/api/portal/assessments/answer",
+"verb": "POST"
+},
+{
+"name": "portalAssessment#submit",
+"req": {},
+"url": "/api/portal/assessments/submit",
+"verb": "POST"
+},
+{
+"name": "portalAssessment#result",
+"req": {},
+"url": "/api/portal/assessments/result",
+"verb": "POST"
+},
+{
+"name": "portalSubmission#handIn",
+"req": {},
+"url": "/api/portal/submissions/hand-in",
+"verb": "POST"
+},
+{
+"name": "portalWerkproces#submit",
+"req": {},
+"url": "/api/portal/werkproces-assessments",
+"verb": "POST"
+},
+{
+"name": "portalPracticalExam#submit",
+"req": {},
+"url": "/api/portal/practical-exam-assessments",
+"verb": "POST"
+},
+{
+"name": "portalPracticalExam#draft",
+"req": {},
+"url": "/api/portal/practical-exam-assessments/draft",
+"verb": "GET"
+},
+{
+"name": "portalPracticalExam#sign",
+"req": {},
+"url": "/api/portal/practical-exam-assessments/{id}/signatures",
+"verb": "POST"
+},
+{
+"name": "portalPracticalExam#signCandidate",
+"req": {},
+"url": "/api/portal/practical-exam-signatures",
+"verb": "POST"
+},
+{
+"name": "portalPracticalExam#sitting",
+"req": {},
+"url": "/api/portal/practical-exam-sittings/{id}",
+"verb": "GET"
+},
+{
+"name": "portalApplication#submit",
+"req": {},
+"url": "/api/portal/applications",
+"verb": "POST"
+},
+{
+"name": "practicalExamResults#index",
+"req": {},
+"url": "/api/practical-exam-results",
+"verb": "GET"
+},
+{
+"name": "portalHourWeek#approve",
+"req": {},
+"url": "/api/portal/hour-weeks/approve",
+"verb": "POST"
+},
+{
+"name": "portalPokSignature#sign",
+"req": {},
+"url": "/api/portal/pok-signatures",
+"verb": "POST"
+},
+{
+"name": "portalBpvVisit#answer",
+"req": {},
+"url": "/api/portal/bpv-visits/answer",
+"verb": "POST"
+},
+{
+"name": "portalHourDay#write",
+"req": {},
+"url": "/api/portal/hour-weeks/day",
+"verb": "POST"
+},
+{
+"name": "portalPermission#answer",
+"req": {},
+"url": "/api/portal/permission-answers",
+"verb": "POST"
+},
+{
+"name": "portalEmployer#book",
+"req": {},
+"url": "/api/portal/employer/bookings",
+"verb": "POST"
+},
+{
+"name": "portalEmployer#addParticipant",
+"req": {},
+"url": "/api/portal/employer/participants",
+"verb": "POST"
+},
+{
+"name": "portalEmployer#supplyBirthDate",
+"req": {},
+"url": "/api/portal/employer/birth-date",
+"verb": "POST"
+},
+{
+"name": "portalEmployer#substitute",
+"req": {},
+"url": "/api/portal/employer/substitutions",
+"verb": "POST"
+},
+{
+"name": "portalEmployerCertificates#bundle",
+"req": {},
+"url": "/api/portal/employer/certificates-archive",
+"verb": "POST"
+},
+{
+"name": "timetable#mine",
+"req": {},
+"url": "/api/timetable/mine",
+"verb": "GET"
+},
+{
+"name": "timetable#mentorClasses",
+"req": {},
+"url": "/api/timetable/mentor-classes",
+"verb": "GET"
+},
+{
+"name": "timetable#cohort",
+"req": {
+"cohortId": "[^/]+"
+},
+"url": "/api/timetable/cohort/{cohortId}",
+"verb": "GET"
+},
+{
+"name": "timetableFeedAddress#status",
+"req": {},
+"url": "/api/timetable/feed",
+"verb": "GET"
+},
+{
+"name": "timetableFeedAddress#create",
+"req": {},
+"url": "/api/timetable/feed",
+"verb": "POST"
+},
+{
+"name": "timetableFeedAddress#revoke",
+"req": {},
+"url": "/api/timetable/feed",
+"verb": "DELETE"
+},
+{
+"name": "timetableFeed#feed",
+"req": {
+"token": "[a-f0-9]{64}"
+},
+"url": "/api/timetable/feed/{token}.ics",
+"verb": "GET"
+},
+{
+"name": "electiveSlots#slots",
+"req": {},
+"url": "/api/timetable/course-slots",
+"verb": "GET"
+},
+{
+"name": "contactHours#index",
+"req": {},
+"url": "/api/reports/contact-hours",
+"verb": "GET"
+},
+{
+"name": "enrolmentForecast#compute",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/enrolment-forecasts/{id}/compute",
+"verb": "POST"
+},
+{
+"name": "timetableVisibility#timetable",
+"req": {},
+"url": "/api/timetable/of",
+"verb": "GET"
+},
+{
+"name": "timetableVisibility#options",
+"req": {},
+"url": "/api/timetable/of/options",
+"verb": "GET"
+},
+{
+"name": "timetableVisibility#policy",
+"req": {},
+"url": "/api/timetable/visibility-policy",
+"verb": "GET"
+},
+{
+"name": "standby#candidates",
+"req": {},
+"url": "/api/substitution/candidates",
+"verb": "GET"
+},
+{
+"name": "standby#mine",
+"req": {},
+"url": "/api/standby/mine",
+"verb": "GET"
+},
+{
+"name": "hourPlan#activities",
+"req": {},
+"url": "/api/hour-plans/activities",
+"verb": "GET"
+},
+{
+"name": "roomUtilisation#report",
+"req": {},
+"url": "/api/reports/room-use",
+"verb": "GET"
+},
+{
+"name": "roomUtilisation#openingHours",
+"req": {},
+"url": "/api/reports/room-use/opening-hours",
+"verb": "GET"
+},
+{
+"name": "roomUtilisation#saveOpeningHours",
+"req": {},
+"url": "/api/reports/room-use/opening-hours",
+"verb": "PUT"
+},
+{
+"name": "sessionChangeBatch#series",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/sessions/{id}/series",
+"verb": "GET"
+},
+{
+"name": "sessionChangeBatch#create",
+"req": {},
+"url": "/api/session-change-batches",
+"verb": "POST"
+},
+{
+"name": "displayScreen#token",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/display-screens/{id}/token",
+"verb": "POST"
+},
+{
+"name": "displayScreen#revoke",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/display-screens/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "displayScreenPublic#data",
+"req": {
+"token": "[^/]+"
+},
+"url": "/api/public/display/{token}",
+"verb": "GET"
+},
+{
+"name": "displayScreenPublic#page",
+"req": {
+"token": "[^/]+"
+},
+"url": "/display/{token}",
+"verb": "GET"
+},
+{
+"name": "elective#mine",
+"req": {},
+"url": "/api/electives",
+"verb": "GET"
+},
+{
+"name": "keuzedeel#mine",
+"req": {},
+"url": "/api/keuzedelen",
+"verb": "GET"
+},
+{
+"name": "keuzedeel#choose",
+"req": {
+"offerId": "[^/]+"
+},
+"url": "/api/keuzedelen/{offerId}/choose",
+"verb": "POST"
+},
+{
+"name": "elective#signUp",
+"req": {
+"offerId": "[^/]+"
+},
+"url": "/api/electives/{offerId}/sign-up",
+"verb": "POST"
+},
+{
+"name": "elective#roster",
+"req": {
+"offerId": "[^/]+"
+},
+"url": "/api/electives/{offerId}/roster",
+"verb": "GET"
+},
+{
+"name": "elective#place",
+"req": {
+"offerId": "[^/]+"
+},
+"url": "/api/electives/{offerId}/place",
+"verb": "POST"
+},
+{
+"name": "schoolActivity#index",
+"req": {},
+"url": "/api/school-activities",
+"verb": "GET"
+},
+{
+"name": "schoolActivityPlanning#create",
+"req": {},
+"url": "/api/school-activities",
+"verb": "POST"
+},
+{
+"name": "schoolActivityPlanning#close",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/school-activities/{id}/close",
+"verb": "PUT"
+},
+{
+"name": "schoolActivityPlanning#supervisors",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/school-activities/{id}/supervisors",
+"verb": "PUT"
+},
+{
+"name": "schoolActivity#open",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/school-activities/{id}/open",
+"verb": "PUT"
+},
+{
+"name": "schoolActivity#roster",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/school-activities/{id}/roster",
+"verb": "GET"
+},
+{
+"name": "schoolActivity#attendance",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/school-activities/{id}/attendance",
+"verb": "PUT"
+},
+{
+"name": "elective#withdraw",
+"req": {
+"id": "[^/]+"
+},
+"url": "/api/elective-sign-ups/{id}/withdraw",
+"verb": "POST"
+},
+{
+"name": "peerReview#allocate",
+"req": {},
+"url": "/api/peer-review/{assignmentId}/allocate",
+"verb": "POST"
+},
+{
+"name": "checkIn#mine",
+"req": {},
+"url": "/api/check-in",
+"verb": "GET"
+},
+{
+"name": "checkIn#checkInWithCode",
+"req": {},
+"url": "/api/check-in",
+"verb": "POST"
+},
+{
+"name": "checkIn#show",
+"req": {},
+"url": "/api/check-in/{windowId}",
+"verb": "GET"
+},
+{
+"name": "checkIn#checkIn",
+"req": {},
+"url": "/api/check-in/{windowId}",
+"verb": "POST"
+},
+{
+"name": "checkInCode#code",
+"req": {},
+"url": "/api/check-in/{windowId}/code",
+"verb": "GET"
+},
+{
+"name": "signing#roles",
+"req": {
+"id": "[^/]+",
+"subject": "learning-plan|placement-agreement"
+},
+"url": "/api/sign/{subject}/{id}",
+"verb": "GET"
+},
+{
+"name": "signing#sign",
+"req": {
+"id": "[^/]+",
+"subject": "learning-plan|placement-agreement"
+},
+"url": "/api/sign/{subject}/{id}",
+"verb": "POST"
+},
+{
+"name": "requestSubmit#subjectChoice",
+"req": {},
+"url": "/api/subject-choices",
+"verb": "POST"
+},
+{
+"name": "requestSubmit#conferenceSignup",
+"req": {},
+"url": "/api/conference-signups",
+"verb": "POST"
+},
+{
+"name": "bulkEnrol#enrol",
+"req": {},
+"url": "/api/enrolments/bulk",
+"verb": "POST"
+},
+{
+"name": "portalCheckIn#checkIn",
+"req": {},
+"url": "/api/portal/check-in",
+"verb": "POST"
+},
+{
+"name": "portalProofOfEnrolment#request",
+"req": {},
+"url": "/api/portal/proof-of-enrolment",
+"verb": "POST"
+},
+{
+"name": "portalProofOfEnrolment#results",
+"req": {},
+"url": "/api/portal/results-overview",
+"verb": "POST"
+},
+{
+"name": "rollCall#show",
+"req": {},
+"url": "/api/attendance/roll-call",
+"verb": "GET"
+},
+{
+"name": "rollCall#save",
+"req": {},
+"url": "/api/attendance/roll-call",
+"verb": "POST"
+},
+{
+"name": "excuseRequestSeen#seen",
+"req": {},
+"url": "/api/attendance/excuse-requests/{id}/seen",
+"verb": "POST"
+},
+{
+"name": "courseDay#move",
+"req": {},
+"url": "/api/course-days/{id}/status",
+"verb": "POST"
+},
+{
+"name": "courseDay#decide",
+"req": {},
+"url": "/api/course-days/{id}/decision",
+"verb": "POST"
+},
+{
+"name": "courseDay#alternatives",
+"req": {},
+"url": "/api/course-days/{id}/alternatives",
+"verb": "GET"
+},
+{
+"name": "courseDay#moveParticipants",
+"req": {},
+"url": "/api/course-days/{id}/move-participants",
+"verb": "POST"
+},
+{
+"name": "courseDay#today",
+"req": {},
+"url": "/api/course-days/today",
+"verb": "GET"
+},
+{
+"name": "courseDay#sessionParts",
+"req": {},
+"url": "/api/course-days/sessions/{sessionId}/parts",
+"verb": "GET"
+},
+{
+"name": "examRegistration#today",
+"req": {},
+"url": "/api/exam-registrations/today",
+"verb": "GET"
+},
+{
+"name": "examRegistration#expiring",
+"req": {},
+"url": "/api/exam-registrations/expiring",
+"verb": "GET"
+},
+{
+"name": "examRegistration#open",
+"req": {},
+"url": "/api/exam-registrations",
+"verb": "POST"
+},
+{
+"name": "examRegistration#show",
+"req": {},
+"url": "/api/exam-registrations/{id}",
+"verb": "GET"
+},
+{
+"name": "examRegistration#close",
+"req": {},
+"url": "/api/exam-registrations/{id}/close",
+"verb": "POST"
+},
+{
+"name": "examRegistration#export",
+"req": {},
+"url": "/api/exam-registrations/{id}/export",
+"verb": "GET"
+},
+{
+"name": "examRegistration#markSent",
+"req": {},
+"url": "/api/exam-registrations/{id}/sent",
+"verb": "POST"
+},
+{
+"name": "examRegistration#result",
+"req": {},
+"url": "/api/exam-registrations/{id}/result",
+"verb": "POST"
+},
+{
+"name": "examRegistration#issueCertificates",
+"req": {},
+"url": "/api/course-days/{id}/certificates",
+"verb": "POST"
+},
+{
+"name": "workGroup#mine",
+"req": {},
+"url": "/api/my/work-groups",
+"verb": "GET"
+},
+{
+"name": "workGroup#join",
+"req": {},
+"url": "/api/work-groups/{id}/join",
+"verb": "POST"
+},
+{
+"name": "workGroup#leave",
+"req": {},
+"url": "/api/work-groups/{id}/leave",
+"verb": "POST"
+},
+{
+"name": "portalWorkGroup#mine",
+"req": {},
+"url": "/api/portal/work-groups",
+"verb": "POST"
+},
+{
+"name": "portalWorkGroup#join",
+"req": {},
+"url": "/api/portal/work-groups/join",
+"verb": "POST"
+},
+{
+"name": "portalWorkGroup#leave",
+"req": {},
+"url": "/api/portal/work-groups/leave",
+"verb": "POST"
+},
+{
+"name": "pupilPage#show",
+"req": {},
+"url": "/api/pupils/{learnerId}/page",
+"verb": "GET"
+},
+{
+"name": "pupilConversation#show",
+"req": {},
+"url": "/api/pupils/{learnerId}/conversation",
+"verb": "GET"
+},
+{
+"name": "pupilConversation#reply",
+"req": {},
+"url": "/api/pupils/{learnerId}/conversation",
+"verb": "POST"
+},
+{
+"name": "pupilList#index",
+"req": {},
+"url": "/api/pupil-list",
+"verb": "GET"
+},
+{
+"name": "cohortSyncLine#show",
+"req": {},
+"url": "/api/cohorts/sync-line",
+"verb": "GET"
+},
+{
+"name": "todayFirst#show",
+"req": {},
+"url": "/api/today/first",
+"verb": "GET"
+},
+{
+"name": "todayFirst#counts",
+"req": {},
+"url": "/api/today/counts",
+"verb": "GET"
+},
+{
+"name": "todayFirst#lessons",
+"req": {},
+"url": "/api/today/lessons",
+"verb": "GET"
+},
+{
+"name": "todayFirst#review",
+"req": {},
+"url": "/api/today/review",
+"verb": "GET"
+},
+{
+"name": "todayFirst#absent",
+"req": {},
+"url": "/api/today/absent",
+"verb": "GET"
+},
+{
+"name": "todayFirst#leave",
+"req": {},
+"url": "/api/today/leave",
+"verb": "GET"
+},
+{
+"name": "todayFirst#dropped",
+"req": {},
+"url": "/api/today/dropped",
+"verb": "GET"
+},
+{
+"name": "todayFirst#toReport",
+"req": {},
+"url": "/api/today/to-report",
+"verb": "GET"
+},
+{
+"name": "todayFirst#perYear",
+"req": {},
+"url": "/api/today/per-year",
+"verb": "GET"
+},
+{
+"name": "mentorTalks#school",
+"req": {},
+"url": "/api/today/school-talks",
+"verb": "GET"
+},
+{
+"name": "todayFirst#groupDay",
+"req": {},
+"url": "/api/today/mentor-group",
+"verb": "GET"
+},
+{
+"name": "todayFirst#signals",
+"req": {},
+"url": "/api/today/mentor-signals",
+"verb": "GET"
+},
+{
+"name": "mentorTalks#index",
+"req": {},
+"url": "/api/today/mentor-talks",
+"verb": "GET"
+},
+{
+"name": "mentorTalks#remind",
+"req": {},
+"url": "/api/today/mentor-talks/reminders",
+"verb": "POST"
+},
+{
+"name": "todayFirst#bpvHours",
+"req": {},
+"url": "/api/today/bpv-hours",
+"verb": "GET"
+},
+{
+"name": "bpvHoursReminder#remind",
+"req": {},
+"url": "/api/today/bpv-hours/reminders",
+"verb": "POST"
+},
+{
+"name": "todayFirst#examCommittee",
+"req": {},
+"url": "/api/today/exam-committee",
+"verb": "GET"
+},
+{
+"name": "todayMessages#parentMessages",
+"req": {},
+"url": "/api/today/parent-messages",
+"verb": "GET"
+},
+{
+"name": "catalogue#index",
+"req": {},
+"url": "/api/catalogue",
+"verb": "GET"
+},
+{
+"name": "catalogue#signUpCourse",
+"req": {},
+"url": "/api/catalogue/courses/{id}/sign-up",
+"verb": "POST"
+},
+{
+"name": "catalogue#signUpProgramme",
+"req": {},
+"url": "/api/catalogue/programmes/{id}/sign-up",
+"verb": "POST"
+},
+{
+"name": "catalogue#withdraw",
+"req": {},
+"url": "/api/enrolments/{id}/withdraw",
+"verb": "POST"
+},
+{
+"name": "programmeProgress#mine",
+"req": {},
+"url": "/api/programmes/progress",
+"verb": "GET"
+},
+{
+"name": "portalCatalogue#catalogue",
+"req": {},
+"url": "/api/portal/catalogue",
+"verb": "POST"
+},
+{
+"name": "portalCatalogue#signUp",
+"req": {},
+"url": "/api/portal/catalogue/sign-up",
+"verb": "POST"
+},
+{
+"name": "portalCatalogue#withdraw",
+"req": {},
+"url": "/api/portal/catalogue/withdraw",
+"verb": "POST"
+},
+{
+"name": "portalElective#signUp",
+"req": {},
+"url": "/api/portal/electives/sign-up",
+"verb": "POST"
+},
+{
+"name": "portalGuardian#invite",
+"req": {},
+"url": "/api/portal/guardians/{guardianRef}/invite",
+"verb": "POST"
+},
+{
+"name": "portalEmployerInvite#invite",
+"req": {},
+"url": "/api/portal/employers/{organisationRef}/invite",
+"verb": "POST"
+},
+{
+"name": "submissionMark#allocate",
+"req": {},
+"url": "/api/assignments/{assignmentId}/markers",
+"verb": "POST"
+},
+{
+"name": "submissionMark#marks",
+"req": {},
+"url": "/api/submissions/{submissionId}/marks",
+"verb": "GET"
+},
+{
+"name": "examSchedule#overview",
+"req": {},
+"url": "/api/exam-sittings/{id}/overview",
+"verb": "GET"
+},
+{
+"name": "examSchedule#availableInvigilators",
+"req": {},
+"url": "/api/exam-sittings/{id}/available-invigilators",
+"verb": "GET"
+},
+{
+"name": "credentialMigration#migrate",
+"req": {},
+"url": "/api/credentials/migrate",
+"verb": "POST"
+},
+{
+"name": "credentialReissue#preview",
+"req": {},
+"url": "/api/courses/{courseId}/credentials/reissue",
+"verb": "GET"
+},
+{
+"name": "credentialReissue#start",
+"req": {},
+"url": "/api/courses/{courseId}/credentials/reissue",
+"verb": "POST"
+},
+{
+"name": "peerReviewWork#show",
+"req": {},
+"url": "/api/peer-review/{peerReviewId}/work",
+"verb": "GET"
+},
+{
+"name": "peerReviewWork#file",
+"req": {},
+"url": "/api/peer-review/{peerReviewId}/work/files/{fileId}",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "actionMatrix#getMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "GET"
+},
+{
+"name": "actionMatrix#setMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "PUT"
+},
+{
+"name": "storeRegistrySettings#show",
+"req": {},
+"url": "/api/admin/store-registry",
+"verb": "GET"
+},
+{
+"name": "storeRegistrySettings#update",
+"req": {},
+"url": "/api/admin/store-registry",
+"verb": "PUT"
+},
+{
+"name": "timetableExchangeSettings#show",
+"req": {},
+"url": "/api/admin/timetable-exchange",
+"verb": "GET"
+},
+{
+"name": "timetableExchangeSettings#update",
+"req": {},
+"url": "/api/admin/timetable-exchange",
+"verb": "PUT"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "leaderboard#getRankings",
+"req": {},
+"url": "/api/leaderboard/{cohortId}",
+"verb": "GET"
+},
+{
+"name": "engagement#getMe",
+"req": {},
+"url": "/api/engagement/me",
+"verb": "GET"
+},
+{
+"name": "aiProcessingDisclosure#index",
+"req": {},
+"url": "/api/ai-processing-disclosure",
+"verb": "GET"
+},
+{
+"name": "privacyGovernance#overview",
+"req": {},
+"url": "/api/privacy-governance/overview",
+"verb": "GET"
+},
+{
+"name": "exchangeGate#show",
+"req": {},
+"url": "/api/exchange-gates/{jobId}",
+"verb": "GET"
+},
+{
+"name": "exchangeRequest#create",
+"req": {},
+"url": "/api/exchange/requests",
+"verb": "POST"
+},
+{
+"name": "openMaterial#panel",
+"req": {},
+"url": "/api/open-material/panel",
+"verb": "GET"
+},
+{
+"name": "openMaterial#search",
+"req": {},
+"url": "/api/open-material/search",
+"verb": "GET"
+},
+{
+"name": "openMaterial#record",
+"req": {},
+"url": "/api/open-material/record",
+"verb": "GET"
+},
+{
+"name": "openMaterial#add",
+"req": {},
+"url": "/api/open-material/materials",
+"verb": "POST"
+},
+{
+"name": "timetableImport#create",
+"req": {},
+"url": "/api/timetable/imports",
+"verb": "POST"
+},
+{
+"name": "timetableImport#access",
+"req": {},
+"url": "/api/timetable/imports/access",
+"verb": "GET"
+},
+{
+"name": "contribution#raise",
+"req": {},
+"url": "/api/fee-items/{id}/contributions",
+"verb": "POST"
+},
+{
+"name": "learningRecord#mine",
+"req": {},
+"url": "/api/learning-records/me",
+"verb": "GET"
+},
+{
+"name": "learningRecordImport#upload",
+"req": {},
+"url": "/api/applications/{applicationId}/learning-record-imports",
+"verb": "POST"
+},
+{
+"name": "learningRecordShareVerify#verify",
+"req": {},
+"url": "/api/learning-record-shares/{id}/verify",
+"verb": "GET"
+},
+{
+"name": "page#catchAll",
+"req": {
+"path": ".+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

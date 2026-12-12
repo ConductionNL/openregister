@@ -1,0 +1,2552 @@
+[
+{
+"name": "oAuthToken#token",
+"req": {},
+"url": "/api/oauth/token",
+"verb": "POST"
+},
+{
+"name": "oAuthToken#jwks",
+"req": {},
+"url": "/.well-known/jwks.json",
+"verb": "GET"
+},
+{
+"name": "wellKnown#protectedResource",
+"req": {
+"_path": ".+"
+},
+"url": "/.well-known/oauth-protected-resource/{_path}",
+"verb": "GET"
+},
+{
+"name": "oAuthToken#createIssuerKey",
+"req": {},
+"url": "/api/oauth/issuer-key",
+"verb": "POST"
+},
+{
+"name": "oAuthToken#clientSecret",
+"req": {},
+"url": "/api/consumers/{id}/client-secret",
+"verb": "POST"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "dSO#receiveRequest",
+"req": {},
+"url": "/api/dso/stam/verzoeken",
+"verb": "POST"
+},
+{
+"name": "dSO#listVerzoeken",
+"req": {},
+"url": "/api/dso/verzoeken",
+"verb": "GET"
+},
+{
+"name": "dSO#status",
+"req": {},
+"url": "/api/dso/verzoeken/{id}",
+"verb": "GET"
+},
+{
+"name": "dSO#postOutbound",
+"req": {},
+"url": "/api/dso/verzoeken/{id}/status",
+"verb": "POST"
+},
+{
+"name": "peppol#participants",
+"req": {
+"peppolId": ".+"
+},
+"url": "/api/peppol/participants/{peppolId}",
+"verb": "GET"
+},
+{
+"name": "peppol#inbound",
+"req": {},
+"url": "/api/peppol/inbound",
+"verb": "POST"
+},
+{
+"name": "directorySync#connections",
+"req": {},
+"url": "/api/directory/connections",
+"verb": "GET"
+},
+{
+"name": "directorySync#run",
+"req": {},
+"url": "/api/directory/connections/{id}/run",
+"verb": "POST"
+},
+{
+"name": "directorySync#runs",
+"req": {},
+"url": "/api/directory/runs",
+"verb": "GET"
+},
+{
+"name": "mailIntake#importOptions",
+"req": {},
+"url": "/api/mail-intake/import/options",
+"verb": "GET"
+},
+{
+"name": "mailIntake#import",
+"req": {},
+"url": "/api/mail-intake/import",
+"verb": "POST"
+},
+{
+"name": "mailIntake#poll",
+"req": {},
+"url": "/api/mail-intake/sources/{id}/poll",
+"verb": "POST"
+},
+{
+"name": "outlookAddin#manifest",
+"req": {},
+"url": "/outlook/manifest.xml",
+"verb": "GET"
+},
+{
+"name": "outlookAddin#pane",
+"req": {},
+"url": "/outlook/pane",
+"verb": "GET"
+},
+{
+"name": "outlookAddin#getSource",
+"req": {},
+"url": "/api/admin/outlook-intake-source",
+"verb": "GET"
+},
+{
+"name": "outlookAddin#setSource",
+"req": {},
+"url": "/api/admin/outlook-intake-source",
+"verb": "PUT"
+},
+{
+"name": "officeAddin#manifest",
+"req": {},
+"url": "/office/manifest.xml",
+"verb": "GET"
+},
+{
+"name": "officeAddin#pane",
+"req": {},
+"url": "/office/pane",
+"verb": "GET"
+},
+{
+"name": "officeIntake#send",
+"req": {},
+"url": "/api/office-intake/document",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#inbound",
+"req": {
+"channel": "[a-z0-9\\-]+"
+},
+"url": "/api/intake/channels/{channel}/inbound",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#channels",
+"req": {},
+"url": "/api/intake/channels",
+"verb": "GET"
+},
+{
+"name": "cloudEventReceiver#receive",
+"req": {
+"source": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/cloudevents/sources/{source}",
+"verb": "POST"
+},
+{
+"name": "cti#events",
+"req": {
+"sourceId": "[A-Za-z0-9\\-]+"
+},
+"url": "/api/cti/{sourceId}/events",
+"verb": "POST"
+},
+{
+"name": "digitalPostProviders#providers",
+"req": {},
+"url": "/api/digital-post/providers",
+"verb": "GET"
+},
+{
+"name": "smsProviders#providers",
+"req": {},
+"url": "/api/sms/providers",
+"verb": "GET"
+},
+{
+"name": "smsStatus#status",
+"req": {
+"provider": "[a-z]+",
+"token": "[A-Za-z0-9]+"
+},
+"url": "/api/sms/{provider}/status/{token}",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#testRule",
+"req": {},
+"url": "/api/intake/routing-rules/test",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#rights",
+"req": {},
+"url": "/api/intake/messages/rights",
+"verb": "GET"
+},
+{
+"name": "intakeChannels#routeAgainMany",
+"req": {},
+"url": "/api/intake/messages/route",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#routeAgain",
+"req": {},
+"url": "/api/intake/messages/{id}/route",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#saveRule",
+"req": {},
+"url": "/api/intake/routing-rules",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#saveRule",
+"req": {},
+"url": "/api/intake/routing-rules/{id}",
+"verb": "PUT"
+},
+{
+"name": "intakeChannels#reply",
+"req": {},
+"url": "/api/intake/messages/{id}/reply",
+"verb": "POST"
+},
+{
+"name": "intakeChannels#assign",
+"req": {},
+"url": "/api/intake/messages/{id}/assign",
+"verb": "POST"
+},
+{
+"name": "outboundLog#body",
+"req": {},
+"url": "/api/outbound/messages/{id}/body",
+"verb": "GET"
+},
+{
+"name": "outboundLog#retry",
+"req": {},
+"url": "/api/outbound/messages/{id}/retry",
+"verb": "POST"
+},
+{
+"name": "outboundLog#retry",
+"req": {},
+"url": "/api/outbound/messages/retry",
+"verb": "POST"
+},
+{
+"name": "outboundLog#forward",
+"req": {},
+"url": "/api/outbound/messages/{id}/forward",
+"verb": "POST"
+},
+{
+"name": "outboundLog#lastContact",
+"req": {},
+"url": "/api/outbound/last-contact",
+"verb": "GET"
+},
+{
+"name": "outboundRecipients#preview",
+"req": {},
+"url": "/api/outbound/recipients/preview",
+"verb": "POST"
+},
+{
+"name": "senderIdentity#index",
+"req": {},
+"url": "/api/outbound/identities",
+"verb": "GET"
+},
+{
+"name": "senderIdentity#checkAlignment",
+"req": {},
+"url": "/api/outbound/identities/{id}/alignment",
+"verb": "POST"
+},
+{
+"name": "senderIdentity#withdraw",
+"req": {},
+"url": "/api/outbound/messages/{id}/withdraw",
+"verb": "POST"
+},
+{
+"name": "senderIdentity#release",
+"req": {},
+"url": "/api/outbound/messages/{id}/release",
+"verb": "POST"
+},
+{
+"name": "senderIdentity#unsubscribe",
+"req": {
+"token": "[A-Za-z0-9\\-_\\.]+"
+},
+"url": "/unsubscribe/{token}",
+"verb": "GET"
+},
+{
+"name": "senderIdentity#unsubscribeConfirm",
+"req": {
+"token": "[A-Za-z0-9\\-_\\.]+"
+},
+"url": "/unsubscribe/{token}",
+"verb": "POST"
+},
+{
+"name": "senderIdentity#shortLink",
+"req": {
+"shortToken": "[A-Za-z0-9]{10}"
+},
+"url": "/u/{shortToken}",
+"verb": "GET"
+},
+{
+"name": "senderIdentity#optOuts",
+"req": {},
+"url": "/api/outbound/opt-outs",
+"verb": "GET"
+},
+{
+"name": "senderIdentity#optOutLog",
+"req": {},
+"url": "/api/outbound/opt-out-log",
+"verb": "GET"
+},
+{
+"name": "callLog#show",
+"req": {},
+"url": "/api/calls/{id}",
+"verb": "GET"
+},
+{
+"name": "callLog#preview",
+"req": {},
+"url": "/api/calls/{id}/preview",
+"verb": "GET"
+},
+{
+"name": "callLog#replay",
+"req": {},
+"url": "/api/calls/{id}/replay",
+"verb": "POST"
+},
+{
+"name": "callLog#replay",
+"req": {},
+"url": "/api/calls/replay",
+"verb": "POST"
+},
+{
+"name": "callLog#fire",
+"req": {},
+"url": "/api/calls/fire",
+"verb": "POST"
+},
+{
+"name": "verdict#inbound",
+"req": {},
+"url": "/api/verdicts/inbound",
+"verb": "POST"
+},
+{
+"name": "verdict#index",
+"req": {},
+"url": "/api/verdicts",
+"verb": "GET"
+},
+{
+"name": "connectionMonitor#show",
+"req": {},
+"url": "/api/connection-monitor",
+"verb": "GET"
+},
+{
+"name": "registrationTarget#index",
+"req": {},
+"url": "/api/registration-targets",
+"verb": "GET"
+},
+{
+"name": "registrationTarget#test",
+"req": {},
+"url": "/api/registration-targets/{slug}/test",
+"verb": "POST"
+},
+{
+"name": "recordProvenance#show",
+"req": {},
+"url": "/api/provenance",
+"verb": "GET"
+},
+{
+"name": "scim#listUsers",
+"req": {},
+"url": "/api/scim/v2/Users",
+"verb": "GET"
+},
+{
+"name": "scim#createUser",
+"req": {},
+"url": "/api/scim/v2/Users",
+"verb": "POST"
+},
+{
+"name": "scim#getUser",
+"req": {},
+"url": "/api/scim/v2/Users/{id}",
+"verb": "GET"
+},
+{
+"name": "scim#updateUser",
+"req": {},
+"url": "/api/scim/v2/Users/{id}",
+"verb": "PUT"
+},
+{
+"name": "scim#updateUser",
+"req": {},
+"url": "/api/scim/v2/Users/{id}",
+"verb": "PATCH"
+},
+{
+"name": "scim#deleteUser",
+"req": {},
+"url": "/api/scim/v2/Users/{id}",
+"verb": "DELETE"
+},
+{
+"name": "scim#listGroups",
+"req": {},
+"url": "/api/scim/v2/Groups",
+"verb": "GET"
+},
+{
+"name": "scim#updateGroup",
+"req": {},
+"url": "/api/scim/v2/Groups/{id}",
+"verb": "PATCH"
+},
+{
+"name": "scim#updateGroup",
+"req": {},
+"url": "/api/scim/v2/Groups/{id}",
+"verb": "PUT"
+},
+{
+"name": "scim#serviceProviderConfig",
+"req": {},
+"url": "/api/scim/v2/ServiceProviderConfig",
+"verb": "GET"
+},
+{
+"name": "scim#resourceTypes",
+"req": {},
+"url": "/api/scim/v2/ResourceTypes",
+"verb": "GET"
+},
+{
+"name": "scim#schemas",
+"req": {},
+"url": "/api/scim/v2/Schemas",
+"verb": "GET"
+},
+{
+"name": "payments#create",
+"req": {},
+"url": "/api/payments",
+"verb": "POST"
+},
+{
+"name": "payments#webhook",
+"req": {},
+"url": "/api/payments/webhook",
+"verb": "POST"
+},
+{
+"name": "payments#providers",
+"req": {},
+"url": "/api/payments/providers",
+"verb": "GET"
+},
+{
+"name": "payments#check",
+"req": {},
+"url": "/api/payments/providers/check",
+"verb": "POST"
+},
+{
+"name": "payments#refresh",
+"req": {},
+"url": "/api/payments/{id}/refresh",
+"verb": "POST"
+},
+{
+"name": "payments#terminals",
+"req": {},
+"url": "/api/payments/sources/{slug}/terminals",
+"verb": "GET"
+},
+{
+"name": "sandboxCheckout#pay",
+"req": {},
+"url": "/sandbox/checkout/{id}",
+"verb": "GET"
+},
+{
+"name": "notifyNl#send",
+"req": {},
+"url": "/api/notifynl/messages",
+"verb": "POST"
+},
+{
+"name": "notifyNl#status",
+"req": {},
+"url": "/api/notifynl/messages/{id}",
+"verb": "GET"
+},
+{
+"name": "notifyNl#inbound",
+"req": {},
+"url": "/api/notifynl/inbound",
+"verb": "POST"
+},
+{
+"name": "notifyNl#sendEmail",
+"req": {},
+"url": "/api/notifynl/emails",
+"verb": "POST"
+},
+{
+"name": "kiss#createCustomerContact",
+"req": {},
+"url": "/api/kiss/klantcontacten",
+"verb": "POST"
+},
+{
+"name": "iwmoIjw#createMessage",
+"req": {},
+"url": "/api/iwmo-ijw/berichten",
+"verb": "POST"
+},
+{
+"name": "iwmoIjw#inbound",
+"req": {},
+"url": "/api/iwmo-ijw/retour",
+"verb": "POST"
+},
+{
+"name": "rod#berichten",
+"req": {},
+"url": "/api/rod/berichten",
+"verb": "POST"
+},
+{
+"name": "rod#retour",
+"req": {},
+"url": "/api/rod/retour",
+"verb": "POST"
+},
+{
+"name": "verzuimloket#berichten",
+"req": {},
+"url": "/api/verzuimloket/berichten",
+"verb": "POST"
+},
+{
+"name": "verzuimloket#retour",
+"req": {},
+"url": "/api/verzuimloket/retour",
+"verb": "POST"
+},
+{
+"name": "oso#export",
+"req": {},
+"url": "/api/oso/export",
+"verb": "POST"
+},
+{
+"name": "oso#import",
+"req": {},
+"url": "/api/oso/import",
+"verb": "POST"
+},
+{
+"name": "oso#retour",
+"req": {},
+"url": "/api/oso/retour",
+"verb": "POST"
+},
+{
+"name": "uwlrEduV#uwlr",
+"req": {},
+"url": "/api/uwlr-eduv/uwlr",
+"verb": "POST"
+},
+{
+"name": "uwlrEduV#eduV",
+"req": {},
+"url": "/api/uwlr-eduv/edu-v",
+"verb": "POST"
+},
+{
+"name": "uwlrEduV#basispoort",
+"req": {},
+"url": "/api/uwlr-eduv/basispoort",
+"verb": "POST"
+},
+{
+"name": "uwlrEduV#entreeContent",
+"req": {},
+"url": "/api/uwlr-eduv/entree-content",
+"verb": "POST"
+},
+{
+"name": "uwlrEduV#retour",
+"req": {},
+"url": "/api/uwlr-eduv/retour",
+"verb": "POST"
+},
+{
+"name": "exchange#jobs",
+"req": {},
+"url": "/api/exchange/jobs",
+"verb": "GET"
+},
+{
+"name": "exchange#job",
+"req": {},
+"url": "/api/exchange/jobs/{id}",
+"verb": "GET"
+},
+{
+"name": "exchange#rejections",
+"req": {},
+"url": "/api/exchange/rejections",
+"verb": "GET"
+},
+{
+"name": "exchange#targets",
+"req": {},
+"url": "/api/exchange/targets",
+"verb": "GET"
+},
+{
+"name": "exchange#resubmit",
+"req": {},
+"url": "/api/exchange/rejections/{id}/resubmit",
+"verb": "POST"
+},
+{
+"name": "exchange#waive",
+"req": {},
+"url": "/api/exchange/rejections/{id}/waive",
+"verb": "POST"
+},
+{
+"name": "stufZkn#inbound",
+"req": {},
+"url": "/api/stuf-zkn/inbound",
+"verb": "POST"
+},
+{
+"name": "stufZkn#outbound",
+"req": {},
+"url": "/api/stuf-zkn/kennisgevingen",
+"verb": "POST"
+},
+{
+"name": "stufZdsConfirmation#receive",
+"req": {},
+"url": "/api/stuf-zkn/confirmations",
+"verb": "POST"
+},
+{
+"name": "stufProvider#cases",
+"req": {},
+"url": "/api/stuf-zkn/provider/{sourceId}/cases",
+"verb": "POST"
+},
+{
+"name": "stufProvider#persons",
+"req": {},
+"url": "/api/stuf-zkn/provider/{sourceId}/persons",
+"verb": "POST"
+},
+{
+"name": "fsc#listServices",
+"req": {},
+"url": "/api/fsc/services",
+"verb": "GET"
+},
+{
+"name": "fsc#call",
+"req": {},
+"url": "/api/fsc/call",
+"verb": "POST"
+},
+{
+"name": "zgwVersionTranslate#translate",
+"req": {},
+"url": "/api/zgw-translate",
+"verb": "POST"
+},
+{
+"name": "openFormulieren#inbound",
+"req": {},
+"url": "/api/open-formulieren/submissions",
+"verb": "POST"
+},
+{
+"name": "lti#login",
+"req": {},
+"url": "/api/lti/{deployment}/login",
+"verb": "GET"
+},
+{
+"name": "lti#login",
+"req": {},
+"url": "/api/lti/{deployment}/login",
+"verb": "POST"
+},
+{
+"name": "lti#launch",
+"req": {},
+"url": "/api/lti/{deployment}/launch",
+"verb": "POST"
+},
+{
+"name": "lti#token",
+"req": {},
+"url": "/api/lti/token",
+"verb": "POST"
+},
+{
+"name": "lti#agsScore",
+"req": {
+"lineItemId": ".+"
+},
+"url": "/api/lti/{deployment}/ags/lineitems/{lineItemId}/scores",
+"verb": "POST"
+},
+{
+"name": "lti#agsLineItem",
+"req": {
+"lineItemId": ".+"
+},
+"url": "/api/lti/{deployment}/ags/lineitems/{lineItemId}",
+"verb": "GET"
+},
+{
+"name": "lti#nrpsMembership",
+"req": {},
+"url": "/api/lti/{deployment}/nrps/membership",
+"verb": "GET"
+},
+{
+"name": "lti#jwks",
+"req": {},
+"url": "/.well-known/lti/{registrationType}/{registrationUuid}/jwks.json",
+"verb": "GET"
+},
+{
+"name": "ltiPlatform#authorize",
+"req": {},
+"url": "/api/lti/platform/authorize",
+"verb": "GET"
+},
+{
+"name": "ltiPlatform#authorize",
+"req": {},
+"url": "/api/lti/platform/authorize",
+"verb": "POST"
+},
+{
+"name": "lti#agsPublishScore",
+"req": {},
+"url": "/api/lti/{deployment}/ags/publish-score",
+"verb": "POST"
+},
+{
+"name": "lti#generateKey",
+"req": {},
+"url": "/api/lti/{registrationType}/{registrationUuid}/keys/generate",
+"verb": "POST"
+},
+{
+"name": "lti#rotateKey",
+"req": {},
+"url": "/api/lti/{registrationType}/{registrationUuid}/keys/rotate",
+"verb": "POST"
+},
+{
+"name": "lti#approve",
+"req": {},
+"url": "/api/lti/{registrationType}/{registrationUuid}/approve",
+"verb": "POST"
+},
+{
+"name": "lti#suspend",
+"req": {},
+"url": "/api/lti/{registrationType}/{registrationUuid}/suspend",
+"verb": "POST"
+},
+{
+"name": "ltiPlatformDetails#show",
+"req": {},
+"url": "/api/lti/tools/{id}/platform-details",
+"verb": "GET"
+},
+{
+"name": "eudiWallet#issuerMetadata",
+"req": {},
+"url": "/.well-known/openid-credential-issuer",
+"verb": "GET"
+},
+{
+"name": "eudiWallet#resolveOffer",
+"req": {},
+"url": "/api/eudi/credential-offers/{id}",
+"verb": "GET"
+},
+{
+"name": "eudiWallet#token",
+"req": {},
+"url": "/api/eudi/token",
+"verb": "POST"
+},
+{
+"name": "eudiWallet#credential",
+"req": {},
+"url": "/api/eudi/credential",
+"verb": "POST"
+},
+{
+"name": "eudiWallet#statusList",
+"req": {},
+"url": "/api/eudi/status-lists/{id}",
+"verb": "GET"
+},
+{
+"name": "eudiWallet#createOffer",
+"req": {},
+"url": "/api/eudi/credential-offers",
+"verb": "POST"
+},
+{
+"name": "eudiWallet#revoke",
+"req": {},
+"url": "/api/eudi/credential-offers/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "eudiIssuerKeyAdmin#status",
+"req": {},
+"url": "/api/admin/eudi/keys",
+"verb": "GET"
+},
+{
+"name": "eudiIssuerKeyAdmin#generateKey",
+"req": {},
+"url": "/api/admin/eudi/keys/generate",
+"verb": "POST"
+},
+{
+"name": "eudiIssuerKeyAdmin#rotateKey",
+"req": {},
+"url": "/api/admin/eudi/keys/rotate",
+"verb": "POST"
+},
+{
+"name": "psd2#connect",
+"req": {},
+"url": "/api/psd2/connect",
+"verb": "POST"
+},
+{
+"name": "psd2#callback",
+"req": {},
+"url": "/api/psd2/callback",
+"verb": "GET"
+},
+{
+"name": "psd2#discoverAccounts",
+"req": {},
+"url": "/api/psd2/connections/{connectionId}/accounts",
+"verb": "POST"
+},
+{
+"name": "cardfeed#enroll",
+"req": {},
+"url": "/api/cardfeed/sources/{sourceSlug}/enroll",
+"verb": "POST"
+},
+{
+"name": "documentGeneration#templates",
+"req": {},
+"url": "/api/document-generation/sources/{sourceId}/templates",
+"verb": "GET"
+},
+{
+"name": "documentGeneration#activate",
+"req": {},
+"url": "/api/document-generation/sources/{sourceId}/activate",
+"verb": "POST"
+},
+{
+"name": "notificatiesSubscriber#index",
+"req": {},
+"url": "/api/notificaties/abonnementen",
+"verb": "GET"
+},
+{
+"name": "notificatiesSubscriber#create",
+"req": {},
+"url": "/api/notificaties/abonnementen",
+"verb": "POST"
+},
+{
+"name": "notificatiesSubscriber#update",
+"req": {},
+"url": "/api/notificaties/abonnementen/{id}",
+"verb": "PUT"
+},
+{
+"name": "notificatiesSubscriber#destroy",
+"req": {},
+"url": "/api/notificaties/abonnementen/{id}",
+"verb": "DELETE"
+},
+{
+"name": "notificatiesSubscriber#callback",
+"req": {},
+"url": "/api/notificaties/callback/{abonnementId}",
+"verb": "POST"
+},
+{
+"name": "idpBroker#exchange",
+"req": {},
+"url": "/api/idp/envelope/exchange",
+"verb": "POST"
+},
+{
+"name": "idpMetadata#metadata",
+"req": {},
+"url": "/api/idp/metadata/{organisation}/{provider}",
+"verb": "GET"
+},
+{
+"name": "idpMetadata#jwks",
+"req": {},
+"url": "/api/idp/jwks/{organisation}/{provider}",
+"verb": "GET"
+},
+{
+"name": "idpRegistration#index",
+"req": {},
+"url": "/api/idp/registrations",
+"verb": "GET"
+},
+{
+"name": "idpRegistration#test",
+"req": {},
+"url": "/api/idp/registrations/{id}/test",
+"verb": "POST"
+},
+{
+"name": "idpBroker#start",
+"req": {
+"provider": "digid|eherkenning|eidas|yivi"
+},
+"url": "/api/idp/{provider}/start",
+"verb": "GET"
+},
+{
+"name": "idpBroker#callback",
+"req": {
+"provider": "digid|eherkenning|eidas|yivi"
+},
+"url": "/api/idp/{provider}/callback",
+"verb": "GET"
+},
+{
+"name": "idpBroker#callback",
+"req": {
+"provider": "digid|eherkenning|eidas|yivi"
+},
+"url": "/api/idp/{provider}/callback",
+"verb": "POST"
+},
+{
+"name": "sources#test",
+"req": {},
+"url": "/api/sources/test/{id}",
+"verb": "POST"
+},
+{
+"name": "sources#logs",
+"req": {},
+"url": "/api/sources/logs",
+"verb": "GET"
+},
+{
+"name": "runSummary#show",
+"req": {},
+"url": "/api/sources/{id}/run-summary",
+"verb": "GET"
+},
+{
+"name": "endpointWorkspace#index",
+"req": {},
+"url": "/api/sources/{id}/workspace-entries",
+"verb": "GET"
+},
+{
+"name": "sources#tripCircuitBreaker",
+"req": {},
+"url": "/api/sources/{id}/circuit-breaker/trip",
+"verb": "POST"
+},
+{
+"name": "sources#resetCircuitBreaker",
+"req": {},
+"url": "/api/sources/{id}/circuit-breaker/reset",
+"verb": "POST"
+},
+{
+"name": "sourceHostKey#show",
+"req": {},
+"url": "/api/sources/{id}/host-key",
+"verb": "GET"
+},
+{
+"name": "sourceHostKey#pin",
+"req": {},
+"url": "/api/sources/{id}/host-key",
+"verb": "POST"
+},
+{
+"name": "bodyCapture#open",
+"req": {},
+"url": "/api/sources/{id}/body-capture",
+"verb": "POST"
+},
+{
+"name": "bodyCapture#close",
+"req": {},
+"url": "/api/sources/{id}/body-capture",
+"verb": "DELETE"
+},
+{
+"name": "consumerCredentials#index",
+"req": {},
+"url": "/api/consumers/{id}/credentials",
+"verb": "GET"
+},
+{
+"name": "consumerCredentials#create",
+"req": {},
+"url": "/api/consumers/{id}/credentials",
+"verb": "POST"
+},
+{
+"name": "consumerCredentials#destroy",
+"req": {},
+"url": "/api/consumers/{id}/credentials/{credentialId}",
+"verb": "DELETE"
+},
+{
+"name": "databaseSource#schema",
+"req": {},
+"url": "/api/sources/{id}/database/schema",
+"verb": "GET"
+},
+{
+"name": "databaseSource#testStatement",
+"req": {
+"name": "[A-Za-z0-9][A-Za-z0-9_.-]{0,99}"
+},
+"url": "/api/sources/{id}/database/statements/{name}/test",
+"verb": "POST"
+},
+{
+"name": "datasource#resolve",
+"req": {},
+"url": "/api/datasource/{sourceId}/resolve",
+"verb": "POST"
+},
+{
+"name": "jobs#schedulePreview",
+"req": {},
+"url": "/api/jobs/schedule-preview",
+"verb": "POST"
+},
+{
+"name": "feeds#sync",
+"req": {},
+"url": "/api/feeds/sync",
+"verb": "POST"
+},
+{
+"name": "jobs#run",
+"req": {},
+"url": "/api/jobs/run/{id}",
+"verb": "POST"
+},
+{
+"name": "jobs#test",
+"req": {},
+"url": "/api/jobs/test/{id}",
+"verb": "POST"
+},
+{
+"name": "jobs#logs",
+"req": {},
+"url": "/api/jobs/logs",
+"verb": "GET"
+},
+{
+"name": "endpoints#logs",
+"req": {},
+"url": "/api/endpoints/logs",
+"verb": "GET"
+},
+{
+"name": "endpointResponseCache#clear",
+"req": {},
+"url": "/api/endpoints/{id}/cache/clear",
+"verb": "POST"
+},
+{
+"name": "synchronizations#run",
+"req": {},
+"url": "/api/synchronizations/{id}/run",
+"verb": "POST"
+},
+{
+"name": "synchronizations#test",
+"req": {},
+"url": "/api/synchronizations/{id}/test",
+"verb": "POST"
+},
+{
+"name": "synchronizations#resetCursor",
+"req": {},
+"url": "/api/synchronizations/{id}/reset-cursor",
+"verb": "POST"
+},
+{
+"name": "sourceDestroyed#destroyed",
+"req": {},
+"url": "/api/synchronizations/{id}/destroyed",
+"verb": "POST"
+},
+{
+"name": "synchronizations#logs",
+"req": {},
+"url": "/api/synchronizations/logs",
+"verb": "GET"
+},
+{
+"name": "synchronizations#statistics",
+"req": {},
+"url": "/api/synchronizations/statistics",
+"verb": "GET"
+},
+{
+"name": "synchronizations#contracts",
+"req": {},
+"url": "/api/synchronizations/contracts/{id}",
+"verb": "GET"
+},
+{
+"name": "tablesBridge#status",
+"req": {},
+"url": "/api/synchronizations/tables-bridge/status",
+"verb": "GET"
+},
+{
+"name": "tablesBridge#tables",
+"req": {},
+"url": "/api/synchronizations/tables-bridge/tables",
+"verb": "GET"
+},
+{
+"name": "tablesBridge#columns",
+"req": {},
+"url": "/api/synchronizations/tables-bridge/tables/{tableId}/columns",
+"verb": "GET"
+},
+{
+"name": "formsBridge#status",
+"req": {},
+"url": "/api/synchronizations/forms-bridge/status",
+"verb": "GET"
+},
+{
+"name": "formsBridge#forms",
+"req": {},
+"url": "/api/synchronizations/forms-bridge/forms",
+"verb": "GET"
+},
+{
+"name": "formsBridge#questions",
+"req": {},
+"url": "/api/synchronizations/forms-bridge/forms/{formId}/questions",
+"verb": "GET"
+},
+{
+"name": "mappings#test",
+"req": {},
+"url": "/api/mappings/test",
+"verb": "POST"
+},
+{
+"name": "regressionSuite#run",
+"req": {},
+"url": "/api/regression-suites/{subjectType}/{subjectId}/run",
+"verb": "POST"
+},
+{
+"name": "mappings#saveObject",
+"req": {},
+"url": "/api/mappings/objects",
+"verb": "POST"
+},
+{
+"name": "mappings#getObjects",
+"req": {},
+"url": "/api/mappings/objects",
+"verb": "GET"
+},
+{
+"name": "endpoints#preflightedCors",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "OPTIONS"
+},
+{
+"name": "endpoints#handlePath",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "GET"
+},
+{
+"name": "endpoints#handlePath",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "PUT"
+},
+{
+"name": "endpoints#handlePath",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "PATCH"
+},
+{
+"name": "endpoints#handlePath",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "POST"
+},
+{
+"name": "endpoints#handlePath",
+"req": {
+"_path": ".+"
+},
+"url": "/api/endpoint/{_path}",
+"verb": "DELETE"
+},
+{
+"name": "events#messages",
+"req": {},
+"url": "/api/events/{id}/messages",
+"verb": "GET"
+},
+{
+"name": "eventBrokers#index",
+"req": {},
+"url": "/api/events/brokers",
+"verb": "GET"
+},
+{
+"name": "events#subscriptions",
+"req": {},
+"url": "/api/events/subscriptions",
+"verb": "GET"
+},
+{
+"name": "events#subscriptionMessages",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}/messages",
+"verb": "GET"
+},
+{
+"name": "events#subscribe",
+"req": {},
+"url": "/api/events/subscriptions",
+"verb": "POST"
+},
+{
+"name": "events#updateSubscription",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}",
+"verb": "PUT"
+},
+{
+"name": "events#unsubscribe",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}",
+"verb": "DELETE"
+},
+{
+"name": "events#pull",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}/pull",
+"verb": "GET"
+},
+{
+"name": "events#generateSigningSecret",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}/signing-secret",
+"verb": "POST"
+},
+{
+"name": "events#rotateSigningSecret",
+"req": {},
+"url": "/api/events/subscriptions/{subscriptionId}/signing-secret/rotate",
+"verb": "POST"
+},
+{
+"name": "events#deadLetterIndex",
+"req": {},
+"url": "/api/events/dead-letter",
+"verb": "GET"
+},
+{
+"name": "events#bulkReplay",
+"req": {},
+"url": "/api/events/dead-letter/replay",
+"verb": "POST"
+},
+{
+"name": "events#bulkDiscard",
+"req": {},
+"url": "/api/events/dead-letter/discard",
+"verb": "POST"
+},
+{
+"name": "events#deadLetterShow",
+"req": {},
+"url": "/api/events/dead-letter/{id}",
+"verb": "GET"
+},
+{
+"name": "events#replay",
+"req": {},
+"url": "/api/events/dead-letter/{id}/replay",
+"verb": "POST"
+},
+{
+"name": "events#discard",
+"req": {},
+"url": "/api/events/dead-letter/{id}/discard",
+"verb": "POST"
+},
+{
+"name": "syncDeadLetter#index",
+"req": {},
+"url": "/api/sync-dead-letter",
+"verb": "GET"
+},
+{
+"name": "syncDeadLetter#bulkReplay",
+"req": {},
+"url": "/api/sync-dead-letter/replay",
+"verb": "POST"
+},
+{
+"name": "syncDeadLetter#bulkDiscard",
+"req": {},
+"url": "/api/sync-dead-letter/discard",
+"verb": "POST"
+},
+{
+"name": "syncDeadLetter#show",
+"req": {},
+"url": "/api/sync-dead-letter/{id}",
+"verb": "GET"
+},
+{
+"name": "syncDeadLetter#replay",
+"req": {},
+"url": "/api/sync-dead-letter/{id}/replay",
+"verb": "POST"
+},
+{
+"name": "syncDeadLetter#discard",
+"req": {},
+"url": "/api/sync-dead-letter/{id}/discard",
+"verb": "POST"
+},
+{
+"name": "logs#index",
+"req": {},
+"url": "/api/logs",
+"verb": "GET"
+},
+{
+"name": "logs#statistics",
+"req": {},
+"url": "/api/logs/statistics",
+"verb": "GET"
+},
+{
+"name": "logs#export",
+"req": {},
+"url": "/api/logs/export",
+"verb": "GET"
+},
+{
+"name": "logs#show",
+"req": {},
+"url": "/api/logs/{id}",
+"verb": "GET"
+},
+{
+"name": "logs#destroy",
+"req": {},
+"url": "/api/logs/{id}",
+"verb": "DELETE"
+},
+{
+"name": "executionTraces#index",
+"req": {},
+"url": "/api/execution-traces",
+"verb": "GET"
+},
+{
+"name": "executionTraces#show",
+"req": {},
+"url": "/api/execution-traces/{id}",
+"verb": "GET"
+},
+{
+"name": "executionTraces#replay",
+"req": {},
+"url": "/api/execution-traces/{id}/replay",
+"verb": "POST"
+},
+{
+"name": "regressionSuite#record",
+"req": {},
+"url": "/api/execution-traces/{id}/test-case",
+"verb": "POST"
+},
+{
+"name": "synchronizations#logsStatistics",
+"req": {},
+"url": "/api/synchronizations/logs/statistics",
+"verb": "GET"
+},
+{
+"name": "synchronizations#logsExport",
+"req": {},
+"url": "/api/synchronizations/logs/export",
+"verb": "GET"
+},
+{
+"name": "synchronizations#deleteLog",
+"req": {},
+"url": "/api/synchronizations/logs/{id}",
+"verb": "DELETE"
+},
+{
+"name": "synchronizationContracts#statistics",
+"req": {},
+"url": "/api/synchronization-contracts/statistics",
+"verb": "GET"
+},
+{
+"name": "synchronizationContracts#performance",
+"req": {},
+"url": "/api/synchronization-contracts/performance",
+"verb": "GET"
+},
+{
+"name": "synchronizationContracts#export",
+"req": {},
+"url": "/api/synchronization-contracts/export",
+"verb": "GET"
+},
+{
+"name": "synchronizationContracts#activate",
+"req": {},
+"url": "/api/synchronization-contracts/{id}/activate",
+"verb": "POST"
+},
+{
+"name": "synchronizationContracts#deactivate",
+"req": {},
+"url": "/api/synchronization-contracts/{id}/deactivate",
+"verb": "POST"
+},
+{
+"name": "synchronizationContracts#execute",
+"req": {},
+"url": "/api/synchronization-contracts/{id}/execute",
+"verb": "POST"
+},
+{
+"name": "pdok#suggestAction",
+"req": {},
+"url": "/api/pdok/suggest",
+"verb": "GET"
+},
+{
+"name": "pdok#lookupAction",
+"req": {},
+"url": "/api/pdok/lookup/{id}",
+"verb": "GET"
+},
+{
+"name": "pdok#lookupAction",
+"req": {},
+"url": "/api/pdok/lookup",
+"verb": "GET"
+},
+{
+"name": "pdok#freeAction",
+"req": {},
+"url": "/api/pdok/free",
+"verb": "GET"
+},
+{
+"name": "pdok#reverseAction",
+"req": {},
+"url": "/api/pdok/reverse",
+"verb": "GET"
+},
+{
+"name": "approvals#index",
+"req": {},
+"url": "/api/approvals",
+"verb": "GET"
+},
+{
+"name": "approvals#show",
+"req": {},
+"url": "/api/approvals/{id}",
+"verb": "GET"
+},
+{
+"name": "approvals#approve",
+"req": {},
+"url": "/api/approvals/{id}/approve",
+"verb": "POST"
+},
+{
+"name": "approvals#reject",
+"req": {},
+"url": "/api/approvals/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "flows#run",
+"req": {},
+"url": "/api/flows/{id}/run",
+"verb": "POST"
+},
+{
+"name": "productSubscriptions#subscribe",
+"req": {},
+"url": "/api/products/{productId}/subscriptions",
+"verb": "POST"
+},
+{
+"name": "productSubscriptions#analytics",
+"req": {},
+"url": "/api/products/{productId}/analytics",
+"verb": "GET"
+},
+{
+"name": "serviceFetch#index",
+"req": {},
+"url": "/api/service-fetches",
+"verb": "GET"
+},
+{
+"name": "serviceFetch#test",
+"req": {},
+"url": "/api/service-fetches/{slug}/test",
+"verb": "POST"
+},
+{
+"name": "productSubscriptions#approve",
+"req": {},
+"url": "/api/products/subscriptions/{subscriptionId}/approve",
+"verb": "POST"
+},
+{
+"name": "productSubscriptions#reject",
+"req": {},
+"url": "/api/products/subscriptions/{subscriptionId}/reject",
+"verb": "POST"
+},
+{
+"name": "apiDesignCheck#check",
+"req": {},
+"url": "/api/products/{productId}/design-check",
+"verb": "POST"
+},
+{
+"name": "apiDesignCheck#waive",
+"req": {},
+"url": "/api/products/design-findings/{findingId}/waive",
+"verb": "POST"
+},
+{
+"name": "portal#products",
+"req": {},
+"url": "/api/portal/products",
+"verb": "GET"
+},
+{
+"name": "portal#applications",
+"req": {},
+"url": "/api/portal/applications",
+"verb": "GET"
+},
+{
+"name": "portal#createApplication",
+"req": {},
+"url": "/api/portal/applications",
+"verb": "POST"
+},
+{
+"name": "portal#requestAccess",
+"req": {},
+"url": "/api/portal/applications/{consumerId}/subscriptions",
+"verb": "POST"
+},
+{
+"name": "portalKeys#index",
+"req": {},
+"url": "/api/portal/applications/{consumerId}/keys",
+"verb": "GET"
+},
+{
+"name": "portalKeys#create",
+"req": {},
+"url": "/api/portal/applications/{consumerId}/keys",
+"verb": "POST"
+},
+{
+"name": "portalKeys#destroy",
+"req": {},
+"url": "/api/portal/applications/{consumerId}/keys/{credentialId}",
+"verb": "DELETE"
+},
+{
+"name": "portal#getSettings",
+"req": {},
+"url": "/api/admin/developer-portal",
+"verb": "GET"
+},
+{
+"name": "portal#setSettings",
+"req": {},
+"url": "/api/admin/developer-portal",
+"verb": "PUT"
+},
+{
+"name": "productChannels#asyncapi",
+"req": {},
+"url": "/api/products/{productSlug}/asyncapi.json",
+"verb": "GET"
+},
+{
+"name": "openApiImport#preview",
+"req": {},
+"url": "/api/openapi/import/preview",
+"verb": "POST"
+},
+{
+"name": "openApiImport#import",
+"req": {},
+"url": "/api/openapi/import",
+"verb": "POST"
+},
+{
+"name": "gatewayOpenApi#gateway",
+"req": {},
+"url": "/api/gateway/openapi.json",
+"verb": "GET"
+},
+{
+"name": "gatewayOpenApi#product",
+"req": {},
+"url": "/api/products/{id}/openapi.json",
+"verb": "GET"
+},
+{
+"name": "productChannels#pull",
+"req": {},
+"url": "/api/products/{productSlug}/channels/{channel}/events",
+"verb": "GET"
+},
+{
+"name": "productChannels#subscribe",
+"req": {},
+"url": "/api/products/{productSlug}/channels/{channel}/subscriptions",
+"verb": "POST"
+},
+{
+"name": "productChannels#unsubscribe",
+"req": {},
+"url": "/api/products/{productSlug}/channels/{channel}/subscriptions/{id}",
+"verb": "DELETE"
+},
+{
+"name": "catalog#status",
+"req": {},
+"url": "/api/catalog/items/{id}/status",
+"verb": "GET"
+},
+{
+"name": "catalog#instantiate",
+"req": {},
+"url": "/api/catalog/items/{id}/instantiate",
+"verb": "POST"
+},
+{
+"name": "sharePointSetup#lookup",
+"req": {},
+"url": "/api/sharepoint/lookup",
+"verb": "GET"
+},
+{
+"name": "sharePointSetup#intake",
+"req": {},
+"url": "/api/sharepoint/publication-intake",
+"verb": "POST"
+},
+{
+"name": "propertySource#index",
+"req": {},
+"url": "/api/property-sources",
+"verb": "GET"
+},
+{
+"name": "propertySource#suggest",
+"req": {
+"provider": "[a-z0-9\\-]+"
+},
+"url": "/api/property-sources/{provider}/suggest",
+"verb": "GET"
+},
+{
+"name": "propertySource#resolve",
+"req": {
+"provider": "[a-z0-9\\-]+"
+},
+"url": "/api/property-sources/{provider}/resolve",
+"verb": "GET"
+},
+{
+"name": "propertySource#resync",
+"req": {
+"provider": "[a-z0-9\\-]+"
+},
+"url": "/api/property-sources/{provider}/resync",
+"verb": "POST"
+},
+{
+"name": "ownership#show",
+"req": {},
+"url": "/api/ownership/{id}",
+"verb": "GET"
+},
+{
+"name": "ownership#destroy",
+"req": {},
+"url": "/api/ownership/{id}",
+"verb": "DELETE"
+},
+{
+"name": "ownership#validatePolicy",
+"req": {},
+"url": "/api/ownership/validate-policy",
+"verb": "POST"
+},
+{
+"name": "migrationSources#index",
+"req": {},
+"url": "/api/migration-sources",
+"verb": "GET"
+},
+{
+"name": "migrationSources#preview",
+"req": {},
+"url": "/api/migration-sources/preview",
+"verb": "POST"
+},
+{
+"name": "migrationSources#validateMapping",
+"req": {},
+"url": "/api/migration-sources/column-mapping/validate",
+"verb": "POST"
+},
+{
+"name": "migrationSources#presets",
+"req": {},
+"url": "/api/migration-sources/column-mapping/presets",
+"verb": "GET"
+},
+{
+"name": "gatewayAuthorize#authorize",
+"req": {},
+"url": "/api/gateway/authorize",
+"verb": "GET"
+},
+{
+"name": "gatewayAuthorize#authorize",
+"req": {},
+"url": "/api/gateway/authorize",
+"verb": "POST"
+},
+{
+"name": "gateways#index",
+"req": {},
+"url": "/api/gateways",
+"verb": "GET"
+},
+{
+"name": "gateways#overview",
+"req": {},
+"url": "/api/gateways/overview",
+"verb": "GET"
+},
+{
+"name": "gateways#exportOverview",
+"req": {},
+"url": "/api/gateways/overview/export",
+"verb": "GET"
+},
+{
+"name": "gateways#testBinding",
+"req": {},
+"url": "/api/gateways/registry-binding/test",
+"verb": "POST"
+},
+{
+"name": "gateways#bridges",
+"req": {},
+"url": "/api/gateways/bridges",
+"verb": "GET"
+},
+{
+"name": "gateways#revokeBridge",
+"req": {},
+"url": "/api/gateways/bridges/{id}/revoke",
+"verb": "POST"
+},
+{
+"name": "connections#link",
+"req": {},
+"url": "/api/connections/{id}/link",
+"verb": "POST"
+},
+{
+"name": "connections#probe",
+"req": {},
+"url": "/api/connections/probe",
+"verb": "POST"
+},
+{
+"name": "egressDestination#index",
+"req": {},
+"url": "/api/egress/destinations",
+"verb": "GET"
+},
+{
+"name": "egressDestination#setEuOnly",
+"req": {},
+"url": "/api/egress/eu-only",
+"verb": "PUT"
+},
+{
+"name": "egressDestination#setSourceResidency",
+"req": {},
+"url": "/api/sources/{id}/residency",
+"verb": "PUT"
+},
+{
+"name": "configuration#export",
+"req": {},
+"url": "/api/configurations/{id}/export",
+"verb": "POST"
+},
+{
+"name": "configuration#exportRegister",
+"req": {},
+"url": "/api/registers/{id}/export",
+"verb": "GET"
+},
+{
+"name": "configuration#previewImport",
+"req": {},
+"url": "/api/configurations/import/preview",
+"verb": "POST"
+},
+{
+"name": "configuration#import",
+"req": {},
+"url": "/api/configurations/import",
+"verb": "POST"
+},
+{
+"name": "environment#index",
+"req": {},
+"url": "/api/environments",
+"verb": "GET"
+},
+{
+"name": "environment#create",
+"req": {},
+"url": "/api/environments",
+"verb": "POST"
+},
+{
+"name": "promotion#preview",
+"req": {},
+"url": "/api/promotions/preview",
+"verb": "POST"
+},
+{
+"name": "promotion#confirm",
+"req": {},
+"url": "/api/promotions",
+"verb": "POST"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#rebase",
+"req": {},
+"url": "/api/settings/rebase",
+"verb": "POST"
+},
+{
+"name": "objectenApi#objecttypes",
+"req": {},
+"url": "/api/v2/objecttypes",
+"verb": "GET"
+},
+{
+"name": "objectenApi#objecttype",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/api/v2/objecttypes/{uuid}",
+"verb": "GET"
+},
+{
+"name": "objectenApi#objecttypeVersion",
+"req": {
+"uuid": "[^/]+",
+"version": "[^/]+"
+},
+"url": "/api/v2/objecttypes/{uuid}/versions/{version}",
+"verb": "GET"
+},
+{
+"name": "objectenApi#objects",
+"req": {},
+"url": "/api/v2/objects",
+"verb": "GET"
+},
+{
+"name": "objectenApi#search",
+"req": {},
+"url": "/api/v2/objects/search",
+"verb": "POST"
+},
+{
+"name": "objectenApi#createObject",
+"req": {},
+"url": "/api/v2/objects",
+"verb": "POST"
+},
+{
+"name": "objectenApi#object",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/api/v2/objects/{uuid}",
+"verb": "GET"
+},
+{
+"name": "objectenApi#replaceObject",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/api/v2/objects/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "objectenApi#updateObject",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/api/v2/objects/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "objectenApi#deleteObject",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/api/v2/objects/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "catalogiApi#catalogussen",
+"req": {},
+"url": "/catalogi/api/catalogussen",
+"verb": "GET"
+},
+{
+"name": "catalogiApi#catalogus",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/catalogi/api/catalogussen/{uuid}",
+"verb": "GET"
+},
+{
+"name": "catalogiApi#informatieobjecttypen",
+"req": {},
+"url": "/catalogi/api/informatieobjecttypen",
+"verb": "GET"
+},
+{
+"name": "catalogiApi#informatieobjecttype",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/catalogi/api/informatieobjecttypen/{uuid}",
+"verb": "GET"
+},
+{
+"name": "catalogiApi#write",
+"req": {
+"resource": "catalogussen|informatieobjecttypen"
+},
+"url": "/catalogi/api/{resource}",
+"verb": "POST"
+},
+{
+"name": "catalogiApi#write",
+"req": {
+"resource": "catalogussen|informatieobjecttypen",
+"uuid": "[^/]+"
+},
+"url": "/catalogi/api/{resource}/{uuid}",
+"verb": "PUT"
+},
+{
+"name": "catalogiApi#write",
+"req": {
+"resource": "catalogussen|informatieobjecttypen",
+"uuid": "[^/]+"
+},
+"url": "/catalogi/api/{resource}/{uuid}",
+"verb": "PATCH"
+},
+{
+"name": "catalogiApi#write",
+"req": {
+"resource": "catalogussen|informatieobjecttypen",
+"uuid": "[^/]+"
+},
+"url": "/catalogi/api/{resource}/{uuid}",
+"verb": "DELETE"
+},
+{
+"name": "customerInteractionsApi#customerContacts",
+"req": {},
+"url": "/klantinteracties/api/klantcontacten",
+"verb": "GET"
+},
+{
+"name": "customerInteractionsApi#customerContact",
+"req": {
+"uuid": "[^/]+"
+},
+"url": "/klantinteracties/api/klantcontacten/{uuid}",
+"verb": "GET"
+},
+{
+"name": "catalogiAdmin#wooStarterSet",
+"req": {},
+"url": "/api/catalogi/woo-starter-set",
+"verb": "POST"
+},
+{
+"name": "expressionSource#index",
+"req": {},
+"url": "/api/admin/expression-sources",
+"verb": "GET"
+},
+{
+"name": "expressionSource#add",
+"req": {},
+"url": "/api/admin/expression-sources/env",
+"verb": "POST"
+},
+{
+"name": "expressionSource#remove",
+"req": {
+"key": "[^/]+"
+},
+"url": "/api/admin/expression-sources/env/{key}",
+"verb": "DELETE"
+},
+{
+"name": "mappingLookup#index",
+"req": {},
+"url": "/api/admin/mapping-lookups",
+"verb": "GET"
+},
+{
+"name": "mappingLookup#add",
+"req": {},
+"url": "/api/admin/mapping-lookups",
+"verb": "POST"
+},
+{
+"name": "mappingLookup#remove",
+"req": {
+"register": "[^/]+",
+"schema": "[^/]+"
+},
+"url": "/api/admin/mapping-lookups/{register}/{schema}",
+"verb": "DELETE"
+},
+{
+"name": "actionMatrix#getMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "GET"
+},
+{
+"name": "actionMatrix#setMatrix",
+"req": {},
+"url": "/api/admin/action-matrix",
+"verb": "PUT"
+},
+{
+"name": "dsoPkiSettings#getConfig",
+"req": {},
+"url": "/api/admin/dso-pki-config",
+"verb": "GET"
+},
+{
+"name": "dsoPkiSettings#setConfig",
+"req": {},
+"url": "/api/admin/dso-pki-config",
+"verb": "PUT"
+},
+{
+"name": "openFormulierenSettings#getConfig",
+"req": {},
+"url": "/api/admin/open-formulieren-connection",
+"verb": "GET"
+},
+{
+"name": "openFormulierenSettings#setConfig",
+"req": {},
+"url": "/api/admin/open-formulieren-connection",
+"verb": "PUT"
+},
+{
+"name": "webhookConnectionsSettings#getConfig",
+"req": {},
+"url": "/api/admin/webhook-connections",
+"verb": "GET"
+},
+{
+"name": "webhookConnectionsSettings#setConfig",
+"req": {},
+"url": "/api/admin/webhook-connections/{authorizationType}",
+"verb": "PUT"
+},
+{
+"name": "digitalPostAccountSettings#getConfig",
+"req": {},
+"url": "/api/admin/digital-post-account",
+"verb": "GET"
+},
+{
+"name": "digitalPostAccountSettings#setConfig",
+"req": {},
+"url": "/api/admin/digital-post-account",
+"verb": "PUT"
+},
+{
+"name": "berichtenboxSettings#getConfig",
+"req": {},
+"url": "/api/admin/berichtenbox/{slug}",
+"verb": "GET"
+},
+{
+"name": "berichtenboxSettings#setConfig",
+"req": {},
+"url": "/api/admin/berichtenbox/{slug}",
+"verb": "PUT"
+},
+{
+"name": "connectionAlertSettings#getConfig",
+"req": {},
+"url": "/api/admin/connection-alert-group",
+"verb": "GET"
+},
+{
+"name": "connectionAlertSettings#setConfig",
+"req": {},
+"url": "/api/admin/connection-alert-group",
+"verb": "PUT"
+},
+{
+"name": "personalDataSettings#getConfig",
+"req": {},
+"url": "/api/admin/personal-data-fields",
+"verb": "GET"
+},
+{
+"name": "personalDataSettings#setConfig",
+"req": {},
+"url": "/api/admin/personal-data-fields",
+"verb": "PUT"
+},
+{
+"name": "otelSettings#getConfig",
+"req": {},
+"url": "/api/admin/otel",
+"verb": "GET"
+},
+{
+"name": "otelSettings#setConfig",
+"req": {},
+"url": "/api/admin/otel",
+"verb": "PUT"
+},
+{
+"name": "errorSinkSettings#getConfig",
+"req": {},
+"url": "/api/admin/errorsink",
+"verb": "GET"
+},
+{
+"name": "errorSinkSettings#setConfig",
+"req": {},
+"url": "/api/admin/errorsink",
+"verb": "PUT"
+},
+{
+"name": "dsoActivityMapping#unmapped",
+"req": {},
+"url": "/api/admin/dso-activities/unmapped",
+"verb": "GET"
+},
+{
+"name": "dsoActivityMapping#overview",
+"req": {},
+"url": "/api/admin/dso-activities",
+"verb": "GET"
+},
+{
+"name": "zgwSets#index",
+"req": {},
+"url": "/api/zgw-sets",
+"verb": "GET"
+},
+{
+"name": "zgwSets#install",
+"req": {
+"slug": "zgw-[a-z]+"
+},
+"url": "/api/zgw-sets/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "genericPreferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "genericPreferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "ui#dashboard",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "ui#sources",
+"req": {},
+"url": "/sources",
+"verb": "GET"
+},
+{
+"name": "ui#sourcesLogs",
+"req": {},
+"url": "/sources/logs",
+"verb": "GET"
+},
+{
+"name": "ui#endpoints",
+"req": {},
+"url": "/endpoints",
+"verb": "GET"
+},
+{
+"name": "ui#endpointsLogs",
+"req": {},
+"url": "/endpoints/logs",
+"verb": "GET"
+},
+{
+"name": "ui#endpointsId",
+"req": {},
+"url": "/endpoints/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#consumers",
+"req": {},
+"url": "/consumers",
+"verb": "GET"
+},
+{
+"name": "ui#consumersId",
+"req": {},
+"url": "/consumers/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#webhooks",
+"req": {},
+"url": "/webhooks",
+"verb": "GET"
+},
+{
+"name": "ui#jobs",
+"req": {},
+"url": "/jobs",
+"verb": "GET"
+},
+{
+"name": "ui#jobsLogs",
+"req": {},
+"url": "/jobs/logs",
+"verb": "GET"
+},
+{
+"name": "ui#mappings",
+"req": {},
+"url": "/mappings",
+"verb": "GET"
+},
+{
+"name": "ui#mappingsId",
+"req": {},
+"url": "/mappings/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#rules",
+"req": {},
+"url": "/rules",
+"verb": "GET"
+},
+{
+"name": "ui#rulesId",
+"req": {},
+"url": "/rules/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#synchronizations",
+"req": {},
+"url": "/synchronizations",
+"verb": "GET"
+},
+{
+"name": "ui#synchronizationsContracts",
+"req": {},
+"url": "/synchronizations/contracts",
+"verb": "GET"
+},
+{
+"name": "ui#synchronizationsLogs",
+"req": {},
+"url": "/synchronizations/logs",
+"verb": "GET"
+},
+{
+"name": "ui#cloudEvents",
+"req": {},
+"url": "/cloud-events",
+"verb": "GET"
+},
+{
+"name": "ui#cloudEventsEvents",
+"req": {},
+"url": "/cloud-events/events",
+"verb": "GET"
+},
+{
+"name": "ui#cloudEventsEventsId",
+"req": {},
+"url": "/cloud-events/events/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#cloudEventsLogs",
+"req": {},
+"url": "/cloud-events/logs",
+"verb": "GET"
+},
+{
+"name": "ui#approvals",
+"req": {},
+"url": "/approvals",
+"verb": "GET"
+},
+{
+"name": "ui#approvalsId",
+"req": {},
+"url": "/approvals/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#products",
+"req": {},
+"url": "/products",
+"verb": "GET"
+},
+{
+"name": "ui#productsId",
+"req": {},
+"url": "/products/{id}",
+"verb": "GET"
+},
+{
+"name": "ui#catalog",
+"req": {},
+"url": "/catalog",
+"verb": "GET"
+},
+{
+"name": "ui#dashboard",
+"req": {
+"path": "(?!api(/|$)).*"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

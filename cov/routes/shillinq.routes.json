@@ -1,0 +1,2320 @@
+[
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "POST"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "store#search",
+"req": {},
+"url": "/api/store/items",
+"verb": "GET"
+},
+{
+"name": "store#install",
+"req": {
+"slug": "[a-z0-9][a-z0-9-]*[a-z0-9]"
+},
+"url": "/api/store/items/{slug}/install",
+"verb": "POST"
+},
+{
+"name": "store#publish",
+"req": {},
+"url": "/api/store/publish",
+"verb": "POST"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "pipelinqSettings#index",
+"req": {},
+"url": "/api/pipelinq/settings",
+"verb": "GET"
+},
+{
+"name": "pipelinqSettings#create",
+"req": {},
+"url": "/api/pipelinq/settings",
+"verb": "POST"
+},
+{
+"name": "pipelinqSettings#test",
+"req": {},
+"url": "/api/pipelinq/settings/test",
+"verb": "POST"
+},
+{
+"name": "paymentRevenueAccounts#index",
+"req": {},
+"url": "/api/settings/payment-revenue-accounts",
+"verb": "GET"
+},
+{
+"name": "paymentRevenueAccounts#update",
+"req": {},
+"url": "/api/settings/payment-revenue-accounts",
+"verb": "PUT"
+},
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "setup#runAction",
+"req": {},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "timelineDeadLetter#index",
+"req": {},
+"url": "/api/pipelinq/dead-letter",
+"verb": "GET"
+},
+{
+"name": "timelineDeadLetter#retry",
+"req": {},
+"url": "/api/pipelinq/dead-letter/{id}/retry",
+"verb": "POST"
+},
+{
+"name": "fxRateAdmin#status",
+"req": {},
+"url": "/api/admin/fx-rate-import-status",
+"verb": "GET"
+},
+{
+"name": "cbcr#assessScope",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/assess-scope",
+"verb": "POST"
+},
+{
+"name": "cbcr#readFigures",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/read-figures",
+"verb": "POST"
+},
+{
+"name": "cbcrEnteredFigures#enter",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/figures",
+"verb": "POST"
+},
+{
+"name": "cbcrEnteredFigures#import",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/import-figures",
+"verb": "POST"
+},
+{
+"name": "cbcr#prepare",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/prepare",
+"verb": "POST"
+},
+{
+"name": "cbcr#safeHarbour",
+"req": {},
+"url": "/api/cbcr/entities/{entityId}/safe-harbour",
+"verb": "POST"
+},
+{
+"name": "cbcr#qdmtt",
+"req": {},
+"url": "/api/cbcr/computations/{computationId}/qdmtt",
+"verb": "POST"
+},
+{
+"name": "cbcr#prepareReturn",
+"req": {},
+"url": "/api/cbcr/returns/{returnId}/prepare",
+"verb": "POST"
+},
+{
+"name": "cbcr#safeHarbourReturn",
+"req": {},
+"url": "/api/cbcr/minimum-tax-returns/{returnId}/safe-harbour",
+"verb": "POST"
+},
+{
+"name": "cbcr#cbcChecks",
+"req": {},
+"url": "/api/cbcr/returns/{returnId}/checks",
+"verb": "GET"
+},
+{
+"name": "cbcr#girChecks",
+"req": {},
+"url": "/api/cbcr/minimum-tax-returns/{returnId}/checks",
+"verb": "GET"
+},
+{
+"name": "cbcr#createCorrection",
+"req": {},
+"url": "/api/cbcr/returns/{returnId}/correction",
+"verb": "POST"
+},
+{
+"name": "cbcrFile#generateCbc",
+"req": {},
+"url": "/api/cbcr/returns/{returnId}/xml",
+"verb": "POST"
+},
+{
+"name": "cbcrFile#generateGir",
+"req": {},
+"url": "/api/cbcr/minimum-tax-returns/{returnId}/xml",
+"verb": "POST"
+},
+{
+"name": "fxRateFeedStatus#status",
+"req": {},
+"url": "/api/fx-rates/feed-status",
+"verb": "GET"
+},
+{
+"name": "bookingNotification#getBookingTriggers",
+"req": {},
+"url": "/api/bookings/{id}/notification-triggers",
+"verb": "GET"
+},
+{
+"name": "bookingNotification#updateBookingTriggers",
+"req": {},
+"url": "/api/bookings/{id}/notification-triggers",
+"verb": "PATCH"
+},
+{
+"name": "bookingNotification#getNotificationMonitor",
+"req": {},
+"url": "/api/admin/notification-monitor",
+"verb": "GET"
+},
+{
+"name": "bookingNotification#disableAllTriggers",
+"req": {},
+"url": "/api/admin/notification-monitor/disable-all",
+"verb": "POST"
+},
+{
+"name": "trialBalance#index",
+"req": {},
+"url": "/api/trial-balance",
+"verb": "GET"
+},
+{
+"name": "financialDashboard#series",
+"req": {},
+"url": "/api/dashboard/financial-series",
+"verb": "GET"
+},
+{
+"name": "financialDashboard#summary",
+"req": {},
+"url": "/api/dashboard/financial-summary",
+"verb": "GET"
+},
+{
+"name": "invoiceNumberCheck#check",
+"req": {},
+"url": "/api/sales/invoice-number-check",
+"verb": "GET"
+},
+{
+"name": "financialDashboard#cashPosition",
+"req": {},
+"url": "/api/cash-position",
+"verb": "GET"
+},
+{
+"name": "fixedAssetDepreciation#missed",
+"req": {},
+"url": "/api/fixed-assets/{id}/missed-depreciation",
+"verb": "GET"
+},
+{
+"name": "fixedAssetDepreciation#postMissed",
+"req": {},
+"url": "/api/fixed-assets/{id}/missed-depreciation",
+"verb": "POST"
+},
+{
+"name": "vatNumberCheck#check",
+"req": {},
+"url": "/api/vat-number-checks/{type}/{id}",
+"verb": "POST"
+},
+{
+"name": "meterReadingImport#import",
+"req": {},
+"url": "/api/meter-readings/import",
+"verb": "POST"
+},
+{
+"name": "relation#report",
+"req": {},
+"url": "/api/relations/both-sides",
+"verb": "GET"
+},
+{
+"name": "relation#suggestions",
+"req": {},
+"url": "/api/relations/suggestions",
+"verb": "GET"
+},
+{
+"name": "relation#dismiss",
+"req": {},
+"url": "/api/relations/suggestions/dismiss",
+"verb": "POST"
+},
+{
+"name": "relation#link",
+"req": {},
+"url": "/api/relations/links",
+"verb": "POST"
+},
+{
+"name": "relation#unlink",
+"req": {},
+"url": "/api/relations/links/{customerId}",
+"verb": "DELETE"
+},
+{
+"name": "relation#payeeBothSides",
+"req": {},
+"url": "/api/relations/payee/{payeeId}/both-sides",
+"verb": "GET"
+},
+{
+"name": "relation#bothSides",
+"req": {},
+"url": "/api/relations/{customerId}/both-sides",
+"verb": "GET"
+},
+{
+"name": "fieldRequirement#index",
+"req": {},
+"url": "/api/field-requirements",
+"verb": "GET"
+},
+{
+"name": "fieldRequirement#fields",
+"req": {},
+"url": "/api/field-requirements/{id}/fields",
+"verb": "GET"
+},
+{
+"name": "ledgerPivot#pivot",
+"req": {},
+"url": "/api/analysis/pivot",
+"verb": "GET"
+},
+{
+"name": "financialStatement#profitAndLoss",
+"req": {},
+"url": "/api/statements/profit-and-loss",
+"verb": "GET"
+},
+{
+"name": "financialStatement#balanceSheet",
+"req": {},
+"url": "/api/statements/balance-sheet",
+"verb": "GET"
+},
+{
+"name": "financialStatement#accountLines",
+"req": {},
+"url": "/api/statements/lines",
+"verb": "GET"
+},
+{
+"name": "financialStatement#cashFlow",
+"req": {},
+"url": "/api/statements/cash-flow",
+"verb": "GET"
+},
+{
+"name": "financialStatement#cashFlowLines",
+"req": {},
+"url": "/api/statements/cash-flow/lines",
+"verb": "GET"
+},
+{
+"name": "subjectCost#index",
+"req": {},
+"url": "/api/subject-cost",
+"verb": "GET"
+},
+{
+"name": "spendAnalytics#spend",
+"req": {},
+"url": "/api/analytics/spend",
+"verb": "GET"
+},
+{
+"name": "budgetCharts#series",
+"req": {},
+"url": "/api/budget-charts/series",
+"verb": "GET"
+},
+{
+"name": "dunning#bik",
+"req": {},
+"url": "/api/dunning/bik",
+"verb": "POST"
+},
+{
+"name": "dunning#executeRun",
+"req": {},
+"url": "/api/dunning/runs/execute",
+"verb": "POST"
+},
+{
+"name": "dunning#pause",
+"req": {},
+"url": "/api/dunning/pauses",
+"verb": "POST"
+},
+{
+"name": "dunning#dossier",
+"req": {},
+"url": "/api/dunning/incasso/dossier",
+"verb": "POST"
+},
+{
+"name": "dunning#transfer",
+"req": {},
+"url": "/api/dunning/incasso/transfer",
+"verb": "POST"
+},
+{
+"name": "dunning#writeOff",
+"req": {},
+"url": "/api/dunning/writeoffs",
+"verb": "POST"
+},
+{
+"name": "dunning#resumePause",
+"req": {},
+"url": "/api/dunning/pauses/{pauseId}/resume",
+"verb": "POST"
+},
+{
+"name": "dunningPreview#nextRun",
+"req": {},
+"url": "/api/dunning/next-run",
+"verb": "GET"
+},
+{
+"name": "dunningPreview#ladderStages",
+"req": {},
+"url": "/api/dunning/ladders/{id}/stages",
+"verb": "GET"
+},
+{
+"name": "retentionDue#index",
+"req": {},
+"url": "/api/retention/due",
+"verb": "GET"
+},
+{
+"name": "oss#resolveRate",
+"req": {},
+"url": "/api/oss/rate",
+"verb": "GET"
+},
+{
+"name": "oss#generateReturn",
+"req": {},
+"url": "/api/oss/return",
+"verb": "GET"
+},
+{
+"name": "administration#context",
+"req": {},
+"url": "/api/administrations/context",
+"verb": "GET"
+},
+{
+"name": "administration#switch",
+"req": {},
+"url": "/api/administrations/switch",
+"verb": "POST"
+},
+{
+"name": "administration#exportScope",
+"req": {},
+"url": "/api/administrations/{id}/export-scope",
+"verb": "GET"
+},
+{
+"name": "investmentDeduction#calculate",
+"req": {},
+"url": "/api/investment-deductions/{year}/calculate",
+"verb": "POST"
+},
+{
+"name": "administrationTemplate#index",
+"req": {},
+"url": "/api/administration-templates",
+"verb": "GET"
+},
+{
+"name": "administrationTemplate#saveAs",
+"req": {},
+"url": "/api/administrations/{id}/template",
+"verb": "POST"
+},
+{
+"name": "administrationTemplate#seed",
+"req": {},
+"url": "/api/administrations/{id}/seed-template",
+"verb": "POST"
+},
+{
+"name": "administrationExport#exportXaf",
+"req": {},
+"url": "/api/administrations/{id}/export",
+"verb": "GET"
+},
+{
+"name": "administration#writableStatus",
+"req": {},
+"url": "/api/administrations/{id}/writable",
+"verb": "GET"
+},
+{
+"name": "standardsPolicy#show",
+"req": {},
+"url": "/api/administrations/{administrationId}/standards-policy",
+"verb": "GET"
+},
+{
+"name": "standardsPolicy#update",
+"req": {},
+"url": "/api/administrations/{administrationId}/standards-policy",
+"verb": "PUT"
+},
+{
+"name": "administrationMember#create",
+"req": {},
+"url": "/api/administrations/{administrationId}/members",
+"verb": "POST"
+},
+{
+"name": "importBatch#confirmSuggestions",
+"req": {},
+"url": "/api/import-batches/{id}/confirm-suggestions",
+"verb": "POST"
+},
+{
+"name": "payroll#loonstrook",
+"req": {},
+"url": "/api/payroll/loonstrook",
+"verb": "GET"
+},
+{
+"name": "payroll#lhAfdracht",
+"req": {},
+"url": "/api/payroll/lh-afdracht",
+"verb": "GET"
+},
+{
+"name": "payroll#journaalpost",
+"req": {},
+"url": "/api/payroll/journaalpost",
+"verb": "GET"
+},
+{
+"name": "inventoryMobileScanner#downloadDeltas",
+"req": {},
+"url": "/api/inventory/sync",
+"verb": "GET"
+},
+{
+"name": "inventoryMobileScanner#uploadOperations",
+"req": {},
+"url": "/api/inventory/sync",
+"verb": "POST"
+},
+{
+"name": "inventoryMobileScanner#listLocations",
+"req": {},
+"url": "/api/inventory/locations",
+"verb": "GET"
+},
+{
+"name": "widgetApi#services",
+"req": {},
+"url": "/api/widget/services",
+"verb": "GET"
+},
+{
+"name": "widgetApi#slots",
+"req": {},
+"url": "/api/widget/slots",
+"verb": "GET"
+},
+{
+"name": "widgetApi#appointments",
+"req": {},
+"url": "/api/widget/appointments",
+"verb": "POST"
+},
+{
+"name": "widgetApi#preflight",
+"req": {},
+"url": "/api/widget/services",
+"verb": "OPTIONS"
+},
+{
+"name": "widgetApi#preflight",
+"req": {},
+"url": "/api/widget/slots",
+"verb": "OPTIONS"
+},
+{
+"name": "widgetApi#preflight",
+"req": {},
+"url": "/api/widget/appointments",
+"verb": "OPTIONS"
+},
+{
+"name": "bookingDepth#captureNoShow",
+"req": {},
+"url": "/api/appointments/{appointmentId}/no-show",
+"verb": "POST"
+},
+{
+"name": "bookingDepth#createSeries",
+"req": {},
+"url": "/api/appointment-series",
+"verb": "POST"
+},
+{
+"name": "sbrFiling#download",
+"req": {},
+"url": "/api/sbr-filings/{id}/xbrl",
+"verb": "GET"
+},
+{
+"name": "vATReturn#index",
+"req": {},
+"url": "/api/vat-returns",
+"verb": "GET"
+},
+{
+"name": "vATReturn#create",
+"req": {},
+"url": "/api/vat-returns",
+"verb": "POST"
+},
+{
+"name": "vATReturn#submit",
+"req": {},
+"url": "/api/vat-returns/{returnId}/submit",
+"verb": "POST"
+},
+{
+"name": "vATReturn#rebase",
+"req": {},
+"url": "/api/vat-returns/{returnId}/rebase",
+"verb": "POST"
+},
+{
+"name": "vATReturn#checks",
+"req": {},
+"url": "/api/vat-returns/{returnId}/checks",
+"verb": "GET"
+},
+{
+"name": "vatSuppletie#detectDrift",
+"req": {},
+"url": "/api/vat-returns/{returnId}/detect-drift",
+"verb": "POST"
+},
+{
+"name": "vatSuppletie#prepare",
+"req": {},
+"url": "/api/vat-corrections/{correctionId}/prepare",
+"verb": "POST"
+},
+{
+"name": "vatSuppletieFiling#download",
+"req": {},
+"url": "/api/vat-corrections/{correctionId}/supplementary-return",
+"verb": "GET"
+},
+{
+"name": "vatSuppletieFiling#file",
+"req": {},
+"url": "/api/vat-corrections/{correctionId}/file",
+"verb": "POST"
+},
+{
+"name": "vatPosition#show",
+"req": {},
+"url": "/api/vat-position",
+"verb": "GET"
+},
+{
+"name": "vatFiscalYearCorrection#check",
+"req": {},
+"url": "/api/fiscal-years/{fiscalYearId}/vat-corrections/check",
+"verb": "POST"
+},
+{
+"name": "vATDeclaration#listByReturn",
+"req": {},
+"url": "/api/vat-returns/{returnId}/declarations",
+"verb": "GET"
+},
+{
+"name": "vATLine#listByReturn",
+"req": {},
+"url": "/api/vat-returns/{returnId}/lines",
+"verb": "GET"
+},
+{
+"name": "vATLine#listByDeclaration",
+"req": {},
+"url": "/api/vat-declarations/{declarationId}/lines",
+"verb": "GET"
+},
+{
+"name": "calendar#index",
+"req": {},
+"url": "/api/v2/calendars",
+"verb": "GET"
+},
+{
+"name": "calendar#listBookings",
+"req": {},
+"url": "/api/v2/calendars/{calendarId}/bookings",
+"verb": "GET"
+},
+{
+"name": "calendar#createBooking",
+"req": {},
+"url": "/api/v2/calendars/{calendarId}/bookings",
+"verb": "POST"
+},
+{
+"name": "calendar#show",
+"req": {},
+"url": "/api/v2/calendars/{calendarId}",
+"verb": "GET"
+},
+{
+"name": "vATReturn#show",
+"req": {},
+"url": "/api/vat-returns/{returnId}",
+"verb": "GET"
+},
+{
+"name": "vATReturn#update",
+"req": {},
+"url": "/api/vat-returns/{returnId}",
+"verb": "PUT"
+},
+{
+"name": "vATReturn#destroy",
+"req": {},
+"url": "/api/vat-returns/{returnId}",
+"verb": "DELETE"
+},
+{
+"name": "invoiceApi#generate",
+"req": {},
+"url": "/api/invoices/generate",
+"verb": "POST"
+},
+{
+"name": "invoiceApi#billable",
+"req": {},
+"url": "/api/invoices/billable-lines",
+"verb": "GET"
+},
+{
+"name": "billableWork#index",
+"req": {},
+"url": "/api/invoices/billable-work",
+"verb": "GET"
+},
+{
+"name": "invoiceApi#index",
+"req": {},
+"url": "/api/invoices",
+"verb": "GET"
+},
+{
+"name": "invoiceApi#post",
+"req": {},
+"url": "/api/invoices/{invoiceId}/post",
+"verb": "POST"
+},
+{
+"name": "invoiceApi#pdf",
+"req": {},
+"url": "/api/invoices/{invoiceId}/pdf",
+"verb": "GET"
+},
+{
+"name": "invoiceApi#show",
+"req": {},
+"url": "/api/invoices/{invoiceId}",
+"verb": "GET"
+},
+{
+"name": "projectBillableHours#index",
+"req": {},
+"url": "/api/projects/{id}/billable-hours",
+"verb": "GET"
+},
+{
+"name": "projectUtilisation#perPerson",
+"req": {},
+"url": "/api/projects/utilisation",
+"verb": "GET"
+},
+{
+"name": "billingIntake#timeIntake",
+"req": {},
+"url": "/api/billing/time-intake",
+"verb": "POST"
+},
+{
+"name": "confirmationApi#lookupByToken",
+"req": {},
+"url": "/api/appointments/validate-confirmation-token",
+"verb": "GET"
+},
+{
+"name": "confirmationApi#confirm",
+"req": {},
+"url": "/api/appointments/{appointmentId}/confirm",
+"verb": "PATCH"
+},
+{
+"name": "confirmationApi#resend",
+"req": {},
+"url": "/api/appointments/{appointmentId}/resend-confirmation",
+"verb": "POST"
+},
+{
+"name": "bookingDetail#show",
+"req": {},
+"url": "/api/bookings/{id}",
+"verb": "GET"
+},
+{
+"name": "barcodeLookup#lookup",
+"req": {
+"code": ".+"
+},
+"url": "/api/barcode/lookup/{code}",
+"verb": "GET"
+},
+{
+"name": "stockLedger#trace",
+"req": {},
+"url": "/api/stock-ledger/trace",
+"verb": "GET"
+},
+{
+"name": "inventoryValuationReport#report",
+"req": {},
+"url": "/api/inventory/valuation-report",
+"verb": "GET"
+},
+{
+"name": "inventoryAdjustment#landedCost",
+"req": {},
+"url": "/api/inventory/landed-cost",
+"verb": "POST"
+},
+{
+"name": "inventoryAdjustment#nrvWriteDown",
+"req": {},
+"url": "/api/inventory/nrv-writedown",
+"verb": "POST"
+},
+{
+"name": "purchaseOrder#previewApprovalChain",
+"req": {},
+"url": "/api/purchase-orders/approval-chain",
+"verb": "GET"
+},
+{
+"name": "purchaseOrder#dispatchChannels",
+"req": {},
+"url": "/api/purchase-orders/dispatch-channels",
+"verb": "GET"
+},
+{
+"name": "purchaseOrder#create",
+"req": {},
+"url": "/api/purchase-orders",
+"verb": "POST"
+},
+{
+"name": "purchaseOrder#send",
+"req": {},
+"url": "/api/purchase-orders/{id}/send",
+"verb": "POST"
+},
+{
+"name": "requisition#create",
+"req": {},
+"url": "/api/requisitions",
+"verb": "POST"
+},
+{
+"name": "requisition#submit",
+"req": {},
+"url": "/api/requisitions/{id}/submit",
+"verb": "POST"
+},
+{
+"name": "requisition#approve",
+"req": {},
+"url": "/api/requisitions/{id}/approve",
+"verb": "POST"
+},
+{
+"name": "requisition#reject",
+"req": {},
+"url": "/api/requisitions/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "requisition#convert",
+"req": {},
+"url": "/api/requisitions/{id}/convert",
+"verb": "POST"
+},
+{
+"name": "purchaseOrder#transmitPeppol",
+"req": {},
+"url": "/api/purchase-orders/{id}/transmit/peppol",
+"verb": "POST"
+},
+{
+"name": "purchaseOrder#transmitEmail",
+"req": {},
+"url": "/api/purchase-orders/{id}/transmit/email",
+"verb": "POST"
+},
+{
+"name": "aRInvoiceEInvoice#send",
+"req": {},
+"url": "/api/ar-invoices/{invoiceNumber}/send-einvoice",
+"verb": "POST"
+},
+{
+"name": "selfBilledInvoice#reject",
+"req": {},
+"url": "/api/ar-invoices/{invoiceNumber}/reject-self-billed",
+"verb": "POST"
+},
+{
+"name": "invoiceSending#send",
+"req": {},
+"url": "/api/ar-invoices/{id}/send",
+"verb": "POST"
+},
+{
+"name": "invoiceSending#sendBatch",
+"req": {},
+"url": "/api/ar-invoices/send-batch",
+"verb": "POST"
+},
+{
+"name": "invoiceBatch#create",
+"req": {},
+"url": "/api/ar-invoices/batch",
+"verb": "POST"
+},
+{
+"name": "downPayment#create",
+"req": {},
+"url": "/api/ar-invoices/down-payments",
+"verb": "POST"
+},
+{
+"name": "quickDraftInvoice#create",
+"req": {},
+"url": "/api/ar-invoices/quick-drafts",
+"verb": "POST"
+},
+{
+"name": "downPayment#show",
+"req": {},
+"url": "/api/ar-invoices/{id}/down-payments",
+"verb": "GET"
+},
+{
+"name": "downPayment#deduct",
+"req": {},
+"url": "/api/ar-invoices/{id}/down-payment-deductions",
+"verb": "POST"
+},
+{
+"name": "salesOrder#fromQuote",
+"req": {},
+"url": "/api/quotes/{id}/order",
+"verb": "POST"
+},
+{
+"name": "salesOrder#invoice",
+"req": {},
+"url": "/api/orders/{id}/invoice",
+"verb": "POST"
+},
+{
+"name": "goodsReceiptNote#create",
+"req": {},
+"url": "/api/goods-receipt-notes",
+"verb": "POST"
+},
+{
+"name": "goodsReceiptNote#addLine",
+"req": {},
+"url": "/api/goods-receipt-notes/{id}/lines",
+"verb": "POST"
+},
+{
+"name": "goodsReceiptNote#qualityCheck",
+"req": {},
+"url": "/api/goods-receipt-notes/{id}/quality-check",
+"verb": "POST"
+},
+{
+"name": "goodsReceiptNote#accept",
+"req": {},
+"url": "/api/goods-receipt-notes/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "goodsReceiptNote#uploadPhotos",
+"req": {},
+"url": "/api/goods-receipt-notes/{id}/photos",
+"verb": "POST"
+},
+{
+"name": "serviceReceipt#create",
+"req": {},
+"url": "/api/service-receipts",
+"verb": "POST"
+},
+{
+"name": "serviceReceipt#addLine",
+"req": {},
+"url": "/api/service-receipts/{id}/lines",
+"verb": "POST"
+},
+{
+"name": "serviceReceipt#confirm",
+"req": {},
+"url": "/api/service-receipts/{id}/confirm",
+"verb": "POST"
+},
+{
+"name": "serviceReceipt#accept",
+"req": {},
+"url": "/api/service-receipts/{id}/accept",
+"verb": "POST"
+},
+{
+"name": "threeWayMatch#evaluate",
+"req": {},
+"url": "/api/three-way-matches/evaluate",
+"verb": "POST"
+},
+{
+"name": "multiPoConsolidation#consolidate",
+"req": {},
+"url": "/api/three-way-match/consolidate",
+"verb": "POST"
+},
+{
+"name": "multiPoConsolidation#candidates",
+"req": {},
+"url": "/api/three-way-match/candidates",
+"verb": "GET"
+},
+{
+"name": "multiPoConsolidation#disambiguate",
+"req": {},
+"url": "/api/three-way-match/disambiguate",
+"verb": "POST"
+},
+{
+"name": "threeWayMatchException#accept",
+"req": {},
+"url": "/api/three-way-match/exceptions/accept",
+"verb": "POST"
+},
+{
+"name": "threeWayMatchException#dispute",
+"req": {},
+"url": "/api/three-way-match/exceptions/dispute",
+"verb": "POST"
+},
+{
+"name": "threeWayMatchException#reject",
+"req": {},
+"url": "/api/three-way-match/exceptions/reject",
+"verb": "POST"
+},
+{
+"name": "threeWayMatchAudit#ledger",
+"req": {},
+"url": "/api/three-way-match/audit-trail",
+"verb": "GET"
+},
+{
+"name": "threeWayMatchAudit#export",
+"req": {},
+"url": "/api/three-way-match/audit-trail/export",
+"verb": "POST"
+},
+{
+"name": "gRIRReconciliation#saldo",
+"req": {},
+"url": "/api/gr-ir/saldo",
+"verb": "GET"
+},
+{
+"name": "complianceExport#export",
+"req": {},
+"url": "/api/audit/export",
+"verb": "GET"
+},
+{
+"name": "bBVDashboard#index",
+"req": {},
+"url": "/api/bbv-dashboard",
+"verb": "GET"
+},
+{
+"name": "budgetBBVMapping#index",
+"req": {},
+"url": "/api/budget-mappings",
+"verb": "GET"
+},
+{
+"name": "budgetBBVMapping#show",
+"req": {},
+"url": "/api/budget-mappings/{id}",
+"verb": "GET"
+},
+{
+"name": "depositWebhook#handle",
+"req": {},
+"url": "/api/webhooks/deposits/{gateway}",
+"verb": "POST"
+},
+{
+"name": "payrollWebhook#info",
+"req": {},
+"url": "/api/webhooks/payroll",
+"verb": "GET"
+},
+{
+"name": "payrollWebhook#receive",
+"req": {},
+"url": "/api/webhooks/payroll",
+"verb": "POST"
+},
+{
+"name": "sepaAudit#exportMandate",
+"req": {},
+"url": "/api/sepa/mandates/{mandateId}/audit-export",
+"verb": "GET"
+},
+{
+"name": "cashflowExport#exportPdf",
+"req": {},
+"url": "/api/cashflow/export-pdf",
+"verb": "POST"
+},
+{
+"name": "bbvProgrammeBudget#programmeBudgetVsActuals",
+"req": {},
+"url": "/api/bbv-provincie/programme-budget-vs-actuals",
+"verb": "GET"
+},
+{
+"name": "bbvProgrammeBudget#glLineFacets",
+"req": {},
+"url": "/api/bbv-provincie/gl-line-facets",
+"verb": "GET"
+},
+{
+"name": "productCatalog#products",
+"req": {},
+"url": "/api/inventory/products",
+"verb": "GET"
+},
+{
+"name": "productCatalog#productAttributes",
+"req": {},
+"url": "/api/inventory/product-attributes",
+"verb": "GET"
+},
+{
+"name": "bcfClaim#compensation",
+"req": {},
+"url": "/api/bcf/compensation",
+"verb": "GET"
+},
+{
+"name": "reconciliationResolution#resolve",
+"req": {},
+"url": "/api/reconciliations/{reconId}/matches/{matchId}/resolve",
+"verb": "POST"
+},
+{
+"name": "reconciliationResolution#bulkResolve",
+"req": {},
+"url": "/api/reconciliations/{reconId}/matches/bulk-resolve",
+"verb": "POST"
+},
+{
+"name": "reconciliationResolution#bulkResolveMatches",
+"req": {},
+"url": "/api/reconciliation-matches/bulk-resolve",
+"verb": "POST"
+},
+{
+"name": "ib47#prepare",
+"req": {},
+"url": "/api/ib47/batches/prepare",
+"verb": "POST"
+},
+{
+"name": "icp#ledger",
+"req": {},
+"url": "/api/icp/ledger",
+"verb": "GET"
+},
+{
+"name": "icp#reconcile",
+"req": {},
+"url": "/api/icp/reconcile",
+"verb": "GET"
+},
+{
+"name": "icp#periodicity",
+"req": {},
+"url": "/api/icp/periodicity",
+"verb": "GET"
+},
+{
+"name": "icp#lookupVatId",
+"req": {},
+"url": "/api/icp/vat-id-lookup",
+"verb": "POST"
+},
+{
+"name": "icp#correction",
+"req": {},
+"url": "/api/icp/correction",
+"verb": "POST"
+},
+{
+"name": "icp#auditExport",
+"req": {},
+"url": "/api/icp/audit-export",
+"verb": "GET"
+},
+{
+"name": "icp#renderInvoicePdf",
+"req": {},
+"url": "/api/icp/invoice-pdf",
+"verb": "GET"
+},
+{
+"name": "icpStatement#prepare",
+"req": {},
+"url": "/api/icp/statements/prepare",
+"verb": "POST"
+},
+{
+"name": "icpStatement#xml",
+"req": {},
+"url": "/api/icp/statements/xml",
+"verb": "GET"
+},
+{
+"name": "icpStatement#filing",
+"req": {},
+"url": "/api/icp/statements/filing",
+"verb": "GET"
+},
+{
+"name": "icpStatement#file",
+"req": {},
+"url": "/api/icp/statements/file",
+"verb": "POST"
+},
+{
+"name": "aansluiting#compute",
+"req": {},
+"url": "/api/aansluitingen/{aansluitingId}/compute",
+"verb": "POST"
+},
+{
+"name": "aansluiting#explain",
+"req": {},
+"url": "/api/aansluitingen/results/{resultId}/explain",
+"verb": "POST"
+},
+{
+"name": "aansluiting#resolve",
+"req": {},
+"url": "/api/aansluitingen/results/{resultId}/resolve",
+"verb": "POST"
+},
+{
+"name": "aansluiting#reopen",
+"req": {},
+"url": "/api/aansluitingen/results/{resultId}/reopen",
+"verb": "POST"
+},
+{
+"name": "lease#schedule",
+"req": {},
+"url": "/api/leases/schedule",
+"verb": "GET"
+},
+{
+"name": "lease#disclosure",
+"req": {},
+"url": "/api/leases/disclosure",
+"verb": "GET"
+},
+{
+"name": "leaseReassessment#indexation",
+"req": {},
+"url": "/api/leases/reassessment/indexation",
+"verb": "POST"
+},
+{
+"name": "leaseReassessment#extensionOption",
+"req": {},
+"url": "/api/leases/reassessment/extension-option",
+"verb": "POST"
+},
+{
+"name": "leaseReassessment#modification",
+"req": {},
+"url": "/api/leases/reassessment/modification",
+"verb": "POST"
+},
+{
+"name": "leaseReassessment#impairment",
+"req": {},
+"url": "/api/leases/reassessment/impairment",
+"verb": "POST"
+},
+{
+"name": "revenue#cutoff",
+"req": {},
+"url": "/api/revenue/cutoff",
+"verb": "GET"
+},
+{
+"name": "recognition#recurringRevenue",
+"req": {},
+"url": "/api/recognition/recurring-revenue",
+"verb": "GET"
+},
+{
+"name": "kor#monitor",
+"req": {},
+"url": "/api/kor/monitor",
+"verb": "GET"
+},
+{
+"name": "taxReport#quarter",
+"req": {},
+"url": "/api/tax-reports/{year}/{quarter}",
+"verb": "GET"
+},
+{
+"name": "taxReport#annual",
+"req": {},
+"url": "/api/tax-reports/{year}",
+"verb": "GET"
+},
+{
+"name": "taxPayment#reconcile",
+"req": {},
+"url": "/api/tax-payments/{id}/reconcile",
+"verb": "POST"
+},
+{
+"name": "periodClose#aiFlags",
+"req": {},
+"url": "/api/period-close/{periodId}/ai-flags",
+"verb": "GET"
+},
+{
+"name": "periodClose#startClose",
+"req": {},
+"url": "/api/period-close/{periodId}/start-close",
+"verb": "POST"
+},
+{
+"name": "periodClose#close",
+"req": {},
+"url": "/api/period-close/{periodId}/close",
+"verb": "POST"
+},
+{
+"name": "periodClose#reopen",
+"req": {},
+"url": "/api/period-close/{periodId}/reopen",
+"verb": "POST"
+},
+{
+"name": "periodClose#addItem",
+"req": {},
+"url": "/api/period-close/{periodId}/checklist",
+"verb": "POST"
+},
+{
+"name": "periodClose#resolveItem",
+"req": {},
+"url": "/api/period-close/{periodId}/checklist/{itemId}/resolve",
+"verb": "POST"
+},
+{
+"name": "periodClose#reopenItem",
+"req": {},
+"url": "/api/period-close/{periodId}/checklist/{itemId}/reopen",
+"verb": "POST"
+},
+{
+"name": "periodClose#lockAudit",
+"req": {},
+"url": "/api/period-close/{periodId}/lock-audit",
+"verb": "POST"
+},
+{
+"name": "periodClose#show",
+"req": {},
+"url": "/api/period-close/{periodId}",
+"verb": "GET"
+},
+{
+"name": "deferralSchedule#preview",
+"req": {},
+"url": "/api/deferral-schedules/preview",
+"verb": "POST"
+},
+{
+"name": "deferralSchedule#create",
+"req": {},
+"url": "/api/deferral-schedules",
+"verb": "POST"
+},
+{
+"name": "budgetScenario#promote",
+"req": {},
+"url": "/api/budget-scenarios/{scenarioId}/promote",
+"verb": "POST"
+},
+{
+"name": "budgetScenario#evaluate",
+"req": {},
+"url": "/api/budget-scenarios/{scenarioId}/evaluate",
+"verb": "GET"
+},
+{
+"name": "softClose#executeNow",
+"req": {},
+"url": "/api/v2/soft-close/{administrationId}/execute-now",
+"verb": "POST"
+},
+{
+"name": "softClose#executeFlux",
+"req": {},
+"url": "/api/v2/flux-runs/execute",
+"verb": "POST"
+},
+{
+"name": "softClose#narrative",
+"req": {},
+"url": "/api/v2/flux-runs/{fluxRunId}/narrative",
+"verb": "GET"
+},
+{
+"name": "innovatiebox#aggregation",
+"req": {},
+"url": "/api/innovatiebox/aggregation",
+"verb": "GET"
+},
+{
+"name": "innovatiebox#scenario",
+"req": {},
+"url": "/api/innovatiebox/scenario",
+"verb": "GET"
+},
+{
+"name": "innovatiebox#doorsnijdingsverbod",
+"req": {},
+"url": "/api/innovatiebox/doorsnijdingsverbod",
+"verb": "GET"
+},
+{
+"name": "innovatiebox#export",
+"req": {},
+"url": "/api/innovatiebox/export",
+"verb": "GET"
+},
+{
+"name": "programmabegroting#sluitend",
+"req": {},
+"url": "/api/programmabegroting/sluitend",
+"verb": "GET"
+},
+{
+"name": "programmabegroting#iv3",
+"req": {},
+"url": "/api/programmabegroting/export/iv3",
+"verb": "GET"
+},
+{
+"name": "programmabegroting#jsonExport",
+"req": {},
+"url": "/api/programmabegroting/export/json",
+"verb": "GET"
+},
+{
+"name": "badoControleprotocol#aggregation",
+"req": {},
+"url": "/api/bado/controleprotocol/aggregation",
+"verb": "GET"
+},
+{
+"name": "badoControleprotocol#exportAccountantsdossier",
+"req": {},
+"url": "/api/bado/controleprotocol/accountantsdossier",
+"verb": "GET"
+},
+{
+"name": "auditSample#draw",
+"req": {},
+"url": "/api/bado/controleprotocol/samples",
+"verb": "POST"
+},
+{
+"name": "cBSSubmission#index",
+"req": {},
+"url": "/api/cbs-submissions",
+"verb": "GET"
+},
+{
+"name": "cBSSubmission#create",
+"req": {},
+"url": "/api/cbs-submissions",
+"verb": "POST"
+},
+{
+"name": "cBSSubmission#generate",
+"req": {},
+"url": "/api/cbs-submissions/{id}/generate",
+"verb": "POST"
+},
+{
+"name": "cBSSubmission#show",
+"req": {},
+"url": "/api/cbs-submissions/{id}",
+"verb": "GET"
+},
+{
+"name": "cBSSubmission#update",
+"req": {},
+"url": "/api/cbs-submissions/{id}",
+"verb": "PUT"
+},
+{
+"name": "cBSSubmission#destroy",
+"req": {},
+"url": "/api/cbs-submissions/{id}",
+"verb": "DELETE"
+},
+{
+"name": "widgetSettings#create",
+"req": {},
+"url": "/api/widget/admin/keys/create",
+"verb": "POST"
+},
+{
+"name": "widgetSettings#rotate",
+"req": {},
+"url": "/api/widget/admin/keys/rotate",
+"verb": "POST"
+},
+{
+"name": "widgetSettings#revoke",
+"req": {},
+"url": "/api/widget/admin/keys/revoke",
+"verb": "POST"
+},
+{
+"name": "widgetSettings#origins",
+"req": {},
+"url": "/api/widget/admin/keys/origins",
+"verb": "POST"
+},
+{
+"name": "inventoryScan#resolve",
+"req": {},
+"url": "/api/inventory/resolve",
+"verb": "GET"
+},
+{
+"name": "inventoryScan#scan",
+"req": {},
+"url": "/api/inventory/scan",
+"verb": "POST"
+},
+{
+"name": "wbsoAccountApi#hierarchy",
+"req": {},
+"url": "/api/accounts/hierarchy",
+"verb": "GET"
+},
+{
+"name": "budgetGrid#index",
+"req": {},
+"url": "/api/budget-grid",
+"verb": "GET"
+},
+{
+"name": "knownCost#regenerate",
+"req": {},
+"url": "/api/budgets/known-costs/regenerate",
+"verb": "POST"
+},
+{
+"name": "wbsoAccountApi#index",
+"req": {},
+"url": "/api/accounts",
+"verb": "GET"
+},
+{
+"name": "wbsoAccountApi#create",
+"req": {},
+"url": "/api/accounts",
+"verb": "POST"
+},
+{
+"name": "wbsoAccountApi#show",
+"req": {},
+"url": "/api/accounts/{accountNumber}",
+"verb": "GET"
+},
+{
+"name": "wbsoAccountApi#update",
+"req": {},
+"url": "/api/accounts/{accountNumber}",
+"verb": "PUT"
+},
+{
+"name": "wbsoTransactionApi#index",
+"req": {},
+"url": "/api/transactions",
+"verb": "GET"
+},
+{
+"name": "wbsoTransactionApi#show",
+"req": {},
+"url": "/api/transactions/{id}",
+"verb": "GET"
+},
+{
+"name": "wbsoDocumentApi#index",
+"req": {},
+"url": "/api/documents",
+"verb": "GET"
+},
+{
+"name": "wbsoDocumentApi#show",
+"req": {},
+"url": "/api/documents/{id}",
+"verb": "GET"
+},
+{
+"name": "wbsoAdministratie#realisatie",
+"req": {},
+"url": "/api/wbso/realisatie",
+"verb": "GET"
+},
+{
+"name": "dBA#scoreIntake",
+"req": {},
+"url": "/api/dba/intake/score",
+"verb": "POST"
+},
+{
+"name": "dBA#saveIntake",
+"req": {},
+"url": "/api/dba/intake",
+"verb": "POST"
+},
+{
+"name": "dBA#vbarCheck",
+"req": {},
+"url": "/api/dba/vbar/check",
+"verb": "POST"
+},
+{
+"name": "dBA#uploadWba",
+"req": {},
+"url": "/api/dba/wba/upload",
+"verb": "POST"
+},
+{
+"name": "dBA#beeindigen",
+"req": {},
+"url": "/api/dba/beeindiging",
+"verb": "POST"
+},
+{
+"name": "dBA#setMode",
+"req": {},
+"url": "/api/dba/mode",
+"verb": "POST"
+},
+{
+"name": "dBA#setTussenkomstMode",
+"req": {},
+"url": "/api/dba/tussenkomst",
+"verb": "POST"
+},
+{
+"name": "dBA#evidenceConsent",
+"req": {},
+"url": "/api/dba/evidence/consent",
+"verb": "POST"
+},
+{
+"name": "dBA#inhuurIntake",
+"req": {},
+"url": "/api/dba/inhuur-intake",
+"verb": "POST"
+},
+{
+"name": "dBA#auditReport",
+"req": {},
+"url": "/api/dba/audit-report/{opdrachtId}",
+"verb": "GET"
+},
+{
+"name": "supplierInvoiceImport#import",
+"req": {},
+"url": "/api/supplier-invoices/import",
+"verb": "POST"
+},
+{
+"name": "supplierInvoiceImport#discard",
+"req": {},
+"url": "/api/supplier-invoices/{id}/draft",
+"verb": "DELETE"
+},
+{
+"name": "extractionRequest#request",
+"req": {},
+"url": "/api/extraction/request",
+"verb": "POST"
+},
+{
+"name": "extractionRequest#confirm",
+"req": {},
+"url": "/api/extraction/drafts/{id}",
+"verb": "PUT"
+},
+{
+"name": "extractionRequest#suggestGlAccount",
+"req": {},
+"url": "/api/extraction/drafts/{id}/suggest-account",
+"verb": "POST"
+},
+{
+"name": "bankStatementImport#import",
+"req": {},
+"url": "/api/bank-statements/import",
+"verb": "POST"
+},
+{
+"name": "bankRule#preview",
+"req": {},
+"url": "/api/bank-rules/preview",
+"verb": "POST"
+},
+{
+"name": "bankRule#suggestAccount",
+"req": {},
+"url": "/api/bank-rules/suggest-account",
+"verb": "POST"
+},
+{
+"name": "bankRule#suggestions",
+"req": {},
+"url": "/api/bank-rules/suggestions",
+"verb": "GET"
+},
+{
+"name": "bankRule#acceptSuggestion",
+"req": {},
+"url": "/api/bank-rules/suggestions/accept",
+"verb": "POST"
+},
+{
+"name": "paymentRequestWebhook#handle",
+"req": {},
+"url": "/api/payment-requests/webhook/{gateway}",
+"verb": "POST"
+},
+{
+"name": "paymentRequestAction#send",
+"req": {},
+"url": "/api/payment-requests/{id}/send",
+"verb": "POST"
+},
+{
+"name": "paymentRequestAction#settle",
+"req": {},
+"url": "/api/payment-requests/{id}/settle",
+"verb": "POST"
+},
+{
+"name": "onlinePaymentStatus#status",
+"req": {},
+"url": "/api/online-payment/status",
+"verb": "GET"
+},
+{
+"name": "financialDocumentAction#issueInvoice",
+"req": {},
+"url": "/api/financial-documents/invoices",
+"verb": "POST"
+},
+{
+"name": "financialDocumentAction#requestPayment",
+"req": {},
+"url": "/api/financial-documents/invoices/{id}/payment-request",
+"verb": "POST"
+},
+{
+"name": "pointOfSalePayment#takePayment",
+"req": {},
+"url": "/api/financial-documents/invoices/{id}/take-payment",
+"verb": "POST"
+},
+{
+"name": "counterSale#create",
+"req": {},
+"url": "/api/financial-documents/counter-sales",
+"verb": "POST"
+},
+{
+"name": "counterSale#cancel",
+"req": {},
+"url": "/api/financial-documents/counter-sales/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "financialDocumentAction#createQuote",
+"req": {},
+"url": "/api/financial-documents/quotes",
+"verb": "POST"
+},
+{
+"name": "financialDocumentAction#creditInvoice",
+"req": {},
+"url": "/api/financial-documents/invoices/{id}/credit",
+"verb": "POST"
+},
+{
+"name": "financialDocumentAction#raisePayout",
+"req": {},
+"url": "/api/financial-documents/payouts",
+"verb": "POST"
+},
+{
+"name": "objectRequestRefund#approve",
+"req": {},
+"url": "/api/payment-requests/{id}/refund/approve",
+"verb": "POST"
+},
+{
+"name": "objectRequestRefund#markPaid",
+"req": {},
+"url": "/api/payment-requests/{id}/refund/paid",
+"verb": "POST"
+},
+{
+"name": "inboundPayable#approve",
+"req": {},
+"url": "/api/inbound-payables/{id}/approve",
+"verb": "POST"
+},
+{
+"name": "inboundPayable#markPaid",
+"req": {},
+"url": "/api/inbound-payables/{id}/paid",
+"verb": "POST"
+},
+{
+"name": "inboundPayable#reject",
+"req": {},
+"url": "/api/inbound-payables/{id}/reject",
+"verb": "POST"
+},
+{
+"name": "paymentRequestAction#raiseLeges",
+"req": {},
+"url": "/api/payment-requests/leges",
+"verb": "POST"
+},
+{
+"name": "journeyPaymentStep#evaluate",
+"req": {},
+"url": "/api/journey/payment-step",
+"verb": "POST"
+},
+{
+"name": "contribution#raise",
+"req": {},
+"url": "/api/contributions/raise",
+"verb": "POST"
+},
+{
+"name": "portalPaymentInitiation#initiate",
+"req": {},
+"url": "/api/portal/payments/initiate",
+"verb": "POST"
+},
+{
+"name": "portalContributionDecline#decline",
+"req": {},
+"url": "/api/portal/contributions/decline",
+"verb": "POST"
+},
+{
+"name": "portalSubscriptionCancel#cancel",
+"req": {},
+"url": "/api/portal/subscriptions/cancel",
+"verb": "POST"
+},
+{
+"name": "portalWithdrawal#withdraw",
+"req": {},
+"url": "/api/portal/withdrawals",
+"verb": "POST"
+},
+{
+"name": "portalJourneyPaymentStep#evaluate",
+"req": {},
+"url": "/api/portal/journey/payment-step/{register}/{schema}",
+"verb": "POST"
+},
+{
+"name": "reporting#types",
+"req": {},
+"url": "/api/reporting/types",
+"verb": "GET"
+},
+{
+"name": "reporting#generate",
+"req": {},
+"url": "/api/reporting/generate",
+"verb": "POST"
+},
+{
+"name": "reporting#generated",
+"req": {},
+"url": "/api/reporting/generated",
+"verb": "GET"
+},
+{
+"name": "reporting#download",
+"req": {},
+"url": "/api/reporting/download/{id}",
+"verb": "GET"
+},
+{
+"name": "reportSchedule#create",
+"req": {},
+"url": "/api/report-schedules",
+"verb": "POST"
+},
+{
+"name": "reportSchedule#update",
+"req": {},
+"url": "/api/report-schedules/{id}",
+"verb": "PUT"
+},
+{
+"name": "subjectCostReport#rows",
+"req": {},
+"url": "/api/reporting/subject-costs",
+"verb": "GET"
+},
+{
+"name": "paymentRun#propose",
+"req": {},
+"url": "/api/payment-runs/propose",
+"verb": "POST"
+},
+{
+"name": "paymentRun#export",
+"req": {},
+"url": "/api/payment-runs/{id}/export",
+"verb": "POST"
+},
+{
+"name": "paymentRun#reconcile",
+"req": {},
+"url": "/api/payment-runs/{id}/reconcile",
+"verb": "POST"
+},
+{
+"name": "paymentRunSubmission#submit",
+"req": {},
+"url": "/api/payment-runs/{id}/submit",
+"verb": "POST"
+},
+{
+"name": "paymentBlock#update",
+"req": {},
+"url": "/api/payment-blocks/{schema}/{id}",
+"verb": "POST"
+},
+{
+"name": "manualMatch#match",
+"req": {},
+"url": "/api/bank-lines/{lineId}/match",
+"verb": "POST"
+},
+{
+"name": "openItemClearing#overview",
+"req": {},
+"url": "/api/open-items/accounts/{accountId}",
+"verb": "GET"
+},
+{
+"name": "openItemClearing#clear",
+"req": {},
+"url": "/api/open-items/clear",
+"verb": "POST"
+},
+{
+"name": "openItemClearing#undo",
+"req": {},
+"url": "/api/open-items/groups/{groupId}/undo",
+"verb": "POST"
+},
+{
+"name": "paymentPlan#create",
+"req": {},
+"url": "/api/payment-plans",
+"verb": "POST"
+},
+{
+"name": "paymentPlan#lineCandidates",
+"req": {},
+"url": "/api/bank-lines/{lineId}/payment-plans",
+"verb": "GET"
+},
+{
+"name": "paymentPlan#activate",
+"req": {},
+"url": "/api/payment-plans/{id}/activate",
+"verb": "POST"
+},
+{
+"name": "paymentPlan#settle",
+"req": {},
+"url": "/api/payment-plans/{id}/settle",
+"verb": "POST"
+},
+{
+"name": "paymentPlan#cancel",
+"req": {},
+"url": "/api/payment-plans/{id}/cancel",
+"verb": "POST"
+},
+{
+"name": "paymentPlan#payFromLine",
+"req": {},
+"url": "/api/payment-plans/{id}/bank-line",
+"verb": "POST"
+},
+{
+"name": "budgetEditing#lines",
+"req": {},
+"url": "/api/budget-editing/lines",
+"verb": "GET"
+},
+{
+"name": "budgetEditing#saveCell",
+"req": {},
+"url": "/api/budget-editing/cell",
+"verb": "PUT"
+},
+{
+"name": "budgetEditing#spread",
+"req": {},
+"url": "/api/budget-editing/spread",
+"verb": "POST"
+},
+{
+"name": "budgetEditing#multiYear",
+"req": {},
+"url": "/api/budget-editing/multi-year",
+"verb": "GET"
+},
+{
+"name": "budgetEditing#startNextYear",
+"req": {},
+"url": "/api/budget-editing/next-year",
+"verb": "POST"
+},
+{
+"name": "ledgerSeal#verify",
+"req": {},
+"url": "/api/ledger/seal-check",
+"verb": "GET"
+},
+{
+"name": "commitmentYearEnd#previewCarryOver",
+"req": {},
+"url": "/api/commitments/carry-over",
+"verb": "GET"
+},
+{
+"name": "commitmentYearEnd#carryOver",
+"req": {},
+"url": "/api/commitments/carry-over",
+"verb": "POST"
+},
+{
+"name": "commitmentYearEnd#previewLastInvoice",
+"req": {},
+"url": "/api/supplier-invoices/{id}/last-invoice",
+"verb": "GET"
+},
+{
+"name": "commitmentYearEnd#markLastInvoice",
+"req": {},
+"url": "/api/supplier-invoices/{id}/last-invoice",
+"verb": "POST"
+},
+{
+"name": "administrationResults#commitments",
+"req": {},
+"url": "/api/budget-line-commitments",
+"verb": "GET"
+},
+{
+"name": "administrationResults#commitmentLines",
+"req": {},
+"url": "/api/budget-line-commitments/lines",
+"verb": "GET"
+},
+{
+"name": "administrationResults#segments",
+"req": {},
+"url": "/api/segment-results",
+"verb": "GET"
+},
+{
+"name": "directDebitBatch#propose",
+"req": {},
+"url": "/api/direct-debit-batches/propose",
+"verb": "POST"
+},
+{
+"name": "directDebitBatch#file",
+"req": {},
+"url": "/api/direct-debit-batches/{id}/file",
+"verb": "GET"
+},
+{
+"name": "reserveOverview#overview",
+"req": {},
+"url": "/api/public-sector/reserves/overview",
+"verb": "GET"
+},
+{
+"name": "treasuryPosition#position",
+"req": {},
+"url": "/api/public-sector/treasury-position",
+"verb": "GET"
+},
+{
+"name": "ensiaCycle#xml",
+"req": {},
+"url": "/api/public-sector/ensia/{id}/xml",
+"verb": "GET"
+},
+{
+"name": "ensiaCycle#statement",
+"req": {},
+"url": "/api/public-sector/ensia/{id}/statement",
+"verb": "GET"
+},
+{
+"name": "grantAccountability#report",
+"req": {},
+"url": "/api/public-sector/grants/{id}/report",
+"verb": "POST"
+},
+{
+"name": "grantAccountability#sisa",
+"req": {},
+"url": "/api/public-sector/sisa",
+"verb": "GET"
+},
+{
+"name": "grantAccountability#proposeEuDeclaration",
+"req": {},
+"url": "/api/public-sector/eu-projects/{id}/declarations",
+"verb": "POST"
+},
+{
+"name": "deadlineCalendarSettings#index",
+"req": {},
+"url": "/api/deadline-calendar/settings",
+"verb": "GET"
+},
+{
+"name": "deadlineCalendarSettings#update",
+"req": {},
+"url": "/api/deadline-calendar/settings",
+"verb": "POST"
+},
+{
+"name": "customRecordType#index",
+"req": {},
+"url": "/api/custom-record-types",
+"verb": "GET"
+},
+{
+"name": "customRecordType#available",
+"req": {},
+"url": "/api/custom-record-types/available",
+"verb": "GET"
+},
+{
+"name": "customRecordType#update",
+"req": {},
+"url": "/api/custom-record-types",
+"verb": "PUT"
+},
+{
+"name": "customRecordType#toggle",
+"req": {},
+"url": "/api/custom-record-types",
+"verb": "PATCH"
+},
+{
+"name": "accountantPortal#dashboard",
+"req": {},
+"url": "/api/accountant/dashboard",
+"verb": "GET"
+},
+{
+"name": "accountantPortal#handoverPack",
+"req": {},
+"url": "/api/accountant/administrations/{id}/handover-pack",
+"verb": "GET"
+},
+{
+"name": "apiFallback#notFound",
+"req": {
+"path": ".+"
+},
+"url": "/api/{path}",
+"verb": "GET"
+},
+{
+"name": "dashboard#catchAll",
+"req": {
+"path": "(?!api/).+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

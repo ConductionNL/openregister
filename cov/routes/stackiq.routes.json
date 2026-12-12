@@ -1,0 +1,1022 @@
+[
+{
+"name": "setup#status",
+"req": {},
+"url": "/api/setup/status",
+"verb": "GET"
+},
+{
+"name": "setup#runAction",
+"req": {
+"actionId": "[a-z0-9\\-]+"
+},
+"url": "/api/setup/action/{actionId}",
+"verb": "POST"
+},
+{
+"name": "setup#saveConfig",
+"req": {},
+"url": "/api/setup/config",
+"verb": "POST"
+},
+{
+"name": "dashboard#page",
+"req": {},
+"url": "/",
+"verb": "GET"
+},
+{
+"name": "dashboard#index",
+"req": {},
+"url": "/api/dashboard",
+"verb": "GET"
+},
+{
+"name": "openApi#show",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "preferences#getPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "GET"
+},
+{
+"name": "preferences#setPreference",
+"req": {},
+"url": "/api/preferences/{key}",
+"verb": "PUT"
+},
+{
+"name": "contractApproval#config",
+"req": {},
+"url": "/api/contracts/approval/config",
+"verb": "GET"
+},
+{
+"name": "contractApproval#submit",
+"req": {},
+"url": "/api/contracts/{contractUuid}/approval/submit",
+"verb": "POST"
+},
+{
+"name": "contractApproval#submitRenewal",
+"req": {},
+"url": "/api/contracts/{contractUuid}/approval/renewal",
+"verb": "POST"
+},
+{
+"name": "complianceVerification#verify",
+"req": {},
+"url": "/api/compliancy/{id}/verify",
+"verb": "POST"
+},
+{
+"name": "settings#index",
+"req": {},
+"url": "/api/settings",
+"verb": "GET"
+},
+{
+"name": "settings#create",
+"req": {},
+"url": "/api/settings",
+"verb": "POST"
+},
+{
+"name": "settings#update",
+"req": {},
+"url": "/api/settings",
+"verb": "PUT"
+},
+{
+"name": "settings#load",
+"req": {},
+"url": "/api/settings/load",
+"verb": "GET"
+},
+{
+"name": "settings#initialize",
+"req": {},
+"url": "/api/settings/initialize",
+"verb": "POST"
+},
+{
+"name": "settings#status",
+"req": {},
+"url": "/api/settings/status",
+"verb": "GET"
+},
+{
+"name": "settings#stats",
+"req": {},
+"url": "/api/settings/stats",
+"verb": "GET"
+},
+{
+"name": "settings#autoConfigure",
+"req": {},
+"url": "/api/settings/auto-configure",
+"verb": "POST"
+},
+{
+"name": "settings#consolidatedAutoConfigure",
+"req": {},
+"url": "/api/settings/consolidated-auto-configure",
+"verb": "POST"
+},
+{
+"name": "settings#debug",
+"req": {},
+"url": "/api/settings/debug",
+"verb": "GET"
+},
+{
+"name": "settings#getArchiMateSettings",
+"req": {},
+"url": "/api/settings/archimate",
+"verb": "GET"
+},
+{
+"name": "settings#getObjectCounts",
+"req": {},
+"url": "/api/settings/objects",
+"verb": "GET"
+},
+{
+"name": "settings#getSyncStatus",
+"req": {},
+"url": "/api/settings/sync-status",
+"verb": "GET"
+},
+{
+"name": "settings#performSync",
+"req": {},
+"url": "/api/settings/sync",
+"verb": "POST"
+},
+{
+"name": "settings#heartbeat",
+"req": {},
+"url": "/api/heartbeat",
+"verb": "POST"
+},
+{
+"name": "settings#getVersionInfo",
+"req": {},
+"url": "/api/settings/version",
+"verb": "GET"
+},
+{
+"name": "settings#manualImport",
+"req": {},
+"url": "/api/settings/import",
+"verb": "POST"
+},
+{
+"name": "settings#forceUpdate",
+"req": {},
+"url": "/api/settings/force-update",
+"verb": "POST"
+},
+{
+"name": "settings#resetAutoConfig",
+"req": {},
+"url": "/api/settings/reset-auto-config",
+"verb": "POST"
+},
+{
+"name": "settings#sendTestEmail",
+"req": {},
+"url": "/api/email/test",
+"verb": "POST"
+},
+{
+"name": "settings#testEmailConnection",
+"req": {},
+"url": "/api/email/test-connection",
+"verb": "POST"
+},
+{
+"name": "settings#getEmailSettings",
+"req": {},
+"url": "/api/settings/email",
+"verb": "GET"
+},
+{
+"name": "settings#updateEmailSettings",
+"req": {},
+"url": "/api/settings/email",
+"verb": "POST"
+},
+{
+"name": "settings#getEmailTemplates",
+"req": {},
+"url": "/api/email/templates",
+"verb": "GET"
+},
+{
+"name": "settings#getEmailTemplate",
+"req": {},
+"url": "/api/email/templates/{templateName}",
+"verb": "GET"
+},
+{
+"name": "settings#updateEmailTemplate",
+"req": {},
+"url": "/api/email/templates/{templateName}",
+"verb": "POST"
+},
+{
+"name": "settings#getEmailTemplateDefault",
+"req": {},
+"url": "/api/email/templates/{templateName}/default",
+"verb": "GET"
+},
+{
+"name": "settings#getEmailTemplateVariables",
+"req": {},
+"url": "/api/email/templates/{templateName}/variables",
+"verb": "GET"
+},
+{
+"name": "health#index",
+"req": {},
+"url": "/api/health",
+"verb": "GET"
+},
+{
+"name": "metrics#index",
+"req": {},
+"url": "/api/metrics",
+"verb": "GET"
+},
+{
+"name": "settings#clearCache",
+"req": {},
+"url": "/api/settings/clear-cache",
+"verb": "POST"
+},
+{
+"name": "sbom#importSbom",
+"req": {},
+"url": "/api/moduleversies/{moduleVersieUuid}/sbom",
+"verb": "POST"
+},
+{
+"name": "sbom#getSbomImportStatus",
+"req": {},
+"url": "/api/moduleversies/{moduleVersieUuid}/sbom",
+"verb": "GET"
+},
+{
+"name": "settings#importArchiMate",
+"req": {},
+"url": "/api/archimate/import",
+"verb": "POST"
+},
+{
+"name": "settings#exportArchiMate",
+"req": {},
+"url": "/api/archimate/export",
+"verb": "POST"
+},
+{
+"name": "settings#checkArchiMateRoundTrip",
+"req": {},
+"url": "/api/archimate/round-trip-check",
+"verb": "POST"
+},
+{
+"name": "archiMateRoundTrip#last",
+"req": {},
+"url": "/api/archimate/round-trip-check/last",
+"verb": "GET"
+},
+{
+"name": "settings#exportOrgArchiMate",
+"req": {},
+"url": "/api/archimate/export/organization/{organizationUuid}",
+"verb": "GET"
+},
+{
+"name": "settings#orgExportAccess",
+"req": {},
+"url": "/api/archimate/export/organization/{organizationUuid}/access",
+"verb": "GET"
+},
+{
+"name": "settings#downloadArchiMate",
+"req": {},
+"url": "/api/archimate/download/{fileName}",
+"verb": "GET"
+},
+{
+"name": "settings#clearArchiMateImportStatus",
+"req": {},
+"url": "/api/archimate/status/import/clear",
+"verb": "POST"
+},
+{
+"name": "settings#cancelArchiMateImport",
+"req": {},
+"url": "/api/archimate/import/cancel",
+"verb": "POST"
+},
+{
+"name": "settings#killArchiMateImport",
+"req": {},
+"url": "/api/archimate/import/kill",
+"verb": "POST"
+},
+{
+"name": "settings#clearArchiMateExportStatus",
+"req": {},
+"url": "/api/archimate/status/export/clear",
+"verb": "POST"
+},
+{
+"name": "cmdbImport#import",
+"req": {},
+"url": "/api/cmdb-import",
+"verb": "POST"
+},
+{
+"name": "cmdbImport#cancel",
+"req": {},
+"url": "/api/cmdb-import/{operationId}/cancel",
+"verb": "POST"
+},
+{
+"name": "settings#getCmdbImportMapping",
+"req": {},
+"url": "/api/settings/cmdb-import/mapping",
+"verb": "GET"
+},
+{
+"name": "legacyCatalogueImport#access",
+"req": {},
+"url": "/api/legacy-import/access",
+"verb": "GET"
+},
+{
+"name": "legacyCatalogueImport#preview",
+"req": {},
+"url": "/api/legacy-import/preview",
+"verb": "POST"
+},
+{
+"name": "legacyCatalogueImport#apply",
+"req": {},
+"url": "/api/legacy-import/apply",
+"verb": "POST"
+},
+{
+"name": "settings#getGenericUserGroups",
+"req": {},
+"url": "/api/settings/user-groups/generic",
+"verb": "GET"
+},
+{
+"name": "settings#setGenericUserGroups",
+"req": {},
+"url": "/api/settings/user-groups/generic",
+"verb": "POST"
+},
+{
+"name": "settings#getOrganizationAdminGroups",
+"req": {},
+"url": "/api/settings/user-groups/organization-admin",
+"verb": "GET"
+},
+{
+"name": "settings#setOrganizationAdminGroups",
+"req": {},
+"url": "/api/settings/user-groups/organization-admin",
+"verb": "POST"
+},
+{
+"name": "settings#getSuperUserGroups",
+"req": {},
+"url": "/api/settings/user-groups/super-user",
+"verb": "GET"
+},
+{
+"name": "settings#setSuperUserGroups",
+"req": {},
+"url": "/api/settings/user-groups/super-user",
+"verb": "POST"
+},
+{
+"name": "settings#getAllGroups",
+"req": {},
+"url": "/api/settings/user-groups/all",
+"verb": "GET"
+},
+{
+"name": "settings#getProgress",
+"req": {},
+"url": "/api/progress/{operationId}",
+"verb": "GET"
+},
+{
+"name": "settings#streamProgress",
+"req": {},
+"url": "/api/progress/{operationId}/stream",
+"verb": "GET"
+},
+{
+"name": "settings#getArchiMateConfig",
+"req": {},
+"url": "/api/archimate/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateArchiMateConfig",
+"req": {},
+"url": "/api/archimate/config",
+"verb": "POST"
+},
+{
+"name": "settings#getArchiMateConfig",
+"req": {},
+"url": "/api/archimate/status",
+"verb": "GET"
+},
+{
+"name": "settings#getEmailConfig",
+"req": {},
+"url": "/api/email/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateEmailConfig",
+"req": {},
+"url": "/api/email/config",
+"verb": "POST"
+},
+{
+"name": "settings#getAmefConfig",
+"req": {},
+"url": "/api/amef/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateAmefConfig",
+"req": {},
+"url": "/api/amef/config",
+"verb": "POST"
+},
+{
+"name": "settings#getVoorzieningenConfig",
+"req": {},
+"url": "/api/voorzieningen/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateVoorzieningenConfig",
+"req": {},
+"url": "/api/voorzieningen/config",
+"verb": "POST"
+},
+{
+"name": "settings#getObjectsCounts",
+"req": {},
+"url": "/api/objects/counts",
+"verb": "GET"
+},
+{
+"name": "settings#getObjectsStatistics",
+"req": {},
+"url": "/api/objects/statistics",
+"verb": "GET"
+},
+{
+"name": "settings#getUserGroupsConfig",
+"req": {},
+"url": "/api/user-groups/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateUserGroupsConfig",
+"req": {},
+"url": "/api/user-groups/config",
+"verb": "POST"
+},
+{
+"name": "settings#getGeneralConfig",
+"req": {},
+"url": "/api/settings/general/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateGeneralConfig",
+"req": {},
+"url": "/api/settings/general/config",
+"verb": "POST"
+},
+{
+"name": "settings#getSyncConfig",
+"req": {},
+"url": "/api/settings/sync/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateSyncConfig",
+"req": {},
+"url": "/api/settings/sync/config",
+"verb": "POST"
+},
+{
+"name": "settings#syncOrganisations",
+"req": {},
+"url": "/api/settings/sync/organisations",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#getMe",
+"req": {},
+"url": "/api/me",
+"verb": "GET"
+},
+{
+"name": "contactNames#index",
+"req": {},
+"url": "/api/contact-names",
+"verb": "GET"
+},
+{
+"name": "contactpersonen#getContactpersonen",
+"req": {},
+"url": "/api/contactpersonen/organisation/{organisationId}",
+"verb": "GET"
+},
+{
+"name": "contactpersonen#getContactPersonsWithUserDetailsForOrganization",
+"req": {},
+"url": "/api/contactpersonen/organisation/{organizationUuid}/with-user-details",
+"verb": "GET"
+},
+{
+"name": "contactpersonen#convertToUser",
+"req": {},
+"url": "/api/contactpersonen/{contactpersoonId}/convert-to-user",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#changePassword",
+"req": {},
+"url": "/api/contactpersonen/change-password",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#updateUserGroups",
+"req": {},
+"url": "/api/contactpersonen/update-groups",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#getUserInfo",
+"req": {},
+"url": "/api/contactpersonen/{contactpersoonId}/user-info",
+"verb": "GET"
+},
+{
+"name": "contactpersonen#getBulkUserInfo",
+"req": {},
+"url": "/api/contactpersonen/bulk-user-info",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#getAvailableGroups",
+"req": {},
+"url": "/api/contactpersonen/available-groups",
+"verb": "GET"
+},
+{
+"name": "contactpersonen#disableUser",
+"req": {},
+"url": "/api/contactpersonen/{contactpersoonId}/disable",
+"verb": "POST"
+},
+{
+"name": "contactpersonen#enableUser",
+"req": {},
+"url": "/api/contactpersonen/{contactpersoonId}/enable",
+"verb": "POST"
+},
+{
+"name": "accessReview#index",
+"req": {},
+"url": "/api/access-review/{organisationUuid}",
+"verb": "GET"
+},
+{
+"name": "accessReview#confirm",
+"req": {},
+"url": "/api/access-review/{contactPersonId}/confirm",
+"verb": "POST"
+},
+{
+"name": "accessReview#withdraw",
+"req": {},
+"url": "/api/access-review/{contactPersonId}/withdraw",
+"verb": "POST"
+},
+{
+"name": "view#getAllViews",
+"req": {},
+"url": "/api/views",
+"verb": "GET"
+},
+{
+"name": "view#getApiDocumentation",
+"req": {},
+"url": "/api/views/docs",
+"verb": "GET"
+},
+{
+"name": "view#getViewImage",
+"req": {},
+"url": "/api/views/{viewId}/image.svg",
+"verb": "GET"
+},
+{
+"name": "viewDocument#createViewDocument",
+"req": {},
+"url": "/api/views/{viewId}/document",
+"verb": "POST"
+},
+{
+"name": "view#getView",
+"req": {},
+"url": "/api/views/{viewId}",
+"verb": "GET"
+},
+{
+"name": "facet#getFacets",
+"req": {},
+"url": "/api/facets/{schema}",
+"verb": "GET"
+},
+{
+"name": "catalogExport#export",
+"req": {},
+"url": "/api/catalog/{schema}/export",
+"verb": "GET"
+},
+{
+"name": "claimedUsage#index",
+"req": {},
+"url": "/api/aanbod/claimed",
+"verb": "GET"
+},
+{
+"name": "claimedUsage#accept",
+"req": {},
+"url": "/api/aanbod/claimed/{uuid}/accept",
+"verb": "PUT"
+},
+{
+"name": "claimedUsage#decline",
+"req": {},
+"url": "/api/aanbod/claimed/{uuid}/decline",
+"verb": "PUT"
+},
+{
+"name": "connectionSuggestion#index",
+"req": {},
+"url": "/api/usages/{uuid}/connection-suggestions",
+"verb": "GET"
+},
+{
+"name": "connectionSuggestion#accept",
+"req": {},
+"url": "/api/usages/{uuid}/connection-suggestions/accept",
+"verb": "POST"
+},
+{
+"name": "connectionSuggestion#dismiss",
+"req": {},
+"url": "/api/usages/{uuid}/connection-suggestions/dismiss",
+"verb": "POST"
+},
+{
+"name": "publication#publish",
+"req": {},
+"url": "/api/publication/{objectType}/{uuid}/publish",
+"verb": "PUT"
+},
+{
+"name": "publication#depublish",
+"req": {},
+"url": "/api/publication/{objectType}/{uuid}/depublish",
+"verb": "DELETE"
+},
+{
+"name": "intake#submit",
+"req": {},
+"url": "/api/intake/register",
+"verb": "POST"
+},
+{
+"name": "portalClaimedUsage#accept",
+"req": {},
+"url": "/api/portal/claimed-usage/accept",
+"verb": "POST"
+},
+{
+"name": "portalClaimedUsage#decline",
+"req": {},
+"url": "/api/portal/claimed-usage/decline",
+"verb": "POST"
+},
+{
+"name": "moderation#pending",
+"req": {},
+"url": "/api/moderation/pending",
+"verb": "GET"
+},
+{
+"name": "moderation#approve",
+"req": {},
+"url": "/api/moderation/{uuid}/approve",
+"verb": "POST"
+},
+{
+"name": "moderation#reject",
+"req": {},
+"url": "/api/moderation/{uuid}/reject",
+"verb": "POST"
+},
+{
+"name": "review#submit",
+"req": {},
+"url": "/api/reviews",
+"verb": "POST"
+},
+{
+"name": "ask#ask",
+"req": {},
+"url": "/api/ask",
+"verb": "POST"
+},
+{
+"name": "review#aggregate",
+"req": {},
+"url": "/api/reviews/aggregate",
+"verb": "GET"
+},
+{
+"name": "merge#dryRun",
+"req": {},
+"url": "/api/organisaties/{uuid}/merge/dry-run",
+"verb": "POST"
+},
+{
+"name": "merge#execute",
+"req": {},
+"url": "/api/organisaties/{uuid}/merge",
+"verb": "POST"
+},
+{
+"name": "ownershipTransfer#plan",
+"req": {},
+"url": "/api/ownership-transfers/plan",
+"verb": "POST"
+},
+{
+"name": "ownershipTransfer#execute",
+"req": {},
+"url": "/api/ownership-transfers/execute",
+"verb": "POST"
+},
+{
+"name": "entryType#preview",
+"req": {},
+"url": "/api/entries/{uuid}/type-change",
+"verb": "GET"
+},
+{
+"name": "entryType#change",
+"req": {},
+"url": "/api/entries/{uuid}/type-change",
+"verb": "POST"
+},
+{
+"name": "organisationMembers#grant",
+"req": {},
+"url": "/api/organisations/{uuid}/members",
+"verb": "POST"
+},
+{
+"name": "organisationMembers#revoke",
+"req": {},
+"url": "/api/organisations/{uuid}/members/{userId}",
+"verb": "DELETE"
+},
+{
+"name": "federation#status",
+"req": {},
+"url": "/api/federation/status",
+"verb": "GET"
+},
+{
+"name": "federation#addPeer",
+"req": {},
+"url": "/api/federation/peers",
+"verb": "POST"
+},
+{
+"name": "federation#removePeer",
+"req": {},
+"url": "/api/federation/peers",
+"verb": "DELETE"
+},
+{
+"name": "federation#pull",
+"req": {},
+"url": "/api/federation/pull",
+"verb": "POST"
+},
+{
+"name": "federation#pullPeer",
+"req": {},
+"url": "/api/federation/peers/pull",
+"verb": "POST"
+},
+{
+"name": "federation#setEnabled",
+"req": {},
+"url": "/api/federation/enabled",
+"verb": "PUT"
+},
+{
+"name": "settings#bulkSyncStandards",
+"req": {},
+"url": "/api/bulk-sync-standards",
+"verb": "POST"
+},
+{
+"name": "standardsOverdue#show",
+"req": {},
+"url": "/api/standards/overdue",
+"verb": "GET"
+},
+{
+"name": "settings#getCronjobConfig",
+"req": {},
+"url": "/api/settings/cronjobs",
+"verb": "GET"
+},
+{
+"name": "settings#updateCronjobConfig",
+"req": {},
+"url": "/api/settings/cronjobs",
+"verb": "POST"
+},
+{
+"name": "settings#getCronjobUsers",
+"req": {},
+"url": "/api/settings/cronjobs/users",
+"verb": "GET"
+},
+{
+"name": "settings#getCronjobOrganisations",
+"req": {},
+"url": "/api/settings/cronjobs/organisations",
+"verb": "GET"
+},
+{
+"name": "settings#getEolSyncConfig",
+"req": {},
+"url": "/api/eol-sync/config",
+"verb": "GET"
+},
+{
+"name": "settings#updateEolSyncConfig",
+"req": {},
+"url": "/api/eol-sync/config",
+"verb": "POST"
+},
+{
+"name": "settings#triggerEolSync",
+"req": {},
+"url": "/api/eol-sync/trigger",
+"verb": "POST"
+},
+{
+"name": "settings#getEolSyncStatus",
+"req": {},
+"url": "/api/eol-sync/status",
+"verb": "GET"
+},
+{
+"name": "syncStatus#status",
+"req": {},
+"url": "/api/sync/status",
+"verb": "GET"
+},
+{
+"name": "itsmExchange#status",
+"req": {},
+"url": "/api/itsm/status",
+"verb": "GET"
+},
+{
+"name": "itsmExchange#config",
+"req": {},
+"url": "/api/itsm/config",
+"verb": "GET"
+},
+{
+"name": "itsmExchange#setUp",
+"req": {},
+"url": "/api/itsm/setup",
+"verb": "POST"
+},
+{
+"name": "itsmExchange#import",
+"req": {},
+"url": "/api/itsm/import",
+"verb": "POST"
+},
+{
+"name": "gebruik#getSharedConnections",
+"req": {},
+"url": "/api/gebruik/shared-connections",
+"verb": "GET"
+},
+{
+"name": "usageClassification#suggestion",
+"req": {},
+"url": "/api/gebruik/{usageId}/classification-suggestion",
+"verb": "GET"
+},
+{
+"name": "usageClassification#summary",
+"req": {},
+"url": "/api/modules/{moduleId}/classification-summary",
+"verb": "GET"
+},
+{
+"name": "portfolioReport#index",
+"req": {},
+"url": "/api/portfolio-report",
+"verb": "GET"
+},
+{
+"name": "dataQualityReport#index",
+"req": {},
+"url": "/api/data-quality",
+"verb": "GET"
+},
+{
+"name": "entryConfirmation#confirm",
+"req": {
+"kind": "module|usage"
+},
+"url": "/api/data-quality/confirm/{kind}/{id}",
+"verb": "POST"
+},
+{
+"name": "referenceComponentCoverage#peers",
+"req": {},
+"url": "/api/reference-component-coverage/peers",
+"verb": "GET"
+},
+{
+"name": "referenceComponentCoverage#index",
+"req": {},
+"url": "/api/reference-component-coverage",
+"verb": "GET"
+},
+{
+"name": "landscapeComparison#index",
+"req": {},
+"url": "/api/landscape-comparison",
+"verb": "GET"
+},
+{
+"name": "attestation#start",
+"req": {},
+"url": "/api/attestation-rounds",
+"verb": "POST"
+},
+{
+"name": "attestation#confirm",
+"req": {},
+"url": "/api/attestation-requests/{id}/confirm",
+"verb": "POST"
+},
+{
+"name": "dashboard#page",
+"req": {
+"path": ".+"
+},
+"url": "/{path}",
+"verb": "GET"
+}
+]

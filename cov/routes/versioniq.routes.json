@@ -1,0 +1,638 @@
+[
+{
+"name": "proposal#x",
+"req": {},
+"url": "/api/auto-update/proposals",
+"verb": "GET"
+},
+{
+"name": "proposal#x",
+"req": {},
+"url": "/api/auto-update/proposals/{appId}/approve",
+"verb": "POST"
+},
+{
+"name": "proposal#x",
+"req": {},
+"url": "/api/auto-update/proposals/{appId}/decline",
+"verb": "POST"
+},
+{
+"name": "proposal#x",
+"req": {},
+"url": "/api/auto-update/proposals/{appId}/decline/{version}",
+"verb": "DELETE"
+},
+{
+"name": "upload#x",
+"req": {},
+"url": "/api/upload/inspect",
+"verb": "POST"
+},
+{
+"name": "upload#x",
+"req": {},
+"url": "/api/upload/{token}/install",
+"verb": "POST"
+},
+{
+"name": "minAgeException#x",
+"req": {},
+"url": "/api/app/{appId}/min-age-exception/{version}",
+"verb": "POST"
+},
+{
+"name": "minAgeException#x",
+"req": {},
+"url": "/api/app/{appId}/min-age-exception/{version}",
+"verb": "DELETE"
+},
+{
+"name": "autoUpdateDryRun#x",
+"req": {},
+"url": "/api/auto-update/dry-run",
+"verb": "GET"
+},
+{
+"name": "advisoryTriage#x",
+"req": {},
+"url": "/api/advisory-triage/dismiss",
+"verb": "POST"
+},
+{
+"name": "advisoryTriage#x",
+"req": {},
+"url": "/api/advisory-triage/reopen",
+"verb": "POST"
+},
+{
+"name": "advisoryTriage#x",
+"req": {},
+"url": "/api/advisory-triage/assign",
+"verb": "POST"
+},
+{
+"name": "sbom#x",
+"req": {},
+"url": "/api/sbom",
+"verb": "GET"
+},
+{
+"name": "sbom#x",
+"req": {},
+"url": "/api/sbom/{id}",
+"verb": "GET"
+},
+{
+"name": "openApi#x",
+"req": {},
+"url": "/api/openapi.json",
+"verb": "GET"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/release-alerts",
+"verb": "GET"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/release-alerts/scope",
+"verb": "PUT"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/follow",
+"verb": "POST"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/follow/{appId}",
+"verb": "DELETE"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/webhooks",
+"verb": "GET"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/webhooks",
+"verb": "POST"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/webhooks/{id}",
+"verb": "PUT"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/webhooks/{id}",
+"verb": "DELETE"
+},
+{
+"name": "alert#x",
+"req": {},
+"url": "/api/webhooks/{id}/test",
+"verb": "POST"
+},
+{
+"name": "channel#x",
+"req": {},
+"url": "/api/channels",
+"verb": "GET"
+},
+{
+"name": "channel#x",
+"req": {},
+"url": "/api/channel",
+"verb": "PUT"
+},
+{
+"name": "channel#x",
+"req": {},
+"url": "/api/app/{appId}/channel",
+"verb": "PUT"
+},
+{
+"name": "channel#x",
+"req": {},
+"url": "/api/app/{appId}/channel",
+"verb": "DELETE"
+},
+{
+"name": "channel#x",
+"req": {},
+"url": "/api/app/{appId}/lts-lines",
+"verb": "PUT"
+},
+{
+"name": "snapshot#x",
+"req": {},
+"url": "/api/snapshots",
+"verb": "GET"
+},
+{
+"name": "snapshot#x",
+"req": {},
+"url": "/api/snapshots",
+"verb": "POST"
+},
+{
+"name": "snapshot#x",
+"req": {},
+"url": "/api/snapshots/{id}",
+"verb": "DELETE"
+},
+{
+"name": "snapshot#x",
+"req": {},
+"url": "/api/snapshots/{id}/plan",
+"verb": "GET"
+},
+{
+"name": "snapshot#x",
+"req": {},
+"url": "/api/snapshots/{id}/run-log",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/apps",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/advisories",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/updates",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/readiness",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/readiness",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/update-channel",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/sources",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/source/{appId}/binding",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/source/{appId}/binding",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/apps/{appId}/restore",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/source/{appId}/bind",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/trusted-sources",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/trusted-sources",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/versions",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/outcomes",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/versions/{version}/known-issues",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/versions/{version}/known-issues/{index}",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/versions/{version}/install",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/install-progress/{token}",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/force-enable",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pins",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/pin",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/pin",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/attempts/{version}",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/policies",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/skips",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/skip/{version}",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/skip/{version}",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/policy",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/app/{appId}/policy",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/auto-update/groups",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/auto-update/settings",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/advisory/settings",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/advisory/settings",
+"verb": "PUT"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pats",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pats",
+"verb": "POST"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pats/{id}",
+"verb": "PATCH"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pats/{id}",
+"verb": "DELETE"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/discover",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/pats/deeplink",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/audit",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/cache",
+"verb": "GET"
+},
+{
+"name": "api#x",
+"req": {},
+"url": "/api/cache",
+"verb": "DELETE"
+},
+{
+"name": "patchPolicy#x",
+"req": {},
+"url": "/api/patch-policy",
+"verb": "GET"
+},
+{
+"name": "patchPolicy#x",
+"req": {},
+"url": "/api/patch-policy",
+"verb": "PUT"
+},
+{
+"name": "sourceTokens#x",
+"req": {},
+"url": "/api/sources/tokens",
+"verb": "GET"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/lifecycle/server",
+"verb": "GET"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/successors",
+"verb": "GET"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/successors",
+"verb": "POST"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/successors/{from}/{to}",
+"verb": "DELETE"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/app/{appId}/successor",
+"verb": "GET"
+},
+{
+"name": "lifecycle#x",
+"req": {},
+"url": "/api/app/{appId}/replace",
+"verb": "POST"
+},
+{
+"name": "feed#x",
+"req": {},
+"url": "/feed/releases.rss",
+"verb": "GET"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instances",
+"verb": "GET"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instances/refresh",
+"verb": "POST"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instance/manifest",
+"verb": "GET"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/app/{appId}/outcomes/instances",
+"verb": "GET"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/app/{appId}/promote",
+"verb": "GET"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/app/{appId}/promote",
+"verb": "POST"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instances",
+"verb": "POST"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instances/{id}",
+"verb": "PUT"
+},
+{
+"name": "instance#x",
+"req": {},
+"url": "/api/instances/{id}",
+"verb": "DELETE"
+},
+{
+"name": "report#x",
+"req": {},
+"url": "/api/reports/security",
+"verb": "GET"
+},
+{
+"name": "changelog#x",
+"req": {},
+"url": "/api/changelog/translate",
+"verb": "POST"
+},
+{
+"name": "settings#x",
+"req": {},
+"url": "/api/instance-settings",
+"verb": "GET"
+},
+{
+"name": "settings#x",
+"req": {},
+"url": "/api/update-checks",
+"verb": "PUT"
+},
+{
+"name": "settings#x",
+"req": {},
+"url": "/api/instance-settings",
+"verb": "PUT"
+},
+{
+"name": "settings#x",
+"req": {},
+"url": "/api/advisory/feed-copy",
+"verb": "POST"
+},
+{
+"name": "forge#x",
+"req": {},
+"url": "/api/forges/forgejo",
+"verb": "GET"
+},
+{
+"name": "forge#x",
+"req": {},
+"url": "/api/forges/forgejo",
+"verb": "PUT"
+},
+{
+"name": "forge#x",
+"req": {},
+"url": "/api/forges/gitlab",
+"verb": "GET"
+},
+{
+"name": "forge#x",
+"req": {},
+"url": "/api/forges/gitlab",
+"verb": "PUT"
+}
+]
