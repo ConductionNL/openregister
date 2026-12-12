@@ -383,6 +383,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface::class => new \OCA\OpenRegister\Search\Service\SeededViewStore(container: $container),
 			ObjectFollowsInterface::class      => $this->objectFollows(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
