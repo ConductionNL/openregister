@@ -11,7 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionAudit;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
@@ -38,8 +39,8 @@ class ObjectActionAuditTest extends TestCase {
 
 	public function testTheEntryCarriesTheRunAsContextAndTheActingUser(): void {
 		$object = new ObjectEntity();
-		$trail  = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->expects($this->once())->method('createAuditTrailEntry')->with(
+		$trail  = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->expects($this->once())->method('writeObjectEvent')->with(new ObjectAuditEntry(
 			$object,
 			ObjectActionAudit::ACTION_RUN,
 			[
@@ -51,7 +52,7 @@ class ObjectActionAuditTest extends TestCase {
 				'outcome' => 'completed',
 			],
 			'anna'
-		);
+		));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
@@ -65,8 +66,8 @@ class ObjectActionAuditTest extends TestCase {
 
 	public function testATransitionHasNoRunAndMayHaveNoActor(): void {
 		$object = new ObjectEntity();
-		$trail  = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->expects($this->once())->method('createAuditTrailEntry')->with(
+		$trail  = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->expects($this->once())->method('writeObjectEvent')->with(new ObjectAuditEntry(
 			$object,
 			ObjectActionAudit::ACTION_RUN,
 			[
@@ -78,7 +79,7 @@ class ObjectActionAuditTest extends TestCase {
 				'outcome' => 'completed',
 			],
 			null
-		);
+		));
 
 		(new ObjectActionAudit($trail, $this->createMock(LoggerInterface::class), $this->gate(null)))->record(
 			$object,
@@ -89,8 +90,8 @@ class ObjectActionAuditTest extends TestCase {
 	}//end testATransitionHasNoRunAndMayHaveNoActor()
 
 	public function testAFailedWriteIsLoggedAndNeverThrown(): void {
-		$trail = $this->createMock(AuditTrailMapperInterface::class);
-		$trail->method('createAuditTrailEntry')->willThrowException(new RuntimeException('disk full'));
+		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail->method('writeObjectEvent')->willThrowException(new RuntimeException('disk full'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[ObjectActionAudit] Could not write the audit entry for action "sign": disk full',

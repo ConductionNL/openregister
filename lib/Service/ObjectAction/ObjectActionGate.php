@@ -31,11 +31,9 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
 use OCP\IL10N;
 use OCP\IUserSession;
 
@@ -52,13 +50,13 @@ class ObjectActionGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param PermissionHandlerInterface $permissions The authorization block's judge, and its app matrix rows.
+	 * @param ObjectAccessInterface $permissions The authorization block's judge, and its app matrix rows.
 	 * @param IUserSession      $userSession The acting user.
 	 * @param IL10N             $l10n        Picks the reason's language.
 	 * @param ObjectActionElevationEntries $elevation Resolves an action's `elevate` entries.
 	 */
 	public function __construct(
-		private readonly PermissionHandlerInterface $permissions,
+		private readonly ObjectAccessInterface $permissions,
 		private readonly IUserSession $userSession,
 		private readonly IL10N $l10n,
 		private readonly ObjectActionElevationEntries $elevation,
@@ -89,8 +87,7 @@ class ObjectActionGate {
 		return $this->permissions->hasPermission(
 			ask: (new PermissionAsk(schema: $check->schema, action: $check->right))
 				->askedBy(userId: $this->userId(), objectOwner: $check->object?->getOwner())
-				->about(object: $check->object, register: null),
-			_rbac: true
+				->about(object: $check->object, register: null)
 		);
 	}//end holds()
 
@@ -121,8 +118,7 @@ class ObjectActionGate {
 			&& $this->permissions->hasPermission(
 				ask: (new PermissionAsk(schema: $check->schema, action: $definition->key))
 					->askedBy(userId: $this->userId(), objectOwner: null)
-					->about(object: $this->withoutOwnership(object: $check->object), register: null),
-				_rbac: true
+					->about(object: $this->withoutOwnership(object: $check->object), register: null)
 			);
 	}//end mayRun()
 
@@ -145,7 +141,7 @@ class ObjectActionGate {
 		$probe->setOwner(null);
 		$authorization = $probe->getAuthorization();
 		if (is_array($authorization) === true) {
-			unset($authorization[ObjectScopeResolverInterface::OWNER_GROUP_KEY]);
+			unset($authorization[ObjectAccessInterface::OWNER_GROUP_KEY]);
 			$probe->setAuthorization($authorization);
 		}
 
@@ -166,12 +162,12 @@ class ObjectActionGate {
 			return true;
 		}
 
-		$matrix = ($authorization[DepartmentMatrixCompiler::KEY] ?? null);
+		$matrix = ($authorization[ObjectAccessInterface::MATRIX_KEY] ?? null);
 		if (is_array($matrix) === false) {
 			return false;
 		}
 
-		return $this->rowsName(rows: ($this->permissions->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix)['rows'] ?? null), key: $key);
+		return $this->rowsName(rows: ($this->permissions->matrixWithAppRows(schema: $schema, matrix: $matrix)['rows'] ?? null), key: $key);
 	}//end selfAssignNamed()
 
 	/**
