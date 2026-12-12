@@ -46,12 +46,12 @@ class OperatorActionAuditTest extends TestCase {
 
 		$this->assertCount(1, $written);
 		$this->assertInstanceOf(AuditEntry::class, $written[0]);
-		$this->assertSame('dependency.reset', $written[0]->action);
-		$this->assertSame('admin', $written[0]->user);
-		$this->assertSame('Functional Administrator', $written[0]->userName);
-		$this->assertSame(['key' => 'llm'], $written[0]->changed);
+		$this->assertSame('dependency.reset', $written[0]->change->action);
+		$this->assertSame('admin', $written[0]->actor->user);
+		$this->assertSame('Functional Administrator', $written[0]->actor->userName);
+		$this->assertSame(['key' => 'llm'], $written[0]->change->changed);
 		$this->assertNotSame('', $written[0]->uuid);
-		$this->assertNull($written[0]->objectUuid);
+		$this->assertNull($written[0]->change->objectUuid);
 	}
 
 	public function testAFailedWriteReachesTheCaller(): void {

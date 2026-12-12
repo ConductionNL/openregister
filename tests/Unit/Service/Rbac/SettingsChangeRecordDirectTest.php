@@ -83,10 +83,10 @@ class SettingsChangeRecordDirectTest extends TestCase
                 ['app' => 'openregister', 'key' => 'weg', 'old' => true, 'new' => null, 'secret' => false],
                 ['app' => 'openregister', 'key' => 'zeta', 'old' => 1, 'new' => 2, 'secret' => false],
             ],
-            array_map(static fn (AuditEntry $row): array => $row->changed, $this->rows)
+            array_map(static fn (AuditEntry $row): array => $row->change->changed, $this->rows)
         );
-        $this->assertSame([SettingsChangeAuditor::ACTION_UPDATED], array_values(array_unique(array_map(static fn ($r) => $r->action, $this->rows))));
-        $this->assertSame(['anna', 'Anna Beheer'], [$this->rows[0]->user, $this->rows[0]->userName]);
+        $this->assertSame([SettingsChangeAuditor::ACTION_UPDATED], array_values(array_unique(array_map(static fn ($r) => $r->change->action, $this->rows))));
+        $this->assertSame(['anna', 'Anna Beheer'], [$this->rows[0]->actor->user, $this->rows[0]->actor->userName]);
     }
 
     public function testNothingChangedWritesNothingAndTheSystemActsWithoutAUser(): void
@@ -96,7 +96,7 @@ class SettingsChangeRecordDirectTest extends TestCase
         $this->assertSame(0, $this->writes, 'the trail is not asked to write nothing');
 
         $this->assertSame(1, $this->auditor(null)->recordChange('openregister', new SettingsChange([], ['a' => 1])));
-        $this->assertSame(['system', 'System'], [$this->rows[0]->user, $this->rows[0]->userName]);
+        $this->assertSame(['system', 'System'], [$this->rows[0]->actor->user, $this->rows[0]->actor->userName]);
     }
 
     public function testAFailingTrailCountsNothing(): void

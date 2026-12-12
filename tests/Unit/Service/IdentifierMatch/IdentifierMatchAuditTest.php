@@ -196,16 +196,16 @@ class IdentifierMatchAuditTest extends TestCase {
 		$this->assertSame(self::UUID, $matches[0]['id']);
 		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(RevealCollector::ACTION, $row->entry->action);
-		$this->assertSame('kcc-agent', $row->entry->user);
-		$this->assertSame(self::UUID, $row->entry->objectUuid);
+		$this->assertSame(RevealCollector::ACTION, $row->entry->change->action);
+		$this->assertSame('kcc-agent', $row->entry->actor->user);
+		$this->assertSame(self::UUID, $row->entry->change->objectUuid);
 		$this->assertSame(7, $row->schema);
 		$this->assertSame(3, $row->register);
 		$this->assertSame(
 			['property' => 'citizenServiceNumber', 'identifierMatch' => 'bsn', 'callingApp' => 'pipelinq', 'matched' => 1],
-			$row->entry->changed
+			$row->entry->change->changed
 		);
-		$this->assertStringNotContainsString(self::BSN, (string) json_encode([$matches, $row->entry->changed, $row->entry->objectUuid]));
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode([$matches, $row->entry->change->changed, $row->entry->change->objectUuid]));
 	}//end testABsnMatchIsLoggedAsARevealWithoutTheNumber()
 
 	/**
@@ -220,8 +220,8 @@ class IdentifierMatchAuditTest extends TestCase {
 
 		$this->assertSame([], $matches);
 		$this->assertCount(1, $this->written);
-		$this->assertNull($this->written[0]->entry->objectUuid);
-		$this->assertSame(0, $this->written[0]->entry->changed['matched']);
+		$this->assertNull($this->written[0]->entry->change->objectUuid);
+		$this->assertSame(0, $this->written[0]->entry->change->changed['matched']);
 	}//end testABsnWithoutAMatchIsLoggedAsMatchedNone()
 
 	/**

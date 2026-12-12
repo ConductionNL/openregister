@@ -466,13 +466,13 @@ class ObjectGraphTransferTest extends TestCase {
 		$this->assertSame(self::DOC, $saves[2]['uuid']);
 
 		$this->assertCount(2, $written);
-		$this->assertSame([ObjectGraphTransfer::ACTION_OUT, ObjectGraphTransfer::ACTION_IN], [$written[0]->action, $written[1]->action]);
-		$this->assertSame([self::ORG_A, self::ORG_B], [$written[0]->organisationId, $written[1]->organisationId]);
-		$this->assertSame($done['correlation'], $written[0]->changed['correlation']);
-		$this->assertSame($done['correlation'], $written[1]->changed['correlation']);
-		$this->assertSame(self::CASE, $written[0]->objectUuid);
-		$this->assertSame('admin', $written[1]->user);
-		$this->assertSame([self::NOTE], $written[1]->changed['dropped']);
+		$this->assertSame([ObjectGraphTransfer::ACTION_OUT, ObjectGraphTransfer::ACTION_IN], [$written[0]->change->action, $written[1]->change->action]);
+		$this->assertSame([self::ORG_A, self::ORG_B], [$written[0]->actor->organisationId, $written[1]->actor->organisationId]);
+		$this->assertSame($done['correlation'], $written[0]->change->changed['correlation']);
+		$this->assertSame($done['correlation'], $written[1]->change->changed['correlation']);
+		$this->assertSame(self::CASE, $written[0]->change->objectUuid);
+		$this->assertSame('admin', $written[1]->actor->user);
+		$this->assertSame([self::NOTE], $written[1]->change->changed['dropped']);
 	}
 
 	/**

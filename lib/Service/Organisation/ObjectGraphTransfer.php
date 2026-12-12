@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -410,13 +412,8 @@ class ObjectGraphTransfer {
 		foreach ([self::ACTION_OUT => $plan['source'], self::ACTION_IN => $plan['target']] as $action => $organisation) {
 			$entries[] = new AuditEntry(
 				uuid: Uuid::v4()->toRfc4122(),
-				action: $action,
-				user: $user?->getUID() ?? 'system',
-				userName: $user?->getDisplayName() ?? 'system',
-				changed: $changed,
-				created: new DateTimeImmutable(),
-				objectUuid: $plan['root'],
-				organisationId: $organisation,
+				change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable(), objectUuid: $plan['root']),
+				actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'system', organisationId: $organisation),
 			);
 		}
 

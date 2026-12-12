@@ -52,6 +52,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use Symfony\Component\Uid\Uuid;
@@ -199,12 +201,13 @@ class RevealFlusher implements RevealFlusherInterface {
 		return new PlacedAuditEntry(
 			entry: new AuditEntry(
 				uuid: Uuid::v4()->toRfc4122(),
-				action: RevealCollector::ACTION,
-				user: $user,
-				userName: $user,
-				changed: self::changedFor(entry: $entry),
-				created: new DateTimeImmutable(),
-				objectUuid: self::objectOf(entry: $entry)
+				change: new AuditChange(
+					action: RevealCollector::ACTION,
+					changed: self::changedFor(entry: $entry),
+					created: new DateTimeImmutable(),
+					objectUuid: self::objectOf(entry: $entry),
+				),
+				actor: new AuditActor(user: $user, userName: $user),
 			),
 			register: self::idOf(value: ($entry['register'] ?? null)),
 			schema: self::idOf(value: ($entry['schema'] ?? null))
