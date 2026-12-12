@@ -14769,3 +14769,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:26Z or-unit-U08 paused: 113 unit PRs open [skip ci]
 - 2026-12-12T22:27Z or-unit-U02 size-other: PR 15409 files lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php lib/Controller/CredentialOauth2Controller.php lib/Repair/EnsureTaskKeyUniqueIndex.php php size>15 21.02% -> 20.95% [skip ci]
 - 2026-12-12T22:28Z or-unit-U12 paused: 113 unit PRs open; merged main into PR 15010 to clear its conflict (dedup part superseded by #15000) [skip ci]
+- 2026-12-12T22:30:41Z perf-learniq-d1 learniq#3352 MERGE PLEASE (one router per pre-write event: replaces 86 register()-phase ObjectCreating/UpdatingEvent registrations, same order, stops on propagation, builds only listeners whose schema guard can match; stacked on #3344 #3349 #3351, merge after them; local checks: php -l, phpcs, phpstan on changed files, full unit suite green) [skip ci]
