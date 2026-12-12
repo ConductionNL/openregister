@@ -64,6 +64,8 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
@@ -570,14 +572,18 @@ final class ConfigurationServiceRegistrar {
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			db: $container->get('OCP\IDBConnection'),
 			container: $container,
-			validOpsHandler: $container->get(ValidationOperationsHandler::class),
-			searchBackendHandler: $container->get(SearchBackendHandler::class),
-			llmSettingsHandler: $container->get(LlmSettingsHandler::class),
-			fileSettingsHandler: $container->get(FileSettingsHandler::class),
-			objRetentionHandler: $container->get(ObjectRetentionHandler::class),
-			cacheSettingsHandler: $container->get(CacheSettingsHandler::class),
-			cfgSettingsHandler: $container->get(ConfigurationSettingsHandler::class),
-			draftGate: $container->get(SettingsDraftGate::class)
+			stores: new SettingsStoreHandlers(
+				llm: $container->get(LlmSettingsHandler::class),
+				file: $container->get(FileSettingsHandler::class),
+				retention: $container->get(ObjectRetentionHandler::class),
+				configuration: $container->get(ConfigurationSettingsHandler::class)
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $container->get(ValidationOperationsHandler::class),
+				searchBackend: $container->get(SearchBackendHandler::class),
+				cache: $container->get(CacheSettingsHandler::class),
+				draftGate: $container->get(SettingsDraftGate::class)
+			)
 		);
 	}//end buildSettingsService()
 

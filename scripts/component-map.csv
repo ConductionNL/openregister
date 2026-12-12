@@ -3529,6 +3529,8 @@ Service/Settings/ObjectRetentionHandler.php,162,Service,Configuration,Configurat
 Service/Settings/OwnSettingsChangeRecorder.php,122,Service,Configuration,Configuration/Service/Settings/OwnSettingsChangeRecorder.php,0,,Configuration
 Service/Settings/SearchBackendHandler.php,10,Service,Configuration,Configuration/Service/Settings/SearchBackendHandler.php,0,,Configuration
 Service/Settings/SettingsSectionDefaults.php,26,Service,Configuration,Configuration/Service/Settings/SettingsSectionDefaults.php,0,,Configuration
+Service/Settings/SettingsOperationHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsOperationHandlers.php,0,,Configuration
+Service/Settings/SettingsStoreHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsStoreHandlers.php,0,,Configuration
 Service/Settings/ValidationOperationsHandler.php,99,Service,Configuration,Configuration/Service/Settings/ValidationOperationsHandler.php,0,,Configuration
 Service/SettingsService.php,538,Service,Configuration,Configuration/Service/SettingsService.php,3,11,Configuration
 Service/SettingsServiceInterface.php,47,Service,Service,Service/SettingsServiceInterface.php,0,,Core

@@ -40,11 +40,7 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 	 *
 	 * @var array<string,string>
 	 */
-	private const HELD_BY = [
-		'OCA\OpenRegister\Service\SettingsService::$validOpsHandler'     => 'validationOperationsHandler',
-		'OCA\OpenRegister\Service\SettingsService::$objRetentionHandler' => 'objectRetentionHandler',
-		'OCA\OpenRegister\Service\SettingsService::$cfgSettingsHandler'  => 'configurationSettingsHandler',
-	];
+	private const HELD_BY = [];
 
 	/**
 	 * register() registers the configuration, settings and deployment services, in this order.
