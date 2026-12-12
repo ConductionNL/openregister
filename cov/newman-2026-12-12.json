@@ -54,7 +54,8 @@
    "requests_in_ci_run_collections": 766,
    "scaffold_only_collections": 1,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 1713,
@@ -525,14 +526,15 @@
   "newman": {
    "routes_total": 266,
    "routes_api": 261,
-   "api_routes_hit_any_collection": 256,
-   "api_routes_hit_ci_run_collection": 256,
-   "all_routes_hit_any": 257,
+   "api_routes_hit_any_collection": 261,
+   "api_routes_hit_ci_run_collection": 261,
+   "all_routes_hit_any": 262,
    "requests": {
     "total": 1370,
     "non_app (status.php, ocs, dav, other)": 68,
     "to_own_app": 991,
     "to_openregister": 307,
+    "own_app_unmatched_route": 1,
     "to_other_app": 4
    },
    "newman_enabled": true,
@@ -541,42 +543,9 @@
    "collections_run_in_ci": 31,
    "requests_in_ci_run_collections": 1370,
    "scaffold_only_collections": 0,
-   "top_uncovered_api_controllers": [
-    [
-     "annotation",
-     2
-    ],
-    [
-     "notificationPreference",
-     1
-    ],
-    [
-     "engagement",
-     1
-    ],
-    [
-     "syncConflict",
-     1
-    ]
-   ],
-   "_miss_all": [
-    [
-     "annotation",
-     2
-    ],
-    [
-     "notificationPreference",
-     1
-    ],
-    [
-     "engagement",
-     1
-    ],
-    [
-     "syncConflict",
-     1
-    ]
-   ]
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 2752,
@@ -1240,7 +1209,8 @@
    "requests_in_ci_run_collections": 3116,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 6739,
@@ -2669,7 +2639,8 @@
    "requests_in_ci_run_collections": 1325,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 2488,
@@ -3092,7 +3063,8 @@
    "requests_in_ci_run_collections": 1166,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 1758,
@@ -3607,7 +3579,8 @@
    "requests_in_ci_run_collections": 371,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 1675,
@@ -4050,9 +4023,9 @@
   "newman": {
    "routes_total": 410,
    "routes_api": 370,
-   "api_routes_hit_any_collection": 364,
-   "api_routes_hit_ci_run_collection": 364,
-   "all_routes_hit_any": 372,
+   "api_routes_hit_any_collection": 370,
+   "api_routes_hit_ci_run_collection": 370,
+   "all_routes_hit_any": 378,
    "requests": {
     "total": 1681,
     "to_openregister": 109,
@@ -4067,26 +4040,9 @@
    "collections_run_in_ci": 21,
    "requests_in_ci_run_collections": 1605,
    "scaffold_only_collections": 0,
-   "top_uncovered_api_controllers": [
-    [
-     "catalogiApi",
-     4
-    ],
-    [
-     "customerInteractionsApi",
-     2
-    ]
-   ],
-   "_miss_all": [
-    [
-     "catalogiApi",
-     4
-    ],
-    [
-     "customerInteractionsApi",
-     2
-    ]
-   ]
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 3131,
@@ -4466,7 +4422,8 @@
    "requests_in_ci_run_collections": 1105,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 1406,
@@ -4869,7 +4826,8 @@
    "requests_in_ci_run_collections": 264,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 714,
@@ -5126,7 +5084,8 @@
    "requests_in_ci_run_collections": 1422,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 4168,
@@ -5570,7 +5529,8 @@
    "requests_in_ci_run_collections": 601,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 2223,
@@ -5929,7 +5889,8 @@
    "requests_in_ci_run_collections": 874,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 1440,
@@ -6160,7 +6121,8 @@
    "requests_in_ci_run_collections": 6566,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 11146,
@@ -6875,7 +6837,8 @@
    "requests_in_ci_run_collections": 1474,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 4650,
@@ -7582,7 +7545,8 @@
    "requests_in_ci_run_collections": 324,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 707,
@@ -7830,7 +7794,8 @@
    "requests_in_ci_run_collections": 885,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 2993,
@@ -8381,9 +8346,9 @@
   "newman": {
    "routes_total": 385,
    "routes_api": 383,
-   "api_routes_hit_any_collection": 347,
-   "api_routes_hit_ci_run_collection": 347,
-   "all_routes_hit_any": 347,
+   "api_routes_hit_any_collection": 383,
+   "api_routes_hit_ci_run_collection": 383,
+   "all_routes_hit_any": 383,
    "requests": {
     "total": 1175,
     "non_app (status.php, ocs, dav, other)": 19,
@@ -8397,130 +8362,9 @@
    "collections_run_in_ci": 7,
    "requests_in_ci_run_collections": 1175,
    "scaffold_only_collections": 0,
-   "top_uncovered_api_controllers": [
-    [
-     "invoiceApi",
-     4
-    ],
-    [
-     "wbsoAccountApi",
-     3
-    ],
-    [
-     "administrationResults",
-     3
-    ],
-    [
-     "wbsoTransactionApi",
-     2
-    ],
-    [
-     "wbsoDocumentApi",
-     2
-    ],
-    [
-     "budgetEditing",
-     2
-    ]
-   ],
-   "_miss_all": [
-    [
-     "invoiceApi",
-     4
-    ],
-    [
-     "wbsoAccountApi",
-     3
-    ],
-    [
-     "administrationResults",
-     3
-    ],
-    [
-     "wbsoTransactionApi",
-     2
-    ],
-    [
-     "wbsoDocumentApi",
-     2
-    ],
-    [
-     "budgetEditing",
-     2
-    ],
-    [
-     "commitmentYearEnd",
-     2
-    ],
-    [
-     "ensiaCycle",
-     2
-    ],
-    [
-     "financialDashboard",
-     1
-    ],
-    [
-     "inventoryMobileScanner",
-     1
-    ],
-    [
-     "billableWork",
-     1
-    ],
-    [
-     "projectBillableHours",
-     1
-    ],
-    [
-     "projectUtilisation",
-     1
-    ],
-    [
-     "confirmationApi",
-     1
-    ],
-    [
-     "bookingDetail",
-     1
-    ],
-    [
-     "budgetScenario",
-     1
-    ],
-    [
-     "bankRule",
-     1
-    ],
-    [
-     "openItemClearing",
-     1
-    ],
-    [
-     "paymentPlan",
-     1
-    ],
-    [
-     "ledgerSeal",
-     1
-    ],
-    [
-     "directDebitBatch",
-     1
-    ],
-    [
-     "reserveOverview",
-     1
-    ],
-    [
-     "treasuryPosition",
-     1
-    ],
-    [
-     "grantAccountability",
-     1
-    ]
-   ]
+   "top_uncovered_api_controllers": [],
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 3168,
@@ -8917,6 +8761,10 @@
      "portalClaimedUsage",
      2
     ]
+   ],
+   "_miss_routes": [
+    "POST /api/portal/claimed-usage/accept portalClaimedUsage#accept",
+    "POST /api/portal/claimed-usage/decline portalClaimedUsage#decline"
    ]
   },
   "playwright": {
@@ -9251,7 +9099,8 @@
    "requests_in_ci_run_collections": 496,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 2336,
@@ -9705,7 +9554,8 @@
    "requests_in_ci_run_collections": 729,
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [],
-   "_miss_all": []
+   "_miss_all": [],
+   "_miss_routes": []
   },
   "playwright": {
    "scenarios": 510,

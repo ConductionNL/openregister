@@ -48,7 +48,7 @@ def urlof(req):
 # Route files are committed on the state branch (cov/routes/<app>.routes.json) so they cannot be lost again
 # (the 10 Dec ones lived in an untracked out/ folder). Missing, or REGEN_ROUTES=1 / --regen-routes: regenerate
 # from the clone (routes2.php for appinfo/routes.php, plus #[ApiRoute]/#[FrontpageRoute] attribute routes),
-# /api/v1 twins folded into /api and deduplicated on (verb, url), first declaration wins (router order).
+# deduplicated on (verb, url with /api/v1 folded into /api), first declaration wins (router order) and keeps its declared url.
 ROUTES_DIR=os.environ.get('COV_ROUTES_DIR') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','routes'))
 REGEN='--regen-routes' in sys.argv or os.environ.get('REGEN_ROUTES')=='1'
 def gen_routes(d):
@@ -63,7 +63,9 @@ def gen_routes(d):
     for x in raw:
         u=re.sub(r'/api/v1(/|$)',r'/api\1',x['url']).rstrip('/') or '/'
         if (x['verb'].upper(),u) in seen: continue
-        seen.add((x['verb'].upper(),u)); x['url']=u; routes.append(x)
+        # keep the declared url: a route declared only as /api/v1/X is not served as /api/X, so folding it
+        # would make a request to /api/v1/X miss it (or hit a catch-all instead)
+        seen.add((x['verb'].upper(),u)); x['url']=x['url'].rstrip('/') or '/'; routes.append(x)
     return routes
 def load_routes(d,app):
     rj=os.path.join(ROUTES_DIR,'%s.routes.json'%app)
@@ -134,7 +136,7 @@ def newman(d,id_,app):
       'api_routes_hit_ci_run_collection':len([r for r in api if k(r) in hit_ci]),'all_routes_hit_any':len([r for r in routes if k(r) in hit_any]),
       'requests':dict(reqs),'newman_enabled':rep.get('newman_enabled'),'collection_path':cpath,'collections':ncoll,'collections_run_in_ci':nci,
       'requests_in_ci_run_collections':nreq_ci,'scaffold_only_collections':scaffold,'top_uncovered_api_controllers':[[a,b] for a,b in miss.most_common(6)],
-      '_miss_all':[[a,b] for a,b in miss.most_common()]}
+      '_miss_all':[[a,b] for a,b in miss.most_common()],'_miss_routes':sorted(r['verb']+' '+r['url']+' '+r['name'] for r in api if k(r) not in hit_ci)}
 def playwright(d,app):
     p=subprocess.run([sys.executable,L+'/check_e2e_coverage.py',d,'--mode','report'],capture_output=True,text=True)
     j=json.loads(p.stdout); t=j['totals']

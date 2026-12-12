@@ -1468,13 +1468,13 @@
 {
 "name": "reportRender#render",
 "req": {},
-"url": "/api/documents/render",
+"url": "/api/v1/documents/render",
 "verb": "POST"
 },
 {
 "name": "reportRender#renderBatch",
 "req": {},
-"url": "/api/documents/render/batch",
+"url": "/api/v1/documents/render/batch",
 "verb": "POST"
 },
 {

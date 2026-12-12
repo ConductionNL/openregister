@@ -2100,7 +2100,7 @@
 {
 "name": "catalogiApi#catalogussen",
 "req": {},
-"url": "/catalogi/api/catalogussen",
+"url": "/catalogi/api/v1/catalogussen",
 "verb": "GET"
 },
 {
@@ -2108,13 +2108,13 @@
 "req": {
 "uuid": "[^/]+"
 },
-"url": "/catalogi/api/catalogussen/{uuid}",
+"url": "/catalogi/api/v1/catalogussen/{uuid}",
 "verb": "GET"
 },
 {
 "name": "catalogiApi#informatieobjecttypen",
 "req": {},
-"url": "/catalogi/api/informatieobjecttypen",
+"url": "/catalogi/api/v1/informatieobjecttypen",
 "verb": "GET"
 },
 {
@@ -2122,7 +2122,7 @@
 "req": {
 "uuid": "[^/]+"
 },
-"url": "/catalogi/api/informatieobjecttypen/{uuid}",
+"url": "/catalogi/api/v1/informatieobjecttypen/{uuid}",
 "verb": "GET"
 },
 {
@@ -2130,7 +2130,7 @@
 "req": {
 "resource": "catalogussen|informatieobjecttypen"
 },
-"url": "/catalogi/api/{resource}",
+"url": "/catalogi/api/v1/{resource}",
 "verb": "POST"
 },
 {
@@ -2139,7 +2139,7 @@
 "resource": "catalogussen|informatieobjecttypen",
 "uuid": "[^/]+"
 },
-"url": "/catalogi/api/{resource}/{uuid}",
+"url": "/catalogi/api/v1/{resource}/{uuid}",
 "verb": "PUT"
 },
 {
@@ -2148,7 +2148,7 @@
 "resource": "catalogussen|informatieobjecttypen",
 "uuid": "[^/]+"
 },
-"url": "/catalogi/api/{resource}/{uuid}",
+"url": "/catalogi/api/v1/{resource}/{uuid}",
 "verb": "PATCH"
 },
 {
@@ -2157,13 +2157,13 @@
 "resource": "catalogussen|informatieobjecttypen",
 "uuid": "[^/]+"
 },
-"url": "/catalogi/api/{resource}/{uuid}",
+"url": "/catalogi/api/v1/{resource}/{uuid}",
 "verb": "DELETE"
 },
 {
 "name": "customerInteractionsApi#customerContacts",
 "req": {},
-"url": "/klantinteracties/api/klantcontacten",
+"url": "/klantinteracties/api/v1/klantcontacten",
 "verb": "GET"
 },
 {
@@ -2171,7 +2171,7 @@
 "req": {
 "uuid": "[^/]+"
 },
-"url": "/klantinteracties/api/klantcontacten/{uuid}",
+"url": "/klantinteracties/api/v1/klantcontacten/{uuid}",
 "verb": "GET"
 },
 {

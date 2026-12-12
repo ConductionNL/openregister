@@ -1315,13 +1315,13 @@
 {
 "name": "health#statusOptions",
 "req": {},
-"url": "/api/health",
+"url": "/api/v1/health",
 "verb": "OPTIONS"
 },
 {
 "name": "decisionTypes#index",
 "req": {},
-"url": "/api/decision-types",
+"url": "/api/v1/decision-types",
 "verb": "GET"
 },
 {
@@ -1329,7 +1329,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}",
+"url": "/api/v1/{resource}",
 "verb": "OPTIONS"
 },
 {
@@ -1337,7 +1337,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}/{id}",
+"url": "/api/v1/{resource}/{id}",
 "verb": "OPTIONS"
 },
 {
@@ -1345,7 +1345,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}",
+"url": "/api/v1/{resource}",
 "verb": "GET"
 },
 {
@@ -1353,7 +1353,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}/{id}",
+"url": "/api/v1/{resource}/{id}",
 "verb": "GET"
 },
 {
@@ -1457,19 +1457,19 @@
 {
 "name": "integration#createDecision",
 "req": {},
-"url": "/api/decisions",
+"url": "/api/v1/decisions",
 "verb": "POST"
 },
 {
 "name": "integration#getOutcome",
 "req": {},
-"url": "/api/decisions/{id}/outcome",
+"url": "/api/v1/decisions/{id}/outcome",
 "verb": "GET"
 },
 {
 "name": "integration#subscribe",
 "req": {},
-"url": "/api/decisions/{id}/subscriptions",
+"url": "/api/v1/decisions/{id}/subscriptions",
 "verb": "POST"
 },
 {
@@ -1477,7 +1477,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}",
+"url": "/api/v1/{resource}",
 "verb": "POST"
 },
 {
@@ -1485,7 +1485,7 @@
 "req": {
 "resource": "[a-z\\-]+"
 },
-"url": "/api/{resource}/{id}",
+"url": "/api/v1/{resource}/{id}",
 "verb": "PUT"
 },
 {

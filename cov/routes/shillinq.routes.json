@@ -286,7 +286,7 @@
 {
 "name": "financialDashboard#cashPosition",
 "req": {},
-"url": "/api/cash-position",
+"url": "/api/v1/cash-position",
 "verb": "GET"
 },
 {
@@ -592,19 +592,19 @@
 {
 "name": "inventoryMobileScanner#downloadDeltas",
 "req": {},
-"url": "/api/inventory/sync",
+"url": "/api/v1/inventory/sync",
 "verb": "GET"
 },
 {
 "name": "inventoryMobileScanner#uploadOperations",
 "req": {},
-"url": "/api/inventory/sync",
+"url": "/api/v1/inventory/sync",
 "verb": "POST"
 },
 {
 "name": "inventoryMobileScanner#listLocations",
 "req": {},
-"url": "/api/inventory/locations",
+"url": "/api/v1/inventory/locations",
 "verb": "GET"
 },
 {
@@ -646,13 +646,13 @@
 {
 "name": "bookingDepth#captureNoShow",
 "req": {},
-"url": "/api/appointments/{appointmentId}/no-show",
+"url": "/api/v1/appointments/{appointmentId}/no-show",
 "verb": "POST"
 },
 {
 "name": "bookingDepth#createSeries",
 "req": {},
-"url": "/api/appointment-series",
+"url": "/api/v1/appointment-series",
 "verb": "POST"
 },
 {
@@ -790,55 +790,55 @@
 {
 "name": "invoiceApi#generate",
 "req": {},
-"url": "/api/invoices/generate",
+"url": "/api/v1/invoices/generate",
 "verb": "POST"
 },
 {
 "name": "invoiceApi#billable",
 "req": {},
-"url": "/api/invoices/billable-lines",
+"url": "/api/v1/invoices/billable-lines",
 "verb": "GET"
 },
 {
 "name": "billableWork#index",
 "req": {},
-"url": "/api/invoices/billable-work",
+"url": "/api/v1/invoices/billable-work",
 "verb": "GET"
 },
 {
 "name": "invoiceApi#index",
 "req": {},
-"url": "/api/invoices",
+"url": "/api/v1/invoices",
 "verb": "GET"
 },
 {
 "name": "invoiceApi#post",
 "req": {},
-"url": "/api/invoices/{invoiceId}/post",
+"url": "/api/v1/invoices/{invoiceId}/post",
 "verb": "POST"
 },
 {
 "name": "invoiceApi#pdf",
 "req": {},
-"url": "/api/invoices/{invoiceId}/pdf",
+"url": "/api/v1/invoices/{invoiceId}/pdf",
 "verb": "GET"
 },
 {
 "name": "invoiceApi#show",
 "req": {},
-"url": "/api/invoices/{invoiceId}",
+"url": "/api/v1/invoices/{invoiceId}",
 "verb": "GET"
 },
 {
 "name": "projectBillableHours#index",
 "req": {},
-"url": "/api/projects/{id}/billable-hours",
+"url": "/api/v1/projects/{id}/billable-hours",
 "verb": "GET"
 },
 {
 "name": "projectUtilisation#perPerson",
 "req": {},
-"url": "/api/projects/utilisation",
+"url": "/api/v1/projects/utilisation",
 "verb": "GET"
 },
 {
@@ -850,25 +850,25 @@
 {
 "name": "confirmationApi#lookupByToken",
 "req": {},
-"url": "/api/appointments/validate-confirmation-token",
+"url": "/api/v1/appointments/validate-confirmation-token",
 "verb": "GET"
 },
 {
 "name": "confirmationApi#confirm",
 "req": {},
-"url": "/api/appointments/{appointmentId}/confirm",
+"url": "/api/v1/appointments/{appointmentId}/confirm",
 "verb": "PATCH"
 },
 {
 "name": "confirmationApi#resend",
 "req": {},
-"url": "/api/appointments/{appointmentId}/resend-confirmation",
+"url": "/api/v1/appointments/{appointmentId}/resend-confirmation",
 "verb": "POST"
 },
 {
 "name": "bookingDetail#show",
 "req": {},
-"url": "/api/bookings/{id}",
+"url": "/api/v1/bookings/{id}",
 "verb": "GET"
 },
 {
@@ -1488,13 +1488,13 @@
 {
 "name": "budgetScenario#promote",
 "req": {},
-"url": "/api/budget-scenarios/{scenarioId}/promote",
+"url": "/api/v1/budget-scenarios/{scenarioId}/promote",
 "verb": "POST"
 },
 {
 "name": "budgetScenario#evaluate",
 "req": {},
-"url": "/api/budget-scenarios/{scenarioId}/evaluate",
+"url": "/api/v1/budget-scenarios/{scenarioId}/evaluate",
 "verb": "GET"
 },
 {
@@ -1650,7 +1650,7 @@
 {
 "name": "wbsoAccountApi#hierarchy",
 "req": {},
-"url": "/api/accounts/hierarchy",
+"url": "/api/v1/accounts/hierarchy",
 "verb": "GET"
 },
 {
@@ -1662,55 +1662,55 @@
 {
 "name": "knownCost#regenerate",
 "req": {},
-"url": "/api/budgets/known-costs/regenerate",
+"url": "/api/v1/budgets/known-costs/regenerate",
 "verb": "POST"
 },
 {
 "name": "wbsoAccountApi#index",
 "req": {},
-"url": "/api/accounts",
+"url": "/api/v1/accounts",
 "verb": "GET"
 },
 {
 "name": "wbsoAccountApi#create",
 "req": {},
-"url": "/api/accounts",
+"url": "/api/v1/accounts",
 "verb": "POST"
 },
 {
 "name": "wbsoAccountApi#show",
 "req": {},
-"url": "/api/accounts/{accountNumber}",
+"url": "/api/v1/accounts/{accountNumber}",
 "verb": "GET"
 },
 {
 "name": "wbsoAccountApi#update",
 "req": {},
-"url": "/api/accounts/{accountNumber}",
+"url": "/api/v1/accounts/{accountNumber}",
 "verb": "PUT"
 },
 {
 "name": "wbsoTransactionApi#index",
 "req": {},
-"url": "/api/transactions",
+"url": "/api/v1/transactions",
 "verb": "GET"
 },
 {
 "name": "wbsoTransactionApi#show",
 "req": {},
-"url": "/api/transactions/{id}",
+"url": "/api/v1/transactions/{id}",
 "verb": "GET"
 },
 {
 "name": "wbsoDocumentApi#index",
 "req": {},
-"url": "/api/documents",
+"url": "/api/v1/documents",
 "verb": "GET"
 },
 {
 "name": "wbsoDocumentApi#show",
 "req": {},
-"url": "/api/documents/{id}",
+"url": "/api/v1/documents/{id}",
 "verb": "GET"
 },
 {
@@ -1782,67 +1782,67 @@
 {
 "name": "supplierInvoiceImport#import",
 "req": {},
-"url": "/api/supplier-invoices/import",
+"url": "/api/v1/supplier-invoices/import",
 "verb": "POST"
 },
 {
 "name": "supplierInvoiceImport#discard",
 "req": {},
-"url": "/api/supplier-invoices/{id}/draft",
+"url": "/api/v1/supplier-invoices/{id}/draft",
 "verb": "DELETE"
 },
 {
 "name": "extractionRequest#request",
 "req": {},
-"url": "/api/extraction/request",
+"url": "/api/v1/extraction/request",
 "verb": "POST"
 },
 {
 "name": "extractionRequest#confirm",
 "req": {},
-"url": "/api/extraction/drafts/{id}",
+"url": "/api/v1/extraction/drafts/{id}",
 "verb": "PUT"
 },
 {
 "name": "extractionRequest#suggestGlAccount",
 "req": {},
-"url": "/api/extraction/drafts/{id}/suggest-account",
+"url": "/api/v1/extraction/drafts/{id}/suggest-account",
 "verb": "POST"
 },
 {
 "name": "bankStatementImport#import",
 "req": {},
-"url": "/api/bank-statements/import",
+"url": "/api/v1/bank-statements/import",
 "verb": "POST"
 },
 {
 "name": "bankRule#preview",
 "req": {},
-"url": "/api/bank-rules/preview",
+"url": "/api/v1/bank-rules/preview",
 "verb": "POST"
 },
 {
 "name": "bankRule#suggestAccount",
 "req": {},
-"url": "/api/bank-rules/suggest-account",
+"url": "/api/v1/bank-rules/suggest-account",
 "verb": "POST"
 },
 {
 "name": "bankRule#suggestions",
 "req": {},
-"url": "/api/bank-rules/suggestions",
+"url": "/api/v1/bank-rules/suggestions",
 "verb": "GET"
 },
 {
 "name": "bankRule#acceptSuggestion",
 "req": {},
-"url": "/api/bank-rules/suggestions/accept",
+"url": "/api/v1/bank-rules/suggestions/accept",
 "verb": "POST"
 },
 {
 "name": "paymentRequestWebhook#handle",
 "req": {},
-"url": "/api/payment-requests/webhook/{gateway}",
+"url": "/api/v1/payment-requests/webhook/{gateway}",
 "verb": "POST"
 },
 {
@@ -2034,223 +2034,223 @@
 {
 "name": "paymentRun#propose",
 "req": {},
-"url": "/api/payment-runs/propose",
+"url": "/api/v1/payment-runs/propose",
 "verb": "POST"
 },
 {
 "name": "paymentRun#export",
 "req": {},
-"url": "/api/payment-runs/{id}/export",
+"url": "/api/v1/payment-runs/{id}/export",
 "verb": "POST"
 },
 {
 "name": "paymentRun#reconcile",
 "req": {},
-"url": "/api/payment-runs/{id}/reconcile",
+"url": "/api/v1/payment-runs/{id}/reconcile",
 "verb": "POST"
 },
 {
 "name": "paymentRunSubmission#submit",
 "req": {},
-"url": "/api/payment-runs/{id}/submit",
+"url": "/api/v1/payment-runs/{id}/submit",
 "verb": "POST"
 },
 {
 "name": "paymentBlock#update",
 "req": {},
-"url": "/api/payment-blocks/{schema}/{id}",
+"url": "/api/v1/payment-blocks/{schema}/{id}",
 "verb": "POST"
 },
 {
 "name": "manualMatch#match",
 "req": {},
-"url": "/api/bank-lines/{lineId}/match",
+"url": "/api/v1/bank-lines/{lineId}/match",
 "verb": "POST"
 },
 {
 "name": "openItemClearing#overview",
 "req": {},
-"url": "/api/open-items/accounts/{accountId}",
+"url": "/api/v1/open-items/accounts/{accountId}",
 "verb": "GET"
 },
 {
 "name": "openItemClearing#clear",
 "req": {},
-"url": "/api/open-items/clear",
+"url": "/api/v1/open-items/clear",
 "verb": "POST"
 },
 {
 "name": "openItemClearing#undo",
 "req": {},
-"url": "/api/open-items/groups/{groupId}/undo",
+"url": "/api/v1/open-items/groups/{groupId}/undo",
 "verb": "POST"
 },
 {
 "name": "paymentPlan#create",
 "req": {},
-"url": "/api/payment-plans",
+"url": "/api/v1/payment-plans",
 "verb": "POST"
 },
 {
 "name": "paymentPlan#lineCandidates",
 "req": {},
-"url": "/api/bank-lines/{lineId}/payment-plans",
+"url": "/api/v1/bank-lines/{lineId}/payment-plans",
 "verb": "GET"
 },
 {
 "name": "paymentPlan#activate",
 "req": {},
-"url": "/api/payment-plans/{id}/activate",
+"url": "/api/v1/payment-plans/{id}/activate",
 "verb": "POST"
 },
 {
 "name": "paymentPlan#settle",
 "req": {},
-"url": "/api/payment-plans/{id}/settle",
+"url": "/api/v1/payment-plans/{id}/settle",
 "verb": "POST"
 },
 {
 "name": "paymentPlan#cancel",
 "req": {},
-"url": "/api/payment-plans/{id}/cancel",
+"url": "/api/v1/payment-plans/{id}/cancel",
 "verb": "POST"
 },
 {
 "name": "paymentPlan#payFromLine",
 "req": {},
-"url": "/api/payment-plans/{id}/bank-line",
+"url": "/api/v1/payment-plans/{id}/bank-line",
 "verb": "POST"
 },
 {
 "name": "budgetEditing#lines",
 "req": {},
-"url": "/api/budget-editing/lines",
+"url": "/api/v1/budget-editing/lines",
 "verb": "GET"
 },
 {
 "name": "budgetEditing#saveCell",
 "req": {},
-"url": "/api/budget-editing/cell",
+"url": "/api/v1/budget-editing/cell",
 "verb": "PUT"
 },
 {
 "name": "budgetEditing#spread",
 "req": {},
-"url": "/api/budget-editing/spread",
+"url": "/api/v1/budget-editing/spread",
 "verb": "POST"
 },
 {
 "name": "budgetEditing#multiYear",
 "req": {},
-"url": "/api/budget-editing/multi-year",
+"url": "/api/v1/budget-editing/multi-year",
 "verb": "GET"
 },
 {
 "name": "budgetEditing#startNextYear",
 "req": {},
-"url": "/api/budget-editing/next-year",
+"url": "/api/v1/budget-editing/next-year",
 "verb": "POST"
 },
 {
 "name": "ledgerSeal#verify",
 "req": {},
-"url": "/api/ledger/seal-check",
+"url": "/api/v1/ledger/seal-check",
 "verb": "GET"
 },
 {
 "name": "commitmentYearEnd#previewCarryOver",
 "req": {},
-"url": "/api/commitments/carry-over",
+"url": "/api/v1/commitments/carry-over",
 "verb": "GET"
 },
 {
 "name": "commitmentYearEnd#carryOver",
 "req": {},
-"url": "/api/commitments/carry-over",
+"url": "/api/v1/commitments/carry-over",
 "verb": "POST"
 },
 {
 "name": "commitmentYearEnd#previewLastInvoice",
 "req": {},
-"url": "/api/supplier-invoices/{id}/last-invoice",
+"url": "/api/v1/supplier-invoices/{id}/last-invoice",
 "verb": "GET"
 },
 {
 "name": "commitmentYearEnd#markLastInvoice",
 "req": {},
-"url": "/api/supplier-invoices/{id}/last-invoice",
+"url": "/api/v1/supplier-invoices/{id}/last-invoice",
 "verb": "POST"
 },
 {
 "name": "administrationResults#commitments",
 "req": {},
-"url": "/api/budget-line-commitments",
+"url": "/api/v1/budget-line-commitments",
 "verb": "GET"
 },
 {
 "name": "administrationResults#commitmentLines",
 "req": {},
-"url": "/api/budget-line-commitments/lines",
+"url": "/api/v1/budget-line-commitments/lines",
 "verb": "GET"
 },
 {
 "name": "administrationResults#segments",
 "req": {},
-"url": "/api/segment-results",
+"url": "/api/v1/segment-results",
 "verb": "GET"
 },
 {
 "name": "directDebitBatch#propose",
 "req": {},
-"url": "/api/direct-debit-batches/propose",
+"url": "/api/v1/direct-debit-batches/propose",
 "verb": "POST"
 },
 {
 "name": "directDebitBatch#file",
 "req": {},
-"url": "/api/direct-debit-batches/{id}/file",
+"url": "/api/v1/direct-debit-batches/{id}/file",
 "verb": "GET"
 },
 {
 "name": "reserveOverview#overview",
 "req": {},
-"url": "/api/public-sector/reserves/overview",
+"url": "/api/v1/public-sector/reserves/overview",
 "verb": "GET"
 },
 {
 "name": "treasuryPosition#position",
 "req": {},
-"url": "/api/public-sector/treasury-position",
+"url": "/api/v1/public-sector/treasury-position",
 "verb": "GET"
 },
 {
 "name": "ensiaCycle#xml",
 "req": {},
-"url": "/api/public-sector/ensia/{id}/xml",
+"url": "/api/v1/public-sector/ensia/{id}/xml",
 "verb": "GET"
 },
 {
 "name": "ensiaCycle#statement",
 "req": {},
-"url": "/api/public-sector/ensia/{id}/statement",
+"url": "/api/v1/public-sector/ensia/{id}/statement",
 "verb": "GET"
 },
 {
 "name": "grantAccountability#report",
 "req": {},
-"url": "/api/public-sector/grants/{id}/report",
+"url": "/api/v1/public-sector/grants/{id}/report",
 "verb": "POST"
 },
 {
 "name": "grantAccountability#sisa",
 "req": {},
-"url": "/api/public-sector/sisa",
+"url": "/api/v1/public-sector/sisa",
 "verb": "GET"
 },
 {
 "name": "grantAccountability#proposeEuDeclaration",
 "req": {},
-"url": "/api/public-sector/eu-projects/{id}/declarations",
+"url": "/api/v1/public-sector/eu-projects/{id}/declarations",
 "verb": "POST"
 },
 {

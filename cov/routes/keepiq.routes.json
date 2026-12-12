@@ -50,7 +50,7 @@
 {
 "name": "openApi#show",
 "req": {},
-"url": "/api/openapi.json",
+"url": "/api/v1/openapi.json",
 "verb": "GET"
 },
 {
@@ -152,643 +152,643 @@
 {
 "name": "adminIndex#index",
 "req": {},
-"url": "/api/admin",
+"url": "/api/v1/admin",
 "verb": "GET"
 },
 {
 "name": "adminAreaSettings#getPolicySettings",
 "req": {},
-"url": "/api/admin/policies",
+"url": "/api/v1/admin/policies",
 "verb": "GET"
 },
 {
 "name": "adminAreaSettings#updatePolicySettings",
 "req": {},
-"url": "/api/admin/policies",
+"url": "/api/v1/admin/policies",
 "verb": "PUT"
 },
 {
 "name": "adminPeople#suites",
 "req": {},
-"url": "/api/admin/suites",
+"url": "/api/v1/admin/suites",
 "verb": "GET"
 },
 {
 "name": "adminPeople#offboard",
 "req": {},
-"url": "/api/admin/offboarding",
+"url": "/api/v1/admin/offboarding",
 "verb": "POST"
 },
 {
 "name": "adminApplication#index",
 "req": {},
-"url": "/api/admin/applications",
+"url": "/api/v1/admin/applications",
 "verb": "GET"
 },
 {
 "name": "adminApplication#create",
 "req": {},
-"url": "/api/admin/applications",
+"url": "/api/v1/admin/applications",
 "verb": "POST"
 },
 {
 "name": "adminApplication#approve",
 "req": {},
-"url": "/api/admin/applications/{id}/approve",
+"url": "/api/v1/admin/applications/{id}/approve",
 "verb": "POST"
 },
 {
 "name": "adminApplication#reject",
 "req": {},
-"url": "/api/admin/applications/{id}/reject",
+"url": "/api/v1/admin/applications/{id}/reject",
 "verb": "POST"
 },
 {
 "name": "adminApplication#getLeasePolicy",
 "req": {},
-"url": "/api/admin/applications/{id}/lease-policy",
+"url": "/api/v1/admin/applications/{id}/lease-policy",
 "verb": "GET"
 },
 {
 "name": "adminApplication#setLeasePolicy",
 "req": {},
-"url": "/api/admin/applications/{id}/lease-policy",
+"url": "/api/v1/admin/applications/{id}/lease-policy",
 "verb": "PUT"
 },
 {
 "name": "adminApplication#show",
 "req": {},
-"url": "/api/admin/applications/{id}",
+"url": "/api/v1/admin/applications/{id}",
 "verb": "GET"
 },
 {
 "name": "adminApplication#destroy",
 "req": {},
-"url": "/api/admin/applications/{id}",
+"url": "/api/v1/admin/applications/{id}",
 "verb": "DELETE"
 },
 {
 "name": "adminAudit#events",
 "req": {},
-"url": "/api/admin/audit",
+"url": "/api/v1/admin/audit",
 "verb": "GET"
 },
 {
 "name": "adminAudit#reports",
 "req": {},
-"url": "/api/admin/compliance/reports",
+"url": "/api/v1/admin/compliance/reports",
 "verb": "GET"
 },
 {
 "name": "adminAudit#generateReport",
 "req": {},
-"url": "/api/admin/compliance/reports",
+"url": "/api/v1/admin/compliance/reports",
 "verb": "POST"
 },
 {
 "name": "adminAudit#showReport",
 "req": {},
-"url": "/api/admin/compliance/reports/{id}",
+"url": "/api/v1/admin/compliance/reports/{id}",
 "verb": "GET"
 },
 {
 "name": "adminAudit#sinks",
 "req": {},
-"url": "/api/admin/siem/sinks",
+"url": "/api/v1/admin/siem/sinks",
 "verb": "GET"
 },
 {
 "name": "adminAudit#createSink",
 "req": {},
-"url": "/api/admin/siem/sinks",
+"url": "/api/v1/admin/siem/sinks",
 "verb": "POST"
 },
 {
 "name": "adminAudit#updateSink",
 "req": {},
-"url": "/api/admin/siem/sinks/{id}",
+"url": "/api/v1/admin/siem/sinks/{id}",
 "verb": "PUT"
 },
 {
 "name": "adminAudit#destroySink",
 "req": {},
-"url": "/api/admin/siem/sinks/{id}",
+"url": "/api/v1/admin/siem/sinks/{id}",
 "verb": "DELETE"
 },
 {
 "name": "encryptionSuite#index",
 "req": {},
-"url": "/api/suites",
+"url": "/api/v1/suites",
 "verb": "GET"
 },
 {
 "name": "encryptionSuite#show",
 "req": {},
-"url": "/api/suites/{id}",
+"url": "/api/v1/suites/{id}",
 "verb": "GET"
 },
 {
 "name": "encryptionSuite#create",
 "req": {},
-"url": "/api/suites",
+"url": "/api/v1/suites",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#reenrol",
 "req": {},
-"url": "/api/suites/reenrol",
+"url": "/api/v1/suites/reenrol",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#updatePrivateKey",
 "req": {},
-"url": "/api/suites/{id}/private-key",
+"url": "/api/v1/suites/{id}/private-key",
 "verb": "PUT"
 },
 {
 "name": "encryptionSuite#revoke",
 "req": {},
-"url": "/api/suites/{id}/revoke",
+"url": "/api/v1/suites/{id}/revoke",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#forceRevoke",
 "req": {},
-"url": "/api/suites/{id}/force-revoke",
+"url": "/api/v1/suites/{id}/force-revoke",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#reinstate",
 "req": {},
-"url": "/api/suites/{id}/reinstate",
+"url": "/api/v1/suites/{id}/reinstate",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#compromiseRecovery",
 "req": {},
-"url": "/api/suites/compromise-recovery",
+"url": "/api/v1/suites/compromise-recovery",
 "verb": "POST"
 },
 {
 "name": "encryptionSuite#proofChallenge",
 "req": {},
-"url": "/api/suites/{id}/proof-challenge",
+"url": "/api/v1/suites/{id}/proof-challenge",
 "verb": "GET"
 },
 {
 "name": "cACertificate#getStatus",
 "req": {},
-"url": "/api/ca/status",
+"url": "/api/v1/ca/status",
 "verb": "GET"
 },
 {
 "name": "cACertificate#retryBootstrap",
 "req": {},
-"url": "/api/ca/bootstrap-retry",
+"url": "/api/v1/ca/bootstrap-retry",
 "verb": "POST"
 },
 {
 "name": "cACertificate#renewIntermediate",
 "req": {},
-"url": "/api/ca/renew-intermediate",
+"url": "/api/v1/ca/renew-intermediate",
 "verb": "POST"
 },
 {
 "name": "cACertificate#renewRoot",
 "req": {},
-"url": "/api/ca/renew-root",
+"url": "/api/v1/ca/renew-root",
 "verb": "POST"
 },
 {
 "name": "migration#getStatus",
 "req": {},
-"url": "/api/migrations/status",
+"url": "/api/v1/migrations/status",
 "verb": "GET"
 },
 {
 "name": "migration#complete",
 "req": {},
-"url": "/api/migrations/{id}/complete",
+"url": "/api/v1/migrations/{id}/complete",
 "verb": "POST"
 },
 {
 "name": "migration#abort",
 "req": {},
-"url": "/api/migrations/{id}/abort",
+"url": "/api/v1/migrations/{id}/abort",
 "verb": "POST"
 },
 {
 "name": "migration#getWork",
 "req": {},
-"url": "/api/migrations/{id}/work",
+"url": "/api/v1/migrations/{id}/work",
 "verb": "GET"
 },
 {
 "name": "migration#reEncryptSecret",
 "req": {},
-"url": "/api/migrations/{id}/secrets/{secretId}",
+"url": "/api/v1/migrations/{id}/secrets/{secretId}",
 "verb": "POST"
 },
 {
 "name": "migration#reEncryptVersion",
 "req": {},
-"url": "/api/migrations/{id}/versions/{versionId}",
+"url": "/api/v1/migrations/{id}/versions/{versionId}",
 "verb": "POST"
 },
 {
 "name": "migration#reEncryptAttachmentGrant",
 "req": {},
-"url": "/api/migrations/{id}/attachment-grants/{grantId}",
+"url": "/api/v1/migrations/{id}/attachment-grants/{grantId}",
 "verb": "POST"
 },
 {
 "name": "migration#reEnvelopeEmergencyContact",
 "req": {},
-"url": "/api/migrations/{id}/emergency-contacts/{contactId}",
+"url": "/api/v1/migrations/{id}/emergency-contacts/{contactId}",
 "verb": "POST"
 },
 {
 "name": "keyGenerator#generate",
 "req": {},
-"url": "/api/generate-key",
+"url": "/api/v1/generate-key",
 "verb": "POST"
 },
 {
 "name": "secretType#index",
 "req": {},
-"url": "/api/secret-types",
+"url": "/api/v1/secret-types",
 "verb": "GET"
 },
 {
 "name": "secretType#create",
 "req": {},
-"url": "/api/secret-types",
+"url": "/api/v1/secret-types",
 "verb": "POST"
 },
 {
 "name": "secretType#update",
 "req": {},
-"url": "/api/secret-types/{id}",
+"url": "/api/v1/secret-types/{id}",
 "verb": "PUT"
 },
 {
 "name": "secretType#destroy",
 "req": {},
-"url": "/api/secret-types/{id}",
+"url": "/api/v1/secret-types/{id}",
 "verb": "DELETE"
 },
 {
 "name": "folder#index",
 "req": {},
-"url": "/api/folders",
+"url": "/api/v1/folders",
 "verb": "GET"
 },
 {
 "name": "folder#create",
 "req": {},
-"url": "/api/folders",
+"url": "/api/v1/folders",
 "verb": "POST"
 },
 {
 "name": "folder#children",
 "req": {},
-"url": "/api/folders/{id}/children",
+"url": "/api/v1/folders/{id}/children",
 "verb": "GET"
 },
 {
 "name": "folder#update",
 "req": {},
-"url": "/api/folders/{id}",
+"url": "/api/v1/folders/{id}",
 "verb": "PUT"
 },
 {
 "name": "folder#destroy",
 "req": {},
-"url": "/api/folders/{id}",
+"url": "/api/v1/folders/{id}",
 "verb": "DELETE"
 },
 {
 "name": "audit#recent",
 "req": {},
-"url": "/api/secrets/recent",
+"url": "/api/v1/secrets/recent",
 "verb": "GET"
 },
 {
 "name": "secret#index",
 "req": {},
-"url": "/api/secrets",
+"url": "/api/v1/secrets",
 "verb": "GET"
 },
 {
 "name": "secret#create",
 "req": {},
-"url": "/api/secrets",
+"url": "/api/v1/secrets",
 "verb": "POST"
 },
 {
 "name": "import#batchCreate",
 "req": {},
-"url": "/api/secrets/import-batch",
+"url": "/api/v1/secrets/import-batch",
 "verb": "POST"
 },
 {
 "name": "secret#show",
 "req": {},
-"url": "/api/secrets/{id}",
+"url": "/api/v1/secrets/{id}",
 "verb": "GET"
 },
 {
 "name": "secretUpdate#update",
 "req": {},
-"url": "/api/secrets/{id}",
+"url": "/api/v1/secrets/{id}",
 "verb": "PUT"
 },
 {
 "name": "secretTrash#trash",
 "req": {},
-"url": "/api/secrets/{id}",
+"url": "/api/v1/secrets/{id}",
 "verb": "DELETE"
 },
 {
 "name": "secretTrash#restore",
 "req": {},
-"url": "/api/secrets/{id}/restore",
+"url": "/api/v1/secrets/{id}/restore",
 "verb": "POST"
 },
 {
 "name": "secretTrash#purge",
 "req": {},
-"url": "/api/secrets/{id}/purge",
+"url": "/api/v1/secrets/{id}/purge",
 "verb": "DELETE"
 },
 {
 "name": "secretTrash#archive",
 "req": {},
-"url": "/api/secrets/{id}/archive",
+"url": "/api/v1/secrets/{id}/archive",
 "verb": "POST"
 },
 {
 "name": "secretTrash#unarchive",
 "req": {},
-"url": "/api/secrets/{id}/unarchive",
+"url": "/api/v1/secrets/{id}/unarchive",
 "verb": "POST"
 },
 {
 "name": "secretOrganisation#favourite",
 "req": {},
-"url": "/api/secrets/{id}/favourite",
+"url": "/api/v1/secrets/{id}/favourite",
 "verb": "PUT"
 },
 {
 "name": "secretOrganisation#tags",
 "req": {},
-"url": "/api/secrets/{id}/tags",
+"url": "/api/v1/secrets/{id}/tags",
 "verb": "PUT"
 },
 {
 "name": "useOnly#used",
 "req": {},
-"url": "/api/secrets/{id}/used",
+"url": "/api/v1/secrets/{id}/used",
 "verb": "POST"
 },
 {
 "name": "secretOrganisation#tagIndex",
 "req": {},
-"url": "/api/tags",
+"url": "/api/v1/tags",
 "verb": "GET"
 },
 {
 "name": "linkShare#index",
 "req": {},
-"url": "/api/secrets/{secretId}/link-shares",
+"url": "/api/v1/secrets/{secretId}/link-shares",
 "verb": "GET"
 },
 {
 "name": "linkShare#create",
 "req": {},
-"url": "/api/secrets/{secretId}/link-shares",
+"url": "/api/v1/secrets/{secretId}/link-shares",
 "verb": "POST"
 },
 {
 "name": "linkShare#destroy",
 "req": {},
-"url": "/api/link-shares/{id}",
+"url": "/api/v1/link-shares/{id}",
 "verb": "DELETE"
 },
 {
 "name": "linkShareAccess#show",
 "req": {},
-"url": "/api/public/link-shares/{token}",
+"url": "/api/v1/public/link-shares/{token}",
 "verb": "GET"
 },
 {
 "name": "linkShareAccess#confirm",
 "req": {},
-"url": "/api/public/link-shares/{token}/confirm",
+"url": "/api/v1/public/link-shares/{token}/confirm",
 "verb": "POST"
 },
 {
 "name": "emergencyAccess#index",
 "req": {},
-"url": "/api/emergency-access/contacts",
+"url": "/api/v1/emergency-access/contacts",
 "verb": "GET"
 },
 {
 "name": "emergencyAccess#incoming",
 "req": {},
-"url": "/api/emergency-access/incoming",
+"url": "/api/v1/emergency-access/incoming",
 "verb": "GET"
 },
 {
 "name": "emergencyAccess#granteeCertificate",
 "req": {},
-"url": "/api/emergency-access/grantee-certificate",
+"url": "/api/v1/emergency-access/grantee-certificate",
 "verb": "GET"
 },
 {
 "name": "emergencyAccess#create",
 "req": {},
-"url": "/api/emergency-access/contacts",
+"url": "/api/v1/emergency-access/contacts",
 "verb": "POST"
 },
 {
 "name": "emergencyAccess#destroy",
 "req": {},
-"url": "/api/emergency-access/contacts/{id}",
+"url": "/api/v1/emergency-access/contacts/{id}",
 "verb": "DELETE"
 },
 {
 "name": "emergencyAccess#request",
 "req": {},
-"url": "/api/emergency-access/contacts/{id}/request",
+"url": "/api/v1/emergency-access/contacts/{id}/request",
 "verb": "POST"
 },
 {
 "name": "emergencyAccess#decline",
 "req": {},
-"url": "/api/emergency-access/contacts/{id}/decline",
+"url": "/api/v1/emergency-access/contacts/{id}/decline",
 "verb": "POST"
 },
 {
 "name": "emergencyAccess#envelope",
 "req": {},
-"url": "/api/emergency-access/contacts/{id}/envelope",
+"url": "/api/v1/emergency-access/contacts/{id}/envelope",
 "verb": "GET"
 },
 {
 "name": "share#index",
 "req": {},
-"url": "/api/secrets/{secretId}/shares",
+"url": "/api/v1/secrets/{secretId}/shares",
 "verb": "GET"
 },
 {
 "name": "share#registerBatch",
 "req": {},
-"url": "/api/shares/register-batch",
+"url": "/api/v1/shares/register-batch",
 "verb": "POST"
 },
 {
 "name": "share#recipientCertificate",
 "req": {},
-"url": "/api/shares/recipient-certificate",
+"url": "/api/v1/shares/recipient-certificate",
 "verb": "GET"
 },
 {
 "name": "recipientStatus#status",
 "req": {},
-"url": "/api/shares/recipient-status",
+"url": "/api/v1/shares/recipient-status",
 "verb": "POST"
 },
 {
 "name": "share#recipientCertificates",
 "req": {},
-"url": "/api/shares/recipient-certificates",
+"url": "/api/v1/shares/recipient-certificates",
 "verb": "POST"
 },
 {
 "name": "shareSave#save",
 "req": {},
-"url": "/api/secrets/{id}/share-save",
+"url": "/api/v1/secrets/{id}/share-save",
 "verb": "PUT"
 },
 {
 "name": "share#destroy",
 "req": {},
-"url": "/api/shares/{id}",
+"url": "/api/v1/shares/{id}",
 "verb": "DELETE"
 },
 {
 "name": "share#update",
 "req": {},
-"url": "/api/shares/{id}",
+"url": "/api/v1/shares/{id}",
 "verb": "PATCH"
 },
 {
 "name": "groupShare#index",
 "req": {},
-"url": "/api/secrets/{secretId}/group-shares",
+"url": "/api/v1/secrets/{secretId}/group-shares",
 "verb": "GET"
 },
 {
 "name": "groupShare#create",
 "req": {},
-"url": "/api/secrets/{secretId}/group-shares",
+"url": "/api/v1/secrets/{secretId}/group-shares",
 "verb": "POST"
 },
 {
 "name": "groupShare#destroy",
 "req": {},
-"url": "/api/group-shares/{id}",
+"url": "/api/v1/group-shares/{id}",
 "verb": "DELETE"
 },
 {
 "name": "groupShare#denyNewMember",
 "req": {},
-"url": "/api/group-shares/{id}/deny-new-member",
+"url": "/api/v1/group-shares/{id}/deny-new-member",
 "verb": "POST"
 },
 {
 "name": "shareRequest#create",
 "req": {},
-"url": "/api/share-requests",
+"url": "/api/v1/share-requests",
 "verb": "POST"
 },
 {
 "name": "shareRequest#approve",
 "req": {},
-"url": "/api/share-requests/approve",
+"url": "/api/v1/share-requests/approve",
 "verb": "POST"
 },
 {
 "name": "shareRequest#deny",
 "req": {},
-"url": "/api/share-requests/deny",
+"url": "/api/v1/share-requests/deny",
 "verb": "POST"
 },
 {
 "name": "delegation#index",
 "req": {},
-"url": "/api/secrets/{secretId}/delegations",
+"url": "/api/v1/secrets/{secretId}/delegations",
 "verb": "GET"
 },
 {
 "name": "delegation#create",
 "req": {},
-"url": "/api/secrets/{secretId}/delegations",
+"url": "/api/v1/secrets/{secretId}/delegations",
 "verb": "POST"
 },
 {
 "name": "delegation#handover",
 "req": {},
-"url": "/api/secrets/{secretId}/delegations/handover",
+"url": "/api/v1/secrets/{secretId}/delegations/handover",
 "verb": "POST"
 },
 {
 "name": "delegation#capabilities",
 "req": {},
-"url": "/api/delegations/capabilities",
+"url": "/api/v1/delegations/capabilities",
 "verb": "GET"
 },
 {
 "name": "delegation#reclaim",
 "req": {},
-"url": "/api/secrets/{secretId}/delegations/reclaim",
+"url": "/api/v1/secrets/{secretId}/delegations/reclaim",
 "verb": "POST"
 },
 {
 "name": "secretRequest#index",
 "req": {},
-"url": "/api/secret-requests",
+"url": "/api/v1/secret-requests",
 "verb": "GET"
 },
 {
 "name": "secretRequest#listBySecret",
 "req": {},
-"url": "/api/secrets/{secretId}/requests",
+"url": "/api/v1/secrets/{secretId}/requests",
 "verb": "GET"
 },
 {
 "name": "secretRequest#create",
 "req": {},
-"url": "/api/secret-requests",
+"url": "/api/v1/secret-requests",
 "verb": "POST"
 },
 {
 "name": "secretRequest#approve",
 "req": {},
-"url": "/api/secret-requests/{id}/approve",
+"url": "/api/v1/secret-requests/{id}/approve",
 "verb": "POST"
 },
 {
 "name": "secretRequest#decline",
 "req": {},
-"url": "/api/secret-requests/{id}/decline",
+"url": "/api/v1/secret-requests/{id}/decline",
 "verb": "POST"
 },
 {
 "name": "secretRequest#destroy",
 "req": {},
-"url": "/api/secret-requests/{id}",
+"url": "/api/v1/secret-requests/{id}",
 "verb": "DELETE"
 },
 {
@@ -808,343 +808,343 @@
 {
 "name": "complianceReport#generate",
 "req": {},
-"url": "/api/compliance/reports",
+"url": "/api/v1/compliance/reports",
 "verb": "POST"
 },
 {
 "name": "complianceReport#index",
 "req": {},
-"url": "/api/compliance/reports",
+"url": "/api/v1/compliance/reports",
 "verb": "GET"
 },
 {
 "name": "complianceReport#show",
 "req": {},
-"url": "/api/compliance/reports/{id}",
+"url": "/api/v1/compliance/reports/{id}",
 "verb": "GET"
 },
 {
 "name": "complianceReport#metrics",
 "req": {},
-"url": "/api/compliance/metrics",
+"url": "/api/v1/compliance/metrics",
 "verb": "GET"
 },
 {
 "name": "complianceReport#exported",
 "req": {},
-"url": "/api/compliance/reports/{id}/exported",
+"url": "/api/v1/compliance/reports/{id}/exported",
 "verb": "POST"
 },
 {
 "name": "siemSink#index",
 "req": {},
-"url": "/api/siem/sinks",
+"url": "/api/v1/siem/sinks",
 "verb": "GET"
 },
 {
 "name": "siemSink#create",
 "req": {},
-"url": "/api/siem/sinks",
+"url": "/api/v1/siem/sinks",
 "verb": "POST"
 },
 {
 "name": "siemSink#update",
 "req": {},
-"url": "/api/siem/sinks/{id}",
+"url": "/api/v1/siem/sinks/{id}",
 "verb": "PUT"
 },
 {
 "name": "siemSink#destroy",
 "req": {},
-"url": "/api/siem/sinks/{id}",
+"url": "/api/v1/siem/sinks/{id}",
 "verb": "DELETE"
 },
 {
 "name": "siemSink#test",
 "req": {},
-"url": "/api/siem/sinks/{id}/test",
+"url": "/api/v1/siem/sinks/{id}/test",
 "verb": "POST"
 },
 {
 "name": "certificate#inventory",
 "req": {},
-"url": "/api/certificates/inventory",
+"url": "/api/v1/certificates/inventory",
 "verb": "GET"
 },
 {
 "name": "certificate#submitMetadata",
 "req": {},
-"url": "/api/certificates/{secretId}/metadata",
+"url": "/api/v1/certificates/{secretId}/metadata",
 "verb": "PUT"
 },
 {
 "name": "certificate#renewalChecklist",
 "req": {},
-"url": "/api/certificates/{secretId}/renewal-checklist",
+"url": "/api/v1/certificates/{secretId}/renewal-checklist",
 "verb": "POST"
 },
 {
 "name": "certificate#reissueSuite",
 "req": {},
-"url": "/api/certificates/suites/{suiteId}/reissue",
+"url": "/api/v1/certificates/suites/{suiteId}/reissue",
 "verb": "POST"
 },
 {
 "name": "cACertificate#health",
 "req": {},
-"url": "/api/ca/health",
+"url": "/api/v1/ca/health",
 "verb": "GET"
 },
 {
 "name": "honey#flag",
 "req": {},
-"url": "/api/secrets/{id}/honey",
+"url": "/api/v1/secrets/{id}/honey",
 "verb": "POST"
 },
 {
 "name": "honey#unflag",
 "req": {},
-"url": "/api/secrets/{id}/honey",
+"url": "/api/v1/secrets/{id}/honey",
 "verb": "DELETE"
 },
 {
 "name": "honey#status",
 "req": {},
-"url": "/api/secrets/{id}/honey",
+"url": "/api/v1/secrets/{id}/honey",
 "verb": "GET"
 },
 {
 "name": "honey#alerts",
 "req": {},
-"url": "/api/honey/alerts",
+"url": "/api/v1/honey/alerts",
 "verb": "GET"
 },
 {
 "name": "honey#acknowledge",
 "req": {},
-"url": "/api/honey/alerts/{id}/acknowledge",
+"url": "/api/v1/honey/alerts/{id}/acknowledge",
 "verb": "POST"
 },
 {
 "name": "honey#snooze",
 "req": {},
-"url": "/api/honey/alerts/{id}/snooze",
+"url": "/api/v1/honey/alerts/{id}/snooze",
 "verb": "POST"
 },
 {
 "name": "privilegedAccess#status",
 "req": {},
-"url": "/api/secrets/{id}/privileged",
+"url": "/api/v1/secrets/{id}/privileged",
 "verb": "GET"
 },
 {
 "name": "privilegedAccess#update",
 "req": {},
-"url": "/api/secrets/{id}/privileged",
+"url": "/api/v1/secrets/{id}/privileged",
 "verb": "PUT"
 },
 {
 "name": "privilegedAccess#request",
 "req": {},
-"url": "/api/secrets/{id}/access-requests",
+"url": "/api/v1/secrets/{id}/access-requests",
 "verb": "POST"
 },
 {
 "name": "privilegedAccess#pending",
 "req": {},
-"url": "/api/access-requests",
+"url": "/api/v1/access-requests",
 "verb": "GET"
 },
 {
 "name": "privilegedAccess#approve",
 "req": {},
-"url": "/api/access-requests/{requestId}/approve",
+"url": "/api/v1/access-requests/{requestId}/approve",
 "verb": "POST"
 },
 {
 "name": "privilegedAccess#deny",
 "req": {},
-"url": "/api/access-requests/{requestId}/deny",
+"url": "/api/v1/access-requests/{requestId}/deny",
 "verb": "POST"
 },
 {
 "name": "offline#manifest",
 "req": {},
-"url": "/api/offline/manifest",
+"url": "/api/v1/offline/manifest",
 "verb": "GET"
 },
 {
 "name": "recoveryAdmin#show",
 "req": {},
-"url": "/api/recovery/admin",
+"url": "/api/v1/recovery/admin",
 "verb": "GET"
 },
 {
 "name": "recoveryAdmin#update",
 "req": {},
-"url": "/api/recovery/admin",
+"url": "/api/v1/recovery/admin",
 "verb": "PUT"
 },
 {
 "name": "recoveryAdmin#retireKey",
 "req": {},
-"url": "/api/recovery/admin/keys/{id}/retire",
+"url": "/api/v1/recovery/admin/keys/{id}/retire",
 "verb": "POST"
 },
 {
 "name": "recoveryAdmin#enrolled",
 "req": {},
-"url": "/api/recovery/admin/enrolled",
+"url": "/api/v1/recovery/admin/enrolled",
 "verb": "GET"
 },
 {
 "name": "recoveryOfficer#overview",
 "req": {},
-"url": "/api/recovery/officer",
+"url": "/api/v1/recovery/officer",
 "verb": "GET"
 },
 {
 "name": "recoveryOfficer#createKey",
 "req": {},
-"url": "/api/recovery/officer/keys",
+"url": "/api/v1/recovery/officer/keys",
 "verb": "POST"
 },
 {
 "name": "recoveryOfficer#ownCopy",
 "req": {},
-"url": "/api/recovery/officer/copy",
+"url": "/api/v1/recovery/officer/copy",
 "verb": "GET"
 },
 {
 "name": "recoveryOfficer#replaceOwnCopy",
 "req": {},
-"url": "/api/recovery/officer/keys/{keyId}/copy",
+"url": "/api/v1/recovery/officer/keys/{keyId}/copy",
 "verb": "PUT"
 },
 {
 "name": "recoveryOfficer#approve",
 "req": {},
-"url": "/api/recovery/requests/{id}/approve",
+"url": "/api/v1/recovery/requests/{id}/approve",
 "verb": "POST"
 },
 {
 "name": "recoveryOfficer#decline",
 "req": {},
-"url": "/api/recovery/requests/{id}/decline",
+"url": "/api/v1/recovery/requests/{id}/decline",
 "verb": "POST"
 },
 {
 "name": "recoveryOfficer#handoff",
 "req": {},
-"url": "/api/recovery/requests/{id}/handoff",
+"url": "/api/v1/recovery/requests/{id}/handoff",
 "verb": "GET"
 },
 {
 "name": "recoveryOfficer#postSealed",
 "req": {},
-"url": "/api/recovery/requests/{id}/sealed",
+"url": "/api/v1/recovery/requests/{id}/sealed",
 "verb": "POST"
 },
 {
 "name": "recoveryUser#enrolment",
 "req": {},
-"url": "/api/recovery/enrolment",
+"url": "/api/v1/recovery/enrolment",
 "verb": "GET"
 },
 {
 "name": "recoveryUser#enrol",
 "req": {},
-"url": "/api/recovery/enrolment",
+"url": "/api/v1/recovery/enrolment",
 "verb": "PUT"
 },
 {
 "name": "recoveryUser#withdraw",
 "req": {},
-"url": "/api/recovery/enrolment",
+"url": "/api/v1/recovery/enrolment",
 "verb": "DELETE"
 },
 {
 "name": "recoveryUser#myRequest",
 "req": {},
-"url": "/api/recovery/requests/mine",
+"url": "/api/v1/recovery/requests/mine",
 "verb": "GET"
 },
 {
 "name": "recoveryUser#createRequest",
 "req": {},
-"url": "/api/recovery/requests",
+"url": "/api/v1/recovery/requests",
 "verb": "POST"
 },
 {
 "name": "recoveryUser#complete",
 "req": {},
-"url": "/api/recovery/requests/{id}/complete",
+"url": "/api/v1/recovery/requests/{id}/complete",
 "verb": "POST"
 },
 {
 "name": "recoveryKit#show",
 "req": {},
-"url": "/api/recovery-kit",
+"url": "/api/v1/recovery-kit",
 "verb": "GET"
 },
 {
 "name": "recoveryKit#create",
 "req": {},
-"url": "/api/recovery-kit",
+"url": "/api/v1/recovery-kit",
 "verb": "PUT"
 },
 {
 "name": "recoveryKit#revoke",
 "req": {},
-"url": "/api/recovery-kit",
+"url": "/api/v1/recovery-kit",
 "verb": "DELETE"
 },
 {
 "name": "recoveryKit#fetch",
 "req": {},
-"url": "/api/recovery-kit/copy",
+"url": "/api/v1/recovery-kit/copy",
 "verb": "GET"
 },
 {
 "name": "recoveryKit#spend",
 "req": {},
-"url": "/api/recovery-kit/spent",
+"url": "/api/v1/recovery-kit/spent",
 "verb": "POST"
 },
 {
 "name": "deviceApproval#status",
 "req": {},
-"url": "/api/device-approvals/status",
+"url": "/api/v1/device-approvals/status",
 "verb": "GET"
 },
 {
 "name": "deviceApproval#pending",
 "req": {},
-"url": "/api/device-approvals/pending",
+"url": "/api/v1/device-approvals/pending",
 "verb": "GET"
 },
 {
 "name": "deviceApproval#create",
 "req": {},
-"url": "/api/device-approvals",
+"url": "/api/v1/device-approvals",
 "verb": "POST"
 },
 {
 "name": "deviceApproval#show",
 "req": {},
-"url": "/api/device-approvals/{id}",
+"url": "/api/v1/device-approvals/{id}",
 "verb": "GET"
 },
 {
 "name": "deviceApproval#approve",
 "req": {},
-"url": "/api/device-approvals/{id}/approve",
+"url": "/api/v1/device-approvals/{id}/approve",
 "verb": "POST"
 },
 {
 "name": "deviceApproval#deny",
 "req": {},
-"url": "/api/device-approvals/{id}/deny",
+"url": "/api/v1/device-approvals/{id}/deny",
 "verb": "POST"
 },
 {
@@ -1162,319 +1162,319 @@
 {
 "name": "passkey#index",
 "req": {},
-"url": "/api/passkeys",
+"url": "/api/v1/passkeys",
 "verb": "GET"
 },
 {
 "name": "passkey#challenge",
 "req": {},
-"url": "/api/passkeys/challenge",
+"url": "/api/v1/passkeys/challenge",
 "verb": "GET"
 },
 {
 "name": "passkey#create",
 "req": {},
-"url": "/api/passkeys",
+"url": "/api/v1/passkeys",
 "verb": "POST"
 },
 {
 "name": "passkey#loginOptions",
 "req": {},
-"url": "/api/passkeys/login-options",
+"url": "/api/v1/passkeys/login-options",
 "verb": "GET"
 },
 {
 "name": "passkey#unlock",
 "req": {},
-"url": "/api/passkeys/unlock",
+"url": "/api/v1/passkeys/unlock",
 "verb": "POST"
 },
 {
 "name": "passkey#used",
 "req": {},
-"url": "/api/passkeys/{id}/used",
+"url": "/api/v1/passkeys/{id}/used",
 "verb": "POST"
 },
 {
 "name": "passkey#destroy",
 "req": {},
-"url": "/api/passkeys/{id}",
+"url": "/api/v1/passkeys/{id}",
 "verb": "DELETE"
 },
 {
 "name": "ephemeralSend#create",
 "req": {},
-"url": "/api/sends",
+"url": "/api/v1/sends",
 "verb": "POST"
 },
 {
 "name": "ephemeralSend#index",
 "req": {},
-"url": "/api/sends",
+"url": "/api/v1/sends",
 "verb": "GET"
 },
 {
 "name": "ephemeralSend#destroy",
 "req": {},
-"url": "/api/sends/{id}",
+"url": "/api/v1/sends/{id}",
 "verb": "DELETE"
 },
 {
 "name": "ephemeralSendAccess#peek",
 "req": {},
-"url": "/api/public/sends/{token}",
+"url": "/api/v1/public/sends/{token}",
 "verb": "GET"
 },
 {
 "name": "ephemeralSendAccess#access",
 "req": {},
-"url": "/api/public/sends/{token}/access",
+"url": "/api/v1/public/sends/{token}/access",
 "verb": "POST"
 },
 {
 "name": "ephemeralSendAccess#confirm",
 "req": {},
-"url": "/api/public/sends/{token}/confirm",
+"url": "/api/v1/public/sends/{token}/confirm",
 "verb": "POST"
 },
 {
 "name": "ephemeralSendAccess#failure",
 "req": {},
-"url": "/api/public/sends/{token}/failure",
+"url": "/api/v1/public/sends/{token}/failure",
 "verb": "POST"
 },
 {
 "name": "secretRequestFill#show",
 "req": {},
-"url": "/api/public/secret-requests/{token}",
+"url": "/api/v1/public/secret-requests/{token}",
 "verb": "GET"
 },
 {
 "name": "secretRequestFill#fill",
 "req": {},
-"url": "/api/public/secret-requests/{token}/fill",
+"url": "/api/v1/public/secret-requests/{token}/fill",
 "verb": "POST"
 },
 {
 "name": "dashboardSettings#index",
 "req": {},
-"url": "/api/dashboard-settings",
+"url": "/api/v1/dashboard-settings",
 "verb": "GET"
 },
 {
 "name": "dashboardSettings#show",
 "req": {},
-"url": "/api/dashboard-settings/{key}",
+"url": "/api/v1/dashboard-settings/{key}",
 "verb": "GET"
 },
 {
 "name": "dashboardSettings#update",
 "req": {},
-"url": "/api/dashboard-settings",
+"url": "/api/v1/dashboard-settings",
 "verb": "PUT"
 },
 {
 "name": "dashboardSettings#destroy",
 "req": {},
-"url": "/api/dashboard-settings",
+"url": "/api/v1/dashboard-settings",
 "verb": "DELETE"
 },
 {
 "name": "application#pending",
 "req": {},
-"url": "/api/applications/pending",
+"url": "/api/v1/applications/pending",
 "verb": "GET"
 },
 {
 "name": "application#index",
 "req": {},
-"url": "/api/applications",
+"url": "/api/v1/applications",
 "verb": "GET"
 },
 {
 "name": "application#create",
 "req": {},
-"url": "/api/applications",
+"url": "/api/v1/applications",
 "verb": "POST"
 },
 {
 "name": "application#approve",
 "req": {},
-"url": "/api/applications/{id}/approve",
+"url": "/api/v1/applications/{id}/approve",
 "verb": "POST"
 },
 {
 "name": "application#reject",
 "req": {},
-"url": "/api/applications/{id}/reject",
+"url": "/api/v1/applications/{id}/reject",
 "verb": "POST"
 },
 {
 "name": "application#certificate",
 "req": {},
-"url": "/api/applications/{id}/certificate",
+"url": "/api/v1/applications/{id}/certificate",
 "verb": "GET"
 },
 {
 "name": "applicationRequestAdmin#index",
 "req": {},
-"url": "/api/applications/{id}/secret-requests",
+"url": "/api/v1/applications/{id}/secret-requests",
 "verb": "GET"
 },
 {
 "name": "applicationRequestAdmin#destroy",
 "req": {},
-"url": "/api/applications/{id}/secret-requests/{requestId}",
+"url": "/api/v1/applications/{id}/secret-requests/{requestId}",
 "verb": "DELETE"
 },
 {
 "name": "application#show",
 "req": {},
-"url": "/api/applications/{id}",
+"url": "/api/v1/applications/{id}",
 "verb": "GET"
 },
 {
 "name": "application#destroy",
 "req": {},
-"url": "/api/applications/{id}",
+"url": "/api/v1/applications/{id}",
 "verb": "DELETE"
 },
 {
 "name": "discovery#document",
 "req": {},
-"url": "/api/app/.well-known/keepiq",
+"url": "/api/v1/app/.well-known/keepiq",
 "verb": "GET"
 },
 {
 "name": "federationPartner#index",
 "req": {},
-"url": "/api/federation/partners",
+"url": "/api/v1/federation/partners",
 "verb": "GET"
 },
 {
 "name": "federationPartner#preview",
 "req": {},
-"url": "/api/federation/partners/preview",
+"url": "/api/v1/federation/partners/preview",
 "verb": "POST"
 },
 {
 "name": "federationPartner#create",
 "req": {},
-"url": "/api/federation/partners",
+"url": "/api/v1/federation/partners",
 "verb": "POST"
 },
 {
 "name": "federationPartner#update",
 "req": {},
-"url": "/api/federation/partners/{id}",
+"url": "/api/v1/federation/partners/{id}",
 "verb": "PUT"
 },
 {
 "name": "federationPartner#repin",
 "req": {},
-"url": "/api/federation/partners/{id}/root",
+"url": "/api/v1/federation/partners/{id}/root",
 "verb": "PUT"
 },
 {
 "name": "federationPartner#destroy",
 "req": {},
-"url": "/api/federation/partners/{id}",
+"url": "/api/v1/federation/partners/{id}",
 "verb": "DELETE"
 },
 {
 "name": "federation#recipientCertificate",
 "req": {},
-"url": "/api/federation/recipient-certificate",
+"url": "/api/v1/federation/recipient-certificate",
 "verb": "POST"
 },
 {
 "name": "federation#recipientCertificates",
 "req": {},
-"url": "/api/federation/recipient-certificates",
+"url": "/api/v1/federation/recipient-certificates",
 "verb": "POST"
 },
 {
 "name": "federation#status",
 "req": {},
-"url": "/api/federation/status",
+"url": "/api/v1/federation/status",
 "verb": "GET"
 },
 {
 "name": "federatedShare#index",
 "req": {},
-"url": "/api/secrets/{secretId}/federated-shares",
+"url": "/api/v1/secrets/{secretId}/federated-shares",
 "verb": "GET"
 },
 {
 "name": "federatedShare#create",
 "req": {},
-"url": "/api/secrets/{secretId}/federated-shares",
+"url": "/api/v1/secrets/{secretId}/federated-shares",
 "verb": "POST"
 },
 {
 "name": "federatedShare#destroy",
 "req": {},
-"url": "/api/federated-shares/{id}",
+"url": "/api/v1/federated-shares/{id}",
 "verb": "DELETE"
 },
 {
 "name": "federatedShare#suspend",
 "req": {},
-"url": "/api/federated-shares/{id}/suspend",
+"url": "/api/v1/federated-shares/{id}/suspend",
 "verb": "POST"
 },
 {
 "name": "federatedShareResume#resume",
 "req": {},
-"url": "/api/federated-shares/{id}/resume",
+"url": "/api/v1/federated-shares/{id}/resume",
 "verb": "POST"
 },
 {
 "name": "federatedInbound#index",
 "req": {},
-"url": "/api/federation/incoming",
+"url": "/api/v1/federation/incoming",
 "verb": "GET"
 },
 {
 "name": "federatedInbound#accept",
 "req": {},
-"url": "/api/federation/incoming/{id}/accept",
+"url": "/api/v1/federation/incoming/{id}/accept",
 "verb": "POST"
 },
 {
 "name": "federatedInbound#decline",
 "req": {},
-"url": "/api/federation/incoming/{id}/decline",
+"url": "/api/v1/federation/incoming/{id}/decline",
 "verb": "POST"
 },
 {
 "name": "discovery#legacyDocument",
 "req": {},
-"url": "/api/app/.well-known/doriath",
+"url": "/api/v1/app/.well-known/doriath",
 "verb": "GET"
 },
 {
 "name": "applicationToken#exchange",
 "req": {},
-"url": "/api/token",
+"url": "/api/v1/token",
 "verb": "POST"
 },
 {
 "name": "applicationCertificate#show",
 "req": {},
-"url": "/api/app/certificate",
+"url": "/api/v1/app/certificate",
 "verb": "GET"
 },
 {
 "name": "applicationSecrets#index",
 "req": {},
-"url": "/api/app/secrets",
+"url": "/api/v1/app/secrets",
 "verb": "GET"
 },
 {
 "name": "applicationSecrets#create",
 "req": {},
-"url": "/api/app/secrets",
+"url": "/api/v1/app/secrets",
 "verb": "POST"
 },
 {
@@ -1482,367 +1482,367 @@
 "req": {
 "name": ".+"
 },
-"url": "/api/app/secrets/by-name/{name}",
+"url": "/api/v1/app/secrets/by-name/{name}",
 "verb": "GET"
 },
 {
 "name": "applicationSecrets#show",
 "req": {},
-"url": "/api/app/secrets/{id}",
+"url": "/api/v1/app/secrets/{id}",
 "verb": "GET"
 },
 {
 "name": "applicationSecrets#update",
 "req": {},
-"url": "/api/app/secrets/{id}",
+"url": "/api/v1/app/secrets/{id}",
 "verb": "PUT"
 },
 {
 "name": "applicationSecretRequests#index",
 "req": {},
-"url": "/api/app/secret-requests",
+"url": "/api/v1/app/secret-requests",
 "verb": "GET"
 },
 {
 "name": "applicationSecretRequests#create",
 "req": {},
-"url": "/api/app/secret-requests",
+"url": "/api/v1/app/secret-requests",
 "verb": "POST"
 },
 {
 "name": "machineLease#index",
 "req": {},
-"url": "/api/app/leases",
+"url": "/api/v1/app/leases",
 "verb": "GET"
 },
 {
 "name": "machineLease#revoke",
 "req": {},
-"url": "/api/app/leases/{id}/revoke",
+"url": "/api/v1/app/leases/{id}/revoke",
 "verb": "POST"
 },
 {
 "name": "leaseAdmin#index",
 "req": {},
-"url": "/api/applications/{id}/leases",
+"url": "/api/v1/applications/{id}/leases",
 "verb": "GET"
 },
 {
 "name": "leaseAdmin#getPolicy",
 "req": {},
-"url": "/api/applications/{id}/lease-policy",
+"url": "/api/v1/applications/{id}/lease-policy",
 "verb": "GET"
 },
 {
 "name": "leaseAdmin#setPolicy",
 "req": {},
-"url": "/api/applications/{id}/lease-policy",
+"url": "/api/v1/applications/{id}/lease-policy",
 "verb": "PUT"
 },
 {
 "name": "leaseAdmin#revoke",
 "req": {},
-"url": "/api/leases/{leaseId}",
+"url": "/api/v1/leases/{leaseId}",
 "verb": "DELETE"
 },
 {
 "name": "secretVersion#index",
 "req": {},
-"url": "/api/secrets/{secretId}/versions",
+"url": "/api/v1/secrets/{secretId}/versions",
 "verb": "GET"
 },
 {
 "name": "secretVersion#show",
 "req": {},
-"url": "/api/versions/{id}",
+"url": "/api/v1/versions/{id}",
 "verb": "GET"
 },
 {
 "name": "secretVersion#restore",
 "req": {},
-"url": "/api/versions/{id}/restore",
+"url": "/api/v1/versions/{id}/restore",
 "verb": "POST"
 },
 {
 "name": "rotation#getExpiry",
 "req": {},
-"url": "/api/secrets/{id}/expiry",
+"url": "/api/v1/secrets/{id}/expiry",
 "verb": "GET"
 },
 {
 "name": "rotation#setExpiry",
 "req": {},
-"url": "/api/secrets/{id}/expiry",
+"url": "/api/v1/secrets/{id}/expiry",
 "verb": "PUT"
 },
 {
 "name": "rotation#policies",
 "req": {},
-"url": "/api/expiry-policies",
+"url": "/api/v1/expiry-policies",
 "verb": "GET"
 },
 {
 "name": "rotation#upsertPolicy",
 "req": {},
-"url": "/api/expiry-policies",
+"url": "/api/v1/expiry-policies",
 "verb": "POST"
 },
 {
 "name": "rotation#destroyPolicy",
 "req": {},
-"url": "/api/expiry-policies/{id}",
+"url": "/api/v1/expiry-policies/{id}",
 "verb": "DELETE"
 },
 {
 "name": "rotation#flags",
 "req": {},
-"url": "/api/rotation-flags",
+"url": "/api/v1/rotation-flags",
 "verb": "GET"
 },
 {
 "name": "rotation#flagBatch",
 "req": {},
-"url": "/api/rotation-flags",
+"url": "/api/v1/rotation-flags",
 "verb": "POST"
 },
 {
 "name": "rotation#markRotated",
 "req": {},
-"url": "/api/rotation-flags/{id}/rotated",
+"url": "/api/v1/rotation-flags/{id}/rotated",
 "verb": "POST"
 },
 {
 "name": "rotation#dismissFlag",
 "req": {},
-"url": "/api/rotation-flags/{id}/dismiss",
+"url": "/api/v1/rotation-flags/{id}/dismiss",
 "verb": "POST"
 },
 {
 "name": "attachment#create",
 "req": {},
-"url": "/api/secrets/{secretId}/attachments",
+"url": "/api/v1/secrets/{secretId}/attachments",
 "verb": "POST"
 },
 {
 "name": "attachment#index",
 "req": {},
-"url": "/api/secrets/{secretId}/attachments",
+"url": "/api/v1/secrets/{secretId}/attachments",
 "verb": "GET"
 },
 {
 "name": "attachment#download",
 "req": {},
-"url": "/api/attachments/{id}/blob",
+"url": "/api/v1/attachments/{id}/blob",
 "verb": "GET"
 },
 {
 "name": "attachment#addGrant",
 "req": {},
-"url": "/api/attachments/{id}/grants",
+"url": "/api/v1/attachments/{id}/grants",
 "verb": "POST"
 },
 {
 "name": "attachment#destroy",
 "req": {},
-"url": "/api/attachments/{id}",
+"url": "/api/v1/attachments/{id}",
 "verb": "DELETE"
 },
 {
 "name": "teamFolder#index",
 "req": {},
-"url": "/api/team-folders",
+"url": "/api/v1/team-folders",
 "verb": "GET"
 },
 {
 "name": "teamFolder#create",
 "req": {},
-"url": "/api/team-folders",
+"url": "/api/v1/team-folders",
 "verb": "POST"
 },
 {
 "name": "teamFolder#offboard",
 "req": {},
-"url": "/api/team-folders/offboard",
+"url": "/api/v1/team-folders/offboard",
 "verb": "POST"
 },
 {
 "name": "teamFolderContribution#contributable",
 "req": {},
-"url": "/api/team-folders/contributable",
+"url": "/api/v1/team-folders/contributable",
 "verb": "GET"
 },
 {
 "name": "teamFolderContribution#ownershipFindings",
 "req": {},
-"url": "/api/team-folders/ownership-findings",
+"url": "/api/v1/team-folders/ownership-findings",
 "verb": "GET"
 },
 {
 "name": "teamFolder#pendingConfirmations",
 "req": {},
-"url": "/api/team-folders/pending-confirmations",
+"url": "/api/v1/team-folders/pending-confirmations",
 "verb": "GET"
 },
 {
 "name": "teamFolderMember#members",
 "req": {},
-"url": "/api/team-folders/{id}/members",
+"url": "/api/v1/team-folders/{id}/members",
 "verb": "GET"
 },
 {
 "name": "teamFolderMember#addMember",
 "req": {},
-"url": "/api/team-folders/{id}/members",
+"url": "/api/v1/team-folders/{id}/members",
 "verb": "POST"
 },
 {
 "name": "teamFolderMember#removeMember",
 "req": {},
-"url": "/api/team-folders/{id}/members/{memberId}",
+"url": "/api/v1/team-folders/{id}/members/{memberId}",
 "verb": "DELETE"
 },
 {
 "name": "teamFolderMember#setMemberGrade",
 "req": {},
-"url": "/api/team-folders/{id}/members/{memberId}",
+"url": "/api/v1/team-folders/{id}/members/{memberId}",
 "verb": "PATCH"
 },
 {
 "name": "share#writeContext",
 "req": {},
-"url": "/api/secrets/{id}/write-context",
+"url": "/api/v1/secrets/{id}/write-context",
 "verb": "GET"
 },
 {
 "name": "teamFolder#reconcile",
 "req": {},
-"url": "/api/team-folders/{id}/reconcile",
+"url": "/api/v1/team-folders/{id}/reconcile",
 "verb": "GET"
 },
 {
 "name": "teamFolder#registerShares",
 "req": {},
-"url": "/api/team-folders/{id}/shares",
+"url": "/api/v1/team-folders/{id}/shares",
 "verb": "POST"
 },
 {
 "name": "teamFolderContribution#contribute",
 "req": {},
-"url": "/api/team-folders/{id}/secrets",
+"url": "/api/v1/team-folders/{id}/secrets",
 "verb": "POST"
 },
 {
 "name": "teamFolderContribution#contributionContext",
 "req": {},
-"url": "/api/team-folders/{id}/contribution-context",
+"url": "/api/v1/team-folders/{id}/contribution-context",
 "verb": "GET"
 },
 {
 "name": "teamFolderMember#approveJoin",
 "req": {},
-"url": "/api/team-folders/{id}/approve-join",
+"url": "/api/v1/team-folders/{id}/approve-join",
 "verb": "POST"
 },
 {
 "name": "teamFolder#destroy",
 "req": {},
-"url": "/api/team-folders/{id}",
+"url": "/api/v1/team-folders/{id}",
 "verb": "DELETE"
 },
 {
 "name": "memberOverview#index",
 "req": {},
-"url": "/api/admin/members",
+"url": "/api/v1/admin/members",
 "verb": "GET"
 },
 {
 "name": "audit#secret",
 "req": {},
-"url": "/api/audit/secret/{id}",
+"url": "/api/v1/audit/secret/{id}",
 "verb": "GET"
 },
 {
 "name": "audit#mine",
 "req": {},
-"url": "/api/audit/me",
+"url": "/api/v1/audit/me",
 "verb": "GET"
 },
 {
 "name": "audit#index",
 "req": {},
-"url": "/api/audit",
+"url": "/api/v1/audit",
 "verb": "GET"
 },
 {
 "name": "breachProxy#range",
 "req": {},
-"url": "/api/breach-check/range",
+"url": "/api/v1/breach-check/range",
 "verb": "POST"
 },
 {
 "name": "siteDirectory#index",
 "req": {},
-"url": "/api/site-directory",
+"url": "/api/v1/site-directory",
 "verb": "GET"
 },
 {
 "name": "gdpr#metadata",
 "req": {},
-"url": "/api/gdpr/metadata",
+"url": "/api/v1/gdpr/metadata",
 "verb": "GET"
 },
 {
 "name": "gdpr#deleteAccountData",
 "req": {},
-"url": "/api/gdpr/account-data",
+"url": "/api/v1/gdpr/account-data",
 "verb": "DELETE"
 },
 {
 "name": "export#events",
 "req": {},
-"url": "/api/export/events",
+"url": "/api/v1/export/events",
 "verb": "POST"
 },
 {
 "name": "cxpRelay#put",
 "req": {},
-"url": "/api/cxp/relay",
+"url": "/api/v1/cxp/relay",
 "verb": "POST"
 },
 {
 "name": "cxpRelay#get",
 "req": {},
-"url": "/api/cxp/relay/{pairingId}/{slot}",
+"url": "/api/v1/cxp/relay/{pairingId}/{slot}",
 "verb": "GET"
 },
 {
 "name": "extension#pair",
 "req": {},
-"url": "/api/extension/pair",
+"url": "/api/v1/extension/pair",
 "verb": "POST"
 },
 {
 "name": "extension#unpair",
 "req": {},
-"url": "/api/extension/unpair",
+"url": "/api/v1/extension/unpair",
 "verb": "POST"
 },
 {
 "name": "extension#match",
 "req": {},
-"url": "/api/extension/match",
+"url": "/api/v1/extension/match",
 "verb": "GET"
 },
 {
 "name": "extension#policy",
 "req": {},
-"url": "/api/extension/policy",
+"url": "/api/v1/extension/policy",
 "verb": "GET"
 },
 {
 "name": "secretOrganisation#used",
 "req": {},
-"url": "/api/extension/used/{id}",
+"url": "/api/v1/extension/used/{id}",
 "verb": "POST"
 },
 {
