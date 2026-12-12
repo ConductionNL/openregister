@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditTrail;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+
 /**
  * One slug backfill run: the slugs it wrote, its counters, and where it ran.
  *
