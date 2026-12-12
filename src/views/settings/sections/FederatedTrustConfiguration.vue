@@ -127,6 +127,52 @@ const TEXT_FIELDS = [
 	'installGroups',
 ]
 
+/** The trust API: read with GET, one `{field, value}` update per PUT. */
+const TRUST_PATH = '/apps/openregister/api/v1/federated-config/trust'
+
+/** This instance's public key. */
+const PUBLIC_KEY_PATH = '/apps/openregister/api/v1/federated-config/public-key'
+
+/**
+ * A comma-separated list with its entries trimmed and the empty ones dropped.
+ *
+ * @param {string} text The list as typed
+ * @return {string} The normalised list
+ */
+function normaliseList(text) {
+	return (text || '')
+		.split(',')
+		.map((entry) => entry.trim())
+		.filter((entry) => entry !== '')
+		.join(',')
+}
+
+/**
+ * Whether a setting differs from what was last loaded or saved; everything
+ * counts as changed while nothing was loaded.
+ *
+ * @param {object|null} saved The last loaded or saved settings
+ * @param {{field: string, value: string|boolean}} setting A setting and its current value
+ * @return {boolean} True when it must be sent
+ */
+function differs(saved, { field, value }) {
+	return saved === null || value !== saved[field]
+}
+
+/**
+ * Send the updates one at a time, in order.
+ *
+ * @param {Array<{field: string, value: string}>} updates The updates
+ * @return {Promise<object|null>} The last response, or null when nothing was sent
+ */
+async function putUpdates(updates) {
+	let last = null
+	for (const update of updates) {
+		last = await axios.put(generateUrl(TRUST_PATH), update)
+	}
+	return last
+}
+
 /**
  * The trust configuration of federated configuration sharing.
  *
@@ -187,14 +233,8 @@ export default {
 			this.loading = true
 			try {
 				const [trust, key] = await Promise.all([
-					axios.get(
-						generateUrl('/apps/openregister/api/v1/federated-config/trust'),
-					),
-					axios.get(
-						generateUrl(
-							'/apps/openregister/api/v1/federated-config/public-key',
-						),
-					),
+					axios.get(generateUrl(TRUST_PATH)),
+					axios.get(generateUrl(PUBLIC_KEY_PATH)),
 				])
 				this.apply(trust.data)
 				this.publicKey = key.data?.publicKey || ''
@@ -232,19 +272,12 @@ export default {
 		 * @return {Array<{field: string, value: string}>} The updates to send
 		 */
 		changes() {
-			const updates = []
-			for (const field of TEXT_FIELDS) {
-				const value = (this.trust[field] || '')
-					.split(',')
-					.map((entry) => entry.trim())
-					.filter((entry) => entry !== '')
-					.join(',')
-				if (this.saved === null || value !== this.saved[field]) {
-					updates.push({ field, value })
-				}
-			}
+			const updates = TEXT_FIELDS.map((field) => ({
+				field,
+				value: normaliseList(this.trust[field]),
+			})).filter((update) => differs(this.saved, update))
 			const allow = this.trust.allowUnverifiedBundles === true
-			if (this.saved === null || allow !== this.saved.allowUnverifiedBundles) {
+			if (differs(this.saved, { field: 'allowUnverifiedBundles', value: allow })) {
 				updates.push({
 					field: 'allowUnverifiedBundles',
 					value: allow ? 'true' : '',
@@ -263,13 +296,7 @@ export default {
 		async save() {
 			this.saving = true
 			try {
-				let last = null
-				for (const update of this.changes()) {
-					last = await axios.put(
-						generateUrl('/apps/openregister/api/v1/federated-config/trust'),
-						update,
-					)
-				}
+				const last = await putUpdates(this.changes())
 				if (last !== null) {
 					this.apply(last.data)
 				}
