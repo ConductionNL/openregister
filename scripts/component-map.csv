@@ -5715,3 +5715,7 @@ Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Files/Controller/Support/FileAccessGuards.php,,Files,,,,,Files
+Files/Controller/Support/FileTransferGuards.php,,Files,,,,,Files
+Files/Service/File/DocumentRedactionFormats.php,,Files,,,,,Files
+Files/Service/File/DocumentRedactionRecords.php,,Files,,,,,Files

@@ -434,7 +434,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// The images inside a DOCX, ODT or PDF go through the image seam in the same
 		// call, so the output carries replaced text and burned images (REQ-AIS-004).
 		if (($node instanceof File) === true
-			&& $this->redaction->images?->burnsEmbeddedImages(mimeType: (string)$node->getMimeType()) === true
+			&& $this->redaction->formats->images?->burnsEmbeddedImages(mimeType: (string)$node->getMimeType()) === true
 		) {
 			$this->burnEmbeddedImages(source: $node, output: $anonymizedFile);
 		}
@@ -492,7 +492,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	public function anonymizeEmlStructured(DocumentAnonymisationRequest $request): AnonymisedEmlStructure {
 		$file = $this->requireFile(node: $request->node);
-		$parser = $this->redaction->emlParser;
+		$parser = $this->redaction->formats->emlParser;
 		if ($parser === null) {
 			throw new Exception('E-mail anonymisation needs the e-mail parser, which is not available.');
 		}
@@ -681,7 +681,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// byte scan cannot read) make the copy leaking, whatever the scan said.
 		$result = $verifier->withResiduals(result: $result, residualCount: count($this->lastResidualEntities));
 		$this->lastVerification = RedactionVerdictStore::publicForm(verification: $result);
-		$this->redaction->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
+		$this->redaction->records->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
 	}//end verifyWrittenCopy()
 
 	/**
@@ -703,7 +703,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function anonymizeImage(File $file): File {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			throw new Exception(
 				sprintf('%s is an image, and images can only be anonymised through the image redaction seam, which is not available.', $file->getName())
@@ -786,7 +786,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->isScannedPdfWithRegions(file: $file);
 		}
 
-		$this->redaction->images?->locateTextFindings(file: $file);
+		$this->redaction->formats->images?->locateTextFindings(file: $file);
 
 		return true;
 	}//end takesTheImagePath()
@@ -806,7 +806,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	private function isScannedPdfWithRegions(File $file): bool {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null || (string)$file->getMimeType() !== 'application/pdf' || $this->hasTextLayer(file: $file) === true) {
 			return false;
 		}
@@ -853,7 +853,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	private function burnEmbeddedImages(File $source, File $output): void {
-		$images = $this->redaction->images;
+		$images = $this->redaction->formats->images;
 		if ($images === null) {
 			return;
 		}
@@ -1266,7 +1266,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
 		return array_merge(
-			($this->redaction->fileSettings?->maskForms() ?? []),
+			($this->redaction->formats->fileSettings?->maskForms() ?? []),
 			MaskForm::fromProfile(maskForms: ($options->maskForms ?? []))
 		);
 	}//end maskFormsFor()
@@ -1312,7 +1312,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->anonymisationLogs === null) {
+		if ($this->redaction->records->anonymisationLogs === null) {
 			return;
 		}
 
@@ -1350,7 +1350,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$entity->setCreated(new DateTime());
 
 		try {
-			$this->redaction->anonymisationLogs->insert(entity: $entity);
+			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: AnonymisationLog persistence failed',
@@ -1372,12 +1372,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	private function detectorRecord(): ?string {
-		if ($this->redaction->detectors === null) {
+		if ($this->redaction->records->detectors === null) {
 			return null;
 		}
 
 		try {
-			return $this->redaction->detectors->detectorRecord();
+			return $this->redaction->records->detectors->detectorRecord();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: detector version record unavailable',

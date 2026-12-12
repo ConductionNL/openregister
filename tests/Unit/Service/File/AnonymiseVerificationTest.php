@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
@@ -63,6 +64,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -173,8 +176,10 @@ class AnonymiseVerificationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogs: $logMapper,
-				verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper,
+					verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
+				)
 			),
 			logger: $logger
 		);
