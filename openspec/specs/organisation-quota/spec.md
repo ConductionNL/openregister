@@ -16,7 +16,6 @@ limit, null when the count fails.
 - **GIVEN** Waterland with `objectQuota: 5000`, `objectQuotaSchema: "case"` and `userQuota: 50`
 - **WHEN** its usage is measured
 - **THEN** `quota.objects` is 5000, `quota.users` is 50 and `usage.objects` counts its live case objects
-- @e2e exclude the measurement itself is checked on the API, PHPUnit OrganisationTest::testJsonSerializeQuotaCarriesUsersAndObjects and OrganisationUsageServiceTest::testObjectsCountTheObjectsOfTheQuotaSchema
 
 ### Requirement: The edit dialog saves the quotas it shows
 
@@ -30,7 +29,6 @@ unlimited and a stored 0 is a hard limit of nothing.
 - **GIVEN** Waterland without limits
 - **WHEN** an administrator saves `quota: {storage: 10485760, requests: 0, users: 50, objects: 5000, objectsSchema: "case"}`
 - **THEN** reading Waterland answers storage 10485760, users 50, objects 5000 for schema `case`, and requests null
-- @e2e exclude the save is checked on the API, PHPUnit OrganisationControllerTest::testUpdateSavesTheNestedQuotaTheEditDialogSends and OrganisationControllerTest::testUpdatePrefersAFlatQuotaKeyOverTheNestedOne
 
 ### Requirement: The organisations page shows usage against quota
 
@@ -47,4 +45,3 @@ counts (empty counts every schema).
 - **GIVEN** Oostwold with a record quota of 20000 and 18440 records, and a storage quota of 10 GB with 9.1 GB used
 - **WHEN** an administrator opens Organisations and selects Oostwold
 - **THEN** its Quota column reads 92% and stands out, and the usage panel reads Records 18,440 of 20,000 and Storage 9.1 GB of 10 GB
-- @e2e exclude page state checked by Jest OrganisationsIndex.methods.spec.js (quota column and usage panel) and organisationUsage.spec.js, and live on NC34

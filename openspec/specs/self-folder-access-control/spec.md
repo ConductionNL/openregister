@@ -39,7 +39,6 @@ The implementation MUST resolve "self" — the actor whose access governs the bi
 - **WHEN** `createObjectFolderById()` runs
 - **THEN** `FolderAccessDeniedException` is thrown
 - **AND** no folder is auto-created
-- @e2e exclude a userless context has no browser; asserted by FolderManagementHandlerFolderBindGoldenTest::testNoActorIsRefusedAsSystem and FolderManagementHandlerSystemContextTest::testUserlessRequestOutsideASystemScopeIsStillDenied
 
 ### Requirement: `@self.folder` writes require read access to the target folder
 
@@ -99,7 +98,6 @@ The HTTP status code SHALL be exposed as a class constant `FolderAccessDeniedExc
 - **WHEN** the codebase is analysed
 - **THEN** `OCA\OpenRegister\Exception\FolderAccessDeniedException` exists, extends `\Exception`, and is the parent class (no deeper hierarchy)
 - **AND** `FolderAccessDeniedException::HTTP_STATUS` is defined as the integer `403`
-- @e2e exclude a code-structure rule with no behaviour to drive; asserted by FolderAccessDeniedExceptionTest::testCarriesAttemptedFolderId
 
 #### Scenario: Controller returns HTTP 403 with minimal structured body
 - **GIVEN** any save path (`create`, `update`, or `postPatch`) throws `FolderAccessDeniedException`
@@ -122,7 +120,6 @@ On every `FolderAccessDeniedException` thrown from `createObjectFolderById()`, t
 - **GIVEN** the audit-trail mapper is temporarily failing
 - **WHEN** a denial occurs
 - **THEN** `FolderAccessDeniedException` is still thrown, a warning is logged, and no object is persisted
-- @e2e exclude an audit-write failure cannot be caused from a browser; asserted by FolderManagementHandlerSoftPathsDirectTest::testAFailedDenialAuditIsAWarningNamingTheDenial
 
 ### Requirement: System/cron contexts without a session user are unaffected when they do not set `@self.folder`
 

@@ -324,21 +324,18 @@ right.
 - **GIVEN** Pieter, who is neither an administrator nor the owner of "Gemeente Waterland"
 - **WHEN** he sends `POST /api/organisations/{uuid}/join` for "Gemeente Waterland"
 - **THEN** the answer is 403 and he is not a member
-- @e2e exclude {authorization branch of the join route; asserted by OrganisationControllerMembershipGoldenTest::testACallerJoiningThemselvesWithoutTheRightIsRefusedWith403}
 
 #### Scenario: The owner adds a member
 
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends `POST /api/organisations/{uuid}/join` with `userId: "pieter"`
 - **THEN** the answer is 200 and Pieter is a member
-- @e2e exclude {authorization branch of the join route; asserted by OrganisationControllerMembershipGoldenTest::testTheOwnerMayActForAnotherUser}
 
 #### Scenario: An owner attaches a parent they hold no right on
 
 - **GIVEN** Marieke, the owner of "Gemeente Waterland" but not of "Provincie Noord"
 - **WHEN** she sends `PATCH /api/organisations/{uuid}` with `parent` set to "Provincie Noord"
 - **THEN** the answer is 403 and the parent is unchanged
-- @e2e exclude {authorization branch of the parent update; asserted by OrganisationControllerParentUpdateTest::testAParentTheCallerHoldsNoRightOnIsRefusedWith403}
 
 ### Requirement: The organisations page shows each organisation's lifecycle status
 
@@ -352,4 +349,3 @@ warning, being removed as an error.
 - **GIVEN** Werkvoorzieningsschap Oostwold suspended over PUT /api/organisations/{uuid}/suspend
 - **WHEN** an administrator opens Organisations
 - **THEN** Oostwold's Status reads Suspended, and an organisation with no stored status reads Active
-- @e2e exclude page state checked by Jest OrganisationsIndex.methods.spec.js (lifecycle status column) and live on NC34

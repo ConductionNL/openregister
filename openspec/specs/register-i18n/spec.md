@@ -18,7 +18,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 
 #### Scenario: Define a translatable property
 
-@e2e exclude backend schema property storage — covered by PHPUnit
 
 - **GIVEN** a schema `producten` with property `omschrijving` of type `string`
 - **WHEN** the admin sets `translatable: true` on the `omschrijving` property definition
@@ -27,7 +26,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 
 #### Scenario: Non-translatable property remains unaffected
 
-@e2e exclude backend property behavior — covered by PHPUnit
 
 - **GIVEN** property `code` on schema `producten` with `translatable` not set (defaults to `false`)
 - **WHEN** an object is created or rendered
@@ -36,7 +34,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 
 #### Scenario: Mark multiple properties as translatable
 
-@e2e exclude backend schema property batch — covered by PHPUnit
 
 - **GIVEN** schema `producten` with properties `naam`, `omschrijving`, `categorie`, and `prijs`
 - **WHEN** the admin marks `naam` and `omschrijving` as `translatable: true` but leaves `categorie` and `prijs` as non-translatable
@@ -45,7 +42,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 
 #### Scenario: Translatable flag on nested object properties
 
-@e2e exclude backend nested property handling — covered by PHPUnit
 
 - **GIVEN** schema `producten` with a property `details` of type `object` containing sub-properties
 - **WHEN** the admin marks `details` as `translatable: true`
@@ -58,7 +54,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **THEN** a toggle labeled `t('openregister', 'Translatable')` SHALL be visible
 - **AND** toggling it SHALL set `translatable: true` in the property definition
 
-### Requirement: Objects MUST store translations per translatable property as language-keyed JSON @e2e exclude backend storage format — covered by PHPUnit
+### Requirement: Objects MUST store translations per translatable property as language-keyed JSON
 
 Each translatable property MUST store its values as a JSON object keyed by BCP 47 language codes (e.g., `{"nl": "Paspoort aanvragen", "en": "Passport application"}`). This structure SHALL be stored within the existing `object` JSON column on the `ObjectEntity`, requiring no database schema changes. The `TranslationHandler::normalizeTranslationsForSave()` method SHALL wrap simple (non-array) values under the register's default language before persisting.
 
@@ -91,7 +87,7 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **THEN** the value SHALL be stored as-is (treated as a regular object, not a translation map)
 - **AND** `TranslationHandler` SHALL not modify this property
 
-### Requirement: The API MUST support language negotiation via Accept-Language header @e2e exclude REST API language negotiation — covered by Newman
+### Requirement: The API MUST support language negotiation via Accept-Language header
 
 API responses MUST return translatable property values in the language requested via the `Accept-Language` header (RFC 9110, Section 12.5.4). The `LanguageMiddleware` SHALL parse the header before any controller action and store the resolved language in the request-scoped `LanguageService`. The response SHALL include a `Content-Language` header indicating the served language. If the requested language is unavailable, the system SHALL follow the fallback chain and add an `X-Content-Language-Fallback: true` header.
 
@@ -128,7 +124,7 @@ API responses MUST return translatable property values in the language requested
 - **THEN** every object in the response array SHALL have its translatable properties resolved to English (or fallback)
 - **AND** the `Content-Language` header SHALL reflect the primary language served
 
-### Requirement: Fallback language chain MUST be configurable per register @e2e exclude backend language fallback chain — covered by PHPUnit
+### Requirement: Fallback language chain MUST be configurable per register
 
 Each register MUST define an ordered fallback chain for language resolution. When the requested language is unavailable for a property, the system SHALL try each language in the chain until a value is found. The default chain SHALL be: requested language, then register default language (`nl`), then first available translation. The register's `languages` array determines the available languages and the first element is the default.
 
@@ -163,7 +159,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
 
-### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content @e2e exclude Nextcloud IL10N backend integration — covered by PHPUnit
+### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
 The app UI (labels, buttons, error messages, navigation) MUST use Nextcloud's `IL10N` / `@nextcloud/l10n` translation system per ADR-005. This is entirely separate from data-level i18n. UI strings follow the user's Nextcloud locale preference; object content follows the `Accept-Language` header or the language selected in the object editor.
 
@@ -261,7 +257,6 @@ Each translatable property per language MUST support a translation status to ena
 
 #### Scenario: New translation starts as draft
 
-@e2e exclude backend status initialization — covered by PHPUnit
 
 - **GIVEN** an object with translatable property `omschrijving` and a user adding an English translation
 - **WHEN** the English value is saved for the first time
@@ -269,7 +264,6 @@ Each translatable property per language MUST support a translation status to ena
 
 #### Scenario: Source text change marks translations as outdated
 
-@e2e exclude backend status transition — covered by PHPUnit
 
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}` and English status `approved`
 - **WHEN** the Dutch (source) text is updated to `"Nieuw paspoort aanvragen"`
@@ -278,7 +272,6 @@ Each translatable property per language MUST support a translation status to ena
 
 #### Scenario: Mark translation as approved
 
-@e2e exclude REST API status update — covered by Newman
 
 - **GIVEN** a user with translation review permissions
 - **WHEN** they review the English translation and click "Approve"
@@ -286,20 +279,18 @@ Each translatable property per language MUST support a translation status to ena
 
 #### Scenario: Filter objects by translation status
 
-@e2e exclude REST API filter — covered by Newman
 
 - **GIVEN** a register with 100 objects with translatable properties
 - **WHEN** a user filters the object list by `_translationStatus=outdated&_translationLanguage=en`
 - **THEN** only objects with at least one English property marked `outdated` SHALL be returned
 
 #### Scenario: Translation status stored in object metadata
-@e2e exclude backend persistence format — covered by PHPUnit
 - **GIVEN** an object with translatable properties
 - **WHEN** the object is persisted
 - **THEN** translation statuses SHALL be stored in the object JSON under a `_translationMeta` key: `{"_translationMeta": {"omschrijving": {"en": {"status": "approved", "updatedAt": "2026-03-19T10:00:00Z"}}}}`
 - **AND** the `_translationMeta` key SHALL NOT appear in regular API responses unless `_translations=all` is requested
 
-### Requirement: Bulk translation operations MUST be supported @e2e exclude REST API bulk translation — covered by Newman
+### Requirement: Bulk translation operations MUST be supported
 
 The system MUST support translating multiple objects or multiple properties in a single operation, enabling efficient batch workflows for translators.
 
@@ -320,7 +311,7 @@ The system MUST support translating multiple objects or multiple properties in a
 - **WHEN** a user sends `PATCH /api/objects/{register}/{schema}/bulk` with `{"_bulkAction": "approveTranslations", "language": "en", "ids": ["uuid-1", "uuid-2", ...]}`
 - **THEN** all 20 objects SHALL have their English translation statuses set to `approved`
 
-### Requirement: Import and export MUST preserve translations @e2e exclude backend import/export translation preservation — covered by PHPUnit
+### Requirement: Import and export MUST preserve translations
 
 Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatable properties correctly, preserving language variants. This cross-references the `data-import-export` spec.
 
@@ -353,7 +344,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **THEN** the CSV SHALL contain a single `omschrijving` column with the English value (or Dutch fallback)
 - **AND** the export behavior SHALL be consistent with the API language negotiation
 
-### Requirement: Search MUST support cross-language and language-specific queries @e2e exclude backend search language filtering — covered by PHPUnit
+### Requirement: Search MUST support cross-language and language-specific queries
 
 Full-text search MUST be able to search across all language variants of translatable properties, or within a specific language. The search index MUST use language-appropriate analyzers (stemmers, tokenizers) per language.
 
@@ -426,7 +417,6 @@ The system MUST track and expose translation completeness metrics at both the ob
 
 #### Scenario: Object-level translation completeness
 
-@e2e exclude backend computation — covered by PHPUnit
 
 - **GIVEN** an object with 4 translatable properties and register languages `["nl", "en", "de"]`
 - **AND** all 4 properties have Dutch values, 3 have English values, and 1 has a German value
@@ -447,7 +437,6 @@ The system MUST track and expose translation completeness metrics at both the ob
 
 #### Scenario: API endpoint for translation statistics
 
-@e2e exclude REST API statistics — covered by Newman
 
 - **GIVEN** register `producten` with schema `producten`
 - **WHEN** the admin calls `GET /api/registers/{id}/translation-stats`
@@ -455,7 +444,6 @@ The system MUST track and expose translation completeness metrics at both the ob
 
 #### Scenario: Completeness excludes non-translatable properties
 
-@e2e exclude backend computation rule — covered by PHPUnit
 
 - **GIVEN** a schema with 5 properties, 3 of which are translatable
 - **WHEN** completeness is calculated
@@ -474,7 +462,6 @@ The system MUST maintain a clear separation between the user's Nextcloud interfa
 - **AND** the "Save" button text SHALL be `"Opslaan"` (Dutch UI) regardless of the content language
 
 #### Scenario: API response separates concerns
-@e2e exclude REST API language separation — covered by Newman
 - **GIVEN** a request with `Accept-Language: en` from a user with Nextcloud locale `nl`
 - **WHEN** the API returns an object with a validation error
 - **THEN** the object's translatable properties SHALL be resolved to English (content language)
@@ -520,7 +507,7 @@ The register settings page MUST include a language configuration section where a
 - **THEN** each language SHALL be displayed with its native name and code: "Nederlands (nl)", "English (en)", "Deutsch (de)", "Francais (fr)"
 - **AND** the list SHALL include all ISO 639-1 languages
 
-### Requirement: GraphQL API MUST support language negotiation @e2e exclude GraphQL backend — covered by PHPUnit
+### Requirement: GraphQL API MUST support language negotiation
 
 The GraphQL endpoint MUST support the same language negotiation as the REST API, using either the `Accept-Language` header or a `language` query argument on translatable fields.
 
@@ -540,7 +527,7 @@ The GraphQL endpoint MUST support the same language negotiation as the REST API,
 - **WHEN** the query is executed
 - **THEN** `naam` SHALL return the full language-keyed object: `{"nl": "...", "en": "..."}`
 
-### Requirement: Translations MUST interact correctly with $ref properties and relations @e2e exclude backend $ref/relation handling — covered by PHPUnit
+### Requirement: Translations MUST interact correctly with $ref properties and relations
 
 Properties that use `$ref` to reference other objects SHALL NOT be translatable themselves (the reference ID is language-independent). However, when a referenced object is resolved inline, its translatable properties SHALL be resolved according to the current language context.
 
@@ -561,7 +548,7 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **THEN** the 2 translated categories SHALL show English names
 - **AND** the 1 untranslated category SHALL show the Dutch fallback name
 
-### Requirement: The translations sidecar MUST expose a REST surface for search, per-object retrieval, status promotion, and bulk machine-translation @e2e exclude backend REST sidecar surface — covered by Newman/PHPUnit
+### Requirement: The translations sidecar MUST expose a REST surface for search, per-object retrieval, status promotion, and bulk machine-translation
 
 `TranslationController` MUST provide the HTTP surface over the translation sidecar (the `register-i18n` storage layer covers the data model; this requirement covers the API).
 
@@ -626,7 +613,7 @@ The system MUST keep the `openregister_translations` sidecar in sync with transl
 #### Notes
 - The projection sidecar (`openregister_translations`) and `TranslationProjectionService` are introduced by the in-flight `i18n-source-of-truth` / `i18n-api-language-negotiation` changes; this listener is the reactive write-side that those changes rely on.
 
-### Requirement: A translation sidecar MUST be projected from the authoritative object JSONB @e2e exclude backend sidecar projection from JSONB — covered by PHPUnit
+### Requirement: A translation sidecar MUST be projected from the authoritative object JSONB
 
 The authoritative store for translatable property values MUST remain the language-keyed JSONB on the object. The system MUST maintain a derived `openregister_translations` sidecar — one row per `(object uuid, property, language)` — kept in sync by `TranslationProjectionService`, optimized for per-language search, completeness queries, and workflow status tracking. The projection MUST NOT become a second source of truth.
 
@@ -664,7 +651,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST delete all sidecar rows for the object uuid via `TranslationMapper::deleteByObject()`
 - **AND** a failure MUST be caught and logged as a warning, never blocking the deletion
 
-### Requirement: Translation workflow status and completeness MUST be queryable through the sidecar @e2e exclude backend sidecar status/completeness queries — covered by Newman/PHPUnit
+### Requirement: Translation workflow status and completeness MUST be queryable through the sidecar
 
 `TranslationStatusService` MUST expose the public API over the translation sidecar: promoting a slot's workflow status, computing per-object completeness, searching translation rows, and discovering objects that lack a given language.
 
@@ -694,7 +681,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST return the matching rows as `jsonSerialize()` arrays
 - **AND** `findObjectsMissingLanguage()` MUST return the subset of candidate uuids missing at least one translatable-property value in the requested language
 
-### Requirement: Machine translation MUST fill empty slots through a pluggable provider @e2e exclude backend pluggable MT provider strategy — covered by PHPUnit
+### Requirement: Machine translation MUST fill empty slots through a pluggable provider
 
 `BulkTranslationService` MUST translate an object's translatable properties from a source to a target language using a configured `TranslationProviderInterface`, filling only target-language slots that are currently empty. A default `IdentityTranslationProvider` MUST ship so the flow is testable without external API keys.
 
@@ -721,7 +708,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **AND** `getIdentifier()` MUST return a stable slug used for `provider:{identifier}` status attribution
 - **AND** `IdentityTranslationProvider::translate()` MUST return the source text verbatim and `getIdentifier()` MUST return `identity`
 
-### Requirement: CSV import/export MUST round-trip translations via field-language columns @e2e exclude backend CSV flatten/unflatten round-trip — covered by PHPUnit
+### Requirement: CSV import/export MUST round-trip translations via field-language columns
 
 `TranslationCsvCodec` MUST convert between the nested `{lang: value}` JSON shape and the flat `field_lang` column shape used by CSV/Excel, preserving language variants in both directions.
 
@@ -758,7 +745,6 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows whose titles are stored as `{"nl": "Cultuursubsidie"}`, `"College-besluit"`, `{"nl": "Woo-verzoek"}` and `"Toezichtzaak Milieu"`
 - **WHEN** a client searches with `_order={"title":"asc"}`
 - **THEN** the rows come back as College-besluit, Cultuursubsidie, Toezichtzaak Milieu, Woo-verzoek
-- @e2e exclude {backend query order; covered by tests/Unit/Db/MagicSearchHandlerTranslatableSortTest.php against a real SQLite engine}
 
 #### Scenario: the accepted language decides the order
 
@@ -766,7 +752,6 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows `{"nl": "Aanvraag", "en": "Zoning"}` and `{"nl": "Zienswijze", "en": "Appeal"}`
 - **WHEN** a client that accepts `en` orders by title ascending
 - **THEN** the row shown as Appeal comes before the row shown as Zoning
-- @e2e exclude {backend query order; covered by tests/Unit/Db/MagicSearchHandlerTranslatableSortTest.php}
 
 ### Requirement: AI translation runs through Nextcloud's Task Processing when an administrator enables it
 
@@ -778,14 +763,12 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **WHEN** a functional administrator opens the "Translation" section of the Open Register admin settings, chooses Task Processing, and confirms that record text is sent to that provider
 - **THEN** the section shows the provider's name and whether it runs locally
 - **AND** the connection registry reports the translation connection as `configured` with that provider
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/ai-translation-glossary.spec.ts}
 
 #### Scenario: nothing is sent while the setting is off
 
 - **GIVEN** AI translation is not enabled
 - **WHEN** an administrator calls `POST /api/translations/object/{uuid}/bulk-translate` with `from` `nl` and `to` `en`
 - **THEN** the identity provider answers and no Task Processing task is created
-- @e2e exclude {specified only; task 2.2 covers it in tests/Unit/Service/BulkTranslationServiceGlossaryTest.php}
 
 #### Scenario: an encrypted field stays home
 
@@ -793,7 +776,6 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **WHEN** an administrator translates a person record
 - **THEN** `toelichting` is listed under `skipped` with reason `encrypted-at-rest`
 - **AND** no Task Processing task contains its text
-- @e2e exclude {specified only; task 2.2 covers it in tests/Unit/Service/BulkTranslationServiceGlossaryTest.php}
 
 ### Requirement: A shared glossary and style guide steer the translation
 
@@ -804,14 +786,12 @@ Open Register SHALL keep glossary terms and style guides as objects in a `transl
 - **GIVEN** a glossary term `omgevingsvergunning` from `nl` to `en` with translation `environmental permit`
 - **WHEN** an administrator translates a record whose `omschrijving` reads "Aanvraag omgevingsvergunning voor een dakkapel" from `nl` to `en`
 - **THEN** the `en` slot of `omschrijving` contains "environmental permit" and has status `machine_translated`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/ai-translation-glossary.spec.ts}
 
 #### Scenario: a name is left alone
 
 - **GIVEN** a glossary term `DigiD` marked do not translate
 - **WHEN** a record mentioning DigiD is translated to `de`
 - **THEN** the `de` slot contains `DigiD` unchanged
-- @e2e exclude {specified only; task 2.1 covers it in tests/Unit/Service/Translation/TaskProcessingTranslationProviderTest.php}
 
 ### Requirement: A translation that misses a glossary term is a draft
 
@@ -823,7 +803,6 @@ After each translation the provider SHALL check that every applied term's requir
 - **WHEN** an administrator translates the record
 - **THEN** the `en` slot is stored with status `draft`
 - **AND** the dialog lists `omschrijving` as drafted with "check: omgevingsvergunning"
-- @e2e exclude {specified only; the fake provider cannot miss a term, task 2.2 covers it in tests/Unit/Service/BulkTranslationServiceGlossaryTest.php}
 
 ### Requirement: An administrator translates a record from its page
 
@@ -835,14 +814,12 @@ The object page SHALL offer a "Translate" action to administrators when the obje
 - **WHEN** a functional administrator opens the product, chooses "Translate" in the actions menu, picks `nl` to `en` and confirms
 - **THEN** the dialog reports two translated fields
 - **AND** after closing it the product shows English values for `naam` and `omschrijving`
-- @e2e exclude {specified only; task 4.2 adds tests/e2e/ci/ai-translation-glossary.spec.ts}
 
 #### Scenario: no action where there is nothing to translate into
 
 - **GIVEN** a register with only `nl`
 - **WHEN** a functional administrator opens one of its records
 - **THEN** the actions menu has no "Translate" entry
-- @e2e exclude {specified only; task 3.2 covers it in src/views/object/ObjectDetails.spec.js}
 
 ## Current Implementation Status
 
