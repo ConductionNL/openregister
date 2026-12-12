@@ -7,3 +7,4 @@
 - 2026-12-12T06:47:13Z PR nextcloud-vue#3506 (check:docs red on development: useFlowStore doc kind/force) MERGE PLEASE queued
 - 2026-12-12T06:49:03Z PR nextcloud-vue#3507 (schema 2.249.0: workspace-filter style input validates; dossiq manifest-migrate now passes) MERGE PLEASE queued
 - 2026-12-12T06:50:09Z nextcloud-vue#3507 +upFollowsHealth (OR main manifest refused by schema); MERGE PLEASE re-posted
+- 2026-12-12T06:51:38Z PR nextcloud-vue#3508 (dialog-shell 4.1 + 6.1 ticked with evidence) MERGE PLEASE queued. Left of dialog-shell: 4.3 live e2e per remaining app, 5.2 CnAddWidgetModal pixel check
