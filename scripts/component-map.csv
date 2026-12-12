@@ -5710,3 +5710,5 @@ Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
+Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
+Controller/FlowPinController.php,,Controller,,,,,Processes
