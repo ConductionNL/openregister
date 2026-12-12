@@ -3632,7 +3632,13 @@
         "Administrator required": "Reikia administratoriaus",
         "Scheduled report not found": "Suplanuota ataskaita nerasta",
         "View not found": "Rodinys nerastas",
-        "A rejection needs a reason.": "Atmetimui reikia priežasties."
+        "A rejection needs a reason.": "Atmetimui reikia priežasties.",
+        "Insufficient rights: the archivist role is required": "Nepakanka teisių: reikia archyvaro vaidmens",
+        "A reason for the rejection is required": "Atmetimui reikia priežasties",
+        "A reason for the legal hold is required": "Teisiniam sulaikymui reikia priežasties",
+        "A reason for releasing the legal hold is required": "Teisinio sulaikymo panaikinimui reikia priežasties",
+        "objectId or schemaId is required": "objectId arba schemaId yra privalomas",
+        "registerId is required for a schema-wide legal hold": "Visos schemos teisiniam sulaikymui reikia registerId"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

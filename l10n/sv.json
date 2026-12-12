@@ -3629,7 +3629,13 @@
         "Administrator required": "Administratör krävs",
         "Scheduled report not found": "Schemalagd rapport hittades inte",
         "View not found": "Vyn hittades inte",
-        "A rejection needs a reason.": "Ett avslag behöver en motivering."
+        "A rejection needs a reason.": "Ett avslag behöver en motivering.",
+        "Insufficient rights: the archivist role is required": "Otillräcklig behörighet: arkivarierollen krävs",
+        "A reason for the rejection is required": "En motivering för avslaget krävs",
+        "A reason for the legal hold is required": "En motivering för det rättsliga kvarhållandet krävs",
+        "A reason for releasing the legal hold is required": "En motivering för att häva det rättsliga kvarhållandet krävs",
+        "objectId or schemaId is required": "objectId eller schemaId krävs",
+        "registerId is required for a schema-wide legal hold": "registerId krävs för ett rättsligt kvarhållande av hela schemat"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

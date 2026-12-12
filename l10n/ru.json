@@ -3635,7 +3635,13 @@
         "Administrator required": "Требуется администратор",
         "Scheduled report not found": "Запланированный отчёт не найден",
         "View not found": "Представление не найдено",
-        "A rejection needs a reason.": "Для отклонения нужна причина."
+        "A rejection needs a reason.": "Для отклонения нужна причина.",
+        "Insufficient rights: the archivist role is required": "Недостаточно прав: требуется роль архивариуса",
+        "A reason for the rejection is required": "Требуется причина отклонения",
+        "A reason for the legal hold is required": "Требуется причина юридического удержания",
+        "A reason for releasing the legal hold is required": "Требуется причина снятия юридического удержания",
+        "objectId or schemaId is required": "Требуется objectId или schemaId",
+        "registerId is required for a schema-wide legal hold": "Для юридического удержания всей схемы требуется registerId"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

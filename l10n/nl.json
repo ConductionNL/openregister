@@ -3909,7 +3909,13 @@
         "Administrator required": "Beheerder vereist",
         "Scheduled report not found": "Geplande rapportage niet gevonden",
         "View not found": "Weergave niet gevonden",
-        "A rejection needs a reason.": "Een afwijzing heeft een reden nodig."
+        "A rejection needs a reason.": "Een afwijzing heeft een reden nodig.",
+        "Insufficient rights: the archivist role is required": "Onvoldoende rechten: de archivarisrol is vereist",
+        "A reason for the rejection is required": "Een reden voor afwijzing is verplicht",
+        "A reason for the legal hold is required": "Een reden voor de bewaarplicht is verplicht",
+        "A reason for releasing the legal hold is required": "Een reden voor het opheffen van de bewaarplicht is verplicht",
+        "objectId or schemaId is required": "objectId of schemaId is verplicht",
+        "registerId is required for a schema-wide legal hold": "registerId is verplicht voor een schemabrede bewaarplicht"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

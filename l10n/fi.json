@@ -3629,7 +3629,13 @@
         "Administrator required": "Ylläpitäjä vaaditaan",
         "Scheduled report not found": "Ajastettua raporttia ei löytynyt",
         "View not found": "Näkymää ei löytynyt",
-        "A rejection needs a reason.": "Hylkäys vaatii perustelun."
+        "A rejection needs a reason.": "Hylkäys vaatii perustelun.",
+        "Insufficient rights: the archivist role is required": "Riittämättömät oikeudet: arkistonhoitajan rooli vaaditaan",
+        "A reason for the rejection is required": "Hylkäykselle vaaditaan peruste",
+        "A reason for the legal hold is required": "Oikeudelliselle säilytykselle vaaditaan peruste",
+        "A reason for releasing the legal hold is required": "Oikeudellisen säilytyksen purkamiselle vaaditaan peruste",
+        "objectId or schemaId is required": "objectId tai schemaId vaaditaan",
+        "registerId is required for a schema-wide legal hold": "Koko skeeman oikeudellinen säilytys vaatii registerId:n"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

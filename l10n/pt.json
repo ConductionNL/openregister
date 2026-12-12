@@ -3629,7 +3629,13 @@
         "Administrator required": "É necessário um administrador",
         "Scheduled report not found": "Relatório agendado não encontrado",
         "View not found": "Vista não encontrada",
-        "A rejection needs a reason.": "Uma rejeição precisa de um motivo."
+        "A rejection needs a reason.": "Uma rejeição precisa de um motivo.",
+        "Insufficient rights: the archivist role is required": "Direitos insuficientes: é necessária a função de arquivista",
+        "A reason for the rejection is required": "É necessário um motivo para a rejeição",
+        "A reason for the legal hold is required": "É necessário um motivo para a retenção legal",
+        "A reason for releasing the legal hold is required": "É necessário um motivo para levantar a retenção legal",
+        "objectId or schemaId is required": "objectId ou schemaId é obrigatório",
+        "registerId is required for a schema-wide legal hold": "registerId é obrigatório para uma retenção legal de todo o esquema"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

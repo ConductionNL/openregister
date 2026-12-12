@@ -3629,7 +3629,13 @@
         "Administrator required": "Απαιτείται διαχειριστής",
         "Scheduled report not found": "Η προγραμματισμένη αναφορά δεν βρέθηκε",
         "View not found": "Η προβολή δεν βρέθηκε",
-        "A rejection needs a reason.": "Μια απόρριψη χρειάζεται αιτιολογία."
+        "A rejection needs a reason.": "Μια απόρριψη χρειάζεται αιτιολογία.",
+        "Insufficient rights: the archivist role is required": "Ανεπαρκή δικαιώματα: απαιτείται ο ρόλος του αρχειονόμου",
+        "A reason for the rejection is required": "Απαιτείται αιτιολογία για την απόρριψη",
+        "A reason for the legal hold is required": "Απαιτείται αιτιολογία για τη νομική δέσμευση",
+        "A reason for releasing the legal hold is required": "Απαιτείται αιτιολογία για την άρση της νομικής δέσμευσης",
+        "objectId or schemaId is required": "Απαιτείται objectId ή schemaId",
+        "registerId is required for a schema-wide legal hold": "Για νομική δέσμευση σε όλο το σχήμα απαιτείται registerId"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

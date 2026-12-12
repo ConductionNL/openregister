@@ -3632,7 +3632,13 @@
         "Administrator required": "Este necesar un administrator",
         "Scheduled report not found": "Raportul programat nu a fost găsit",
         "View not found": "Vizualizarea nu a fost găsită",
-        "A rejection needs a reason.": "O respingere are nevoie de un motiv."
+        "A rejection needs a reason.": "O respingere are nevoie de un motiv.",
+        "Insufficient rights: the archivist role is required": "Drepturi insuficiente: este necesar rolul de arhivar",
+        "A reason for the rejection is required": "Este necesar un motiv pentru respingere",
+        "A reason for the legal hold is required": "Este necesar un motiv pentru reținerea legală",
+        "A reason for releasing the legal hold is required": "Este necesar un motiv pentru ridicarea reținerii legale",
+        "objectId or schemaId is required": "objectId sau schemaId este obligatoriu",
+        "registerId is required for a schema-wide legal hold": "registerId este obligatoriu pentru o reținere legală pe toată schema"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

@@ -422,6 +422,36 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheStoreWebhookAndRequestRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The archival and selectielijst refusals were Dutch literals for every caller; they are
+	 * English keys now, present in every backend locale and translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheArchivalRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Not authenticated',
+			'Insufficient rights: the archivist role is required',
+			'Second approval must be from a different archivist',
+			'A reason for the rejection is required',
+			'A reason for the legal hold is required',
+			'A reason for releasing the legal hold is required',
+			'objectId or schemaId is required',
+			'registerId is required for a schema-wide legal hold',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheArchivalRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The webhook, notification broadcast, group preference, template, scheduled report,
 	 * view and transfer refusals are keys in every backend locale, translated everywhere
 	 * but English (#1904).

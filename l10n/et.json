@@ -3629,7 +3629,13 @@
         "Administrator required": "Vaja on administraatorit",
         "Scheduled report not found": "Ajastatud aruannet ei leitud",
         "View not found": "Vaadet ei leitud",
-        "A rejection needs a reason.": "Tagasilükkamiseks on vaja põhjust."
+        "A rejection needs a reason.": "Tagasilükkamiseks on vaja põhjust.",
+        "Insufficient rights: the archivist role is required": "Ebapiisavad õigused: vaja on arhivaari rolli",
+        "A reason for the rejection is required": "Tagasilükkamiseks on vaja põhjust",
+        "A reason for the legal hold is required": "Õiguslikuks säilitamiseks on vaja põhjust",
+        "A reason for releasing the legal hold is required": "Õigusliku säilitamise lõpetamiseks on vaja põhjust",
+        "objectId or schemaId is required": "objectId või schemaId on kohustuslik",
+        "registerId is required for a schema-wide legal hold": "Kogu skeemi õiguslikuks säilitamiseks on vaja registerId-d"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

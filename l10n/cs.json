@@ -3635,7 +3635,13 @@
         "Administrator required": "Je potřeba správce",
         "Scheduled report not found": "Plánovaná zpráva nebyla nalezena",
         "View not found": "Pohled nebyl nalezen",
-        "A rejection needs a reason.": "Zamítnutí vyžaduje důvod."
+        "A rejection needs a reason.": "Zamítnutí vyžaduje důvod.",
+        "Insufficient rights: the archivist role is required": "Nedostatečná oprávnění: je potřeba role archiváře",
+        "A reason for the rejection is required": "Je potřeba důvod zamítnutí",
+        "A reason for the legal hold is required": "Je potřeba důvod právního pozastavení",
+        "A reason for releasing the legal hold is required": "Je potřeba důvod zrušení právního pozastavení",
+        "objectId or schemaId is required": "objectId nebo schemaId je povinné",
+        "registerId is required for a schema-wide legal hold": "Pro právní pozastavení celého schématu je potřeba registerId"
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;",
     "plurals": {

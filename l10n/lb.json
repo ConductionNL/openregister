@@ -3629,7 +3629,13 @@
         "Administrator required": "Administrateur erfuerderlech",
         "Scheduled report not found": "Geplangte Bericht net fonnt",
         "View not found": "Usiicht net fonnt",
-        "A rejection needs a reason.": "En Refus brauch e Grond."
+        "A rejection needs a reason.": "En Refus brauch e Grond.",
+        "Insufficient rights: the archivist role is required": "Net genuch Rechter: d'Archivarsroll ass erfuerderlech",
+        "A reason for the rejection is required": "E Grond fir den Refus ass erfuerderlech",
+        "A reason for the legal hold is required": "E Grond fir d'juristesch Openthalung ass erfuerderlech",
+        "A reason for releasing the legal hold is required": "E Grond fir d'Ophiewe vun der juristescher Openthalung ass erfuerderlech",
+        "objectId or schemaId is required": "objectId oder schemaId ass erfuerderlech",
+        "registerId is required for a schema-wide legal hold": "registerId ass fir eng juristesch Openthalung vum ganze Schema erfuerderlech"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3629,7 +3629,13 @@
         "Administrator required": "Cal un administrador",
         "Scheduled report not found": "No s'ha trobat l'informe programat",
         "View not found": "No s'ha trobat la vista",
-        "A rejection needs a reason.": "Un rebuig necessita un motiu."
+        "A rejection needs a reason.": "Un rebuig necessita un motiu.",
+        "Insufficient rights: the archivist role is required": "Drets insuficients: cal el rol d'arxiver",
+        "A reason for the rejection is required": "Cal un motiu per al rebuig",
+        "A reason for the legal hold is required": "Cal un motiu per a la retenció legal",
+        "A reason for releasing the legal hold is required": "Cal un motiu per aixecar la retenció legal",
+        "objectId or schemaId is required": "Cal objectId o schemaId",
+        "registerId is required for a schema-wide legal hold": "Cal registerId per a una retenció legal de tot l'esquema"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

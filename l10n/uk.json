@@ -3635,7 +3635,13 @@
         "Administrator required": "Потрібен адміністратор",
         "Scheduled report not found": "Запланований звіт не знайдено",
         "View not found": "Представлення не знайдено",
-        "A rejection needs a reason.": "Для відхилення потрібна причина."
+        "A rejection needs a reason.": "Для відхилення потрібна причина.",
+        "Insufficient rights: the archivist role is required": "Недостатньо прав: потрібна роль архіваріуса",
+        "A reason for the rejection is required": "Потрібна причина відхилення",
+        "A reason for the legal hold is required": "Потрібна причина юридичного утримання",
+        "A reason for releasing the legal hold is required": "Потрібна причина зняття юридичного утримання",
+        "objectId or schemaId is required": "Потрібен objectId або schemaId",
+        "registerId is required for a schema-wide legal hold": "Для юридичного утримання всієї схеми потрібен registerId"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {
