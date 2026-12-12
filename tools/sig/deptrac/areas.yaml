@@ -922,6 +922,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionArm[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicUnionBatch[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionOrder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionPage[.]php$'
