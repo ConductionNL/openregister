@@ -90,7 +90,7 @@ class NocoDbConnection {
 	 */
 	public function export(string $address, string $baseId, string $token): string {
 		$document = $this->base(
-			access: new NocoDbAccess(address: self::address(address: $address), baseId: self::baseId(baseId: $baseId), token: self::token(token: $token))
+			session: new NocoDbSession(address: self::address(address: $address), baseId: self::baseId(baseId: $baseId), token: self::token(token: $token))
 		);
 
 		$path = tempnam(sys_get_temp_dir(), 'or_nocodb_');
@@ -104,16 +104,16 @@ class NocoDbConnection {
 	/**
 	 * Read the base: title, tables with columns and views, and every record.
 	 *
-	 * @param NocoDbAccess $access The checked address, base id and token.
+	 * @param NocoDbSession $session The checked address, base id and token.
 	 *
 	 * @return array<string, mixed> The base in the export's shape.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	private function base(NocoDbAccess $access): array {
-		$baseId = $access->baseId;
-		$base   = $this->get(access: $access, path: '/api/v2/meta/bases/'.$baseId);
-		$listed = $this->get(access: $access, path: '/api/v2/meta/bases/'.$baseId.'/tables');
+	private function base(NocoDbSession $session): array {
+		$baseId = $session->baseId;
+		$base   = $this->get(session: $session, path: '/api/v2/meta/bases/'.$baseId);
+		$listed = $this->get(session: $session, path: '/api/v2/meta/bases/'.$baseId.'/tables');
 
 		$tables = [];
 		$rows   = 0;
@@ -123,9 +123,10 @@ class NocoDbConnection {
 				continue;
 			}
 
-			$meta    = $this->get(access: $access, path: '/api/v2/meta/tables/'.rawurlencode($tableId));
-			$records = $this->records(access: $access, tableId: $tableId, meta: $meta, budget: (self::MAX_ROWS - $rows));
+			$meta    = $this->get(session: $session, path: '/api/v2/meta/tables/'.rawurlencode($tableId));
+			$records = $this->records(session: $session, tableId: $tableId, budget: (self::MAX_ROWS - $rows));
 			$rows   += count($records);
+			$records = $this->withLinks(session: $session, tableId: $tableId, meta: $meta, records: $records);
 
 			$tables[] = [
 				'id'      => $tableId,
@@ -144,51 +145,31 @@ class NocoDbConnection {
 	}//end base()
 
 	/**
-	 * Every record of one table, with link fields as the list of linked ids.
+	 * Every record of one table as listed (link fields still hold a count).
 	 *
-	 * @param NocoDbAccess         $access  The address, base id and token.
-	 * @param string               $tableId The table id.
-	 * @param array<string, mixed> $meta    The table's meta (columns).
-	 * @param int                  $budget  How many rows may still be read.
-	 *
-	 * @return array<int, array<string, mixed>> The records.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 */
-	private function records(NocoDbAccess $access, string $tableId, array $meta, int $budget): array {
-		$records = $this->recordRows(access: $access, tableId: $tableId, budget: $budget);
-
-		foreach (self::linkColumns(meta: $meta) as $columnId => $title) {
-			$link = ['table' => $tableId, 'column' => (string) $columnId, 'title' => $title];
-			foreach ($records as $index => $record) {
-				$records[$index][$title] = $this->linked(access: $access, link: $link, record: $record);
-			}
-		}
-
-		return $records;
-	}//end records()
-
-	/**
-	 * Every record of one table as listed, page by page.
-	 *
-	 * @param NocoDbAccess $access  The address, base id and token.
-	 * @param string       $tableId The table id.
-	 * @param int          $budget  How many rows may still be read.
+	 * @param NocoDbSession $session The address, base id and token.
+	 * @param string        $tableId The table id.
+	 * @param int           $budget  How many rows may still be read.
 	 *
 	 * @return array<int, array<string, mixed>> The records.
 	 *
 	 * @throws InvalidArgumentException When the table holds more rows than the budget.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	private function recordRows(NocoDbAccess $access, string $tableId, int $budget): array {
+	private function records(NocoDbSession $session, string $tableId, int $budget): array {
 		$records = [];
 		$offset  = 0;
 		do {
-			$page    = $this->get(access: $access, path: '/api/v2/tables/'.rawurlencode($tableId).'/records?limit='.self::PAGE.'&offset='.$offset);
+			$page = $this->get(
+				session: $session,
+				path: '/api/v2/tables/'.rawurlencode($tableId).'/records?limit='.self::PAGE.'&offset='.$offset
+			);
 			$list    = (array) ($page['list'] ?? []);
 			$records = [...$records, ...self::arrayRows(list: $list)];
 			if (count($records) > $budget) {
 				throw new InvalidArgumentException(
-					'The NocoDB base "'.$access->baseId.'" holds more than '.self::MAX_ROWS.' rows; import it from its export instead.'
+					'The NocoDB base "'.$session->baseId.'" holds more than '.self::MAX_ROWS.' rows; import it from its export instead.'
 				);
 			}
 
@@ -196,29 +177,55 @@ class NocoDbConnection {
 		} while (self::isLastPage(page: $page, list: $list) === false);
 
 		return $records;
-	}//end recordRows()
+	}//end records()
+
+	/**
+	 * The records of one table with each link field as the list of linked ids.
+	 *
+	 * @param NocoDbSession                    $session The address, base id and token.
+	 * @param string                           $tableId The table id.
+	 * @param array<string, mixed>             $meta    The table's meta (columns).
+	 * @param array<int, array<string, mixed>> $records The records as listed.
+	 *
+	 * @return array<int, array<string, mixed>> The records.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	private function withLinks(NocoDbSession $session, string $tableId, array $meta, array $records): array {
+		foreach (self::linkColumns(meta: $meta) as $columnId => $title) {
+			$links = '/api/v2/tables/'.rawurlencode($tableId).'/links/'.rawurlencode((string) $columnId).'/records/';
+			foreach ($records as $index => $record) {
+				$records[$index][$title] = $this->linked(session: $session, links: $links, record: $record, title: $title);
+			}
+		}
+
+		return $records;
+	}//end withLinks()
 
 	/**
 	 * The ids one record links to through one link column.
 	 *
-	 * @param NocoDbAccess                                       $access The address, base id and token.
-	 * @param array{table: string, column: string, title: string} $link   The table, the link column id and its title.
-	 * @param array<string, mixed>                               $record The record as listed (the link field holds a count or the linked record).
+	 * @param NocoDbSession        $session The address, base id and token.
+	 * @param string               $links   The link column's records path, up to the record id.
+	 * @param array<string, mixed> $record  The record as listed (the link field holds a count or the linked record).
+	 * @param string               $title   The link column's title.
 	 *
 	 * @return array<int, array{Id: mixed}> The linked records by id.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	private function linked(NocoDbAccess $access, array $link, array $record): array {
-		if (self::hasLinks(record: $record, title: $link['title']) === false) {
+	private function linked(NocoDbSession $session, string $links, array $record, string $title): array {
+		if (self::hasLinks(record: $record, title: $title) === false) {
 			return [];
 		}
 
-		$path   = '/api/v2/tables/'.rawurlencode($link['table']).'/links/'.rawurlencode($link['column']).'/records/'.rawurlencode((string) $record['Id']);
 		$linked = [];
 		$offset = 0;
 		do {
-			$page   = $this->get(access: $access, path: $path.'?limit='.self::PAGE.'&offset='.$offset);
+			$page = $this->get(
+				session: $session,
+				path: $links.rawurlencode((string) $record['Id']).'?limit='.self::PAGE.'&offset='.$offset
+			);
 			$list   = self::pageList(page: $page);
 			$linked = [...$linked, ...self::idsOf(list: $list)];
 
@@ -344,8 +351,8 @@ class NocoDbConnection {
 	/**
 	 * One GET on the NocoDB API, decoded.
 	 *
-	 * @param NocoDbAccess $access The address, base id and token.
-	 * @param string       $path   The path with query.
+	 * @param NocoDbSession $session The address, base id (for messages) and token.
+	 * @param string        $path    The path with query.
 	 *
 	 * @return array<string, mixed> The decoded answer.
 	 *
@@ -353,25 +360,25 @@ class NocoDbConnection {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	private function get(NocoDbAccess $access, string $path): array {
+	private function get(NocoDbSession $session, string $path): array {
 		try {
 			$response = $this->clients->newClient()->get(
-				$access->address.$path,
+				$session->address.$path,
 				[
-					'headers'     => ['xc-token' => $access->token, 'Accept' => 'application/json'],
+					'headers'     => ['xc-token' => $session->token, 'Accept' => 'application/json'],
 					'timeout'     => 30,
 					'http_errors' => false,
 				]
 			);
 		} catch (Throwable $exception) {
-			throw new InvalidArgumentException('NocoDB at '.$access->address.' could not be reached.');
+			throw new InvalidArgumentException('NocoDB at '.$session->address.' could not be reached.');
 		}
 
 		return self::decodedAnswer(
 			status: $response->getStatusCode(),
 			body: (string) $response->getBody(),
 			path: $path,
-			baseId: $access->baseId
+			baseId: $session->baseId
 		);
 	}//end get()
 

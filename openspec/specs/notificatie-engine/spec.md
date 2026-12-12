@@ -6,7 +6,6 @@ status: partial
 
 ## Purpose
 
-@e2e exclude backend notification delivery/rules engine — covered by PHPUnit
 Extend OpenRegister's existing CloudEvent-based event system with user-facing notification delivery. This is NOT a standalone engine — it builds on the event-driven-architecture spec's events and the webhook-payload-mapping spec's delivery infrastructure, adding Nextcloud INotificationManager integration, user preferences, and delivery channels. The existing WebhookService already handles outbound webhook delivery with HMAC signing, CloudEvents formatting, and Mapping-based payload transformation. The existing Notifier class already implements INotifier for in-app notifications. The existing WebhookEventListener already listens for 55+ object/register/schema/configuration lifecycle events. This spec extends that foundation with configurable notification rules per schema, template-based message formatting, recipient resolution, batching/digest delivery, user preference management, and VNG Notificaties API compliance for Dutch government interoperability.
 
 **Tender demand**: 51% of analyzed government tenders require notification capabilities.
@@ -27,6 +26,7 @@ This spec is an extension of existing infrastructure, not a greenfield build:
 All notification delivery to Nextcloud users MUST go through Nextcloud's native `OCP\Notification\IManager` interface. The object-lifecycle subjects declared by `x-openregister-notifications` — at minimum `object_created`, `object_updated`, and an assignment/transition subject (`object_transitioned`) — MUST be rendered by a registered `INotifier`. In OpenRegister this rendering lives in `AnnotationNotifier` (registered via `registerNotifierService`), which owns those subjects plus anything carrying a pre-rendered `_text` parameter; `Notifier` (registered via `appinfo/info.xml`) continues to own `configuration_update_available`. The two notifiers are mutually exclusive by subject so Nextcloud's sequential `Manager::prepare()` never double-renders. Each object subject MUST be internationalised in Dutch (nl) and English (en) via `IFactory::get('openregister', <languageCode>)` and MUST carry a primary action link to the object detail view. Push delivery is achieved by `notify_push` auto-intercepting the same `IManager` notification — the `push` channel is declared, not coded.
 
 #### Scenario: Deliver object creation notification via INotificationManager
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification rule targeting channel `in-app` for schema `meldingen` on event `object.created`
 - AND user `behandelaar-1` is a member of the recipient group `kcc-team`
 - WHEN a new melding object is created with title `Overlast Binnenstad`
@@ -39,6 +39,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - AND clicking the notification MUST navigate to `/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`
 
 #### Scenario: Dismiss notifications when object is deleted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
 - WHEN `melding-5` is deleted
 - THEN the system MUST call `IManager::markProcessed()` for all notifications with object type `register_object` and id matching `melding-5`
@@ -53,12 +54,14 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_updated` and `languageCode` = `en`
 - WHEN `prepare()` is called
 - THEN the parsed subject MUST read the English object-updated string with the title and register name substituted
 - AND it MUST add a primary action labelled `View` linking to the object detail view
 
 #### Scenario: AnnotationNotifier declines subjects it does not own
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN `AnnotationNotifier` receives an `INotification` whose subject it does not own (no `_text` and not a canonical object subject — e.g. `configuration_update_available`)
 - WHEN `prepare()` is called
 - THEN it MUST raise `UnknownNotificationException` so the manager passes the notification on to `Notifier` untouched
@@ -67,6 +70,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 Administrators MUST be able to define notification rules that specify which events on which schemas trigger notifications, to which recipients, via which channels, using which message template. A rule is an entry in the schema's `x-openregister-notifications` annotation, keyed by its notification key (see "Notification rules MUST be sourced ONLY from the schema annotation"); there is no rule entity, rule table or rule CRUD API. Rules are created, changed, disabled and removed by saving the schema (schema editor, schema API or configuration import), and the save validates the annotation (`NotificationAnnotationCheck`).
 
 #### Scenario: Declare a notification rule for object creation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN schema `meldingen` in register `zaken`
 - WHEN the admin saves the schema with an `x-openregister-notifications` entry:
   - key: `newMelding`
@@ -78,6 +82,7 @@ Administrators MUST be able to define notification rules that specify which even
 - AND creating a new melding object MUST trigger notifications on all specified channels to all resolved recipients
 
 #### Scenario: Configure notification on field value change with condition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schema `vergunningen` with property `status`
 - WHEN the admin declares a rule:
   - `trigger`: `{"type": "updated", "only_if_changed": ["status"]}`
@@ -87,18 +92,21 @@ Administrators MUST be able to define notification rules that specify which even
 - AND updating a vergunning's `description` without changing `status` MUST NOT trigger this rule
 
 #### Scenario: Notification rule with multiple conditions (AND logic)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule whose `filter` requires `status` equals `afgehandeld` and `priority` equals `hoog`
 - WHEN an object is updated to `status=afgehandeld` and `priority=hoog`
 - THEN the notification MUST fire
 - AND if only `status=afgehandeld` but `priority=laag`, the notification MUST NOT fire
 
 #### Scenario: Disable and re-enable a notification rule
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the schema declares rule `newMelding` with `enabled: true`
 - WHEN the admin saves the schema with `enabled: false` on `newMelding`
 - THEN no notifications MUST be sent for events matching `newMelding`
 - AND when the admin saves `enabled: true` again, notifications MUST resume
 
 #### Scenario: Remove a notification rule
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the schema declares rule `newMelding`
 - WHEN the admin saves the schema without the `newMelding` entry
 - THEN the next matching event MUST NOT dispatch `newMelding`, because dispatch reads the rules from the schema as it is now
@@ -108,31 +116,37 @@ Administrators MUST be able to define notification rules that specify which even
 Notifications MUST be deliverable via Nextcloud in-app notifications, push notifications (via notify_push), email (via n8n workflow), and outbound webhooks. Each channel MUST be independently configurable per rule. Outbound webhook delivery MUST enforce an SSRF guard that rejects loopback, RFC-1918, link-local, and equivalent IPv6 private targets by default, UNLESS the target `Webhook` entity has its per-hook `allowPrivateTargets` flag set to `true` by an admin, in which case the IP-range checks MUST be bypassed for that hook at delivery AND redirect time while the http/https scheme restriction remains enforced.
 
 #### Scenario: Deliver in-app notification
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a notification rule with channel `in-app` and recipient user `behandelaar-1` fires
 - **THEN** a Nextcloud notification MUST appear in the user's notification panel via `INotificationManager::notify()`
 - **AND** clicking the notification MUST navigate to the object detail view
 
 #### Scenario: Deliver push notification via notify_push
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a notification rule with channel `push` and recipient user `medewerker-1` fires and the `notify_push` app is installed
 - **THEN** the system MUST create an `INotification` via `INotificationManager` (which notify_push automatically intercepts)
 - **AND** the push notification MUST be delivered to the user's connected devices within 5 seconds
 - **AND** if notify_push is not installed, the notification MUST still be delivered as a standard in-app notification
 
 #### Scenario: Deliver email notification via n8n workflow
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a notification rule with channel `email` and recipient `user@example.nl` fires and an n8n workflow `notification-email-sender` is configured
 - **THEN** the system MUST trigger the n8n workflow via webhook with payload containing `to`, `subject`, `body` (HTML), and `objectUrl` (deep link)
 - **AND** the email MUST include a link back to the object in the OpenRegister UI
 
 #### Scenario: Deliver webhook notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a notification rule with channel `webhook` and URL `https://external-system.example.test/hooks/intake` fires
 - **THEN** the system MUST delegate to the existing `WebhookService::deliverWebhook()` with a payload containing `event`, `object`, `changed`, `timestamp`, and `register`/`schema` identifiers
 - **AND** the webhook MUST include an `X-Webhook-Signature` HMAC-SHA256 header if a secret is configured
 
 #### Scenario: Webhook to a private target is blocked by default
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a notification rule targets a webhook whose URL resolves to a private/loopback address and `allowPrivateTargets` is `false`
 - **THEN** the delivery MUST be rejected by the SSRF guard and logged as a delivery failure
 
 #### Scenario: Channel-specific failure isolation
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a notification rule with channels `["in-app", "email", "webhook"]` fires and the webhook endpoint returns HTTP 503
 - **THEN** the in-app notification MUST still be delivered successfully
 - **AND** the email MUST still be delivered successfully
@@ -142,6 +156,7 @@ Notifications MUST be deliverable via Nextcloud in-app notifications, push notif
 Templates MUST support referencing object properties, user properties, event metadata, register/schema metadata, and computed values using Twig template syntax, consistent with the existing `MappingService` Twig integration.
 
 #### Scenario: Render template with object and user properties
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN a template: `Zaak "{{object.title}}" is gewijzigd door {{user.displayName}}. Nieuwe status: {{object.status}}.`
 - AND the object has title `Melding overlast` and status `In behandeling`
 - AND the triggering user has displayName `Jan de Vries`
@@ -149,12 +164,14 @@ Templates MUST support referencing object properties, user properties, event met
 - THEN the output MUST be: `Zaak "Melding overlast" is gewijzigd door Jan de Vries. Nieuwe status: In behandeling.`
 
 #### Scenario: Template with register and schema context
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a template: `Nieuw object in register "{{register.name}}", schema "{{schema.name}}": {{object.title}}`
 - AND the register name is `Zaakregistratie` and schema name is `Meldingen`
 - WHEN the template is rendered
 - THEN the output MUST be: `Nieuw object in register "Zaakregistratie", schema "Meldingen": Melding overlast`
 
 #### Scenario: Template with missing property falls back gracefully
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a template referencing `{{object.nonExistentField}}`
 - WHEN the template is rendered
 - THEN the placeholder MUST be replaced with an empty string
@@ -162,12 +179,14 @@ Templates MUST support referencing object properties, user properties, event met
 - AND a debug-level log entry MUST record the missing variable
 
 #### Scenario: Template with conditional blocks
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a template: `{% if object.priority == "hoog" %}URGENT: {% endif %}{{object.title}} gewijzigd`
 - AND the object has `priority` = `hoog`
 - WHEN the template is rendered
 - THEN the output MUST be: `URGENT: Melding overlast gewijzigd`
 
 #### Scenario: Template with date formatting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a template: `Aangemaakt op {{object.created|date("d-m-Y H:i")}}`
 - AND the object has `created` = `2026-03-19T14:30:00+01:00`
 - WHEN the template is rendered
@@ -178,6 +197,7 @@ Templates MUST support referencing object properties, user properties, event met
 High-frequency events MUST NOT overwhelm recipients with individual notifications. The system MUST support configurable digest windows and batch summaries. In addition to the rolling digest window below, a rule MAY declare a fixed time-of-day digest schedule via a `digest` block (`schedule: "daily"|"weekly"`, `at: "HH:MM"`, optional `timezone` defaulting to the server timezone, optional `weekday: 0-6` required when `schedule: "weekly"`). A rule MUST NOT declare both a rolling digest period and a `digest` schedule block; schema-save validation MUST reject the combination with HTTP 422.
 
 #### Scenario: Batch notifications for bulk import operations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule on `object.created` for schema `meldingen`
 - AND 50 meldingen are created in a single bulk import within 10 seconds
 - WHEN the notifications are processed
@@ -185,6 +205,7 @@ High-frequency events MUST NOT overwhelm recipients with individual notification
 - AND the digest MUST include a link to the object list view filtered to the newly created objects
 
 #### Scenario: Throttle notifications per recipient within digest window
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a digest window of 5 minutes is configured for a notification rule
 - AND recipient `jan` receives 15 events within the window
 - WHEN the digest window expires
@@ -192,18 +213,21 @@ High-frequency events MUST NOT overwhelm recipients with individual notification
 - AND each individual event MUST NOT have generated a separate notification
 
 #### Scenario: Configurable digest period per rule
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN notification rule A has digest period `0` (immediate) and rule B has digest period `300` (5 minutes)
 - WHEN events trigger both rules
 - THEN rule A MUST deliver notifications immediately (no batching)
 - AND rule B MUST batch notifications within the 5-minute window
 
 #### Scenario: Digest includes per-event summary
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a digest window contains 3 created and 2 updated meldingen
 - WHEN the digest is delivered
 - THEN the digest message MUST include a breakdown: `3 nieuw, 2 gewijzigd`
 - AND the digest MUST list the titles of affected objects (up to 10, then `... en 5 meer`)
 
 #### Scenario: Rule declares a daily fixed-time digest schedule
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification rule on schema `gradeEntry` declares `digest: {schedule: "daily", at: "07:00", timezone: "Europe/Amsterdam"}`
 - AND 3 grade-published events fire for recipient `ouder-1` at 14:00, 16:30, and 21:00 the previous day
 - WHEN `NotificationQueueFlushJob` ticks after 07:00 Europe/Amsterdam the following morning
@@ -211,11 +235,13 @@ High-frequency events MUST NOT overwhelm recipients with individual notification
 - AND no individual notification MUST have been delivered before the 07:00 flush
 
 #### Scenario: Weekly digest schedule requires a weekday
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule declares `digest: {schedule: "weekly", at: "08:00"}` with no `weekday`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422 and a structured error identifying the missing `weekday`
 
 #### Scenario: Rolling digest period and fixed digest schedule are mutually exclusive
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule declares both a rolling `digest period: 300` and `digest: {schedule: "daily", at: "07:00"}`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
@@ -224,27 +250,32 @@ High-frequency events MUST NOT overwhelm recipients with individual notification
 Failed notification deliveries MUST be retried with configurable backoff strategies. Permanently failed notifications MUST be moved to a dead-letter queue for admin inspection. Retried webhook deliveries MUST apply the same SSRF policy as the initial attempt, including the target hook's `allowPrivateTargets` flag, so a retry of an opted-in hook MUST reach a private target and a retry of a default hook MUST remain blocked.
 
 #### Scenario: Webhook delivery failure and exponential retry
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a webhook notification to `https://external.example.test/hooks` fails with HTTP 503 and the retry mechanism activates
 - **THEN** the system MUST retry using the webhook's configured `retryPolicy` (exponential, linear, or fixed)
 - **AND** for exponential policy: retry after 2 minutes, then 4 minutes, then 8 minutes
 - **AND** after `maxRetries` failed attempts, the notification MUST be marked as `failed` in the `WebhookLog`
 
 #### Scenario: Retry of an opted-in webhook reaches a private target
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets: true` targeting `http://localhost:8000` is retried after a transient failure
 - **THEN** the retry MUST apply the same flag and the SSRF guard MUST allow the request to proceed
 
 #### Scenario: Dead-letter queue for permanently failed notifications
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook notification has exhausted all retries (e.g., 5 attempts over 62 minutes) and the final retry fails
 - **THEN** the notification MUST be moved to a dead-letter queue
 - **AND** the admin MUST be able to view failed notifications with event data, target URL, failure count, last error message, and last attempt timestamp
 - **AND** the admin MUST be able to manually retry or dismiss individual dead-letter entries
 
 #### Scenario: In-app notification delivery failure logging
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** `INotificationManager::notify()` throws an exception for user `broken-user`
 - **THEN** the failure MUST be logged with the user ID, notification subject, and exception message
 - **AND** delivery to other recipients MUST continue unaffected
 
 #### Scenario: Retry does not duplicate already-delivered notifications
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a notification rule with channels `["in-app", "webhook"]` has the in-app notification succeed but the webhook fail, and the webhook is retried
 - **THEN** the in-app notification MUST NOT be re-sent
 - **AND** only the failed webhook delivery MUST be retried
@@ -254,6 +285,7 @@ Failed notification deliveries MUST be retried with configurable backoff strateg
 Users MUST be able to turn specific schema-declared notifications on or off (and optionally narrow channels) via the user settings dialog, without affecting other users' preferences. Preferences MUST be stored as override-only values in Nextcloud per-user app config under the `openregister` app (NOT in a `NotificationPreference` or `NotificationSubscription` table). When a user has no override for a `(schema, notification-key)` pair, the schema-declared default applies. Independently of the per-`(schema, notification)` override, a user MAY configure a global delivery window (quiet hours) via `NotificationDeliveryWindowService`, exposed through `GET`/`PUT /api/notification-delivery-window`, stored the same override-only way (a distinct per-user app-config key, `notification_delivery_window`) so a user with no configured window keeps today's immediate-delivery behaviour.
 
 #### Scenario: User disables a specific notification
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN schema `meldingen` declares an `object_created` notification (default on) to group `behandelaars`
 - AND user `jan` is a member of `behandelaars`
 - WHEN `jan` turns off `(meldingen, object_created)` via `PUT /api/notification-preferences`
@@ -261,12 +293,14 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND other members of `behandelaars` MUST be unaffected
 
 #### Scenario: User opts out of all notifications for a schema
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN multiple notification rules exist for schema `meldingen`
 - WHEN user `jan` opts out of all notifications for schema `meldingen`
 - THEN `jan` MUST NOT receive any notifications triggered by events on `meldingen` objects
 - AND `jan` MUST still receive notifications for other schemas
 
 #### Scenario: User sets global quiet hours and a suppressed notification is queued, not dropped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN user `medewerker-1` configures quiet hours from 18:00 to 08:00 (Europe/Amsterdam) via `PUT /api/notification-delivery-window`
 - WHEN a non-critical notification event triggers at 22:15 CET
 - THEN the notification MUST be persisted as a `QueuedNotification` with reason `quiet-hours` (not dropped)
@@ -274,6 +308,7 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND in-app notifications MUST still be stored (but not pushed) during quiet hours
 
 #### Scenario: Admin overrides user preferences for critical notifications
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule marked as `critical` = `true`
 - AND user `jan` has opted out of email notifications
 - WHEN the critical rule triggers
@@ -281,6 +316,7 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND the notification MUST be visually marked as critical in the notification panel
 
 #### Scenario: Critical rule bypasses quiet hours
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN user `medewerker-1` has quiet hours configured from 18:00 to 08:00 (Europe/Amsterdam)
 - AND a notification rule is declared with `critical: true`
 - WHEN the critical rule triggers at 22:15 CET
@@ -288,6 +324,7 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND the notification MUST still respect the existing preference-off gate (a `critical` rule bypasses quiet-hours queueing only, not the per-`(schema, notification)` on/off override)
 
 #### Scenario: Retrieve effective user notification preferences
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `jan` has customised 2 of the notifications his accessible schemas declare
 - WHEN `jan` calls `GET /api/notification-preferences`
 - THEN the response MUST list every declared notification for his accessible schemas with its effective on/off (and channel) value
@@ -295,18 +332,21 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND each entry MUST indicate whether its value came from the schema default or a user override
 
 #### Scenario: User with no overrides sees all schema defaults
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `piet` has never set any override
 - WHEN `piet` calls `GET /api/notification-preferences`
 - THEN every entry MUST reflect the schema-declared default
 - AND no per-user row or migration MUST be required for the read to succeed
 
 #### Scenario: User with no configured delivery window is never queued for quiet hours
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN user `piet` has never called `PUT /api/notification-delivery-window`
 - WHEN a non-critical notification event triggers for `piet` at any hour
 - THEN `GET /api/notification-delivery-window` MUST return `{enabled: false}` (no stored value)
 - AND the dispatcher MUST dispatch immediately, exactly as it did before this change
 
 #### Scenario: Retrieve and update the delivery-window preference
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `medewerker-1` has no stored delivery-window preference
 - WHEN `medewerker-1` calls `PUT /api/notification-delivery-window` with `{enabled: true, start: "18:00", end: "08:00", timezone: "Europe/Amsterdam"}`
 - THEN the value MUST be stored as an override-only per-user app-config value (no migration, no table)
@@ -317,6 +357,7 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 For Dutch government interoperability, the notification engine MUST support publishing notifications in the VNG Notificaties API format, enabling integration with ZGW-compatible systems via the Notificatierouteringscomponent (NRC) pattern.
 
 #### Scenario: Publish VNG-compliant notification on object creation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a webhook is configured with a Mapping entity that transforms payloads to VNG Notificaties format
 - AND the Mapping template produces:
   ```json
@@ -336,6 +377,7 @@ For Dutch government interoperability, the notification engine MUST support publ
 - AND the `aanmaakdatum` MUST be an ISO 8601 timestamp
 
 #### Scenario: Subscribe external system as NRC abonnement
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN an external ZGW system registers an abonnement (subscription) via the OpenRegister API:
   - `callbackUrl`: `https://zgw-system.example.nl/api/v1/notificaties`
   - `auth`: bearer token
@@ -345,6 +387,7 @@ For Dutch government interoperability, the notification engine MUST support publ
 - AND the request MUST include the `Authorization: Bearer <token>` header
 
 #### Scenario: VNG notification via Mapping (no hardcoded format)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN OpenRegister has no hardcoded knowledge of the VNG Notificaties format
 - WHEN a VNG-compliant notification is needed
 - THEN it MUST be achieved entirely through the existing Webhook + Mapping system
@@ -355,6 +398,7 @@ For Dutch government interoperability, the notification engine MUST support publ
 In multi-tenant deployments, notifications MUST be scoped to the organisation context. Users MUST only receive notifications for objects belonging to their organisation.
 
 #### Scenario: Organisation-scoped notification delivery
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `jan` belongs to organisation `gemeente-amsterdam`
 - AND a notification rule exists for schema `meldingen` with no explicit organisation filter
 - WHEN a melding is created in organisation `gemeente-amsterdam` and another in `gemeente-utrecht`
@@ -362,11 +406,13 @@ In multi-tenant deployments, notifications MUST be scoped to the organisation co
 - AND `jan` MUST NOT receive a notification for the Utrecht melding
 
 #### Scenario: Cross-organisation admin notifications
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `admin` has the `admin` group membership and no organisation restriction
 - WHEN objects are created across multiple organisations
 - THEN `admin` MUST receive notifications for all organisations (unless explicitly filtered)
 
 #### Scenario: Webhook scoped to organisation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a webhook entity has `organisation` = `gemeente-amsterdam`
 - WHEN an object event fires in organisation `gemeente-utrecht`
 - THEN the webhook MUST NOT be triggered
@@ -376,23 +422,27 @@ In multi-tenant deployments, notifications MUST be scoped to the organisation co
 All notifications MUST be logged with delivery status, timestamp, recipient, channel, and associated event data. This history MUST be queryable by administrators for audit and compliance.
 
 #### Scenario: Query notification history by date range
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN 500 notifications were sent in the last 7 days
 - WHEN the admin queries `GET /api/notification-history?from=2026-03-12&to=2026-03-19`
 - THEN all matching notification records MUST be returned with: id, rule, event type, recipient, channel, status (delivered/failed/pending), timestamp, object reference
 - AND results MUST be paginated (default 50 per page)
 
 #### Scenario: Query notification history by recipient
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `jan` has received 25 notifications in the last month
 - WHEN the admin queries `GET /api/notification-history?recipient=jan`
 - THEN all 25 notification records for `jan` MUST be returned
 
 #### Scenario: Notification history retention
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the system is configured with notification history retention of 90 days
 - WHEN the daily cleanup job runs
 - THEN notification history records older than 90 days MUST be purged
 - AND webhook logs (`WebhookLog`) MUST follow the same retention policy
 
 #### Scenario: Export notification history for compliance
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN 1000 notifications exist for register `zaken` in the last quarter
 - WHEN the admin exports notification history as CSV
 - THEN the export MUST include: timestamp, event type, object UUID, recipient, channel, delivery status, rule name
@@ -401,18 +451,21 @@ All notifications MUST be logged with delivery status, timestamp, recipient, cha
 All notification messages (subjects, bodies, action labels) MUST be translatable via Nextcloud's `IL10N` system. Dutch (nl) and English (en) MUST be supported as minimum languages.
 
 #### Scenario: Dutch user receives notification in Dutch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `jan` has Nextcloud language set to `nl`
 - WHEN a notification is prepared by the `Notifier`
 - THEN the subject MUST be in Dutch, e.g., `Object "Melding overlast" aangemaakt in register "Zaakregistratie"`
 - AND action labels MUST be in Dutch, e.g., `Bekijken`
 
 #### Scenario: English user receives notification in English
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `john` has Nextcloud language set to `en`
 - WHEN the same notification is prepared
 - THEN the subject MUST be in English, e.g., `Object "Melding overlast" created in register "Zaakregistratie"`
 - AND action labels MUST be in English, e.g., `View`
 
 #### Scenario: Custom template messages use user's language
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule with templates:
   - `nl`: `Nieuwe melding: {{object.title}} door {{user.displayName}}`
   - `en`: `New report: {{object.title}} by {{user.displayName}}`
@@ -434,12 +487,14 @@ The evaluator MUST fail closed: when the old-versus-new object data is unavailab
 The engine MUST additionally be able to dispatch these trigger types for OpenRegister's **own system entities** (`synchronization`, `import`, `schema`, `configuration`, `source`, `agent`, `webhook`, `register`). A system-event bridge MUST route create/update/transition signals from the relevant system entities through the same `AnnotationNotificationListener` → dispatcher path used for stored register objects, populating the old-versus-new object data so the field-change `condition` block is available for system schemas as well. Operational notifications on system schemas MUST reuse the existing channels, recipient resolvers, rate-limiting, coalescing, per-user preference overrides, and bilingual (nl/en) i18n unchanged; only the rule source and event source are extended to cover system schemas.
 
 #### Scenario: Workflow completion triggers notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an n8n workflow `vergunning-beoordeling` completes with output `{"result": "goedgekeurd"}`
 - AND a notification rule listens for event `workflow.completed` with condition `{"workflowName": "vergunning-beoordeling"}`
 - WHEN the workflow completes
 - THEN a notification MUST be sent to the assignee with message: `Vergunning {{object.title}} is goedgekeurd`
 
 #### Scenario: Threshold alert triggers notification
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification rule with trigger type `threshold`:
   - `schema`: `meldingen`
   - `condition`: `{"aggregate": "count", "operator": ">=", "value": 100, "period": "24h"}`
@@ -449,6 +504,7 @@ The engine MUST additionally be able to dispatch these trigger types for OpenReg
 - AND the notification MUST include the actual count
 
 #### Scenario: SLA deadline approaching triggers notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification rule with trigger type `deadline`:
   - `schema`: `vergunningen`
   - `condition`: `{"field": "deadline", "operator": "before", "offset": "-48h"}`
@@ -457,17 +513,20 @@ The engine MUST additionally be able to dispatch these trigger types for OpenReg
 - THEN a notification MUST be sent to `object.assignedTo` with the deadline warning
 
 #### Scenario: External system triggers notification via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN notification rule 15 is configured to accept external triggers
 - WHEN an external system calls `POST /api/notification-rules/15/trigger` with payload `{"objectUuid": "abc-123", "message": "Externe update ontvangen"}`
 - THEN a notification MUST be sent to the rule's recipients with the provided message
 
 #### Scenario: updated trigger with `changed` condition fires only when the field value differs
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an `updated` rule whose `trigger` declares `condition` `{"field": "status", "operator": "changed"}`
 - AND the dispatch context carries the old object data `{"status": "open"}` and the new object data `{"status": "closed"}`
 - WHEN the dispatcher evaluates the rule
 - THEN the rule MUST fire because the old value (`open`) differs from the new value (`closed`)
 
 #### Scenario: updated trigger with `equals` condition fires only when the new value matches
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an `updated` rule whose `trigger` declares `condition` `{"field": "status", "operator": "equals", "value": "closed"}`
 - AND the dispatch context carries the old object data `{"status": "open"}` and the new object data `{"status": "closed"}`
 - WHEN the dispatcher evaluates the rule
@@ -475,6 +534,7 @@ The engine MUST additionally be able to dispatch these trigger types for OpenReg
 - AND GIVEN instead a new object data of `{"status": "pending"}`, the rule MUST NOT fire
 
 #### Scenario: System synchronization failure dispatches an operational notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN OpenRegister's `synchronization` system schema declares an `x-openregister-notifications` rule that fires on the synchronization-failed event (via `transition`→`failed` or `updated`+`condition` `{"field":"status","operator":"equals","value":"failed"}`) with recipients `{"kind":"groups","groups":["admin"]}`
 - WHEN a synchronization run transitions to `failed`
 - THEN the system-event bridge MUST route the failure through the same listener/dispatcher path used for stored register objects
@@ -482,12 +542,14 @@ The engine MUST additionally be able to dispatch these trigger types for OpenReg
 - AND the subject MUST be metadata-only (no synchronization payload contents) and available in both `nl` and `en`
 
 #### Scenario: System schema/configuration change dispatches an operational notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN OpenRegister's `configuration` system schema declares an `updated` rule with recipients `{"kind":"groups","groups":["admin"]}`
 - WHEN a configuration record is updated
 - THEN the system-event bridge MUST dispatch the rule through the existing dispatcher path
 - AND a notification MUST be delivered to the admin group, reusing the existing rate-limiting, coalescing and per-user preference-override behaviour unchanged
 
 #### Scenario: System source/agent health threshold dispatches an operational notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN OpenRegister's `source` system schema declares a `threshold` rule on consecutive failures (or an `updated`+`condition` rule on a health field)
 - WHEN the source becomes unhealthy per the configured threshold/condition
 - THEN a notification MUST be delivered to the configured integration-ops group
@@ -503,12 +565,14 @@ Multiple notifications about the same object or related objects MUST be grouped 
 - AND only the most recent changes MUST be shown in the notification detail
 
 #### Scenario: Group notifications by schema
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN user `jan` receives 8 creation notifications for schema `meldingen` within the digest window
 - WHEN the digest is delivered
 - THEN the notifications MUST be grouped: `8 nieuwe meldingen in register "Zaakregistratie"`
 - AND a single link to the filtered list view MUST be included
 
 #### Scenario: Urgent notifications bypass grouping
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification rule is marked `priority` = `urgent`
 - WHEN the event triggers
 - THEN the notification MUST be delivered immediately without waiting for the digest window
@@ -518,11 +582,13 @@ Multiple notifications about the same object or related objects MUST be grouped 
 The system MUST track whether each notification has been read by each recipient, enabling unread counts and read receipts.
 
 #### Scenario: Track unread notification count
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `jan` has 3 unread and 7 read notifications
 - WHEN `jan` queries `GET /api/notifications/unread-count`
 - THEN the response MUST return `{"unread": 3}`
 
 #### Scenario: Mark notification as read
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `jan` has an unread notification with ID 42
 - WHEN `jan` calls `PUT /api/notifications/42/read`
 - THEN the notification MUST be marked as read
@@ -530,12 +596,14 @@ The system MUST track whether each notification has been read by each recipient,
 - AND the Nextcloud notification bell badge MUST update accordingly
 
 #### Scenario: Mark all notifications as read
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN user `jan` has 5 unread notifications
 - WHEN `jan` calls `PUT /api/notifications/read-all`
 - THEN all 5 notifications MUST be marked as read
 - AND the unread count MUST become 0
 
 #### Scenario: Nextcloud native read tracking integration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification was delivered via `INotificationManager::notify()`
 - WHEN the user dismisses the notification in Nextcloud's notification panel
 - THEN OpenRegister MUST detect the dismissal (via `INotificationManager::markProcessed()`)
@@ -545,6 +613,7 @@ The system MUST track whether each notification has been read by each recipient,
 The system MUST enforce rate limits on notification delivery per recipient, per rule, and globally to prevent notification storms from degrading system performance.
 
 #### Scenario: Per-recipient rate limit
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a rate limit of 100 notifications per hour per recipient
 - AND user `jan` has received 100 notifications in the current hour
 - WHEN the 101st notification triggers for `jan`
@@ -552,6 +621,7 @@ The system MUST enforce rate limits on notification delivery per recipient, per 
 - AND a warning MUST be logged: `Rate limit reached for user jan (100/hour)`
 
 #### Scenario: Per-rule rate limit
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN notification rule `newMelding` has a rate limit of 500 notifications per hour
 - AND 500 notifications have already been sent for rule `newMelding` in the current hour
 - WHEN the 501st event triggers rule `newMelding`
@@ -559,6 +629,7 @@ The system MUST enforce rate limits on notification delivery per recipient, per 
 - AND the admin MUST be notified that rule `newMelding` is being rate-limited
 
 #### Scenario: Global notification rate limit
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a global rate limit of 10,000 notifications per hour
 - AND 9,999 notifications have been sent in the current hour
 - WHEN the 10,000th notification triggers
@@ -572,16 +643,19 @@ The system MUST treat `configuration['x-openregister-notifications']` on the `Sc
 OpenRegister's **own system schemas** (`register`, `schema`, `configuration`, `source`, `synchronization`, `import`, `webhook`, `agent`) MUST also be able to declare `x-openregister-notifications` rules for operational events. The dispatcher MUST resolve rules for a system entity through the same annotation-sourced path it uses for stored register objects — either by representing the system entities as schema-backed objects whose schema carries the annotation, or by a system-schema rule source that returns the same rule shape — so that no separate notification-rule table is introduced for system schemas either.
 
 #### Scenario: Dispatcher reads rules from the loaded schema, not a rule table
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an object lifecycle event fires for an object whose schema declares an `x-openregister-notifications` rule on `object.created`
 - **THEN** the dispatcher MUST evaluate that rule from the schema annotation already loaded for the object
 - **AND** the system MUST NOT query any notification-rule table (none exists)
 
 #### Scenario: Editing the schema annotation changes dispatch behaviour immediately
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an administrator updates `x-openregister-notifications` on a schema to add a new `object.updated` rule and saves the schema
 - **THEN** the next `object.updated` event on that schema MUST be evaluated against the new rule
 - **AND** no rule-table row creation, migration, or rebuild step is required for the change to take effect
 
 #### Scenario: A system schema declares rules sourced through the same annotation path
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** OpenRegister's `synchronization` system schema declares an `x-openregister-notifications` rule for its failure event
 - **WHEN** a synchronization run fails
 - **THEN** the dispatcher MUST resolve that rule through the annotation-sourced path (schema-backed object or system-schema rule source), NOT from any notification-rule table
@@ -591,12 +665,14 @@ OpenRegister's **own system schemas** (`register`, `schema`, `configuration`, `s
 The system MUST store a user's notification preferences as per-user app-config values under the `openregister` app via `OCP\IConfig::setUserValue`. A stored user value MUST act ONLY as an override that flips the schema-declared default (on/off, and optionally channel) for a single `(schema, notification-key)` pair. The system MUST NOT introduce a `NotificationPreference` table or rely on a `NotificationSubscription` table for preference resolution.
 
 #### Scenario: Stored override flips the schema default off
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `meldingen` declares notification key `object_created` with default `enabled: true`
 - **AND** user `behandelaar-1` has stored an override for `(meldingen, object_created)` of `enabled: false`
 - **WHEN** a melding object is created and `behandelaar-1` is a resolved recipient
 - **THEN** the system MUST NOT deliver the in-app/push notification to `behandelaar-1`
 
 #### Scenario: Preferences are isolated per user
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `behandelaar-1` has an override turning `(meldingen, object_created)` off
 - **WHEN** the override is read for user `behandelaar-2`
 - **THEN** the system MUST return the schema default for `behandelaar-2` (no value), unaffected by `behandelaar-1`'s override
@@ -605,6 +681,7 @@ The system MUST store a user's notification preferences as per-user app-config v
 The preference-resolution layer MUST be tolerant of unknown keys: adding a NEW schema, or adding a NEW notification to an EXISTING schema, MUST keep working without any migration, data backfill, or rebuild. Any `(schema, notification-key)` pair for which no user override exists MUST resolve to the schema-declared default. The system MUST NOT require a per-user row, table, or migration to exist before a notification can be delivered.
 
 #### Scenario: New schema works immediately with no migration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a brand-new schema `klachten` is saved with an `x-openregister-notifications` `object_created` default of `enabled: true`
 - **AND** no user has any stored override for any `klachten` notification
 - **WHEN** a `klachten` object is created
@@ -612,6 +689,7 @@ The preference-resolution layer MUST be tolerant of unknown keys: adding a NEW s
 - **AND** no migration or preference-table backfill MUST be required
 
 #### Scenario: New notification added to an existing schema falls through
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** schema `meldingen` already had `object_created` notifications and users had overrides for it
 - **WHEN** the schema is updated to ALSO declare an `object_updated` notification with default `enabled: true`
 - **AND** users have no override for `(meldingen, object_updated)`
@@ -622,6 +700,7 @@ The preference-resolution layer MUST be tolerant of unknown keys: adding a NEW s
 The system MUST expose an API for the per-user settings pane: a GET endpoint returning the EFFECTIVE notifications for the current user (every notification the user's accessible schemas declare, merged with that user's stored overrides), and a PUT endpoint that records or clears a single `(schema, notification-key)` override. The API MUST be authenticated as the current Nextcloud user and MUST only read/write that user's own overrides.
 
 #### Scenario: GET returns merged effective preferences
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `meldingen` declares `object_created` (default on) and `object_updated` (default off)
 - **AND** the current user has an override turning `object_created` off
 - **WHEN** the user calls the effective-preferences GET endpoint
@@ -629,12 +708,14 @@ The system MUST expose an API for the per-user settings pane: a GET endpoint ret
 - **AND** MUST indicate, per entry, whether the effective value came from the schema default or a user override
 
 #### Scenario: PUT clearing an override restores the schema default
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the current user has an override for `(meldingen, object_created)`
 - **WHEN** the user calls the override PUT endpoint to clear/reset that pair
 - **THEN** the stored user-config value MUST be removed
 - **AND** a subsequent effective-preferences GET MUST show the schema default for that pair
 
 #### Scenario: A user cannot read or write another user's overrides
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an authenticated user calls the effective-preferences GET or override PUT endpoint
 - **THEN** the system MUST scope all reads and writes to the authenticated user's own app-config values
 
@@ -642,6 +723,7 @@ The system MUST expose an API for the per-user settings pane: a GET endpoint ret
 Before delivering the in-app (`nc-notification`) or `push` channel to a given recipient, the dispatcher MUST resolve the effective preference for that recipient as `schema-default ⊕ user-override` and MUST skip the recipient when the effective preference is off. The dispatcher MUST evaluate this per recipient so that one recipient's override never affects another's delivery.
 
 #### Scenario: Recipient with an off override is skipped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema rule resolves recipients `jan` and `piet` for an `object.created` in-app notification
 - **AND** `jan` has an override turning that notification off
 - **WHEN** the dispatcher fans out the in-app channel
@@ -649,6 +731,7 @@ Before delivering the in-app (`nc-notification`) or `push` channel to a given re
 - **AND** `piet` MUST receive it (no override → schema default applies)
 
 #### Scenario: Channel override narrows delivery when supported
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema rule declares both `nc-notification` and `push` channels for a recipient
 - **AND** the recipient's override specifies the notification is on but only for the in-app channel
 - **WHEN** the dispatcher fans out
@@ -690,12 +773,14 @@ reject unknown keys, missing mandatory fields, or unsupported
 `kind` values with HTTP 422.
 
 #### Scenario: Webhook channel with inline URL is rejected
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification declares `channels: [{ kind: "webhook", url: "https://attacker.example.com/x" }]`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
 - AND the response body MUST include `{ code: "notification-channel-webhook-inline-url-forbidden" }`
 
 #### Scenario: Webhook channel referencing a registered entity is accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an admin has registered a `Webhook` entity with UUID `abc-123` and target URL `https://allowed.example.com/hook`
 - AND a notification declares `channels: [{ kind: "webhook", webhookId: "abc-123" }]`
 - WHEN the schema is saved
@@ -703,12 +788,14 @@ reject unknown keys, missing mandatory fields, or unsupported
 - AND delivery MUST POST to the URL stored on the registered Webhook entity, NOT to a URL supplied by the schema author
 
 #### Scenario: `critical` key is accepted and defaults to false
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification declares no `critical` key
 - WHEN the schema is saved
 - THEN the save MUST succeed
 - AND the rule MUST behave as `critical: false` (subject to quiet-hours queuing, unchanged from pre-existing behaviour)
 
 #### Scenario: `critical` key must be boolean
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification declares `critical: "yes"`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
@@ -727,11 +814,13 @@ implementations MAY add ISO-8601 in v2 but MUST keep the v1
 grammar working unchanged.
 
 #### Scenario: Valid throttle window is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification with `throttle: { perRecipient: "1 per day" }`
 - WHEN the schema is saved
 - THEN validation MUST accept it
 
 #### Scenario: ISO-8601 duration is rejected in v1
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a notification with `throttle: { perRecipient: "PT24H" }`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
@@ -744,6 +833,7 @@ trigger types (in addition to `transition`, `scheduled`, and
 `threshold` documented elsewhere).
 
 #### Scenario: `created` trigger fires on object creation; filters see the new state only
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification with `trigger: { type: "created" }` and `filter: { taskStatus: "open" }`
 - AND a new action item is created with `taskStatus: "open"`
 - WHEN `ObjectCreatedEvent` fires
@@ -752,6 +842,7 @@ trigger types (in addition to `transition`, `scheduled`, and
 - AND the notification MUST dispatch to all resolved recipients
 
 #### Scenario: `updated` trigger MAY filter on a field-diff (`only_if_changed`)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification with `trigger: { type: "updated", only_if_changed: ["assignee"] }`
 - AND an existing action item is updated, changing `assignee` from `alice` to `bob`
 - WHEN `ObjectUpdatedEvent` fires
@@ -837,30 +928,35 @@ or `any` MUST be filtered through a combinator clause
 (`{"all":[{"field":"all", …}]}`) rather than a top-level entry.
 
 #### Scenario: Deadline window matched with `withinNext`
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "withinNext", "value": "PT24H"}}`
 - AND an object whose `dueDate` is 6 hours after the scan's `now`
 - WHEN the scheduled job evaluates the filter
 - THEN the object matches and the rule dispatches for it
 
 #### Scenario: Object outside the `withinNext` window does not match
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the same rule
 - AND an object whose `dueDate` is 3 days after `now`, and another whose `dueDate` is 1 hour before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN neither object matches (the window is future-only and bounded by the duration)
 
 #### Scenario: `olderThan` selects stale objects
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"lastSyncedAt": {"operator": "olderThan", "value": "P7D"}}`
 - AND an object whose `lastSyncedAt` is 10 days before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN the object matches
 
 #### Scenario: `notEquals` excludes terminal states and combines with AND semantics
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "withinNext", "value": "PT24H"}, "status": {"operator": "notEquals", "value": "done"}}`
 - AND object A with `dueDate` in 6 hours and `status: "open"`, and object B with `dueDate` in 6 hours and `status: "done"`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: Unparsable date fails closed
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with a `withinNext` condition on `dueDate`
 - AND an object whose `dueDate` value is the string `"soon"`
 - WHEN the scheduled job evaluates the filter
@@ -881,60 +977,70 @@ or `any` MUST be filtered through a combinator clause
 - @e2e exclude {comparison semantics have no screen; covered by ScheduledFilterEvaluatorTest}
 
 #### Scenario: Bare list means set membership
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"lifecycle": ["open","in-uitvoering"]}`
 - AND object A with `lifecycle: "open"`, object B with `lifecycle: "afgerond"`, and object C with no `lifecycle` value
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and objects B and C do not
 
 #### Scenario: `notIn` excludes a terminal set and admits missing values
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"state": {"operator": "notIn", "values": ["paid","written-off","voided"]}}`
 - AND object A with `state: "received"`, object B with `state: "paid"`, and object C with no `state` value
 - WHEN the scheduled job evaluates the filter
 - THEN objects A and C match and object B does not
 
 #### Scenario: Membership over an array-valued field uses intersection
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"tags": ["urgent","escalated"]}`
 - AND object A with `tags: ["routine","urgent"]` and object B with `tags: ["routine"]`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: `before "now"` selects past-due objects
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "before", "value": "now"}}`
 - AND object A whose `dueDate` is 2 days before the scan's `now` and object B whose `dueDate` is 2 days after it
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: `after` with a signed duration reference instant
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"reviewDate": {"operator": "after", "value": "-P30D"}}`
 - AND object A whose `reviewDate` is 10 days before `now` and object B whose `reviewDate` is 60 days before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches (it is later than `now - 30 days`) and object B does not
 
 #### Scenario: Unresolvable reference instant fails closed
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "before", "value": "soon"}}`
 - WHEN the scheduled job evaluates the filter against any object
 - THEN no object matches
 - AND the rule dispatches for nobody
 
 #### Scenario: `all` combinator ANDs its clauses
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"all": [{"field": "state", "operator": "notIn", "values": ["paid","voided"]}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - AND object A with `state: "received"` and a past `dueDate`, object B with `state: "paid"` and a past `dueDate`, and object C with `state: "received"` and a future `dueDate`
 - WHEN the scheduled job evaluates the filter
 - THEN only object A matches
 
 #### Scenario: `any` combinator ORs its clauses
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"any": [{"field": "status", "operator": "equals", "value": "escalated"}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - AND object A with `status: "escalated"` and a future `dueDate`, object B with `status: "open"` and a past `dueDate`, and object C with `status: "open"` and a future `dueDate`
 - WHEN the scheduled job evaluates the filter
 - THEN objects A and B match and object C does not
 
 #### Scenario: Empty combinator lists resolve in opposite directions
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"all": []}` and another with filter `{"any": []}`
 - WHEN the scheduled job evaluates each filter against any object
 - THEN every object matches the `all` rule
 - AND no object matches the `any` rule
 
 #### Scenario: A combinator entry ANDs with its sibling top-level entries
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule with filter `{"register": "contracts", "any": [{"field": "status", "operator": "equals", "value": "expired"}, {"field": "renewalDecisionDate", "operator": "before", "value": "now"}]}`
 - AND object A with `register: "contracts"` and `status: "expired"`, and object B with `register: "invoices"` and `status: "expired"`
 - WHEN the scheduled job evaluates the filter
@@ -987,37 +1093,44 @@ validation. Any external checker that judges the same filters MUST be
 derived from it.
 
 #### Scenario: Unknown operator rejected at save time
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter contains `{"dueDate": {"operator": "near", "value": "PT24H"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error naming the rule key, the field `dueDate`, and the unknown operator `near`
 
 #### Scenario: Invalid duration rejected at save time
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter contains `{"dueDate": {"operator": "withinNext", "value": "24h"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error stating that `withinNext` requires an ISO-8601 duration (e.g. `PT24H`)
 
 #### Scenario: Well-formed operator filter accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter combines a scalar entry and `withinNext`/`notEquals` operator objects with valid values
 - WHEN the schema is saved
 - THEN the validator MUST produce no errors for that filter
 
 #### Scenario: An unrecognised array entry is no longer silently accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter contains `{"isEnabled": {"op": "equals", "value": true}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error for that entry
 - AND the error message MUST name `operator` as the expected key
 
 #### Scenario: An unknown operator inside a combinator clause is reported
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter contains `{"all": [{"field": "nextRun", "operator": "lt", "value": "now"}]}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error identifying the clause and the unknown operator `lt`
 
 #### Scenario: Bare list and combinator forms are accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema with one `scheduled` rule filtered by `{"lifecycle": ["open","in-uitvoering"]}` and another filtered by `{"all": [{"field": "state", "operator": "notIn", "values": ["paid"]}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - WHEN the schema is saved
 - THEN the validator MUST produce no errors for either filter
 
 #### Scenario: A membership operator without a values list is reported
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema whose `scheduled` rule filter contains `{"status": {"operator": "in", "value": "open"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error stating that `in` requires a non-empty `values` list
@@ -1045,28 +1158,33 @@ dispatch again. The per-rule `intervalSec` throttle is unchanged and
 independent: it bounds scan frequency, not delivery count.
 
 #### Scenario: No re-notification on subsequent scans
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an hourly (`intervalSec: 3600`) rule with `withinNext PT24H` on `dueDate`
 - AND an object that entered the due window and was notified on the previous scan
 - WHEN the next 23 hourly scans evaluate the same object with an unchanged `dueDate`
 - THEN no further notification is dispatched for that object
 
 #### Scenario: Changed due date re-arms the reminder
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the same rule and an object already notified for `dueDate = 2026-06-12T09:00`
 - WHEN the object's `dueDate` is moved to `2026-06-20T09:00` and a later scan finds it inside the window again
 - THEN exactly one new notification is dispatched for the new due date
 
 #### Scenario: Unrelated field churn does not re-arm
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN the same rule (watched field defaults to `dueDate`) and an already-notified object
 - WHEN the object's `description` and `status` change while `dueDate` stays the same and the object still matches the filter
 - THEN no new notification is dispatched
 
 #### Scenario: `dedupeFields` overrides the watched-field set
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a rule with `trigger.dedupeFields: ["assignee"]`
 - AND an already-notified object
 - WHEN the object's `assignee` changes and a later scan matches it again
 - THEN exactly one new notification is dispatched
 
 #### Scenario: Distinct objects are deduplicated independently
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN two objects A and B that both enter the due window between two scans
 - WHEN the next scan runs
 - THEN one notification is dispatched for A and one for B, each tracked by its own dedup state
@@ -1084,18 +1202,21 @@ background sweep reclaims expired rows. Pruned state simply re-arms the
 object; it never causes retroactive dispatch.
 
 #### Scenario: Dedup survives cache eviction and restart
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN an object already notified by a scheduled rule
 - WHEN the distributed cache is flushed and the background-job worker restarts
 - AND the next scan matches the object with an unchanged fingerprint
 - THEN no duplicate notification is dispatched
 
 #### Scenario: Rule removal prunes its state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN dedup state rows exist for rule `taskDueSoon` on a schema
 - WHEN `taskDueSoon` is removed from the schema's notification annotation and the prune runs
 - THEN the rule's dedup rows are deleted
 - AND re-adding the rule later treats all objects as not-yet-notified
 
 #### Scenario: Object deletion prunes its state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN dedup state exists for an object
 - WHEN the object is deleted and purged
 - THEN its dedup rows are removed by the prune path
@@ -1108,6 +1229,7 @@ eventually fires. It SHALL NOT repeatedly process only the same first N objects
 and silently drop the remainder.
 
 #### Scenario: Object beyond the batch cap still fires
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a schema has more eligible objects than one run's batch cap
 - **AND** the job runs across multiple ticks
@@ -1115,6 +1237,7 @@ and silently drop the remainder.
 - **AND** an object beyond the first batch is not permanently skipped
 
 #### Scenario: No object fires twice per due window
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the offset cursor completes a full pass
 - **THEN** each eligible object fired exactly once for that due window
@@ -1126,6 +1249,7 @@ watermark/cursor, and SHALL NOT load a full object/case set into memory on every
 tick. This covers temporal calculation, DPIA detection, and name warmup.
 
 #### Scenario: Temporal sweep processes only due objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the temporal sweep runs on a large schema
 - **THEN** it processes only objects whose next tier-crossing time has arrived
@@ -1136,6 +1260,7 @@ tick. This covers temporal calculation, DPIA detection, and name warmup.
 Before delivering a non-broadcast channel (`nc-notification`, `email`, `activity`) to a recipient, the dispatcher MUST evaluate, in addition to the existing preference-off gate, whether the recipient has an active delivery window (quiet hours) covering the current moment, and whether the rule declares a `digest` schedule that has not yet reached its next fire time. When either applies AND the rule is not `critical: true`, the dispatcher MUST persist a `QueuedNotification` row (with the pre-resolved subject/message/channels/context so the eventual flush does not need to re-run recipient/template resolution) and record notification history with status `queued-quiet-hours` or `queued-digest` instead of `dispatched`. Broadcast channels (`webhook`, `talk`) are unaffected by this gate — they continue to fire once per dispatch, unchanged. `NotificationQueueFlushJob`, a 60-second `TimedJob`, re-evaluates each queued row's window/schedule live at each tick (against the current wall clock in the window's or schedule's declared IANA timezone, never a precomputed instant) and flushes rows whose condition has cleared, grouping same-`(rule, recipient)` rows into one summary message.
 
 #### Scenario: Non-critical notification during quiet hours is queued and later flushed
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN recipient `jan` has quiet hours 18:00-08:00 (Europe/Amsterdam) configured
 - AND a non-critical rule fires for `jan` at 20:00 CET
 - WHEN the dispatcher evaluates the delivery-window gate
@@ -1144,6 +1269,7 @@ Before delivering a non-broadcast channel (`nc-notification`, `email`, `activity
 - AND WHEN `NotificationQueueFlushJob` next ticks after 08:00 Europe/Amsterdam, the notification MUST be delivered and history updated to `dispatched`
 
 #### Scenario: Broadcast channels are unaffected by the delivery-window gate
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a rule declares both `nc-notification` and `webhook` channels
 - AND the recipient is inside their configured quiet hours
 - WHEN the rule fires
@@ -1151,6 +1277,7 @@ Before delivering a non-broadcast channel (`nc-notification`, `email`, `activity
 - AND the `webhook` channel MUST fire immediately, unaffected (broadcast channels are not per-recipient and are out of scope for this gate)
 
 #### Scenario: Window overlap — delivery waits for the later of quiet-hours-end and digest-due-time
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN recipient `ouder-1` has quiet hours until 08:00 Europe/Amsterdam
 - AND the triggering rule also declares `digest: {schedule: "daily", at: "07:00", timezone: "Europe/Amsterdam"}`
 - WHEN events fire for `ouder-1` overnight
@@ -1158,11 +1285,13 @@ Before delivering a non-broadcast channel (`nc-notification`, `email`, `activity
 - AND MUST flush at the next `NotificationQueueFlushJob` tick at or after 08:00 (quiet hours cleared)
 
 #### Scenario: Live re-evaluation avoids stale precomputed delivery times across a DST transition
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `QueuedNotification` row was created with an advisory `due_at_hint` computed before a DST transition
 - WHEN `NotificationQueueFlushJob` ticks after the DST transition
 - THEN the flush decision MUST be based on a fresh evaluation of the recipient's window against the current wall clock in the window's declared timezone, NOT the stored `due_at_hint`
 
 #### Scenario: No delivery window and no digest schedule — behaviour is unchanged from before this change
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a recipient has no configured delivery window
 - AND the triggering rule declares no `digest` schedule
 - WHEN a non-critical notification fires
@@ -1178,6 +1307,7 @@ A forced channel MUST be resolved as a layer ABOVE the user's own value in the e
 Forcing MUST ADD to the channels the preference resolved rather than replacing them. A declaration carrying forced channels and no reason MUST be refused at schema save. A notification marked `internalOnly` MUST NOT be saved with a forced channel that can leave the organisation, and MUST NOT be saved when every channel it declares can leave the organisation.
 
 #### Scenario: A forced channel survives a user who switched the kind off
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a notification declaring `forcedChannels` with a reason
 - **AND** a user whose stored override disables that kind
 - **WHEN** the effective decision is resolved for that user
@@ -1185,18 +1315,21 @@ Forcing MUST ADD to the channels the preference resolved rather than replacing t
 - **AND** the decision MUST report the administrator as the deciding layer and carry the reason
 
 #### Scenario: Forcing does not take away a channel the user chose
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user whose preference resolved to `email`
 - **AND** a notification forcing `nc-notification`
 - **WHEN** the effective decision is resolved
 - **THEN** both channels MUST be present
 
 #### Scenario: An internal kind aimed outside returns a named refusal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a notification declaring `internalOnly`
 - **WHEN** the recipient is outside the organisation
 - **THEN** the decision MUST carry a named refusal
 - **AND** the outcome MUST NOT be distinguishable only by an empty channel list, because a kind nobody configured produces the same empty list
 
 #### Scenario: A force with no reason is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a schema declares `forcedChannels` without a reason
 - **THEN** the save MUST be refused naming the missing reason
 
@@ -1207,17 +1340,20 @@ A message scheduled with a send-at MUST be claimed by a sweep through a compare-
 A cancelled message MUST NOT be sent, including when it is due and including when a worker has already claimed it. A claim that has outlived its window MUST be takeable by another worker. A message whose attempts are spent MUST be parked with its last error rather than dropped or retried indefinitely. A send-at in the past MUST still send, and a send-at that cannot be parsed MUST NOT be treated as now.
 
 #### Scenario: Two sweeps cannot both send one message
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a due message in state pending with two attempts recorded
 - **WHEN** two sweeps read it and both attempt to claim it
 - **THEN** the claim MUST compare the state and the attempt count
 - **AND** only one sweep MUST proceed to send
 
 #### Scenario: Cancellation wins over being due
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a message that is due and has been cancelled
 - **WHEN** a sweep runs
 - **THEN** the message MUST NOT be claimed or sent
 
 #### Scenario: A spent message is parked with its error
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a message that has used its last attempt and failed
 - **THEN** its state MUST become parked
 - **AND** its last error MUST be retained
@@ -1231,17 +1367,20 @@ Matching MUST be exact. The system MUST NOT thread a reply by a subject tag, a p
 When the headers name more than one object the reply MUST NOT be threaded onto any of them and the candidates MUST be reported for a person to decide. When no reference resolves, the outcome MUST be a named unthreaded state rather than an empty result, and only a threaded outcome may be filed without a person.
 
 #### Scenario: A reply with an edited subject still threads
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a reply whose subject no longer carries the object's tag
 - **AND** whose `In-Reply-To` names a recorded `Message-ID`
 - **THEN** the reply MUST thread onto that object
 
 #### Scenario: A chain naming two objects threads onto neither
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a reply whose `References` resolve to two different objects
 - **THEN** the outcome MUST be ambiguous
 - **AND** both candidates MUST be named
 - **AND** the reply MUST NOT be filed on either
 
 #### Scenario: A reply matching nothing is named rather than dropped
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a reply whose headers match no recorded `Message-ID`
 - **THEN** the outcome MUST be a named unthreaded state
 - **AND** the reply MUST NOT be filed automatically
@@ -1255,6 +1394,7 @@ subject is that sub-resource. A notification whose subject no longer
 exists SHALL be archived rather than left unread.
 
 #### Scenario: doing the work empties the bell
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a user with three unread notifications about one object
 - **WHEN** the user opens that object
@@ -1262,6 +1402,7 @@ exists SHALL be archived rather than left unread.
 - **AND** the user's unread count drops by three
 
 #### Scenario: a deleted subject does not leave a dead alert
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an unread notification about an object that is then deleted
 - **WHEN** the notification list is read
@@ -1291,6 +1432,7 @@ SHALL be markable read as a whole.
 - **AND** the archive is visible on the notification
 
 #### Scenario: the bell is filtered by what a notice is about
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** 400 notifications across four subject types
 - **WHEN** the list is requested for one subject type
@@ -1322,12 +1464,14 @@ list.
 - @e2e exclude {same timing race; asserted by WatcherServiceTest::testWatcherUidsLeaveOutQuietFollowers}
 
 #### Scenario: a watcher who lost access hears nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a watcher whose group membership no longer grants read on the object
 - **WHEN** a rule addressed to watchers fires
 - **THEN** the user receives nothing and is no longer listed as a watcher
 
 #### Scenario: the block is validated at schema save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a rule with `recipients: [{"watchers": "yes"}]`
 - **WHEN** the schema is saved
@@ -1339,6 +1483,7 @@ list.
 The engine MUST render the notification TITLE from a rule's `subject` and the notification BODY from a rule's optional `message`. The `message` MUST accept the same shape, locale-resolution, and `{{prop}}` interpolation as `subject` (a single template string OR a per-locale map with an optional `defaultLocale`). A malformed `message` MUST be rejected at schema-save with a `notification-bad-message` error. The resolved body MUST be threaded into the in-app notification (set via `setParsedMessage`) and into the web-push payload body, while the title remains the resolved `subject`.
 
 #### Scenario: Explicit per-locale message becomes the localised body
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule with `subject: { "nl": "Titel {{title}}", "en": "Title {{title}}" }` and `message: { "nl": "Body voor {{title}}", "en": "Body for {{title}}" }`
 - AND a recipient whose locale is `nl` and an object with `title` = `demo`
@@ -1346,12 +1491,14 @@ The engine MUST render the notification TITLE from a rule's `subject` and the no
 - THEN the notification title MUST be `Titel demo` and the notification body (`_message`, set via `setParsedMessage`) MUST be `Body voor demo`
 
 #### Scenario: Malformed message is rejected at schema-save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a rule whose `message` is neither a non-empty string nor a per-locale map with at least one non-empty locale
 - WHEN the schema is validated on save
 - THEN validation MUST return a `notification-bad-message` error
 
 #### Scenario: Web-push title and body are distinct
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule with a `subject` and a distinct `message` delivered over the `web-push` channel
 - WHEN the engine enqueues the web-push dispatch job
@@ -1362,12 +1509,14 @@ The engine MUST render the notification TITLE from a rule's `subject` and the no
 When a rule declares NO `message` but DOES declare `actions[]`, the engine MUST compose a default body `"Open in {AppName}."`, where `{AppName}` is the `originApp`'s human display name resolved via `IAppManager` (falling back to the capitalised app id when the app manager or app info is unavailable). When a rule declares neither `message` nor `actions`, the engine MUST leave the body empty and MUST NOT call `setParsedMessage` — preserving the behaviour before this change.
 
 #### Scenario: Actions but no message yields the auto-derived body
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule with `originApp: "opentalk"` (display name `OpenTalk`), a declared resolvable `actions[]`, and no `message`
 - WHEN the engine dispatches the notification
 - THEN the notification body (`_message`) MUST be `Open in OpenTalk.`
 
 #### Scenario: Neither message nor actions leaves the body empty (back-compat)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule with neither `message` nor `actions`
 - WHEN the engine dispatches the notification
@@ -1378,6 +1527,7 @@ When a rule declares NO `message` but DOES declare `actions[]`, the engine MUST 
 When a recipient's language is not a key of a rule's per-locale `subject` or `message` map and the map carries `en`, the engine MUST first ask OpenRegister's l10n catalogue for that English text in the recipient's language, and MUST use the answer only when it is a real translation (it differs from the English text). Otherwise the map's own fallback chain (the declared `defaultLocale`, then `nl`, then `en`, then the first declared locale) MUST decide as before. A text holding a `%` MUST NOT be looked up. The auto-derived body `Open in {AppName}.` MUST be rendered through the catalogue in the recipient's language, and an action `label` map without the recipient's language MUST show its `en` label through the catalogue. A recipient's own language in the map MUST always win over the catalogue, and a channel without a recipient language (a broadcast) keeps the map chain. (openregister#4300)
 
 #### Scenario: A Russian recipient of an en/nl rule reads the catalogue's Russian
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a rule with `subject: { "nl": "Nieuwe zaak", "en": "New case" }` and a catalogue that translates `New case` into Russian
 - AND a recipient whose language is `ru`
@@ -1385,12 +1535,14 @@ When a recipient's language is not a key of a rule's per-locale `subject` or `me
 - THEN the subject MUST be the catalogue's Russian text
 
 #### Scenario: Without a catalogue translation the declared chain still decides
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same rule and a catalogue without `New case`
 - WHEN the engine renders the subject for a `ru` recipient
 - THEN the subject MUST be `Nieuwe zaak`
 
 #### Scenario: An English-only action label is translated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an action with `label: { "en": "Approve" }` and a catalogue that translates `Approve` into the recipient's language
 - WHEN the notifier prepares the notification for that recipient
@@ -1401,16 +1553,19 @@ When a recipient's language is not a key of a rule's per-locale `subject` or `me
 The notification `{{prop}}` interpolation SHALL resolve a UUID-shaped field value to the related object's display name (via OpenRegister `ObjectService`, RBAC-scoped) before substitution, and SHALL fall back to the raw value when the value is not a UUID, the object cannot be resolved, or the object has no name.
 
 #### Scenario: Relation UUID renders as a name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a notification subject/message contains `{{client}}` and the object's `client` field holds the UUID of a Client named "Acme Gemeente BV"
 - **THEN** the rendered text reads "… Acme Gemeente BV …" rather than the UUID
 
 #### Scenario: Non-relation placeholder is unchanged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a placeholder resolves to a non-UUID scalar (e.g. `{{channel}}` = "telefoon")
 - **THEN** the value is substituted verbatim (no resolution attempted)
 
 #### Scenario: Unresolvable relation keeps the raw value
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a `{{prop}}` UUID cannot be resolved (no access, missing object, or nameless)
 - **THEN** the raw UUID value is substituted and no error is raised
@@ -1420,26 +1575,31 @@ The notification `{{prop}}` interpolation SHALL resolve a UUID-shaped field valu
 `NotificationAnnotationValidator` SHALL accept the dialect additions from the foundation contract: `web-push` added to the channel enum (`VALID_CHANNELS`), an optional `actions[]` array with a hard cap of 2, and an optional `originApp` string. Each action SHALL declare an i18n `label`, an optional `primary` boolean, and a `target`. A third action SHALL be rejected with `notification-too-many-actions`; a bad label with `notification-action-bad-label`; an unrecognised target kind with `notification-action-bad-target`; a non-string/empty `originApp` with `notification-bad-origin-app`.
 
 #### Scenario: web-push accepted as a channel
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a rule declares `channels: ["web-push"]`
 - **THEN** schema-save validation accepts `web-push` (now in `VALID_CHANNELS`)
 
 #### Scenario: Two actions accepted, three rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a rule declares two actions, then another rule declares three
 - **THEN** the two-action rule validates and the three-action rule is rejected with `notification-too-many-actions` referencing the Web Notification API limit of 2
 
 #### Scenario: Bad action label rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** an action's `label` is not a per-locale map with at least one non-empty locale
 - **THEN** validation rejects the rule with `notification-action-bad-label`
 
 #### Scenario: Unrecognised target kind rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** an action declares a `target.kind` outside `[object-detail, route, url]`
 - **THEN** validation rejects the rule with `notification-action-bad-target`
 
 #### Scenario: Bad originApp rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a rule declares `originApp` as a non-string or empty string
 - **THEN** validation rejects the rule with `notification-bad-origin-app`
@@ -1449,16 +1609,19 @@ The notification `{{prop}}` interpolation SHALL resolve a UUID-shaped field valu
 `AnnotationNotificationDispatcher::emitNotification` SHALL stamp the resolved `originApp` (declared value, or default = the app owning the schema's register) onto the emitted notification, and SHALL route a rule carrying the `web-push` channel through the Web Push send path (the `web-push-delivery` capability) in addition to any other declared channels.
 
 #### Scenario: originApp stamped from declaration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a rule declares `originApp: "pipelinq"`
 - **THEN** the dispatched notification carries the `pipelinq` origin (driving icon and deeplink base) instead of `openregister`
 
 #### Scenario: originApp defaults to register owner
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a rule omits `originApp`
 - **THEN** the dispatcher resolves the owning app from the schema's register and uses that as the origin
 
 #### Scenario: web-push channel routed to the send path
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a rule declares `channels: ["nc-notification", "web-push"]`
 - **THEN** the dispatcher emits the nc-notification AND hands the payload to the web-push send path (background job)
@@ -1468,38 +1631,45 @@ The notification `{{prop}}` interpolation SHALL resolve a UUID-shaped field valu
 For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `target` to a concrete deeplink server-side at dispatch time: `object-detail` → the triggering object's detail route; `object-detail` with `{ object: { kind: "relation", field } }` → the related object's register/schema/uuid resolved on the triggering object (the "Open client" mechanism), through OR RBAC so the deeplink is only built for objects the recipient may read; `route` → the originApp frontend route with `{{prop}}` interpolation (URL-encoded) from object fields; `url` → the absolute `http`, `https` or `mailto` URL verbatim.
 
 #### Scenario: object-detail deeplinks to the triggering object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an action declares `target: { "kind": "object-detail" }`
 - **THEN** the dispatcher builds the deeplink from the triggering object's registerId + schemaId + objectUuid against the originApp route base
 
 #### Scenario: relation target deeplinks to the related object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an action declares `target: { "kind": "object-detail", "object": { "kind": "relation", "field": "client" } }` and the triggering Contactmoment holds a relation in `client`
 - **THEN** the dispatcher resolves the related Client's register/schema/uuid server-side and builds the deeplink to that Client (the "Open client" case), only if the recipient may read it
 
 #### Scenario: route target interpolates fields
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an action declares `target: { "kind": "route", "app": "pipelinq", "route": "/clients/{{clientId}}" }`
 - **THEN** the dispatcher interpolates `{{clientId}}` from the object's fields (URL-encoded) and builds the named app route link
 
 #### Scenario: url target passthrough
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an action declares `target: { "kind": "url", "href": "https://EXAMPLE_HOST/path" }`
 - **THEN** the dispatcher uses the absolute URL verbatim
 
 #### Scenario: url target outside the linkable schemes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** an action declares a `url` target whose `href` is not an absolute `http`, `https` or `mailto` URL
 - **THEN** the schema save is refused with `notification-action-bad-href`, naming the rule and the action
 - **AND** a rule stored before this check keeps firing, and the dispatcher drops that one action
 
 #### Scenario: url target outside the linkable schemes in a configuration import
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a configuration import writes a schema with such a `url` target
 - **THEN** the import stores the schema and logs a warning naming the rule and the action, as it does for every other notification fault
 - **AND** a later save of that schema by hand is refused with `notification-action-bad-href`
 
 #### Scenario: a save that keeps a stored unlinkable url action
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a schema already stores such a `url` target and a save leaves its `x-openregister-notifications` block exactly as stored (for example an authorization change or the revocation of an account's grants)
 - **THEN** the save goes through and logs a warning naming the rule and the action
@@ -1515,11 +1685,13 @@ For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `
 - **THEN** the notifier renders that action button (localised, primary) and does not add the implicit "View" action
 
 #### Scenario: No actions keeps the implicit View
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a rule declares no `actions`
 - **THEN** the notifier keeps adding the implicit "View" action deeplinking to the triggering object, exactly as before
 
 #### Scenario: Icon uses the originApp hex composite
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a notification is dispatched with `originApp: "pipelinq"`
 - **THEN** the notifier sets the icon to the pipelinq hex-composite raster URL rather than `IURLGenerator::imagePath('openregister', ...)`
@@ -1534,18 +1706,21 @@ The comparison SHALL ignore `updated`, `created`, `version`, `lastChecked`,
 lists of plain values.
 
 #### Scenario: An app re-imports an identical configuration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a configuration "pipelinq example data" at version 0.5.7-unstable.20261005210000
 - WHEN a newer build re-imports it with the same content and a new version
 - THEN no administrator receives a notice
 
 #### Scenario: A schema only reorders its required list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema with `required: ["title", "anonymity"]`
 - WHEN it is saved with `required: ["anonymity", "title"]` and `authorization: []` for `null`
 - THEN no notice is sent
 
 #### Scenario: A schema gains a property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a schema with the property `title`
 - WHEN it is saved with the properties `title` and `source`
@@ -1572,22 +1747,27 @@ boolean flag `allowPrivateTargets` (default `false`).
   introduced.
 
 #### Scenario: Default webhook still blocks a private target
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets` absent or `false` is delivered to `http://localhost:8000`
 - **THEN** the delivery MUST be rejected by the SSRF guard with a blocked-IP-range error
 
 #### Scenario: Opted-in webhook delivers to a private IPv4 target
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets: true` is delivered to `http://localhost:8000`
 - **THEN** the SSRF guard MUST allow the request to proceed
 
 #### Scenario: Opted-in webhook delivers to a private IPv6 target
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets: true` targets an IPv6 loopback literal (`http://[::1]:8000`)
 - **THEN** the SSRF guard MUST allow the request to proceed
 
 #### Scenario: Opted-in webhook follows a private redirect
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets: true` receives a redirect whose `Location` resolves to a private/loopback address
 - **THEN** the redirect re-validation MUST allow the redirect to be followed
 
 #### Scenario: Non-http scheme is rejected even when opted in
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a webhook with `allowPrivateTargets: true` targets a non-http(s) scheme
 - **THEN** the SSRF guard MUST still reject the request on the scheme check
 
@@ -1610,6 +1790,7 @@ Actions SHALL be added as parsed actions (`setParsedLabel()` +
 actions only: an action added with `addAction()` never reached the client.
 
 #### Scenario: a pipelinq client notification links to pipelinq
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** pipelinq registered `/apps/pipelinq/clients/{uuid}` for its client schema
 - **WHEN** the notifier prepares a "Client changed" notification for client `c-1`
@@ -1617,6 +1798,7 @@ actions only: an action added with `addAction()` never reached the client.
 - **AND** the View action links there too and is returned by the notifications API
 
 #### Scenario: an unclaimed schema links to OpenRegister
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification
@@ -1628,6 +1810,7 @@ The effective notification preferences of a user SHALL list each rule of an owni
 the schema row with the highest version (then the highest id), whatever other rows share that app and slug.
 
 #### Scenario: An older schema row left behind
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** dossiq's `workDigest` as version 1.0.0 (id 1515) and 1.0.1 (id 1532)
 - **THEN** `workDigestReady` is listed once, as 1.0.1 declares it
@@ -1637,16 +1820,19 @@ the schema row with the highest version (then the highest id), whatever other ro
 A notification rule MAY declare `optInChannels`, a list of per-recipient channels. Such a channel SHALL NOT be delivered to a recipient unless that recipient's effective preference (their own value, else their group's default) includes it. The effective channels SHALL default to the rule's `channels` (or `["nc-notification"]` when absent), and a preference layer SHALL be able to choose any channel in `channels` plus `optInChannels`, never another. The preferences list SHALL answer each entry's `availableChannels` (default channels, then opt-in ones) and `optInChannels`.
 
 #### Scenario: E-mail is off by default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a rule with `channels: ["nc-notification"]` and `optInChannels: ["email"]`
 - WHEN it fires for jan and piet, neither of whom set a preference
 - THEN both get a Nextcloud notification and neither gets an e-mail
 
 #### Scenario: A person switches e-mail on
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN jan set `channels: ["nc-notification", "email"]` for that rule
 - WHEN it fires for jan and piet
 - THEN jan gets a notification and an e-mail, piet only the notification
 
 #### Scenario: A broadcast channel cannot be opt-in
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - WHEN a rule declares `optInChannels: ["talk"]`
 - THEN the validator reports `notification-bad-opt-in-channel`
 
@@ -1659,18 +1845,21 @@ apply. A group that cannot be resolved SHALL be reported as a failed
 dispatch rather than delivered to nobody silently.
 
 #### Scenario: an unassigned case warns the team
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a rule addressing the group that owns a register, and an object with no assignee
 - **WHEN** the rule fires
 - **THEN** every member of the group who has not switched the notification off receives it
 
 #### Scenario: a new colleague gets the warning
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same rule, and a user added to the group after the rule was written
 - **WHEN** the rule fires
 - **THEN** that user receives it
 
 #### Scenario: an unresolvable group is reported
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a rule addressing a group that no longer exists
 - **WHEN** it fires
@@ -1684,6 +1873,7 @@ takes. A schema that declares it SHALL be accepted, and a malformed
 assignment SHALL be refused when it is written rather than at dispatch.
 
 #### Scenario: a schema declares who holds a role
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose authorization assigns `behandelaar` a group
 - **WHEN** the schema is saved
@@ -1691,6 +1881,7 @@ assignment SHALL be refused when it is written rather than at dispatch.
 - **AND** a rule addressing that role reaches the group's members
 
 #### Scenario: a malformed assignment is refused when it is written
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose authorization assigns a role no group
 - **WHEN** the schema is saved
@@ -1704,12 +1895,14 @@ be settable by an administrator of that group. The effective-preferences
 API SHALL name which layer decided each value.
 
 #### Scenario: a team default overrides the schema default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema default of e-mail and a group default of in-app for one notification kind
 - **WHEN** a member of that group reads their effective preferences
 - **THEN** the value is in-app and the layer is named as the group
 
 #### Scenario: the user still wins
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same group default and a user override of e-mail
 - **WHEN** the same read happens
@@ -1723,6 +1916,7 @@ that scope only. A scope with no preference SHALL fall through to the
 global value with no migration.
 
 #### Scenario: loud for vergunningen, quiet for meldingen
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a user whose global preference is off and who sets e-mail for one schema
 - **WHEN** an event fires on that schema and on another
@@ -1736,18 +1930,21 @@ identifier, so a user notification and an outbound integration call that
 came from the same event can be read together.
 
 #### Scenario: one event, two transports, one record
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a rule declaring the in-app transport and an outbound call
 - **WHEN** it fires
 - **THEN** both run, and the record holds one event with two transport outcomes
 
 #### Scenario: one transport failing does not stop the other
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the same rule with an outbound endpoint that is down
 - **WHEN** it fires
 - **THEN** the in-app notification is delivered and the outbound outcome is recorded as failed
 
 #### Scenario: an outbound transport without a handler is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a rule declaring `transports: [{"kind": "outbound"}]` with no `handler`
 - **WHEN** the schema is saved
@@ -1763,6 +1960,7 @@ once. The broadcast SHALL be recorded with its sender, its content and its
 period.
 
 #### Scenario: a storingsmelding reaches the desk
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administrator sending a broadcast for today
 - **WHEN** users open the application
@@ -1776,12 +1974,14 @@ the events that have no template, and SHALL NOT substitute a generic body
 silently for a missing one.
 
 #### Scenario: the gaps are listable
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an instance where one event has no template
 - **WHEN** the template list is read
 - **THEN** that event is named as having none
 
 #### Scenario: an administrator edits the shipped text
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a shipped template
 - **WHEN** an administrator edits it and the event fires
@@ -1799,18 +1999,21 @@ does not declare in its `channels` block SHALL be refused at schema save
 with HTTP 422.
 
 #### Scenario: a decision goes by letter whatever the handler prefers
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a notification declaring `forcedChannels: [{kind: "email", reason: "statutory notice"}]` and a recipient whose preference for that kind is off
 - **WHEN** the notification fires
 - **THEN** it is delivered on the e-mail channel
 
 #### Scenario: the preference screen says it is forced
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same notification
 - **WHEN** the recipient reads their effective preferences
 - **THEN** the kind is reported as forced on that channel with the reason
 
 #### Scenario: forcing a channel the rule does not have is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a notification whose `channels` block holds only `nc-notification` and whose `forcedChannels` names `email`
 - **WHEN** the schema is saved
@@ -1827,6 +2030,7 @@ that can only reach an external party SHALL be refused at schema save with
 HTTP 422 naming the channel.
 
 #### Scenario: an internal note does not reach the applicant
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `internalOnly` notification whose resolved recipients are one colleague and one external party
 - **WHEN** it fires
@@ -1834,12 +2038,14 @@ HTTP 422 naming the channel.
 - **AND** the external party does not
 
 #### Scenario: the refusal is recorded, not swallowed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same dispatch
 - **WHEN** the notification history is read
 - **THEN** it holds an entry naming the kind, the external recipient and the refusal
 
 #### Scenario: an impossible pairing is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `internalOnly` notification declaring only a channel that reaches external parties
 - **WHEN** the schema is saved
@@ -1854,12 +2060,14 @@ The answer SHALL require the permission that reads other people's
 preferences.
 
 #### Scenario: why did this person not get the message
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a recipient whose group default switched a kind to in-app only
 - **WHEN** an administrator reads the answer for that recipient and kind
 - **THEN** it names the in-app channel and the group as the deciding layer
 
 #### Scenario: an ordinary user cannot read somebody else's answer
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a caller without the permission
 - **WHEN** they request the answer for another user
@@ -1876,12 +2084,14 @@ validator SHALL accept `urlField` when it is a property name and SHALL refuse it
 a persistent webhook.
 
 #### Scenario: The outcome goes to the subscriber's own callback
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a rule with `webhook.urlField: outcomeCallbackUrl`
 - **WHEN** it fires on an object whose `outcomeCallbackUrl` is `https://example.org/cb/1`
 - **THEN** the POST SHALL go to `https://example.org/cb/1`
 
 #### Scenario: An object without a callback gets no call
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same rule
 - **WHEN** it fires on an object whose `outcomeCallbackUrl` is empty or malformed
@@ -1898,6 +2108,7 @@ SHALL be able to use the note's author and a plain-text excerpt of at most 140
 characters.
 
 #### Scenario: a watcher hears about a new comment
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a task schema with a `noteAdded` rule addressing `watchers` on the nc-notification channel
 - **AND** a colleague who watches task "Replace boiler" and can read it
@@ -1906,6 +2117,7 @@ characters.
 - **AND** the planner receives no notification for their own note
 
 #### Scenario: a watcher who lost access is not told
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same rule and a watcher whose read access to the task was removed
 - **WHEN** a note is added to the task
@@ -1923,6 +2135,7 @@ that cap. A person it reaches SHALL be told only when they can read the
 triggering object.
 
 #### Scenario: organisations using an application hear about a new version
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `moduleVersion` rule `module-version-published` with a `referrers` recipient of `of: module`, schema `usage`, property `module`, and nested `object-acl` with `read`
 - **AND** two `usage` objects pointing at module "Zaaksysteem X", readable by the members of two municipalities
@@ -1930,6 +2143,7 @@ triggering object.
 - **THEN** the members of both municipalities receive the new version notification
 
 #### Scenario: a nested referrers block is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a functional administrator importing a schema
 - **WHEN** a rule's `referrers` recipient nests another `referrers` block
@@ -1958,6 +2172,7 @@ A notification declaration MAY carry a `key`. Each evaluation of a declared noti
 `GET /api/automation-records` SHALL return automation records filtered by kind, key prefix, schema, object and time range, and SHALL return only records of objects the caller may read.
 
 #### Scenario: a reader sees only what they may read
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** records for objects of a schema the caller may not read
 - **WHEN** the caller reads `GET /api/automation-records?key=aut-`
@@ -1974,18 +2189,21 @@ date, SHALL be refused at schema save with HTTP 422 naming the property. A
 change to the anchor property SHALL re-arm the reminder from the new date.
 
 #### Scenario: a reminder counts from the hearing date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reminder anchored to `hearingDate` with an offset of 3 business days before
 - **WHEN** an object is saved with a hearing date
 - **THEN** the reminder is due three business days before it
 
 #### Scenario: moving the date moves the reminder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same object with the reminder armed
 - **WHEN** the hearing date is moved two weeks later
 - **THEN** the reminder is re-armed from the new date
 
 #### Scenario: an anchor that is not a date is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reminder anchored to a string property
 - **WHEN** the schema is saved
@@ -2001,6 +2219,7 @@ mailing list nobody can leave. Each repeat SHALL be recorded in the
 notification history with its sequence number.
 
 #### Scenario: a chase runs three times and stops
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a reminder with a repeat interval of 7 days and a maximum of 3
 - **WHEN** the condition stays unmet for a month
@@ -2008,6 +2227,7 @@ notification history with its sequence number.
 - **AND** no fourth is dispatched
 
 #### Scenario: an unbounded repeat is refused at save
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reminder declaring a repeat interval and no maximum
 - **WHEN** the schema is saved
@@ -2022,6 +2242,7 @@ SHALL NOT dispatch, SHALL stop re-arming, and SHALL record that it stopped
 with the condition that ended it.
 
 #### Scenario: the document arrives and the chasing stops
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a reminder chasing a missing attachment, with a stop condition on that property being present
 - **WHEN** the attachment is uploaded before the next dispatch
@@ -2036,6 +2257,7 @@ with the condition that ended it.
 - @e2e exclude {scheduled sweep, covered by unit tests with a clock fixture}
 
 #### Scenario: a closed object stops its reminders
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reminder whose stop condition names the closed state
 - **WHEN** the object reaches that state
@@ -2053,6 +2275,7 @@ SHALL answer them through `GET /api/automation-outcomes` filtered by
 caller may read. A record SHALL hold no message body and no recipient address.
 
 #### Scenario: a maker sees that the reminder went out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN an automation compiled to the notification key `aut-7f3c-reminder`
 - AND OpenRegister sent it on Tuesday for case `Z-2026-0042` to two people
@@ -2060,12 +2283,14 @@ caller may read. A record SHALL hold no message body and no recipient address.
 - THEN the answer holds one `notification` record for `Z-2026-0042` with `outcome: sent` and `recipients: 2`
 
 #### Scenario: a failed lifecycle action says why
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an automation whose typed lifecycle action `aut-9a1d-close` could not run because the case was locked
 - WHEN buildiq asks for its outcomes
 - THEN the answer holds one `lifecycle` record with `outcome: failed` and the reason
 
 #### Scenario: another department's case stays out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - GIVEN outcome records for a case the caller may not read
 - WHEN the caller asks for those keys
@@ -2081,12 +2306,14 @@ Every declared group ships empty on a fresh install, so refusing it would
 fail the import of every correct annotation on every new instance.
 
 #### Scenario: An empty recipient list is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a rule whose recipient declares `groups: []`
 - WHEN the annotation is validated
 - THEN it is refused as `notification-recipient-names-nobody`
 
 #### Scenario: A declared but unstaffed group is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a rule naming a group that exists and has no members
 - WHEN the annotation is validated
@@ -2100,12 +2327,14 @@ once per rule per run, with the count continuing underneath, so a storm
 produces one line and not hundreds.
 
 #### Scenario: A rule resolving to nobody is recorded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule whose recipients resolve to no one
 - WHEN it is dispatched for an object
 - THEN the rule is recorded as having reached nobody
 
 #### Scenario: Four hundred objects produce one line
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same rule reaching nobody for four hundred objects in one run
 - WHEN the run completes
@@ -2159,17 +2388,20 @@ annotation and therefore cannot prevent a dead rule from being
 installed.
 
 #### Scenario: A newly authored dead filter fails the check
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a change that adds a `scheduled` rule whose filter is `{"isEnabled": {"op": "equals", "value": true}}`
 - WHEN the mechanical check runs on that change
 - THEN the check MUST report the rule key, the file, and the reason the entry is not executable
 - AND the check MUST fail
 
 #### Scenario: The extended grammar forms pass the check
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a change that adds a `scheduled` rule filtered by a bare list and another filtered by an `all` combinator over `notIn` and `before` clauses
 - WHEN the mechanical check runs on that change
 - THEN the check MUST report no findings for those rules
 
 #### Scenario: Absence of register annotations is not reported as a pass
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a change in a repository that declares no register annotations at all
 - WHEN the mechanical check runs
 - THEN the check MUST report that its scope was empty
@@ -2196,11 +2428,13 @@ fall back to evaluating that part in memory and MUST produce the same
 result as evaluating the whole filter in memory.
 
 #### Scenario: In-memory and pushed-down evaluation agree
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule whose filter is fully expressible as database predicates
 - WHEN the same object set is evaluated once entirely in memory and once with the filter applied by the database
 - THEN both evaluations MUST select exactly the same objects
 
 #### Scenario: A partially pushable filter still evaluates correctly
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a `scheduled` rule that combines a pushable membership condition with a condition that cannot be pushed down
 - WHEN the scheduled scan runs
 - THEN the objects selected MUST be identical to those selected by evaluating the whole filter in memory
@@ -2214,12 +2448,14 @@ afterwards, and its context SHALL carry `soft`. A rule without a `subject`
 SHALL render "Object "{title}" deleted".
 
 #### Scenario: a deleted rule notifies on a normal delete
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with a rule `{ "trigger": { "type": "deleted" }, "recipients": [{ "kind": "users", "users": ["alice"] }] }`
 - **WHEN** an object of that schema is deleted through the API
 - **THEN** alice SHALL receive one notification about that object
 - **AND** the dispatch context SHALL carry `soft: true`
 
 #### Scenario: the trigger type is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a schema with a `deleted` rule is saved
 - **THEN** the save SHALL succeed without a `notification-bad-trigger` fault
 

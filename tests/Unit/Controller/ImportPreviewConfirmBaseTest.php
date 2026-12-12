@@ -30,7 +30,9 @@ use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRowMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Service\Import\BaseImportOptions;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\BaseImportUpload;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
@@ -101,7 +103,10 @@ final class ImportPreviewConfirmBaseTest extends TestCase {
 	public function testTheConfirmedProposalIsQueuedWithTheAdministratorsChanges(): void {
 		$changes = ['register' => ['title' => 'Projecten 2026']];
 		$this->baseRun->expects($this->once())->method('queue')
-			->with('beheer', 'airtable', '/tmp/php1', $changes, 'create-only')
+			->with(
+				$this->equalTo(new BaseImportUpload(uid: 'beheer', format: 'airtable', filePath: '/tmp/php1')),
+				$this->equalTo(new BaseImportOptions(overrides: $changes, policy: 'create-only', trial: false, views: false))
+			)
 			->willReturn(['id' => 4, 'state' => 'running']);
 
 		$response = $this->controller(
@@ -115,13 +120,29 @@ final class ImportPreviewConfirmBaseTest extends TestCase {
 		$this->assertSame(['id' => 4, 'state' => 'running'], $response->getData());
 	}
 
+	public function testATrialWithViewsIsQueuedWithBothChoicesAndTheDefaultFormat(): void {
+		$this->baseRun->expects($this->once())->method('queue')
+			->with(
+				$this->equalTo(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: '/tmp/php2')),
+				$this->equalTo(new BaseImportOptions(overrides: [], policy: null, trial: true, views: true))
+			)
+			->willReturn(['id' => 5, 'state' => 'running']);
+
+		$response = $this->controller('beheer', true, ['tmp_name' => '/tmp/php2'], ['trial' => 'true', 'views' => '1'])->confirmBase();
+
+		$this->assertSame(202, $response->getStatus());
+	}
+
 	public function testChangesAlreadyDecodedAreQueuedAsIs(): void {
 		$changes = ['schemas' => ['taken' => ['title' => 'Taken']]];
 		$this->baseRun->expects($this->once())->method('queue')
-			->with('beheer', 'baserow', '/tmp/php2', $changes)
-			->willReturn(['id' => 5]);
+			->with(
+				$this->equalTo(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: '/tmp/php3')),
+				$this->equalTo(new BaseImportOptions(overrides: $changes, policy: null, trial: false, views: false))
+			)
+			->willReturn(['id' => 6]);
 
-		$response = $this->controller('beheer', true, ['tmp_name' => '/tmp/php2'], ['proposal' => $changes])->confirmBase();
+		$response = $this->controller('beheer', true, ['tmp_name' => '/tmp/php3'], ['proposal' => $changes])->confirmBase();
 
 		$this->assertSame(202, $response->getStatus());
 	}
