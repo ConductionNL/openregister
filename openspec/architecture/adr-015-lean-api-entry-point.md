@@ -186,6 +186,10 @@ any enable, disable or upgrade, until a normal request records again). Creates h
   grants, `jti`) are the same cache namespaces through the same `ICacheFactory`, so a write on either path
   invalidates for both. The lean path adds no cache of objects or of permission decisions.
 - OPcache must be on; the lean path relies on it for the autoloader and the container.
+- Two deployment settings shorten what is left on both entry points, measured locally: persistent database
+  connections (`'dbpersistent' => true`, or a connection pooler), because the first query of a request
+  otherwise opens a new connection; and PHP 8.4 or later, where Nextcloud builds container services as lazy
+  objects, so a controller's dependency graph is no longer constructed in full on every request.
 - A lean answer carries `X-OpenRegister-Entry: lean`, so operators and the comparison test can tell which
   entry point answered.
 
