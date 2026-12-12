@@ -703,6 +703,35 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The sync record, MCP, API token, rate-limit and malware scan
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'No %s token provided',
+			'No OAuth authorization server is configured for the MCP endpoint',
+			'This source has no such record',
+			'Too many requests',
+			'Upload refused: archive member "%s" could not be scanned (%s)',
+			'Upload refused: malware found in "%s" (%s)',
+			'resolutions must be a list of {recordId, action}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
 	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
 	 *
