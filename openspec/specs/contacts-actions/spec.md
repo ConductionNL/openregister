@@ -513,7 +513,6 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **AND** the "Add contact" toolbar SHALL be hidden
 
 #### Scenario: Unlink optimistic update
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a contact list with three items and a contact with `uid="ABC"`
 - **WHEN** the user clicks the unlink button on the `ABC` row
