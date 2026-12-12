@@ -14729,3 +14729,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:42Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (all four merged with main c8002ef3, green; awaiting lander) [skip ci]
 - 2026-12-12T21:42Z or-unit-U03 complexity: PR 15397 files ObjectOwnershipService DraftPromoter AuditHashService php complexity>5 7.558% -> 7.513%; fixed lander conflict on PR 14994 [skip ci]
 - 2026-12-12T21:42Z or-unit-U14 paused: 116 unit PRs open [skip ci]
+- 2026-12-12T21:43Z or-unit-U09 paused: 117 unit PRs open; merged main into PR 15013 to clear lander conflict [skip ci]
