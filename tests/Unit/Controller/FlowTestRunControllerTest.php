@@ -206,6 +206,39 @@ class FlowTestRunControllerTest extends TestCase {
 		$this->controller->test();
 	}//end testTestPassesPinsOnTheRunContext()
 
+	public function testSeedItemsAreNormalisedAndPassedWithoutAStartNode(): void {
+		$this->params(['flowId' => 'f1', 'seedItems' => '[{"a":1}]', 'startAt' => '  ']);
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
+		$this->runner->method('queueRun')->willReturn(new FlowRun());
+		$this->runner->expects($this->once())->method('seedItemsFrom')
+			->with('[{"a":1}]')
+			->willReturn([['json' => ['a' => 1]]]);
+
+		// The normalised seed reaches executePass(); a blank startAt starts at the trigger.
+		$this->runner->expects($this->once())->method('executePass')
+			->with(
+				$this->anything(),
+				$this->callback(
+					fn (FlowRunOrigin $origin): bool => $origin->items === [['json' => ['a' => 1]]] && $origin->startAt === null
+				)
+			)
+			->willReturn(new FlowRun());
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->test()->getStatus());
+	}//end testSeedItemsAreNormalisedAndPassedWithoutAStartNode()
+
+	public function testWithoutSeedItemsTheRunStartsWithNone(): void {
+		$this->params(['flowId' => 'f1']);
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'f1']);
+		$this->runner->method('queueRun')->willReturn(new FlowRun());
+		$this->runner->expects($this->never())->method('seedItemsFrom');
+		$this->runner->expects($this->once())->method('executePass')
+			->with($this->anything(), $this->callback(fn (FlowRunOrigin $origin): bool => $origin->items === null))
+			->willReturn(new FlowRun());
+
+		$this->controller->test();
+	}//end testWithoutSeedItemsTheRunStartsWithNone()
+
 	private function aTestRunOf(string $flowId): void {
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $key, $default = null) use ($flowId) {
