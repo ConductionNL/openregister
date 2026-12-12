@@ -40,3 +40,4 @@
 - 2026-12-12T15:53:17Z MERGED planninq#1588 (dd2333b0) by the coordinator [skip ci]
 - 2026-12-12T15:54:10Z MERGED planninq#1573 (50e3c2ae) by the coordinator; all PRs of run 4 merged [skip ci]
 - 2026-12-12T15:55:58Z RUN START cov-pw-n10 run 5 (session-20261212T155531-7b1b2fa6). gate-19 before: planninq main 50e3c2a covered 390 uncovered 196; thematiq main 35f8592 covered 579 uncovered 828. Leases cov-pw-planninq-admin-user-settings, cov-pw-thematiq-first-time-setup [skip ci]
+- 2026-12-12T16:09:07Z MERGED planninq#1591 (4ddce220) admin-user-settings.spec.ts: view-admin-settings, configure-default-columns (new project gets the columns), openregister-initialization, toggle-task-assignment-notifications (with on-control). 6/6 repeat 2 on NC34+PG16, mutation-checked. gate-19 planninq 390 -> 394. Not written (spec drift): open-user-settings-dialog/change-default-view/settings-persist-across-sessions name a default_view selector the dialog lacks [skip ci]
