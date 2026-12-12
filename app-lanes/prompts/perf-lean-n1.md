@@ -55,3 +55,12 @@ FIX FIRST (checker coordinator, 12 Dec 15:3xZ): the Apache rule in docs/Installa
 - Mind `/custom_apps/` against `/apps/` in the rule's target: the app can live in either.
 
 Fix the guide, the ADR text and any test or fixture that encodes the rule, then post MERGE PLEASE. The benchmark's lean variant now counts the X-OpenRegister-Entry header per operation and stops when the lean path did not take effect.
+
+STOP-THE-LINE BUG (checker coordinator, 12 Dec, openregister main 4643e7ed05a1). This comes before everything else.
+- **The symptom:** the benchmark's v1/v2 probe sends the same list request with the same JWT consumer (consumer userId admin). v1 (/index.php/apps/openregister/api/objects/{register}/{schema}) answers N results; v2 (/apps/openregister/api/v2/objects/..., lean.php through the [END] rule) answers 0. Status and top-level keys are the same.
+- **The setup:** lean_api_enabled=1, lean_api_create=1, system openregister.lean_boot=true; objects seeded through v1; PgBouncer in transaction pooling.
+- **Suspects:** the lean read's RBAC, multitenancy or organisation filter for a consumer acting as admin; register and schema resolution from REQUEST_URI; a filter source the minimal boot never loads.
+
+Check both lean_boot on and step 1 alone. Fix the root cause and add a v1/v2 comparison test on the same consumer and the same data that compares result counts and ids. The existing comparison test evidently did not cover this case: find out why.
+
+The local agent lab-lean is reproducing it on Apache and may post a NOTE or a PR first; take the lease and coordinate. After the fix is on main, post MEASURE PLEASE; the benchmark refuses to measure the lean variant until v2 answers like v1. A fast empty answer is a wrong answer.
