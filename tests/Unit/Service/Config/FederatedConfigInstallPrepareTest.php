@@ -128,8 +128,7 @@ final class FederatedConfigInstallPrepareTest extends TestCase {
 		return new FederatedConfigService(
 			new FederatedConfigTransport($this->createMock(CredentialBrokerService::class), $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$config,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($config, $this->createMock(LoggerInterface::class))
 		);
 	}
 }

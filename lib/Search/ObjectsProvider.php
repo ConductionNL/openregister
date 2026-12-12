@@ -131,6 +131,20 @@ class ObjectsProvider implements IFilteringProvider {
 	private readonly SearchProviderIdentities $identities;
 
 	/**
+	 * The file arm; null keeps the older widening, where a file match answers its owning object.
+	 *
+	 * @var FileHitSearch|null
+	 */
+	private readonly ?FileHitSearch $fileHits;
+
+	/**
+	 * The per-object index that names the schemas a term can hit; null opens every searchable schema.
+	 *
+	 * @var SearchSchemaNarrowingInterface|null
+	 */
+	private readonly ?SearchSchemaNarrowingInterface $indexNarrowing;
+
+	/**
 	 * The object service, resolved on the first search.
 	 *
 	 * @var ObjectOperationsInterface|null
@@ -145,17 +159,11 @@ class ObjectsProvider implements IFilteringProvider {
 	 * registered before the one a request asks for, so every unified-search
 	 * request for a later provider built the object service (~11 ms).
 	 *
-	 * @param ContainerInterface        $container     Resolves the object service for search operations
-	 * @param SchemaCatalogInterface    $catalog       Schemas for the searchable-schema opt-out, registers for resolving a register a search scope names
-	 * @param ObjectsProviderOutput     $output        The localization service, shared result formatter and logger
-	 * @param SearchScopeCatalog|null   $scopeCatalog  The searchable schemas described the way a scope names them;
-	 *                                                 null describes them without the apps that claim them
-	 * @param FileHitSearch|null        $fileHits      The file arm; null keeps the older widening, where a
-	 *                                                 file match answers its owning object as an object hit
-	 * @param SearchProviderIdentities|null $identities The provider identity per claiming app;
-	 *                                                 null reads them from the scope catalog's claims
-	 * @param SearchSchemaNarrowingInterface|null $indexNarrowing The per-object index that names the schemas a term can
-	 *                                                 hit; null opens every searchable schema
+	 * @param ContainerInterface     $container Resolves the object service for search operations
+	 * @param SchemaCatalogInterface $catalog   Schemas for the searchable-schema opt-out, registers for resolving a register a search scope names
+	 * @param ObjectsProviderOutput  $output    The localization service, shared result formatter and logger
+	 * @param ObjectsProviderArms|null $arms    The scope catalog, file arm, provider identities and index narrowing;
+	 *                                          null, or a part left null, keeps the older behaviour for that part
 	 *
 	 * @return void
 	 *
@@ -165,13 +173,13 @@ class ObjectsProvider implements IFilteringProvider {
 		private readonly ContainerInterface $container,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectsProviderOutput $output,
-		?SearchScopeCatalog $scopeCatalog = null,
-		private readonly ?FileHitSearch $fileHits = null,
-		?SearchProviderIdentities $identities = null,
-		private readonly ?SearchSchemaNarrowingInterface $indexNarrowing = null,
+		?ObjectsProviderArms $arms = null,
 	) {
-		$this->scopeCatalog = ($scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
-		$this->identities   = ($identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
+		$this->fileHits       = $arms?->fileHits;
+		$this->indexNarrowing = $arms?->indexNarrowing;
+		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
+		$this->identities     = ($arms->identities
+			?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
 	}//end __construct()
 
 	/**
@@ -817,7 +825,10 @@ class ObjectsProvider implements IFilteringProvider {
 
 		$schemaIds = ($schemaId === null) ? [] : [$schemaId];
 
-		return $this->target(chunks: [null], schema: ($schemaId ?? $schema), schemaIds: $schemaIds, query: $query, scopes: $scopes);
+		return $this->target(
+			arm: ['chunks' => [null], 'schema' => ($schemaId ?? $schema), 'schemaIds' => $schemaIds, 'filesOnly' => $scopes->filesOnly],
+			query: $query
+		);
 	}//end explicitSchemaTarget()
 
 	/**
@@ -837,11 +848,13 @@ class ObjectsProvider implements IFilteringProvider {
 		}
 
 		return $this->target(
-			chunks: array_chunk($this->indexNarrowed(schemaIds: $searchableIds, query: $query), self::SCHEMA_CHUNK_SIZE),
-			schema: null,
-			schemaIds: array_values(array_map('intval', $searchableIds)),
-			query: $query,
-			scopes: $scopes
+			arm: [
+				'chunks' => array_chunk($this->indexNarrowed(schemaIds: $searchableIds, query: $query), self::SCHEMA_CHUNK_SIZE),
+				'schema' => null,
+				'schemaIds' => array_values(array_map('intval', $searchableIds)),
+				'filesOnly' => $scopes->filesOnly,
+			],
+			query: $query
 		);
 	}//end searchableSchemasTarget()
 
@@ -891,28 +904,35 @@ class ObjectsProvider implements IFilteringProvider {
 	/**
 	 * The search target, with the schema ids the file arm searches narrowed by a register named by slug.
 	 *
-	 * @param array<int, int[]|null> $chunks    The schema chunks of the object arm.
-	 * @param mixed                  $schema    The schema filter.
-	 * @param list<int>              $schemaIds The schemas searched.
-	 * @param ISearchQuery           $query     The query, for its register filter.
-	 * @param SearchScopes           $scopes    The parsed scopes.
+	 * @param array        $arm   The object arm's schema chunks, the schema filter, the schemas searched and
+	 *                            whether only files are searched.
+	 * @param ISearchQuery $query The query, for its register filter.
+	 *
+	 * @psalm-param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, filesOnly: bool} $arm
 	 *
 	 * @return array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool}
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 */
-	private function target(array $chunks, mixed $schema, array $schemaIds, ISearchQuery $query, SearchScopes $scopes): array {
+	private function target(array $arm, ISearchQuery $query): array {
 		$register = trim((string)($query->getFilter('register')?->get() ?? ''));
 		$registerFilter = null;
 		if ($register !== '' && ctype_digit($register) === true) {
 			$registerFilter = (int)$register;
 		}
 
+		$schemaIds = $arm['schemaIds'];
 		if ($register !== '' && $registerFilter === null && $this->fileHits !== null) {
 			$schemaIds = array_values(array_intersect($schemaIds, $this->schemaIdsInRegister(registerSlug: $register)));
 		}
 
-		return ['chunks' => $chunks, 'schema' => $schema, 'schemaIds' => $schemaIds, 'register' => $registerFilter, 'filesOnly' => $scopes->filesOnly];
+		return [
+			'chunks' => $arm['chunks'],
+			'schema' => $arm['schema'],
+			'schemaIds' => $schemaIds,
+			'register' => $registerFilter,
+			'filesOnly' => $arm['filesOnly'],
+		];
 	}//end target()
 
 	/**

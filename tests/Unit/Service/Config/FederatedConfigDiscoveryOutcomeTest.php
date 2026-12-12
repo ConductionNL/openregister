@@ -214,8 +214,7 @@ final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 		return new FederatedConfigService(
 			new FederatedConfigTransport($brokerService, $this->createMock(BundleSigner::class), $clients),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$appConfig,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($appConfig, $this->createMock(LoggerInterface::class))
 		);
 	}
 }

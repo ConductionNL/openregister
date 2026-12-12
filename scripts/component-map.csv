@@ -5785,3 +5785,6 @@ Search/Service/Quality/DedupTextSources.php,,Search,,,,,Search
 Service/Anonymisation/DetectorMeasurement.php,,Service,,,,,Compliance
 Dashboard/OperationsFigures.php,,Dashboard,,,,,Integrations
 Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
+Search/ObjectsProviderArms.php,,Search,,,,,Search
+Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
+Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration

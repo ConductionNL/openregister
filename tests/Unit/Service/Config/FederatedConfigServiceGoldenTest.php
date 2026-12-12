@@ -198,7 +198,7 @@ class FederatedConfigServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, $config, $logger);
+		$service = new FederatedConfigService(new FederatedConfigTransport($broker, $signer, $clientService), $registry, new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($config, $logger));
 
 		try {
 			$outcome = match ($operation) {

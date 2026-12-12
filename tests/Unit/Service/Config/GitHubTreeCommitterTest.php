@@ -260,8 +260,7 @@ final class GitHubTreeCommitterTest extends TestCase {
 		return new FederatedConfigService(
 			$this->transport(),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 	}
 

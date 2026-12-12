@@ -82,8 +82,7 @@ final class FederatedConfigPublishRepoTest extends TestCase {
 		$service = new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 		$service->publish('demo.type', ['x' => 1], $target, 'cred-1');
 	}//end publish()
