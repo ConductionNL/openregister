@@ -68,6 +68,26 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->assertNull($this->store->get('uuid-1'));
 	}
 
+	/**
+	 * A share recipient's call reads the secret the OWNER stored (10.1): the read is
+	 * keyed by the named owner, not by the signed-in user ('alice' here).
+	 */
+	public function testGetForOwnerReadsTheOwnersVault(): void {
+		$this->vault->expects($this->once())
+			->method('retrieve')
+			->with('bob', 'openregister/credential/uuid-1')
+			->willReturn('sekret');
+
+		$this->assertSame('sekret', $this->store->getForOwner('uuid-1', 'bob'));
+	}
+
+	public function testGetForOwnerNeverReadsTheSystemIdentity(): void {
+		$this->vault->expects($this->never())->method('retrieve');
+
+		$this->assertNull($this->store->getForOwner('uuid-1', ''));
+		$this->assertNull($this->store->getForOwner('uuid-1', '  '));
+	}
+
 	public function testDeleteRemovesKey(): void {
 		$this->vault->expects($this->once())
 			->method('delete')

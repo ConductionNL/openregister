@@ -459,7 +459,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
 		}
 
-		$secret = $this->sources->credentialStore->get($run->credentialId, $run->scope);
+		$secret = $this->secretOf(credentialId: $run->credentialId, scope: $run->scope, data: $run->data);
 		if ($secret === null || $secret === '') {
 			$this->deny(reason: 'no client secret stored for credential', credentialId: $run->credentialId);
 		}
@@ -811,6 +811,29 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end injectableSecret()
 
 	/**
+	 * The stored secret of an admitted credential.
+	 *
+	 * A personal secret sits in its OWNER's vault. A call admitted through a share runs
+	 * as the recipient, so a store keyed by user is asked for the owner's entry; a store
+	 * keyed by credential alone answers the plain read. Only called after admission.
+	 *
+	 * @param string               $credentialId The credential uuid.
+	 * @param string               $scope        The credential scope.
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 *
+	 * @return string|null The secret, or null when nothing is stored.
+	 */
+	private function secretOf(string $credentialId, string $scope, array $data): ?string {
+		$store = $this->sources->credentialStore;
+		$owner = (string)($data['owner'] ?? ($data['@self']['owner'] ?? ''));
+		if ($scope !== self::SCOPE_ORGANISATION && $owner !== '' && $store instanceof OwnerVaultSecretReader) {
+			return $store->getForOwner(uuid: $credentialId, ownerUid: $owner);
+		}
+
+		return $store->get($credentialId, $scope);
+	}//end secretOf()
+
+	/**
 	 * The secret as held: read from the outside vault for an outside credential, else from the custody leaf.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
@@ -823,7 +846,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			return $this->outsideSecret(data: $data, credentialId: $credentialId);
 		}
 
-		$secret = $this->sources->credentialStore->get($credentialId, $this->scopeOf(data: $data));
+		$secret = $this->secretOf(credentialId: $credentialId, scope: $this->scopeOf(data: $data), data: $data);
 		if ($secret === null) {
 			return null;
 		}
@@ -1843,7 +1866,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		}
 
 		if ($this->kindOf(provider: $provider) !== self::KIND_OAUTH2_SET) {
-			$secret = $this->sources->credentialStore->get($credentialId, $scope);
+			$secret = $this->secretOf(credentialId: $credentialId, scope: $scope, data: $data);
 			if ($secret === null) {
 				$this->deny(reason: 'no secret stored for credential', credentialId: $credentialId);
 			}
