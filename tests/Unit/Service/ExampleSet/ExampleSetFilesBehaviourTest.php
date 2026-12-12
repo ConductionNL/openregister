@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +66,7 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 	private function files(): ExampleSetFiles {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(\OCA\OpenRegister\Service\ObjectFilesInterface::class)->willReturn($this->fileService);
+		$container->method('get')->with(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class)->willReturn($this->fileService);
 		return new ExampleSetFiles($container);
 	}//end files()
 
