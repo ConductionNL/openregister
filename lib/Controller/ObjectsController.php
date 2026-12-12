@@ -39,6 +39,7 @@ use OCA\OpenRegister\Controller\Support\ConflictTrail;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
+use OCA\OpenRegister\Controller\Support\JsonLinesScan;
 use OCA\OpenRegister\Controller\Support\ListingSyncParams;
 use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Controller\Support\ObjectCountScope;
@@ -1575,49 +1576,49 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
-		$cap = (int)($listing['params']['_limit'] ?? 0);
-		$base = array_diff_key($listing['params'], ['_order' => true, '_limit' => true, '_page' => true, '_offset' => true]);
-		unset($base['@self']['uuid']['gt']);
-		if (($base['@self']['uuid'] ?? null) === []) {
-			unset($base['@self']['uuid']);
-		}
+		$scan = JsonLinesScan::of(
+			listing: $listing,
+			start: (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '')
+		);
 
-		$start = (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '');
-		$pages = function () use ($listing, $objectService, $cap, $base, $start): \Generator {
-			$written = 0;
-			$cursor = $start;
-			do {
-				$size = 500;
-				if ($cap > 0) {
-					$size = min(500, ($cap - $written));
-				}
-
-				$page = $listing;
-				$page['params'] = $base;
-				$page['params']['_order'] = ['@self.uuid' => 'ASC'];
-				$page['params']['_limit'] = $size;
-				if ($cursor !== '') {
-					$page['params']['@self']['uuid']['gt'] = $cursor;
-				}
-
-				$response = $this->listingPage(listing: $page, objectService: $objectService);
-				$data = $response->getData();
-				if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
-					yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
-					return;
-				}
-
-				foreach ($data['results'] as $row) {
-					yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
-				}
-
-				$written += count($data['results']);
-				$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
-			} while ($cursor !== '' && ($cap === 0 || $written < $cap));
-		};
-
-		return new StreamedTextResponse(chunks: $pages(), headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]);
+		return new StreamedTextResponse(
+			chunks: $this->jsonLines(scan: $scan, objectService: $objectService),
+			headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]
+		);
 	}//end jsonLinesListing()
+
+	/**
+	 * The lines of a JSON Lines listing, read one cursor page at a time.
+	 *
+	 * A page that does not answer 200 ends the stream with one `{"error": ...}` line.
+	 *
+	 * @param JsonLinesScan             $scan          The pages to read.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return \Generator<int, string> One line per object, newline-terminated
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListingSyncParams is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function jsonLines(JsonLinesScan $scan, ObjectOperationsInterface $objectService): \Generator {
+		$written = 0;
+		$cursor = $scan->start;
+		do {
+			$size = $scan->pageSize(written: $written);
+			$response = $this->listingPage(listing: $scan->page(cursor: $cursor, size: $size), objectService: $objectService);
+			$data = $response->getData();
+			if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+				yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+				return;
+			}
+
+			foreach ($data['results'] as $row) {
+				yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+			}
+
+			$written += count($data['results']);
+			$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+		} while ($scan->continues(cursor: $cursor, written: $written));
+	}//end jsonLines()
 
 	/**
 	 * Collect what both listing paths need to know about the request.

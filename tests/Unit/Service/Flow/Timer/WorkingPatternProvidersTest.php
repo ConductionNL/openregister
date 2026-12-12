@@ -114,6 +114,12 @@ class WorkingPatternProvidersTest extends TestCase {
 		$this->assertSame(['source' => 'humaniq', 'workingWeekdays' => null, 'hoursPerWorkingDay' => null, 'absences' => []], $pattern);
 	}
 
+	public function testABlankAbsenceNameReadsAsAbsence(): void {
+		$normalised = WorkingPatternProviders::normalised(['absences' => [['date' => '2026-05-05', 'name' => '   ']]]);
+
+		$this->assertSame([['date' => '2026-05-05', 'name' => 'absence']], $normalised['absences']);
+	}
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>, 1: string}>
 	 */

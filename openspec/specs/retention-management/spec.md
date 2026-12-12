@@ -616,7 +616,7 @@ when. Unfreezing it SHALL make it deletable again.
 - **WHEN** a colleague calls `DELETE /api/objects/pipelinq/client/{id}`
 - **THEN** the delete is refused with a message naming the account manager and the date
 - **AND** after `DELETE .../{id}/freeze`, the same delete succeeds
-- @e2e exclude {specified only; task 3.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: A schema teardown refuses kept rows unless forced on the command line
 
@@ -678,7 +678,6 @@ relation changes, those records SHALL be recalculated.
 - **WHEN** an account manager sets `relationshipEndedAt` to 2026-10-01
 - **THEN** the client's destruction date is 2028-10-01
 - **AND** when the date is cleared again, the destruction date is removed and the audit trail says so
-- @e2e exclude {specified only; task 3.2 adds the Newman case}
 
 #### Scenario: a contact person follows its client
 
