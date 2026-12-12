@@ -135,6 +135,20 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	use LinkedItemsTrait;
 
 	/**
+	 * How many schema documents getSchemaArray() remembers before it starts over.
+	 *
+	 * @var int
+	 */
+	private const SCHEMA_ARRAY_LIMIT = 64;
+
+	/**
+	 * Schema documents rendered by getSchemaArray(), keyed on their fields' fingerprint.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private static array $schemaArrays = [];
+
+	/**
 	 * Unique identifier for the schema
 	 *
 	 * @var string|null Unique identifier for the schema
@@ -1543,6 +1557,54 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 
 		return $schema;
 	}//end getSchemaObject()
+
+	/**
+	 * The schema object as an associative array, as `json_decode(json_encode(getSchemaObject()), true)` gives it.
+	 *
+	 * A save reads the schema's properties and required list several times; each
+	 * read used to render the whole property document and round-trip it through
+	 * JSON. The array is remembered per process under a fingerprint of every
+	 * field the document is built from, so a changed schema, however it was
+	 * changed, never reads a stale document. Arrays are copied on write, so a
+	 * caller that changes its copy does not change the remembered one.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
+	 *
+	 * @return array<string, mixed> The schema document.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	public function getSchemaArray(IURLGenerator $urlGenerator): array {
+		$fingerprint = json_encode(
+			[
+				$urlGenerator->getBaseUrl(),
+				$this->uuid,
+				$this->title,
+				$this->description,
+				$this->version,
+				$this->required,
+				$this->properties,
+				$this->allOf,
+				$this->oneOf,
+				$this->anyOf,
+			]
+		);
+		// A subclass may render its own document from the same fields; it is not remembered.
+		if ($fingerprint === false || static::class !== self::class) {
+			return (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
+		}
+
+		$key = hash('xxh128', $fingerprint);
+		if (isset(self::$schemaArrays[$key]) === false) {
+			if (count(self::$schemaArrays) >= self::SCHEMA_ARRAY_LIMIT) {
+				self::$schemaArrays = [];
+			}
+
+			self::$schemaArrays[$key] = (array) json_decode(json_encode($this->getSchemaObject($urlGenerator)), associative: true);
+		}
+
+		return self::$schemaArrays[$key];
+	}//end getSchemaArray()
 
 	/**
 	 * Set the slug, ensuring it is always lowercase

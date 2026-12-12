@@ -128,8 +128,7 @@ class CascadingHandler {
 		try {
 			// The schema object needs the save handler's URL generator.
 			$urlGenerator = (new ReflectionClass($this->saveHandler))->getProperty('urlGenerator')->getValue($this->saveHandler);
-			$schemaObject = $schema->getSchemaObject($urlGenerator);
-			$properties   = json_decode(json_encode($schemaObject), associative: true)['properties'] ?? [];
+			$properties   = $schema->getSchemaArray($urlGenerator)['properties'] ?? [];
 		} catch (Exception $e) {
 			return [];
 		}
