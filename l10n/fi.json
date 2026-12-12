@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" saa sisältää vain ei-tyhjiä nimiä.",
         "An object trigger must name an \"event\" — one of: %s": "Objektiliipaisimen on nimettävä \"event\" — jokin seuraavista: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Tuntematon liipaisintapahtuma \"%s\". Moottori laukaisee: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektiliipaisimen rajaus nimeää yhden \"property\"-ominaisuuden ja yhden skalaarisen \"value\"-arvon, esimerkiksi {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektiliipaisimen rajaus nimeää yhden \"property\"-ominaisuuden ja yhden skalaarisen \"value\"-arvon, esimerkiksi {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Virheellinen \"visibility\" — odotettiin yhtä seuraavista: %s",
+        "Invalid chartType — expected one of: %s": "Virheellinen \"chartType\" — odotettiin yhtä seuraavista: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor sivuttaa UUID:n mukaan, eikä sitä voi yhdistää parametriin %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

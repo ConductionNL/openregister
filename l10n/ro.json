@@ -4329,7 +4329,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" poate conține doar nume nevide.",
         "An object trigger must name an \"event\" — one of: %s": "Un declanșator de obiect trebuie să indice un \"event\" — unul dintre: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Eveniment de declanșator necunoscut \"%s\". Motorul emite: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Domeniul unui declanșator de obiect indică o singură \"property\" și o singură \"value\" scalară, de exemplu {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Domeniul unui declanșator de obiect indică o singură \"property\" și o singură \"value\" scalară, de exemplu {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" nevalidă — se aștepta una dintre: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" nevalid — se aștepta unul dintre: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginează după UUID și nu poate fi combinat cu %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

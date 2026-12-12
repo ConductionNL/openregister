@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" dastga cuntegnair mo nums betg vids.",
         "An object trigger must name an \"event\" — one of: %s": "In trigger d'object sto numnar in \"event\" — in da: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Eveniment da trigger nunenconuschent \"%s\". Il motor lantscha: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "La sfera d'in trigger d'object numna ina suletta \"property\" ed ina suletta \"value\" scalara, per exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "La sfera d'in trigger d'object numna ina suletta \"property\" ed ina suletta \"value\" scalara, per exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" nunvalida — spetgà in da: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" nunvalid — spetgà in da: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina tenor UUID e na po betg vegnir cumbinà cun %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

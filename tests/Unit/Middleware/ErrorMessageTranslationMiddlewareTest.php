@@ -68,6 +68,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
+					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
 					'Unknown trigger event "%s". The engine fires: %s.' => 'Onbekende triggergebeurtenis "%s". De engine kent: %s.',
 					'An object trigger must name an "event" — one of: %s' => 'Een objecttrigger moet een "event" opgeven — een van: %s',
 					'A webhook response "status" must be a whole number from 200 to 599.' => 'Een webhookantwoord "status" moet een geheel getal van 200 tot en met 599 zijn.',
@@ -2595,4 +2596,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A series visibility/chartType or cursor-conflict refusal reads Dutch, with the value it carries (#1904).
+	 *
+	 * @return void
+	 */
+	public function testASeriesOrCursorConflictRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '_cursor pages by UUID and cannot be combined with _page'], 400));
+		$this->assertSame('_cursor bladert op UUID en kan niet worden gecombineerd met _page', $out->getData()['error']);
+	}//end testASeriesOrCursorConflictRefusalIsTranslated()
+
+	/**
+	 * The series visibility/chartType and cursor-conflict refusals are templates and keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid visibility — expected one of: %s',
+			'Invalid chartType — expected one of: %s',
+			'_cursor pages by UUID and cannot be combined with %s',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		foreach ($keys as $key) {
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+		}
+	}//end testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue()
 }//end class

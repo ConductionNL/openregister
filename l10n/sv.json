@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" får endast innehålla namn som inte är tomma.",
         "An object trigger must name an \"event\" — one of: %s": "En objektutlösare måste ange en \"event\" — en av: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Okänd utlösarhändelse \"%s\". Motorn utlöser: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ett omfång för en objektutlösare anger en \"property\" och ett skalärt \"value\", till exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ett omfång för en objektutlösare anger en \"property\" och ett skalärt \"value\", till exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ogiltig \"visibility\" — förväntade en av: %s",
+        "Invalid chartType — expected one of: %s": "Ogiltig \"chartType\" — förväntade en av: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bläddrar efter UUID och kan inte kombineras med %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -4332,7 +4332,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" можа змяшчаць толькі непустыя імёны.",
         "An object trigger must name an \"event\" — one of: %s": "Трыгер аб’екта павінен указваць \"event\" — адну з: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Невядомая падзея трыгера \"%s\". Рухавік генеруе: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Вобласць трыгера аб’екта ўказвае адно \"property\" і адно скалярнае \"value\", напрыклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Вобласць трыгера аб’екта ўказвае адно \"property\" і адно скалярнае \"value\", напрыклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Недапушчальнае значэнне \"visibility\" — чакаецца адно з: %s",
+        "Invalid chartType — expected one of: %s": "Недапушчальнае значэнне \"chartType\" — чакаецца адно з: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor разбівае на старонкі па UUID і не можа спалучацца з %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

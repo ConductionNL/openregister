@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "Το \"%s\" μπορεί να περιέχει μόνο μη κενά ονόματα.",
         "An object trigger must name an \"event\" — one of: %s": "Ένας ενεργοποιητής αντικειμένου πρέπει να ορίζει ένα \"event\" — ένα από: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Άγνωστο συμβάν ενεργοποιητή \"%s\". Η μηχανή εκπέμπει: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Το εύρος ενός ενεργοποιητή αντικειμένου ορίζει μία \"property\" και μία βαθμωτή \"value\", για παράδειγμα {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Το εύρος ενός ενεργοποιητή αντικειμένου ορίζει μία \"property\" και μία βαθμωτή \"value\", για παράδειγμα {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Μη έγκυρη τιμή \"visibility\" — αναμενόταν μία από: %s",
+        "Invalid chartType — expected one of: %s": "Μη έγκυρη τιμή \"chartType\" — αναμενόταν μία από: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "Το _cursor σελιδοποιεί κατά UUID και δεν μπορεί να συνδυαστεί με %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

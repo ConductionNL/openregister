@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" darf nur nicht leere Namen enthalten.",
         "An object trigger must name an \"event\" — one of: %s": "Ein Objekt-Auslöser muss ein \"event\" angeben — eines von: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Unbekanntes Auslöser-Ereignis \"%s\". Die Engine löst aus: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ein Bereich (\"scope\") eines Objekt-Auslösers nennt genau eine \"property\" und einen skalaren \"value\", zum Beispiel {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ein Bereich (\"scope\") eines Objekt-Auslösers nennt genau eine \"property\" und einen skalaren \"value\", zum Beispiel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ungültige \"visibility\" — erwartet wird eine von: %s",
+        "Invalid chartType — expected one of: %s": "Ungültiger \"chartType\" — erwartet wird einer von: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor blättert nach UUID und kann nicht mit %s kombiniert werden"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

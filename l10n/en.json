@@ -4325,7 +4325,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" holds only non-blank names.",
         "An object trigger must name an \"event\" — one of: %s": "An object trigger must name an \"event\" — one of: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Unknown trigger event \"%s\". The engine fires: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Invalid visibility — expected one of: %s",
+        "Invalid chartType — expected one of: %s": "Invalid chartType — expected one of: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pages by UUID and cannot be combined with %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

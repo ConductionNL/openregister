@@ -4326,7 +4326,10 @@
         "\"%s\" holds only non-blank names.": "\"%s\" só pode conter nomes não vazios.",
         "An object trigger must name an \"event\" — one of: %s": "Um acionador de objeto tem de indicar um \"event\" — um de: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Evento de acionador desconhecido \"%s\". O motor emite: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "O âmbito de um acionador de objeto indica uma única \"property\" e um único \"value\" escalar, por exemplo {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "O âmbito de um acionador de objeto indica uma única \"property\" e um único \"value\" escalar, por exemplo {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" inválida — esperado um de: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" inválido — esperado um de: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina por UUID e não pode ser combinado com %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

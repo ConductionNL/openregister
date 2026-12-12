@@ -4335,7 +4335,10 @@
         "\"%s\" holds only non-blank names.": "Ní féidir ach ainmneacha nach bhfuil bán a bheith i \"%s\".",
         "An object trigger must name an \"event\" — one of: %s": "Ní mór do thruicear oibiachta \"event\" a ainmniú — ceann de: %s",
         "Unknown trigger event \"%s\". The engine fires: %s.": "Imeacht truicir anaithnid \"%s\". Lasann an t-inneall: %s.",
-        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ainmníonn raon truicir oibiachta \"property\" amháin agus \"value\" scálach amháin, mar shampla {\"property\": \"caseType\", \"value\": \"<uuid>\"}."
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ainmníonn raon truicir oibiachta \"property\" amháin agus \"value\" scálach amháin, mar shampla {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" neamhbhailí — bhíothas ag súil le ceann de: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" neamhbhailí — bhíothas ag súil le ceann de: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "Déanann _cursor leathanú de réir UUID agus ní féidir é a chur le %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {
