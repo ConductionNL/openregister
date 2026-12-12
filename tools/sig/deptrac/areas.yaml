@@ -4724,6 +4724,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ExportHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ExportHandlerMappers[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ExportSlugMaps[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/FetchHandler[.]php$'
@@ -5295,6 +5297,8 @@ deptrac:
           value: 'lib/Controller/Support/HardeningControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/HardeningStatementControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/HeldGrantApplier[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MergeControllerServices[.]php$'
         - type: directory
