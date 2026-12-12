@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" sto esser ina glista da dumbers entirs 0-6.",
         "\"days\" entries must be integers 0-6.": "Las endataziuns da \"days\" ston esser dumbers entirs 0-6.",
         "A feed token must name the schema or view it covers.": "In token da feed sto numnar il schema u la vista ch'el cuvra.",
-        "A logged-in user is required to mint a calendar feed token.": "Per crear in token da feed da chalender sto in utilisader esser annunzià."
+        "A logged-in user is required to mint a calendar feed token.": "Per crear in token da feed da chalender sto in utilisader esser annunzià.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" sto esser in object da tip da nodo a dretg.",
+        "Each address allowlist must be a list of addresses and ranges.": "Mintga glista d'adressas permessas sto esser ina glista d'adressas e da secturs.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor sto esser vid per l'emprima pagina u esser il _nextCursor da la pagina precedenta",
+        "A logged-in user is required to register a series": "Per registrar ina seria è in utilisader annunzià necessari",
+        "seriesKey is required to register a series": "seriesKey è necessari per registrar ina seria",
+        "A query-backed schema may contain only one statement.": "In schema basà sin ina dumonda dastga cuntegnair mo in'instrucziun.",
+        "A query-backed schema must begin with SELECT or WITH.": "In schema basà sin ina dumonda sto cumenzar cun SELECT u WITH.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "In schema basà sin ina dumonda na dastga betg colliar placeholders; el vegn exequì sco tabella derivada.",
+        "A query is required.": "Ina dumonda è necessaria."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

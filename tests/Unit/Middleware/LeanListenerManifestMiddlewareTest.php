@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
+use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\EventDispatcher\Event;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -112,7 +113,8 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 
 	/**
 	 * Flag on with a listing dispatcher: the counts land in the distributed cache under the key of the
-	 * installed app versions, and the OpenRegister events another app listens to under the foreign key.
+	 * installed app versions, and the minimal-boot plan (the apps that listen to OpenRegister events, and the
+	 * listener counts of those events) under the plan key.
 	 *
 	 * @return void
 	 */
@@ -122,6 +124,8 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 		$versions   = ['openregister' => '1.2.3', 'dossiq' => '0.9.0'];
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->expects($this->once())->method('getAppInstalledVersions')->with(true)->willReturn($versions);
+		$appManager->method('getEnabledApps')->willReturn(['openregister', 'dossiq']);
+		$appManager->method('getAppNamespace')->willReturnMap([['openregister', 'OCA\\OpenRegister'], ['dossiq', 'OCA\\Dossiq']]);
 
 		$written = [];
 		$cache   = $this->createMock(ICache::class);
@@ -151,7 +155,13 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 					],
 					86400,
 				],
-				LeanListenerManifest::foreignKey(appVersions: $versions) => [[LeanListenerManifest::EVENTS[2]], 86400],
+				LeanMinimalPlan::key(appVersions: $versions)             => [
+					[
+						'apps'   => ['dossiq'],
+						'counts' => [LeanListenerManifest::EVENTS[2] => 1, LeanListenerManifest::EVENTS[1] => 1],
+					],
+					86400,
+				],
 			],
 			$written
 		);
