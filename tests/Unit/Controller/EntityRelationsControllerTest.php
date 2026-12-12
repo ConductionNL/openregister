@@ -507,9 +507,8 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->user);
 		$this->mapper->method('find')->willReturn($relation);
 
-		$emailLink = new \OCA\OpenRegister\Db\EmailLink();
-		// EmailLink::objectUuid defaults to null — no setter call needed.
-		$this->emailLinkMapper->method('find')->willReturn($emailLink);
+		// The link names no parent object.
+		$this->emailLinkMapper->method('parentOf')->willReturn(['objectUuid' => null, 'registerId' => null]);
 
 		$controller = $this->makeController();
 		$response = $controller->update(42);

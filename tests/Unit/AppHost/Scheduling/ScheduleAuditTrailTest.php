@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 
 use OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
@@ -40,11 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
  * @uses   \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
  * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
 class ScheduleAuditTrailTest extends TestCase {
 
@@ -54,9 +50,8 @@ class ScheduleAuditTrailTest extends TestCase {
 		$application->setUuid('app-uuid');
 		$application->setRegister('4');
 		$application->setSchema('9');
-		$release  = new ScheduleRelease($application, [], 'anna');
-		$schedule = ScheduleDescriptor::fromArray(['id' => 'nightly', 'action' => 'crm.cleanup', 'cron' => '0 2 * * *'], 0);
-		$compiled = new CompiledScheduleFlow($release, $schedule, '0 2 * * *', []);
+		$release = new ScheduleRelease($application, [], 'anna');
+		$compiled = new CompiledScheduleFlow($release, 'nightly', true, '0 2 * * *', []);
 
 		$audit = $this->createMock(ObjectAuditLineInterface::class);
 		$audit->expects($this->once())->method('recordObjectLine')->with(

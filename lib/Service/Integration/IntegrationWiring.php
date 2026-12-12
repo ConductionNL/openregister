@@ -105,6 +105,7 @@ use OCP\Federation\ICloudFederationProviderManager;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\FlowLinkPlatform;
 use OCA\OpenRegister\Service\FlowLinkService;
+use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 
 /**
  * The wiring behind IntegrationRegistrar.
