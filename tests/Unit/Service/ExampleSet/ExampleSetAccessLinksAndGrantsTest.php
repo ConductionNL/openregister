@@ -41,7 +41,16 @@ use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantServices;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectGrants;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
@@ -158,7 +167,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkService::class    => $this->linkService(mapper: $mapper),
 			AccessLinkMintGuard::class  => $this->mintGuard(),
-			ObjectSharingService::class => $this->sharingService(session: $this->session),
+			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
 	}//end setUp()
@@ -888,6 +897,27 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 
 		return $guard;
 	}//end mintGuard()
+
+	/**
+	 * The object grants port over the real sharing service, the way Core binds it.
+	 *
+	 * @param ObjectSharingService $sharing The sharing service that holds the guard.
+	 *
+	 * @return ObjectGrantsInterface
+	 */
+	private function grantsPort(ObjectSharingService $sharing): ObjectGrantsInterface {
+		return new ObjectGrants(
+			services: new GrantServices(
+				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
+				sharing: $sharing,
+				grants: $this->createMock(ObjectGrantResolverInterface::class),
+				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
+				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+			),
+			tokens: $this->createMock(TokenGrantValidator::class),
+			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)
+		);
+	}//end grantsPort()
 
 	/**
 	 * The real sharing service with the real grant guard: the owner (or an administrator) may share.

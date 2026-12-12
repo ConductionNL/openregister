@@ -5709,3 +5709,7 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Service/Rbac/GrantRequest.php,,Service,,,,,Kernel
+Service/Rbac/GrantTerms.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
+Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core

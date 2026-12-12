@@ -18,6 +18,8 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting;
+use OCA\OpenRegister\Db\MagicMapper\AccentFoldingState;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCP\IAppConfig;
@@ -104,7 +106,7 @@ class SearchBackendHandlerTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($foldable === true ? new MySQLPlatform() : new SqlitePlatform());
 
-		return new SearchBackendHandler(appConfig: $appConfig, db: $db, logger: $this->createMock(LoggerInterface::class));
+		return new SearchBackendHandler(accentFolding: new AccentFoldingState(appConfig: $appConfig, db: $db, logger: $this->createMock(LoggerInterface::class)));
 	}//end accentHandler()
 
 	/**
@@ -176,11 +178,26 @@ class SearchBackendHandlerTest extends TestCase {
 	public function testAFailingProbeReadsAsUnsupported(): void {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willThrowException(new \RuntimeException('no connection'));
-		$handler = new SearchBackendHandler(db: $db, logger: $this->createMock(LoggerInterface::class));
+		$handler = new SearchBackendHandler(accentFolding: new AccentFoldingState(appConfig: $this->createMock(IAppConfig::class), db: $db, logger: $this->createMock(LoggerInterface::class)));
 
 		$this->assertSame(
 			['enabled' => false, 'available' => false, 'reason' => MagicUnaccentProbe::REASON_UNSUPPORTED],
 			$handler->accentInsensitive()
 		);
 	}//end testAFailingProbeReadsAsUnsupported()
+	/**
+	 * The handler reads and stores the choice and asks for the reason only through the Core port.
+	 *
+	 * @return void
+	 */
+	public function testTheHandlerGoesThroughTheAccentFoldingPort(): void {
+		$port = $this->createMock(AccentFoldingStateInterface::class);
+		$port->expects($this->exactly(2))->method('unavailableReason')->willReturn('');
+		$port->expects($this->once())->method('store')->with(false);
+		$port->expects($this->once())->method('enabled')->willReturn(false);
+
+		$handler = new SearchBackendHandler(accentFolding: $port);
+
+		$this->assertSame(['enabled' => false, 'available' => true, 'reason' => ''], $handler->setAccentInsensitive(enabled: false));
+	}//end testTheHandlerGoesThroughTheAccentFoldingPort()
 }//end class

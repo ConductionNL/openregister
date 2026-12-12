@@ -195,6 +195,10 @@ deptrac:
             - type: directory
               value: 'lib/Service/Rbac/AppDeclaredVerbs[.]php$'
             - type: directory
+              value: 'lib/Service/Rbac/GrantRequest[.]php$'
+            - type: directory
+              value: 'lib/Service/Rbac/GrantTerms[.]php$'
+            - type: directory
               value: 'lib/Service/Registers/RegisterCacheHandlerInterface[.]php$'
             - type: directory
               value: 'lib/Service/Resilience/Sheddable[.]php$'
@@ -685,6 +689,8 @@ deptrac:
           value: 'lib/Db/Integration/[^/]*$'
         - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingSetting[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/AccentFoldingState[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/AliasedRows[.]php$'
         - type: directory
@@ -2768,8 +2774,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/GrantReportSources[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/GrantRequest[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/GrantRowSet[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GrantRowsQuery[.]php$'
@@ -2777,8 +2781,6 @@ deptrac:
           value: 'lib/Service/Rbac/GrantRuleFit[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GrantServices[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/GrantTerms[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/GrantedPrincipal[.]php$'
         - type: directory
