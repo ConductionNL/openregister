@@ -55,3 +55,4 @@
 - 2026-12-12T18:39:39Z run start (lease app-widget-kit-6); WIDGET-KIT still DONE; OVERFLOW run start
 - 2026-12-12T18:42:43Z MERGED hermiq#2355 (d818fd35, [skip ci]): AgentDetail agent-tool-activity had layout id 11 like agent-eval-baseline; CnDashboardGrid keys cells + finds GridStack nodes by id, so the late visibleWhen cell was drawn over agent-core (cov-pw-n5 NOTE). Id -> 15 + vitest unique layout/band ids per page (red before). Not live. CnDashboardGrid itself not at fault
 - 2026-12-12T18:51:49Z PR nextcloud-vue#3542 (MERGE PLEASE): validateManifest warns when grid items of one page share an id; jest 25086 green, mutant red
+- 2026-12-12T18:53:03Z MERGED planninq#1601 (5e9b9850, [skip ci], spec only): add-a-comment-to-a-task follows the shared CnNotesTab row (comment icon, name, full date/time; no avatar) per cov-pw-n10 18:23Z NOTE
