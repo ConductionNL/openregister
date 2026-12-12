@@ -742,6 +742,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkUpsertSql[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicCatalogueCache[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnAdder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicColumnDefaults[.]php$'

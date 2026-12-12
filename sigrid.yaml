@@ -387,6 +387,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicBulkHandler[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkSaveGroup[.]php"
       - ".*/lib/Db/MagicMapper/MagicBulkUpsertSql[.]php"
+      - ".*/lib/Db/MagicMapper/MagicCatalogueCache[.]php"
       - ".*/lib/Db/MagicMapper/MagicColumnAdder[.]php"
       - ".*/lib/Db/MagicMapper/MagicColumnDefaults[.]php"
       - ".*/lib/Db/MagicMapper/MagicColumnDrift[.]php"
