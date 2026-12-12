@@ -39,7 +39,6 @@ Library major N SHALL send `API-Version: N` on every request. On first use it SH
 - **GIVEN** an instance that declares contract 1 withdrawn with successor 2
 - **WHEN** a developer's service on library 1.x calls `objects.get('zaken', 'zaak', id)`
 - **THEN** the library raises `ContractWithdrawn` with `successorVersion` `2`
-- @e2e exclude {the typed error is the library's (task 2.1); the instance's 410 with the successor is covered by tests/e2e/ci/api-surface.spec.ts}
 
 ### Requirement: A developer generates typed models for one register
 
@@ -50,7 +49,6 @@ Each library SHALL offer a `generate` command that reads `GET /api/versions/{N}/
 - **GIVEN** a developer ran `npx @conduction/openregister-client generate --register zaken --out src/or-types.ts`
 - **WHEN** they read `zaak.omschrijvingg` from the result of `objects.get<Zaak>('zaken', 'zaak', id)`
 - **THEN** `tsc` reports that `omschrijvingg` does not exist on `Zaak`
-- @e2e exclude {specified only; a compile-time check, task 2.2 adds the compile test in the library repository}
 
 ### Requirement: The caller record names the client library
 
@@ -79,4 +77,3 @@ The `api-test-coverage` workflow SHALL install the latest published release of e
 - **GIVEN** a pull request that renames `/api/objects/{register}/{schema}/{id}/audit-trails`
 - **WHEN** the `api-test-coverage` workflow runs
 - **THEN** the contract suite of `@conduction/openregister-client` fails on the audit call and the workflow is red
-- @e2e exclude {a CI check, not a page; task 1.3 adds the step to .github/workflows/api-test-coverage.yml}

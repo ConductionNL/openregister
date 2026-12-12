@@ -57,6 +57,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object %s not found' => 'Object %s niet gevonden',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
+					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
+					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
 					'title' => 'titel',
 				];
@@ -153,6 +155,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
 		$this->assertSame($longer, $out->getData()['error']);
 	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A refusal that lists its values after a fixed sentence (#1904) reads Dutch with
+	 * the list kept as sent.
+	 *
+	 * @return void
+	 */
+	public function testAListedValueRefusalCarriesItsList(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Unknown link kind: foo, bar.'], 422));
+		$this->assertSame('Onbekende soort koppeling: foo, bar.', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'You may not change these fields on this view: owner, isPublic'], 403));
+		$this->assertSame('Je mag deze velden van deze weergave niet wijzigen: owner, isPublic', $out->getData()['error']);
+	}//end testAListedValueRefusalCarriesItsList()
 
 	/**
 	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a
@@ -469,6 +485,75 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The last fixed 4xx refusals of #1904 (the counts shape and the activity object
+	 * parameter) are keys in every backend locale, translated everywhere but English.
+	 *
+	 * @return void
+	 */
+	public function testTheCountsAndActivityObjectRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'counts must be an array of { register, schema, filter? } entries',
+			'object query param must be in the form {register}/{schema}/{id}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+					$this->assertStringContainsString('register, schema', str_replace('}/{', ', ', $translations[$key]), basename($file));
+				}
+			}
+		}
+	}//end testTheCountsAndActivityObjectRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The object API, consistency repair, permissions audit, revert, schema migration,
+	 * selectielijst, settings, transfer, webhook and configuration fetch refusals are keys
+	 * in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "plan" array is required',
+			'Both "property" and "to" are required',
+			'Configuration has no source URL',
+			'Configuration is not from a remote source',
+			'Failed to initiate transfer.',
+			'Failed to list webhooks',
+			'Failed to retrieve webhook logs',
+			'Interval must be 0 (disabled) or at least 300 seconds (5 minutes)',
+			'Invalid config',
+			'Invalid migration plan',
+			'Missing provider',
+			'Must specify either datetime, auditTrailId, or version',
+			'Name the check whose finding this repairs.',
+			'POST on presence only departs, with _method=DELETE',
+			'Send the selectielijst as an uploaded "file", or inline as "contents" with a "filename"',
+			'The auditor group is not available',
+			'_upsertOn and _failIfExists ask opposite things; send one of them.',
+			'accentInsensitive must be true or false.',
+			'format must be csv or json, and level group or user',
+			'geocode requires either ?q=<address> or ?lon=&lat=',
+			'include must be a list of relationRows, incoming or files.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSettingsMigrationAndWebhookRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The calculation, configuration, contact, deleted-object, flow, mapping, message
 	 * dispatch, names, OpenAPI, purpose, quality audit and record export refusals are keys
 	 * in every backend locale, translated everywhere but English (#1904).
@@ -641,6 +726,35 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheTrashRedactionAndAnonymisationRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The sync record, MCP, API token, rate-limit and malware scan
+	 * refusals are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'No %s token provided',
+			'No OAuth authorization server is configured for the MCP endpoint',
+			'This source has no such record',
+			'Too many requests',
+			'Upload refused: archive member "%s" could not be scanned (%s)',
+			'Upload refused: malware found in "%s" (%s)',
+			'resolutions must be a list of {recordId, action}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSyncMcpAndMalwareRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The archival (destruction list, nomination, classification) and whole-base import
@@ -1358,4 +1472,115 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$this->assertSame([$findings, $findings], [$ok->getData(), $broken->getData()]);
 	}//end testFindingsOutsideARefusalOrWithABrokenTranslatorStay()
+
+	/**
+	 * The refusals services throw (rights on shares, bundles, ownership, deny lists, read
+	 * states, watchers and notifications; file names, versions and locks; register delete,
+	 * schema resolution and new-object identity) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalsServicesThrowAreInEveryCatalogue(): void {
+		$keys  = [
+			'Only the creator of a share may renew it.',
+			'Only a live outgoing share can be renewed.',
+			'This bundle would change a register you may not manage',
+			'This bundle would change a schema you may not manage',
+			'Only an administrator may install a bundle that seeds objects',
+			'Only the owner or an administrator may change the deny list of this object',
+			'The right to manage grants does not let its holder grant access to itself',
+			'Emergency access is already held on this record and cannot be extended beyond the administered limit',
+			'Only somebody who may edit this record can take ownership of it',
+			'Only somebody who may assign every related record can assign this record with its related records',
+			'Only somebody who may edit every related record can take ownership of this record with its related records',
+			'Only a system operation can hand a record to the system',
+			'The right to manage grants does not let its holder name its own group as the owner',
+			'Only an administrator, or somebody holding assign on this record, may assign it to somebody else',
+			'A read state is private to the user it belongs to',
+			'A read state needs a signed-in user',
+			'This object cannot carry a read state',
+			'This object cannot be watched',
+			'Only a user who may edit this object can see who follows it',
+			'The object\'s schema could not be read, so its update right cannot be asked',
+			'That notification is not yours',
+			'Clearing a notification needs a signed-in user',
+			'File name contains invalid characters',
+			'Source file not found',
+			'File versioning is not enabled on this instance',
+			'Invalid version ID format',
+			'Version not found',
+			'Only the lock owner or an admin can unlock this file',
+			'Only administrators can force-unlock files',
+			'Cannot delete register: objects are still attached.',
+			'Schema could not be resolved for this object; provide a valid register/schema.',
+			'An identifier of only digits names a stored object by its id and cannot be the uuid of a new object.',
+			'No id given to delete',
+			'@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheRefusalsServicesThrowAreInEveryCatalogue()
+
+	/**
+	 * The relation-decision shape, draft, condition-group (_where), task, checklist,
+	 * portal-task upload, view and object-folder refusals services throw are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheTaskConditionAndViewRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Invalid skipAnonymization shape: must be a boolean',
+			'The decision contradicts skipAnonymization',
+			'Invalid bases shape: must be null or array of strings',
+			'Invalid bases shape: array elements must be strings',
+			'Invalid decisionNote shape: must be a string or null',
+			'This draft has already left draft.',
+			'_where must be a condition group.',
+			'_where is not valid JSON for a condition group.',
+			'A condition group needs a "type" of "AND" or "OR".',
+			'A condition group needs a non-empty "children" list.',
+			'A condition must be a group or a leaf.',
+			'A condition leaf needs a "field".',
+			'A condition leaf needs a "value".',
+			'A task trigger needs a source and a reason.',
+			'A text field takes text.',
+			'A task relation requires both a role and an objectUuid.',
+			'The checklist must be a typed array of {id, label, description, checked} items, not a string containing JSON.',
+			'The checklist must be a typed array of {id, label, description, checked} items.',
+			'Every checklist item requires an id and a label.',
+			'A task is blocked while the task it names in blockedBy is open. Name that task in blockedBy; the blocked state cannot be written.',
+			'A task cannot wait on itself.',
+			'No such task.',
+			'No such portal task.',
+			'This task requires at least one file (uploadRequired).',
+			'This task is anchored to no case object, so a file has nowhere to land.',
+			'Every uploaded file needs a name.',
+			'View not found or access denied',
+			'The object has no folder',
+			'Not a folder',
+			'Not found in this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheTaskConditionAndViewRefusalsAreInEveryCatalogue()
 }//end class

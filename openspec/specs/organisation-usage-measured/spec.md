@@ -31,11 +31,9 @@ measured it, and SHALL report null, never 0, for a figure it cannot measure.
 
 - **WHEN** an organisation is serialised outside the single read
 - **THEN** `usage.storage`, `usage.bandwidth` and `usage.requests` are null
-- @e2e exclude a serialisation property of the list JSON; the Organisations page shows no usage; PHPUnit OrganisationTest::testJsonSerializeUsageStructure
 
 #### Scenario: A refused organisation is not measured
 
 - **GIVEN** a viewer without access to the organisation
 - **WHEN** they read it
 - **THEN** the response is 403 and nothing is measured
-- @e2e exclude an API refusal of GET /api/organisations/{uuid}; "nothing is measured" is only observable on the usage service; PHPUnit OrganisationControllerTest::testShowReturnsForbiddenWhenNoAccess and OrganisationControllerTest::testShowDoesNotMeasureWhenNoAccess
