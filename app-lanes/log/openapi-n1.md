@@ -3,3 +3,4 @@
 - 2026-12-12T12:37:11Z MERGED versioniq#994 (coordinator)
 - 2026-12-12T13:00:59Z RECHECK nothing to do: openapi.json valid (redocly) on development for shillinq, keepiq, versioniq; shillinq documents its OpenRegister register like dossiq; keepiq/versioniq do not store in OpenRegister. main lacks it for shillinq/keepiq until the release window (not ours to push). DONE
 - 2026-12-12T14:00:04Z RECHECK nothing to do: openapi.json 3.0.3 on development for shillinq (344 paths), keepiq (239), versioniq (82); shillinq and keepiq main still have none until the release window (not ours). DONE
+- 2026-12-12T15:02:58Z RECHECK nothing to do: openapi.json 3.0.3 still valid (redocly) on development for shillinq (344 paths), keepiq (239), versioniq (82); no PR needed. DONE
