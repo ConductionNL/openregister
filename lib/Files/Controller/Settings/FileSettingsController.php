@@ -33,7 +33,7 @@ use Exception;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Service\File\DocumentStore;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -104,9 +104,9 @@ class FileSettingsController extends Controller {
 	/**
 	 * Where the documents live; null leaves `documentStore` out of the file settings.
 	 *
-	 * @var DocumentStore|null
+	 * @var DocumentStoreInterface|null
 	 */
-	private readonly ?DocumentStore $documentStore;
+	private readonly ?DocumentStoreInterface $documentStore;
 
 	/**
 	 * Whether uploads can be scanned for malware; null leaves the state out.
