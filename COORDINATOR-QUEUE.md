@@ -14768,3 +14768,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:23Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main d6eceee0, gates green), left: nothing, awaiting lander [skip ci]
 - 2026-12-12T22:26Z or-unit-U08 paused: 113 unit PRs open [skip ci]
 - 2026-12-12T22:27Z or-unit-U02 size-other: PR 15409 files lib/Mcp/BuiltIn/SchemaDerivedToolProvider.php lib/Controller/CredentialOauth2Controller.php lib/Repair/EnsureTaskKeyUniqueIndex.php php size>15 21.02% -> 20.95% [skip ci]
+- 2026-12-12T22:28Z or-unit-U12 paused: 113 unit PRs open; merged main into PR 15010 to clear its conflict (dedup part superseded by #15000) [skip ci]
