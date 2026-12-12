@@ -20,3 +20,4 @@
 - 2026-12-12T07:50:08Z PR nextcloud-vue#3516 (dialog-shell 4.3 portaliq line) MERGE PLEASE. NEXT: dialog-shell 5.2 CnAddWidgetModal vs LpChooseWidget pixel check
 - 2026-12-12T07:54:19Z PR nextcloud-vue#3517 (dialog-shell 5.2: CnWidgetPicker vs LpChooseWidget measured; kinds 180, gaps 20/10 fixed; e2e red/green) MERGE PLEASE
 - 2026-12-12T08:06:20Z nextcloud-vue#3517 extended: CnDialog board header top 22 (was 18), default CnConfirmDialog measured; dialog-shell 5.2 ticked. MERGE PLEASE re-posted
+- 2026-12-12T08:06:58Z portaliq Glossary uuid NOTE (07:09Z) already fixed by portaliq#4271 (objectNameField term); nothing to do
