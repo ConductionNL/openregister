@@ -166,7 +166,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->listDestructionLists();
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame('Niet geauthenticeerd', $response->getData()['error']);
+		$this->assertSame('Not authenticated', $response->getData()['error']);
 	}
 
 	/**
@@ -178,7 +178,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->listDestructionLists();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertStringContainsString('archivaris', $response->getData()['error']);
+		$this->assertStringContainsString('archivist', $response->getData()['error']);
 	}
 
 	/**
@@ -410,7 +410,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->approveDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		$this->assertStringContainsString('andere archivaris', $response->getData()['error']);
+		$this->assertStringContainsString('different archivist', $response->getData()['error']);
 	}
 
 	/**
@@ -479,7 +479,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->rejectDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
@@ -603,7 +603,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
@@ -691,7 +691,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->releaseLegalHold('obj-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
