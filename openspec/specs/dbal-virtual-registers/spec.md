@@ -194,7 +194,6 @@ timeout and the provider's row cap.
 - **GIVEN** an administrator with a DBAL source on the municipality's permit database
 - **WHEN** a `dbal-source` schema is saved with `query: "SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id"`
 - **THEN** the schema is saved, and its objects list through `GET /api/objects/{register}/{schema}` with paging
-- @e2e exclude {specified only; task 3.2 adds the Newman case}
 
 #### Scenario: a statement that writes is refused
 

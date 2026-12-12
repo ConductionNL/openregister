@@ -238,4 +238,49 @@ final class InstanceSetLoaderTest extends TestCase {
 		$this->assertContains(['kind' => 'object', 'item' => '', 'status' => 'failed', 'error' => 'The object carries no id.'], $rows);
 		$this->assertContains(['kind' => 'object', 'item' => 'u-1', 'status' => 'loaded'], $rows);
 	}
+
+	public function testAnUnreadableFileEntryAndAFailingConfigurationKeyAreFailedRows(): void {
+		$set = $this->set();
+		$set['files']['school']['u-1'] = [['name' => '', 'content' => base64_encode('x')], ['name' => 'a.pdf', 'content' => '%%%']];
+		$set['configuration'] = ['pageSize' => 50, 'broken' => new \stdClass()];
+
+		$rows = $this->loader()->load($set);
+
+		$this->assertSame([], $this->written);
+		$this->assertSame(
+			[
+				['kind' => 'file', 'item' => 'u-1/', 'status' => 'failed', 'error' => 'The file entry is unreadable.'],
+				['kind' => 'file', 'item' => 'u-1/a.pdf', 'status' => 'failed', 'error' => 'The file entry is unreadable.'],
+			],
+			self::rowsOf($rows, 'file')
+		);
+		$config = self::rowsOf($rows, 'configuration');
+		$this->assertSame('loaded', $config[0]['status']);
+		$this->assertSame('failed', $config[1]['status']);
+		$this->assertSame('broken', $config[1]['item']);
+	}
+
+	public function testEachRegisterIsTrackedOnAConfigurationOfItsOwn(): void {
+		$tracked        = [];
+		$transfer       = $this->createMock(ConfigurationTransferInterface::class);
+		$transfer->method('importFromJson')->willReturn(['registers' => [], 'schemas' => [], 'objects' => []]);
+		$configurations = $this->createMock(ConfigurationMapperInterface::class);
+		$configurations->method('createFromArray')->willReturnCallback(
+			static function (array $data) use (&$tracked): Configuration {
+				$tracked[] = $data;
+				return new Configuration();
+			}
+		);
+		$loader = new InstanceSetLoader($transfer, $configurations, $this->createMock(ObjectFileCarrierInterface::class), $this->createMock(IAppConfig::class));
+
+		$loader->load(['format' => InstanceSetSerialiser::FORMAT, 'version' => InstanceSetSerialiser::VERSION, 'registers' => ['school' => ['info' => ['version' => '2.1.0']]]]);
+
+		$this->assertSame(
+			[[
+				'title' => 'Instance set: school', 'description' => 'Loaded from an instance set.', 'version' => '2.1.0', 'sourceType' => 'store',
+				'app' => 'openregister', 'registers' => [], 'schemas' => [], 'objects' => [],
+			]],
+			$tracked
+		);
+	}
 }

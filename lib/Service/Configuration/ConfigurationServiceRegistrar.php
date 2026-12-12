@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
@@ -447,10 +448,12 @@ final class ConfigurationServiceRegistrar {
 	 */
 	private static function buildExportHandler(ContainerInterface $container): ConfigurationExportHandler {
 		$exportHandler = new ConfigurationExportHandler(
-			schemaMapper: $container->get(SchemaMapperInterface::class),
-			registerMapper: $container->get(RegisterMapperInterface::class),
-			objectEntityMapper: $container->get(MagicMapperInterface::class),
-			configurationMapper: $container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
+			mappers: new ExportHandlerMappers(
+				schemas: $container->get(SchemaMapperInterface::class),
+				registers: $container->get(RegisterMapperInterface::class),
+				objects: $container->get(ObjectReaderInterface::class),
+				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
+			),
 			mappingMapper: $container->get(MappingMapper::class),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			readableObjects: $container->get(ReadableExportObjects::class)
