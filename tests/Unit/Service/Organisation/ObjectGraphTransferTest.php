@@ -33,6 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\CopyPayload;
+use OCA\OpenRegister\Service\Organisation\GraphTransferJournal;
+use OCA\OpenRegister\Service\Organisation\GraphTransferPorts;
+use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
 use OCA\OpenRegister\Service\Relation\AffectedSet;
@@ -234,13 +237,8 @@ class ObjectGraphTransferTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 
 		return new ObjectGraphTransfer(
-			objects: $this->objects,
-			graphs: $this->graphs,
-			organisations: $this->organisations,
-			schemas: $schemas,
-			audit: $this->audit,
-			db: $this->db,
-			userSession: $session
+			ports: new GraphTransferPorts(objects: $this->objects, graphs: $this->graphs, organisations: $this->organisations, schemas: $schemas),
+			journal: new GraphTransferJournal(audit: $this->audit, db: $this->db, userSession: $session)
 		);
 	}//end transfer()
 
@@ -250,7 +248,7 @@ class ObjectGraphTransferTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePreviewListsEveryObjectWithItsPolicy(): void {
-		$plan = $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+		$plan = $this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES));
 
 		$this->assertSame(self::CASE, $plan['root']);
 		$this->assertSame(self::ORG_A, $plan['source']);
@@ -258,10 +256,10 @@ class ObjectGraphTransferTest extends TestCase {
 		$policies = array_column($plan['objects'], 'policy', 'uuid');
 		$this->assertSame([self::CASE => 'move', self::DOC => 'move', self::NOTE => 'drop', self::PARTY => 'copy'], $policies);
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $plan['digest']);
-		$this->assertSame($plan['digest'], $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES)['digest']);
+		$this->assertSame($plan['digest'], $this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES))['digest']);
 		$this->assertNotSame(
 			$plan['digest'],
-			$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['10' => 'copy'] + self::POLICIES)['digest']
+			$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['10' => 'copy'] + self::POLICIES))['digest']
 		);
 	}
 
@@ -275,7 +273,7 @@ class ObjectGraphTransferTest extends TestCase {
 		$this->expectExceptionCode(400);
 		$this->expectExceptionMessage('11');
 
-		$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['10' => 'move', '12' => 'copy']);
+		$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['10' => 'move', '12' => 'copy']));
 	}
 
 	/**
@@ -288,7 +286,7 @@ class ObjectGraphTransferTest extends TestCase {
 		$this->expectExceptionCode(400);
 		$this->expectExceptionMessage(self::PARTY);
 
-		$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['12' => 'move'] + self::POLICIES);
+		$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: ['12' => 'move'] + self::POLICIES));
 	}
 
 	/**
@@ -305,7 +303,7 @@ class ObjectGraphTransferTest extends TestCase {
 		];
 		foreach ($cases as [$target, $policies, $status]) {
 			try {
-				$this->transfer()->preview(root: $this->entities[self::CASE], target: $target, policies: $policies);
+				$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: $target, policies: $policies));
 				$this->fail('Expected a refusal for target '.$target);
 			} catch (ObjectGraphTransferRefusal $e) {
 				$this->assertSame($status, $e->getCode(), $e->getMessage());
@@ -328,7 +326,7 @@ class ObjectGraphTransferTest extends TestCase {
 
 		foreach ([400, 403] as $status) {
 			try {
-				$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+				$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES));
 				$this->fail('Expected a refusal');
 			} catch (ObjectGraphTransferRefusal $e) {
 				$this->assertSame($status, $e->getCode());
@@ -360,7 +358,7 @@ class ObjectGraphTransferTest extends TestCase {
 		);
 		$this->objects = $objects;
 
-		$plan = $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+		$plan = $this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES));
 
 		$this->assertSame([self::CASE, self::DOC, self::NOTE, self::PARTY], array_column($plan['objects'], 'uuid'));
 		$this->assertNotContains($external, $read, 'an external address is never read as an object');
@@ -396,7 +394,7 @@ class ObjectGraphTransferTest extends TestCase {
 			$this->objects = $objects;
 
 			try {
-				$this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES);
+				$this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES));
 				$this->fail('Expected a refusal when the read '.$how);
 			} catch (ObjectGraphTransferRefusal $e) {
 				$this->assertSame(403, $e->getCode(), $how);
@@ -417,7 +415,7 @@ class ObjectGraphTransferTest extends TestCase {
 
 		foreach (['', str_repeat('0', 64)] as $approval) {
 			try {
-				$this->transfer()->transfer(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES, approval: $approval);
+				$this->transfer()->transfer(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES), approval: $approval);
 				$this->fail('Expected a refusal');
 			} catch (ObjectGraphTransferRefusal $e) {
 				$this->assertSame(409, $e->getCode());
@@ -431,7 +429,7 @@ class ObjectGraphTransferTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheApprovedTransferMovesCopiesDropsAndAuditsBothOrganisations(): void {
-		$approval = $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES)['digest'];
+		$approval = $this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES))['digest'];
 
 		$saves = [];
 		$copy = $this->entity(uuid: '55555555-5555-4555-8555-555555555555', schema: '12', organisation: self::ORG_B, data: []);
@@ -451,7 +449,7 @@ class ObjectGraphTransferTest extends TestCase {
 			}
 		);
 
-		$done = $this->transfer()->transfer(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES, approval: $approval);
+		$done = $this->transfer()->transfer(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES), approval: $approval);
 
 		$this->assertSame([self::CASE, self::DOC], $done['moved']);
 		$this->assertSame([['from' => self::PARTY, 'to' => '55555555-5555-4555-8555-555555555555']], $done['copied']);
@@ -481,7 +479,7 @@ class ObjectGraphTransferTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteRollsBack(): void {
-		$approval = $this->transfer()->preview(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES)['digest'];
+		$approval = $this->transfer()->preview(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES))['digest'];
 		$this->objects->method('saveObject')->willThrowException(new DbException('disk full'));
 		$this->db->expects($this->once())->method('rollBack');
 		$this->db->expects($this->never())->method('commit');
@@ -489,6 +487,6 @@ class ObjectGraphTransferTest extends TestCase {
 
 		$this->expectException(DbException::class);
 
-		$this->transfer()->transfer(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES, approval: $approval);
+		$this->transfer()->transfer(request: new GraphTransferRequest(root: $this->entities[self::CASE], target: self::ORG_B, policies: self::POLICIES), approval: $approval);
 	}
 }

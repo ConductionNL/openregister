@@ -112,7 +112,7 @@ class ArchiveMemberEnumerator {
 			return $walk->listing;
 		}
 
-		$this->walk(zip: $zip, prefix: '', depth: 1, walk: $walk);
+		$this->walk(level: new ArchiveLevel(zip: $zip, walk: $walk));
 		$zip->close();
 
 		return $walk->listing;
@@ -158,21 +158,18 @@ class ArchiveMemberEnumerator {
 	/**
 	 * List one archive's members into the walk; false when a bound stopped it.
 	 *
-	 * @param ZipArchive  $zip    The open archive.
-	 * @param string      $prefix The path of the archive inside the outer one, with a trailing slash, or ''.
-	 * @param int         $depth  1 for the outer archive.
-	 * @param ArchiveWalk $walk   The running totals and the listing.
+	 * @param ArchiveLevel $level The archive, its place and the walk.
 	 *
 	 * @return bool
 	 */
-	private function walk(ZipArchive $zip, string $prefix, int $depth, ArchiveWalk $walk): bool {
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$stat = $zip->statIndex($index);
+	private function walk(ArchiveLevel $level): bool {
+		for ($index = 0; $index < $level->zip->numFiles; $index++) {
+			$stat = $level->zip->statIndex($index);
 			if ($stat === false || str_ends_with((string) $stat['name'], '/') === true) {
 				continue;
 			}
 
-			if ($this->member(zip: $zip, stat: $stat, prefix: $prefix, depth: $depth, walk: $walk) === false) {
+			if ($this->member(level: $level, stat: $stat) === false) {
 				return false;
 			}
 		}
@@ -183,23 +180,20 @@ class ArchiveMemberEnumerator {
 	/**
 	 * List one member, and open it when it is a nested zip; false when a bound stopped the walk.
 	 *
-	 * @param ZipArchive           $zip    The open archive.
-	 * @param array<string, mixed> $stat   The member's statIndex() entry.
-	 * @param string               $prefix The archive's path prefix.
-	 * @param int                  $depth  The archive's depth.
-	 * @param ArchiveWalk          $walk   The running totals and the listing.
+	 * @param ArchiveLevel         $level The archive the member is in.
+	 * @param array<string, mixed> $stat  The member's statIndex() entry.
 	 *
 	 * @return bool
 	 */
-	private function member(ZipArchive $zip, array $stat, string $prefix, int $depth, ArchiveWalk $walk): bool {
+	private function member(ArchiveLevel $level, array $stat): bool {
 		$name       = (string) $stat['name'];
-		$path       = $prefix.$name;
+		$path       = $level->prefix.$name;
 		$size       = (int) ($stat['size'] ?? 0);
 		$compressed = (int) ($stat['comp_size'] ?? 0);
 
-		$walk->members++;
-		if ($walk->members > $walk->bounds->maxMembers) {
-			$walk->listing->stop(bound: 'maxMembers', member: $path);
+		$level->walk->members++;
+		if ($level->walk->members > $level->walk->bounds->maxMembers) {
+			$level->walk->listing->stop(bound: 'maxMembers', member: $path);
 			return false;
 		}
 
@@ -209,56 +203,53 @@ class ArchiveMemberEnumerator {
 			'compressedSize' => $compressed,
 			'mimeType'       => '',
 			'status'         => ArchiveListing::LISTED,
-			'depth'          => $depth,
+			'depth'          => $level->depth,
 		];
 		if (self::leavesTheArchive(name: $name) === true) {
-			$walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::REFUSED]));
+			$level->walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::REFUSED]));
 			return true;
 		}
 
 		$entry['mimeType'] = $this->mimes->detectPath($name);
 		if ((int) ($stat['encryption_method'] ?? 0) !== 0) {
-			$walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::ENCRYPTED]));
+			$level->walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::ENCRYPTED]));
 			return true;
 		}
 
-		$bound = $walk->exceeds(size: $size, compressed: $compressed);
+		$bound = $level->walk->exceeds(size: $size, compressed: $compressed);
 		if ($bound !== null) {
-			$walk->listing->stop(bound: $bound, member: $path);
+			$level->walk->listing->stop(bound: $bound, member: $path);
 			return false;
 		}
 
-		$walk->listing->add(member: $entry);
+		$level->walk->listing->add(member: $entry);
 		if ($entry['mimeType'] !== self::ZIP_MIME) {
 			return true;
 		}
 
-		if ($depth + 1 > $walk->bounds->maxDepth) {
-			$walk->listing->stop(bound: 'maxDepth', member: $path);
+		if ($level->depth + 1 > $level->walk->bounds->maxDepth) {
+			$level->walk->listing->stop(bound: 'maxDepth', member: $path);
 			return false;
 		}
 
-		return $this->nested(zip: $zip, name: $name, path: $path, depth: $depth + 1, walk: $walk);
+		return $this->nested(level: $level, name: $name);
 	}//end member()
 
 	/**
 	 * Open a nested zip from a temporary copy and list its members.
 	 *
-	 * @param ZipArchive  $zip   The outer archive.
-	 * @param string      $name  The member's name in the outer archive.
-	 * @param string      $path  The member's listed path.
-	 * @param int         $depth The nested archive's depth.
-	 * @param ArchiveWalk $walk  The running totals and the listing.
+	 * @param ArchiveLevel $level The outer archive.
+	 * @param string       $name  The member's name in the outer archive.
 	 *
 	 * @return bool
 	 */
-	private function nested(ZipArchive $zip, string $name, string $path, int $depth, ArchiveWalk $walk): bool {
+	private function nested(ArchiveLevel $level, string $name): bool {
 		$copy = $this->temp->getTemporaryFile('.zip');
 		if ($copy === false) {
 			return true;
 		}
 
-		$source = $zip->getStream($name);
+		$source = $level->zip->getStream($name);
 		$target = fopen($copy, 'w');
 		if ($source === false || $target === false) {
 			return true;
@@ -273,7 +264,7 @@ class ArchiveMemberEnumerator {
 			return true;
 		}
 
-		$complete = $this->walk(zip: $inner, prefix: $path.'/', depth: $depth, walk: $walk);
+		$complete = $this->walk(level: $level->inner(zip: $inner, path: $level->prefix.$name));
 		$inner->close();
 
 		return $complete;
