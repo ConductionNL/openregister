@@ -3884,7 +3884,10 @@
         "Failed to generate import template: %s": "Не вдалося створити шаблон імпорту: %s",
         "URL is not allowed: %s": "URL не дозволено: %s",
         "The view cannot be shared this way: %s": "Цим поданням не можна поділитися таким чином: %s",
-        "You may not change these fields on this view: %s": "Ви не можете змінювати ці поля цього подання: %s"
+        "You may not change these fields on this view: %s": "Ви не можете змінювати ці поля цього подання: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts має бути масивом записів { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Параметр запиту object має мати вигляд {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Не вдався GET-запит за URL: %s %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

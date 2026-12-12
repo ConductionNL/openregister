@@ -3881,7 +3881,10 @@
         "Failed to generate import template: %s": "Șablonul de import nu a putut fi generat: %s",
         "URL is not allowed: %s": "URL-ul nu este permis: %s",
         "The view cannot be shared this way: %s": "Vizualizarea nu poate fi partajată în acest mod: %s",
-        "You may not change these fields on this view: %s": "Nu puteți modifica aceste câmpuri ale acestei vizualizări: %s"
+        "You may not change these fields on this view: %s": "Nu puteți modifica aceste câmpuri ale acestei vizualizări: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts trebuie să fie un array de intrări { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Parametrul de interogare object trebuie să aibă forma {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Apelul GET către URL a eșuat: %s %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

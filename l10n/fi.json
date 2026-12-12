@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Tuontimallin luominen epäonnistui: %s",
         "URL is not allowed: %s": "URL-osoite ei ole sallittu: %s",
         "The view cannot be shared this way: %s": "Näkymää ei voi jakaa tällä tavalla: %s",
-        "You may not change these fields on this view: %s": "Et saa muuttaa näitä tämän näkymän kenttiä: %s"
+        "You may not change these fields on this view: %s": "Et saa muuttaa näitä tämän näkymän kenttiä: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts on oltava taulukko { register, schema, filter? } -merkintöjä",
+        "object query param must be in the form {register}/{schema}/{id}": "Kyselyparametrin object on oltava muotoa {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET-kutsu URL-osoitteeseen epäonnistui: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

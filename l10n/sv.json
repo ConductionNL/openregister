@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Det gick inte att skapa importmallen: %s",
         "URL is not allowed: %s": "URL:en är inte tillåten: %s",
         "The view cannot be shared this way: %s": "Vyn kan inte delas på det här sättet: %s",
-        "You may not change these fields on this view: %s": "Du får inte ändra de här fälten i den här vyn: %s"
+        "You may not change these fields on this view: %s": "Du får inte ändra de här fälten i den här vyn: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts måste vara en array med { register, schema, filter? }-poster",
+        "object query param must be in the form {register}/{schema}/{id}": "Frågeparametern object måste ha formen {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET-anrop till url misslyckades: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

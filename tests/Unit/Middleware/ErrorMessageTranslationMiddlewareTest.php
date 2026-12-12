@@ -485,6 +485,31 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The last fixed 4xx refusals of #1904 (the counts shape and the activity object
+	 * parameter) are keys in every backend locale, translated everywhere but English.
+	 *
+	 * @return void
+	 */
+	public function testTheCountsAndActivityObjectRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'counts must be an array of { register, schema, filter? } entries',
+			'object query param must be in the form {register}/{schema}/{id}',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+					$this->assertStringContainsString('register, schema', str_replace('}/{', ', ', $translations[$key]), basename($file));
+				}
+			}
+		}
+	}//end testTheCountsAndActivityObjectRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The object API, consistency repair, permissions audit, revert, schema migration,
 	 * selectielijst, settings, transfer, webhook and configuration fetch refusals are keys
 	 * in every backend locale, translated everywhere but English (#1904).

@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Ekki tókst að búa til innflutningssniðmát: %s",
         "URL is not allowed: %s": "Slóðin er ekki leyfð: %s",
         "The view cannot be shared this way: %s": "Ekki er hægt að deila sýninni á þennan hátt: %s",
-        "You may not change these fields on this view: %s": "Þú mátt ekki breyta þessum svæðum í þessari sýn: %s"
+        "You may not change these fields on this view: %s": "Þú mátt ekki breyta þessum svæðum í þessari sýn: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts verður að vera fylki af { register, schema, filter? }-færslum",
+        "object query param must be in the form {register}/{schema}/{id}": "Fyrirspurnarfæribreytan object verður að vera á forminu {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET-kall á slóð mistókst: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
