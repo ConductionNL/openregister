@@ -14,3 +14,4 @@
 - 2026-12-12T14:13:15Z perf-opencatalogi-n1 PR opencatalogi#3693 category-search-register-id: the stored-category search per create passes the register's numeric id instead of the slug, so OpenRegister no longer re-resolves it and logs a warning per create (listener time about unchanged within noise; one log write less per create). phpstan/check:strict not run (phpstan dist download refused in sandbox).
 - 2026-12-12T14:13:15Z perf-opencatalogi-n1 NEXT: cache the stored categories' schema slugs across requests (forgotten on writes to the category schema, like #3686's catalogue cache) so mayDeclare does no search per create; remaining create cost is OpenRegister's (perf-create-n1).
 - 2026-12-12T14:13:15Z perf-opencatalogi-n1 END run: #3693 MERGE PLEASE queued; lease released.
+- 2026-12-12T14:30:37Z perf-opencatalogi-n1 MERGED opencatalogi#3693 (14:30Z). Next run: stored-category schema slugs cached across requests (see NEXT line).
