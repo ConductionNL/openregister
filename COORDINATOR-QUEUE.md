@@ -14209,3 +14209,5 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::validation-error
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:42Z or-mod-builder X52 FIX: PRs 14356 (merged main, green, DeferredEntry skip no longer in diff), left: slice 2/2 (Form files) [skip ci]
 - 2026-12-12T16:42Z or-unit-U14 paused: 167 unit PRs open [skip ci]
+- 2026-12-12T16:42:59Z audit-excl-n2 AUDIT versioniq: excluded 132 -> 132, re-opened 0, tests added 0 (versioniq#1025: 1 dangling anchor re-pointed, covered 82 -> 83) [skip ci]
+- 2026-12-12T16:42:59Z audit-excl-n2 AUDIT portaliq: excluded 680 -> 680, re-opened 0, tests added 0 (portaliq#4334: 3 dangling anchors re-pointed, covered 619 -> 621) [skip ci]
