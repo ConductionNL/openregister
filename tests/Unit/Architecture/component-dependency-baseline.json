@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "5f903a59a231",
+ "generated_on": "ea1bf8efa74f",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -877,6 +877,7 @@
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Middleware/ScheduleRefusalMiddleware.php -> lib/AppHost/Scheduling/ScheduleRefusalReportInterface.php",
   "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
+  "lib/Middleware/Support/LeanListenerManifest.php -> lib/Event/ObjectWriteRequestEvent.php",
   "lib/Notifications/BackgroundJob/ScheduledObjectSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Notifications/Controller/NotificationBroadcastController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Notifications/Controller/NotificationTemplatesController.php -> lib/Controller/Support/ControllerSession.php",
@@ -1247,6 +1248,7 @@
   "lib/Service/File/ImageRedactionService.php -> lib/Service/Anonymisation/PipelineSteps.php",
   "lib/Service/File/ImageRedactionService.php -> lib/Service/File/ImageBurner.php",
   "lib/Service/File/OfficeMediaBurner.php -> lib/Service/File/ImageBurner.php",
+  "lib/Service/File/PdfImageBurner.php -> lib/Files/Service/File/Pdf/PdfPageTreeGuard.php",
   "lib/Service/File/ReadFileHandler.php -> lib/Service/File/FolderManagementHandler.php",
   "lib/Service/File/ReadFileSources.php -> lib/Service/File/FolderManagementHandler.php",
   "lib/Service/File/UpdateFileLocator.php -> lib/Service/File/FolderManagementHandler.php",
