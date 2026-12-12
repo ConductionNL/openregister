@@ -3887,7 +3887,10 @@
         "Failed to generate import template: %s": "Theip ar theimpléad iompórtála a ghiniúint: %s",
         "URL is not allowed: %s": "Ní cheadaítear an URL: %s",
         "The view cannot be shared this way: %s": "Ní féidir an t-amharc a chomhroinnt mar seo: %s",
-        "You may not change these fields on this view: %s": "Ní féidir leat na réimsí seo den amharc seo a athrú: %s"
+        "You may not change these fields on this view: %s": "Ní féidir leat na réimsí seo den amharc seo a athrú: %s",
+        "counts must be an array of { register, schema, filter? } entries": "Ní mór do counts a bheith ina eagar d'iontrálacha { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Ní mór don pharaiméadar iarratais object a bheith san fhoirm {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Theip ar ghlao GET ar an URL: %s %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

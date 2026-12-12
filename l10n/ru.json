@@ -3884,7 +3884,10 @@
         "Failed to generate import template: %s": "Не удалось создать шаблон импорта: %s",
         "URL is not allowed: %s": "URL не разрешён: %s",
         "The view cannot be shared this way: %s": "Этим представлением нельзя поделиться таким образом: %s",
-        "You may not change these fields on this view: %s": "Вы не можете изменять эти поля этого представления: %s"
+        "You may not change these fields on this view: %s": "Вы не можете изменять эти поля этого представления: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts должен быть массивом записей { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Параметр запроса object должен иметь вид {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Не удался GET-запрос по URL: %s %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

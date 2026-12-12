@@ -3881,7 +3881,10 @@
         "Failed to generate import template: %s": "No se pudo generar la plantilla de importación: %s",
         "URL is not allowed: %s": "La URL no está permitida: %s",
         "The view cannot be shared this way: %s": "La vista no se puede compartir de esta forma: %s",
-        "You may not change these fields on this view: %s": "No puede cambiar estos campos de esta vista: %s"
+        "You may not change these fields on this view: %s": "No puede cambiar estos campos de esta vista: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts debe ser un array de entradas { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "El parámetro de consulta object debe tener la forma {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Falló la llamada GET a la URL: %s %s"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

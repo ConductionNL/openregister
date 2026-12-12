@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "İçe aktarma şablonu oluşturulamadı: %s",
         "URL is not allowed: %s": "URL'ye izin verilmiyor: %s",
         "The view cannot be shared this way: %s": "Görünüm bu şekilde paylaşılamaz: %s",
-        "You may not change these fields on this view: %s": "Bu görünümün bu alanlarını değiştiremezsiniz: %s"
+        "You may not change these fields on this view: %s": "Bu görünümün bu alanlarını değiştiremezsiniz: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts, { register, schema, filter? } girdilerinden oluşan bir dizi olmalıdır",
+        "object query param must be in the form {register}/{schema}/{id}": "object sorgu parametresi {register}/{schema}/{id} biçiminde olmalıdır",
+        "Failed to do a GET api-call on url: %s %s": "URL'ye GET çağrısı başarısız oldu: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

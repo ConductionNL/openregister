@@ -3884,7 +3884,10 @@
         "Failed to generate import template: %s": "Il-mudell tal-importazzjoni ma setax jiġi ġġenerat: %s",
         "URL is not allowed: %s": "L-URL mhux permess: %s",
         "The view cannot be shared this way: %s": "Il-veduta ma tistax tinqasam b'dan il-mod: %s",
-        "You may not change these fields on this view: %s": "Ma tistax tibdel dawn il-oqsma ta' din il-veduta: %s"
+        "You may not change these fields on this view: %s": "Ma tistax tibdel dawn il-oqsma ta' din il-veduta: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts irid ikun array ta' entrati { register, schema, filter? }",
+        "object query param must be in the form {register}/{schema}/{id}": "Il-parametru tal-mistoqsija object irid ikollu l-forma {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "Is-sejħa GET lejn l-URL falliet: %s %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

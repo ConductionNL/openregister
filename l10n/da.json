@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "Kunne ikke generere importskabelonen: %s",
         "URL is not allowed: %s": "URL'en er ikke tilladt: %s",
         "The view cannot be shared this way: %s": "Visningen kan ikke deles på denne måde: %s",
-        "You may not change these fields on this view: %s": "Du må ikke ændre disse felter i denne visning: %s"
+        "You may not change these fields on this view: %s": "Du må ikke ændre disse felter i denne visning: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts skal være et array af { register, schema, filter? }-poster",
+        "object query param must be in the form {register}/{schema}/{id}": "Forespørgselsparameteren object skal have formen {register}/{schema}/{id}",
+        "Failed to do a GET api-call on url: %s %s": "GET-kald til url mislykkedes: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

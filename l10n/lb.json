@@ -3878,7 +3878,10 @@
         "Failed to generate import template: %s": "D'Importvirlag konnt net erstallt ginn: %s",
         "URL is not allowed: %s": "D'URL ass net erlaabt: %s",
         "The view cannot be shared this way: %s": "D'Usiicht kann net esou gedeelt ginn: %s",
-        "You may not change these fields on this view: %s": "Dir däerft dës Felder vun dëser Usiicht net änneren: %s"
+        "You may not change these fields on this view: %s": "Dir däerft dës Felder vun dëser Usiicht net änneren: %s",
+        "counts must be an array of { register, schema, filter? } entries": "counts muss en Array aus { register, schema, filter? }-Entréeë sinn",
+        "object query param must be in the form {register}/{schema}/{id}": "De Ufroparameter object muss d'Form {register}/{schema}/{id} hunn",
+        "Failed to do a GET api-call on url: %s %s": "GET-Opruff op d'URL ass feelgeschloen: %s %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
