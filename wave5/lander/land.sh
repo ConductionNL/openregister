@@ -154,7 +154,17 @@ land() {
 	fi
 	git push -q origin "HEAD:refs/heads/$2" > "$T/push.txt" 2>&1 || { skip "$1" "push refused: $(grep -v '^remote' "$T/push.txt" | head -2 | tr '\n' ' ')"; return 1; }
 	t=$(gh api "repos/$REPO/pulls/$1" -q .title)
-	r=$(gh api -X PUT "repos/$REPO/pulls/$1/merge" -f merge_method=squash -f sha="$h" -f commit_title="$t (#$1) [skip ci]" -q .sha 2>&1)
+	# GitHub recomputes mergeability after a push and refuses the merge until it has; retry while main stands still
+	local m0 i
+	m0=$(git rev-parse "$MAIN")
+	for i in 1 2 3 4 5 6; do
+		r=$(gh api -X PUT "repos/$REPO/pulls/$1/merge" -f merge_method=squash -f sha="$h" -f commit_title="$t (#$1) [skip ci]" -q .sha 2>&1)
+		case "$r" in [0-9a-f]*) break ;; esac
+		grep -qE 'not mergeable|merge conflicts|Base branch was modified' <<<"$r" || break
+		git fetch -q origin main
+		[ "$(git rev-parse origin/main)" = "$m0" ] || git merge-base --is-ancestor origin/main "$h" || break
+		sleep 10
+	done
 	git fetch -q origin main
 	case "$r" in [0-9a-f]*) say "LANDED $1 ${r:0:10}"; RESULTS="$RESULTS\n$1 LANDED ${r:0:10}" ;; *) skip "$1" "merge refused: ${r:0:120}"; return 1 ;; esac
 }
