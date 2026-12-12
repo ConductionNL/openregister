@@ -4286,7 +4286,16 @@
         "\"days\" must be an array of integers 0-6.": "\"days\" peab olema täisarvude 0-6 massiiv.",
         "\"days\" entries must be integers 0-6.": "\"days\" kirjed peavad olema täisarvud 0-6.",
         "A feed token must name the schema or view it covers.": "Voo tõend peab nimetama skeemi või vaate, mida see katab.",
-        "A logged-in user is required to mint a calendar feed token.": "Kalendrivoo tõendi loomiseks on vaja sisselogitud kasutajat."
+        "A logged-in user is required to mint a calendar feed token.": "Kalendrivoo tõendi loomiseks on vaja sisselogitud kasutajat.",
+        "\"nodeRights\" must be an object of node type to right.": "\"nodeRights\" peab olema objekt, mis seob sõlmetüübi õigusega.",
+        "Each address allowlist must be a list of addresses and ranges.": "Iga aadresside lubatud loend peab olema aadresside ja vahemike loend.",
+        "_cursor must be empty for the first page or the _nextCursor of the previous page": "_cursor peab esimesel lehel olema tühi või olema eelmise lehe _nextCursor",
+        "A logged-in user is required to register a series": "Seeria registreerimiseks on vaja sisselogitud kasutajat",
+        "seriesKey is required to register a series": "seriesKey on seeria registreerimiseks kohustuslik",
+        "A query-backed schema may contain only one statement.": "Päringupõhine skeem tohib sisaldada ainult ühte lauset.",
+        "A query-backed schema must begin with SELECT or WITH.": "Päringupõhine skeem peab algama SELECT või WITH sõnaga.",
+        "A query-backed schema may not bind placeholders; it runs as a derived table.": "Päringupõhine skeem ei tohi siduda kohatäiteid; see töötab tuletatud tabelina.",
+        "A query is required.": "Päring on kohustuslik."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
