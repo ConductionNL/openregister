@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
@@ -514,14 +515,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			} catch (Exception $e) {
 				$this->logger->error(
 					message: '[EntityRecognitionHandler] Failed to store entity',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'chunk_id' => $scan->chunk->getId(),
-						'type' => $detected['type'] ?? 'unknown',
-						'value' => substr($detected['value'] ?? '', 0, 50),
-						'error' => $e->getMessage(),
-					]
+					context: ['file' => __FILE__, 'line' => __LINE__, 'chunk_id' => $scan->chunk->getId()] + self::failedDetectionSummary(detected: $detected) + ['error' => $e->getMessage()]
 				);
 			}//end try
 		}//end foreach
@@ -535,6 +529,20 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			'person_register' => $registers->summary(),
 		];
 	}//end storeDetectedEntities()
+
+	/**
+	 * What the failure log names of a detection that could not be stored: its type and the start of its value.
+	 *
+	 * @param array $detected The detected entity.
+	 *
+	 * @return array{type: mixed, value: string} The type ('unknown' when absent) and at most 50 characters of the value.
+	 */
+	private static function failedDetectionSummary(array $detected): array {
+		return [
+			'type' => $detected['type'] ?? 'unknown',
+			'value' => substr($detected['value'] ?? '', 0, 50),
+		];
+	}//end failedDetectionSummary()
 
 	/**
 	 * The persons and place registers for one batch of detections, read once;
@@ -604,30 +612,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @throws Exception When the entity or the relation cannot be stored.
 	 */
 	private function storeDetectedEntity(array $detected, ChunkEntityScan $scan, ?array $capacity=null): array {
-		$chunk = $scan->chunk;
-
-		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
-
-		// Create entity relation.
-		$relation = new EntityRelation();
-		$relation->setEntityId($entity->getId());
-		$relation->setChunkId($chunk->getId());
-		$relation->setPositionStart($detected['position_start']);
-		$relation->setPositionEnd($detected['position_end']);
-		$relation->setConfidence($detected['confidence']);
-		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
-		$context = $this->extractContext(detected: $detected, scan: $scan);
+		$chunk    = $scan->chunk;
+		$relation = $this->locatedRelation(detected: $detected, scan: $scan);
+		$context  = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->sanitizeUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
 		$this->suggestCapacity(relation: $relation, detected: $detected, context: $context, capacity: $capacity);
-		$relation->setPersonMatch($detected['personMatch']['source'] ?? null);
-		if (($detected['uncertain'] ?? false) === true) {
-			$relation->setUncertain(true);
-		}
-
-		$this->presetFromPolicy(relation: $relation, detected: $detected);
-		self::fillPatternBases(relation: $relation, detected: $detected);
+		$this->markDetection(relation: $relation, detected: $detected);
 
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
 		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
@@ -645,6 +636,49 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			'confidence' => $detected['confidence'],
 		];
 	}//end storeDetectedEntity()
+
+	/**
+	 * A new relation from the detection's entity (found or created) to the place in the chunk it was found at.
+	 *
+	 * @param array           $detected One detected entity.
+	 * @param ChunkEntityScan $scan     The chunk, its text, the method and the context window.
+	 *
+	 * @return EntityRelation The relation: entity, chunk, positions, confidence and detection method.
+	 *
+	 * @throws Exception When the entity cannot be stored.
+	 */
+	private function locatedRelation(array $detected, ChunkEntityScan $scan): EntityRelation {
+		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $scan->chunk));
+
+		$relation = new EntityRelation();
+		$relation->setEntityId($entity->getId());
+		$relation->setChunkId($scan->chunk->getId());
+		$relation->setPositionStart($detected['position_start']);
+		$relation->setPositionEnd($detected['position_end']);
+		$relation->setConfidence($detected['confidence']);
+		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
+
+		return $relation;
+	}//end locatedRelation()
+
+	/**
+	 * Carry what detection decided onto the relation: the persons register match, uncertainty,
+	 * the term rule's preset decision and the pattern's grounds.
+	 *
+	 * @param EntityRelation $relation The relation being stored.
+	 * @param array          $detected The detected entity.
+	 *
+	 * @return void
+	 */
+	private function markDetection(EntityRelation $relation, array $detected): void {
+		$relation->setPersonMatch($detected['personMatch']['source'] ?? null);
+		if (($detected['uncertain'] ?? false) === true) {
+			$relation->setUncertain(true);
+		}
+
+		$this->presetFromPolicy(relation: $relation, detected: $detected);
+		self::fillPatternBases(relation: $relation, detected: $detected);
+	}//end markDetection()
 
 	/**
 	 * Pre-set a relation from the term rule its detection matched: the decision, the rule and the grounds.
@@ -1319,18 +1353,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			fileSettings: $this->backends->settingsService->getFileSettingsOnly()
 		);
 
-		$data = null;
-		if ($transport->useExternal === false) {
-			try {
-				$data = $this->backends->anonymiser->requestOpenAnonymiser(
-					call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
-				);
-			} catch (AnalyzeRequestRejectedException $e) {
-				// An ExApp without the route (an older anonymiq) refuses it: no list.
-				$data = null;
-			}
-		}
-
+		$data = $this->entityTypesFromExApp(transport: $transport);
 		if ($data === null && $transport->endpoint !== '') {
 			$data = $this->getOpenAnonymiserJson(
 				url: $transport->endpoint.'/api/v1/entity-types',
@@ -1343,6 +1366,39 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return null;
 		}
 
+		return $this->ourEntityTypes(types: $types);
+	}//end listOpenAnonymiserEntityTypes()
+
+	/**
+	 * The entity-types answer of the OpenAnonymiser ExApp, unless the external endpoint is configured.
+	 *
+	 * @param OpenAnonymiserTransport $transport How OpenAnonymiser is reached.
+	 *
+	 * @return array|null The answer, or null when the ExApp is not used or refuses the route.
+	 */
+	private function entityTypesFromExApp(OpenAnonymiserTransport $transport): ?array {
+		if ($transport->useExternal === true) {
+			return null;
+		}
+
+		try {
+			return $this->backends->anonymiser->requestOpenAnonymiser(
+				call: new AnonymiserCall(route: '/api/v1/entity-types', params: [], method: 'GET')
+			);
+		} catch (AnalyzeRequestRejectedException $e) {
+			// An ExApp without the route (an older anonymiq) refuses it: no list.
+			return null;
+		}
+	}//end entityTypesFromExApp()
+
+	/**
+	 * OpenAnonymiser's entity type names in ours, each once, empty and non-string names skipped.
+	 *
+	 * @param array $types The names as OpenAnonymiser reports them.
+	 *
+	 * @return list<string> Our names.
+	 */
+	private function ourEntityTypes(array $types): array {
 		$ours = [];
 		foreach ($types as $type) {
 			if (is_string($type) === true && $type !== '') {
@@ -1351,7 +1407,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		return array_values(array_unique($ours));
-	}//end listOpenAnonymiserEntityTypes()
+	}//end ourEntityTypes()
 
 	/**
 	 * GET a JSON document from an external OpenAnonymiser; null on any failure.
@@ -1950,51 +2006,84 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$value    = $this->sanitizeUtf8(value: trim((string)($detected['value'] ?? '')));
 		$category = ($detected['category'] ?? self::getCategoryForType(type: $type));
 
-		// Try to find existing entity by value and type.
-		try {
-			$qb = $this->stores->db->getQueryBuilder();
-			$qb->select('*')
-				->from('openregister_entities')
-				->where($qb->expr()->eq('type', $qb->createNamedParameter($type)))
-				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
-				->setMaxResults(1);
-			// One organisation's entity row is never reused by another.
-			$organisationMatch = $qb->expr()->isNull('organisation');
-			if ($organisation !== null) {
-				$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation));
-			}
+		$qb = $this->entityLookup(type: $type, value: $value);
+		self::withinOrganisation(qb: $qb, organisation: $organisation);
+		$existing = $this->firstEntity(qb: $qb);
+		if ($existing !== null) {
+			$existing->setUpdatedAt(new DateTime());
+			$this->stores->entityMapper->update($existing);
+			return $existing;
+		}
 
-			$qb->andWhere($organisationMatch);
+		$entity = new GdprEntity();
+		$entity->setUuid((string)Uuid::v4());
+		$entity->setOrganisation($organisation);
+		$entity->setType($type);
+		$entity->setValue($value);
+		$entity->setCategory($category);
+		$entity->setDetectedAt(new DateTime());
+		$entity->setUpdatedAt(new DateTime());
 
-			/*
-			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.
-			 */
-
-			$existingEntities = $this->stores->entityMapper->findEntitiesPublic($qb);
-			if (empty($existingEntities) === false) {
-				$existing = $existingEntities[0];
-				// Update timestamp.
-				$existing->setUpdatedAt(new DateTime());
-				$this->stores->entityMapper->update($existing);
-				return $existing;
-			}
-
-			throw new DoesNotExistException('Entity not found');
-		} catch (DoesNotExistException $e) {
-			// Entity doesn't exist, create new one.
-			$entity = new GdprEntity();
-
-			$entity->setUuid((string)Uuid::v4());
-			$entity->setOrganisation($organisation);
-			$entity->setType($type);
-			$entity->setValue($value);
-			$entity->setCategory($category);
-			$entity->setDetectedAt(new DateTime());
-			$entity->setUpdatedAt(new DateTime());
-
-			return $this->stores->entityMapper->insert($entity);
-		}//end try
+		return $this->stores->entityMapper->insert($entity);
 	}//end findOrCreateEntity()
+
+	/**
+	 * The query for the one stored entity of this type and value.
+	 *
+	 * @param mixed  $type  The entity type.
+	 * @param string $value The scrubbed value.
+	 *
+	 * @return IQueryBuilder The query, at most one row.
+	 */
+	private function entityLookup(mixed $type, string $value): IQueryBuilder {
+		$qb = $this->stores->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_entities')
+			->where($qb->expr()->eq('type', $qb->createNamedParameter($type)))
+			->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
+			->setMaxResults(1);
+
+		return $qb;
+	}//end entityLookup()
+
+	/**
+	 * The first entity the query finds, or null when it finds none (an empty list or a DoesNotExistException).
+	 *
+	 * @param IQueryBuilder $qb The entity query.
+	 *
+	 * @return GdprEntity|null The stored entity.
+	 */
+	private function firstEntity(IQueryBuilder $qb): ?GdprEntity {
+		try {
+			$existingEntities = $this->stores->entityMapper->findEntitiesPublic($qb);
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+
+		if (empty($existingEntities) === true) {
+			return null;
+		}
+
+		return $existingEntities[0];
+	}//end firstEntity()
+
+	/**
+	 * Narrow an entity query to one organisation's rows (or the rows of none): one organisation's
+	 * entity row is never reused by another.
+	 *
+	 * @param IQueryBuilder $qb           The entity query.
+	 * @param string|null   $organisation The organisation, or null for rows without one.
+	 *
+	 * @return void
+	 */
+	private static function withinOrganisation(IQueryBuilder $qb, ?string $organisation): void {
+		$organisationMatch = $qb->expr()->isNull('organisation');
+		if ($organisation !== null) {
+			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation));
+		}
+
+		$qb->andWhere($organisationMatch);
+	}//end withinOrganisation()
 
 	/**
 	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.

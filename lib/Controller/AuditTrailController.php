@@ -366,6 +366,37 @@ class AuditTrailController extends Controller {
 	}//end sortMap()
 
 	/**
+	 * Request parameters that steer paging, sorting, routing or the category, never a filter column.
+	 */
+	private const SYSTEM_PARAM_KEYS = [
+		'limit',
+		'_limit',
+		'offset',
+		'_offset',
+		'page',
+		'_page',
+		'search',
+		'_search',
+		'sort',
+		'_sort',
+		'order',
+		'_order',
+		'_route',
+		'id',
+		'register',
+		'schema',
+		'format',
+		'from',
+		'to',
+		'identifier',
+		// The scoped list's cursor is where a walk resumes, not a column.
+		'cursor',
+		'_cursor',
+		// Validated and set by index() itself (REQ-HSA-011).
+		'category',
+	];
+
+	/**
 	 * Strip pagination/system keys from raw request params to produce a
 	 * filter map for mapper queries.
 	 *
@@ -374,41 +405,7 @@ class AuditTrailController extends Controller {
 	 * @return array<string,mixed>
 	 */
 	private function buildFiltersFromParams(array $params): array {
-		$systemKeys = [
-			'limit',
-			'_limit',
-			'offset',
-			'_offset',
-			'page',
-			'_page',
-			'search',
-			'_search',
-			'sort',
-			'_sort',
-			'order',
-			'_order',
-			'_route',
-			'id',
-			'register',
-			'schema',
-			'format',
-			'from',
-			'to',
-			'identifier',
-			// The scoped list's cursor is where a walk resumes, not a column.
-			'cursor',
-			'_cursor',
-			// Validated and set by index() itself (REQ-HSA-011).
-			'category',
-		];
-
-		return array_filter(
-			$params,
-			function ($key) use ($systemKeys) {
-				return in_array($key, $systemKeys, true) === false;
-			},
-			ARRAY_FILTER_USE_KEY
-		);
+		return array_diff_key($params, array_flip(self::SYSTEM_PARAM_KEYS));
 	}//end buildFiltersFromParams()
 
 	/**
@@ -633,37 +630,54 @@ class AuditTrailController extends Controller {
 			return $this->cursorPage();
 		}
 
-		// Extract common parameters.
+		return $this->offsetPage(category: $category);
+	}//end index()
+
+	/**
+	 * The list of one category by page and offset, with its total: the answer index() has always given.
+	 *
+	 * @param string $category The audit category asked for.
+	 *
+	 * @return JSONResponse The page, or 400 for a scope the caller may not ask for.
+	 */
+	private function offsetPage(string $category): JSONResponse {
 		$params = $this->extractRequestParameters();
 		try {
 			$params['filters'] = $this->listScope(filters: $params['filters']);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
+
 		$params['filters']['category'] = $category;
 
-		// Get logs from service. An explicit-reveal value reads masked for an
-		// administrator too (property-explicit-reveal).
+		// An explicit-reveal value reads masked for an administrator too (property-explicit-reveal).
 		$logs = $this->logService->getAllLogs($params);
 		if ($this->revealMasker !== null) {
 			$logs = $this->revealMasker->mask(entries: $logs);
 		}
 
-		// Get total count for pagination.
 		$total = $this->logService->countAllLogs($params['filters']);
 
-		// Return paginated results.
-		return new JSONResponse(
-			data: [
-				'results' => $logs,
-				'total' => $total,
-				'page' => $params['page'],
-				'pages' => ceil($total / $params['limit']),
-				'limit' => $params['limit'],
-				'offset' => $params['offset'],
-			]
-		);
-	}//end index()
+		return new JSONResponse(data: ['results' => $logs] + self::pagedBody(total: $total, params: $params));
+	}//end offsetPage()
+
+	/**
+	 * Where an offset-paged answer sits: the total and the page, pages, limit and offset.
+	 *
+	 * @param int   $total  The number of entries across every page.
+	 * @param array $params The parsed paging parameters (page, limit, offset).
+	 *
+	 * @return array<string,mixed> total, page, pages, limit and offset.
+	 */
+	private static function pagedBody(int $total, array $params): array {
+		return [
+			'total' => $total,
+			'page' => $params['page'],
+			'pages' => ceil($total / $params['limit']),
+			'limit' => $params['limit'],
+			'offset' => $params['offset'],
+		];
+	}//end pagedBody()
 
 	/**
 	 * Get the audit trail as far as the calling user may read it
@@ -953,37 +967,17 @@ class AuditTrailController extends Controller {
 	 */
 	private function adminObjectLogs(AuditObjectRef $object, array $params): JSONResponse {
 		try {
-			// Get logs from service.
-			$logs = $this->logService->getLogs(
-				register: $object->register,
-				schema: $object->schema,
-				id: $object->id,
-				config: $params
-			);
+			$logs = $this->logService->getLogs(register: $object->register, schema: $object->schema, id: $object->id, config: $params);
 
-			// Get total count for pagination — under the SAME parameters the
-			// page above was fetched with, so `total` and `pages` describe the
-			// list the caller is actually paging through.
-			$total = $this->logService->count(
-				register: $object->register,
-				schema: $object->schema,
-				id: $object->id,
-				config: $params
-			);
+			// Counted under the SAME parameters the page was fetched with, so `total`
+			// and `pages` describe the list the caller is actually paging through.
+			$total = $this->logService->count(register: $object->register, schema: $object->schema, id: $object->id, config: $params);
 
-			// Return paginated results. An administrator always sees read entries,
-			// and explicit-reveal values masked, like every other reader.
-			return new JSONResponse(
-				data: [
-					'results' => $this->logService->maskExplicitReveal(entries: $logs),
-					'total' => $total,
-					'page' => $params['page'],
-					'pages' => ceil($total / $params['limit']),
-					'limit' => $params['limit'],
-					'offset' => $params['offset'],
-					'readEventsVisible' => true,
-				]
-			);
+			// An administrator always sees read entries, and explicit-reveal values masked, like every other reader.
+			$body = ['results' => $this->logService->maskExplicitReveal(entries: $logs)] + self::pagedBody(total: $total, params: $params);
+			$body['readEventsVisible'] = true;
+
+			return new JSONResponse(data: $body);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -1378,27 +1372,14 @@ class AuditTrailController extends Controller {
 	 */
 	private function exportAll(mixed $format, array $exportConfig): JSONResponse {
 		try {
-			// Export logs using service.
 			$exportResult = $this->logService->exportLogs(format: $format, config: $exportConfig);
 
-			// Return export data.
-			$content = $exportResult['content'];
 			$contentSize = 0;
-			if (is_string($content) === true) {
-				$contentSize = strlen($content);
+			if (is_string($exportResult['content']) === true) {
+				$contentSize = strlen($exportResult['content']);
 			}
 
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'data' => [
-						'content' => $content,
-						'filename' => $exportResult['filename'],
-						'contentType' => $exportResult['contentType'],
-						'size' => $contentSize,
-					],
-				]
-			);
+			return self::exportedFile(file: $exportResult, tail: ['size' => $contentSize]);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(
 				data: [
@@ -1441,35 +1422,57 @@ class AuditTrailController extends Controller {
 		}
 
 		if ($outcome['queued'] === true) {
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'queued' => true,
-					'message' => sprintf(
-						'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
-						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
-						ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
-					),
-				],
-				statusCode: Http::STATUS_ACCEPTED
-			);
+			return self::queuedExport();
 		}
 
 		$file = $outcome['file'];
 
+		return self::exportedFile(file: $file, tail: ['size' => strlen((string)$file['content']), 'rows' => $outcome['rows']]);
+	}//end exportPage()
+
+	/**
+	 * The 202 for an export too large to answer in the request.
+	 *
+	 * @return JSONResponse success, queued and where the file will land.
+	 */
+	private static function queuedExport(): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'data' => [
-					'content' => $file['content'],
-					'filename' => $file['filename'],
-					'contentType' => $file['contentType'],
-					'size' => strlen((string)$file['content']),
-					'rows' => $outcome['rows'],
-				],
+				'queued' => true,
+				'message' => sprintf(
+					'More than %d entries match. The export runs in the background and you get a notification when the file is in your Files under "%s".',
+					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_INLINE_LIMIT,
+					ComplianceJobHandlesInterface::AUDIT_TRAIL_EXPORT_FOLDER
+				),
+			],
+			statusCode: Http::STATUS_ACCEPTED
+		);
+	}//end queuedExport()
+
+	/**
+	 * The answer carrying an exported file inline.
+	 *
+	 * @param array $file The export: content, filename and contentType.
+	 * @param array $tail The fields of `data` after contentType: size, and rows where counted.
+	 *
+	 * @return JSONResponse success and the file's data.
+	 */
+	private static function exportedFile(array $file, array $tail): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'success' => true,
+				'data' => array_merge(
+					[
+						'content' => $file['content'],
+						'filename' => $file['filename'],
+						'contentType' => $file['contentType'],
+					],
+					$tail
+				),
 			]
 		);
-	}//end exportPage()
+	}//end exportedFile()
 
 	/**
 	 * Reject audit trail deletion (immutability enforcement).
