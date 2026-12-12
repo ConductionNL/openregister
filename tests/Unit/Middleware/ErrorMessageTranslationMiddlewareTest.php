@@ -469,6 +469,58 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheDataSubjectHardeningFileAndNoteRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The schema, register and organisation management refusals (create, upload, delete,
+	 * publish, imports, promotion, parent and membership rights) are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaRegisterAndOrganisationRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Access denied to this organisation',
+			'Admin privileges required to upload new schemas',
+			'Configuration promotion is not available',
+			'Could not determine schema for JSON import; pass a schema parameter.',
+			'Deleting a schema and keeping its objects is for administrators.',
+			'Deleting a schema with its objects is for administrators.',
+			'Failed to set active organisation',
+			'Import job not found',
+			'Invalid jsonld mapping in schema configuration',
+			'Invalid semantic role declaration in schema properties',
+			'No property updates provided',
+			'Only administrators can promote configuration',
+			'Only administrators may create registers',
+			'Only administrators may create schemas',
+			'Only administrators may publish registers to GitHub',
+			'Only an administrator can change orphanCleanup on a schema',
+			'Only an administrator can import historic data.',
+			'Only an administrator may let a rule read across organisations (crossOrganisation: true)',
+			'Only an administrator or an administrator of the parent organisation may make it a parent.',
+			'Only an administrator or an administrator of this organisation may change it. Members can read it.',
+			'Organisation not found',
+			'Schema parameter is required for CSV imports.',
+			'This change would break published forms that submit into this schema. Their owning app refuses the change.',
+			'This schema has no draft to publish',
+			'User does not have permission to manage this register',
+			'User does not have permission to manage this schema',
+			'You do not have permission to update this schema',
+			'importJobId is required',
+			'targetOrganisation is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertNotEmpty($files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSchemaRegisterAndOrganisationRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The object API refusals (create and update rights, key lookups, upserts, locks, copy,
 	 * move, merge and whole-schema validation) are keys in every backend locale, translated
 	 * everywhere but English (#1904).
