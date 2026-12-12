@@ -185,6 +185,11 @@ final class MiddlewareWiring {
 		// closed it and has to open it again.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\MaintenanceModeMiddleware::class);
 
+		// Register the LeanListenerManifestMiddleware (ADR-015): while the lean
+		// entry point is on, a full-stack request records the object write
+		// listeners so the lean path can tell whether it would miss one.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class);
+
 		// Register the ApiVersionMiddleware (api-as-a-versioned-surface): names
 		// the contract version that answered on every API response, carries the
 		// RFC 8594 end date when that version is deprecated, and refuses a call
