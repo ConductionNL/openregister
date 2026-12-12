@@ -309,6 +309,38 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	}//end testTheCursorResumesAndCrossesIntoTheNextSchema()
 
 	/**
+	 * A cursor naming a schema that is no longer declared resumes at the start of the next declared schema.
+	 *
+	 * @return void
+	 */
+	public function testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '5:2', limit: 2);
+
+		$this->assertSame(['d'], self::ids($page->resources));
+		$this->assertNull($page->nextCursor);
+		$this->assertSame(
+			[[9, 0, 2]],
+			array_map(
+				static fn (array $sent): array => [$sent['query']['@self']['schema'][0], $sent['query']['_offset'], $sent['query']['_limit']],
+				$this->queries
+			)
+		);
+	}//end testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning()
+
+	/**
+	 * A cursor past every declared schema lists nothing and ends the walk.
+	 *
+	 * @return void
+	 */
+	public function testACursorPastEverySchemaListsNothing(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '10:4');
+
+		$this->assertSame([], $page->resources);
+		$this->assertNull($page->nextCursor);
+		$this->assertSame([], $this->queries);
+	}//end testACursorPastEverySchemaListsNothing()
+
+	/**
 	 * A page ending exactly at a schema's last object points the cursor at the next schema.
 	 *
 	 * @return void
