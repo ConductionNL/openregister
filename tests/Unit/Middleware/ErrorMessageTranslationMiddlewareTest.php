@@ -1761,4 +1761,24 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue()
+
+	/**
+	 * Inside errors, a number stays, a list under another key than `errors` is read
+	 * as a finding, and a 5xx or non-JSON response is never touched.
+	 *
+	 * @return void
+	 */
+	public function testErrorsEntriesThatAreNoSentenceOrFindingStay(): void {
+		$data = ['message' => 'Validation failed', 'errors' => ['count' => 3, 'items' => ['message' => 'Validation failed', 'code' => 'x']]];
+
+		$translated = $this->middleware()->afterController(null, 'x', new JSONResponse($data, 422))->getData();
+		$server = $this->middleware()->afterController(null, 'x', new JSONResponse($data, 500))->getData();
+		$plain = $this->middleware()->afterController(null, 'x', new DataResponse($data, 400))->getData();
+
+		$this->assertSame(
+			['message' => 'Validatie mislukt', 'errors' => ['count' => 3, 'items' => ['message' => 'Validatie mislukt', 'code' => 'x']]],
+			$translated
+		);
+		$this->assertSame([$data, $data], [$server, $plain]);
+	}//end testErrorsEntriesThatAreNoSentenceOrFindingStay()
 }//end class
