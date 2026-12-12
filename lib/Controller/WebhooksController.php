@@ -624,6 +624,20 @@ class WebhooksController extends Controller {
 			return $this->forbiddenResponse();
 		}
 
+		return $this->unownedRefusal(id: $id);
+	}//end ownedRefusal()
+
+	/**
+	 * The 404 for a webhook the caller holding `webhook.own` does not own, or
+	 * that does not exist; null when it is theirs.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 */
+	private function unownedRefusal(int $id): ?JSONResponse {
 		try {
 			$webhook = $this->webhookMapper->find($id);
 		} catch (DoesNotExistException $e) {
@@ -641,7 +655,7 @@ class WebhooksController extends Controller {
 		}
 
 		return null;
-	}//end ownedRefusal()
+	}//end unownedRefusal()
 
 	/**
 	 * Whether the caller is neither an administrator nor a holder of `webhook.own`.
@@ -1138,11 +1152,9 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			if ($this->deliverTestPayload(webhook: $this->webhookMapper->find($id)) === true) {
-				return new JSONResponse(data: ['success' => true, 'message' => 'Test webhook delivered successfully']);
-			}
+			$success = $this->deliverTestPayload(webhook: $this->webhookMapper->find($id));
 
-			return $this->failedDeliveryResponse(webhookId: $id, message: 'Test webhook delivery failed');
+			return $this->testOutcome(webhookId: $id, success: $success);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (GuzzleException $e) {
@@ -1155,6 +1167,22 @@ class WebhooksController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Webhook test failed');
 		}//end try
 	}//end test()
+
+	/**
+	 * The response to a test delivery: success, or the failed-delivery response.
+	 *
+	 * @param int  $webhookId The webhook id.
+	 * @param bool $success   Whether the test payload was delivered.
+	 *
+	 * @return JSONResponse
+	 */
+	private function testOutcome(int $webhookId, bool $success): JSONResponse {
+		if ($success === true) {
+			return new JSONResponse(data: ['success' => true, 'message' => 'Test webhook delivered successfully']);
+		}
+
+		return $this->failedDeliveryResponse(webhookId: $webhookId, message: 'Test webhook delivery failed');
+	}//end testOutcome()
 
 	/**
 	 * Deliver the test payload to a webhook.
@@ -1354,7 +1382,7 @@ class WebhooksController extends Controller {
 	private function readLogQuery(): WebhookLogQuery {
 		$query     = new WebhookLogQuery();
 		$webhookId = $this->request->getParam('webhook_id');
-		if ($webhookId !== null && $webhookId !== '' && $webhookId !== '0') {
+		if (in_array($webhookId, [null, '', '0'], true) === false) {
 			$query->webhookId = (int)$webhookId;
 		}
 
