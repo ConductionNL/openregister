@@ -1,2 +1,4 @@
 - 2026-12-12T11:37:16Z perf-dossiq-n1 START profile what dossiq adds per objects-API request (lease perf-dossiq-profile; perf-1's dossiq#9565 case-team projection already queued)
 - 2026-12-12T11:43:44Z perf-dossiq-n1 START term-definitions-memo branch app-lane/perf-dossiq-n1/term-definitions-memo (a case create searched the case type's deadline definitions three times; lease perf-dossiq-term-definitions-memo)
+- 2026-12-12T11:48:10Z perf-dossiq-n1 DROPPED term-definitions-memo (measured locally: the repeated deadline definition searches cost nothing visible on create; no PR; lease released)
+- 2026-12-12T11:48:10Z perf-dossiq-n1 START request-reads-forget branch app-lane/perf-dossiq-n1/request-reads-forget (RequestReadsForgetListener empties the case type store on every object write, so the case's own create re-reads its case type; forget only the written schema's reads)
