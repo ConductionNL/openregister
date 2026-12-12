@@ -5711,3 +5711,10 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Service/Query/ReferencedField.php,,Service,,,,,Core
+Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
+Search/Service/Reporting/WooReportRequest.php,,Search,,,,,Search
+Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
+Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
+Listener/Support/GatedWrite.php,,Listener,,,,,Processes

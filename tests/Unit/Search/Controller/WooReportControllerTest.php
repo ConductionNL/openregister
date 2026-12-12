@@ -23,6 +23,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -134,7 +135,14 @@ class WooReportControllerTest extends TestCase {
 	 */
 	public function testTheDefaultFormatIsTheComplianceJson(): void {
 		$this->report->expects($this->once())->method('compliance')
-			->with('woo', 'besluit', 2026, $this->isInstanceOf(WooReportFields::class))
+			->with(
+				$this->callback(
+					static fn (WooReportRequest $request): bool => $request->registerRef === 'woo'
+						&& $request->schemaRef === 'besluit'
+						&& $request->year === 2026
+						&& $request->fields instanceof WooReportFields
+				)
+			)
 			->willReturn(['year' => 2026, 'total' => 3]);
 
 		$response = $this->controller(params: ['register' => ' woo ', 'schema' => ' besluit ', 'year' => ' 2026 '])->compliance();
@@ -151,7 +159,7 @@ class WooReportControllerTest extends TestCase {
 	 */
 	public function testPlooiDownloadsThePublicationPackage(): void {
 		$this->report->expects($this->once())->method('publicationPackage')->willReturnCallback(
-			static function (string $registerRef, string $schemaRef, int $year, WooReportFields $fields, $today, callable $reference): array {
+			static function (WooReportRequest $request, callable $reference): array {
 				return ['register' => 'woo', 'documents' => [['ref' => $reference('woo', 'besluit', 'u-1')]]];
 			}
 		);

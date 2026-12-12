@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\WooReportFields;
+use OCA\OpenRegister\Search\Service\Reporting\WooReportRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -78,11 +79,7 @@ final class WooComplianceReportTest extends TestCase {
 
 	public function testComplianceCountsEachVerdictPerCategoryAndInTotal(): void {
 		$result = $this->report()->compliance(
-			registerRef: 'woo-publicaties',
-			schemaRef: '',
-			year: 2025,
-			fields: new WooReportFields(),
-			today: $this->today
+			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today)
 		);
 
 		$byCategory = array_column($result['categories'], null, 'category');
@@ -109,11 +106,7 @@ final class WooComplianceReportTest extends TestCase {
 
 	public function testTheAnnualReportListsEveryTooiCategoryTheTrendAndTheDocuments(): void {
 		$content = $this->report()->annualContent(
-			registerRef: 'woo-publicaties',
-			schemaRef: '',
-			year: 2025,
-			fields: new WooReportFields(),
-			today: $this->today
+			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today)
 		);
 
 		$this->assertSame('Woo-jaarrapportage 2025', $content->dashboard['titel']);
@@ -135,11 +128,7 @@ final class WooComplianceReportTest extends TestCase {
 
 	public function testThePublicationPackageCarriesEveryDocumentWithAPublicationDate(): void {
 		$package = $this->report()->publicationPackage(
-			registerRef: 'woo-publicaties',
-			schemaRef: '',
-			year: 2025,
-			fields: new WooReportFields(),
-			today: $this->today,
+			request: new WooReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new WooReportFields(), today: $this->today),
 			reference: static fn (string $register, string $schema, string $id): string => "https://nc.example/$register/$schema/$id"
 		);
 

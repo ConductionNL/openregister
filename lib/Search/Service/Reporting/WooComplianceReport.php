@@ -87,43 +87,35 @@ class WooComplianceReport {
 	/**
 	 * The documents of one year, each with its verdict.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int               $year        The year.
-	 * @param WooReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today, for "published" and "overdue".
+	 * @param WooReportRequest $request The register, schema, year, field names and today.
 	 *
 	 * @return array{register: string, schema: string, documents: list<array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public function documents(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
-		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
+	public function documents(WooReportRequest $request): array {
+		$byYear = $this->documentsByYear(request: $request);
 
-		return ['register' => $byYear['register'], 'schema' => $byYear['schema'], 'documents' => ($byYear['years'][$year] ?? [])];
+		return ['register' => $byYear['register'], 'schema' => $byYear['schema'], 'documents' => ($byYear['years'][$request->year] ?? [])];
 	}//end documents()
 
 	/**
 	 * The compliance figures of one year: per category and in total.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int               $year        The year.
-	 * @param WooReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today.
+	 * @param WooReportRequest $request The register, schema, year, field names and today.
 	 *
 	 * @return array<string, mixed> `{register, schema, year, categories: [...], totals, compliance}`.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public function compliance(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
-		$set = $this->documents(registerRef: $registerRef, schemaRef: $schemaRef, year: $year, fields: $fields, today: $today);
+	public function compliance(WooReportRequest $request): array {
+		$set = $this->documents(request: $request);
 		$figures = self::figures(documents: $set['documents'], allCategories: false);
 
 		return [
 			'register' => $set['register'],
 			'schema' => $set['schema'],
-			'year' => $year,
+			'year' => $request->year,
 			'categories' => $figures['categories'],
 			'totals' => $figures['totals'],
 			'compliance' => $figures['totals']['compliance'],
@@ -133,18 +125,15 @@ class WooComplianceReport {
 	/**
 	 * The annual report as resolved widgets for the report writers.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int               $year        The year.
-	 * @param WooReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today.
+	 * @param WooReportRequest $request The register, schema, year, field names and today.
 	 *
 	 * @return ReportContent
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public function annualContent(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): ReportContent {
-		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
+	public function annualContent(WooReportRequest $request): ReportContent {
+		$year = $request->year;
+		$byYear = $this->documentsByYear(request: $request);
 		$current = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
 		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
 
@@ -164,7 +153,7 @@ class WooComplianceReport {
 				'titel' => 'Woo-jaarrapportage '.$year,
 				'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
 				'category' => '',
-				'generated' => $today->format(DATE_ATOM),
+				'generated' => $request->today->format(DATE_ATOM),
 				'widgets' => array_column($widgets, 'widget'),
 			],
 			resolvedWidgets: $widgets
@@ -174,26 +163,15 @@ class WooComplianceReport {
 	/**
 	 * The publication package: every document of the year that has a publication date.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int               $year        The year.
-	 * @param WooReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today.
-	 * @param callable          $reference   `fn(string $register, string $schema, string $id): string`, the document's URL.
+	 * @param WooReportRequest $request   The register, schema, year, field names and today.
+	 * @param callable         $reference `fn(string $register, string $schema, string $id): string`, the document's URL.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
-	public function publicationPackage(
-		string $registerRef,
-		string $schemaRef,
-		int $year,
-		WooReportFields $fields,
-		DateTimeImmutable $today,
-		callable $reference
-	): array {
-		$set = $this->documents(registerRef: $registerRef, schemaRef: $schemaRef, year: $year, fields: $fields, today: $today);
+	public function publicationPackage(WooReportRequest $request, callable $reference): array {
+		$set = $this->documents(request: $request);
 		$records = [];
 		foreach ($set['documents'] as $document) {
 			if ($document['publicationDate'] === null) {
@@ -222,8 +200,8 @@ class WooComplianceReport {
 		return [
 			'register' => $set['register'],
 			'schema' => $set['schema'],
-			'year' => $year,
-			'generated' => $today->format(DATE_ATOM),
+			'year' => $request->year,
+			'generated' => $request->today->format(DATE_ATOM),
 			'count' => count($records),
 			'documents' => $records,
 		];
@@ -320,18 +298,15 @@ class WooComplianceReport {
 	/**
 	 * Every document of the register/schema, judged and grouped by year.
 	 *
-	 * @param string            $registerRef The register's slug or id.
-	 * @param string            $schemaRef   The schema's slug or id.
-	 * @param WooReportFields   $fields      The field names.
-	 * @param DateTimeImmutable $today       Today.
+	 * @param WooReportRequest $request The register, schema, field names and today; every year is read.
 	 *
 	 * @return array{register: string, schema: string, years: array<int, list<array<string, mixed>>>}
 	 */
-	private function documentsByYear(string $registerRef, string $schemaRef, WooReportFields $fields, DateTimeImmutable $today): array {
-		[$register, $schema] = $this->reader->pair(registerRef: $registerRef, schemaRef: $schemaRef);
+	private function documentsByYear(WooReportRequest $request): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $request->registerRef, schemaRef: $request->schemaRef);
 		$years = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: [], fields: $fields->read()) as $row) {
-			$document = self::judge(row: $row, fields: $fields, today: $today);
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: [], fields: $request->fields->read()) as $row) {
+			$document = self::judge(row: $row, fields: $request->fields, today: $request->today);
 			if ($document['year'] !== null) {
 				$years[$document['year']][] = $document;
 			}
