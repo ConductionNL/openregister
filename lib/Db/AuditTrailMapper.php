@@ -183,6 +183,27 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	private readonly AuditTrailPayloadHelper $payloadHelper;
 
 	/**
+	 * Read rows built in this request and written when it ends (see deferRead()).
+	 *
+	 * @var list<AuditTrail>
+	 */
+	private array $deferredReads = [];
+
+	/**
+	 * Whether the end-of-request write is registered.
+	 *
+	 * @var bool
+	 */
+	private bool $flushRegistered = false;
+
+	/**
+	 * How many deferred read rows a long-running process holds before it writes them.
+	 *
+	 * @var int
+	 */
+	public const DEFERRED_READS_MAX = 100;
+
+	/**
 	 * Constructor for the AuditTrailMapper
 	 *
 	 * @param IDBConnection $db The database connection
@@ -1048,6 +1069,95 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
 		);
 	}//end recordRead()
+
+	/**
+	 * Build the `read` row of one object now and write it when the request ends.
+	 *
+	 * The row is built and attributed at once, so it records the reader, the
+	 * cause and the purpose of this moment. Writing it is left to the end of the
+	 * request, where every read row of the request goes in one transaction (see
+	 * flushDeferredReads()), so the read itself does not wait for the write. A
+	 * long-running process writes every DEFERRED_READS_MAX rows.
+	 *
+	 * @param ObjectEntity $object      The object read.
+	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
+	 * @param string|null  $ruleVersion The schema version that rule belonged to, or null.
+	 *
+	 * @return AuditTrail The `read` entry, not yet written (it has no id).
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
+		$entry = $this->buildEntry(
+			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
+		);
+		$this->applyAttributions(auditTrail: $entry);
+		$this->deferredReads[] = self::withChangeList(auditTrail: $entry);
+
+		if ($this->flushRegistered === false) {
+			$this->flushRegistered = true;
+			register_shutdown_function([$this, 'flushDeferredReads']);
+		}
+
+		if (count($this->deferredReads) >= self::DEFERRED_READS_MAX) {
+			$this->flushDeferredReads();
+		}
+
+		return $entry;
+	}//end deferRead()
+
+	/**
+	 * Write the deferred read rows, in one transaction.
+	 *
+	 * On PostgreSQL the transaction commits with `synchronous_commit = off`: the
+	 * row is in the WAL at once and on disk within a few hundred milliseconds,
+	 * so a read row does not wait for a disk flush. A crash in that window loses
+	 * at most those read rows, never a write. Inside a transaction someone else
+	 * opened the rows join it as they are. A failure is logged at error level:
+	 * the response has gone out, so there is nobody left to refuse.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function flushDeferredReads(): void {
+		$rows = $this->deferredReads;
+		$this->deferredReads = [];
+		if ($rows === []) {
+			return;
+		}
+
+		$own = ($this->db->inTransaction() === false);
+		try {
+			if ($own === true) {
+				$this->db->beginTransaction();
+				if ($this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+					$this->db->executeStatement('SET LOCAL synchronous_commit = off');
+				}
+			}
+
+			$inserted = [];
+			foreach ($rows as $row) {
+				$inserted[] = $this->insert(entity: $row);
+			}
+
+			if ($own === true) {
+				$this->db->commit();
+			}
+		} catch (\Throwable $e) {
+			if ($own === true && $this->db->inTransaction() === true) {
+				$this->db->rollBack();
+			}
+
+			$this->logger->error(
+				message: '[AuditTrailMapper] Could not write the read rows of this request',
+				context: ['rows' => count($rows), 'exception' => $e]
+			);
+			return;
+		}//end try
+
+		$this->shipToSink(entries: $inserted);
+	}//end flushDeferredReads()
 
 	/**
 	 * Fold an edit into the entry already written, when a window says to.

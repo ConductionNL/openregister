@@ -1,7 +1,6 @@
 {
  "against_order": [
   "lib/Service/CoreServiceBindings.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php",
-  "lib/Service/File/PdfImageBurner.php -> lib/Files/Service/File/Pdf/PdfPageTreeGuard.php",
   "lib/Service/WriteCauseLookup.php -> lib/Kernel/Contracts/Processes/LookupReadInterface.php"
  ],
  "exposed_files": [
@@ -357,7 +356,6 @@
   "lib/Exception/WriteRuleRefusedException.php",
   "lib/Federation/OpenRegisterCloudFederationProvider.php",
   "lib/Files/FilesRegistrar.php",
-  "lib/Files/Service/File/Pdf/PdfPageTreeGuard.php",
   "lib/Files/Service/RiskLevelServiceInterface.php",
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
   "lib/Formats/EmailFormat.php",
@@ -1281,6 +1279,7 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
@@ -1290,9 +1289,9 @@
   "Compliance": 2251,
   "Configuration": 540,
   "Core": 24533,
-  "Files": 346,
+  "Files": 279,
   "Integrations": 3124,
-  "Kernel": 11616,
+  "Kernel": 11706,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1910,13 +1909,14 @@
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
   "lib/Support/OrderParameter.php",
+  "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13712,
- "total_loc": 551085,
- "violation_degree": 0.004
+ "kernel_loc": 13802,
+ "total_loc": 551006,
+ "violation_degree": 0.0039
 }

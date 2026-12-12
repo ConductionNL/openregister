@@ -111,6 +111,18 @@ class ExampleSetChangesReplacedTargetTest extends TestCase {
 		$this->assertSame($updates, $this->store->updates);
 	}
 
+	public function testAWriteRefusedOnTheReplacingObjectKeepsTheHeldEntry(): void {
+		[$entry, , $new] = $this->replacedAfterInstall();
+		$this->store->appendOnly[self::TYPE] = true;
+
+		$made = $this->changes->follow($this->change, $entry, $this->context(), true);
+
+		$this->assertStringStartsWith('SCHEMA_APPEND_ONLY', $made['error']);
+		$this->assertFalse($made['wrote']);
+		$this->assertSame($entry, $made['entry'], 'the held entry stays as it was');
+		$this->assertSame('', $this->store->rows[self::TYPE][$new]['label']);
+	}
+
 	public function testARemovedObjectNothingReplacedStaysHeldAsItWas(): void {
 		[$entry, , $new] = $this->replacedAfterInstall();
 		unset($this->store->rows[self::TYPE][$new]);
