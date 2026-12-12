@@ -1,1 +1,2 @@
 - 2026-12-12T20:14:05Z START case-types (dossiq, AXIS=playwright) branch app-lane/cov-pw-d2/case-types-e2e; before: gate-19 dossiq 1226/6739 covered, case-types 74 uncovered
+- 2026-12-12T20:32:12Z MERGED dossiq#9736 case-types: +2 scenarios (the-strip-reads-as-the-board, a-blank-checklist-row-is-not-saved), gate-19 dossiq 1226->1228/6739, case-types uncovered 74->72; verified on local NC34+OR main
