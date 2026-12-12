@@ -29,15 +29,15 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
-use OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers;
+use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
-use OCP\IUserSession;
 
 /**
  * Derives a schema's expression defaults on create, refusing what cannot be derived.
  *
- * The resolver is built per call, as the save path built it before: it holds no
- * state between calls, so building it per create costs an object.
+ * The expression resolver is built per call, as the save path built it before. The
+ * placeholder resolver behind it is Core's port: it reads the session when it resolves
+ * `$currentUser` and holds no other state, so one shared instance answers every call.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -46,10 +46,10 @@ final class ExpressionDefaults implements ExpressionDefaultsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserSession $userSession The session the `$userId`-style placeholders read.
+	 * @param FilterPlaceholdersInterface $placeholders Resolves the `$currentUser`-style placeholders (Core's port).
 	 */
 	public function __construct(
-		private readonly IUserSession $userSession,
+		private readonly FilterPlaceholdersInterface $placeholders,
 	) {
 	}//end __construct()
 
@@ -73,7 +73,7 @@ final class ExpressionDefaults implements ExpressionDefaultsInterface {
 
 		$resolver = new ExpressionDefaultResolver(
 			evaluator: new CalculationEvaluator(
-				placeholders: PlaceholderResolvers::forSession(userSession: $this->userSession)
+				placeholders: $this->placeholders
 			)
 		);
 

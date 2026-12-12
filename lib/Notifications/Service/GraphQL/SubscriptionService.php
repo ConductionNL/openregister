@@ -29,7 +29,8 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 /**
  * Manages GraphQL subscriptions delivered via Server-Sent Events (SSE).
  *
- * Events are buffered in APCu with a 5-minute retention window.
+ * Events are buffered in APCu with a 5-minute retention window, one key per
+ * event under an atomic sequence, the newest 1000 kept.
  * Each event includes schema/register context for client-side filtering.
  *
  * @psalm-suppress UnusedClass
@@ -39,9 +40,14 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 class SubscriptionService {
 
 	/**
-	 * APCu key prefix for the event buffer.
+	 * APCu key of the event sequence: the number of the newest buffered event.
 	 */
-	private const EVENT_BUFFER_KEY = 'openregister_graphql_events';
+	private const SEQUENCE_KEY = 'openregister_graphql_events_seq';
+
+	/**
+	 * APCu key prefix of one buffered event; the event's sequence number follows it.
+	 */
+	private const EVENT_KEY_PREFIX = 'openregister_graphql_event_';
 
 	/**
 	 * Maximum event buffer size.
@@ -83,8 +89,13 @@ class SubscriptionService {
 			return;
 		}
 
+		$sequence = $this->nextSequence();
+		if ($sequence === null) {
+			return;
+		}
+
 		$event = [
-			'id' => uniqid('gql_', true),
+			'id' => 'gql_'.$sequence.'_'.uniqid('', true),
 			'action' => $action,
 			'timestamp' => time(),
 			'object' => [
@@ -100,25 +111,35 @@ class SubscriptionService {
 			$event['object']['data'] = $object->getObject();
 		}
 
-		// Append to buffer.
-		$buffer = apcu_fetch(self::EVENT_BUFFER_KEY);
-		if ($buffer === false) {
-			$buffer = [];
+		// One key per event: a push never reads or rewrites the rest of the buffer,
+		// so its cost does not grow with the write rate and concurrent pushes cannot
+		// overwrite each other's event. The event that falls out of the window goes.
+		apcu_store(self::EVENT_KEY_PREFIX.$sequence, $event, self::EVENT_TTL);
+		if ($sequence > self::MAX_BUFFER_SIZE) {
+			apcu_delete(self::EVENT_KEY_PREFIX.($sequence - self::MAX_BUFFER_SIZE));
 		}
 
-		$buffer[] = $event;
-
-		// Trim old events and cap buffer size.
-		$cutoff = (time() - self::EVENT_TTL);
-		$buffer = array_filter(
-			$buffer,
-			fn ($e) => $e['timestamp'] >= $cutoff
-		);
-		$buffer = array_slice($buffer, -self::MAX_BUFFER_SIZE);
-
-		apcu_store(self::EVENT_BUFFER_KEY, $buffer, self::EVENT_TTL);
-
 	}//end pushEvent()
+
+	/**
+	 * The next event sequence number, counted atomically in APCu.
+	 *
+	 * @return int|null The number, or null when APCu cannot count.
+	 */
+	private function nextSequence(): ?int {
+		$success  = false;
+		$sequence = apcu_inc(self::SEQUENCE_KEY, 1, $success);
+		if ($success === false) {
+			apcu_add(self::SEQUENCE_KEY, 0);
+			$sequence = apcu_inc(self::SEQUENCE_KEY, 1, $success);
+		}
+
+		if ($success === false) {
+			return null;
+		}
+
+		return (int) $sequence;
+	}//end nextSequence()
 
 	/**
 	 * The buffered events after the filter's last event, narrowed by it, that the user may see.
@@ -130,7 +151,7 @@ class SubscriptionService {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
 	public function eventsMatching(EventStreamFilter $filter): array {
-		$buffer = $this->bufferedEvents();
+		$buffer = $this->bufferedEvents(lastEventId: $filter->lastEventId);
 		if ($buffer === []) {
 			return [];
 		}
@@ -139,22 +160,58 @@ class SubscriptionService {
 	}//end eventsMatching()
 
 	/**
-	 * The buffered event stream, empty when APCu is unavailable or holds nothing.
+	 * The buffered event stream in push order, empty when APCu is unavailable or holds nothing.
+	 *
+	 * Reads the last MAX_BUFFER_SIZE sequence numbers, starting at the client's last
+	 * event when its id names one inside that window; expired events are left out.
+	 *
+	 * @param string|null $lastEventId The last event id the client received.
 	 *
 	 * @return array<array<string, mixed>> The buffered events.
 	 */
-	private function bufferedEvents(): array {
+	private function bufferedEvents(?string $lastEventId = null): array {
 		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
 			return [];
 		}
 
-		$buffer = apcu_fetch(self::EVENT_BUFFER_KEY);
-		if ($buffer === false || empty($buffer) === true) {
+		$newest = apcu_fetch(self::SEQUENCE_KEY);
+		if (is_int($newest) === false || $newest < 1) {
 			return [];
 		}
 
-		return $buffer;
+		$from   = max(1, ($newest - self::MAX_BUFFER_SIZE + 1));
+		$resume = $this->sequenceOf(eventId: $lastEventId);
+		if ($resume !== null && $resume >= $from && $resume <= $newest) {
+			$from = $resume;
+		}
+
+		$cutoff = (time() - self::EVENT_TTL);
+		$events = [];
+		for ($sequence = $from; $sequence <= $newest; $sequence++) {
+			$event = apcu_fetch(self::EVENT_KEY_PREFIX.$sequence);
+			if (is_array($event) === true && ($event['timestamp'] ?? 0) >= $cutoff) {
+				$events[] = $event;
+			}
+		}
+
+		return $events;
 	}//end bufferedEvents()
+
+	/**
+	 * The sequence number an event id carries.
+	 *
+	 * @param string|null $eventId The event id ("gql_<sequence>_<unique>").
+	 *
+	 * @return int|null The number, or null for an id without one.
+	 */
+	private function sequenceOf(?string $eventId): ?int {
+		if ($eventId === null || preg_match('/^gql_(\d+)_/', $eventId, $matches) !== 1) {
+			return null;
+		}
+
+		return (int) $matches[1];
+	}//end sequenceOf()
+
 
 	/**
 	 * The events the user may see.

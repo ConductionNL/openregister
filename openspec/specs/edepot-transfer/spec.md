@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend OAIS/SFTP transfer service — covered by PHPUnit
 Define how OpenRegister exports objects to a Dutch e-Depot for permanent archival storage. The capability MUST package selected objects as OAIS-compliant SIP archives with MDTO-compliant XML metadata, deliver them via SFTP, REST, or OpenConnector, track per-object transfer status, and enforce read-only state on transferred objects so the e-Depot remains the authoritative copy. This satisfies Archiefwet 1995 obligations for transferring permanent records to the receiving archival institution.
 
 ## Requirements
@@ -15,6 +14,7 @@ Define how OpenRegister exports objects to a Dutch e-Depot for permanent archiva
 Each object selected for e-Depot transfer MUST have its metadata exported as XML that validates against MDTO-XML 1.0.1, the Nationaal Archief's schema, vendored at `lib/Resources/mdto/MDTO-XML1.0.1.xsd`. How that is held true is the requirement "Generated MDTO documents MUST validate against the vendored MDTO-XML 1.0.1 XSD" below.
 
 #### Scenario: Generate MDTO XML for a single object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** object `zaak-123` with complete archival metadata is selected for MDTO export
 - **THEN** the system MUST produce an XML document with root element `mdto:MDTO` in namespace `https://www.nationaalarchief.nl/mdto`, holding exactly one `mdto:informatieobject`
 - **AND** the informatieobject MUST include `identificatie` (object UUID, with the organisation identifier as `identificatieBron`), `naam` (object title, else its UUID), `waardering` (from `archiefnominatie`, as a term of the closed Waarderingen list), `archiefvormer` (the organisation from app settings) and `beperkingGebruik`
@@ -22,12 +22,14 @@ Each object selected for e-Depot transfer MUST have its metadata exported as XML
 - **AND** the document MUST validate against the vendored MDTO XSD
 
 #### Scenario: MDTO XML includes file references
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** object `zaak-123` has 2 associated files (original.docx and rendition.pdf)
 - **THEN** the informatieobject document MUST reference each file with a `heeftRepresentatie`, and MUST NOT embed them
 - **AND** each file MUST get its own MDTO document with root `mdto:MDTO` holding one `mdto:bestand`, carrying `identificatie`, `naam`, `omvang` (bytes), `bestandsformaat` (the IANA media type), `checksum` (SHA-256 with `checksumDatum`) and `isRepresentatieVan` pointing back at the informatieobject
 - **AND** each file document MUST validate against the vendored MDTO XSD
 
 #### Scenario: MDTO XML handles missing optional fields gracefully
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object lacks optional MDTO values (e.g., no `toelichting`, no `classification`)
 - **THEN** the XML MUST omit those elements (`omschrijving`, `informatiecategorie`) rather than including empty elements or placeholders
 - **AND** the XML MUST still validate against the MDTO XSD
@@ -37,6 +39,7 @@ Each object selected for e-Depot transfer MUST have its metadata exported as XML
 Objects approved for transfer MUST be packaged into a SIP (Submission Information Package) conforming to the OAIS reference model (ISO 14721). Each SIP MUST be a self-contained ZIP archive containing all metadata and content files needed for archival ingest.
 
 #### Scenario: Assemble a SIP package for 5 objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a transfer list with 5 approved objects is ready for packaging
 - **THEN** the system MUST generate a ZIP archive named `sip-{transferId}.zip` containing:
   - A `mets.xml` file describing the structural map of the package (file groups, div structure per object)
@@ -46,17 +49,20 @@ Objects approved for transfer MUST be packaged into a SIP (Submission Informatio
 - **AND** the total package MUST be integrity-verifiable by recomputing checksums from the manifest
 
 #### Scenario: SIP package includes PDF/A renditions when available
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** object `doc-001` has both an original file (report.docx) and a PDF/A rendition (report.pdf)
 - **THEN** the SIP MUST include both files in `objects/{uuid}/content/`
 - **AND** the `mets.xml` MUST distinguish between the original file group and the rendition file group
 
 #### Scenario: SIP package handles objects without files
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** object `record-001` has metadata but no associated files
 - **THEN** the SIP MUST still include the object directory with `mdto.xml` and `metadata.json`
 - **AND** the `content/` directory MUST be omitted
 - **AND** the `mets.xml` MUST reflect that this object has no content files
 
 #### Scenario: SIP package size limit triggers splitting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a transfer list contains objects whose combined file size exceeds the configured maximum package size (default: 2 GB)
 - **THEN** the system MUST split the transfer into multiple SIP packages
 - **AND** each package MUST be independently valid with its own `mets.xml`, `premis.xml`, and `sip-manifest.json`
@@ -66,6 +72,7 @@ Objects approved for transfer MUST be packaged into a SIP (Submission Informatio
 Transfer lists MUST track which objects are pending, approved, or completed for e-Depot transfer. Transfer lists follow the same review-approve pattern as destruction lists.
 
 #### Scenario: Automatically generate a transfer list via background job
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the `TransferCheckJob` runs and finds 8 objects with `archiefnominatie` = `bewaren`, `archiefactiedatum` <= today, and `archiefstatus` = `nog_te_archiveren`
 - **THEN** the system MUST create a transfer list object containing references to all 8 objects
 - **AND** the transfer list MUST have status `in_review`
@@ -73,18 +80,21 @@ Transfer lists MUST track which objects are pending, approved, or completed for 
 - **AND** objects already on an existing transfer list with status `in_review` or `approved` MUST be excluded
 
 #### Scenario: Archivist approves a transfer list
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an archivist with the `archivaris` role approves a transfer list containing 8 objects
 - **THEN** the transfer list status MUST change to `approved`
 - **AND** the system MUST queue a `TransferExecutionJob` to build the SIP and transmit it
 - **AND** an audit trail entry MUST be created with action `archival.transfer_approved`
 
 #### Scenario: Archivist partially excludes objects from transfer list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the archivist removes 2 objects from a transfer list of 8 and approves the remaining 6
 - **THEN** only the 6 approved objects MUST be included in the SIP package
 - **AND** the 2 excluded objects MUST have their exclusion reason recorded
 - **AND** the excluded objects MUST remain eligible for future transfer lists
 
 #### Scenario: Reject a transfer list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the archivist rejects an entire transfer list
 - **THEN** no SIP package MUST be generated
 - **AND** the transfer list status MUST change to `rejected`
@@ -95,17 +105,20 @@ Transfer lists MUST track which objects are pending, approved, or completed for 
 Administrators MUST be able to configure the target e-Depot system, transport protocol, authentication, and SIP profile through the admin settings API.
 
 #### Scenario: Configure e-Depot endpoint via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an admin sends `PUT /api/settings/edepot` with endpoint URL, authentication type (`api_key`, `certificate`, or `oauth2`), target archive identifier, and SIP profile name
 - **THEN** the system MUST validate the configuration by performing a test connection
 - **AND** the configuration MUST be stored in `IAppConfig` with sensitive values encrypted
 - **AND** the response MUST confirm the connection test result
 
 #### Scenario: Test e-Depot connection
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an admin sends `POST /api/settings/edepot/test` with the current or proposed configuration
 - **THEN** the system MUST attempt to connect to the endpoint using the specified protocol
 - **AND** the response MUST report success or failure with a descriptive error message
 
 #### Scenario: Configure SIP profile
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an admin sets `sipProfile` to `nationaal-archief-v2`
 - **THEN** the SIP package builder MUST use the corresponding profile's directory structure, naming conventions, and metadata requirements
 - **AND** unknown profile names MUST be rejected with a validation error listing available profiles
@@ -114,23 +127,27 @@ Administrators MUST be able to configure the target e-Depot system, transport pr
 SIP packages MUST be transmittable to e-Depot systems via SFTP, REST API, or OpenConnector source integration. The transport protocol MUST be configurable per e-Depot endpoint.
 
 #### Scenario: Transfer SIP via SFTP
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** the e-Depot is configured with transport `sftp` and the SIP package is ready
 - **THEN** the system MUST upload the ZIP file to the configured SFTP path using `phpseclib`
 - **AND** the system MUST verify the upload by checking remote file size matches local file size
 - **AND** on success the transfer status MUST be updated to `completed`
 
 #### Scenario: Transfer SIP via REST API
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the e-Depot is configured with transport `rest_api`
 - **THEN** the system MUST POST the SIP as a multipart upload to the configured endpoint URL
 - **AND** the system MUST include authentication headers as configured (API key or OAuth2 bearer token)
 - **AND** the system MUST parse the response to determine acceptance or rejection per object
 
 #### Scenario: Transfer SIP via OpenConnector
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the e-Depot is configured with transport `openconnector` and a source ID is specified
 - **THEN** the system MUST create a synchronization job in OpenConnector with the SIP file as payload
 - **AND** the transfer status MUST be tracked via OpenConnector's call log
 
 #### Scenario: Transport failure with retry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a SIP transfer fails due to a transient error (network timeout, connection refused)
 - **THEN** the system MUST retry up to 3 times with exponential backoff (30s, 120s, 480s)
 - **AND** if all retries fail, the transfer list status MUST change to `failed`
@@ -141,6 +158,7 @@ SIP packages MUST be transmittable to e-Depot systems via SFTP, REST API, or Ope
 Each object involved in an e-Depot transfer MUST have its transfer status tracked in the `retention` field, enabling status queries and preventing duplicate transfers.
 
 #### Scenario: Successful transfer updates object status
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the e-Depot confirms acceptance of object `zaak-123`
 - **THEN** `retention.archiefstatus` MUST be set to `overgebracht`
 - **AND** `retention.eDepotReferentie` MUST store the e-Depot's reference identifier for this object
@@ -148,6 +166,7 @@ Each object involved in an e-Depot transfer MUST have its transfer status tracke
 - **AND** an audit trail entry MUST be created with action `archival.transferred`
 
 #### Scenario: Partial transfer failure tracks per-object errors
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a SIP containing 5 objects is sent and the e-Depot accepts 3 but rejects 2
 - **THEN** the 3 accepted objects MUST be marked as `overgebracht` with their e-Depot references
 - **AND** the 2 rejected objects MUST remain in status `nog_te_archiveren`
@@ -155,6 +174,7 @@ Each object involved in an e-Depot transfer MUST have its transfer status tracke
 - **AND** an `INotification` MUST be sent to the archivist detailing the partial failure
 
 #### Scenario: Query objects by transfer status
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a user queries `GET /api/objects/{register}/{schema}?retention.archiefstatus=overgebracht`
 - **THEN** the system MUST return only objects that have been successfully transferred
 - **AND** the response MUST include the `eDepotReferentie` in the retention field
@@ -163,16 +183,19 @@ Each object involved in an e-Depot transfer MUST have its transfer status tracke
 Objects with `archiefstatus` set to `overgebracht` MUST NOT be modifiable. The authoritative copy now resides in the e-Depot.
 
 #### Scenario: Reject update to transferred object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a user attempts to update object `zaak-123` which has `archiefstatus` = `overgebracht`
 - **THEN** the system MUST reject the request with HTTP 409 Conflict
 - **AND** the response body MUST include error code `OBJECT_TRANSFERRED` and a message indicating the object has been transferred to the e-Depot
 
 #### Scenario: Reject deletion of transferred object
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a user attempts to delete object `zaak-123` which has `archiefstatus` = `overgebracht`
 - **THEN** the system MUST reject the request with HTTP 409 Conflict
 - **AND** the response MUST indicate that transferred objects cannot be deleted from the source system
 
 #### Scenario: Read access to transferred objects is preserved
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a user requests `GET /api/objects/{register}/{schema}/{id}` for a transferred object
 - **THEN** the system MUST return the object with all its metadata
 - **AND** the response MUST include `retention.archiefstatus` = `overgebracht` and `retention.eDepotReferentie`
@@ -181,14 +204,17 @@ Objects with `archiefstatus` set to `overgebracht` MUST NOT be modifiable. The a
 Every transfer lifecycle event MUST produce an immutable audit trail entry for legal accountability and traceability.
 
 #### Scenario: Audit trail for transfer initiation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an archivist approves a transfer list and the transfer is initiated
 - **THEN** an audit trail entry MUST be created with action `archival.transfer_initiated` containing the transfer list UUID, archivist user ID, number of objects, and target e-Depot identifier
 
 #### Scenario: Audit trail for successful transfer
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object is successfully transferred to the e-Depot
 - **THEN** an audit trail entry MUST be created with action `archival.transferred` containing the object UUID, transfer list UUID, e-Depot reference, and timestamp
 
 #### Scenario: Audit trail for transfer failure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a transfer fails (partially or completely)
 - **THEN** an audit trail entry MUST be created with action `archival.transfer_failed` containing the transfer list UUID, error details, number of failed objects, and transport protocol used
 
@@ -234,15 +260,18 @@ and the XML syntax `MDTO-XML1.0.1.xsd`
   `tmlo-export` endpoint serialises records that have no retention period yet.
 
 #### Scenario: A generator input is missing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object has no `retention.archiefnominatie`, or a file entry has no `checksum`
 - **THEN** generation MUST fail with an error naming the missing input
 - **AND** the error MUST state that the check covers generator inputs only and is not an MDTO validity check
 
 #### Scenario: A generator input is malformed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** `archiefnominatie` is outside the closed Waarderingen list, `bewaartermijn` is not an `xsd:duration` (for example `P2W`), or a file's checksum is not a SHA-256 or its `checksumDate` is not an `xsd:dateTime`
 - **THEN** generation MUST fail naming the input, rather than write a document the XSD rejects or a label the list does not contain
 
 #### Scenario: A required MDTO element cannot be sourced
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object declares no use restriction and carries no active legal hold
 - **THEN** generation MUST still succeed, with `beperkingGebruik` carrying the BeperkingGebruikTypeLijst term `Nader te bepalen`
 - **AND** the generator MUST report `beperkingGebruik` as carrying that default, so it is never read as a recorded fact
@@ -280,18 +309,22 @@ timestamp MUST NOT be used: MDTO defines dekkingInTijd as "Datum waar de
 inhoud van het informatieobject betrekking op heeft".
 
 #### Scenario: Declared aggregation level is exported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object carries `retention.aggregationLevel` = `Dossier`
 - **THEN** the XML MUST contain `mdto:aggregatieniveau` with `begripLabel` `Dossier` and `begripBegrippenlijst/verwijzingNaam` `Aggregatieniveaus`
 
 #### Scenario: An unsourced element is omitted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object carries no aggregation level in either the retention or the tmlo block
 - **THEN** the XML MUST NOT contain an `mdto:aggregatieniveau` element at all, empty or otherwise
 
 #### Scenario: An active legal hold is exported as a use restriction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object carries `retention.legalHold` with `active` true and a reason
 - **THEN** the XML MUST contain `mdto:beperkingGebruik` with `beperkingGebruikType/begripLabel` `Overig` and the reason in `beperkingGebruikNadereBeschrijving`
 
 #### Scenario: No known restriction is stated as not recorded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** an object declares no restriction and any legal hold has been released
 - **THEN** the XML MUST contain `mdto:beperkingGebruik` with `beperkingGebruikType/begripLabel` `Nader te bepalen`, and MUST NOT carry `Overig`
 
@@ -321,14 +354,17 @@ informatie".
 attests to the integrity of the audit row, not to an outcome of the event.
 
 #### Scenario: Create and update rows become events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an object's audit trail holds one `create` row and two `update` rows
 - **THEN** the XML MUST contain three `mdto:event` elements with `eventType/begripLabel` `Creatie`, `Wijziging` and `Wijziging`, oldest first
 
 #### Scenario: Reads are not events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an object's audit trail holds `read` and `list` rows
 - **THEN** those rows MUST NOT produce `mdto:event` elements
 
 #### Scenario: The event list is bounded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** an object's audit trail holds more qualifying rows than the cap
 - **THEN** the XML MUST contain at most the capped number of `mdto:event` elements
 - **AND** the record's `Creatie` event MUST be among them
@@ -379,24 +415,29 @@ date that moment, and MUST refuse a file whose stored SHA-256 does not match
 its bytes rather than replace the stale value silently.
 
 #### Scenario: Representative documents validate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** documents are generated for a minimal object, an object with files, and an object carrying every optional element
 - **THEN** every informatieobject document and every bestand document MUST validate against the vendored XSD
 
 #### Scenario: A deviation from the schema is caught and named
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the generator emits a document the schema rejects
 - **THEN** `MdtoXmlGeneratorXsdTest` MUST fail, and its message MUST quote libxml's error naming the offending element
 
 #### Scenario: A record with no retention period is not transferred
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a record whose retention period is unknown is packaged for an e-Depot
 - **THEN** the packaging path MUST refuse it, through a precondition separate from serialising
 - **AND** exporting that same record as MDTO MUST still succeed, without a `bewaartermijn` element
 
 #### Scenario: Every MDTO document the package ships is listed in mets.xml
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a SIP is built for an object with one file
 - **THEN** `mets.xml` MUST list the object's `mdto.xml` and the file's `<bestandsnaam>.bestand.MDTO.xml` in a METADATA file group, with size and checksum
 - **AND** the object's div MUST point at them
 
 #### Scenario: A stored checksum no longer matches the file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a file reference carries a SHA-256 that differs from the SHA-256 of the file's bytes
 - **THEN** the file MUST be refused as a fixity failure, and the object excluded from that transfer with a logged reason
 
@@ -412,6 +453,7 @@ output.
 The MDTO XML for a record SHALL include a `betrokkene` element for each party the schema names as involved, and SHALL include `isOnderdeelVan` and `bevatOnderdeel` when the schema declares which relation expresses containment. A schema that declares neither SHALL get exactly the export it gets today.
 
 #### Scenario: A record with a declared party names it in the export
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose archival block names `aanvrager` as the party property
 - **AND** a record whose `aanvrager` is the organisation `Gemeente Zuiddrecht`
@@ -420,6 +462,7 @@ The MDTO XML for a record SHALL include a `betrokkene` element for each party th
 - **AND** the document validates against the vendored MDTO-XML 1.0.1 schema
 
 #### Scenario: A parent and its children point at each other
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose archival block names `onderdelen` as the containment relation
 - **AND** a parent record with two child records in `onderdelen`
@@ -428,6 +471,7 @@ The MDTO XML for a record SHALL include a `betrokkene` element for each party th
 - **AND** each child's document names the parent under `isOnderdeelVan`
 
 #### Scenario: A schema without the declarations keeps today's export
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema whose archival block names no party and no containment relation
 - **WHEN** a record of it is exported
@@ -457,12 +501,14 @@ one app's mistake never costs the record its export or another app's
 elements.
 
 #### Scenario: Supplements land in sequence and the document validates
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a listener that adds `beperkingGebruik`, `taal`, `trefwoord`, `dekkingInTijd` and `betrokkene`, in that order
 - **WHEN** the record is exported as MDTO XML
 - **THEN** each element appears where the XSD sequence puts it
 - **AND** the document validates against the vendored MDTO-XML 1.0.1 schema
 
 #### Scenario: An invalid supplement is dropped, the rest kept
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a listener that adds a `beperkingGebruik` without its required `beperkingGebruikType`, and a valid `omschrijving`
 - **WHEN** the record is exported
 - **THEN** the document holds the `omschrijving` and not the broken `beperkingGebruik`
@@ -470,6 +516,7 @@ elements.
 - **AND** the document validates
 
 #### Scenario: openregister's own elements are not open to supplements
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **WHEN** a listener adds `waardering`
 - **THEN** the event refuses it with an InvalidArgumentException
 
@@ -496,7 +543,7 @@ HTTP as before; the transport SHALL NOT guess a local base URL.
 - @e2e exclude {needs integriq's listener on the same instance; covered by OpenConnectorTransportInProcessTest}
 
 #### Scenario: nobody on this instance takes it
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a connector transport with no `baseUrl` and no listener that answers
 - **WHEN** a SIP package is sent
 - **THEN** the transfer fails, and the message names installing the connector or setting `baseUrl`
-- @e2e exclude {covered by OpenConnectorTransportInProcessTest}
