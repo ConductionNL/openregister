@@ -1,0 +1,1 @@
+- 2026-12-12T09:50:10Z RUN START cov-unit-n3 phpunit openregister slice gaps1212n3 (whole-tree pcov gap lines at current main, outside c2's since1211-tail classes MagicMapper/ChatStreamController/AuditTrailMapper/PdfImageBurner/Application); leased cov-phpunit-openregister-gaps1212n3 [skip ci]
