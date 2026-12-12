@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.083184, 0.013068, 0.0], "unit_interfacing": [0.044245, 0.002587, 0.0], "unit_size": [0.066136, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.086154, 0.001457, 0.0], "unit_interfacing": [0.110387, 0.01329, 0.002473], "unit_size": [0.231368, 0.02882, 0.000144]},
+  "php": {"unit_complexity": [0.085629, 0.001457, 0.0], "unit_interfacing": [0.110335, 0.013289, 0.002472], "unit_size": [0.231053, 0.028746, 0.000144]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.052928, 0.001294, 0.0], "unit_interfacing": [0.00521, 0.0, 0.0], "unit_size": [0.103953, 0.00115, 0.0]}
  },
@@ -6373,7 +6373,7 @@
   "lib/Service/Form/FormWriteReferences.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 39, "s": [0, 0, 0], "sha": "aea199b27308"},
   "lib/Service/Form/IdempotentAnswerStore.php": {"c": [0, 0, 0], "i": [14, 0, 0], "lang": "php", "loc": 32, "s": [0, 0, 0], "sha": "051da61adf2f"},
   "lib/Service/Form/IdempotentRequest.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "82366fdc18ab"},
-  "lib/Service/Form/JourneyAuthoringValidator.php": {"c": [115, 0, 0], "i": [116, 0, 0], "lang": "php", "loc": 186, "s": [157, 32, 0], "sha": "4ae7cd62456a"},
+  "lib/Service/Form/JourneyAuthoringValidator.php": {"c": [0, 0, 0], "i": [96, 0, 0], "lang": "php", "loc": 199, "s": [128, 0, 0], "sha": "d0df195dd086"},
   "lib/Service/Form/JourneyDefinition.php": {"c": [82, 0, 0], "i": [21, 0, 0], "lang": "php", "loc": 120, "s": [54, 0, 0], "sha": "27d10137b624"},
   "lib/Service/Form/JourneyListField.php": {"c": [16, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 38, "s": [16, 0, 0], "sha": "e3eff5839ac6"},
   "lib/Service/Form/JourneyListItem.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "19121a9433e8"},
@@ -8071,7 +8071,7 @@
   "lib/Service/Rbac/ObjectSharingService.php": {"c": [32, 0, 0], "i": [43, 0, 0], "lang": "php", "loc": 322, "s": [185, 32, 0], "sha": "62101074998b"},
   "lib/Service/Rbac/ObjectSharingServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "cd5e641e862c"},
   "lib/Service/Rbac/OmittedWriteOnly.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "c25e4e412573"},
-  "lib/Service/Rbac/OrganisationSpecialRights.php": {"c": [116, 0, 0], "i": [31, 8, 0], "lang": "php", "loc": 247, "s": [124, 0, 0], "sha": "a19981fba95a"},
+  "lib/Service/Rbac/OrganisationSpecialRights.php": {"c": [0, 0, 0], "i": [31, 8, 0], "lang": "php", "loc": 266, "s": [20, 0, 0], "sha": "7768b6630c5c"},
   "lib/Service/Rbac/OrganisationSpecialRightsInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "8c87445777d9"},
   "lib/Service/Rbac/OrphanCleanupFlag.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "35864fccf442"},
   "lib/Service/Rbac/OrphanCleanupFlagInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "466c85fc5807"},
