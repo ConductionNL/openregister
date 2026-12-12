@@ -67,6 +67,13 @@ class FormBodyValidationListener implements IEventListener {
 	public const ERROR_CODE = 'form-config-invalid';
 
 	/**
+	 * The reason a save is refused when the object's schema or register could not be read.
+	 *
+	 * @var string
+	 */
+	private const UNREADABLE_MESSAGE = 'The object could not be checked against the form rules, so it was not saved: its schema or register could not be read.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface   $schemas   Reads the written object's schema.
@@ -109,37 +116,101 @@ class FormBodyValidationListener implements IEventListener {
 	 * @return void
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
-		$data   = $object->getObject();
-		$config = ($data['config'] ?? null);
+		$config = ($object->getObject()['config'] ?? null);
 		if (is_array($config) === false) {
 			return;
 		}
 
-		$schema = $this->slugOf(
-			find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false),
-			reference: (string)$object->getSchema()
-		);
-		if ($schema !== null && $schema !== self::SCHEMA) {
+		$isForm = $this->isForm(object: $object);
+		if ($isForm === false) {
 			return;
 		}
 
-		$register = $this->slugOf(
-			find: fn (string $ref) => $this->registers->find($ref, _rbac: false, _multitenancy: false),
-			reference: (string)$object->getRegister()
-		);
-		if ($register !== null && $register !== self::REGISTER) {
+		if ($isForm === null) {
+			$this->refuse(event: $event, message: self::UNREADABLE_MESSAGE, findings: []);
 			return;
+		}
+
+		$this->refuseInvalidConfig(event: $event, config: $config);
+	}//end validate()
+
+	/**
+	 * Whether the object is a form: its schema is `form` and its register `forms`.
+	 *
+	 * The schema is read first; a schema that is readable and not `form` settles
+	 * it without reading the register.
+	 *
+	 * @param ObjectEntity $object The written object.
+	 *
+	 * @return boolean|null True for a form, false for another object, null when the schema or register could not be read.
+	 */
+	private function isForm(ObjectEntity $object): ?bool {
+		$schema = $this->schemaSlug(object: $object);
+		if (self::isOther(slug: $schema, expected: self::SCHEMA) === true) {
+			return false;
+		}
+
+		$register = $this->registerSlug(object: $object);
+		if (self::isOther(slug: $register, expected: self::REGISTER) === true) {
+			return false;
 		}
 
 		if ($schema === null || $register === null) {
-			$this->refuse(
-				event: $event,
-				message: 'The object could not be checked against the form rules, so it was not saved: its schema or register could not be read.',
-				findings: []
-			);
-			return;
+			return null;
 		}
 
+		return true;
+	}//end isForm()
+
+	/**
+	 * Whether a slug was read and names something other than the expected one.
+	 *
+	 * @param string|null $slug     The slug, null when it could not be read.
+	 * @param string      $expected The slug of a form's schema or register.
+	 *
+	 * @return boolean True when the slug settles that the object is not a form.
+	 */
+	private static function isOther(?string $slug, string $expected): bool {
+		return $slug !== null && $slug !== $expected;
+	}//end isOther()
+
+	/**
+	 * The slug of the object's schema.
+	 *
+	 * @param ObjectEntity $object The written object.
+	 *
+	 * @return string|null The slug, '' when it does not exist, null when it could not be read.
+	 */
+	private function schemaSlug(ObjectEntity $object): ?string {
+		return $this->slugOf(
+			find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false),
+			reference: (string)$object->getSchema()
+		);
+	}//end schemaSlug()
+
+	/**
+	 * The slug of the object's register.
+	 *
+	 * @param ObjectEntity $object The written object.
+	 *
+	 * @return string|null The slug, '' when it does not exist, null when it could not be read.
+	 */
+	private function registerSlug(ObjectEntity $object): ?string {
+		return $this->slugOf(
+			find: fn (string $ref) => $this->registers->find($ref, _rbac: false, _multitenancy: false),
+			reference: (string)$object->getRegister()
+		);
+	}//end registerSlug()
+
+	/**
+	 * Refuse the save with the validator's findings when the config does not validate.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The event to refuse.
+	 * @param array<mixed>                            $config The form's config.
+	 *
+	 * @return void
+	 */
+	private function refuseInvalidConfig(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $config): void {
 		$findings = self::withoutEmptyObjects(findings: $this->validator->validate(config: $config), config: $config);
 		if ($findings === []) {
 			return;
@@ -150,7 +221,7 @@ class FormBodyValidationListener implements IEventListener {
 			message: 'The form cannot be saved: ' . implode('; ', array_column($findings, 'message')),
 			findings: $findings
 		);
-	}//end validate()
+	}//end refuseInvalidConfig()
 
 	/**
 	 * Drop the type findings on a value stored as an empty array.

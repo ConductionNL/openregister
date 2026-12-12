@@ -304,18 +304,31 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$type = (string)($this->request->getParam('type') ?? 'user');
-		$shareWith = (string)($this->request->getParam('shareWith') ?? '');
 		$permissions = $this->requestedPermissions();
-		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $permissions);
+		$refusal     = $this->grantCeilingRefusal(object: $object, permissions: $permissions);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$grantRequest = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
+		$grantRequest = $this->requestedGrant(permissions: $permissions);
 		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
+
+	/**
+	 * The grant the request asks for: a principal (a user by default) and the permission bitmask.
+	 *
+	 * @param int $permissions The permission bitmask asked for.
+	 *
+	 * @return GrantRequest The grant to store.
+	 */
+	private function requestedGrant(int $permissions): GrantRequest {
+		return new GrantRequest(
+			type: (string)($this->request->getParam('type') ?? 'user'),
+			shareWith: (string)($this->request->getParam('shareWith') ?? ''),
+			terms: new GrantTerms(permissions: $permissions)
+		);
+	}//end requestedGrant()
 
 	/**
 	 * Create a tokenised link to an object.
@@ -414,11 +427,29 @@ class ObjectSharingController extends Controller {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(ObjectEntity $object, int $permissions): ?JSONResponse {
-		$ceiling = $this->services->ceiling;
-		if ($ceiling === null) {
+		if ($this->services->ceiling === null) {
 			return null;
 		}
 
+		try {
+			$this->assertWithinCeiling(object: $object, actions: self::actionsOf(permissions: $permissions));
+		} catch (GrantExceedsGranterException $refusal) {
+			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
+		} catch (\Throwable $e) {
+			return $this->uncheckedGrantRefusal(object: $object, error: $e);
+		}
+
+		return null;
+	}//end grantCeilingRefusal()
+
+	/**
+	 * The object actions the set bits of a permission bitmask name.
+	 *
+	 * @param int $permissions The platform permission bitmask.
+	 *
+	 * @return list<string> The actions, in bit order.
+	 */
+	private static function actionsOf(int $permissions): array {
 		$actions = [];
 		foreach (self::PERMISSION_ACTIONS as $bit => $action) {
 			if (($permissions & $bit) !== 0) {
@@ -426,31 +457,61 @@ class ObjectSharingController extends Controller {
 			}
 		}
 
-		try {
-			$granter = $this->services->userSession?->getUser();
-			$schema = $this->services->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
-			$register = (string)$object->getRegister();
-			$grants = array_map(
-				static fn (string $action): GrantedRight => new GrantedRight(schema: $schema, action: $action, register: $register, object: $object),
-				$actions
-			);
-			if ($granter === null) {
-				throw new GrantExceedsGranterException(excess: array_map(static fn (GrantedRight $grant): array => $grant->named(), $grants));
-			}
+		return $actions;
+	}//end actionsOf()
 
-			$ceiling->assertWithin(granter: $granter, grants: $grants);
-		} catch (GrantExceedsGranterException $refusal) {
-			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
-		} catch (\Throwable $e) {
-			$this->services->logger->warning(
-				message: '[ObjectSharingController] The grant could not be judged against the granter\'s rights; refused',
-				context: ['object' => $object->getUuid(), 'error' => $e->getMessage()]
-			);
-			return new JSONResponse(data: ['error' => 'The grant could not be checked against your own rights'], statusCode: Http::STATUS_FORBIDDEN);
+	/**
+	 * Throw when the signed-in granter does not hold every action on the object; only called with the ceiling wired.
+	 *
+	 * @param ObjectEntity $object  The object shared.
+	 * @param list<string> $actions The actions the grant gives.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When the grant exceeds the granter's rights, or nobody is signed in.
+	 */
+	private function assertWithinCeiling(ObjectEntity $object, array $actions): void {
+		$granter = $this->services->userSession?->getUser();
+		$grants  = $this->grantedRights(object: $object, actions: $actions);
+		if ($granter === null) {
+			throw new GrantExceedsGranterException(excess: array_map(static fn (GrantedRight $grant): array => $grant->named(), $grants));
 		}
 
-		return null;
-	}//end grantCeilingRefusal()
+		$this->services->ceiling?->assertWithin(granter: $granter, grants: $grants);
+	}//end assertWithinCeiling()
+
+	/**
+	 * The rights a grant of these actions on the object gives.
+	 *
+	 * @param ObjectEntity $object  The object shared.
+	 * @param list<string> $actions The actions the grant gives.
+	 *
+	 * @return list<GrantedRight> One right per action.
+	 */
+	private function grantedRights(ObjectEntity $object, array $actions): array {
+		$schema   = $this->services->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
+		$register = (string)$object->getRegister();
+		return array_map(
+			static fn (string $action): GrantedRight => new GrantedRight(schema: $schema, action: $action, register: $register, object: $object),
+			$actions
+		);
+	}//end grantedRights()
+
+	/**
+	 * The refusal when the grant could not be judged against the granter's rights; the cause is logged.
+	 *
+	 * @param ObjectEntity $object The object shared.
+	 * @param \Throwable   $error  Why the grant could not be judged.
+	 *
+	 * @return JSONResponse A 403.
+	 */
+	private function uncheckedGrantRefusal(ObjectEntity $object, \Throwable $error): JSONResponse {
+		$this->services->logger->warning(
+			message: '[ObjectSharingController] The grant could not be judged against the granter\'s rights; refused',
+			context: ['object' => $object->getUuid(), 'error' => $error->getMessage()]
+		);
+		return new JSONResponse(data: ['error' => 'The grant could not be checked against your own rights'], statusCode: Http::STATUS_FORBIDDEN);
+	}//end uncheckedGrantRefusal()
 
 	/**
 	 * The requested permission bitmask, defaulting to READ.
