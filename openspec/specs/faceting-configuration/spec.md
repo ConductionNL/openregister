@@ -61,14 +61,14 @@ The system MUST automatically determine the appropriate facet type based on the 
 - **AND** `default_interval` MUST be set to `month` with `supported_intervals: ['day', 'week', 'month', 'year']`
 
 #### Scenario: Numeric property auto-detects as range
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude Schema.determineFacetType() output (range type, supports_custom_ranges flag) lives in the stored facet config; no screen shows it
 - **GIVEN** a property `bedrag` with `type: number`
 - **WHEN** `Schema.determineFacetType()` processes the property
 - **THEN** the facet type MUST be `range`
 - **AND** `supports_custom_ranges` MUST be set to `true` in the facet configuration
 
 #### Scenario: Enum property auto-detects as terms with predefined values
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude facet type and predefined_values are written into the stored schema facet config; no screen shows them
 - **GIVEN** a property `status` with `type: string` and `enum: ["nieuw", "in_behandeling", "afgehandeld"]`
 - **WHEN** `Schema.regenerateFacetsFromProperties()` processes the property
 - **THEN** the facet type MUST be `terms`
@@ -157,7 +157,7 @@ When a faceting configuration specifies `title`, `description`, or `order`, the 
 - **THEN** the facet entry's `title` field MUST be `"Cloud Dienstverleningsmodel"` (camelCase split into separate words with first letter capitalized)
 
 #### Scenario: Config description overrides auto-generated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the search sidebar does not render a facet's description; only the REST facet entry carries it
 - **GIVEN** a property has `"facetable": { "description": "Filter by organisation type" }`
 - **WHEN** the facet response is built
 - **THEN** the facet entry's `description` field MUST be `"Filter by organisation type"`
@@ -171,7 +171,7 @@ When a faceting configuration specifies `title`, `description`, or `order`, the 
 - **AND** facets with explicit orders MUST be placed before facets with auto-incremented orders
 
 #### Scenario: No config order falls back to auto-increment
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the auto-incremented order field is REST response metadata; the sidebar shows no order value
 - **GIVEN** a property has `"facetable": true`
 - **WHEN** the facet response is built
 - **THEN** the `order` field MUST be auto-incremented based on processing order (current `$order++` counter in transform methods)
@@ -192,7 +192,6 @@ Facets MUST be calculated on the complete filtered dataset, ignoring pagination 
 - **AND** the response MUST include `performance_metadata.strategy` indicating the facet calculation method used
 
 #### Scenario: Facet counts change when filters change
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user adds filter `?status=nieuw` reducing results from 150 to 30
 - **WHEN** facets are recalculated
 - **THEN** all other facet bucket counts MUST reflect only the 30 filtered objects
@@ -202,7 +201,6 @@ Facets MUST be calculated on the complete filtered dataset, ignoring pagination 
 The system MUST provide built-in facets for object metadata fields through the `@self` namespace: `register`, `schema`, `owner`, `organisation`, `created`, and `updated`. These metadata facets MUST be defined by `getDefaultMetadataFacets()` and rendered by `transformMetadataFacets()` with definitions from `getMetadataDefinitions()`. Metadata facets MUST use query parameter format `@self[field]` (e.g., `@self[schema]`) and appear with underscore-prefixed names (e.g., `_schema`) in the response.
 
 #### Scenario: Schema metadata facet shows type distribution
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register contains objects across 3 schemas: Organisatie (50), Product (30), Dienst (20)
 - **WHEN** the `@self.schema` facet is computed
 - **THEN** the facet MUST appear as `_schema` with `queryParameter: "@self[schema]"`
@@ -255,14 +253,13 @@ The system MUST implement caching at three levels to minimize redundant computat
 The API MUST support a `_facetable=true` query parameter that returns the list of all facetable fields for the current query context (registers/schemas) without computing actual facet counts. `FacetHandler.getFacetableFields()` MUST use pre-computed schema facet configurations from `getFacetableFieldsFromSchemas()` for performance. The response MUST include `@self` metadata facets and `object_fields` with type, title, and data_type information.
 
 #### Scenario: Discover facetable fields for a single schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has properties `status` (facetable: true, type: string), `aanmaakdatum` (facetable: true, type: string, format: date), and `description` (not facetable)
 - **WHEN** the API receives `?_facetable=true&schema=1`
 - **THEN** the response MUST include `object_fields: { status: { type: 'terms' }, aanmaakdatum: { type: 'date_histogram', default_interval: 'month' } }`
 - **AND** `description` MUST NOT appear because it is not facetable
 
 #### Scenario: Discover facetable fields across multiple schemas
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude non_aggregated_fields tracking in the _facetable REST response; the sidebar does not expose the split
 - **GIVEN** schemas 1 and 2 each have different facetable properties
 - **WHEN** the API receives `?_facetable=true&_schemas[]=1&_schemas[]=2`
 - **THEN** the response MUST include the union of facetable fields from both schemas
@@ -279,14 +276,13 @@ The API MUST support a `_facetable=true` query parameter that returns the list o
 The `_facets` query parameter MUST control which facets are computed. It MUST accept: (1) the string `extend` to compute all facets defined in schema configurations, (2) a comma-separated list of field names to compute specific facets, (3) an array of field names (`_facets[]=status&_facets[]=type`). `MagicFacetHandler.expandFacetConfig()` MUST resolve shorthand formats into full facet configuration objects by reading from the schema's `facets` property. For multi-schema queries, `expandFacetConfigFromAllSchemas()` MUST merge facet configs from all participating schemas.
 
 #### Scenario: _facets=extend computes all schema-defined facets
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude _facets=extend is a REST query shortcut the UI never sends
 - **GIVEN** schema `meldingen` has facets configuration with `@self: { schema: { type: terms } }` and `object_fields: { status: { type: terms } }`
 - **WHEN** the API receives `?_facets=extend`
 - **THEN** `expandFacetConfig()` MUST resolve `extend` into the full facet configuration from the schema
 - **AND** both metadata and object field facets MUST be computed
 
 #### Scenario: _facets array requests specific facets only
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has 5 facetable properties
 - **WHEN** the API receives `?_facets[]=status&_facets[]=wijk`
 - **THEN** only `status` and `wijk` facets MUST be computed
@@ -336,7 +332,7 @@ The API MUST return facets in a standardized format regardless of backend. Each 
 - **THEN** each bucket MUST be mapped to `{ value: 'nieuw', count: 30, label: 'nieuw' }`
 
 #### Scenario: Performance metadata included in response
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude performance_metadata and facet_db_ms are REST response diagnostics; no screen shows them
 - **GIVEN** facets are computed with the `filtered` strategy
 - **WHEN** the response is returned
 - **THEN** it MUST include `performance_metadata: { strategy: 'filtered', fallback_used: false, total_facet_results: N, has_restrictive_filters: bool, total_execution_time_ms: X }`
@@ -358,7 +354,7 @@ GraphQL list queries MUST expose facets and facetable field discovery through th
 - **THEN** all property names with `facetable` configuration (boolean `true` or config object) MUST be listed
 
 #### Scenario: Non-aggregated facets include schema context in GraphQL
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude GraphQL response shape (schema/queryParameter fields); no OpenRegister screen consumes GraphQL facets
 - **GIVEN** a schema property has `"facetable": { "aggregated": false, "title": "Organisatie Type" }`
 - **WHEN** the facets are returned through GraphQL
 - **THEN** the facet entry MUST include `schema` ID and `queryParameter` fields matching the REST response format
@@ -383,13 +379,11 @@ The `EditSchemaProperty.vue` modal MUST allow configuring faceting options when 
 - **THEN** the faceting config fields MUST NOT be visible
 
 #### Scenario: Saving property with faceting config including type
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a user has set facetable to enabled, type to "date_histogram", and interval to "year"
 - **THEN** the property MUST be saved with `"facetable": { "type": "date_histogram", "options": { "interval": "year" } }`
 - **AND** any other config values (title, description, order, aggregated) MUST be included if set
 
 #### Scenario: Saving property with default faceting config produces boolean
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a user has set facetable to enabled and left all config fields at defaults (aggregated checked, title empty, description empty, order empty, type auto)
 - **THEN** the property MUST be saved with `"facetable": true` (not a config object) for backward compatibility
 
@@ -397,19 +391,16 @@ The `EditSchemaProperty.vue` modal MUST allow configuring faceting options when 
 The frontend search page MUST add `_schema=<schemaId>` (or `@self[schema]=<schemaId>`) to the query parameters when a user selects a non-aggregated facet. This ensures the filter is scoped to the correct schema.
 
 #### Scenario: Selecting a non-aggregated facet adds _schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the facet response contains a facet with `"schema": 42` and `"queryParameter": "type"`
 - **WHEN** the user checks a bucket value `"leverancier"` in that facet
 - **THEN** the URL query parameters MUST include both `type=leverancier` and `_schema=42` (or `@self[schema]=42`)
 
 #### Scenario: Deselecting a non-aggregated facet removes _schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the query currently includes `type=leverancier&_schema=42`
 - **WHEN** the user unchecks the `"leverancier"` bucket
 - **THEN** both `type=leverancier` and `_schema=42` MUST be removed from the query parameters
 
 #### Scenario: Selecting an aggregated facet does not add _schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the facet response contains a facet without a `schema` field
 - **WHEN** the user checks a bucket value
 - **THEN** the URL query parameters MUST NOT include `_schema`
@@ -449,7 +440,7 @@ When facet bucket values contain UUIDs that reference other register objects (e.
 - **THEN** the bucket MUST be returned as `{ key: 'uuid-org-123', results: 50, label: 'Gemeente Tilburg' }`
 
 #### Scenario: Label cache prevents repeated lookups
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude in-request label cache hits (cacheStats counters) are internal; the page sees the same label either way
 - **GIVEN** the same UUID appears in multiple facet queries within a request
 - **WHEN** the label is looked up the second time
 - **THEN** it MUST be served from `uuidLabelCache` or `fieldLabelCache` without a database query
@@ -508,14 +499,14 @@ When facet bucket values contain UUIDs that reference other register objects (e.
 `MagicFacetHandler`, `MariaDbFacetHandler`, and `MetaDataFacetHandler` MUST produce identical bucket keys for the `week` interval regardless of the underlying database platform. The key format MUST be ISO 8601 year + ISO 8601 week (`YYYY-WW` where both components follow ISO 8601 week numbering: Monday as first day of week, week 1 is the week containing the first Thursday of the year). This means `TO_CHAR(field, 'IYYY-IW')` on PostgreSQL and `DATE_FORMAT(field, '%x-%v')` on MariaDB/MySQL. Use of `%Y-%u` (non-ISO week, year from date) is forbidden because it disagrees with PostgreSQL around Jan 1.
 
 #### Scenario: Week spanning year boundary produces ISO-aligned key
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude cross-database ISO week key parity; the e2e instance runs a single database
 - **GIVEN** a date of 2023-01-01 (Sunday; ISO week 52 of 2022)
 - **WHEN** a weekly histogram bucket is computed on either database
 - **THEN** the bucket key MUST be `'2022-52'`
 - **AND** both databases MUST produce the same key for the same input
 
 #### Scenario: MariaDB week format uses ISO components
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the generated MariaDB DATE_FORMAT expression is internal SQL; nothing on a page shows it
 - **GIVEN** MariaDB is the active database platform
 - **WHEN** the date-key SQL expression is built for `interval: 'week'`
 - **THEN** it MUST be `DATE_FORMAT(<field>, '%x-%v')`
@@ -532,7 +523,7 @@ When a `date_histogram` facet returns buckets with `interval: 'week'`, each buck
 - **AND** NOT `{ from: '2025-12-01', to: '2025-12-31' }` (which is the current bug — December 2025)
 
 #### Scenario: Week 1 of 2024 is the week containing the first Thursday
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude ISO week bound computation is a PHP helper; the sidebar shows no bucket bounds
 - **GIVEN** a bucket with key `'2024-01'` from a weekly histogram
 - **WHEN** bounds are computed
 - **THEN** it MUST return `{ from: '2024-01-01', to: '2024-01-07' }` (Monday Jan 1 through Sunday Jan 7, 2024)
@@ -607,13 +598,13 @@ key (used verbatim) OR a `configuration` key (the legacy frontend shape), and MU
 that provides neither.
 
 #### Scenario: configuration body normalized to canonical query keys
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the canonical key shape of the stored view query is storage; the UI sees only the restored search
 - **GIVEN** a create/update body with a `configuration` object
 - **WHEN** the view is persisted
 - **THEN** the stored query MUST be built from `configuration` with keys `registers`, `schemas`, `source` (default `"auto"`), `searchTerms`, `facetFilters`, and `enabledFacets`, each defaulting to an empty array when absent
 
 #### Scenario: query body used verbatim
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude only REST clients send a raw query array; the views UI always sends configuration
 - **GIVEN** a create/update body that supplies a `query` array (and no `configuration`)
 - **WHEN** the view is persisted
 - **THEN** the supplied `query` array MUST be stored as-is
@@ -625,7 +616,7 @@ that provides neither.
 - **THEN** the response MUST return HTTP 400 with `{ "error": "View query or configuration is required" }`
 
 #### Scenario: Patch preserves the existing query when none supplied
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the views UI saves with PUT, never PATCH; partial-update behaviour is API-only
 - **GIVEN** a `PATCH /api/views/{id}` body with neither `query` nor `configuration`
 - **WHEN** the patch is applied
 - **THEN** the view's existing stored `query` MUST be retained unchanged
@@ -638,14 +629,14 @@ scope so invalidation targets only the affected bucket. Bulk operations SHALL
 collapse invalidation to one call per distinct affected bucket.
 
 #### Scenario: Write to one schema does not evict another's cache
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude per-schema cache eviction is internal; served-from-cache vs recomputed is not observable on a page
 
 - **WHEN** an object in schema A is created, updated, or deleted
 - **THEN** only schema A's query-cache and aggregation-cache entries are invalidated
 - **AND** a cached list/aggregate for schema B still serves from cache
 
 #### Scenario: Bulk delete invalidates per bucket, not per item
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude invalidation count per bulk delete is internal cache behaviour; not observable in the browser
 
 - **WHEN** a bulk delete spans three schemas
 - **THEN** invalidation is issued once per affected schema bucket
@@ -667,7 +658,6 @@ Invalidation SHALL remain scoped. A write to one schema SHALL leave every other
 scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 
 #### Scenario: A value created now has a bucket now
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a facet response for a register and schema is cached
 - **WHEN** an object is created in that register and schema carrying a new value
@@ -677,13 +667,12 @@ scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 - **AND** no administrator action and no TTL expiry is required first
 
 #### Scenario: An emptied value loses its bucket
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the last object carrying a facetable value is deleted
 - **THEN** the next facet read no longer offers that value as a bucket
 
 #### Scenario: A write to another schema costs no recomputation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude whether schema A's facets were recomputed is internal; the page sees identical buckets either way
 
 - **GIVEN** facet responses for schema A and schema B are cached
 - **WHEN** an object in schema B is written
@@ -691,14 +680,14 @@ scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 - **AND** the facet aggregation for schema A is not recomputed
 
 #### Scenario: Two requests differing only by sort order agree
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs two requests answered at the same instant; timing not reproducible from the page
 
 - **GIVEN** two facet requests over the same rows that differ only in `_order`
 - **WHEN** both are answered at the same instant
 - **THEN** both report the same bucket list
 
 #### Scenario: A facet computed across every schema follows any write
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the search sidebar always scopes facets to a selected register/schema; an unscoped facet query is API-only
 
 - **GIVEN** a facet query that names neither a register nor a schema
 - **WHEN** an object is written in any register and schema
