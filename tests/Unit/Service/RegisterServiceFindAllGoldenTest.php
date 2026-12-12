@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RegisterService::findAll() and findAllSerialized() hand the mapper the same query.
+ * RegisterService::findAll() and searchRegistersSerialized() hand the mapper the same query.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -25,8 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Service\RegisterSearch;
 use OCA\OpenRegister\Service\RegisterService;
 use OCA\OpenRegister\Service\RegisterServiceHelpers;
 use OCA\OpenRegister\Service\RegisterServiceStorage;
@@ -115,12 +117,13 @@ class RegisterServiceFindAllGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testFindAllSerializedHandsTheMapperTheQuery(): void {
-		$out = $this->service->findAllSerialized(limit: 3, offset: 0, filters: ['slug' => 's'], _multitenancy: false);
+	public function testSearchRegistersSerializedHandsTheMapperTheQuery(): void {
+		$search = new RegisterSearch(query: new ListQuery(limit: 3, offset: 0, filters: ['slug' => 's']));
+		$out    = $this->service->searchRegistersSerialized(search: $search, _multitenancy: false);
 
 		$this->assertSame([[3, 0, ['slug' => 's'], [], [], true, false]], $this->normalised());
 		$this->assertSame(1, $out[0]['id']);
-	}//end testFindAllSerializedHandsTheMapperTheQuery()
+	}//end testSearchRegistersSerializedHandsTheMapperTheQuery()
 
 	/**
 	 * The recorded mapper calls with the mapper defaults filled in and null lists as empty lists.

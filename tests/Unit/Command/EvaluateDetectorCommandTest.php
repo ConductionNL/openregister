@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
+use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
@@ -55,6 +56,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(DetectorEvaluationService::class)]
 #[UsesClass(EvaluationCorpus::class)]
 #[UsesClass(DetectorEvaluation::class)]
+#[UsesClass(DetectorMeasurement::class)]
 #[UsesClass(DetectorEvaluationStore::class)]
 #[UsesClass(DetectorVersion::class)]
 #[UsesClass(EntityRecognitionHandler::class)]

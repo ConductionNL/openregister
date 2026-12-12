@@ -200,6 +200,45 @@ class RuleRunSummaryMapperTest extends TestCase {
 	}//end testReadsBySchemaAndRule()
 
 	/**
+	 * Many rules' summaries come back from one query, keyed by rule id; a rule without one is absent.
+	 *
+	 * @return void
+	 */
+	public function testReadsManyRulesInOneQuery(): void {
+		$this->queuedRows[] = [
+			['id' => 1, 'rule_id' => 'rule-a', 'schema_slug' => 'zaak'],
+			['id' => 2, 'rule_id' => 'rule-b', 'schema_slug' => 'zaak'],
+		];
+
+		$keyed = $this->mapper()->findByRules(['rule-a', 'rule-b', 'rule-c', 'rule-a']);
+
+		$this->assertSame(['rule-a', 'rule-b'], array_keys($keyed));
+		$this->assertSame(1, $this->builderCount, 'one read for every rule');
+	}//end testReadsManyRulesInOneQuery()
+
+	/**
+	 * Recording onto a summary already read writes the same as record() and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testRecordingOntoAKnownSummaryReadsNothing(): void {
+		$mapper = $this->mapper();
+
+		$throttled = $mapper->recordOnto(
+			$this->stored('pass', '2026-09-10T10:00:00+00:00'),
+			$this->ruleRun(),
+			new RuleEvaluation('pass', new DateTime('2026-09-10T10:00:20+00:00'))
+		);
+		$this->assertSame(7, $throttled->getId());
+		$this->assertSame(0, $this->builderCount, 'a throttled repeat neither reads nor writes');
+
+		$first = $mapper->recordOnto(null, $this->ruleRun(), new RuleEvaluation('fail', new DateTime('2026-09-10T10:00:20+00:00')));
+		$this->assertSame(42, $first->getId());
+		$this->assertSame('zaak', $first->getSchemaSlug());
+		$this->assertContains('#1 insert(openregister_rule_summaries)', $this->queryLog);
+	}//end testRecordingOntoAKnownSummaryReadsNothing()
+
+	/**
 	 * The error list is newest first and asks for at least one row.
 	 *
 	 * @return void

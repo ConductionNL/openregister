@@ -1,0 +1,531 @@
+{
+	"set": "conduction",
+	"title": "Conduction (demo)",
+	"$comment": "The cast of the Conduction example set: Conduction's own services team and the clients the boards conduction/LpToday, PqCustomer and Pt* and commonground/Pt* draw, for cloud.conduction.nl's dashboard and the two client portals Mijn Conduction and Mijn commonground.nu, which share this one client list. Staff with an account: consultant Noor de Vries, support engineer Jules Bakker, developer Sam Pieters and account manager Fenna Smit (the uids of launchpad's seed conduction-boards, so install with --adopt noor,jules,sam,fenna after that seed), and Joris Bakker, the support contact of commonground.nu. Three client contacts have an account so they can sign in to a portal: Fatima el Idrissi of Gemeente Zuiddrecht, Bram Koster of Veldhuis Engineering and Sanne de Vries of Gemeente Noorderwaard. The other contacts have none. Conduction itself carries only its public name, site, general mail address and city; everything else is fictional: every other address ends in .example, nobody has a BSN and no organisation has a KVK number. OpenRegister's fragment carries the cast only; pipelinq (clients, contacts, tickets, contact moments, contracts and service levels) adds its part in its own lib/Settings/example-sets/conduction.json. Installed with `occ openregister:example-set:install conduction`.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [],
+	"apps": [
+		"openregister",
+		"pipelinq"
+	],
+	"cast": {
+		"groups": [
+			{
+				"key": "medewerkers",
+				"gid": "conduction-medewerkers",
+				"displayName": "Medewerkers"
+			},
+			{
+				"key": "dienstverlening",
+				"gid": "conduction-dienstverlening",
+				"displayName": "Team Dienstverlening"
+			}
+		],
+		"people": [
+			{
+				"key": "noor",
+				"uid": "noor",
+				"displayName": "Noor de Vries",
+				"givenName": "Noor",
+				"prefix": "de",
+				"familyName": "Vries",
+				"email": "noor@conduction.example",
+				"role": "employee",
+				"department": "Dienstverlening",
+				"function": "Consultant",
+				"groups": [
+					"medewerkers",
+					"dienstverlening"
+				],
+				"roles": [
+					"Consultant"
+				],
+				"status": {
+					"status": "online",
+					"message": "Offerte Decidiq"
+				}
+			},
+			{
+				"key": "jules",
+				"uid": "jules",
+				"displayName": "Jules Bakker",
+				"givenName": "Jules",
+				"prefix": "",
+				"familyName": "Bakker",
+				"email": "jules@conduction.example",
+				"role": "employee",
+				"department": "Dienstverlening",
+				"function": "Supportmedewerker",
+				"groups": [
+					"medewerkers",
+					"dienstverlening"
+				],
+				"roles": [
+					"Supportmedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Support Zuiddrecht en Delft"
+				}
+			},
+			{
+				"key": "sam",
+				"uid": "sam",
+				"displayName": "Sam Pieters",
+				"givenName": "Sam",
+				"prefix": "",
+				"familyName": "Pieters",
+				"email": "sam@conduction.example",
+				"role": "employee",
+				"department": "Dienstverlening",
+				"function": "Ontwikkelaar",
+				"groups": [
+					"medewerkers",
+					"dienstverlening"
+				],
+				"roles": [
+					"Ontwikkelaar"
+				],
+				"status": {
+					"status": "dnd",
+					"message": "Koppeling zaaksysteem"
+				}
+			},
+			{
+				"key": "fenna",
+				"uid": "fenna",
+				"displayName": "Fenna Smit",
+				"givenName": "Fenna",
+				"prefix": "",
+				"familyName": "Smit",
+				"email": "fenna@conduction.example",
+				"role": "employee",
+				"department": "Dienstverlening",
+				"function": "Accountmanager",
+				"groups": [
+					"medewerkers",
+					"dienstverlening"
+				],
+				"roles": [
+					"Accountmanager"
+				],
+				"status": {
+					"status": "away",
+					"message": "Kwartaalgesprek Zuiddrecht"
+				}
+			},
+			{
+				"key": "joris",
+				"uid": "joris",
+				"displayName": "Joris Bakker",
+				"givenName": "Joris",
+				"prefix": "",
+				"familyName": "Bakker",
+				"email": "joris@conduction.example",
+				"role": "employee",
+				"department": "Dienstverlening",
+				"function": "Supportmedewerker commonground.nu",
+				"groups": [
+					"medewerkers",
+					"dienstverlening"
+				],
+				"roles": [
+					"Supportmedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Support commonground.nu"
+				}
+			},
+			{
+				"key": "fatima",
+				"uid": "fatima.elidrissi",
+				"displayName": "Fatima el Idrissi",
+				"givenName": "Fatima",
+				"prefix": "el",
+				"familyName": "Idrissi",
+				"email": "f.elidrissi@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Informatiemanager",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "bramkok",
+				"displayName": "Bram Kok",
+				"givenName": "Bram",
+				"prefix": "",
+				"familyName": "Kok",
+				"email": "b.kok@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Functioneel beheerder",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "lotte",
+				"displayName": "Lotte Hendriks",
+				"givenName": "Lotte",
+				"prefix": "",
+				"familyName": "Hendriks",
+				"email": "l.hendriks@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Controller",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "pieter",
+				"displayName": "Pieter Vos",
+				"givenName": "Pieter",
+				"prefix": "",
+				"familyName": "Vos",
+				"email": "p.vos@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "CIO",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "jorissmit",
+				"displayName": "Joris Smit",
+				"givenName": "Joris",
+				"prefix": "",
+				"familyName": "Smit",
+				"email": "j.smit@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Technisch beheerder",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "daan",
+				"displayName": "Daan Mulder",
+				"givenName": "Daan",
+				"prefix": "",
+				"familyName": "Mulder",
+				"email": "d.mulder@zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Adviseur dienstverlening",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "bramkoster",
+				"uid": "bram.koster",
+				"displayName": "Bram Koster",
+				"givenName": "Bram",
+				"prefix": "",
+				"familyName": "Koster",
+				"email": "bram.koster@veldhuis.example",
+				"role": "business-contact",
+				"function": "IT-lead",
+				"organisation": "veldhuis"
+			},
+			{
+				"key": "daanveldhuis",
+				"displayName": "Daan Veldhuis",
+				"givenName": "Daan",
+				"prefix": "",
+				"familyName": "Veldhuis",
+				"email": "daan@veldhuis.example",
+				"role": "business-contact",
+				"function": "Directeur",
+				"organisation": "veldhuis"
+			},
+			{
+				"key": "kees",
+				"displayName": "Kees Brouwer",
+				"givenName": "Kees",
+				"prefix": "",
+				"familyName": "Brouwer",
+				"email": "k.brouwer@delft.example",
+				"role": "business-contact",
+				"function": "Teamleider informatievoorziening",
+				"organisation": "delft"
+			},
+			{
+				"key": "ruben",
+				"displayName": "Ruben Vermeulen",
+				"givenName": "Ruben",
+				"prefix": "",
+				"familyName": "Vermeulen",
+				"email": "r.vermeulen@westerhaven.example",
+				"role": "business-contact",
+				"function": "Functioneel beheerder",
+				"organisation": "westerhaven"
+			},
+			{
+				"key": "karin",
+				"displayName": "Karin Oudshoorn",
+				"givenName": "Karin",
+				"prefix": "",
+				"familyName": "Oudshoorn",
+				"email": "k.oudshoorn@rijnmonden.example",
+				"role": "business-contact",
+				"function": "Applicatiebeheerder",
+				"organisation": "rijnmonden"
+			},
+			{
+				"key": "mila",
+				"displayName": "Mila Claes",
+				"givenName": "Mila",
+				"prefix": "",
+				"familyName": "Claes",
+				"email": "m.claes@odzuidrand.example",
+				"role": "business-contact",
+				"function": "Technisch beheerder",
+				"organisation": "zuidrand"
+			},
+			{
+				"key": "koen",
+				"displayName": "Koen Oudshoorn",
+				"givenName": "Koen",
+				"prefix": "",
+				"familyName": "Oudshoorn",
+				"email": "k.oudshoorn@dedelta.example",
+				"role": "business-contact",
+				"function": "Informatieadviseur",
+				"organisation": "dedelta"
+			},
+			{
+				"key": "sanne",
+				"uid": "sanne.devries.nw",
+				"displayName": "Sanne de Vries",
+				"givenName": "Sanne",
+				"prefix": "de",
+				"familyName": "Vries",
+				"email": "s.devries@noorderwaard.example",
+				"role": "business-contact",
+				"function": "Beheerder werkplek, Burgerzaken",
+				"organisation": "noorderwaard"
+			},
+			{
+				"key": "tom",
+				"displayName": "Tom Bakker",
+				"givenName": "Tom",
+				"prefix": "",
+				"familyName": "Bakker",
+				"email": "t.bakker@noorderwaard.example",
+				"role": "business-contact",
+				"function": "Technisch beheerder",
+				"organisation": "noorderwaard"
+			},
+			{
+				"key": "lottejansen",
+				"displayName": "Lotte Jansen",
+				"givenName": "Lotte",
+				"prefix": "",
+				"familyName": "Jansen",
+				"email": "l.jansen@noorderwaard.example",
+				"role": "business-contact",
+				"function": "Teamleider Burgerzaken",
+				"organisation": "noorderwaard"
+			}
+		],
+		"organisations": [
+			{
+				"key": "conduction",
+				"name": "Conduction",
+				"officialName": "Conduction B.V.",
+				"kind": "Eigen bedrijf",
+				"legalForm": "Besloten vennootschap",
+				"contact": "fenna",
+				"email": "info@conduction.nl",
+				"website": "conduction.nl",
+				"address": {
+					"city": "Amsterdam"
+				},
+				"activities": "Open source software voor de overheid: Common Ground apps op Nextcloud, met hosting, beheer en support",
+				"$comment": "The provider of the set and the one real organisation in it: only Conduction's public name, site, general mail address and city. No street, phone or KVK number."
+			},
+			{
+				"key": "zuiddrecht",
+				"name": "Gemeente Zuiddrecht",
+				"officialName": "Gemeente Zuiddrecht",
+				"identifier": "K-2024-031",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"contact": "fatima",
+				"owner": "noor",
+				"relationSince": "{{date:-1003}}",
+				"stage": "Klant",
+				"email": "info@zuiddrecht.example",
+				"website": "zuiddrecht.example",
+				"address": {
+					"street": "Stadhuisplein",
+					"number": 1,
+					"postcode": "2999AA",
+					"city": "Zuiddrecht"
+				},
+				"inhabitants": 92000,
+				"package": "Common Ground+ met SLA Plus",
+				"environment": "zuiddrecht.conduction.cloud"
+			},
+			{
+				"key": "delft",
+				"name": "Gemeente Delft",
+				"officialName": "Gemeente Delft",
+				"identifier": "K-2023-014",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"contact": "kees",
+				"owner": "noor",
+				"relationSince": "{{date:-1290}}",
+				"stage": "Klant",
+				"email": "informatievoorziening@delft.example",
+				"website": "delft.example",
+				"address": {
+					"street": "Stadhuisplein",
+					"number": 1,
+					"postcode": "2611AA",
+					"city": "Delft"
+				},
+				"package": "Common Ground+ met SLA Basis",
+				"$comment": "Named as the boards draw it. Everything about it in this set is made up: its contact, its number and its mail domain."
+			},
+			{
+				"key": "hoekschewaard",
+				"name": "Hoeksche Waard",
+				"officialName": "Gemeente Hoeksche Waard",
+				"identifier": "K-2025-007",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"owner": "noor",
+				"relationSince": "{{date:-677}}",
+				"stage": "Klant",
+				"email": "info@hoekschewaard.example",
+				"website": "hoekschewaard.example",
+				"address": {
+					"street": "Raadhuisplein",
+					"number": 1,
+					"postcode": "3261AA",
+					"city": "Oud-Beijerland"
+				},
+				"package": "ConNext met support",
+				"$comment": "Named as the boards draw it, without a contact person; its number and mail domain are made up."
+			},
+			{
+				"key": "veldhuis",
+				"name": "Veldhuis Engineering",
+				"officialName": "Veldhuis Engineering B.V.",
+				"identifier": "K-2026-112",
+				"kind": "Mkb",
+				"legalForm": "Besloten vennootschap",
+				"contact": "bramkoster",
+				"owner": "fenna",
+				"relationSince": "{{date:-278}}",
+				"stage": "Klant",
+				"email": "info@veldhuis.example",
+				"website": "veldhuis.example",
+				"address": {
+					"street": "Industrieweg",
+					"number": 12,
+					"postcode": "7461AB",
+					"city": "Rijssen"
+				},
+				"employees": 62,
+				"package": "ConNext met Support light",
+				"environment": "eigen beheer, Nextcloud 31"
+			},
+			{
+				"key": "westerhaven",
+				"name": "Gemeente Westerhaven",
+				"officialName": "Gemeente Westerhaven",
+				"identifier": "K-2024-052",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"contact": "ruben",
+				"owner": "fenna",
+				"relationSince": "{{date:-831}}",
+				"stage": "Klant",
+				"email": "info@westerhaven.example",
+				"website": "westerhaven.example",
+				"address": {
+					"street": "Havenplein",
+					"number": 4,
+					"postcode": "2998BA",
+					"city": "Westerhaven"
+				}
+			},
+			{
+				"key": "rijnmonden",
+				"name": "Waterschap Rijnmonden",
+				"officialName": "Waterschap Rijnmonden",
+				"identifier": "K-2025-019",
+				"kind": "Waterschap",
+				"legalForm": "Overheid",
+				"contact": "karin",
+				"owner": "fenna",
+				"relationSince": "{{date:-620}}",
+				"stage": "Klant",
+				"email": "info@rijnmonden.example",
+				"website": "rijnmonden.example",
+				"address": {
+					"street": "Dijkweg",
+					"number": 2,
+					"postcode": "2997CA",
+					"city": "Rijnmonden"
+				}
+			},
+			{
+				"key": "zuidrand",
+				"name": "Omgevingsdienst Zuidrand",
+				"officialName": "Omgevingsdienst Zuidrand",
+				"identifier": "K-2025-023",
+				"kind": "Omgevingsdienst",
+				"legalForm": "Overheid",
+				"contact": "mila",
+				"owner": "fenna",
+				"relationSince": "{{date:-579}}",
+				"stage": "Klant",
+				"email": "info@odzuidrand.example",
+				"website": "odzuidrand.example",
+				"address": {
+					"street": "Laan van de Omgeving",
+					"number": 7,
+					"postcode": "2996DA",
+					"city": "Zuidrand"
+				}
+			},
+			{
+				"key": "dedelta",
+				"name": "Gemeente De Delta",
+				"officialName": "Gemeente De Delta",
+				"identifier": "K-2026-041",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"contact": "koen",
+				"owner": "fenna",
+				"relationSince": "{{date:-331}}",
+				"stage": "Klant",
+				"email": "info@dedelta.example",
+				"website": "dedelta.example",
+				"address": {
+					"street": "Markt",
+					"number": 1,
+					"postcode": "2995EA",
+					"city": "De Delta"
+				}
+			},
+			{
+				"key": "noorderwaard",
+				"name": "Gemeente Noorderwaard",
+				"officialName": "Gemeente Noorderwaard",
+				"identifier": "K-2026-063",
+				"kind": "Gemeente",
+				"legalForm": "Overheid",
+				"contact": "sanne",
+				"owner": "joris",
+				"relationSince": "{{date:-284}}",
+				"stage": "Klant",
+				"email": "crediteuren@noorderwaard.example",
+				"website": "noorderwaard.example",
+				"address": {
+					"street": "Postbus",
+					"number": 100,
+					"postcode": "9400AA",
+					"city": "Noorderwaard"
+				},
+				"package": "commonground.nu, pakket Gemeente",
+				"environment": "noorderwaard.commonground.nu",
+				"purchaseOrder": "NW-2026-0133"
+			}
+		]
+	},
+	"objects": []
+}

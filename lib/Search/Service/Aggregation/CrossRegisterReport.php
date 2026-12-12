@@ -83,9 +83,28 @@ class CrossRegisterReport {
 		}
 
 		$query = AggregationQuery::create(metric: $metric, field: $field);
+		$byRegister = [];
+		foreach ($this->valuesPerRegister(registerRefs: $registerRefs, query: $query) as $register => $values) {
+			$byRegister[] = ['register' => (string)$register, $metric => self::combine(metric: $metric, values: $values)];
+		}
+
+		$total = self::combine(metric: $metric, values: array_column($byRegister, $metric));
+
+		return ['total' => $total, 'byRegister' => $byRegister];
+	}//end totals()
+
+	/**
+	 * The numeric figure of every readable pair, grouped by register name.
+	 *
+	 * @param array<int, string> $registerRefs Register slugs or ids to cover; every register when empty.
+	 * @param AggregationQuery   $query        The metric each pair runs.
+	 *
+	 * @return array<string|int, list<int|float>> The pair figures per register, in pair order.
+	 */
+	private function valuesPerRegister(array $registerRefs, AggregationQuery $query): array {
 		$perRegister = [];
 		foreach ($this->pairs(registerRefs: $registerRefs) as $pair) {
-			$result = $this->runPair(pair: $pair, query: static fn (): AggregationQuery => $query);
+			$result = $this->runPair(pair: $pair, queryFor: static fn (): AggregationQuery => $query);
 			if ($result === null || is_numeric($result['value'] ?? null) === false) {
 				continue;
 			}
@@ -93,18 +112,8 @@ class CrossRegisterReport {
 			$perRegister[$pair['register']][] = $result['value'] + 0;
 		}
 
-		$byRegister = [];
-		$figures = [];
-		foreach ($perRegister as $register => $values) {
-			$value = self::combine(metric: $metric, values: $values);
-			$byRegister[] = ['register' => (string)$register, $metric => $value];
-			$figures[] = $value;
-		}
-
-		$total = self::combine(metric: $metric, values: $figures);
-
-		return ['total' => $total, 'byRegister' => $byRegister];
-	}//end totals()
+		return $perRegister;
+	}//end valuesPerRegister()
 
 	/**
 	 * A count time series per register over the objects' creation date.
@@ -123,45 +132,76 @@ class CrossRegisterReport {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	public function series(array $registerRefs, string $gap, array $range, callable $queryFor): array {
-		$labels = [];
 		$perRegister = [];
 		foreach ($this->pairs(registerRefs: $registerRefs) as $pair) {
-			$result = $this->runPair(
-				pair: $pair,
-				query: static fn (): AggregationQuery => $queryFor((string)$pair['registerId'], (string)$pair['schemaId'])
-			);
+			$result = $this->runPair(pair: $pair, queryFor: $queryFor);
 			if ($result === null) {
 				continue;
 			}
 
-			$buckets = AggregateReportPeriods::fillGaps(
-				groups: ($result['groups'] ?? []),
-				gap: $gap,
-				range: $range,
-				metric: AggregationQuery::METRIC_COUNT
-			);
-			$perRegister[$pair['register']] ??= [];
-			foreach ($buckets as $bucket) {
-				$label = AggregateReportPeriods::label(key: (string)($bucket['key'] ?? ''), gap: $gap);
-				$labels[$label] = true;
-				$perRegister[$pair['register']][$label] = (($perRegister[$pair['register']][$label] ?? 0) + (($bucket['value'] ?? 0) + 0));
-			}
-		}//end foreach
+			$buckets = AggregateReportPeriods::fillGaps(groups: ($result['groups'] ?? []), gap: $gap, range: $range, metric: AggregationQuery::METRIC_COUNT);
+			$perRegister[$pair['register']] = self::addUp(sums: ($perRegister[$pair['register']] ?? []), counts: self::byLabel(buckets: $buckets, gap: $gap));
+		}
+
+		return self::lineUp(perRegister: $perRegister);
+	}//end series()
+
+	/**
+	 * A pair's bucket counts keyed by their period label.
+	 *
+	 * @param list<array<string, mixed>> $buckets The gap-filled buckets.
+	 * @param string                     $gap     The bucket width.
+	 *
+	 * @return array<string|int, int|float> The count per label.
+	 */
+	private static function byLabel(array $buckets, string $gap): array {
+		$counts = [];
+		foreach ($buckets as $bucket) {
+			$label = AggregateReportPeriods::label(key: (string)($bucket['key'] ?? ''), gap: $gap);
+			$counts[$label] = (($counts[$label] ?? 0) + (($bucket['value'] ?? 0) + 0));
+		}
+
+		return $counts;
+	}//end byLabel()
+
+	/**
+	 * Add one pair's counts to its register's running sums.
+	 *
+	 * @param array<string|int, int|float> $sums   The register's sums so far.
+	 * @param array<string|int, int|float> $counts The pair's counts.
+	 *
+	 * @return array<string|int, int|float> The sums with the counts added.
+	 */
+	private static function addUp(array $sums, array $counts): array {
+		foreach ($counts as $label => $count) {
+			$sums[$label] = (($sums[$label] ?? 0) + $count);
+		}
+
+		return $sums;
+	}//end addUp()
+
+	/**
+	 * The shared, sorted labels and one series per register with a figure for every label.
+	 *
+	 * @param array<string|int, array<string|int, int|float>> $perRegister The sums per register and label.
+	 *
+	 * @return array{labels: list<string>, series: list<array{name: string, data: list<int|float>}>}
+	 */
+	private static function lineUp(array $perRegister): array {
+		$labels = [];
+		foreach ($perRegister as $values) {
+			$labels += array_fill_keys(array_keys($values), true);
+		}
 
 		$labels = array_keys($labels);
 		sort($labels);
 		$series = [];
 		foreach ($perRegister as $register => $values) {
-			$data = [];
-			foreach ($labels as $label) {
-				$data[] = ($values[$label] ?? 0);
-			}
-
-			$series[] = ['name' => (string)$register, 'data' => $data];
+			$series[] = ['name' => (string)$register, 'data' => array_map(static fn ($label): int|float => ($values[$label] ?? 0), $labels)];
 		}
 
 		return ['labels' => array_map('strval', $labels), 'series' => $series];
-	}//end series()
+	}//end lineUp()
 
 	/**
 	 * The pairs to aggregate, each with the register's slug as its name.
@@ -177,23 +217,14 @@ class CrossRegisterReport {
 	 */
 	private function pairs(array $registerRefs): array {
 		$slugs = $this->registers->getIdToSlugMap();
-		$wanted = [];
-		foreach ($registerRefs as $ref) {
-			$ref = strtolower(trim((string)$ref));
-			if ($ref !== '') {
-				$wanted[] = $ref;
-			}
-		}
-
+		$wanted = self::normalisedRefs(refs: $registerRefs);
 		$pairs = [];
 		foreach ($this->locator->getAllRegisterSchemaPairs() as $pair) {
 			$registerId = (int)($pair['registerId'] ?? 0);
-			$name = (string)($slugs[$registerId] ?? $registerId);
-			if ($wanted !== [] && in_array(strtolower($name), $wanted, true) === false && in_array((string)$registerId, $wanted, true) === false) {
-				continue;
+			$named = ['registerId' => $registerId, 'schemaId' => (int)($pair['schemaId'] ?? 0), 'register' => (string)($slugs[$registerId] ?? $registerId)];
+			if (self::isWanted(pair: $named, wanted: $wanted) === true) {
+				$pairs[] = $named;
 			}
-
-			$pairs[] = ['registerId' => $registerId, 'schemaId' => (int)($pair['schemaId'] ?? 0), 'register' => $name];
 		}
 
 		$this->schemas?->preloadUnfiltered(ids: array_column($pairs, 'schemaId'));
@@ -202,19 +233,50 @@ class CrossRegisterReport {
 	}//end pairs()
 
 	/**
+	 * The register references, trimmed and lower-cased, without the empty ones.
+	 *
+	 * @param array<int, string> $refs Register slugs or ids.
+	 *
+	 * @return list<string>
+	 */
+	private static function normalisedRefs(array $refs): array {
+		$normalised = array_map(static fn ($ref): string => strtolower(trim((string)$ref)), $refs);
+
+		return array_values(array_filter($normalised, static fn (string $ref): bool => $ref !== ''));
+	}//end normalisedRefs()
+
+	/**
+	 * Whether a pair belongs to the registers asked for: any when none were asked,
+	 * else one whose slug (case-insensitively) or id was named.
+	 *
+	 * @param array{registerId: int, schemaId: int, register: string} $pair   The named pair.
+	 * @param list<string>                                            $wanted The normalised references.
+	 *
+	 * @return bool
+	 */
+	private static function isWanted(array $pair, array $wanted): bool {
+		if ($wanted === []) {
+			return true;
+		}
+
+		return in_array(strtolower($pair['register']), $wanted, true) === true || in_array((string)$pair['registerId'], $wanted, true) === true;
+	}//end isWanted()
+
+	/**
 	 * Run one pair, or null when the caller may not read it or it no longer resolves.
 	 *
-	 * @param array{registerId: int, schemaId: int, register: string} $pair  The pair.
-	 * @param callable                                                $query Builds the pair's query.
+	 * @param array{registerId: int, schemaId: int, register: string} $pair     The pair.
+	 * @param callable                                                $queryFor Builds the pair's query:
+	 *                                                                          fn (string $register, string $schema).
 	 *
 	 * @return array<string, mixed>|null The runner's envelope.
 	 */
-	private function runPair(array $pair, callable $query): ?array {
+	private function runPair(array $pair, callable $queryFor): ?array {
 		try {
 			return $this->services->runner->runAdhocByRef(
 				registerRef: (string)$pair['registerId'],
 				schemaRef: (string)$pair['schemaId'],
-				query: $query()
+				query: $queryFor((string)$pair['registerId'], (string)$pair['schemaId'])
 			);
 		} catch (NotAuthorizedException | RuntimeException | InvalidArgumentException) {
 			// Transparent RBAC: a pair the caller may not read adds nothing,

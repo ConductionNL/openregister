@@ -17,7 +17,8 @@ import type { SeededRegister, SeededSchema } from './_fixtures.ts'
  *
  * The view is chosen the way a user does: the Views tab of the sidebar.
  *
- * @e2e openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @e2e saved-search-views::a-user-browses-to-a-team-and-opens-it
+ * @e2e saved-search-views::a-keyboard-user-browses-the-same-tree
  */
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
@@ -131,8 +132,9 @@ test.describe('records-tree-view: a hierarchy as a tree', () => {
 		await deleteRegister(request, register.id)
 	})
 
+	// @e2e saved-search-views::a-user-browses-to-a-team-and-opens-it
 	test('opens two levels and opens a chosen record', async ({ page }) => {
-		test.skip(!viewId, 'no tree view saved')
+		expect(viewId, 'the tree view was saved in beforeAll').not.toBeNull()
 		await openView(page, VIEW_NAME)
 
 		await expect(row(page, 'Directie')).toBeVisible({ timeout: 20_000 })
@@ -147,11 +149,21 @@ test.describe('records-tree-view: a hierarchy as a tree', () => {
 		await expect(row(page, 'Team Haven')).toBeVisible({ timeout: 15_000 })
 
 		await row(page, 'Team Haven').locator('.records-tree__label').click()
-		await expect(page.getByRole('dialog').filter({ hasText: 'Team Haven' }).first()).toBeVisible({ timeout: 15_000 })
+		const record = page.getByRole('dialog').filter({ hasText: 'Team Haven' }).first()
+		await expect(record).toBeVisible({ timeout: 15_000 })
+
+		// Going back from the record shows the tree as the user left it: both
+		// opened branches are still open.
+		await page.keyboard.press('Escape')
+		await expect(record).toBeHidden({ timeout: 15_000 })
+		await expect(item(page, 'Directie')).toHaveAttribute('aria-expanded', 'true')
+		await expect(item(page, 'Afdeling Noord')).toHaveAttribute('aria-expanded', 'true')
+		await expect(row(page, 'Team Haven')).toBeVisible()
 	})
 
+	// @e2e saved-search-views::a-keyboard-user-browses-the-same-tree
 	test('works by keyboard and passes axe', async ({ page }) => {
-		test.skip(!viewId, 'no tree view saved')
+		expect(viewId, 'the tree view was saved in beforeAll').not.toBeNull()
 		await openView(page, VIEW_NAME)
 
 		const directie = row(page, 'Directie')

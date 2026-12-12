@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
+use OCA\OpenRegister\Service\Credential\OwnerVaultSecretReader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -230,6 +231,45 @@ class CredentialBrokerShareGuardTest extends TestCase {
 	}
 
 	/**
+	 * A per-user vault keeps a personal secret under its OWNER. The recipient's
+	 * admitted call reads it there; a read keyed by the recipient finds nothing (10.1).
+	 */
+	public function testShareRecipientsCallReadsTheOwnersVault(): void {
+		$store = new class implements CredentialStore, OwnerVaultSecretReader {
+			/** @var string[] */
+			public array $ownersAsked = [];
+
+			public function get(string $uuid, string $scope = 'personal'): ?string {
+				return null;
+			}
+
+			public function getForOwner(string $uuid, string $ownerUid): ?string {
+				$this->ownersAsked[] = $ownerUid;
+				return 'YOUR_API_KEY_HERE';
+			}
+
+			public function getFieldsForOwner(string $uuid, string $ownerUid): ?array {
+				return null;
+			}
+
+			public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
+			}
+
+			public function delete(string $uuid, string $scope = 'personal'): void {
+			}
+		};
+
+		$response = $this->brokerCall(
+			sessionUid: self::RECIPIENT,
+			sharedWith: [['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use']],
+			ownerVaultStore: $store
+		);
+
+		$this->assertSame(200, $response['status']);
+		$this->assertSame([self::OWNER], $store->ownersAsked);
+	}
+
+	/**
 	 * Drive one brokered call and return its result.
 	 *
 	 * @param string|null $sessionUid Logged-in uid, or null for anonymous.
@@ -250,6 +290,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		bool $hasOrgAccess = true,
 		array $allowedApps = ['openregister'],
 		bool $wireGroupManager = true,
+		?CredentialStore $ownerVaultStore = null,
 	): array {
 		$data = [
 			'name' => 'shared credential',
@@ -275,6 +316,9 @@ class CredentialBrokerShareGuardTest extends TestCase {
 
 		$store = $this->createMock(CredentialStore::class);
 		$store->method('get')->willReturn(self::SECRET);
+		if ($ownerVaultStore !== null) {
+			$store = $ownerVaultStore;
+		}
 
 		$user = null;
 		if ($sessionUid !== null) {

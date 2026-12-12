@@ -132,6 +132,9 @@ class ValidationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with validation results
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function validateAllObjects(): JSONResponse {
 		try {
@@ -158,6 +161,9 @@ class ValidationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with mass validation results
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function massValidateObjects(): JSONResponse {
 		try {
@@ -290,6 +296,9 @@ class ValidationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with memory prediction
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function predictMassValidationMemory(): JSONResponse {
 		try {
