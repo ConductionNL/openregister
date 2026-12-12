@@ -110,7 +110,6 @@ Each sync execution MUST proceed through three sequential stages: (1) **Gather**
   - Update record status to `imported`, `import_error`, or `unchanged`
 
 #### Scenario: Resume after failure mid-pipeline
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution failed during Stage 2 (Fetch) after fetching 500 of 1,000 records
 - **WHEN** the administrator clicks "Resume" or the retry job fires
 - **THEN** the system MUST resume from record 501 using the persisted `sync_records` tracking data
@@ -153,7 +152,6 @@ The sync system MUST support delta synchronization to avoid re-fetching and re-p
 - **AND** the next Gather stage MUST use `?$deltatoken=abc123` to request only changes since the last sync
 
 #### Scenario: Full resync forced by administrator
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync source with incremental sync enabled and a valid `lastSyncDate`
 - **WHEN** the administrator clicks "Full Resync" on the source
 - **THEN** the system MUST ignore `lastSyncDate` and `lastSyncToken` for this execution
@@ -279,7 +277,6 @@ When both the source and local register have modified the same record since the 
 Each sync execution MUST produce a comprehensive execution report and all reports MUST be persisted for historical review. The system MUST expose sync status via the API and the admin UI. This mirrors the pattern already established by `SyncConfigurationsJob` which tracks `synced`, `skipped`, and `failed` counts and updates `lastSyncDate` and status on the `Configuration` entity.
 
 #### Scenario: View sync execution report after completion
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution for source `BAG Adressen` has completed
 - **WHEN** the admin views the execution report
 - **THEN** the report MUST show:
@@ -401,7 +398,6 @@ Every record entering the Import stage MUST be validated against the target sche
 All sync operations MUST be recorded in the audit trail with the sync source as the actor. Audit entries MUST distinguish sync-originated changes from user-originated changes. The audit trail MUST support tracing any object back to its sync source and the specific sync execution that created or last modified it.
 
 #### Scenario: Audit trail for sync-created objects
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sync execution creates 50 new objects
 - **WHEN** an administrator views the audit trail for one of these objects
 - **THEN** the creation entry MUST show:

@@ -62,6 +62,19 @@ final class RouteTemplatesTest extends TestCase {
 	}//end testMapsRoutesAndResources()
 
 	/**
+	 * A route folded over `/api` and `/api/v1` labels both keys with their own path.
+	 *
+	 * @return void
+	 */
+	public function testFoldedRoutesLabelBothPaths(): void {
+		$map = RouteTemplates::mapOf(
+			routes: ['routes' => [['name' => 'objects#index', 'url' => '/api{action}/objects/{register}', 'verb' => 'GET', 'postfix' => 'x']]]
+		);
+
+		$this->assertSame(['objects.indexx' => '/api/objects/{register}', 'objects.indexxv1' => '/api/v1/objects/{register}'], $map);
+	}//end testFoldedRoutesLabelBothPaths()
+
+	/**
 	 * A known key gives its template; an unknown key is kept as it is.
 	 *
 	 * @return void
