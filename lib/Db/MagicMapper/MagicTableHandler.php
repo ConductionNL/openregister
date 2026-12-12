@@ -234,12 +234,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Creating or syncing: one request at a time per table, and whoever
 		// waited decides again from the database, not from what it saw before.
-		$locks = null;
-		if ($this->buildLocks !== null) {
-			$locks = ($this->buildLocks)();
-		}
-
-		return (new MagicTableBuildLock(sql: $this->sql, locks: $locks))->hold(
+		return (new MagicTableBuildLock(sql: $this->sql, locks: $this->buildLocks?->__invoke()))->hold(
 			table: $target->tableName,
 			work: function () use ($target, $force): bool {
 				$this->forgetTableState(target: $target);
