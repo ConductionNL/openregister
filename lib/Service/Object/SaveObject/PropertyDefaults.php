@@ -136,7 +136,7 @@ final class PropertyDefaults {
 	 */
 	private function declaredProperties(Schema $schema): ?array {
 		try {
-			$schemaObject = json_decode(json_encode($schema->getSchemaObject($this->urls)), associative: true);
+			$schemaObject = $schema->getSchemaArray($this->urls);
 		} catch (Exception $e) {
 			return null;
 		}

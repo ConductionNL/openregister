@@ -117,6 +117,29 @@ class TransitionEngineInputsTest extends TestCase {
 	}//end testAvailableActionsPublishTheDeclaredLabel()
 
 	/**
+	 * A static action without a label publishes exactly its key, target, guard
+	 * tag, description and inputs; one leaving another state is not offered.
+	 *
+	 * @return void
+	 */
+	public function testAvailableActionsPublishTheStaticItemShape(): void {
+		$annotation = $this->annotation();
+		$annotation['transitions'] = [
+			'withdraw' => ['from' => ['draft'], 'to' => 'withdrawn', 'requires' => 'guard.tag'],
+			'reopen'   => ['from' => ['withdrawn'], 'to' => 'draft'],
+			'broken'   => 'not-an-array',
+		];
+		$this->wire(object: $this->timesheet(), annotation: $annotation);
+
+		$actions = $this->engine->availableActions(objectId: self::OBJ);
+
+		$this->assertSame(
+			[['action' => 'withdraw', 'to' => 'withdrawn', 'requires' => 'guard.tag', 'description' => null, 'inputs' => []]],
+			$actions
+		);
+	}//end testAvailableActionsPublishTheStaticItemShape()
+
+	/**
 	 * Build the timesheet object in `draft` state.
 	 */
 	private function timesheet(): ObjectEntity {
