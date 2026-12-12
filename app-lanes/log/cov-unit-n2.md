@@ -1,0 +1,1 @@
+- 2026-12-12T09:23:17Z RUN START cov-unit-n2 phpunit openregister slice wholetree1212 (whole tests/Unit pcov measure at current main, risky-metadata fix, tail lines; c2 holds since1211-tail, left to it); leased cov-phpunit-openregister-wholetree1212 [skip ci]
