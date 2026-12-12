@@ -77,6 +77,42 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	public const INSERT_BATCH = 100;
 
 	/**
+	 * The columns one multi-row INSERT writes, in the order rowValues() gives them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const INSERT_COLUMNS = [
+		'rule_id',
+		'schema_slug',
+		'register_slug',
+		'object_uuid',
+		'verdict',
+		'operand',
+		'operand_value',
+		'message',
+		'actor',
+		'created',
+	];
+
+	/**
+	 * The parameter type of each INSERT_COLUMNS value: text, and a datetime for `created`.
+	 *
+	 * @var array<int, int|string>
+	 */
+	private const ROW_TYPES = [
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_STR,
+		IQueryBuilder::PARAM_DATETIME_MUTABLE,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -332,45 +368,53 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 * @return void
 	 */
 	private function insertChunk(array $runs): void {
-		$values = [];
 		$params = [];
-		$types = [];
+		$types  = [];
 		foreach ($runs as $run) {
-			$values[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-			array_push(
-				$params,
-				$run->getRuleId(),
-				$run->getSchemaSlug(),
-				$run->getRegisterSlug(),
-				$run->getObjectUuid(),
-				$run->getVerdict(),
-				$run->getOperand(),
-				$run->getOperandValue(),
-				$run->getMessage(),
-				$run->getActor(),
-				$run->getCreated()
-			);
-			array_push(
-				$types,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_STR,
-				IQueryBuilder::PARAM_DATETIME_MUTABLE
-			);
+			array_push($params, ...self::rowValues(run: $run));
+			array_push($types, ...self::ROW_TYPES);
 		}
 
 		$this->db->executeStatement(
 			'INSERT INTO *PREFIX*' . $this->getTableName()
-			. ' (rule_id, schema_slug, register_slug, object_uuid, verdict, operand, operand_value, message, actor, created) VALUES '
-			. implode(', ', $values),
+			. ' (' . implode(', ', self::INSERT_COLUMNS) . ') VALUES ' . self::placeholders(rows: count($runs)),
 			$params,
 			$types
 		);
 	}//end insertChunk()
+
+	/**
+	 * The VALUES placeholders for a number of rows: one `(?, ...)` tuple per row, one `?` per column.
+	 *
+	 * @param int $rows How many rows.
+	 *
+	 * @return string The tuples, comma separated.
+	 */
+	private static function placeholders(int $rows): string {
+		$tuple = '(' . implode(', ', array_fill(0, count(self::INSERT_COLUMNS), '?')) . ')';
+
+		return implode(', ', array_fill(0, $rows, $tuple));
+	}//end placeholders()
+
+	/**
+	 * One run's values, in INSERT_COLUMNS order.
+	 *
+	 * @param RuleRun $run The row.
+	 *
+	 * @return array<int, mixed> The values.
+	 */
+	private static function rowValues(RuleRun $run): array {
+		return [
+			$run->getRuleId(),
+			$run->getSchemaSlug(),
+			$run->getRegisterSlug(),
+			$run->getObjectUuid(),
+			$run->getVerdict(),
+			$run->getOperand(),
+			$run->getOperandValue(),
+			$run->getMessage(),
+			$run->getActor(),
+			$run->getCreated(),
+		];
+	}//end rowValues()
 }//end class

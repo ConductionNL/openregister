@@ -258,14 +258,7 @@ class ContactsController extends Controller {
 		return $this->withObject(
 			ref: $ref,
 			handler: function (ObjectEntity $object) use ($handler): JSONResponse {
-				$schemaEntity = $this->objectService->getCurrentSchemaEntity();
-				if ($schemaEntity === null
-					|| $this->services->platform->permissions->hasPermission(
-						ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
-							->askedBy(userId: null, objectOwner: $object->getOwner())
-							->about(object: $object, register: null)
-					) === false
-				) {
+				if ($this->mayUpdate(object: $object) === false) {
 					return new JSONResponse(['error' => 'You may not change this object, so you cannot change its contacts.'], 403);
 				}
 
@@ -273,6 +266,26 @@ class ContactsController extends Controller {
 			}
 		);
 	}//end withWritableObject()
+
+	/**
+	 * Whether the caller may update the object, under its current schema; no schema is no.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool True when the `update` right is granted.
+	 */
+	private function mayUpdate(ObjectEntity $object): bool {
+		$schemaEntity = $this->objectService->getCurrentSchemaEntity();
+		if ($schemaEntity === null) {
+			return false;
+		}
+
+		return $this->services->platform->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		) !== false;
+	}//end mayUpdate()
 
 	/**
 	 * The people linked to an object, grouped as the link service lists them.
@@ -648,43 +661,70 @@ class ContactsController extends Controller {
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function match(): JSONResponse {
-		$email = $this->request->getParam('email', '');
-		$name = $this->request->getParam('name', '');
-		$organization = $this->request->getParam('organization', '');
-
-		if (empty($email) === true && empty($name) === true) {
-			return new JSONResponse(
-				['error' => $this->services->platform->l10n->t('At least email or name must be provided'), 'matches' => [], 'total' => 0],
-				400
-			);
+		$contact = $this->requestedContact();
+		if ($contact === null) {
+			return $this->matchFailure(error: $this->services->platform->l10n->t('At least email or name must be provided'), status: 400);
 		}
 
 		try {
-			$nameValue = null;
-			$organizationValue = null;
-			if (empty($name) === false) {
-				$nameValue = (string)$name;
-			}
-
-			if (empty($organization) === false) {
-				$organizationValue = (string)$organization;
-			}
-
-			$matches = $this->services->domain->matchingService->matchContact(
-				contact: new ContactDetails(email: (string)$email, name: $nameValue, organization: $organizationValue)
-			);
-			$enrichedMatches = $this->enrichMatches(matches: $matches);
+			$enrichedMatches = $this->enrichMatches(matches: $this->services->domain->matchingService->matchContact(contact: $contact));
 
 			return new JSONResponse(['matches' => $enrichedMatches, 'total' => count($enrichedMatches)]);
 		} catch (\Exception $e) {
 			$this->services->platform->logger->error('[ContactsAPI] Match failed: {error}', ['error' => $e->getMessage(), 'exception' => $e]);
 
-			return new JSONResponse(
-				['error' => $this->services->platform->l10n->t('Internal server error'), 'matches' => [], 'total' => 0],
-				500
-			);
-		}//end try
+			return $this->matchFailure(error: $this->services->platform->l10n->t('Internal server error'), status: 500);
+		}
 	}//end match()
+
+	/**
+	 * The contact the match request describes; null when it carries neither an email nor a name.
+	 *
+	 * @return ContactDetails|null The contact to match.
+	 */
+	private function requestedContact(): ?ContactDetails {
+		$email = $this->request->getParam('email', '');
+		$name = $this->request->getParam('name', '');
+		if (empty($email) === true && empty($name) === true) {
+			return null;
+		}
+
+		return new ContactDetails(
+			email: (string)$email,
+			name: self::textOrNull(value: $name),
+			organization: self::textOrNull(value: $this->request->getParam('organization', ''))
+		);
+	}//end requestedContact()
+
+	/**
+	 * A non-empty parameter as text, an empty one as null.
+	 *
+	 * @param mixed $value The parameter value.
+	 *
+	 * @return string|null The text.
+	 */
+	private static function textOrNull(mixed $value): ?string {
+		if (empty($value) === true) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end textOrNull()
+
+	/**
+	 * A failed match: the error, no matches.
+	 *
+	 * @param string $error  The translated error.
+	 * @param int    $status  The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private function matchFailure(string $error, int $status): JSONResponse {
+		return new JSONResponse(
+			['error' => $error, 'matches' => [], 'total' => 0],
+			$status
+		);
+	}//end matchFailure()
 
 	/**
 	 * Enrich matches with deep link URLs and icons.
