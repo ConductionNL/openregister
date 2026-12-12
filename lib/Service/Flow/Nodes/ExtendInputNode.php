@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
 use OCA\OpenRegister\Service\Flow\FieldAssignment;
 use OCA\OpenRegister\Service\Flow\FlowFieldPath;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
@@ -84,11 +85,13 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 * @param ObjectOperationsInterface $objects      Object reads (RBAC-enforcing).
 	 * @param IUserManager              $userManager  Resolves the acting identity.
 	 * @param FlowNodePresentation      $presentation Translations and the palette icon.
+	 * @param LookupReadInterface       $lookups      Labels the reads as lookups.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly IUserManager $userManager,
 		private readonly FlowNodePresentation $presentation,
+		private readonly LookupReadInterface $lookups,
 	) {
 	}//end __construct()
 
@@ -380,8 +383,10 @@ class ExtendInputNode extends ObjectNodeBase implements
 		try {
 			$object = $this->objects->runAs(
 				$owner,
-				// The object is handed on to the next step, so the read is audited.
-				fn () => $this->objects->find(id: $identifier) ?? throw new RuntimeException('Object not found')
+				// The object is handed on to the next step, so the read is audited, as a
+				// lookup: a flow step reading an object is not a person opening it.
+				fn () => $this->lookups->asLookup(fn () => $this->objects->find(id: $identifier))
+					?? throw new RuntimeException('Object not found')
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(

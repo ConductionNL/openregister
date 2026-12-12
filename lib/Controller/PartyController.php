@@ -121,6 +121,9 @@ class PartyController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: PartyObjectAccess::read resolves the object through ObjectService (read RBAC + multitenancy)
+	 *   and answers 404 when the caller cannot read it; the listing is that object's own party roles.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));

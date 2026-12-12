@@ -187,6 +187,13 @@ class ExampleSetTalkStoreBehaviourTest extends TestCase {
 		$this->assertFalse($this->store(apps: $apps)->available());
 	}
 
+	/**
+	 * Own process: TalkLinkServiceRefactorGoldenTest aliases Talk's classes when
+	 * its file loads, so in a whole-suite run they exist in this process.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
 	public function testTalkIsUnavailableWhenItsServicesDoNotLoad(): void {
 		$this->assertFalse(class_exists('OCA\Talk\Service\RoomService'), 'this test needs an instance without Talk classes');
 
