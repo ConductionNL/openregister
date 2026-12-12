@@ -13505,3 +13505,4 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT shillinq: excluded 2517 -> 1235, re-opened 1282, tests added 0 [skip ci]
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT pipelinq: excluded 2960 -> 2078, re-opened 882, tests added 0 [skip ci]
 - 2026-12-12T12:14:50Z audit-excl-n1 AUDIT dossiq: excluded 2868 -> 1827, re-opened 1041, tests added 0 [skip ci]
+- 2026-12-12T12:15Z or-unit-U06 size-service: PR 15042 files lib/Service/Flow/FlowService.php lib/Service/Observability/RequestAlertEvaluator.php lib/Service/Rbac/PrincipalReachService.php php size>15 24.88% -> 24.80%, >30 4.771% -> 4.746% [skip ci]
