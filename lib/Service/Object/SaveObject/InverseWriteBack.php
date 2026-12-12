@@ -75,8 +75,7 @@ final class InverseWriteBack {
 	 */
 	public function write(CascadeRun $run, Schema $schema): array {
 		try {
-			$schemaObject = $schema->getSchemaObject($this->urls);
-			$properties = json_decode(json_encode($schemaObject), associative: true)['properties'] ?? [];
+			$properties = $schema->getSchemaArray($this->urls)['properties'] ?? [];
 		} catch (Exception $e) {
 			return $run->data;
 		}
