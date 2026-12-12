@@ -164,12 +164,47 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 		$this->assertSame(array_keys($expected), array_keys($actual));
 	}//end testCrossTableScansMatchGolden()
 
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testTablesRelatingToAUuidAreFoundInOneUnion(): void {
+		foreach (['pg' => '_relations::text LIKE ?', 'maria' => 'CAST(_relations AS CHAR) LIKE ?'] as $platform => $predicate) {
+			$this->events = [];
+			$tables = $this->makeMapper(platform: $platform, fail: null)->tablesRelatingTo('a_b%c');
+
+			$this->assertSame(
+				[
+					'oc_openregister_table_9101_9201' => ['registerId' => 9101, 'schemaId' => 9201],
+					'oc_openregister_table_9102_9202' => ['registerId' => 9102, 'schemaId' => 9202],
+					'oc_openregister_table_9103_9204' => ['registerId' => 9103, 'schemaId' => 9204],
+				],
+				$tables
+			);
+			$prepared = array_values(array_filter(array_column($this->events, 'prepare'), static fn (string $sql): bool => str_contains($sql, 'UNION ALL')));
+			$this->assertCount(1, $prepared);
+			$this->assertStringContainsString($predicate, $prepared[0]);
+			$this->assertStringContainsString('_deleted IS NULL', $prepared[0]);
+			$executed = array_values(array_filter(array_column($this->events, 'execute')));
+			$this->assertSame('%a\\_b\\%c%', end($executed)[0]);
+		}
+	}//end testTablesRelatingToAUuidAreFoundInOneUnion()
+
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function testTablesRelatingToSaysNullOnlyWhenTheProbeFailed(): void {
+		$this->assertNull($this->makeMapper(platform: 'maria', fail: 'UNION')->tablesRelatingTo('t'));
+		$this->assertSame([], $this->makeMapper(platform: 'maria', fail: 'no-tables')->tablesRelatingTo('t'));
+		$this->assertSame([], $this->makeMapper(platform: 'maria', fail: null)->tablesRelatingTo(''));
+	}//end testTablesRelatingToSaysNullOnlyWhenTheProbeFailed()
+
 	private function makeMapper(string $platform, ?string $fail): MagicMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(
 			$platform === 'pg' ? $this->createMock(PostgreSQLPlatform::class) : $this->createMock(MariaDBPlatform::class)
 		);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+		$db->method('escapeLikeParameter')->willReturnCallback(static fn (string $value): string => addcslashes($value, '\\%_'));
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($fail): IPreparedStatement {
 				$this->events[] = ['prepare' => $sql];
