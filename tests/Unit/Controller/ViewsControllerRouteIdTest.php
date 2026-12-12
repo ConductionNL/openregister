@@ -155,7 +155,8 @@ class ViewsControllerRouteIdTest extends TestCase {
 				$service,
 				$this->createMock(ViewPresentationService::class),
 				$this->createMock(LoggerInterface::class),
-				$viewers
+				$viewers,
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controller()

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewService;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Exception\InvalidViewAlertException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
@@ -37,7 +37,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 
@@ -85,9 +85,16 @@ class ViewsController extends Controller {
 	/**
 	 * Who is asking, and how far they reach over views.
 	 *
-	 * @var ViewerReachCheckInterface
+	 * @var ViewerReachInterface
 	 */
-	private ViewerReachCheckInterface $viewers;
+	private ViewerReachInterface $viewers;
+
+	/**
+	 * Reads the count alert a request body declares.
+	 *
+	 * @var ViewAlertsInterface
+	 */
+	private ViewAlertsInterface $alerts;
 
 	/**
 	 * Constructor.
@@ -102,6 +109,7 @@ class ViewsController extends Controller {
 		$this->viewPresentation = $services->viewPresentation;
 		$this->logger                  = $services->logger;
 		$this->viewers                 = $services->viewers;
+		$this->alerts                  = $services->alerts;
 	}//end __construct()
 
 	/**
@@ -487,7 +495,7 @@ class ViewsController extends Controller {
 					isDefault: $data['isDefault'] ?? false,
 					sharedWith: $write->shares()
 				),
-				alert: ViewAlert::declaredIn(body: $data)
+				alert: $this->alerts->declaredIn(body: $data)
 			)
 		);
 		return new JSONResponse(data: ['view' => $view->jsonSerialize()], statusCode: 201);
@@ -594,7 +602,7 @@ class ViewsController extends Controller {
 					isDefault: $data['isDefault'] ?? false,
 					sharedWith: $update->shares()
 				),
-				alert: ViewAlert::declaredIn(body: $data)
+				alert: $this->alerts->declaredIn(body: $data)
 			)
 		);
 		return new JSONResponse(data: ['view' => $view->jsonSerialize()]);
@@ -730,7 +738,7 @@ class ViewsController extends Controller {
 					sharedWith: $patch->shares()
 				),
 				favoredBy: $data['favoredBy'] ?? $view->getFavoredBy(),
-				alert: ViewAlert::declaredIn(body: $data)
+				alert: $this->alerts->declaredIn(body: $data)
 			)
 		);
 		return new JSONResponse(data: ['view' => $updatedView->jsonSerialize()]);
