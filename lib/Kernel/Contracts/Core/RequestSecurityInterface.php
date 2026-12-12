@@ -78,25 +78,4 @@ interface RequestSecurityInterface {
 	 */
 	public function recordSuccessfulAuth(string $identity, string $ipAddress): void;
 
-	/**
-	 * Lift the rate limits of a user.
-	 *
-	 * @param string $username The user.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function clearUserRateLimits(string $username): void;
-
-	/**
-	 * Lift the rate limits of an address.
-	 *
-	 * @param string $ipAddress The address.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function clearIpRateLimits(string $ipAddress): void;
 }//end interface
