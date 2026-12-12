@@ -150,10 +150,9 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 		// down we still persist the link with the id so the row survives,
 		// then refresh later (wave-5.2 graceful degradation). When OpenProject
 		// answers that the work package does not exist, the link is refused.
-		$info = $this->fetchWorkPackage(
+		$info = $this->fetchWorkPackageToLink(
 			ref: new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid),
-			workPackageId: $workPackageId,
-			refuseMissing: true
+			workPackageId: $workPackageId
 		);
 
 		$link = $this->hydrateLink(workPackageId: $workPackageId, info: ($info ?? ['subject' => '#' . $workPackageId]));
@@ -486,32 +485,23 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	}//end saveRefreshed()
 
 	/**
-	 * Fetch one work package from OpenProject (through the provider).
+	 * Fetch one work package for a new link, refusing one OpenProject says does not exist.
 	 *
-	 * Returns null when the source is unconfigured / unreachable or the
-	 * package cannot be resolved, so callers degrade gracefully.
+	 * Returns null (link keeps the id) when the source is unconfigured or
+	 * unreachable; a 404/410 answer is a refusal.
 	 *
 	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
 	 * @param int       $workPackageId OpenProject work-package id.
-	 * @param bool      $refuseMissing Throw 404 when OpenProject answers that the work package does not exist.
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @throws Exception When $refuseMissing is set and OpenProject answers 404/410.
+	 * @throws Exception When OpenProject answers that the work package does not exist (404).
 	 */
-	private function fetchWorkPackage(ObjectRef $ref, int $workPackageId, bool $refuseMissing=false): ?array {
-		if ($this->isOpenConnectorAvailable() === false) {
-			return null;
-		}
-
+	private function fetchWorkPackageToLink(ObjectRef $ref, int $workPackageId): ?array {
 		try {
-			$row = (new IntegrationProviderInvoker())->get(
-				provider: $this->provider,
-				ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				entityId: (string)$workPackageId
-			);
+			return $this->fetchWorkPackageRow(ref: $ref, workPackageId: $workPackageId);
 		} catch (ProviderUnavailableException $e) {
-			if ($refuseMissing === true && $e->isUpstreamNotFound() === true) {
+			if ($e->isUpstreamNotFound() === true) {
 				throw new Exception('OpenProject work package not found', 404);
 			}
 
@@ -521,9 +511,51 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
 			return null;
 		}
+	}//end fetchWorkPackageToLink()
+
+	/**
+	 * Fetch one work package from OpenProject (through the provider).
+	 *
+	 * Returns null when the source is unconfigured / unreachable or the
+	 * package cannot be resolved, so callers degrade gracefully.
+	 *
+	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
+	 * @param int       $workPackageId OpenProject work-package id.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function fetchWorkPackage(ObjectRef $ref, int $workPackageId): ?array {
+		try {
+			return $this->fetchWorkPackageRow(ref: $ref, workPackageId: $workPackageId);
+		} catch (Throwable $e) {
+			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end fetchWorkPackage()
+
+	/**
+	 * Read one work package through the provider, letting a failure through.
+	 *
+	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
+	 * @param int       $workPackageId OpenProject work-package id.
+	 *
+	 * @return array<string,mixed>|null Null when the connector is not available.
+	 *
+	 * @throws Throwable When the provider call fails.
+	 */
+	private function fetchWorkPackageRow(ObjectRef $ref, int $workPackageId): ?array {
+		if ($this->isOpenConnectorAvailable() === false) {
+			return null;
+		}
+
+		$row = (new IntegrationProviderInvoker())->get(
+			provider: $this->provider,
+			ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			entityId: (string)$workPackageId
+		);
 
 		return $this->normaliseRow(row: $row);
-	}//end fetchWorkPackage()
+	}//end fetchWorkPackageRow()
 
 	/**
 	 * Translate a ProviderUnavailableException into a 503 Exception that
