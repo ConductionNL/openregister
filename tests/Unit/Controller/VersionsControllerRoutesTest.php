@@ -44,7 +44,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -226,7 +228,7 @@ class VersionsControllerRoutesTest extends TestCase {
 	public function testIndexListsTheDraftsTheCallerMaySee(): void {
 		$this->objectFound();
 		$this->drafts->expects($this->once())->method('visibleDrafts')
-			->with($this->object, $this->schema, 'anna')
+			->with($this->accessBy('anna'))
 			->willReturn([$this->draft('v2'), $this->draft('v3')]);
 
 		$response = $this->controller()->index('reg', 'sch', 'obj-1');
@@ -245,7 +247,7 @@ class VersionsControllerRoutesTest extends TestCase {
 
 	public function testCreateIsRefusedWith403WhenTheCallerMayNotChangeTheObject(): void {
 		$this->objectFound();
-		$this->drafts->method('mayCreate')->with($this->object, $this->schema, 'anna')->willReturn(false);
+		$this->drafts->method('mayCreate')->with($this->accessBy('anna'))->willReturn(false);
 		$this->drafts->expects($this->never())->method('create');
 
 		$response = $this->controller()->create('reg', 'sch', 'obj-1');
@@ -259,7 +261,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['key' => 'v2', 'name' => 'Second try', 'object' => ['title' => 'New']];
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->once())->method('create')
-			->with($this->object, 'v2', 'Second try', ['title' => 'New'], 'anna')
+			->with($this->object, new NewDraft('v2', 'Second try', ['title' => 'New'], 'anna'))
 			->willReturn($this->draft());
 
 		$response = $this->controller()->create('reg', 'sch', 'obj-1');
@@ -273,7 +275,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['object' => 'not-an-array'];
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->once())->method('create')
-			->with($this->object, '', '', [], 'anna')
+			->with($this->object, new NewDraft('', '', [], 'anna'))
 			->willReturn($this->draft());
 
 		$this->assertSame(Http::STATUS_CREATED, $this->controller()->create('reg', 'sch', 'obj-1')->getStatus());
@@ -292,7 +294,7 @@ class VersionsControllerRoutesTest extends TestCase {
 
 	public function testAnUnknownDraftAnswers404ForShowUpdateAndDestroy(): void {
 		$this->objectFound();
-		$this->drafts->method('find')->with($this->object, $this->schema, 'v9', 'anna')->willReturn(null);
+		$this->drafts->method('find')->with($this->accessBy('anna'), 'v9')->willReturn(null);
 		$this->drafts->expects($this->never())->method('update');
 		$this->drafts->expects($this->never())->method('discard');
 		$this->drafts->expects($this->never())->method('merged');
@@ -341,7 +343,7 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->params = ['object' => ['title' => 'Newer']];
 		$this->drafts->method('find')->willReturn($draft);
 		$this->drafts->expects($this->once())->method('update')
-			->with($draft, $this->object, $this->schema, ['title' => 'Newer'], 'anna')
+			->with($draft, $this->accessBy('anna'), ['title' => 'Newer'])
 			->willReturn($saved);
 
 		$response = $this->controller()->update('reg', 'sch', 'obj-1', 'v2');
@@ -354,11 +356,22 @@ class VersionsControllerRoutesTest extends TestCase {
 		$this->objectFound();
 		$draft = $this->draft();
 		$this->drafts->method('find')->willReturn($draft);
-		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->object, $this->schema, 'anna');
+		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->accessBy('anna'));
 
 		$response = $this->controller()->destroy('reg', 'sch', 'obj-1', 'v2');
 
 		$this->assertSame(Http::STATUS_NO_CONTENT, $response->getStatus());
 		$this->assertNull($response->getData());
+	}
+
+	/**
+	 * Matches the DraftAccess the controller hands the drafts: the found object and schema, and the caller.
+	 *
+	 * @param string $caller The calling user.
+	 */
+	private function accessBy(string $caller): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			fn (DraftAccess $access): bool => $access->object === $this->object && $access->schema === $this->schema && $access->caller === $caller
+		);
 	}
 }//end class

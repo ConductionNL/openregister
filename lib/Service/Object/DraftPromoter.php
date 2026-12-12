@@ -91,7 +91,7 @@ class DraftPromoter {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function promote(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller, bool $force=false): ObjectEntity {
-		if ($caller === null || $this->drafts->mayCreate(object: $object, schema: $schema, caller: $caller) === false) {
+		if ($caller === null || $this->drafts->mayCreate(access: new DraftAccess(object: $object, schema: $schema, caller: $caller)) === false) {
 			throw new NotAuthorizedException(message: 'Promoting a draft needs the right to change this object.');
 		}
 
