@@ -295,19 +295,25 @@ class OrganisationController extends Controller {
 			return false;
 		}
 
-		try {
-			$organisation = $this->organisationMapper->findByUuid(uuid: $organisationUuid);
-		} catch (DoesNotExistException $e) {
-			return false;
-		}
+		$owner = $this->ownerOf(organisationUuid: $organisationUuid);
 
-		$owner = $organisation->getOwner();
-		if ($owner === null || $owner === '') {
-			return false;
-		}
-
-		return $owner === $user->getUID();
+		return $owner !== null && $owner !== '' && $owner === $user->getUID();
 	}//end canManageOrganisationMembers()
+
+	/**
+	 * The owner of an organisation, or null when it does not exist or has none.
+	 *
+	 * @param string $organisationUuid Organisation UUID.
+	 *
+	 * @return string|null The owner's user id.
+	 */
+	private function ownerOf(string $organisationUuid): ?string {
+		try {
+			return $this->organisationMapper->findByUuid(uuid: $organisationUuid)->getOwner();
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end ownerOf()
 
 	/**
 	 * Get user's organisations and active organisation
@@ -1109,9 +1115,7 @@ class OrganisationController extends Controller {
 
 		foreach (self::NESTED_QUOTA_FIELDS as $key => $field) {
 			// A flat key in the same request wins; a non-numeric value is ignored.
-			if (array_key_exists($key, $quota) === false || array_key_exists($field, $data) === true
-				|| self::isQuotaValue(value: $quota[$key]) === false
-			) {
+			if (array_key_exists($field, $data) === true || self::hasQuotaValue(quota: $quota, key: $key) === false) {
 				continue;
 			}
 
@@ -1142,12 +1146,7 @@ class OrganisationController extends Controller {
 			return;
 		}
 
-		$schema = trim((string) $schema);
-		if ($schema === '') {
-			$schema = null;
-		}
-
-		$organisation->setObjectQuotaSchema($schema);
+		$organisation->setObjectQuotaSchema(self::trimmedOrNull(value: $schema));
 	}//end applyNestedQuotaSchema()
 
 	/**
@@ -1168,26 +1167,41 @@ class OrganisationController extends Controller {
 	 */
 	private function applyIdentityFieldUpdates(object $organisation, array $data): void {
 		foreach (self::IDENTITY_FIELDS as $field) {
-			if (array_key_exists($field, $data) === false) {
+			// A non-scalar value is skipped.
+			if (array_key_exists($field, $data) === false || self::isNullOrScalar(value: $data[$field]) === false) {
 				continue;
 			}
 
-			$value = $data[$field];
-			if ($value !== null && is_scalar($value) === false) {
-				continue;
-			}
-
-			if ($value !== null) {
-				$value = trim((string)$value);
-			}
-
-			if ($value === '') {
-				$value = null;
-			}
-
-			$organisation->{'set'.ucfirst($field)}($value);
+			$organisation->{'set'.ucfirst($field)}(self::trimmedOrNull(value: $data[$field]));
 		}
 	}//end applyIdentityFieldUpdates()
+
+	/**
+	 * Whether a value is null or a scalar.
+	 *
+	 * @param mixed $value The value from the request.
+	 *
+	 * @return bool
+	 */
+	private static function isNullOrScalar(mixed $value): bool {
+		return $value === null || is_scalar($value) === true;
+	}//end isNullOrScalar()
+
+	/**
+	 * A null or scalar value trimmed, with null and an empty result stored as null.
+	 *
+	 * @param mixed $value A null or scalar value.
+	 *
+	 * @return string|null
+	 */
+	private static function trimmedOrNull(mixed $value): ?string {
+		$value = trim((string)$value);
+		if ($value === '') {
+			return null;
+		}
+
+		return $value;
+	}//end trimmedOrNull()
 
 	/**
 	 * Apply array field updates
@@ -1278,9 +1292,7 @@ class OrganisationController extends Controller {
 	 * @return JSONResponse|null Null when the parent is set, 403 without the right on the parent, 400 when it is refused.
 	 */
 	private function assignParent(object $organisation, ParentAssignmentRun $run): ?JSONResponse {
-		if ($run->newParent !== null
-			&& (is_string($run->newParent) === false || $this->organisationService->isOrganisationAdmin($run->newParent) === false)
-		) {
+		if ($this->mayBeAssignedAsParent(newParent: $run->newParent) === false) {
 			return new JSONResponse(
 				data: ['error' => 'Only an administrator or an administrator of the parent organisation may make it a parent.'],
 				statusCode: Http::STATUS_FORBIDDEN
@@ -1299,6 +1311,21 @@ class OrganisationController extends Controller {
 			return self::badRequestResponse(error: $e);
 		}//end try
 	}//end assignParent()
+
+	/**
+	 * Whether the caller may attach this parent: clearing it always, otherwise only as its administrator.
+	 *
+	 * @param mixed $newParent The parent UUID, or null.
+	 *
+	 * @return bool
+	 */
+	private function mayBeAssignedAsParent(mixed $newParent): bool {
+		if ($newParent === null) {
+			return true;
+		}
+
+		return is_string($newParent) === true && $this->organisationService->isOrganisationAdmin($newParent) === true;
+	}//end mayBeAssignedAsParent()
 
 	/**
 	 * Log a parent assignment the mapper refused.
@@ -1540,6 +1567,31 @@ class OrganisationController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
+		$refusal = $this->promotionRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$target = trim((string)$targetOrganisation);
+		if ($target === '') {
+			return new JSONResponse(data: ['error' => 'targetOrganisation is required'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		try {
+			$result = $this->promotion->promote(sourceUuid: $uuid, targetUuid: $target);
+		} catch (PromotionRefusedException $exception) {
+			return new JSONResponse(data: $exception->toResponseBody(), statusCode: $exception->statusCode);
+		}
+
+		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
+	}//end promote()
+
+	/**
+	 * Why promotion is refused before any organisation is looked up: a non-admin caller, or no promotion service.
+	 *
+	 * @return JSONResponse|null 403 or 503, or null when promotion may proceed.
+	 */
+	private function promotionRefusal(): ?JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
 			return new JSONResponse(data: ['error' => 'Only administrators can promote configuration'], statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -1548,18 +1600,8 @@ class OrganisationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Configuration promotion is not available'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		if ($targetOrganisation === null || trim($targetOrganisation) === '') {
-			return new JSONResponse(data: ['error' => 'targetOrganisation is required'], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		try {
-			$result = $this->promotion->promote(sourceUuid: $uuid, targetUuid: trim($targetOrganisation));
-		} catch (PromotionRefusedException $exception) {
-			return new JSONResponse(data: $exception->toResponseBody(), statusCode: $exception->statusCode);
-		}
-
-		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
-	}//end promote()
+		return null;
+	}//end promotionRefusal()
 
 	/**
 	 * Get usage data for an organisation.
@@ -1926,6 +1968,18 @@ class OrganisationController extends Controller {
 
 		return $data;
 	}//end publicOrganisationData()
+
+	/**
+	 * Whether the nested quota block carries a storable value under this key.
+	 *
+	 * @param array<string, mixed> $quota The nested quota block.
+	 * @param string               $key   The nested key.
+	 *
+	 * @return bool
+	 */
+	private static function hasQuotaValue(array $quota, string $key): bool {
+		return array_key_exists($key, $quota) === true && self::isQuotaValue(value: $quota[$key]);
+	}//end hasQuotaValue()
 
 	/**
 	 * Whether a nested quota value may be stored: null or numeric.
