@@ -641,7 +641,7 @@ export default {
 			// always false and no answer was ever shown.
 			const stillDrawn = () => toRaw(this.mapArea) === area
 			try {
-				const results = await searchWithinArea(objectStore.searchParams, area, this.geoProperty)
+				const results = await searchWithinArea(objectStore.searchParams, { area, property: this.geoProperty })
 				if (stillDrawn()) {
 					this.mapAreaObjects = results
 				}
