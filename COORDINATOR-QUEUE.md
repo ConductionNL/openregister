@@ -14759,3 +14759,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:18:01Z TAKEN (or-d1) live-d1 NOTE decidiq-implementation-progress 'No progress reported notification' cron loop. Lease xrepo-decidiq-newman-scheduled-notification-loop. [skip ci]
 - 2026-12-12T22:19:10Z DONE (or-d1) live-d1 22:12Z NOTE decidiq-implementation-progress cron loop: decidiq#2982 merged (a2d2150f). Took the 'raise the loop cap' option (1200, 25 crons per notification read); no OR endpoint added. Not re-run live. [skip ci]
 - 2026-12-12T22:18Z or-unit-U01 size-service: PR 15406 files lib/Service/ImportService.php lib/Service/File/ChunkedUploadService.php lib/Service/Quality/QualityAuditEvaluator.php php size>15 21.057% -> 20.982%, >30 2.200% -> 2.184% [skip ci]
+- 2026-12-12T22:19:40Z TAKEN (or-d1) cov-newman-d1 21:28:12Z NOTE filinq document-webhooks receiverUrl. Lease xrepo-filinq-document-webhooks-receiver. [skip ci]
