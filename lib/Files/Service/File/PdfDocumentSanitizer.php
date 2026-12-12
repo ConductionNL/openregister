@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
-use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
+use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
 use OCP\Files\File;
