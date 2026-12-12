@@ -27,7 +27,9 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup;
+use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -116,12 +118,9 @@ class AvgRetentionPassGoldenTest extends TestCase {
 		$guard = new ArchivalRetentionGuard(new ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 
 		return new AvgRetentionService(
-			$db,
-			$activityMapper,
-			$this->objects,
-			$this->writer,
-			$this->createMock(LoggerInterface::class),
-			$guard
+			new AvgRetentionSources($db, $activityMapper),
+			new AvgRetentionObjects($this->objects, $guard, $this->writer),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
