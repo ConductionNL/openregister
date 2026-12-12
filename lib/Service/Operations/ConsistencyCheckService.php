@@ -83,16 +83,25 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 		?IndexReconciliationProbes $indexProbes = null,
 		?PublishedDigestProbes $digestProbes = null,
 	) {
-		$this->probes = ($probes ?? $this->shippedProbes());
-		if ($probes === null && $indexProbes !== null) {
-			$this->probes = array_merge($this->probes, $indexProbes->probes());
-		}
-
-		if ($probes === null && $digestProbes !== null) {
-			$this->probes = array_merge($this->probes, $digestProbes->probes());
-		}
+		$this->probes = ($probes ?? array_merge(
+			$this->shippedProbes(),
+			$this->addedProbes(indexProbes: $indexProbes, digestProbes: $digestProbes)
+		));
 
 	}//end __construct()
+
+	/**
+	 * The probes other services add to the shipped set, index probes first.
+	 *
+	 * @param IndexReconciliationProbes|null $indexProbes  The search index probes.
+	 * @param PublishedDigestProbes|null     $digestProbes The published file digest probe.
+	 *
+	 * @return array<string, array<string, mixed>> The added probes, keyed by slug.
+	 */
+	private function addedProbes(?IndexReconciliationProbes $indexProbes, ?PublishedDigestProbes $digestProbes): array {
+		return array_merge(($indexProbes?->probes() ?? []), ($digestProbes?->probes() ?? []));
+
+	}//end addedProbes()
 
 	/**
 	 * Every probe's findings.
@@ -163,14 +172,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 		if (is_string($probe['skip'] ?? null) === true) {
 			// A probe that does not apply on this instance (vectorisation off) is
 			// reported as not run, never as clean.
-			return [
-				'slug' => $slug,
-				'title' => $probe['title'],
-				'description' => $probe['description'],
-				'count' => 0,
-				'objects' => [],
-				'unavailable' => $probe['skip'],
-			];
+			return $this->describe(slug: $slug, probe: $probe) + self::outcome(rows: [], unavailable: $probe['skip']);
 		}
 
 		$build = $probe['query'];
@@ -178,38 +180,82 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 
 		$this->refuseAnythingButARead(slug: $slug, qb: $qb);
 
-		$rows = [];
+		return $this->describe(slug: $slug, probe: $probe) + $this->fetchOutcome(qb: $qb);
 
+	}//end run()
+
+	/**
+	 * Run a probe's query and say what it found, or why it could not run.
+	 *
+	 * @param IQueryBuilder $qb The probe's query, already checked to be a read.
+	 *
+	 * @return array<string, mixed> The count, the rows and the unavailable reason.
+	 *
+	 * @throws ConsistencyCheckWouldWriteException When the probe's query would write.
+	 */
+	private function fetchOutcome(IQueryBuilder $qb): array {
 		try {
-			$result = $qb->setMaxResults(self::MAX_ROWS_PER_PROBE)->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
+			return self::outcome(rows: $this->fetchRows(qb: $qb), unavailable: null);
 		} catch (ConsistencyCheckWouldWriteException $refusal) {
 			throw $refusal;
 		} catch (Throwable $exception) {
 			// A probe over a table this instance has not migrated yet is not a
 			// finding and not a crash: it is a probe that could not run, and
 			// saying so beats reporting zero inconsistencies.
-			return [
-				'slug' => $slug,
-				'title' => $probe['title'],
-				'description' => $probe['description'],
-				'count' => 0,
-				'objects' => [],
-				'unavailable' => $exception->getMessage(),
-			];
+			return self::outcome(rows: [], unavailable: $exception->getMessage());
 		}
 
+	}//end fetchOutcome()
+
+	/**
+	 * Run a probe's query, capped at MAX_ROWS_PER_PROBE rows.
+	 *
+	 * @param IQueryBuilder $qb The probe's query, already checked to be a read.
+	 *
+	 * @return array<int, array<string, mixed>> The offending rows.
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->setMaxResults(self::MAX_ROWS_PER_PROBE)->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+
+	}//end fetchRows()
+
+	/**
+	 * The part of a finding that names the probe.
+	 *
+	 * @param string               $slug  The probe slug.
+	 * @param array<string, mixed> $probe The probe.
+	 *
+	 * @return array<string, mixed> The slug, title and description.
+	 */
+	private function describe(string $slug, array $probe): array {
 		return [
 			'slug' => $slug,
 			'title' => $probe['title'],
 			'description' => $probe['description'],
-			'count' => count($rows),
-			'objects' => $rows,
-			'unavailable' => null,
 		];
 
-	}//end run()
+	}//end describe()
+
+	/**
+	 * The part of a finding that says what the probe found.
+	 *
+	 * @param array<int, array<string, mixed>> $rows        The offending rows.
+	 * @param string|null                      $unavailable Why the probe did not run, or null when it did.
+	 *
+	 * @return array<string, mixed> The count, the rows and the unavailable reason.
+	 */
+	private static function outcome(array $rows, ?string $unavailable): array {
+		return [
+			'count' => count($rows),
+			'objects' => $rows,
+			'unavailable' => $unavailable,
+		];
+
+	}//end outcome()
 
 	/**
 	 * Refuse a probe whose query is not a SELECT.
