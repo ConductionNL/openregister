@@ -1198,12 +1198,11 @@ export default {
 			if (!this.activeViewId) return
 			this.calendarLoading = true
 			try {
-				const result = await viewsStore.fetchCalendarObjects(
-					this.activeViewId,
+				const result = await viewsStore.fetchCalendarObjects(this.activeViewId, {
 					rangeStart,
 					rangeEnd,
-					this.sessionPresentation || null,
-				)
+					presentation: this.sessionPresentation || null,
+				})
 				this.calendarObjects = result?.objects || []
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching calendar range:', e)
