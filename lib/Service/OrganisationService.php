@@ -92,6 +92,21 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	private const CACHE_TIMEOUT = 900;
 
 	/**
+	 * The group that holds every RBAC permission of a new organisation.
+	 */
+	private const ADMIN_GROUP_ID = 'admin';
+
+	/**
+	 * The entity types whose CRUD lists an organisation's authorization holds.
+	 */
+	private const RBAC_ENTITY_TYPES = ['register', 'schema', 'object', 'view', 'agent', 'configuration', 'application'];
+
+	/**
+	 * The CRUD actions of one entity type's authorization.
+	 */
+	private const RBAC_ACTIONS = ['create', 'read', 'update', 'delete'];
+
+	/**
 	 * The names the default organisation is created under, in order; their slugs are reserved.
 	 *
 	 * @var list<string>
@@ -925,7 +940,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)         Uuid::isValid is standard Symfony UID pattern
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)  Boolean flag controls whether to add current user to organisation
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Organisation creation requires multiple validation steps
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
@@ -933,32 +947,13 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		$name = $details->name;
 		$uuid = $details->uuid;
 		$user = $this->getCurrentUser();
-		$userId = null;
 
-		// Validate UUID if provided.
-		if ($uuid !== '' && Uuid::isValid($uuid) === false) {
-			throw new Exception('Invalid UUID format. UUID must be a 32-character hexadecimal string.');
-		}
+		$organisation = $this->draftOrganisation(details: $details, forCaller: $addCurrentUser);
 
-		$organisation = new Organisation();
-		$organisation->setName($name);
-		$organisation->setDescription($details->description);
-
-		// Auto-generate slug from name if not provided.
-		$organisation->setSlug($this->generateSlug(name: $name));
-		$this->refuseReservedSlug(slug: $organisation->getSlug(), forCaller: $addCurrentUser);
-
-		// Set UUID if provided.
-		if ($uuid !== '') {
-			$organisation->setUuid($uuid);
-		}
-
-		if ($user !== null) {
-			$userId = $user->getUID();
-			if ($addCurrentUser === true) {
-				$organisation->setOwner($userId);
-				$organisation->setUsers([$userId]);
-			}
+		$userId = $user?->getUID();
+		if ($addCurrentUser === true && $userId !== null) {
+			$organisation->setOwner($userId);
+			$organisation->setUsers([$userId]);
 		}
 
 		// Add all admin group users to the organisation.
@@ -969,18 +964,11 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$saved = $this->organisationMapper->save($organisation);
 
-		// With no default organisation set, one created by an admin or by the
-		// system becomes the default. Records without an organisation land in
-		// the default, so a regular user's organisation never becomes it.
-		$defaultOrgId = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
-		if ($defaultOrgId === '' && ($user === null || $this->groupManager->isAdmin($user->getUID()) === true)) {
-			$this->appConfig->setValueString('openregister', 'defaultOrganisation', $saved->getUuid());
-		}
+		$this->claimDefaultWhenUnset(created: $saved, creatorId: $userId);
 
 		// Clear cached organisations and active organisation cache to force refresh.
 		if ($addCurrentUser === true && $userId !== null) {
-			$cacheKey = self::SESSION_USER_ORGANISATIONS . '_' . $userId;
-			$this->session->remove($cacheKey);
+			$this->session->remove(self::SESSION_USER_ORGANISATIONS . '_' . $userId);
 			$this->clearActiveOrganisationCache(userId: $userId);
 		}
 
@@ -999,6 +987,68 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return $saved;
 	}//end createOrganisation()
+
+	/**
+	 * An unsaved organisation holding the name, description, slug and UUID of the details
+	 *
+	 * @param NewOrganisation $details   The name, description and optional UUID.
+	 * @param bool            $forCaller Whether a caller (not the system) creates it
+	 *
+	 * @return Organisation The unsaved organisation
+	 *
+	 * @throws OrganisationSlugConflictException If the slug the name gives is reserved
+	 * @throws Exception                         If the UUID is given and not valid
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess)        Uuid::isValid is standard Symfony UID pattern
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag says who creates it, as refuseReservedSlug takes it
+	 */
+	private function draftOrganisation(NewOrganisation $details, bool $forCaller): Organisation {
+		$uuid = $details->uuid;
+
+		// Validate UUID if provided.
+		if ($uuid !== '' && Uuid::isValid($uuid) === false) {
+			throw new Exception('Invalid UUID format. UUID must be a 32-character hexadecimal string.');
+		}
+
+		$organisation = new Organisation();
+		$organisation->setName($details->name);
+		$organisation->setDescription($details->description);
+
+		// Auto-generate slug from name if not provided.
+		$organisation->setSlug($this->generateSlug(name: $details->name));
+		$this->refuseReservedSlug(slug: $organisation->getSlug(), forCaller: $forCaller);
+
+		// Set UUID if provided.
+		if ($uuid !== '') {
+			$organisation->setUuid($uuid);
+		}
+
+		return $organisation;
+	}//end draftOrganisation()
+
+	/**
+	 * Make a just-created organisation the default when no default is set yet
+	 *
+	 * With no default organisation set, one created by an admin or by the
+	 * system becomes the default. Records without an organisation land in
+	 * the default, so a regular user's organisation never becomes it.
+	 *
+	 * @param Organisation $created   The saved organisation
+	 * @param string|null  $creatorId The creating user's id, or null for the system
+	 *
+	 * @return void
+	 */
+	private function claimDefaultWhenUnset(Organisation $created, ?string $creatorId): void {
+		if ($this->appConfig->getValueString('openregister', 'defaultOrganisation', '') !== '') {
+			return;
+		}
+
+		if ($creatorId !== null && $this->groupManager->isAdmin($creatorId) === false) {
+			return;
+		}
+
+		$this->appConfig->setValueString('openregister', 'defaultOrganisation', $created->getUuid());
+	}//end claimDefaultWhenUnset()
 
 	/**
 	 * The organisation with a uuid (the Core tenancy port).
@@ -1405,36 +1455,19 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @param Organisation $organisation The organisation to add admin group permissions to
 	 *
 	 * @return Organisation The updated organisation
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) RBAC permission setup requires branches for each entity type and action
 	 */
 	private function addAdminGroupToAuthorization(Organisation $organisation): Organisation {
 		$authorization = $organisation->getAuthorization();
-		$adminGroupId = 'admin';
+		$adminGroupId = self::ADMIN_GROUP_ID;
 
-		// Add admin group to all CRUD permissions for all entity types.
-		$entityTypes = ['register', 'schema', 'object', 'view', 'agent', 'configuration', 'application'];
-		foreach ($entityTypes as $entityType) {
-			if (($authorization[$entityType] ?? null) !== null && is_array($authorization[$entityType]) === true) {
-				foreach (['create', 'read', 'update', 'delete'] as $action) {
-					$actionAuth = $authorization[$entityType][$action] ?? null;
-					if ($actionAuth !== null && is_array($actionAuth) === true) {
-						if (in_array($adminGroupId, $actionAuth, true) === false) {
-							$authorization[$entityType][$action][] = $adminGroupId;
-						}
-					}
-				}
+		// Add admin group to every CRUD list of every entity type and to every special permission.
+		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
+			if ($action === null) {
+				$authorization[$key] = $this->withAdminGroup(groups: $authorization[$key]);
+				continue;
 			}
-		}
 
-		// Add admin group to special permissions.
-		$specialPermissions = OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT;
-		foreach ($specialPermissions as $permission) {
-			if (($authorization[$permission] ?? null) !== null && is_array($authorization[$permission]) === true) {
-				if (in_array($adminGroupId, $authorization[$permission], true) === false) {
-					$authorization[$permission][] = $adminGroupId;
-				}
-			}
+			$authorization[$key][$action] = $this->withAdminGroup(groups: $authorization[$key][$action]);
 		}
 
 		$organisation->setAuthorization($authorization);
@@ -1459,39 +1492,85 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @param array $authorization The authorization configuration to check
 	 *
 	 * @return bool True if admin group is found in any permission
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) RBAC check requires branches for each entity type and action
 	 */
 	private function hasAdminGroupInAuthorization(array $authorization): bool {
-		$adminGroupId = 'admin';
-
-		// Check all entity types.
-		$entityTypes = ['register', 'schema', 'object', 'view', 'agent', 'configuration', 'application'];
-		foreach ($entityTypes as $entityType) {
-			if (($authorization[$entityType] ?? null) !== null && is_array($authorization[$entityType]) === true) {
-				foreach (['create', 'read', 'update', 'delete'] as $action) {
-					$actionAuth = $authorization[$entityType][$action] ?? null;
-					if ($actionAuth !== null && is_array($actionAuth) === true) {
-						if (in_array($adminGroupId, $actionAuth, true) === true) {
-							return true;
-						}
-					}
-				}
+		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
+			$groups = $authorization[$key];
+			if ($action !== null) {
+				$groups = $authorization[$key][$action];
 			}
-		}
 
-		// Check special permissions.
-		$specialPermissions = OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT;
-		foreach ($specialPermissions as $permission) {
-			if (($authorization[$permission] ?? null) !== null && is_array($authorization[$permission]) === true) {
-				if (in_array($adminGroupId, $authorization[$permission], true) === true) {
-					return true;
-				}
+			if (in_array(self::ADMIN_GROUP_ID, $groups, true) === true) {
+				return true;
 			}
 		}
 
 		return false;
 	}//end hasAdminGroupInAuthorization()
+
+	/**
+	 * The group lists of an authorization configuration that hold group ids
+	 *
+	 * Every CRUD action list of every RBAC entity type that is an array, then
+	 * every special permission that is an array, in that order. A path is
+	 * [entityType, action] for a CRUD list and [permission, null] for a
+	 * special permission.
+	 *
+	 * @param array $authorization The authorization configuration
+	 *
+	 * @return array<int, array{0: string, 1: string|null}> The paths of the group lists
+	 */
+	private function permissionListPaths(array $authorization): array {
+		$paths = [];
+		foreach (self::RBAC_ENTITY_TYPES as $entityType) {
+			foreach ($this->actionListsOf(entityAuthorization: $authorization[$entityType] ?? null) as $action) {
+				$paths[] = [$entityType, $action];
+			}
+		}
+
+		foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $permission) {
+			if (is_array($authorization[$permission] ?? null) === true) {
+				$paths[] = [$permission, null];
+			}
+		}
+
+		return $paths;
+	}//end permissionListPaths()
+
+	/**
+	 * The CRUD actions of one entity type's authorization that hold a group list
+	 *
+	 * @param mixed $entityAuthorization The entity type's authorization, or null when absent
+	 *
+	 * @return array<int, string> The actions, in CRUD order
+	 */
+	private function actionListsOf(mixed $entityAuthorization): array {
+		if (is_array($entityAuthorization) === false) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				self::RBAC_ACTIONS,
+				static fn (string $action): bool => is_array($entityAuthorization[$action] ?? null)
+			)
+		);
+	}//end actionListsOf()
+
+	/**
+	 * A group list with the admin group appended when it is not in it yet
+	 *
+	 * @param array $groups The group ids
+	 *
+	 * @return array The group ids, holding the admin group once
+	 */
+	private function withAdminGroup(array $groups): array {
+		if (in_array(self::ADMIN_GROUP_ID, $groups, true) === false) {
+			$groups[] = self::ADMIN_GROUP_ID;
+		}
+
+		return $groups;
+	}//end withAdminGroup()
 
 	/**
 	 * Resolve an organisation through its merge chain
