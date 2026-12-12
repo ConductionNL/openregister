@@ -101,7 +101,8 @@ class SchemaChangeFollowersController extends Controller {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 *
-	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads for the caller; only the session uid's own follow row is removed.
+	 * @no-admin-idor-exempt Guarded in-body: readerOf() answers 404 unless the schema loads for the caller; only the session
+	 *   uid's own follow row is removed.
 	 */
 	#[NoAdminRequired]
 	public function unfollow(int $id): JSONResponse {
