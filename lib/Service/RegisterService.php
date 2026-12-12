@@ -273,45 +273,6 @@ class RegisterService implements RegisterServiceInterface {
 	}//end statsFor()
 
 	/**
-	 * Find all registers + serialize each with `_extend` applied
-	 *
-	 * Companion to {@see findAll()} that returns serialized arrays with
-	 * `_extend` honored. When `schemas` + `@self.stats` are both
-	 * requested, per-register stats are pre-computed and handed to the
-	 * serializer via `serializePage()`.
-	 *
-	 * @param int|null $limit Maximum number of results.
-	 * @param int|null $offset Pagination offset.
-	 * @param array|null $filters Mapper filters.
-	 * @param array|null $searchConditions Search conditions.
-	 * @param array|null $searchParams Search parameters.
-	 * @param array<string> $_extend Extension keys to apply.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 *
-	 * @return array<int,array> Array of serialized register payloads.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Mirrors findAll() so HTTP and DI
-	 *   callers can hand the same parameter set to either method without re-wrangling
-	 *   query params.
-	 *
-	 * @spec openspec/specs/register-service-extensions/spec.md
-	 *   (Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`)
-	 */
-	public function findAllSerialized(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
-		array $_extend = [],
-		bool $_multitenancy = true,
-	): array {
-		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
-		$search = new RegisterSearch(query: $query, searchConditions: ($searchConditions ?? []), searchParams: ($searchParams ?? []), extend: $_extend);
-		return $this->searchRegistersSerialized(search: $search, _multitenancy: $_multitenancy);
-	}//end findAllSerialized()
-
-	/**
 	 * Find the registers one search selects and serialize each with its extensions applied.
 	 *
 	 * When `schemas` and `@self.stats` are both requested, per-register stats are
