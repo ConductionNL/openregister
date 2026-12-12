@@ -56,25 +56,25 @@ class MagicCatalogueCacheTest extends TestCase {
 			/** @var array<string, mixed> */
 			public array $data = [];
 
-			public function get(string $key) {
+			public function get($key) {
 				return $this->data[$key] ?? null;
 			}
 
-			public function set(string $key, $value, int $ttl = 0) {
+			public function set($key, $value, $ttl = 0) {
 				$this->data[$key] = $value;
 				return true;
 			}
 
-			public function hasKey(string $key) {
+			public function hasKey($key) {
 				return isset($this->data[$key]);
 			}
 
-			public function remove(string $key) {
+			public function remove($key) {
 				unset($this->data[$key]);
 				return true;
 			}
 
-			public function clear(string $prefix = '') {
+			public function clear($prefix = '') {
 				$this->data = [];
 				return true;
 			}
