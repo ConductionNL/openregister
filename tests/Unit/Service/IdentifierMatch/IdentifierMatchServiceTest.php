@@ -51,6 +51,9 @@ use RuntimeException;
 #[CoversClass(IdentifierQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads::class)]
 class IdentifierMatchServiceTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';

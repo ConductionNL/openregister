@@ -36,6 +36,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService
+ * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions
+ * @uses   \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads
  */
 class IdentifierMatchServicePageTest extends TestCase {
 

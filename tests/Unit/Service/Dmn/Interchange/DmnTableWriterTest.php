@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Columns and rules are appended to the decision table with ids prefixed by the decision id.
  */
 #[CoversClass(DmnTableWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnExport::class)]
 class DmnTableWriterTest extends TestCase {
 
 	/**
