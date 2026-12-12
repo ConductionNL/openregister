@@ -26,6 +26,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -434,7 +435,7 @@ final class FlowWiring {
 			PortalPartyResolver::class,
 			function (ContainerInterface $container) {
 				return new PortalPartyResolver(
-					objects: $container->get(MagicMapperInterface::class)
+					objects: $container->get(ObjectReaderInterface::class)
 				);
 			}
 		);

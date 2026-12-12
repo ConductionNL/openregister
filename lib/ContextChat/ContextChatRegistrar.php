@@ -43,7 +43,7 @@ final class ContextChatRegistrar {
 	];
 
 	/**
-	 * Register the ContextChat component's bindings.
+	 * Register the ContextChat component's bindings and its event listener.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -55,6 +55,8 @@ final class ContextChatRegistrar {
 		foreach (self::BINDINGS as $contract => $service) {
 			$context->registerServiceAlias($contract, $service);
 		}
+
+		self::registerListeners(context: $context);
 	}//end register()
 
 	/**

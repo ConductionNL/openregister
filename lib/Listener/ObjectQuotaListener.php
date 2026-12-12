@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaServiceInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -73,13 +74,15 @@ class ObjectQuotaListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ObjectQuotaServiceInterface $quotas  Reads the cap and counts.
-	 * @param EventSchemaLookup $lookup Resolves the object's schema and logs a failure.
+	 * @param SchemaLookupInterface       $schemas Resolves the object's schema.
+	 * @param LoggerInterface             $logger  Where a failed count is reported.
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectQuotaServiceInterface $quotas,
-		private readonly EventSchemaLookup $lookup,
+		private readonly SchemaLookupInterface $schemas,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -139,7 +142,7 @@ class ObjectQuotaListener implements IEventListener {
 	 */
 	private function schemaOf(string $reference): ?Schema {
 		try {
-			return $this->lookup->catalog->schemas()->find(id: $reference, _rbac: false, _multitenancy: false);
+			return $this->schemas->resolveSchema(schemaRef: $reference);
 		} catch (Throwable $failure) {
 			// No schema, no quota to read: the save path refuses an unknown schema itself.
 			return null;
@@ -201,7 +204,7 @@ class ObjectQuotaListener implements IEventListener {
 	 * @return array<string, string> The refusal.
 	 */
 	private function uncheckedRefusal(array $scope, Throwable $failure): array {
-		$this->lookup->logger->error(
+		$this->logger->error(
 			message: '[ObjectQuotaListener] The quota count failed, refusing the create: ' . $failure->getMessage(),
 			context: ['app' => 'openregister', 'schema' => $scope['schema'], 'organisation' => $scope['organisation']]
 		);

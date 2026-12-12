@@ -39,25 +39,31 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\QueuedJob;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Deferred Context Chat submit or remove under the forwarded actor.
  *
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-deferred-entries-must-carry-every-value-that-cannot-be-re-fetched-at-job-time
  */
-class ContextChatSubmissionJob extends ActorForwardedJob {
+class ContextChatSubmissionJob extends QueuedJob {
 	/**
-	 * Wire the collaborators on top of the actor plumbing.
+	 * Wire the collaborators.
 	 *
 	 * @param ITimeFactory                           $time       Time factory for the parent job class.
-	 * @param ActorForwardingServices                $actor      The identity plumbing the parent job runs the work as.
+	 * @param ActorForwardedRunInterface             $forwarded  Runs the work as the actor captured with the entries.
+	 * @param LoggerInterface                        $logger     Logs an entry whose update failed.
 	 * @param DeferredEntryObjectResolverInterface   $resolver   Re-reads the entry's object; null when gone or soft-deleted.
 	 * @param ContextChatSubmissionListenerInterface $submission The submit and remove logic the listener runs inline.
 	 *
@@ -65,33 +71,42 @@ class ContextChatSubmissionJob extends ActorForwardedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardedRunInterface $forwarded,
+		private readonly LoggerInterface $logger,
 		private readonly DeferredEntryObjectResolverInterface $resolver,
 		private readonly ContextChatSubmissionListenerInterface $submission,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time);
 	}//end __construct()
+
+	/**
+	 * Run the job's entries as the actor captured with them.
+	 *
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
+	 *
+	 * @return void
+	 */
+	protected function run($argument): void {
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+		);
+	}//end run()
 
 	/**
 	 * Submit or remove each entry's object, by its state now.
 	 *
 	 * One entry's failure is logged and does not abort the chunk.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-deferred-entries-must-carry-every-value-that-cannot-be-re-fetched-at-job-time
 	 */
-	protected function runDeferred(DeferredListenerContext $context): void {
-		foreach ($context->getEntries() as $entry) {
+	private function runDeferred(array $entries): void {
+		foreach ($entries as $entry) {
 			$uuid = (string)($entry['uuid'] ?? '');
 			if ($uuid === '') {
 				continue;

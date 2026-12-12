@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -47,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
+class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, TablesSchemaRetirementInterface {
 
 	/**
 	 * The virtual register slug every Tables schema is seeded under.

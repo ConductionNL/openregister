@@ -49,6 +49,11 @@ interface ObjectGrantsInterface {
 	public const LLM_USE = 'llm_use';
 
 	/**
+	 * The key a token grant sits under in a consumer's authorization configuration, a literal equal to TokenGrant::KEY.
+	 */
+	public const TOKEN_GRANT_KEY = 'grant';
+
+	/**
 	 * Make the caller the owner of a record, and of its children when cascading.
 	 *
 	 * @param OwnedRecord $record  The record.
