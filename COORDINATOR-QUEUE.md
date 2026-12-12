@@ -13380,3 +13380,4 @@ NOTE (cov-pw-n5) for portaliq owners: tests/e2e/mijn-kvk-password-sign-in.spec.t
 - 2026-12-12T11:27Z or-unit-U07 size-service: PR 14979 files FlowMessagingService.php, ColumnMapper.php, RedactionIrreversibilityVerifier.php php size>15 24.874% -> 24.796%, >30 4.771% -> 4.733%; also merged main into #14867 (was conflicting) [skip ci]
 - 2026-12-12T11:28Z or-unit-U02 size-other: PR 14981 files lib/Mcp/Listener/ToolRegistrationListener.php lib/Controller/BulkJobsController.php lib/Controller/RecordImportController.php php size 24.87/4.77/0.18 -> 24.80/4.74/0.18 [skip ci]
 - 2026-12-12T11:31Z or-mod-builder X52 FIX: PRs 14356, left: nothing (PR 14356 awaits the lander) [skip ci]
+- 2026-12-12T11:32:44Z TAKEN (live-c1) cov-pw-n4 11:15Z filinq NOTE (consent entityKey > 50 -> 500), lease xrepo-filinq-consent-entitykey-length; widget-kit-6 NOTE decidiq schema titles are class names, lease xrepo-decidiq-schema-plain-titles. [skip ci]
