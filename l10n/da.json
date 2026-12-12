@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Et omfang for en objektudløser angiver én \"property\" og én skalar \"value\", for eksempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Ugyldig \"visibility\" — forventede en af: %s",
         "Invalid chartType — expected one of: %s": "Ugyldig \"chartType\" — forventede en af: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginerer efter UUID og kan ikke kombineres med %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginerer efter UUID og kan ikke kombineres med %s",
+        "The import run \"%s\" a retry names does not exist.": "Importkørslen \"%s\", som et nyt forsøg henviser til, findes ikke.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Kildeformatet kunne ikke bestemmes ud fra \"%s\". Angiv \"format\" som en af: %s.",
+        "Register \"%s\" was not found.": "Registret \"%s\" blev ikke fundet.",
+        "Schema \"%s\" was not found.": "Skemaet \"%s\" blev ikke fundet.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Kolonnetilknytningen \"%s\" peger på en egenskab, som skemaet ikke har: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Kolonnetilknytningen \"%s\" peger på egenskaber, som skemaet ikke har: %s.",
+        "Column mapping \"%s\" was not found.": "Kolonnetilknytningen \"%s\" blev ikke fundet.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB-basen \"%s\" indeholder mere end %s rækker; importér den fra dens eksport i stedet.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB svarede %s, da basen \"%s\" blev læst.",
+        "The Baserow database \"%s\" holds no tables.": "Baserow-databasen \"%s\" indeholder ingen tabeller.",
+        "The Baserow export \"%s\" cannot be read.": "Baserow-eksporten \"%s\" kan ikke læses.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow-eksporten indeholder %s databaser (%s); eksportér den ene base, der skal importeres.",
+        "Unknown source format \"%s\". Use one of: %s.": "Ukendt kildeformat \"%s\". Brug en af: %s.",
+        "The source file could not be read: %s": "Kildefilen kunne ikke læses: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

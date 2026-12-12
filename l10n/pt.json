@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "O âmbito de um acionador de objeto indica uma única \"property\" e um único \"value\" escalar, por exemplo {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" inválida — esperado um de: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" inválido — esperado um de: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina por UUID e não pode ser combinado com %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina por UUID e não pode ser combinado com %s",
+        "The import run \"%s\" a retry names does not exist.": "A execução de importação \"%s\" indicada por uma nova tentativa não existe.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Não foi possível determinar o formato de origem a partir de \"%s\". Indique \"format\" como um de: %s.",
+        "Register \"%s\" was not found.": "O registo \"%s\" não foi encontrado.",
+        "Schema \"%s\" was not found.": "O esquema \"%s\" não foi encontrado.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "O mapeamento de colunas \"%s\" aponta para uma propriedade que o esquema não tem: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "O mapeamento de colunas \"%s\" aponta para propriedades que o esquema não tem: %s.",
+        "Column mapping \"%s\" was not found.": "O mapeamento de colunas \"%s\" não foi encontrado.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "A base NocoDB \"%s\" contém mais de %s linhas; importe-a a partir da sua exportação.",
+        "NocoDB answered %s while the base \"%s\" was read.": "O NocoDB respondeu %s ao ler a base \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "A base de dados Baserow \"%s\" não contém tabelas.",
+        "The Baserow export \"%s\" cannot be read.": "Não é possível ler a exportação Baserow \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "A exportação Baserow contém %s bases de dados (%s); exporte a única base a importar.",
+        "Unknown source format \"%s\". Use one of: %s.": "Formato de origem desconhecido \"%s\". Use um de: %s.",
+        "The source file could not be read: %s": "Não foi possível ler o ficheiro de origem: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

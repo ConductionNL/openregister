@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "L'àmbit d'un activador d'objecte indica una sola \"property\" i un sol \"value\" escalar, per exemple {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" no vàlida — s'esperava un de: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" no vàlid — s'esperava un de: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina per UUID i no es pot combinar amb %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina per UUID i no es pot combinar amb %s",
+        "The import run \"%s\" a retry names does not exist.": "L'execució d'importació \"%s\" que indica un reintent no existeix.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "No s'ha pogut determinar el format d'origen a partir de \"%s\". Indiqueu \"format\" com un de: %s.",
+        "Register \"%s\" was not found.": "No s'ha trobat el registre \"%s\".",
+        "Schema \"%s\" was not found.": "No s'ha trobat l'esquema \"%s\".",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "L'assignació de columnes \"%s\" apunta a una propietat que l'esquema no té: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "L'assignació de columnes \"%s\" apunta a propietats que l'esquema no té: %s.",
+        "Column mapping \"%s\" was not found.": "No s'ha trobat l'assignació de columnes \"%s\".",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "La base de NocoDB \"%s\" conté més de %s files; importeu-la des de la seva exportació.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB ha respost %s en llegir la base \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "La base de dades de Baserow \"%s\" no conté taules.",
+        "The Baserow export \"%s\" cannot be read.": "No es pot llegir l'exportació de Baserow \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "L'exportació de Baserow conté %s bases de dades (%s); exporteu l'única base que voleu importar.",
+        "Unknown source format \"%s\". Use one of: %s.": "Format d'origen desconegut \"%s\". Utilitzeu un de: %s.",
+        "The source file could not be read: %s": "No s'ha pogut llegir el fitxer d'origen: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

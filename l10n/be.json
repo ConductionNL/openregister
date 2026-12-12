@@ -4335,7 +4335,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Вобласць трыгера аб’екта ўказвае адно \"property\" і адно скалярнае \"value\", напрыклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Недапушчальнае значэнне \"visibility\" — чакаецца адно з: %s",
         "Invalid chartType — expected one of: %s": "Недапушчальнае значэнне \"chartType\" — чакаецца адно з: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor разбівае на старонкі па UUID і не можа спалучацца з %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor разбівае на старонкі па UUID і не можа спалучацца з %s",
+        "The import run \"%s\" a retry names does not exist.": "Запуску імпарту \"%s\", на які спасылаецца паўторная спроба, не існуе.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Не ўдалося вызначыць фармат крыніцы па \"%s\". Укажыце \"format\" як адно з: %s.",
+        "Register \"%s\" was not found.": "Рэестр \"%s\" не знойдзены.",
+        "Schema \"%s\" was not found.": "Схема \"%s\" не знойдзена.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Супастаўленне слупкоў \"%s\" паказвае на ўласцівасць, якой няма ў схеме: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Супастаўленне слупкоў \"%s\" паказвае на ўласцівасці, якіх няма ў схеме: %s.",
+        "Column mapping \"%s\" was not found.": "Супастаўленне слупкоў \"%s\" не знойдзена.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "База NocoDB \"%s\" змяшчае больш за %s радкоў; імпартуйце яе з яе экспарту.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB адказаў %s пры чытанні базы \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "База даных Baserow \"%s\" не змяшчае табліц.",
+        "The Baserow export \"%s\" cannot be read.": "Немагчыма прачытаць экспарт Baserow \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Экспарт Baserow змяшчае %s баз даных (%s); экспартуйце адну базу для імпарту.",
+        "Unknown source format \"%s\". Use one of: %s.": "Невядомы фармат крыніцы \"%s\". Выкарыстоўвайце адно з: %s.",
+        "The source file could not be read: %s": "Не ўдалося прачытаць зыходны файл: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektipäästiku ulatus nimetab ühe \"property\" ja ühe skalaarse \"value\", näiteks {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Vigane \"visibility\" — oodati üht järgmistest: %s",
         "Invalid chartType — expected one of: %s": "Vigane \"chartType\" — oodati üht järgmistest: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor lehitseb UUID järgi ja seda ei saa kombineerida parameetriga %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor lehitseb UUID järgi ja seda ei saa kombineerida parameetriga %s",
+        "The import run \"%s\" a retry names does not exist.": "Importimise käitust \"%s\", millele kordusproov viitab, ei ole olemas.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Lähtevormingut ei õnnestunud määrata failist \"%s\". Anna \"format\" ühena järgmistest: %s.",
+        "Register \"%s\" was not found.": "Registrit \"%s\" ei leitud.",
+        "Schema \"%s\" was not found.": "Skeemi \"%s\" ei leitud.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Veeruvastendus \"%s\" viitab omadusele, mida skeemis pole: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Veeruvastendus \"%s\" viitab omadustele, mida skeemis pole: %s.",
+        "Column mapping \"%s\" was not found.": "Veeruvastendust \"%s\" ei leitud.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB baas \"%s\" sisaldab üle %s rea; impordi see selle asemel ekspordist.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB vastas %s baasi \"%s\" lugemisel.",
+        "The Baserow database \"%s\" holds no tables.": "Baserow andmebaas \"%s\" ei sisalda tabeleid.",
+        "The Baserow export \"%s\" cannot be read.": "Baserow eksporti \"%s\" ei saa lugeda.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow eksport sisaldab %s andmebaasi (%s); ekspordi see üks baas, mida importida.",
+        "Unknown source format \"%s\". Use one of: %s.": "Tundmatu lähtevorming \"%s\". Kasuta ühte järgmistest: %s.",
+        "The source file could not be read: %s": "Lähtefaili ei õnnestunud lugeda: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -4335,7 +4335,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Rozsah spúšťača objektu uvádza jednu \"property\" a jednu skalárnu \"value\", napríklad {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Neplatná hodnota \"visibility\" — očakávaná jedna z: %s",
         "Invalid chartType — expected one of: %s": "Neplatná hodnota \"chartType\" — očakávaná jedna z: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor stránkuje podľa UUID a nemožno ho kombinovať s %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor stránkuje podľa UUID a nemožno ho kombinovať s %s",
+        "The import run \"%s\" a retry names does not exist.": "Beh importu \"%s\", na ktorý odkazuje nový pokus, neexistuje.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Formát zdroja nemožno určiť z \"%s\". Zadajte \"format\" ako jeden z: %s.",
+        "Register \"%s\" was not found.": "Register \"%s\" sa nenašiel.",
+        "Schema \"%s\" was not found.": "Schéma \"%s\" sa nenašla.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Mapovanie stĺpcov \"%s\" odkazuje na vlastnosť, ktorú schéma nemá: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Mapovanie stĺpcov \"%s\" odkazuje na vlastnosti, ktoré schéma nemá: %s.",
+        "Column mapping \"%s\" was not found.": "Mapovanie stĺpcov \"%s\" sa nenašlo.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Báza NocoDB \"%s\" obsahuje viac ako %s riadkov; importujte ju radšej z jej exportu.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB odpovedalo %s pri čítaní bázy \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Databáza Baserow \"%s\" neobsahuje žiadne tabuľky.",
+        "The Baserow export \"%s\" cannot be read.": "Export Baserow \"%s\" nemožno prečítať.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Export Baserow obsahuje %s databáz (%s); exportujte jedinú bázu na import.",
+        "Unknown source format \"%s\". Use one of: %s.": "Neznámy formát zdroja \"%s\". Použite jeden z: %s.",
+        "The source file could not be read: %s": "Zdrojový súbor nemožno prečítať: %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

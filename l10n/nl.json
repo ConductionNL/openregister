@@ -4609,7 +4609,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Een scope van een objecttrigger noemt één \"property\" en één scalaire \"value\", bijvoorbeeld {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Ongeldige \"visibility\" — verwacht een van: %s",
         "Invalid chartType — expected one of: %s": "Ongeldig \"chartType\" — verwacht een van: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor bladert op UUID en kan niet worden gecombineerd met %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bladert op UUID en kan niet worden gecombineerd met %s",
+        "The import run \"%s\" a retry names does not exist.": "De importrun \"%s\" die een nieuwe poging noemt, bestaat niet.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Het bronformaat kon niet worden bepaald uit \"%s\". Geef \"format\" op als een van: %s.",
+        "Register \"%s\" was not found.": "Register \"%s\" is niet gevonden.",
+        "Schema \"%s\" was not found.": "Schema \"%s\" is niet gevonden.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Kolomkoppeling \"%s\" verwijst naar een eigenschap die het schema niet heeft: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Kolomkoppeling \"%s\" verwijst naar eigenschappen die het schema niet heeft: %s.",
+        "Column mapping \"%s\" was not found.": "Kolomkoppeling \"%s\" is niet gevonden.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "De NocoDB-base \"%s\" bevat meer dan %s rijen; importeer haar via haar export.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB antwoordde %s bij het lezen van base \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "De Baserow-database \"%s\" bevat geen tabellen.",
+        "The Baserow export \"%s\" cannot be read.": "De Baserow-export \"%s\" kan niet worden gelezen.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "De Baserow-export bevat %s databases (%s); exporteer de ene base die u wilt importeren.",
+        "Unknown source format \"%s\". Use one of: %s.": "Onbekend bronformaat \"%s\". Gebruik een van: %s.",
+        "The source file could not be read: %s": "Het bronbestand kon niet worden gelezen: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

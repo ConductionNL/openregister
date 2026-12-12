@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ein Bereich (\"scope\") eines Objekt-Auslösers nennt genau eine \"property\" und einen skalaren \"value\", zum Beispiel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Ungültige \"visibility\" — erwartet wird eine von: %s",
         "Invalid chartType — expected one of: %s": "Ungültiger \"chartType\" — erwartet wird einer von: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor blättert nach UUID und kann nicht mit %s kombiniert werden"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor blättert nach UUID und kann nicht mit %s kombiniert werden",
+        "The import run \"%s\" a retry names does not exist.": "Der Importlauf \"%s\", den ein Wiederholungsversuch nennt, existiert nicht.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Das Quellformat konnte aus \"%s\" nicht bestimmt werden. Geben Sie \"format\" als einen der folgenden Werte an: %s.",
+        "Register \"%s\" was not found.": "Register \"%s\" wurde nicht gefunden.",
+        "Schema \"%s\" was not found.": "Schema \"%s\" wurde nicht gefunden.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Die Spaltenzuordnung \"%s\" verweist auf eine Eigenschaft, die das Schema nicht hat: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Die Spaltenzuordnung \"%s\" verweist auf Eigenschaften, die das Schema nicht hat: %s.",
+        "Column mapping \"%s\" was not found.": "Die Spaltenzuordnung \"%s\" wurde nicht gefunden.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Die NocoDB-Base \"%s\" enthält mehr als %s Zeilen; importieren Sie sie stattdessen aus ihrem Export.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB antwortete mit %s beim Lesen der Base \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Die Baserow-Datenbank \"%s\" enthält keine Tabellen.",
+        "The Baserow export \"%s\" cannot be read.": "Der Baserow-Export \"%s\" kann nicht gelesen werden.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Der Baserow-Export enthält %s Datenbanken (%s); exportieren Sie die eine Base, die importiert werden soll.",
+        "Unknown source format \"%s\". Use one of: %s.": "Unbekanntes Quellformat \"%s\". Verwenden Sie eines von: %s.",
+        "The source file could not be read: %s": "Die Quelldatei konnte nicht gelesen werden: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

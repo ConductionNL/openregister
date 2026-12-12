@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objektiliipaisimen rajaus nimeää yhden \"property\"-ominaisuuden ja yhden skalaarisen \"value\"-arvon, esimerkiksi {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Virheellinen \"visibility\" — odotettiin yhtä seuraavista: %s",
         "Invalid chartType — expected one of: %s": "Virheellinen \"chartType\" — odotettiin yhtä seuraavista: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor sivuttaa UUID:n mukaan, eikä sitä voi yhdistää parametriin %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor sivuttaa UUID:n mukaan, eikä sitä voi yhdistää parametriin %s",
+        "The import run \"%s\" a retry names does not exist.": "Uudelleenyrityksen nimeämää tuontiajoa \"%s\" ei ole olemassa.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Lähdemuotoa ei voitu päätellä kohteesta \"%s\". Anna \"format\" jonakin seuraavista: %s.",
+        "Register \"%s\" was not found.": "Rekisteriä \"%s\" ei löytynyt.",
+        "Schema \"%s\" was not found.": "Skeemaa \"%s\" ei löytynyt.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Sarakemääritys \"%s\" viittaa ominaisuuteen, jota skeemassa ei ole: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Sarakemääritys \"%s\" viittaa ominaisuuksiin, joita skeemassa ei ole: %s.",
+        "Column mapping \"%s\" was not found.": "Sarakemääritystä \"%s\" ei löytynyt.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB-kanta \"%s\" sisältää yli %s riviä; tuo se sen sijaan sen viennistä.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB vastasi %s, kun kantaa \"%s\" luettiin.",
+        "The Baserow database \"%s\" holds no tables.": "Baserow-tietokanta \"%s\" ei sisällä tauluja.",
+        "The Baserow export \"%s\" cannot be read.": "Baserow-vientiä \"%s\" ei voi lukea.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow-vienti sisältää %s tietokantaa (%s); vie se yksi kanta, joka tuodaan.",
+        "Unknown source format \"%s\". Use one of: %s.": "Tuntematon lähdemuoto \"%s\". Käytä jotakin seuraavista: %s.",
+        "The source file could not be read: %s": "Lähdetiedostoa ei voitu lukea: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

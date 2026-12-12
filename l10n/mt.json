@@ -4335,7 +4335,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Il-kamp ta' trigger ta' oġġett isemmi \"property\" waħda u \"value\" skalari wieħed, pereżempju {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" invalida — kien mistenni wieħed minn: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" invalidu — kien mistenni wieħed minn: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor jippaġna skont l-UUID u ma jistax jingħaqad ma' %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor jippaġna skont l-UUID u ma jistax jingħaqad ma' %s",
+        "The import run \"%s\" a retry names does not exist.": "Il-ġirja tal-importazzjoni \"%s\" li jsemmi tentattiv ġdid ma teżistix.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Il-format tas-sors ma setax jiġi stabbilit minn \"%s\". Agħti \"format\" bħala wieħed minn: %s.",
+        "Register \"%s\" was not found.": "Ir-reġistru \"%s\" ma nstabx.",
+        "Schema \"%s\" was not found.": "L-iskema \"%s\" ma nstabitx.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Il-mappatura tal-kolonni \"%s\" tipponta lejn proprjetà li l-iskema m'għandhiex: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Il-mappatura tal-kolonni \"%s\" tipponta lejn proprjetajiet li l-iskema m'għandhiex: %s.",
+        "Column mapping \"%s\" was not found.": "Il-mappatura tal-kolonni \"%s\" ma nstabitx.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Il-bażi NocoDB \"%s\" fiha aktar minn %s ringiela; importaha mill-esportazzjoni tagħha minflok.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB wieġeb %s waqt li l-bażi \"%s\" kienet qed tinqara.",
+        "The Baserow database \"%s\" holds no tables.": "Id-database Baserow \"%s\" ma fiha l-ebda tabella.",
+        "The Baserow export \"%s\" cannot be read.": "L-esportazzjoni Baserow \"%s\" ma tistax tinqara.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "L-esportazzjoni Baserow fiha %s databases (%s); esporta l-bażi waħda li trid timporta.",
+        "Unknown source format \"%s\". Use one of: %s.": "Format tas-sors mhux magħruf \"%s\". Uża wieħed minn: %s.",
+        "The source file could not be read: %s": "Il-fajl tas-sors ma setax jinqara: %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || ( n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20 ) ? 2 : 3);",
     "plurals": {

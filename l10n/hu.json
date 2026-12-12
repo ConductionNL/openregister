@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Egy objektum-eseményindító hatóköre pontosan egy \"property\" és egy skaláris \"value\" értéket ad meg, például {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Érvénytelen \"visibility\" érték — a következők egyike várható: %s",
         "Invalid chartType — expected one of: %s": "Érvénytelen \"chartType\" érték — a következők egyike várható: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "A _cursor UUID szerint lapoz, és nem kombinálható ezzel: %s"
+        "_cursor pages by UUID and cannot be combined with %s": "A _cursor UUID szerint lapoz, és nem kombinálható ezzel: %s",
+        "The import run \"%s\" a retry names does not exist.": "Az újrapróbálkozás által megnevezett \"%s\" importálási futás nem létezik.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "A forrásformátum nem állapítható meg ebből: \"%s\". Adja meg a \"format\" értékét ezek egyikeként: %s.",
+        "Register \"%s\" was not found.": "A(z) \"%s\" regiszter nem található.",
+        "Schema \"%s\" was not found.": "A(z) \"%s\" séma nem található.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "A(z) \"%s\" oszlopleképezés olyan tulajdonságra mutat, amely a sémában nincs: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "A(z) \"%s\" oszlopleképezés olyan tulajdonságokra mutat, amelyek a sémában nincsenek: %s.",
+        "Column mapping \"%s\" was not found.": "A(z) \"%s\" oszlopleképezés nem található.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "A(z) \"%s\" NocoDB-bázis több mint %s sort tartalmaz; importálja inkább az exportjából.",
+        "NocoDB answered %s while the base \"%s\" was read.": "A NocoDB %s választ adott a(z) \"%s\" bázis olvasásakor.",
+        "The Baserow database \"%s\" holds no tables.": "A(z) \"%s\" Baserow-adatbázis nem tartalmaz táblákat.",
+        "The Baserow export \"%s\" cannot be read.": "A(z) \"%s\" Baserow-export nem olvasható.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "A Baserow-export %s adatbázist tartalmaz (%s); exportálja az egyetlen importálandó bázist.",
+        "Unknown source format \"%s\". Use one of: %s.": "Ismeretlen forrásformátum: \"%s\". Használja ezek egyikét: %s.",
+        "The source file could not be read: %s": "A forrásfájl nem olvasható: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

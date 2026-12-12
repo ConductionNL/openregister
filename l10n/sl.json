@@ -4335,7 +4335,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Obseg sprožilca objekta navaja eno \"property\" in eno skalarno \"value\", na primer {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Neveljavna vrednost \"visibility\" — pričakovana ena od: %s",
         "Invalid chartType — expected one of: %s": "Neveljavna vrednost \"chartType\" — pričakovana ena od: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor straniči po UUID in ga ni mogoče kombinirati s %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor straniči po UUID in ga ni mogoče kombinirati s %s",
+        "The import run \"%s\" a retry names does not exist.": "Izvajanje uvoza \"%s\", na katero se sklicuje ponovni poskus, ne obstaja.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Oblike vira ni bilo mogoče določiti iz \"%s\". Podajte \"format\" kot eno od: %s.",
+        "Register \"%s\" was not found.": "Register \"%s\" ni bil najden.",
+        "Schema \"%s\" was not found.": "Shema \"%s\" ni bila najdena.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Preslikava stolpcev \"%s\" kaže na lastnost, ki je shema nima: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Preslikava stolpcev \"%s\" kaže na lastnosti, ki jih shema nima: %s.",
+        "Column mapping \"%s\" was not found.": "Preslikava stolpcev \"%s\" ni bila najdena.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Baza NocoDB \"%s\" vsebuje več kot %s vrstic; uvozite jo raje iz njenega izvoza.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB je odgovoril %s med branjem baze \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Podatkovna baza Baserow \"%s\" ne vsebuje tabel.",
+        "The Baserow export \"%s\" cannot be read.": "Izvoza Baserow \"%s\" ni mogoče prebrati.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Izvoz Baserow vsebuje %s podatkovnih baz (%s); izvozite eno bazo za uvoz.",
+        "Unknown source format \"%s\". Use one of: %s.": "Neznana oblika vira \"%s\". Uporabite eno od: %s.",
+        "The source file could not be read: %s": "Izvorne datoteke ni bilo mogoče prebrati: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

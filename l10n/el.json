@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Το εύρος ενός ενεργοποιητή αντικειμένου ορίζει μία \"property\" και μία βαθμωτή \"value\", για παράδειγμα {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Μη έγκυρη τιμή \"visibility\" — αναμενόταν μία από: %s",
         "Invalid chartType — expected one of: %s": "Μη έγκυρη τιμή \"chartType\" — αναμενόταν μία από: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "Το _cursor σελιδοποιεί κατά UUID και δεν μπορεί να συνδυαστεί με %s"
+        "_cursor pages by UUID and cannot be combined with %s": "Το _cursor σελιδοποιεί κατά UUID και δεν μπορεί να συνδυαστεί με %s",
+        "The import run \"%s\" a retry names does not exist.": "Η εκτέλεση εισαγωγής \"%s\" που ορίζει μια επανάληψη δεν υπάρχει.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Η μορφή της πηγής δεν ήταν δυνατό να προσδιοριστεί από το \"%s\". Δώστε το \"format\" ως ένα από: %s.",
+        "Register \"%s\" was not found.": "Το μητρώο \"%s\" δεν βρέθηκε.",
+        "Schema \"%s\" was not found.": "Το σχήμα \"%s\" δεν βρέθηκε.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Η αντιστοίχιση στηλών \"%s\" δείχνει σε ιδιότητα που το σχήμα δεν έχει: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Η αντιστοίχιση στηλών \"%s\" δείχνει σε ιδιότητες που το σχήμα δεν έχει: %s.",
+        "Column mapping \"%s\" was not found.": "Η αντιστοίχιση στηλών \"%s\" δεν βρέθηκε.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Η βάση NocoDB \"%s\" περιέχει περισσότερες από %s γραμμές· εισαγάγετέ τη από την εξαγωγή της.",
+        "NocoDB answered %s while the base \"%s\" was read.": "Το NocoDB απάντησε %s κατά την ανάγνωση της βάσης \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Η βάση δεδομένων Baserow \"%s\" δεν περιέχει πίνακες.",
+        "The Baserow export \"%s\" cannot be read.": "Η εξαγωγή Baserow \"%s\" δεν μπορεί να διαβαστεί.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Η εξαγωγή Baserow περιέχει %s βάσεις δεδομένων (%s)· εξαγάγετε τη μία βάση προς εισαγωγή.",
+        "Unknown source format \"%s\". Use one of: %s.": "Άγνωστη μορφή πηγής \"%s\". Χρησιμοποιήστε ένα από: %s.",
+        "The source file could not be read: %s": "Το αρχείο πηγής δεν ήταν δυνατό να διαβαστεί: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

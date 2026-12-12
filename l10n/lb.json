@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "De Beräich (\"scope\") vun engem Objet-Ausléiser nennt genee eng \"property\" an ee skalaren \"value\", zum Beispill {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Ongëlteg \"visibility\" — erwaart gëtt eent vun: %s",
         "Invalid chartType — expected one of: %s": "Ongëltegen \"chartType\" — erwaart gëtt eent vun: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor bliedert no UUID a kann net mat %s kombinéiert ginn"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bliedert no UUID a kann net mat %s kombinéiert ginn",
+        "The import run \"%s\" a retry names does not exist.": "Den Importlaf \"%s\", deen en neie Versuch nennt, gëtt et net.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "D'Quellformat konnt net aus \"%s\" bestëmmt ginn. Gitt \"format\" als ee vun dësen un: %s.",
+        "Register \"%s\" was not found.": "De Register \"%s\" gouf net fonnt.",
+        "Schema \"%s\" was not found.": "De Schema \"%s\" gouf net fonnt.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "D'Kolonnenzouuerdnung \"%s\" weist op eng Eegenschaft, déi de Schema net huet: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "D'Kolonnenzouuerdnung \"%s\" weist op Eegenschaften, déi de Schema net huet: %s.",
+        "Column mapping \"%s\" was not found.": "D'Kolonnenzouuerdnung \"%s\" gouf net fonnt.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "D'NocoDB-Base \"%s\" huet méi wéi %s Zeilen; importéiert se amplaz aus hirem Export.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB huet %s geäntwert, wéi d'Base \"%s\" gelies gouf.",
+        "The Baserow database \"%s\" holds no tables.": "D'Baserow-Datebank \"%s\" huet keng Tabellen.",
+        "The Baserow export \"%s\" cannot be read.": "De Baserow-Export \"%s\" kann net gelies ginn.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "De Baserow-Export huet %s Datebanken (%s); exportéiert déi eng Base, déi importéiert gi soll.",
+        "Unknown source format \"%s\". Use one of: %s.": "Onbekannt Quellformat \"%s\". Benotzt ee vun dësen: %s.",
+        "The source file could not be read: %s": "D'Quelldatei konnt net gelies ginn: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

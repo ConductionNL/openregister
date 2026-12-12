@@ -4328,7 +4328,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Invalid visibility — expected one of: %s",
         "Invalid chartType — expected one of: %s": "Invalid chartType — expected one of: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor pages by UUID and cannot be combined with %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pages by UUID and cannot be combined with %s",
+        "The import run \"%s\" a retry names does not exist.": "The import run \"%s\" a retry names does not exist.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "The source format could not be determined from \"%s\". Pass format as one of: %s.",
+        "Register \"%s\" was not found.": "Register \"%s\" was not found.",
+        "Schema \"%s\" was not found.": "Schema \"%s\" was not found.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Column mapping \"%s\" maps onto a property the schema does not have: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Column mapping \"%s\" maps onto properties the schema does not have: %s.",
+        "Column mapping \"%s\" was not found.": "Column mapping \"%s\" was not found.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB answered %s while the base \"%s\" was read.",
+        "The Baserow database \"%s\" holds no tables.": "The Baserow database \"%s\" holds no tables.",
+        "The Baserow export \"%s\" cannot be read.": "The Baserow export \"%s\" cannot be read.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "The Baserow export holds %s databases (%s); export the one base to import.",
+        "Unknown source format \"%s\". Use one of: %s.": "Unknown source format \"%s\". Use one of: %s.",
+        "The source file could not be read: %s": "The source file could not be read: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

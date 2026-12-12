@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "La sfera d'in trigger d'object numna ina suletta \"property\" ed ina suletta \"value\" scalara, per exempel {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" nunvalida — spetgà in da: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" nunvalid — spetgà in da: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina tenor UUID e na po betg vegnir cumbinà cun %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina tenor UUID e na po betg vegnir cumbinà cun %s",
+        "The import run \"%s\" a retry names does not exist.": "La cursa d'import \"%s\" che in nov empruv numna na exista betg.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Il format da la funtauna n'ha betg pudì vegnir determinà da \"%s\". Inditgai \"format\" sco in da: %s.",
+        "Register \"%s\" was not found.": "Il register \"%s\" n'è betg vegnì chattà.",
+        "Schema \"%s\" was not found.": "Il schema \"%s\" n'è betg vegnì chattà.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "L'attribuziun da colonnas \"%s\" mussa sin ina caracteristica che il schema n'ha betg: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "L'attribuziun da colonnas \"%s\" mussa sin caracteristicas che il schema n'ha betg: %s.",
+        "Column mapping \"%s\" was not found.": "L'attribuziun da colonnas \"%s\" n'è betg vegnida chattada.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "La basa NocoDB \"%s\" cuntegna dapli che %s lingias; importai ella plitost da ses export.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB ha respundì %s cun leger la basa \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "La banca da datas Baserow \"%s\" na cuntegna naginas tabellas.",
+        "The Baserow export \"%s\" cannot be read.": "L'export Baserow \"%s\" na po betg vegnir legì.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "L'export Baserow cuntegna %s bancas da datas (%s); exportai l'unica basa che duai vegnir importada.",
+        "Unknown source format \"%s\". Use one of: %s.": "Format da funtauna nunenconuschent \"%s\". Utilisai in da: %s.",
+        "The source file could not be read: %s": "La datoteca da funtauna n'ha betg pudì vegnir legida: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

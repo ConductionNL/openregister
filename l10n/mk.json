@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Опсегот на тригер на објект наведува едно \"property\" и една скаларна \"value\", на пример {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Невалидна вредност \"visibility\" — се очекува една од: %s",
         "Invalid chartType — expected one of: %s": "Невалидна вредност \"chartType\" — се очекува една од: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor пагинира според UUID и не може да се комбинира со %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor пагинира според UUID и не може да се комбинира со %s",
+        "The import run \"%s\" a retry names does not exist.": "Извршувањето на увоз \"%s\" на кое упатува повторниот обид не постои.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Форматот на изворот не може да се одреди од \"%s\". Наведете \"format\" како еден од: %s.",
+        "Register \"%s\" was not found.": "Регистарот \"%s\" не е пронајден.",
+        "Schema \"%s\" was not found.": "Шемата \"%s\" не е пронајдена.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Мапирањето на колони \"%s\" упатува на својство што шемата го нема: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Мапирањето на колони \"%s\" упатува на својства што шемата ги нема: %s.",
+        "Column mapping \"%s\" was not found.": "Мапирањето на колони \"%s\" не е пронајдено.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB базата \"%s\" содржи повеќе од %s редови; увезете ја од нејзиниот извоз.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB одговори %s при читањето на базата \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Baserow базата на податоци \"%s\" не содржи табели.",
+        "The Baserow export \"%s\" cannot be read.": "Baserow извозот \"%s\" не може да се прочита.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow извозот содржи %s бази на податоци (%s); извезете ја единствената база за увоз.",
+        "Unknown source format \"%s\". Use one of: %s.": "Непознат формат на извор \"%s\". Користете еден од: %s.",
+        "The source file could not be read: %s": "Изворната датотека не може да се прочита: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

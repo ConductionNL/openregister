@@ -4332,7 +4332,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Domeniul unui declanșator de obiect indică o singură \"property\" și o singură \"value\" scalară, de exemplu {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" nevalidă — se aștepta una dintre: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" nevalid — se aștepta unul dintre: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginează după UUID și nu poate fi combinat cu %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginează după UUID și nu poate fi combinat cu %s",
+        "The import run \"%s\" a retry names does not exist.": "Rularea de import \"%s\" indicată de o reîncercare nu există.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Formatul sursei nu a putut fi determinat din \"%s\". Indicați \"format\" ca unul dintre: %s.",
+        "Register \"%s\" was not found.": "Registrul \"%s\" nu a fost găsit.",
+        "Schema \"%s\" was not found.": "Schema \"%s\" nu a fost găsită.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Maparea coloanelor \"%s\" indică o proprietate pe care schema nu o are: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Maparea coloanelor \"%s\" indică proprietăți pe care schema nu le are: %s.",
+        "Column mapping \"%s\" was not found.": "Maparea coloanelor \"%s\" nu a fost găsită.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Baza NocoDB \"%s\" conține mai mult de %s rânduri; importați-o din exportul ei.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB a răspuns %s la citirea bazei \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Baza de date Baserow \"%s\" nu conține tabele.",
+        "The Baserow export \"%s\" cannot be read.": "Exportul Baserow \"%s\" nu poate fi citit.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Exportul Baserow conține %s baze de date (%s); exportați singura bază de importat.",
+        "Unknown source format \"%s\". Use one of: %s.": "Format de sursă necunoscut \"%s\". Folosiți unul dintre: %s.",
+        "The source file could not be read: %s": "Fișierul sursă nu a putut fi citit: %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

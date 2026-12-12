@@ -4332,7 +4332,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Objekto paleidiklio apimtis nurodo vieną \"property\" ir vieną skaliarinę \"value\", pavyzdžiui, {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Netinkama \"visibility\" reikšmė — tikėtasi vienos iš: %s",
         "Invalid chartType — expected one of: %s": "Netinkama \"chartType\" reikšmė — tikėtasi vienos iš: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor puslapiuoja pagal UUID ir negali būti derinamas su %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor puslapiuoja pagal UUID ir negali būti derinamas su %s",
+        "The import run \"%s\" a retry names does not exist.": "Importo vykdymas \"%s\", į kurį nurodo pakartotinis bandymas, neegzistuoja.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Nepavyko nustatyti šaltinio formato iš \"%s\". Nurodykite \"format\" kaip vieną iš: %s.",
+        "Register \"%s\" was not found.": "Registras \"%s\" nerastas.",
+        "Schema \"%s\" was not found.": "Schema \"%s\" nerasta.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Stulpelių susiejimas \"%s\" nurodo savybę, kurios schema neturi: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Stulpelių susiejimas \"%s\" nurodo savybes, kurių schema neturi: %s.",
+        "Column mapping \"%s\" was not found.": "Stulpelių susiejimas \"%s\" nerastas.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB bazėje \"%s\" yra daugiau nei %s eilučių; importuokite ją iš jos eksporto.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB atsakė %s skaitant bazę \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Baserow duomenų bazėje \"%s\" nėra lentelių.",
+        "The Baserow export \"%s\" cannot be read.": "Nepavyksta perskaityti Baserow eksporto \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow eksporte yra %s duomenų bazės (%s); eksportuokite vieną importuojamą bazę.",
+        "Unknown source format \"%s\". Use one of: %s.": "Nežinomas šaltinio formatas \"%s\". Naudokite vieną iš: %s.",
+        "The source file could not be read: %s": "Nepavyko perskaityti šaltinio failo: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

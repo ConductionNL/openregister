@@ -4338,7 +4338,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Ainmníonn raon truicir oibiachta \"property\" amháin agus \"value\" scálach amháin, mar shampla {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" neamhbhailí — bhíothas ag súil le ceann de: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" neamhbhailí — bhíothas ag súil le ceann de: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "Déanann _cursor leathanú de réir UUID agus ní féidir é a chur le %s"
+        "_cursor pages by UUID and cannot be combined with %s": "Déanann _cursor leathanú de réir UUID agus ní féidir é a chur le %s",
+        "The import run \"%s\" a retry names does not exist.": "Níl an rith iompórtála \"%s\" a ainmníonn atriail ann.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Níorbh fhéidir formáid na foinse a chinneadh ó \"%s\". Tabhair \"format\" mar cheann de: %s.",
+        "Register \"%s\" was not found.": "Níor aimsíodh an clár \"%s\".",
+        "Schema \"%s\" was not found.": "Níor aimsíodh an scéimre \"%s\".",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Díríonn mapáil na gcolún \"%s\" ar airí nach bhfuil ag an scéimre: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Díríonn mapáil na gcolún \"%s\" ar airíonna nach bhfuil ag an scéimre: %s.",
+        "Column mapping \"%s\" was not found.": "Níor aimsíodh mapáil na gcolún \"%s\".",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Tá níos mó ná %2$s ró sa bhonn NocoDB \"%1$s\"; iompórtáil óna easpórtáil é ina ionad sin.",
+        "NocoDB answered %s while the base \"%s\" was read.": "D'fhreagair NocoDB %s nuair a léadh an bonn \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Níl aon táblaí sa bhunachar sonraí Baserow \"%s\".",
+        "The Baserow export \"%s\" cannot be read.": "Ní féidir an easpórtáil Baserow \"%s\" a léamh.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Tá %s bunachar sonraí san easpórtáil Baserow (%s); easpórtáil an t-aon bhonn amháin le hiompórtáil.",
+        "Unknown source format \"%s\". Use one of: %s.": "Formáid foinse anaithnid \"%s\". Úsáid ceann de: %s.",
+        "The source file could not be read: %s": "Níorbh fhéidir an comhad foinse a léamh: %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

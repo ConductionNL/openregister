@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Bir nesne tetikleyicisinin kapsamı tek bir \"property\" ve tek bir skaler \"value\" belirtir, örneğin {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Geçersiz \"visibility\" — şunlardan biri bekleniyordu: %s",
         "Invalid chartType — expected one of: %s": "Geçersiz \"chartType\" — şunlardan biri bekleniyordu: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor UUID'ye göre sayfalar ve %s ile birlikte kullanılamaz"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor UUID'ye göre sayfalar ve %s ile birlikte kullanılamaz",
+        "The import run \"%s\" a retry names does not exist.": "Yeniden denemenin belirttiği \"%s\" içe aktarma çalıştırması yok.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Kaynak biçimi \"%s\" üzerinden belirlenemedi. \"format\" değerini şunlardan biri olarak verin: %s.",
+        "Register \"%s\" was not found.": "\"%s\" kaydı bulunamadı.",
+        "Schema \"%s\" was not found.": "\"%s\" şeması bulunamadı.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "\"%s\" sütun eşlemesi şemada olmayan bir özelliğe işaret ediyor: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "\"%s\" sütun eşlemesi şemada olmayan özelliklere işaret ediyor: %s.",
+        "Column mapping \"%s\" was not found.": "\"%s\" sütun eşlemesi bulunamadı.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "\"%s\" NocoDB tabanı %s satırdan fazlasını içeriyor; bunun yerine dışa aktarımından içe aktarın.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB, \"%2$s\" tabanı okunurken %1$s yanıtı verdi.",
+        "The Baserow database \"%s\" holds no tables.": "\"%s\" Baserow veritabanı hiç tablo içermiyor.",
+        "The Baserow export \"%s\" cannot be read.": "\"%s\" Baserow dışa aktarımı okunamıyor.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow dışa aktarımı %s veritabanı içeriyor (%s); içe aktarılacak tek tabanı dışa aktarın.",
+        "Unknown source format \"%s\". Use one of: %s.": "Bilinmeyen kaynak biçimi \"%s\". Şunlardan birini kullanın: %s.",
+        "The source file could not be read: %s": "Kaynak dosya okunamadı: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

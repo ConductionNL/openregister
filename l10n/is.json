@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Umfang hlutarkveikju tilgreinir eitt \"property\" og eitt einfalt \"value\", til dæmis {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Ógilt \"visibility\" — bjóst við einu af: %s",
         "Invalid chartType — expected one of: %s": "Ógilt \"chartType\" — bjóst við einu af: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor flettir eftir UUID og er ekki hægt að sameina við %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor flettir eftir UUID og er ekki hægt að sameina við %s",
+        "The import run \"%s\" a retry names does not exist.": "Innflutningskeyrslan \"%s\" sem endurtilraun vísar til er ekki til.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Ekki tókst að ákvarða upprunasnið út frá \"%s\". Gefðu \"format\" upp sem eitt af: %s.",
+        "Register \"%s\" was not found.": "Skráin \"%s\" fannst ekki.",
+        "Schema \"%s\" was not found.": "Skemað \"%s\" fannst ekki.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Dálkavörpunin \"%s\" vísar á eiginleika sem skemað hefur ekki: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Dálkavörpunin \"%s\" vísar á eiginleika sem skemað hefur ekki: %s.",
+        "Column mapping \"%s\" was not found.": "Dálkavörpunin \"%s\" fannst ekki.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "NocoDB-grunnurinn \"%s\" inniheldur fleiri en %s raðir; flyttu hann frekar inn úr útflutningi hans.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB svaraði %s þegar grunnurinn \"%s\" var lesinn.",
+        "The Baserow database \"%s\" holds no tables.": "Baserow-gagnagrunnurinn \"%s\" inniheldur engar töflur.",
+        "The Baserow export \"%s\" cannot be read.": "Ekki er hægt að lesa Baserow-útflutninginn \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow-útflutningurinn inniheldur %s gagnagrunna (%s); fluttu út þann eina grunn sem á að flytja inn.",
+        "Unknown source format \"%s\". Use one of: %s.": "Óþekkt upprunasnið \"%s\". Notaðu eitt af: %s.",
+        "The source file could not be read: %s": "Ekki tókst að lesa upprunaskrána: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

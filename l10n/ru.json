@@ -4335,7 +4335,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Область триггера объекта указывает одно \"property\" и одно скалярное \"value\", например {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "Недопустимое значение \"visibility\" — ожидается одно из: %s",
         "Invalid chartType — expected one of: %s": "Недопустимое значение \"chartType\" — ожидается одно из: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor разбивает на страницы по UUID и не может сочетаться с %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor разбивает на страницы по UUID и не может сочетаться с %s",
+        "The import run \"%s\" a retry names does not exist.": "Запуск импорта \"%s\", на который ссылается повторная попытка, не существует.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Не удалось определить формат источника по \"%s\". Укажите \"format\" как одно из: %s.",
+        "Register \"%s\" was not found.": "Реестр \"%s\" не найден.",
+        "Schema \"%s\" was not found.": "Схема \"%s\" не найдена.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Сопоставление столбцов \"%s\" указывает на свойство, которого нет в схеме: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Сопоставление столбцов \"%s\" указывает на свойства, которых нет в схеме: %s.",
+        "Column mapping \"%s\" was not found.": "Сопоставление столбцов \"%s\" не найдено.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "База NocoDB \"%s\" содержит более %s строк; импортируйте её из её экспорта.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB ответил %s при чтении базы \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "База данных Baserow \"%s\" не содержит таблиц.",
+        "The Baserow export \"%s\" cannot be read.": "Не удаётся прочитать экспорт Baserow \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Экспорт Baserow содержит %s баз данных (%s); экспортируйте одну базу для импорта.",
+        "Unknown source format \"%s\". Use one of: %s.": "Неизвестный формат источника \"%s\". Используйте одно из: %s.",
+        "The source file could not be read: %s": "Не удалось прочитать исходный файл: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

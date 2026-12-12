@@ -4329,7 +4329,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Fusha e një aktivizuesi objekti emërton një \"property\" dhe një \"value\" skalare, për shembull {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" e pavlefshme — pritej një nga: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" i pavlefshëm — pritej një nga: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor faqoson sipas UUID dhe nuk mund të kombinohet me %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor faqoson sipas UUID dhe nuk mund të kombinohet me %s",
+        "The import run \"%s\" a retry names does not exist.": "Ekzekutimi i importit \"%s\" që përmend një riprovim nuk ekziston.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "Formati i burimit nuk mund të përcaktohej nga \"%s\". Jepni \"format\" si një nga: %s.",
+        "Register \"%s\" was not found.": "Regjistri \"%s\" nuk u gjet.",
+        "Schema \"%s\" was not found.": "Skema \"%s\" nuk u gjet.",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Përputhja e kolonave \"%s\" tregon një veti që skema nuk e ka: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Përputhja e kolonave \"%s\" tregon veti që skema nuk i ka: %s.",
+        "Column mapping \"%s\" was not found.": "Përputhja e kolonave \"%s\" nuk u gjet.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Baza NocoDB \"%s\" përmban më shumë se %s rreshta; importojeni nga eksporti i saj.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB u përgjigj %s gjatë leximit të bazës \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "Baza e të dhënave Baserow \"%s\" nuk përmban tabela.",
+        "The Baserow export \"%s\" cannot be read.": "Eksporti Baserow \"%s\" nuk mund të lexohet.",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "Eksporti Baserow përmban %s baza të dhënash (%s); eksportoni bazën e vetme për import.",
+        "Unknown source format \"%s\". Use one of: %s.": "Format burimi i panjohur \"%s\". Përdorni një nga: %s.",
+        "The source file could not be read: %s": "Skedari burim nuk mund të lexohej: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

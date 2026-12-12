@@ -4332,7 +4332,21 @@
         "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "El ámbito de un desencadenante de objeto indica una única \"property\" y un único \"value\" escalar, por ejemplo {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
         "Invalid visibility — expected one of: %s": "\"visibility\" no válida — se esperaba uno de: %s",
         "Invalid chartType — expected one of: %s": "\"chartType\" no válido — se esperaba uno de: %s",
-        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina por UUID y no se puede combinar con %s"
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina por UUID y no se puede combinar con %s",
+        "The import run \"%s\" a retry names does not exist.": "La ejecución de importación \"%s\" que indica un reintento no existe.",
+        "The source format could not be determined from \"%s\". Pass format as one of: %s.": "No se pudo determinar el formato de origen a partir de \"%s\". Indique \"format\" como uno de: %s.",
+        "Register \"%s\" was not found.": "No se encontró el registro \"%s\".",
+        "Schema \"%s\" was not found.": "No se encontró el esquema \"%s\".",
+        "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "La asignación de columnas \"%s\" apunta a una propiedad que el esquema no tiene: %s.",
+        "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "La asignación de columnas \"%s\" apunta a propiedades que el esquema no tiene: %s.",
+        "Column mapping \"%s\" was not found.": "No se encontró la asignación de columnas \"%s\".",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "La base de NocoDB \"%s\" contiene más de %s filas; impórtela desde su exportación.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB respondió %s al leer la base \"%s\".",
+        "The Baserow database \"%s\" holds no tables.": "La base de datos de Baserow \"%s\" no contiene tablas.",
+        "The Baserow export \"%s\" cannot be read.": "No se puede leer la exportación de Baserow \"%s\".",
+        "The Baserow export holds %s databases (%s); export the one base to import.": "La exportación de Baserow contiene %s bases de datos (%s); exporte la única base que desea importar.",
+        "Unknown source format \"%s\". Use one of: %s.": "Formato de origen desconocido \"%s\". Use uno de: %s.",
+        "The source file could not be read: %s": "No se pudo leer el archivo de origen: %s"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {
