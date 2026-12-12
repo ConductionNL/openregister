@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Service\AuthorizationChange;
 
 /**
