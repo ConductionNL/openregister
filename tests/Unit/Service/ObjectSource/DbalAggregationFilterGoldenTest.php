@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalFromClause
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
  */
 final class DbalAggregationFilterGoldenTest extends TestCase {
 

@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\Support\HeldGrantApplier
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Service\AuthorizationChange
  */
 class HeldGrantApplierTest extends TestCase {
 
