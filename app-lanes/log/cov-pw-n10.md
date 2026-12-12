@@ -1,0 +1,2 @@
+- 2026-12-12T12:06:58Z RUN START cov-pw-n10 run 1 AXIS=playwright apps planninq thematiq. thematiq gate-19 before (main 1a846d1): 42.4% (uncovered 673; workplace-layout 87). Lease cov-pw-thematiq-workplace-layout [skip ci]
+- 2026-12-12T12:06:58Z START thematiq workplace-layout branch app-lane/cov-pw-n10/pw-workplace-layout [skip ci]
