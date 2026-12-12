@@ -1960,6 +1960,7 @@ account ids MUST NOT clash with any other shipped set, every e-mail address MUST
 declare a BSN, KVK number or required register.
 
 #### Scenario: the frankendesk cast gathers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 - GIVEN OpenRegister is enabled
 - WHEN the set `frankendesk` is gathered
@@ -1967,6 +1968,7 @@ declare a BSN, KVK number or required register.
 - AND its contact `mathilde` has no account
 
 #### Scenario: the set shares an instance with kvk and zuiddrecht
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testNoAccountIdClashesWithTheOtherSets}
 
 - GIVEN the casts of `kvk` and `zuiddrecht`
 - WHEN the account ids of `frankendesk` are compared with them
