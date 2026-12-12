@@ -50,6 +50,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | repo | what | unblocks it |
 |---|---|---|
 | stackiq | ServiceNow developer instance | Ruben provides it |
+| stackiq | retire-old-portal-routes: K2 route removal | Ruben confirms supplier-registered usage on behalf of a participant is no longer a flow (K2 kept until then; coordinator-c1 2026-12-12T11:2xZ) |
 | dossiq | upstream Mail issue (above) | Ruben posts it |
 | hermiq | forge credential (above) | Ruben brokers it |
 | keepiq / openregister | developer accounts, new client repos (above) | Ruben / org owner |

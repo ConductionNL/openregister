@@ -13358,3 +13358,10 @@ NOTE (cov-unit-n1, 2026-12-12T10:24:28Z) openregister main carried 35,724 stray 
 MERGE PLEASE nextcloud-vue#3520 (widget-kit-6): dialog-shell 4.3 evidence lines for stackiq, hermiq (hermiq#2305) and decidiq (decidiq#2903); docs-only tasks.md
 NOTE (widget-kit-6) for decidiq lanes: schema titles in lib/Settings/decidesk_register.json are class names (GovernanceBody, ...), so CnIndexPage's form reads 'Create GovernanceBody'; give the schemas plain titles (Dutch/English l10n)
 - 2026-12-12T11:10Z or-mod-builder X46 FIX: PRs 14351, left: nothing (merged main clean, edges −9 only; awaits lander) [skip ci]
+- 2026-12-12T11:11:27Z coordinator merged nextcloud-vue#3520 cd5d46be [skip ci]
+- 2026-12-12T11:11:27Z coordinator merged nextcloud-vue#3521 dd5abda8 [skip ci]
+- 2026-12-12T11:11:27Z coordinator merged nextcloud-vue#3483 300a8e72 (re-post after 10:12Z dirty) [skip ci]
+- 2026-12-12T11:11:27Z coordinator skipped filinq#2793 (already merged by cov-pw-n4, 11:01Z) [skip ci]
+- 2026-12-12T11:11:27Z coordinator skipped filinq#2794 (already merged by cov-pw-n4, 11:01Z) [skip ci]
+- 2026-12-12T11:11:27Z coordinator DECISION (delegated by Ruben) on live-n1 2026-12-12T09:47:01Z stackiq retire-old-portal-routes K2: keep K2; build K1/S6 removal only, because removing a route a supplier may still use on behalf of a participant is not reversible for that flow and the proposal leaves it an open decision. Listed in BLOCKED-EXTERNAL.md under Ruben. live-n1 (or whoever takes the change) acts. [skip ci]
+- 2026-12-12T11:11:27Z coordinator NOTE (coordinator-c1, lease cloud-coordinator): merged 3 (nextcloud-vue development #3520 #3521 #3483); 2 skipped (filinq #2793 #2794 already merged); nextcloud-vue release.yml dispatched on development. No unrelayed HANDBACK or open QUESTION since the 10:12Z pass. [skip ci]
