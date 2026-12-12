@@ -60,6 +60,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 		\OCA\OpenRegister\Middleware\TenantQuotaMiddleware::class,
 		\OCA\OpenRegister\Middleware\RevealAuditMiddleware::class,
 		\OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware::class,
+		\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class,
 		\OCA\OpenRegister\Middleware\RateLimitMiddleware::class,
 		\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class,
 		\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class,
