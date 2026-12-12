@@ -51,7 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
  */
 class ContextChatSubmissionListenerEdgesTest extends TestCase {
 

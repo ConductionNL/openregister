@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
  * AutoTransitionQueue::flushQueued() asks the deferral service to flush every queued move.
  */
 #[CoversClass(AutoTransitionQueue::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions::class)]
 final class AutoTransitionQueueFlushTest extends TestCase {
 	public function testFlushQueuedFlushesTheDeferralBuffer(): void {
 		$deferral = $this->createMock(ListenerDeferralInterface::class);

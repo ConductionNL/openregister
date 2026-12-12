@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Deferral
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Deferral;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * How a deferred entry is chunked and coalesced.
@@ -33,11 +33,14 @@ final class DeferralOptions {
 	/**
 	 * Set the chunking and coalescing.
 	 *
+	 * A plain value the deferral port takes, so it names no class: the default chunk size is the
+	 * literal the port's DEFAULT_CHUNK_SIZE declares (100).
+	 *
 	 * @param int         $chunkSize Maximum entries per enqueued job.
 	 * @param string|null $dedupeKey Optional coalescing key within the buffer.
 	 */
 	public function __construct(
-		public readonly int $chunkSize = ListenerDeferralInterface::DEFAULT_CHUNK_SIZE,
+		public readonly int $chunkSize = 100,
 		public readonly ?string $dedupeKey = null,
 	) {
 	}//end __construct()

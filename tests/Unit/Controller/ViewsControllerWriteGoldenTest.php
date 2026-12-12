@@ -9,10 +9,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Rbac\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
 use OCA\OpenRegister\Search\Controller\ViewsController;
 use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Search\Controller\ViewsController
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
  * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
  */
 class ViewsControllerWriteGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/views-write-golden.json';
@@ -121,7 +121,8 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 				$this->viewService($case),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
-				$this->resolver($case)
+				$this->resolver($case),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 

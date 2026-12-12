@@ -48,7 +48,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
@@ -58,7 +58,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
  * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientChange
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
  * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
  */
 class ViewUpdateJudgedByChangeTest extends TestCase {
@@ -97,7 +97,8 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
-				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groupManager), logger: $logger)
+				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groupManager), logger: $logger),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controllerFor()

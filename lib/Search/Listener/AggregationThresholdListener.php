@@ -46,7 +46,9 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -144,16 +146,17 @@ class AggregationThresholdListener implements IEventListener {
 	private function deferEvaluation(ObjectEntity $object): void {
 		$registerRef = (string)$object->getRegister();
 		$schemaRef = (string)$object->getSchema();
-		$this->deferral->defer(
-			jobClass: AggregationThresholdJob::class,
-			entry: [
-				'uuid' => (string)$object->getUuid(),
-				'register' => $registerRef,
-				'schema' => $schemaRef,
-				'version' => $object->getVersion(),
-			],
-			chunkSize: self::CHUNK_SIZE,
-			dedupeKey: $registerRef . '|' . $schemaRef
+		$this->deferral->deferEntry(
+			deferred: new DeferredEntry(
+				jobClass: AggregationThresholdJob::class,
+				entry: [
+					'uuid' => (string)$object->getUuid(),
+					'register' => $registerRef,
+					'schema' => $schemaRef,
+					'version' => $object->getVersion(),
+				]
+			),
+			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $registerRef . '|' . $schemaRef)
 		);
 	}//end deferEvaluation()
 

@@ -29,8 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\AlertRecipientChange;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
-use OCA\OpenRegister\Service\Rbac\ReachedView;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCP\IGroupManager;
 use OCP\IUserSession;

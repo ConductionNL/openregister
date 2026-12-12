@@ -45,10 +45,10 @@ require_once __DIR__ . '/../../../Support/ShutdownFunctionSpy.php';
  *
  * @covers \OCA\OpenRegister\Service\Deferral\ListenerDeferralService
  * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
  * @uses \OCA\OpenRegister\Service\Deferral\DeferralQueueServices
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredChunkPacking
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
  * @uses \OCA\OpenRegister\Service\Deferral\JobArgumentBudget
  * @uses \OCA\OpenRegister\Service\WriteCause

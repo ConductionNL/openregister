@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Deferral;
 
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions;
 use OCA\OpenRegister\Service\Deferral\DeferralQueueServices;
-use OCA\OpenRegister\Service\Deferral\DeferredEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Tests\Support\ShutdownFunctionSpy;
