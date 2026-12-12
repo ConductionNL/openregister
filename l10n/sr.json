@@ -3606,7 +3606,19 @@
         "No session": "Нема сесије",
         "No active user session": "Нема активне корисничке сесије",
         "sender parameter is required": "Параметар sender је обавезан",
-        "mailAccountId and mailMessageId are required": "mailAccountId и mailMessageId су обавезни"
+        "mailAccountId and mailMessageId are required": "mailAccountId и mailMessageId су обавезни",
+        "A bundle needs a type.": "Пакет треба врсту.",
+        "An install needs a type.": "Инсталација треба врсту.",
+        "An install needs a repo and a path.": "Инсталација треба репозиторијум и путању.",
+        "A publish needs a type, repo and path.": "Објава треба врсту, репозиторијум и путању.",
+        "A trust update needs a field or a trustKey.": "Ажурирање поверења треба поље или trustKey.",
+        "Discovery needs a topic.": "Откривање треба тему.",
+        "A fetch needs a repo and a path.": "Преузимање треба репозиторијум и путању.",
+        "The body must be JSON.": "Тело мора бити JSON.",
+        "The body is larger than 1 MB.": "Тело је веће од 1 MB.",
+        "A test run needs a flowId.": "Пробно извршавање треба flowId.",
+        "Send either ids or filters, not both": "Пошаљите ids или filters, не оба",
+        "A scope is required": "Опсег је обавезан"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

@@ -3609,7 +3609,19 @@
         "No session": "Brak sesji",
         "No active user session": "Brak aktywnej sesji użytkownika",
         "sender parameter is required": "Parametr sender jest wymagany",
-        "mailAccountId and mailMessageId are required": "mailAccountId i mailMessageId są wymagane"
+        "mailAccountId and mailMessageId are required": "mailAccountId i mailMessageId są wymagane",
+        "A bundle needs a type.": "Pakiet wymaga typu.",
+        "An install needs a type.": "Instalacja wymaga typu.",
+        "An install needs a repo and a path.": "Instalacja wymaga repozytorium i ścieżki.",
+        "A publish needs a type, repo and path.": "Publikacja wymaga typu, repozytorium i ścieżki.",
+        "A trust update needs a field or a trustKey.": "Aktualizacja zaufania wymaga pola lub trustKey.",
+        "Discovery needs a topic.": "Wykrywanie wymaga tematu.",
+        "A fetch needs a repo and a path.": "Pobranie wymaga repozytorium i ścieżki.",
+        "The body must be JSON.": "Treść musi być w formacie JSON.",
+        "The body is larger than 1 MB.": "Treść jest większa niż 1 MB.",
+        "A test run needs a flowId.": "Uruchomienie testowe wymaga flowId.",
+        "Send either ids or filters, not both": "Wyślij ids albo filters, nie oba",
+        "A scope is required": "Zakres jest wymagany"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

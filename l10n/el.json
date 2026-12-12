@@ -3603,7 +3603,19 @@
         "No session": "Δεν υπάρχει συνεδρία",
         "No active user session": "Δεν υπάρχει ενεργή συνεδρία χρήστη",
         "sender parameter is required": "Η παράμετρος sender είναι υποχρεωτική",
-        "mailAccountId and mailMessageId are required": "Τα mailAccountId και mailMessageId είναι υποχρεωτικά"
+        "mailAccountId and mailMessageId are required": "Τα mailAccountId και mailMessageId είναι υποχρεωτικά",
+        "A bundle needs a type.": "Ένα πακέτο χρειάζεται τύπο.",
+        "An install needs a type.": "Μια εγκατάσταση χρειάζεται τύπο.",
+        "An install needs a repo and a path.": "Μια εγκατάσταση χρειάζεται αποθετήριο και διαδρομή.",
+        "A publish needs a type, repo and path.": "Μια δημοσίευση χρειάζεται τύπο, αποθετήριο και διαδρομή.",
+        "A trust update needs a field or a trustKey.": "Μια ενημέρωση εμπιστοσύνης χρειάζεται πεδίο ή trustKey.",
+        "Discovery needs a topic.": "Η ανακάλυψη χρειάζεται θέμα.",
+        "A fetch needs a repo and a path.": "Μια λήψη χρειάζεται αποθετήριο και διαδρομή.",
+        "The body must be JSON.": "Το σώμα πρέπει να είναι JSON.",
+        "The body is larger than 1 MB.": "Το σώμα είναι μεγαλύτερο από 1 MB.",
+        "A test run needs a flowId.": "Μια δοκιμαστική εκτέλεση χρειάζεται flowId.",
+        "Send either ids or filters, not both": "Στείλτε ids ή filters, όχι και τα δύο",
+        "A scope is required": "Απαιτείται εύρος"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

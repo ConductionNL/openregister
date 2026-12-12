@@ -3603,7 +3603,19 @@
         "No session": "Nagina sessiun",
         "No active user session": "Nagina sessiun d'utilisader activa",
         "sender parameter is required": "Il parameter sender è obligatori",
-        "mailAccountId and mailMessageId are required": "mailAccountId ed mailMessageId èn obligatoris"
+        "mailAccountId and mailMessageId are required": "mailAccountId ed mailMessageId èn obligatoris",
+        "A bundle needs a type.": "In pachet dovra in tip.",
+        "An install needs a type.": "Ina installaziun dovra in tip.",
+        "An install needs a repo and a path.": "Ina installaziun dovra in repo ed in percurs.",
+        "A publish needs a type, repo and path.": "Ina publicaziun dovra tip, repo e percurs.",
+        "A trust update needs a field or a trustKey.": "Ina actualisaziun da fidanza dovra in champ u in trustKey.",
+        "Discovery needs a topic.": "La scuverta dovra in tema.",
+        "A fetch needs a repo and a path.": "In retschaver dovra in repo ed in percurs.",
+        "The body must be JSON.": "Il corp sto esser JSON.",
+        "The body is larger than 1 MB.": "Il corp è pli grond che 1 MB.",
+        "A test run needs a flowId.": "Ina execuziun da test dovra in flowId.",
+        "Send either ids or filters, not both": "Trametta ids u filters, betg omadus",
+        "A scope is required": "In champ d'applicaziun è obligatori"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

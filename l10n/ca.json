@@ -3603,7 +3603,19 @@
         "No session": "Sense sessió",
         "No active user session": "No hi ha cap sessió d'usuari activa",
         "sender parameter is required": "El paràmetre sender és obligatori",
-        "mailAccountId and mailMessageId are required": "mailAccountId i mailMessageId són obligatoris"
+        "mailAccountId and mailMessageId are required": "mailAccountId i mailMessageId són obligatoris",
+        "A bundle needs a type.": "Un paquet necessita un tipus.",
+        "An install needs a type.": "Una instal·lació necessita un tipus.",
+        "An install needs a repo and a path.": "Una instal·lació necessita un repositori i un camí.",
+        "A publish needs a type, repo and path.": "Una publicació necessita un tipus, un repositori i un camí.",
+        "A trust update needs a field or a trustKey.": "Una actualització de confiança necessita un camp o una trustKey.",
+        "Discovery needs a topic.": "El descobriment necessita un tema.",
+        "A fetch needs a repo and a path.": "Una obtenció necessita un repositori i un camí.",
+        "The body must be JSON.": "El cos ha de ser JSON.",
+        "The body is larger than 1 MB.": "El cos supera 1 MB.",
+        "A test run needs a flowId.": "Una execució de prova necessita un flowId.",
+        "Send either ids or filters, not both": "Envia ids o filters, no tots dos",
+        "A scope is required": "Cal un àmbit"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

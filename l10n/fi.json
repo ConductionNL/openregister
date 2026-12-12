@@ -3603,7 +3603,19 @@
         "No session": "Ei istuntoa",
         "No active user session": "Ei aktiivista käyttäjäistuntoa",
         "sender parameter is required": "Parametri sender vaaditaan",
-        "mailAccountId and mailMessageId are required": "mailAccountId ja mailMessageId vaaditaan"
+        "mailAccountId and mailMessageId are required": "mailAccountId ja mailMessageId vaaditaan",
+        "A bundle needs a type.": "Paketti tarvitsee tyypin.",
+        "An install needs a type.": "Asennus tarvitsee tyypin.",
+        "An install needs a repo and a path.": "Asennus tarvitsee repon ja polun.",
+        "A publish needs a type, repo and path.": "Julkaisu tarvitsee tyypin, repon ja polun.",
+        "A trust update needs a field or a trustKey.": "Luottamuksen päivitys tarvitsee kentän tai trustKey-arvon.",
+        "Discovery needs a topic.": "Haku tarvitsee aiheen.",
+        "A fetch needs a repo and a path.": "Nouto tarvitsee repon ja polun.",
+        "The body must be JSON.": "Rungon on oltava JSONia.",
+        "The body is larger than 1 MB.": "Runko on suurempi kuin 1 Mt.",
+        "A test run needs a flowId.": "Testiajo tarvitsee flowId-arvon.",
+        "Send either ids or filters, not both": "Lähetä joko ids tai filters, ei molempia",
+        "A scope is required": "Laajuus vaaditaan"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

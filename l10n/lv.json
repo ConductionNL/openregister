@@ -3606,7 +3606,19 @@
         "No session": "Nav sesijas",
         "No active user session": "Nav aktīvas lietotāja sesijas",
         "sender parameter is required": "Parametrs sender ir obligāts",
-        "mailAccountId and mailMessageId are required": "mailAccountId un mailMessageId ir obligāti"
+        "mailAccountId and mailMessageId are required": "mailAccountId un mailMessageId ir obligāti",
+        "A bundle needs a type.": "Pakotnei vajadzīgs tips.",
+        "An install needs a type.": "Instalēšanai vajadzīgs tips.",
+        "An install needs a repo and a path.": "Instalēšanai vajadzīgs repozitorijs un ceļš.",
+        "A publish needs a type, repo and path.": "Publicēšanai vajadzīgs tips, repozitorijs un ceļš.",
+        "A trust update needs a field or a trustKey.": "Uzticības atjauninājumam vajadzīgs lauks vai trustKey.",
+        "Discovery needs a topic.": "Atklāšanai vajadzīga tēma.",
+        "A fetch needs a repo and a path.": "Ielādei vajadzīgs repozitorijs un ceļš.",
+        "The body must be JSON.": "Pamattekstam jābūt JSON.",
+        "The body is larger than 1 MB.": "Pamatteksts pārsniedz 1 MB.",
+        "A test run needs a flowId.": "Testa izpildei vajadzīgs flowId.",
+        "Send either ids or filters, not both": "Sūtiet vai nu ids, vai filters, ne abus",
+        "A scope is required": "Darbības joma ir obligāta"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

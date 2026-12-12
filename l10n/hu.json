@@ -3603,7 +3603,19 @@
         "No session": "Nincs munkamenet",
         "No active user session": "Nincs aktív felhasználói munkamenet",
         "sender parameter is required": "A(z) sender paraméter kötelező",
-        "mailAccountId and mailMessageId are required": "A(z) mailAccountId és mailMessageId kötelező"
+        "mailAccountId and mailMessageId are required": "A(z) mailAccountId és mailMessageId kötelező",
+        "A bundle needs a type.": "A csomaghoz típus kell.",
+        "An install needs a type.": "A telepítéshez típus kell.",
+        "An install needs a repo and a path.": "A telepítéshez tároló és útvonal kell.",
+        "A publish needs a type, repo and path.": "A közzétételhez típus, tároló és útvonal kell.",
+        "A trust update needs a field or a trustKey.": "A bizalom frissítéséhez mező vagy trustKey kell.",
+        "Discovery needs a topic.": "A felderítéshez téma kell.",
+        "A fetch needs a repo and a path.": "A lekéréshez tároló és útvonal kell.",
+        "The body must be JSON.": "A törzsnek JSON-nak kell lennie.",
+        "The body is larger than 1 MB.": "A törzs nagyobb 1 MB-nál.",
+        "A test run needs a flowId.": "A próbafuttatáshoz flowId kell.",
+        "Send either ids or filters, not both": "Vagy ids-t, vagy filters-t küldj, ne mindkettőt",
+        "A scope is required": "Hatókör megadása kötelező"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

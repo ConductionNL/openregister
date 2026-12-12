@@ -3603,7 +3603,19 @@
         "No session": "Nuk ka sesion",
         "No active user session": "Nuk ka sesion aktiv përdoruesi",
         "sender parameter is required": "Parametri sender është i detyrueshëm",
-        "mailAccountId and mailMessageId are required": "mailAccountId dhe mailMessageId janë të detyrueshëm"
+        "mailAccountId and mailMessageId are required": "mailAccountId dhe mailMessageId janë të detyrueshëm",
+        "A bundle needs a type.": "Një paketë ka nevojë për një lloj.",
+        "An install needs a type.": "Një instalim ka nevojë për një lloj.",
+        "An install needs a repo and a path.": "Një instalim ka nevojë për një depo dhe një shteg.",
+        "A publish needs a type, repo and path.": "Një publikim ka nevojë për lloj, depo dhe shteg.",
+        "A trust update needs a field or a trustKey.": "Një përditësim besueshmërie ka nevojë për një fushë ose një trustKey.",
+        "Discovery needs a topic.": "Zbulimi ka nevojë për një temë.",
+        "A fetch needs a repo and a path.": "Një marrje ka nevojë për një depo dhe një shteg.",
+        "The body must be JSON.": "Trupi duhet të jetë JSON.",
+        "The body is larger than 1 MB.": "Trupi është më i madh se 1 MB.",
+        "A test run needs a flowId.": "Një ekzekutim prove ka nevojë për një flowId.",
+        "Send either ids or filters, not both": "Dërgoni ose ids ose filters, jo të dyja",
+        "A scope is required": "Kërkohet një fushëveprim"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
