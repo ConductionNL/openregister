@@ -20,13 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\BackgroundJob\JobHandles;
-use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCP\BackgroundJob\IJobList;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -50,18 +45,14 @@ final class DeferredChangeEvents {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectEventDeferral    $deferral    Whether this request defers.
-	 * @param DeferredEventSnapshots $snapshots   Where the state before the write is kept.
-	 * @param IJobList|null          $jobList     The job list, null when it cannot be had.
-	 * @param IUserSession           $userSession The acting user, who travels with the job.
-	 * @param LoggerInterface        $logger      For a deferral that falls back to inline.
+	 * @param ObjectEventDeferral    $deferral  Whether this request defers.
+	 * @param DeferredEventSnapshots $snapshots Where the state before the write is kept.
+	 * @param DeferredEventQueue     $queue     Adds the job after the commit, with the acting user.
 	 */
 	public function __construct(
 		private readonly ObjectEventDeferral $deferral,
 		private readonly DeferredEventSnapshots $snapshots,
-		private readonly ?IJobList $jobList,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		private readonly DeferredEventQueue $queue,
 	) {
 	}//end __construct()
 
@@ -82,7 +73,8 @@ final class DeferredChangeEvents {
 			return false;
 		}
 
-		return $this->handOff(action: 'updated', kept: $old, uuid: (string)$new->getUuid(), table: $table, inline: $inline);
+		$change = new DeferredChange(action: 'updated', kept: $old, uuid: (string)$new->getUuid(), table: $table);
+		return $this->handOff(change: $change, inline: $inline);
 	}//end updated()
 
 	/**
@@ -101,24 +93,20 @@ final class DeferredChangeEvents {
 			return false;
 		}
 
-		return $this->handOff(action: 'deleted', kept: $object, uuid: (string)$object->getUuid(), table: $table, inline: $inline);
+		$change = new DeferredChange(action: 'deleted', kept: $object, uuid: (string)$object->getUuid(), table: $table);
+		return $this->handOff(change: $change, inline: $inline);
 	}//end deleted()
 
 	/**
 	 * Keep the state and queue the job once the write commits.
 	 *
-	 * @param string         $action 'updated' or 'deleted'.
-	 * @param ObjectEntity   $kept   The state the job hands to the listeners as the old or deleted object.
-	 * @param string         $uuid   The object's uuid.
-	 * @param RegisterSchema $table  Its register and schema.
+	 * @param DeferredChange $change The action, the kept state, the uuid and the register and schema.
 	 * @param callable       $inline The inline dispatch, for a queueing failure after the commit.
 	 *
 	 * @return bool True when handed off.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is the write transaction's ambient queue; a static call is how every writer reaches it.
 	 */
-	private function handOff(string $action, ObjectEntity $kept, string $uuid, RegisterSchema $table, callable $inline): bool {
-		if ($uuid === '' || $this->jobList === null || $this->deferral->defers() === false) {
+	private function handOff(DeferredChange $change, callable $inline): bool {
+		if ($change->uuid === '' || $this->queue->available() === false || $this->deferral->defers() === false) {
 			return false;
 		}
 
@@ -127,48 +115,14 @@ final class DeferredChangeEvents {
 		}
 
 		try {
-			$snapshotId = $this->snapshots->keep(object: $kept);
+			$snapshotId = $this->snapshots->keep(object: $change->kept);
 		} catch (Throwable $e) {
-			$this->logFallback(error: $e, uuid: $uuid);
+			$this->queue->logFallback(error: $e, uuid: $change->uuid);
 			return false;
 		}
 
-		$argument = [
-			'uuid' => $uuid,
-			'registerId' => (int)($table->register->getId() ?? 0),
-			'schemaId' => (int)($table->schema->getId() ?? 0),
-			'action' => $action,
-			'snapshot' => $snapshotId,
-			// A job has no session and reads are organisation-filtered against
-			// the session user: without the actor every listener sees nothing.
-			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-		];
-
-		$jobList = $this->jobList;
-		AfterCommitQueue::defer(function () use ($jobList, $argument, $inline, $uuid): void {
-			try {
-				$jobList->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
-			} catch (Throwable $e) {
-				$this->logFallback(error: $e, uuid: $uuid);
-				$inline();
-			}
-		});
+		$this->queue->afterCommit(argument: $change->argument(snapshotId: $snapshotId), inline: $inline);
 
 		return true;
 	}//end handOff()
-
-	/**
-	 * Log that a deferral falls back to the inline dispatch.
-	 *
-	 * @param Throwable $error The failure.
-	 * @param string    $uuid  The object's uuid.
-	 *
-	 * @return void
-	 */
-	private function logFallback(Throwable $error, string $uuid): void {
-		$this->logger->warning(
-			message: '[MagicMapper] Could not defer an object event; dispatching inline instead: ' . $error->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-		);
-	}//end logFallback()
 }//end class

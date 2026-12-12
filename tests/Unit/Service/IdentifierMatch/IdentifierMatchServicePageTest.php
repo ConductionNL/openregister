@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,11 +52,13 @@ class IdentifierMatchServicePageTest extends TestCase {
 			->with('[IdentifierMatch] Could not resolve the owning app\'s page', ['exception' => 'registry down']);
 
 		$service = new IdentifierMatchService(
-			$this->createMock(SemanticProvidersInterface::class),
-			$this->createMock(SchemaCatalogInterface::class),
-			$this->createMock(ObjectOperationsInterface::class),
+			new IdentifierMatchReads(
+				$this->createMock(SemanticProvidersInterface::class),
+				$this->createMock(SchemaCatalogInterface::class),
+				$this->createMock(ObjectOperationsInterface::class)
+			),
 			$logger,
-			$links
+			new IdentifierMatchOptions(deepLinks: $links)
 		);
 
 		$this->assertSame('', (new ReflectionMethod(IdentifierMatchService::class, 'pageOf'))->invoke($service, ['register' => 5, 'schema' => 7], 'u-1'));
