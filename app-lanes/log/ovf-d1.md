@@ -12,3 +12,5 @@
 - 2026-12-12T21:45:48Z OVERFLOW run end (ovf-d1 run 2). decidiq#2977 waits on MERGE PLEASE. No leases held. Note: one accidental git stash in the decidiq checkout, popped at once (nothing lost). [skip ci]
 - 2026-12-12T22:36:19Z OVERFLOW run start (ovf-d1 run 3). START OVERFLOW decidiq main unit red DossierCategoryTest::testACategoryOpenRegisterCannotResolveIsRefused (integriq-d1 22:34Z FREE), lease xrepo-decidiq-dossier-category-unit-red, branch app-lane/ovf-d1/dossier-category-unit-red [skip ci]
 - 2026-12-12T22:45:27Z decidiq#2977 closed unmerged by Ruben: superseded by #2974 (same two fixes). [skip ci]
+- 2026-12-12T22:45:19Z MERGED decidiq#2984 (a73d6317, own merge, main): tests/Stubs/Exception/ValidationException.php (real constructor shape); DossierCategoryTest 10/10 (was 1 error 'class not found'), full unit 6714/6714 OK. Lease xrepo-decidiq-dossier-category-unit-red RELEASED. [skip ci]
+- 2026-12-12T22:45:19Z CLOSED own decidiq#2977 unmerged: superseded by #2974 (item 8, DoesNotExistException catch + test) and main's Newman item (9) fix; after merging main only a duplicate unit test remained. [skip ci]
