@@ -601,7 +601,8 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @return array<string,mixed> Normalised info `{ reference, title, space, url }`.
 	 *
-	 * @throws Exception When the source is unconfigured/down (503).
+	 * @throws Exception When xWiki answers that the page does not exist (404),
+	 *                   or the source is unconfigured/down (503).
 	 */
 	private function resolveRemotePage(string $pageReference, LinkTarget $target): array {
 		$provider = $this->requireProvider();
@@ -612,6 +613,10 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 				$pageReference
 			);
 		} catch (ProviderUnavailableException $e) {
+			if ($e->isUpstreamNotFound() === true) {
+				throw new Exception('xWiki page not found', 404);
+			}
+
 			throw $this->toServiceException(exception: $e);
 		} catch (Throwable $e) {
 			// Non-classified failure — keep the user-supplied reference and
