@@ -348,7 +348,8 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 		$magicMapper = $this->magicMapper();
 		$magicMapper->method('checkTableExistsInDatabase')->willReturn(true);
 		$magicMapper->expects($this->once())->method('dropTable')->with('openregister_table_5_12');
-		$magicMapper->expects($this->once())->method('invalidateTableCache')->with('5_12');
+		// Once when the build lock is taken, so the table is looked up again, and once after the drop.
+		$magicMapper->expects($this->exactly(2))->method('invalidateTableCache')->with('5_12');
 		$magicMapper->expects($this->once())->method('createTableForRegisterSchema')->willReturn(true);
 		$handler = new MagicTableHandler(
 			sql: new MagicTableSql(db: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class), logger: $this->createMock(LoggerInterface::class)),

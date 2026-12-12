@@ -5,6 +5,8 @@
  * Renaming without losing data, driven from the schema page's Migrations tab.
  *
  * @e2e schema-migration::migrations-are-reachable-from-the-schema-page
+ * @e2e schema-migration::a-functional-administrator-renames-a-field-from-the-schema-page
+ * @e2e schema-migration::an-integration-still-calls-the-old-path
  *
  * modelling-rename-without-loss 3.1 and 3.2: an administrator renames a field,
  * sees the preview count, runs it and finds every value under the new name; a
@@ -36,6 +38,8 @@ const STREETS = ['Dorpsstraat', 'Kerkweg', 'Molenlaan']
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a rename from the schema page keeps every value', () => {
+	// A field rename runs as a background job and the test polls it for up to two minutes.
+	test.setTimeout(180_000)
 	test.use({ storageState: STORAGE_STATE })
 
 	let schemaId = ''
@@ -99,6 +103,7 @@ test.describe('a rename from the schema page keeps every value', () => {
 		return latest
 	}
 
+	// @e2e schema-migration::a-functional-administrator-renames-a-field-from-the-schema-page
 	test('a field rename is previewed, run, finds the data under the new name, and rolls back', async ({ page, request }) => {
 		await openMigrationsTab(page)
 
@@ -128,6 +133,7 @@ test.describe('a rename from the schema page keeps every value', () => {
 		expect(await values(request, 'straat')).toEqual([...STREETS].sort())
 	})
 
+	// @e2e schema-migration::an-integration-still-calls-the-old-path
 	test('a record-type rename keeps the old address answering, with the signal', async ({ page, request }) => {
 		await openMigrationsTab(page)
 
