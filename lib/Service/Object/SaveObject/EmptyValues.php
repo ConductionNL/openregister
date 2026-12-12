@@ -77,7 +77,7 @@ final class EmptyValues {
 	 */
 	private function shape(Schema $schema): array {
 		try {
-			$decoded = json_decode(json_encode($schema->getSchemaObject($this->urls)), associative: true);
+			$decoded = $schema->getSchemaArray($this->urls);
 		} catch (Exception $e) {
 			return ['properties' => [], 'required' => []];
 		}
