@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
  * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 class OfficeDocumentSanitizerFailureTest extends TestCase {
 
