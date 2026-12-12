@@ -652,10 +652,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditedChange[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/AuditedObject[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ExportOutcome[.]php$'
-        - type: directory
           value: 'lib/Db/AuditTrail/HardeningChange[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/NamedActor[.]php$'
@@ -677,8 +673,6 @@ deptrac:
           value: 'lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php$'
         - type: directory
           value: 'lib/Db/AuditTrail/SlugBackfill[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/ToolInvocation[.]php$'
         - type: directory
           value: 'lib/Db/EntityRelation/[^/]*$'
         - type: directory
@@ -5387,6 +5381,8 @@ deptrac:
           value: 'lib/Service/Audit/AuditSealBacklogService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditSealWindowInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/AuditSettings[.]php$'
         - type: directory
           value: 'lib/Service/Audit/AuditSink[.]php$'
         - type: directory

@@ -206,6 +206,18 @@ class FillCalendarTimeZonesTest extends TestCase {
 		$this->step()->run($this->output);
 	}//end testAMissingRegisterIsReportedAndStopsNothing()
 
+	public function testACountInsteadOfRowsAndNonObjectRowsAreNoCalendars(): void {
+		foreach ([3, ['not-an-entity', null]] as $result) {
+			$objects = $this->createMock(ObjectOperationsInterface::class);
+			$objects->method('searchObjectsBySlug')->willReturn($result);
+			$objects->expects($this->never())->method('saveObject');
+			$output = $this->createMock(IOutput::class);
+			$output->expects($this->once())->method('info')->with('Every working calendar names its time zone.');
+
+			(new FillCalendarTimeZones($objects, $this->config, $this->logger))->run($output);
+		}
+	}//end testACountInsteadOfRowsAndNonObjectRowsAreNoCalendars()
+
 	public function testTheStepIsNamed(): void {
 		$this->assertSame('Give every working calendar without a time zone the instance default_timezone', $this->step()->getName());
 	}//end testTheStepIsNamed()
