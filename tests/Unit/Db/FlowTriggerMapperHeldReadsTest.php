@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
  */
 final class FlowTriggerMapperHeldReadsTest extends TestCase {
 	use RecordsQueries;
