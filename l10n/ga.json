@@ -3871,7 +3871,14 @@
         "Failed to list webhooks": "Theip ar na crúcaí gréasáin a liostú",
         "Failed to retrieve webhook logs": "Theip ar logaí na gcrúcaí gréasáin a fháil",
         "Configuration is not from a remote source": "Níl an chumraíocht ó fhoinse chianda",
-        "Configuration has no source URL": "Níl URL foinse ag an gcumraíocht"
+        "Configuration has no source URL": "Níl URL foinse ag an gcumraíocht",
+        "Too many requests": "An iomarca iarratas",
+        "resolutions must be a list of {recordId, action}": "Caithfidh resolutions a bheith ina liosta de {recordId, action}",
+        "This source has no such record": "Níl a leithéid de thaifead ag an bhfoinse seo",
+        "No OAuth authorization server is configured for the MCP endpoint": "Níl aon fhreastalaí údaraithe OAuth cumraithe don chríochphointe MCP",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Diúltaíodh don uaslódáil: níorbh fhéidir ball cartlainne \"%s\" a scanadh (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Diúltaíodh don uaslódáil: aimsíodh bogearraí mailíseacha in \"%s\" (%s)",
+        "No %s token provided": "Níor tugadh aon chomhartha %s"
     },
     "pluralForm": "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);",
     "plurals": {

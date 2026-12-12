@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Kunne ikke vise webhooks",
         "Failed to retrieve webhook logs": "Kunne ikke hente webhook-logge",
         "Configuration is not from a remote source": "Konfigurationen stammer ikke fra en ekstern kilde",
-        "Configuration has no source URL": "Konfigurationen har ingen kilde-URL"
+        "Configuration has no source URL": "Konfigurationen har ingen kilde-URL",
+        "Too many requests": "For mange anmodninger",
+        "resolutions must be a list of {recordId, action}": "resolutions skal være en liste af {recordId, action}",
+        "This source has no such record": "Denne kilde har ingen sådan post",
+        "No OAuth authorization server is configured for the MCP endpoint": "Der er ikke konfigureret en OAuth-godkendelsesserver til MCP-endpointet",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload afvist: arkivmedlemmet \"%s\" kunne ikke scannes (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upload afvist: malware fundet i \"%s\" (%s)",
+        "No %s token provided": "Ingen %s-token angivet"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

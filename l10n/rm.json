@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Betg reussì da far ina glista dals webhooks",
         "Failed to retrieve webhook logs": "Betg reussì da retschaiver ils protocols dals webhooks",
         "Configuration is not from a remote source": "La configuraziun na deriva betg d'ina funtauna externa",
-        "Configuration has no source URL": "La configuraziun n'ha nagin URL da funtauna"
+        "Configuration has no source URL": "La configuraziun n'ha nagin URL da funtauna",
+        "Too many requests": "Memia bleras dumondas",
+        "resolutions must be a list of {recordId, action}": "resolutions sto esser ina glista da {recordId, action}",
+        "This source has no such record": "Questa funtauna n'ha betg ina tala inscripziun",
+        "No OAuth authorization server is configured for the MCP endpoint": "Per il endpoint MCP n'è configurà nagin server d'autorisaziun OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Chargiada refusada: il commember da l'archiv «%s» n'ha betg pudì vegnir scannà (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Chargiada refusada: malware chattà en «%s» (%s)",
+        "No %s token provided": "Nagin token %s indicà"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Web kancaları listelenemedi",
         "Failed to retrieve webhook logs": "Web kancası günlükleri alınamadı",
         "Configuration is not from a remote source": "Yapılandırma uzak bir kaynaktan gelmiyor",
-        "Configuration has no source URL": "Yapılandırmanın kaynak URL'si yok"
+        "Configuration has no source URL": "Yapılandırmanın kaynak URL'si yok",
+        "Too many requests": "Çok fazla istek",
+        "resolutions must be a list of {recordId, action}": "resolutions bir {recordId, action} listesi olmalıdır",
+        "This source has no such record": "Bu kaynakta böyle bir kayıt yok",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP uç noktası için yapılandırılmış bir OAuth yetkilendirme sunucusu yok",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Yükleme reddedildi: \"%s\" arşiv öğesi taranamadı (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Yükleme reddedildi: \"%s\" içinde kötü amaçlı yazılım bulundu (%s)",
+        "No %s token provided": "%s belirteci sağlanmadı"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

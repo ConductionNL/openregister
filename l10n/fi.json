@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Webhookien luettelointi epäonnistui",
         "Failed to retrieve webhook logs": "Webhook-lokien hakeminen epäonnistui",
         "Configuration is not from a remote source": "Määritys ei ole peräisin etälähteestä",
-        "Configuration has no source URL": "Määrityksellä ei ole lähde-URL-osoitetta"
+        "Configuration has no source URL": "Määrityksellä ei ole lähde-URL-osoitetta",
+        "Too many requests": "Liian monta pyyntöä",
+        "resolutions must be a list of {recordId, action}": "resolutions-arvon on oltava luettelo muotoa {recordId, action}",
+        "This source has no such record": "Tässä lähteessä ei ole tällaista tietuetta",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP-päätepisteelle ei ole määritetty OAuth-valtuutuspalvelinta",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Lähetys hylätty: arkiston jäsentä \"%s\" ei voitu tarkistaa (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Lähetys hylätty: haittaohjelma löytyi kohteesta \"%s\" (%s)",
+        "No %s token provided": "%s-tunnusta ei annettu"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

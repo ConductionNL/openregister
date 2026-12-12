@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Ekki tókst að birta lista yfir vefkróka",
         "Failed to retrieve webhook logs": "Ekki tókst að sækja annála vefkróka",
         "Configuration is not from a remote source": "Stillingin kemur ekki frá ytri uppruna",
-        "Configuration has no source URL": "Stillingin hefur enga upprunaslóð"
+        "Configuration has no source URL": "Stillingin hefur enga upprunaslóð",
+        "Too many requests": "Of margar beiðnir",
+        "resolutions must be a list of {recordId, action}": "resolutions verður að vera listi af {recordId, action}",
+        "This source has no such record": "Þessi uppspretta hefur enga slíka færslu",
+        "No OAuth authorization server is configured for the MCP endpoint": "Enginn OAuth-heimildaþjónn er stilltur fyrir MCP-endapunktinn",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upphleðslu hafnað: ekki tókst að skanna safnhlutann „%s“ (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upphleðslu hafnað: spilliforrit fannst í „%s“ (%s)",
+        "No %s token provided": "Ekkert %s-tákn var gefið upp"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

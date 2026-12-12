@@ -3861,7 +3861,14 @@
         "Failed to list webhooks": "Failed to list webhooks",
         "Failed to retrieve webhook logs": "Failed to retrieve webhook logs",
         "Configuration is not from a remote source": "Configuration is not from a remote source",
-        "Configuration has no source URL": "Configuration has no source URL"
+        "Configuration has no source URL": "Configuration has no source URL",
+        "Too many requests": "Too many requests",
+        "resolutions must be a list of {recordId, action}": "resolutions must be a list of {recordId, action}",
+        "This source has no such record": "This source has no such record",
+        "No OAuth authorization server is configured for the MCP endpoint": "No OAuth authorization server is configured for the MCP endpoint",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload refused: archive member \"%s\" could not be scanned (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Upload refused: malware found in \"%s\" (%s)",
+        "No %s token provided": "No %s token provided"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

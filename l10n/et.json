@@ -3862,7 +3862,14 @@
         "Failed to list webhooks": "Veebihaakide loetlemine ebaõnnestus",
         "Failed to retrieve webhook logs": "Veebihaakide logide toomine ebaõnnestus",
         "Configuration is not from a remote source": "Konfiguratsioon ei pärine välisest allikast",
-        "Configuration has no source URL": "Konfiguratsioonil pole lähte-URL-i"
+        "Configuration has no source URL": "Konfiguratsioonil pole lähte-URL-i",
+        "Too many requests": "Liiga palju päringuid",
+        "resolutions must be a list of {recordId, action}": "resolutions peab olema loend kujul {recordId, action}",
+        "This source has no such record": "Sellel allikal pole sellist kirjet",
+        "No OAuth authorization server is configured for the MCP endpoint": "MCP lõpp-punktile pole seadistatud OAuth autoriseerimisserverit",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Üleslaadimine keelatud: arhiivi liiget \"%s\" ei saanud skannida (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Üleslaadimine keelatud: failist \"%s\" leiti pahavara (%s)",
+        "No %s token provided": "%s tokenit pole antud"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

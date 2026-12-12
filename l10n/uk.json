@@ -3868,7 +3868,14 @@
         "Failed to list webhooks": "Не вдалося отримати список вебхуків",
         "Failed to retrieve webhook logs": "Не вдалося отримати журнали вебхуків",
         "Configuration is not from a remote source": "Конфігурація походить не з віддаленого джерела",
-        "Configuration has no source URL": "Конфігурація не має вихідного URL"
+        "Configuration has no source URL": "Конфігурація не має вихідного URL",
+        "Too many requests": "Забагато запитів",
+        "resolutions must be a list of {recordId, action}": "resolutions має бути списком {recordId, action}",
+        "This source has no such record": "У цьому джерелі немає такого запису",
+        "No OAuth authorization server is configured for the MCP endpoint": "Для кінцевої точки MCP не налаштовано сервер авторизації OAuth",
+        "Upload refused: archive member \"%s\" could not be scanned (%s)": "Завантаження відхилено: не вдалося перевірити елемент архіву «%s» (%s)",
+        "Upload refused: malware found in \"%s\" (%s)": "Завантаження відхилено: у «%s» знайдено шкідливе ПЗ (%s)",
+        "No %s token provided": "Токен %s не вказано"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {
