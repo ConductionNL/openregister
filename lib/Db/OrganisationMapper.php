@@ -1093,17 +1093,13 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return $this->activeOrgUuidCache[$userId];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-
-		// Query the preferences table for active organisation.
-		$qb->select('configvalue')
-			->from('preferences')
-			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-
+		// Through Nextcloud's user configuration, like the setter below. IConfig
+		// loads all of a user's preferences in one query and keeps them for the
+		// request; core has usually loaded this user's already (language,
+		// timezone), so this read costs no query of its own, where a raw SELECT
+		// on `preferences` cost one per request.
 		try {
-			$activeOrgUuid = $this->readConfigValue(qb: $qb);
+			$activeOrgUuid = $this->config->getUserValue($userId, 'openregister', 'active_organisation', '');
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1114,31 +1110,15 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return null;
 		}
 
+		// An unset preference reads as '': no active organisation.
+		if ($activeOrgUuid === '' || is_string($activeOrgUuid) === false) {
+			$activeOrgUuid = null;
+		}
+
 		$this->activeOrgUuidCache[$userId] = $activeOrgUuid;
 
 		return $activeOrgUuid;
 	}//end getActiveOrganisationUuidForUser()
-
-	/**
-	 * Run a preference query and return its configvalue, or null when there is none
-	 *
-	 * @param IQueryBuilder $qb The prepared preferences query
-	 *
-	 * @return mixed The stored configvalue, or null
-	 *
-	 * @throws \Exception If the query fails
-	 */
-	private function readConfigValue(IQueryBuilder $qb): mixed {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		if ($row !== false && isset($row['configvalue']) === true) {
-			return $row['configvalue'];
-		}
-
-		return null;
-	}//end readConfigValue()
 
 	/**
 	 * Get active organisation with fallback to default and set on session

@@ -419,13 +419,28 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	}//end testSaveRefusesABadUuid()
 
 	/**
-	 * The active organisation is read from preferences once per user and memoised.
+	 * The active organisation is read through IConfig once per user and memoised, with no SQL of its own.
 	 *
 	 * @return void
 	 */
 	public function testActiveOrganisationIsReadFromPreferences(): void {
-		$mapper = $this->recordingMapper();
-		$this->queuedRows = [[['configvalue' => self::A]], [], [['other' => 'x']]];
+		$reads  = [];
+		$stored = ['alice' => self::A, 'bob' => ''];
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			function (string $userId, string $appName, string $key, mixed $default) use (&$reads, $stored): mixed {
+				$reads[] = "$userId $appName $key";
+				return $stored[$userId] ?? $default;
+			}
+		);
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$mapper = new OrganisationMapper(
+			$db,
+			$this->recordingLogger(),
+			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new ConfigServices($this->createMock(IAppConfig::class), $config)
+		);
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('bob'));
@@ -433,44 +448,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('carol'));
 		$this->assertSame(
 			[
-				'#1 select(configvalue)',
-				'#1 from(preferences, NULL)',
-				'#1 param :p1 = alice, 2',
-				'#1 expr.eq(userid, :p1, NULL)',
-				'#1 where(eq(userid, :p1, NULL))',
-				'#1 param :p2 = openregister, 2',
-				'#1 expr.eq(appid, :p2, NULL)',
-				'#1 andWhere(eq(appid, :p2, NULL))',
-				'#1 param :p3 = active_organisation, 2',
-				'#1 expr.eq(configkey, :p3, NULL)',
-				'#1 andWhere(eq(configkey, :p3, NULL))',
-				'#1 executeQuery()',
-				'#2 select(configvalue)',
-				'#2 from(preferences, NULL)',
-				'#2 param :p4 = bob, 2',
-				'#2 expr.eq(userid, :p4, NULL)',
-				'#2 where(eq(userid, :p4, NULL))',
-				'#2 param :p5 = openregister, 2',
-				'#2 expr.eq(appid, :p5, NULL)',
-				'#2 andWhere(eq(appid, :p5, NULL))',
-				'#2 param :p6 = active_organisation, 2',
-				'#2 expr.eq(configkey, :p6, NULL)',
-				'#2 andWhere(eq(configkey, :p6, NULL))',
-				'#2 executeQuery()',
-				'#3 select(configvalue)',
-				'#3 from(preferences, NULL)',
-				'#3 param :p7 = carol, 2',
-				'#3 expr.eq(userid, :p7, NULL)',
-				'#3 where(eq(userid, :p7, NULL))',
-				'#3 param :p8 = openregister, 2',
-				'#3 expr.eq(appid, :p8, NULL)',
-				'#3 andWhere(eq(appid, :p8, NULL))',
-				'#3 param :p9 = active_organisation, 2',
-				'#3 expr.eq(configkey, :p9, NULL)',
-				'#3 andWhere(eq(configkey, :p9, NULL))',
-				'#3 executeQuery()',
+				'alice openregister active_organisation',
+				'bob openregister active_organisation',
+				'carol openregister active_organisation',
 			],
-			$this->queryLog
+			$reads
 		);
 	}//end testActiveOrganisationIsReadFromPreferences()
 
@@ -481,34 +463,23 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	 */
 	public function testAFailedPreferenceReadIsNotMemoised(): void {
 		$attempts = 0;
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('getQueryBuilder')->willReturnCallback(
-			function () use (&$attempts): IQueryBuilder {
+		$config   = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			function () use (&$attempts): string {
 				$attempts++;
-				$qb = $this->recordingBuilder();
 				if ($attempts === 1) {
-					// Rebuild so executeQuery throws on the first attempt only.
-					$failing = $this->createMock(IQueryBuilder::class);
-					foreach (['select', 'from', 'where', 'andWhere'] as $name) {
-						$failing->method($name)->willReturnSelf();
-					}
-
-					$failing->method('expr')->willReturn($qb->expr());
-					$failing->method('createNamedParameter')->willReturn(':p');
-					$failing->method('executeQuery')->willThrowException(new Exception('db gone'));
-					return $failing;
+					throw new Exception('db gone');
 				}
 
-				return $qb;
+				return self::B;
 			}
 		);
 		$mapper = new OrganisationMapper(
-			$db,
+			$this->createMock(IDBConnection::class),
 			$this->recordingLogger(),
 			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
-			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class))
+			new ConfigServices($this->createMock(IAppConfig::class), $config)
 		);
-		$this->queuedRows = [[['configvalue' => self::B]]];
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(['warning [OrganisationMapper] Failed to get active organisation for user: db gone'], $this->logLines);
 		$this->assertSame(self::B, $mapper->getActiveOrganisationUuidForUser('alice'));
