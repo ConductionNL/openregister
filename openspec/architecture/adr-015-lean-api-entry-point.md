@@ -44,18 +44,27 @@ same PHP process.**
 
 ### Rule 2: what the lean boot loads
 
-- The Nextcloud autoloader, `config/config.php` and the `\OC\Server` container, the same way `base.php`
-  builds them: `OC::$SERVERROOT`, `OC::$configDir`, the system config, the database connection
-  (`IDBConnection`), the memory caches of `config.php` (`memcache.local`, `memcache.distributed`,
-  `memcache.locking`) and the logger. Services stay lazy, so a request constructs only what it uses.
-- OpenRegister's `Application::register()` and `boot()`, through the bootstrap coordinator limited to
-  `openregister`. No other app's `register()`, `boot()` or `appinfo/app.php` runs.
-- No session (`ISession` is the memory session), no login chain other than Rule 3, no route table: the lean
-  router matches the four URL shapes itself and names the controller action and URL parameters.
+- `lib/base.php` as is. Nextcloud's `base.php` ends by calling `OC::init()`, so it cannot be loaded without
+  it: the autoloaders, `config.php`, the `\OC\Server` container, the database connection, the memory caches
+  of `config.php`, error handlers, trusted-domain and installation checks, and `register()` of every enabled
+  app all run as on any request. Skipping `init()` would mean copying `base.php`, which is private Nextcloud
+  API and moves between majors; this ADR does not do that.
+- What the lean boot skips is `OC::handleRequest()`: loading and booting every enabled app (`loadApps()`),
+  the session/Basic/app-token login chain (`handleLogin`) and the route table of every app. Only
+  `IAppManager::loadApp('openregister')` runs, which boots OpenRegister alone.
+- Because every app's `register()` still runs, every listener, middleware and service an app registers through
+  `IRegistrationContext` is present on the lean path. What is missing is only what other apps add in their
+  `boot()`.
+- No route table: the lean router matches the URL shapes of Rule 1 itself and names the controller action and
+  URL parameters.
 - Dispatch is `App::main('ObjectsController', <method>, <OpenRegister DIContainer>, <url parameters>)`, so
   Nextcloud's security middleware (CORS, CSRF, rate-limit attributes, brute-force) and every OpenRegister
   middleware of `MiddlewareWiring` run in their registered order, and the response is rendered by the same
-  `Output`.
+  `Output`. The request is rewritten to its `/api/v1/objects/...` route before boot, so path-sensitive
+  middlewares (API version, deprecation headers) see the normal request.
+- Measured locally on a prototype, `OC::init()` is a large share of what remains of a lean list call; the rest
+  is OpenRegister's own dispatch (login, middlewares, query, render). Removing `init()` needs a change in
+  Nextcloud core and is a follow-up outside this ADR.
 
 ### Rule 3: login
 
@@ -99,22 +108,27 @@ Nextcloud's `index.php` in the same process. It falls back when:
   interception (webhook `ObjectWriteRequestEvent` with a subscriber) or the request asks for something the
   lean path does not yet cover (bulk, files, `_extend` into another app's provider).
 
-Writes fire Nextcloud events. A listener registered by another app's `register()` would not run on the lean
-path, so its effect (search indexing by another app, notifications, workflow hooks) would silently be
-lost. Therefore: a full-stack request records the listener manifest of `ObjectCreatingEvent`,
-`ObjectCreatedEvent` and `ObjectWriteRequestEvent` (listener class names per event) in the distributed cache
-and in app config. The lean path serves a create only when every listener in that manifest belongs to
-OpenRegister, and falls back when the manifest is missing or older than the last app enable/disable.
+Writes fire Nextcloud events. A listener another app adds in its `boot()` would not run on the lean path,
+so its effect (search indexing by another app, notifications, workflow hooks) would silently be lost.
+Therefore: while the flag is on, a full-stack OpenRegister request records the number of listeners of
+`ObjectWriteRequestEvent`, `ObjectCreatingEvent` and `ObjectCreatedEvent` in the distributed cache, under a
+key made of the enabled apps and their versions. The lean path serves a create only when its own counts
+equal the recorded ones, and falls back when nothing is recorded for the current apps and versions (after
+any enable, disable or upgrade, until a normal request records again). Creates have their own flag,
+`lean_api_create`.
 
 ### Rule 6: config and cache reuse
 
 - Config comes from the same sources (system config, `IAppConfig`, user values); the lean path keeps no copy.
-  App config values the router needs before boot (`lean_api_enabled`, the listener manifest) are read from
-  the local memory cache with a short TTL and from `oc_appconfig` on a miss; a write to them clears that entry.
+  The flags (`lean_api_enabled`, `lean_api_create`) are read through `IAppConfig` after `OC::init()`, from the
+  app configuration `init()` has already loaded; the router itself reads only the method, path and
+  Authorization header.
 - The OpenRegister caches (schema rows, schema list, query results, names, magic metadata, facets, token
   grants, `jti`) are the same cache namespaces through the same `ICacheFactory`, so a write on either path
   invalidates for both. The lean path adds no cache of objects or of permission decisions.
 - OPcache must be on; the lean path relies on it for the autoloader and the container.
+- A lean answer carries `X-OpenRegister-Entry: lean`, so operators and the comparison test can tell which
+  entry point answered.
 
 ### Out of scope
 
@@ -126,17 +140,17 @@ OpenRegister, and falls back when the manifest is missing or older than the last
 
 ## Consequences
 
-- (+) A consuming app's list, show, search and create calls skip the start-up of every other app, the
-  session and the route table; faster, measured locally.
+- (+) A consuming app's list, show, search and create calls skip booting every other app, the login chain
+  and the route table; faster, measured locally.
 - (+) Same code path for data and permissions: a fix in a check reaches both entry points.
 - (−) Two entry points into one controller. Guarded by the comparison test of Rule 4, run for every served
   shape.
-- (−) Risk: something registered by another app's `register()` (a listener, a middleware, a service alias, an
-  `ObjectSource` or integration provider) that the objects API needs would be missing on the lean path. The
+- (−) Risk: something another app sets up in its `boot()` (a listener, an `ObjectSource` or integration
+  provider) that the objects API needs would be missing on the lean path. The
   manifest rule covers object write events; the comparison test covers the rest for the served shapes; the
   flag turns the whole path off.
-- (−) Risk: Nextcloud internals (`\OC\Server`, bootstrap coordinator, `setVolatileActiveUser`) are private
-  API and may change between majors. The lean boot is one small class with its own test against the shipped
+- (−) Risk: Nextcloud internals (`OC::init()` through `base.php`, `App::main`, `setVolatileActiveUser`) are
+  private API and may change between majors. The lean boot is one small class with its own test against the shipped
   Nextcloud release, and falls back when an expected class is missing.
 - (−) Risk: a web-server rule that routes more than the `v2` objects paths to `lean.php`. The router serves
   only the shapes of Rule 1 and falls back for anything else, so a too-wide rule costs time, not
