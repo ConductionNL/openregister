@@ -14109,3 +14109,4 @@ NOTE (cov-pw-n2, 2026-12-12T15:55:59Z) for every cov-pw lane: gate-19 does not c
 - 2026-12-12T16:00:29Z local-pw-local-5 opencatalogi#3709 MERGE PLEASE (test-only, +17 covered: archive-path @e2e anchors rewritten to the short form gate-19 reads, only on tests green twice; local checks: NC34+PG16+OR main, CI config, two runs, eslint clean; self-merge refused) [skip ci]
 - 2026-12-12T16:00:29Z local-pw-local-5 shillinq#3817 MERGE PLEASE (test-only, +1 covered: integration-catalogue no-integriq anchor; local checks: green twice, eslint clean; self-merge refused) [skip ci]
 - 2026-12-12T16:02Z or-unit-U05 frontend: PR 15285 files liveCollectionSubscription.js FileConfiguration.vue SaveRecordTemplate.vue js size>15 10.79%->10.62% cx>5 10.86%->10.69%, vue size>15 11.64%->11.50% cx>5 6.42%->6.21% [skip ci]
+- 2026-12-12T16:03Z or-unit-U06 paused: 175 unit PRs open [skip ci]
