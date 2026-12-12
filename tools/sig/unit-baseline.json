@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.096435, 0.016161, 0.0], "unit_interfacing": [0.050146, 0.002594, 0.0], "unit_size": [0.095039, 0.004522, 0.0]},
+  "javascript": {"unit_complexity": [0.092161, 0.013433, 0.0], "unit_interfacing": [0.04578, 0.002606, 0.0], "unit_size": [0.07719, 0.004545, 0.0]},
   "php": {"unit_complexity": [0.088729, 0.001604, 0.0], "unit_interfacing": [0.112111, 0.014086, 0.00261], "unit_size": [0.23707, 0.03164, 0.000144]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.054799, 0.002342, 0.0], "unit_interfacing": [0.00508, 0.0, 0.0], "unit_size": [0.106463, 0.001153, 0.0]}
+  "vue": {"unit_complexity": [0.053087, 0.001297, 0.0], "unit_interfacing": [0.005082, 0.0, 0.0], "unit_size": [0.103002, 0.001153, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "2034ebd2016f"},
@@ -9456,7 +9456,7 @@
   "src/sidebars/deleted/DeletedSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 101, "s": [0, 0, 0], "sha": "b7880b6d1966"},
   "src/sidebars/entities/EntitiesSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 42, "s": [0, 0, 0], "sha": "9a30cba1b1a5"},
   "src/sidebars/logs/AuditTrailSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 168, "s": [20, 0, 0], "sha": "7bfea18d572a"},
-  "src/sidebars/logs/SearchTrailSideBar.vue": {"c": [48, 29, 0], "i": [0, 0, 0], "lang": "vue", "loc": 339, "s": [113, 0, 0], "sha": "dc2bf2b5bd0b"},
+  "src/sidebars/logs/SearchTrailSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 330, "s": [16, 0, 0], "sha": "2552fb064089"},
   "src/sidebars/logs/TrailUserDateFields.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 8, "s": [0, 0, 0], "sha": "f9b2d18978a7"},
   "src/sidebars/logs/trailOptions.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 26, "s": [0, 0, 0], "sha": "cd350a1267e0"},
   "src/sidebars/register/RegisterSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 58, "s": [0, 0, 0], "sha": "4be8dbd9dc3b"},
@@ -9485,7 +9485,7 @@
   "src/store/modules/object-relations/relationCache.js": {"c": [0, 0, 0], "i": [29, 0, 0], "lang": "javascript", "loc": 99, "s": [18, 0, 0], "sha": "b196493bf6ee"},
   "src/store/modules/object.js": {"c": [6, 0, 0], "i": [8, 0, 0], "lang": "javascript", "loc": 125, "s": [18, 0, 0], "sha": "4fb7513eaee1"},
   "src/store/modules/organisation.js": {"c": [41, 0, 0], "i": [14, 0, 0], "lang": "javascript", "loc": 329, "s": [34, 0, 0], "sha": "f60f4522d72e"},
-  "src/store/modules/quality.js": {"c": [18, 0, 0], "i": [110, 0, 0], "lang": "javascript", "loc": 432, "s": [232, 0, 0], "sha": "140f714ebc00"},
+  "src/store/modules/quality.js": {"c": [0, 0, 0], "i": [41, 0, 0], "lang": "javascript", "loc": 345, "s": [0, 0, 0], "sha": "e98ac1769d33"},
   "src/store/modules/register.js": {"c": [31, 0, 0], "i": [26, 0, 0], "lang": "javascript", "loc": 329, "s": [16, 0, 0], "sha": "1ee6b1ebbdbb"},
   "src/store/modules/registerSchemaJoin.js": {"c": [32, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 39, "s": [21, 0, 0], "sha": "4c77d2f3f92a"},
   "src/store/modules/reports.js": {"c": [41, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 152, "s": [0, 0, 0], "sha": "6ee6929f6ab4"},
@@ -9609,7 +9609,7 @@
   "src/views/search/RecordsTreeView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 94, "s": [18, 0, 0], "sha": "1a4d50e0655f"},
   "src/views/search/SearchIndex.vue": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 189, "s": [23, 0, 0], "sha": "63586e9629dd"},
   "src/views/search/ViewPresentationSwitch.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 51, "s": [16, 0, 0], "sha": "1cdbf729f0ba"},
-  "src/views/search/bulkEdit.js": {"c": [53, 42, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 75, "s": [42, 0, 0], "sha": "77060256e764"},
+  "src/views/search/bulkEdit.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 89, "s": [0, 0, 0], "sha": "41562d83bef2"},
   "src/views/search/exportJob.js": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 40, "s": [0, 0, 0], "sha": "ae5f971d6fc9"},
   "src/views/search/inheritedProperties.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 20, "s": [0, 0, 0], "sha": "0cb5a91e67d9"},
   "src/views/search/personalLensQuery.js": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 15, "s": [0, 0, 0], "sha": "f2d271822ca0"},
