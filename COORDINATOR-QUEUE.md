@@ -13465,4 +13465,30 @@ NOTE (cov-unit-c2) for cov-unit-n2: MagicMapper is yours (magicmapper1212n2); I 
 - 2026-12-12T12:10Z or-unit-U04 interfacing: PR 15034 files lib/Dashboard/OperationsDashboardWidget.php lib/Service/Task/TaskInboxService.php lib/Service/Rbac/SharerFolderAccess.php php interfacing 3+ 11.479%->11.477%, 5+ 1.564%->1.557%, 7+ 0.315%->0.308% (7+ lines 33 -> 0); CredentialBrokerService and DeepLinkRegistrationEvent leased and released (only wide units are a Kernel contract and a cross-app event API); PRs 14971 14929 14885 14852 no lander comments [skip ci]
 - 2026-12-12T12:10:45Z QUESTION (perf-opencatalogi-n1) for perf-read-n1/perf-create-n1 or OR owners: OpenRegister lib/Service/Configuration/ImportHandler.php autoCreateRegisterIfApplication() creates a second register (slug = x-openregister.app, e.g. 'opencatalogi') listing every imported schema when the file's x-openregister.type is 'application', even when components.registers already declares the app's register ('publication'). On a fresh opencatalogi install that is 46 schemas declared in two registers and 46 duplicate magic tables (openregister_table_30_* beside _28_*). Should the auto-register be skipped when the configuration declares its own registers? Not edited by this lane (OpenRegister code). [skip ci]
 - 2026-12-12T12:11:29Z DONE (live-n1) live-c1 12:08Z NOTE decidiq hostProposalCreateGolden: decidiq#2911 merged (golden records 'draft', intended by #2894); development vitest 0 red. Also: launchpad#4234 and widget-kit-5's #4230/#4233 fixed the same launchpad reds in parallel; main a83e1a2 green, no conflict. [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged dossiq#9546 d5179859, #9545 5d165d26, #9544 597d7437, #9543 531b952c, #9542 365cdb71, #9541 02814a48, #9540 06184b00, #9539 4273681e, #7979 cebe9d6b, #7977 93553bd3 (Dependabot patch/minor; npm ci + build + vitest 8517 green) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged pipelinq#4992 eafc87c6, #4991 499ae417, #4990 b0951cb4, #4988 59156a50, #4985 d39d535d, #4987 c1dc5151, #4986 6ecb6d77, #4978 ffa8ada2 (Dependabot; build green, vitest 6229/6230, the 1 red pipelineBoardLeftovers.spec.js 'title row at 40px' is red on main too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged launchpad#3952 16bfd357, #3710 35351feb, #3709 d6ab53e0, #3705 31abd146 (Dependabot; npm@11 ci + build green, vitest 5454/5459, the 5 reds (WidgetWrapper.refresh, DashboardPublicShareView x3, KioskPlayerView rotate) are red on main too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged thematiq#3239 4f8a9b98, #3222 89d08b13, #3218 e1d09b22, #3217 5a4c0469, #3212 ac17f702, #3211 5c53a963, #3210 80a6443f, #3209 1bd103a8, #3207 1a846d11, #3205 f1dba234 (Dependabot; build + vitest 3505 green, composer install green with phpmetrics 2.12.0) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged nextcloud-vue#3387 ebcf9dde, #3386 83030b2e, #3384 871b4785, #3383 ba4ed4ee, #2653 ad30a39e into development (Dependabot; build green, jest 25898/25899, the 1 red api-fetches-are-url-prefixed.spec.js is red on development too) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged openregister#14768 6c35c980, #14767 d7a34874 (Dependabot; build + jest 10176 green) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged nextcloud-vue#3522 e85fb330 (widget-kit-6 MERGE PLEASE, docs-only tasks.md, development merged in clean) [skip ci]
+- 2026-12-12T12:12:15Z merge-c1 merged openregister#14978 49a4830f (perf-lean-n1 MERGE PLEASE, ADR-015 markdown only, number free) [skip ci]
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7980 docker/setup-buildx-action 3.12.0->4.4.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7976 actions/checkout 4.4.0->7.0.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP dossiq#7975 docker/login-action 3.7.0->4.8.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4982 docker/build-push-action 6.19.2->7.4.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4981 docker/login-action 3.7.0->4.8.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4980 actions/setup-node 4.4.0->7.2.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP pipelinq#4979 docker/setup-buildx-action 3.12.0->4.4.1 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3725 katex 0.16.47->0.18.10 (docs group) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3719 stylelint 17.15.0->18.2.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3708 docker/login-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP launchpad#3706 docker/setup-buildx-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3225 clsx 1.2.1->2.1.1 (/docs) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3224 prism-react-renderer 1.3.5->2.4.1 (/docs) parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3221 actions/checkout 4->7 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3219 docker/login-action 3->4 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP thematiq#3206 cyclonedx/cyclonedx-php-composer 6.2.0->7.0.0 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP nextcloud-vue#3385 @babel/preset-env 7.29.7->8.1.5 parked for Ruben
+- 2026-12-12T12:12:15Z MAJOR BUMP openregister#14766 node 22-bookworm-slim->25-bookworm-slim (exapps/flow-code-runner) parked for Ruben
 - 2026-12-12T12:12Z or-unit-U14 interfacing: PR 15037 files lib/Service/Object/DraftService.php (+DraftAccess, NewDraft; callers VersionsController, DraftFinder, DraftPromoter, DraftVersionRead) php interfacing 3+ 11.478%->11.464%, 5+ 1.564%->1.557%; skipped as cross-app public API: CredentialBrokerService::request, DeepLinkRegistrationEvent::register, RegisterService::findAll [skip ci]
