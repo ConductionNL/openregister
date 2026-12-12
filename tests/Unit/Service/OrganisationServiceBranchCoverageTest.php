@@ -6,6 +6,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -68,14 +70,18 @@ class OrganisationServiceBranchCoverageTest extends TestCase {
 		$propUserOrgs->setValue(null, []);
 
 		$this->service = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$this->appConfig,
-			$this->groupManager,
-			$this->userManager,
-			$this->logger
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->appConfig,
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -94,14 +100,18 @@ class OrganisationServiceBranchCoverageTest extends TestCase {
 			});
 
 		$service = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$appConfig,
-			$this->groupManager,
-			$this->userManager,
-			$this->logger
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $appConfig,
+				logger: $this->logger
+			)
 		);
 
 		$result = $service->getOrganisationSettingsOnly();
@@ -126,14 +136,18 @@ class OrganisationServiceBranchCoverageTest extends TestCase {
 			});
 
 		$service = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$appConfig,
-			$this->groupManager,
-			$this->userManager,
-			$this->logger
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $appConfig,
+				logger: $this->logger
+			)
 		);
 
 		$result = $service->getOrganisationSettingsOnly();

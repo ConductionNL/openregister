@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -84,14 +86,18 @@ class OrganisationServiceContextTest extends TestCase {
 		$this->session = $this->createMock(ISession::class);
 
 		$this->service = new OrganisationService(
-			$this->mapper,
-			$userSession,
-			$this->session,
-			$this->createMock(IConfig::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class)
+			organisationMapper: $this->mapper,
+			users: new OrganisationUserServices(
+				userSession: $userSession,
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end setUp()
 
@@ -138,14 +144,18 @@ class OrganisationServiceContextTest extends TestCase {
 			}
 		);
 		$service = new OrganisationService(
-			$mapper,
-			$this->createMock(IUserSession::class),
-			$this->session,
-			$this->createMock(IConfig::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class)
+			organisationMapper: $mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		$first = $service->findContextOrganisation(uuid: 'org-a');
@@ -202,14 +212,18 @@ class OrganisationServiceContextTest extends TestCase {
 	 */
 	private function serviceOver(OrganisationMapper $mapper): OrganisationService {
 		return new OrganisationService(
-			$mapper,
-			$this->createMock(IUserSession::class),
-			$this->session,
-			$this->createMock(IConfig::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class)
+			organisationMapper: $mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end serviceOver()
 
@@ -217,14 +231,18 @@ class OrganisationServiceContextTest extends TestCase {
 		$mapper = $this->createMock(OrganisationMapper::class);
 		$mapper->expects($this->never())->method('findByUuid');
 		$service = new OrganisationService(
-			$mapper,
-			$this->createMock(IUserSession::class),
-			$this->session,
-			$this->createMock(IConfig::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class)
+			organisationMapper: $mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		$this->assertNull($service->getActiveOrganisation());

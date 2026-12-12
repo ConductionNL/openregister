@@ -89,6 +89,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation;
+use OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget;
 use OCA\OpenRegister\Service\Object\SaveObject\UpdatePreparation;
 use OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
@@ -2344,7 +2346,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$healed = [];
-		$this->healNestedSaveTable(register: $call->register, schema: $call->schema, healed: $healed, depth: 0);
+		$this->healNestedSaveTable(target: new NestedHealTarget(register: $call->register, schema: $call->schema), healed: $healed);
 	}//end healNestedSaveTables()
 
 	/**
@@ -2352,10 +2354,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * A reference that does not resolve is skipped here; the save itself reports it.
 	 *
-	 * @param Register             $register The register.
-	 * @param Schema               $schema   The schema.
-	 * @param array<string, true>  $healed   The tables healed so far, by register and schema id.
-	 * @param int                  $depth    How far from the saved object's schema this one is.
+	 * @param NestedHealTarget    $target The register and schema, and how far from the saved object's schema they are.
+	 * @param array<string, true> $healed The tables healed so far, by register and schema id.
 	 *
 	 * @return void
 	 *
@@ -2364,32 +2364,32 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject. CascadeRules
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function healNestedSaveTable(Register $register, Schema $schema, array &$healed, int $depth): void {
-		$key = $register->getId() . '_' . $schema->getId();
-		if (isset($healed[$key]) === true || $depth > self::NESTED_HEAL_DEPTH) {
+	private function healNestedSaveTable(NestedHealTarget $target, array &$healed): void {
+		$key = $target->key();
+		if (isset($healed[$key]) === true || $target->depth > self::NESTED_HEAL_DEPTH) {
 			return;
 		}
 
 		$healed[$key] = true;
-		$this->objectEntityMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+		$this->objectEntityMapper->ensureTableForRegisterSchema(register: $target->register, schema: $target->schema);
 
-		foreach ($schema->getProperties() as $definition) {
+		foreach ($target->schema->getProperties() as $definition) {
 			if (self::isCascadingDefinition(definition: $definition) === false) {
 				continue;
 			}
 
-			$target = $definition;
+			$itemDefinition = $definition;
 			if ($definition['type'] === 'array') {
-				$target = CascadeRules::itemsDefinition(property: $definition);
+				$itemDefinition = CascadeRules::itemsDefinition(property: $definition);
 			}
 
-			if ($target === null || is_string($target['$ref'] ?? null) === false) {
+			if ($itemDefinition === null || is_string($itemDefinition['$ref'] ?? null) === false) {
 				continue;
 			}
 
 			try {
-				$registerRef = CascadeItem::register(definition: $target, parentRegister: $register->getId());
-				$schemaId = $this->resolveSchemaReference(reference: $target['$ref'], register: $registerRef);
+				$registerRef = CascadeItem::register(definition: $itemDefinition, parentRegister: $target->register->getId());
+				$schemaId = $this->resolveSchemaReference(reference: $itemDefinition['$ref'], register: $registerRef);
 				if ($schemaId === null || (is_int($registerRef) === false && is_string($registerRef) === false)) {
 					continue;
 				}
@@ -2400,7 +2400,7 @@ class SaveObject implements SaveObjectInterface {
 				continue;
 			}
 
-			$this->healNestedSaveTable(register: $nestedRegister, schema: $nestedSchema, healed: $healed, depth: $depth + 1);
+			$this->healNestedSaveTable(target: $target->nested(register: $nestedRegister, schema: $nestedSchema), healed: $healed);
 		}//end foreach
 	}//end healNestedSaveTable()
 
@@ -3708,9 +3708,7 @@ class SaveObject implements SaveObjectInterface {
 		// Prepare the object for creation (WITHOUT file processing yet).
 		$preparedObject = $this->prepareObjectForCreation(
 			objectEntity: $objectEntity,
-			schema: $call->schema,
-			payload: new ObjectPayload(data: $call->data, selfData: $call->selfData),
-			flags: $call->flags
+			creation: new ObjectCreation(schema: $call->schema, payload: new ObjectPayload(data: $call->data, selfData: $call->selfData), flags: $call->flags)
 		);
 
 		return $this->applyArchivalOnCreate(schema: $call->schema, preparedObject: $preparedObject);
@@ -3807,13 +3805,13 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Prepares an object for creation by applying all necessary transformations.
 	 *
-	 * @param ObjectEntity $objectEntity The object entity to prepare.
-	 * @param Schema $schema The schema of the object.
-	 * @param ObjectPayload $payload The object data and the @self metadata.
-	 * @param ObjectSaveFlags $flags The save flags: the explicit acting user for `@self.folder` access
-	 *                               checks (forwarded to setSelfMetadata), whether to stamp the system
-	 *                               identity even when a session exists, an explicit owner, such
-	 *                               as a draft's scope value (decision 195), and a trusted organisation.
+	 * @param ObjectEntity   $objectEntity The object entity to prepare.
+	 * @param ObjectCreation $creation     The schema of the object, the object data with its @self
+	 *                                     metadata, and the save flags: the explicit acting user for
+	 *                                     `@self.folder` access checks (forwarded to setSelfMetadata),
+	 *                                     whether to stamp the system identity even when a session
+	 *                                     exists, an explicit owner, such as a draft's scope value
+	 *                                     (decision 195), and a trusted organisation.
 	 *
 	 * @return ObjectEntity The prepared object entity.
 	 *
@@ -3829,12 +3827,10 @@ class SaveObject implements SaveObjectInterface {
 	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
 	 * over its arguments; there is nothing to inject.
 	 */
-	private function prepareObjectForCreation(
-		ObjectEntity $objectEntity,
-		Schema $schema,
-		ObjectPayload $payload,
-		ObjectSaveFlags $flags,
-	): ObjectEntity {
+	private function prepareObjectForCreation(ObjectEntity $objectEntity, ObjectCreation $creation): ObjectEntity {
+		$schema   = $creation->schema;
+		$payload  = $creation->payload;
+		$flags    = $creation->flags;
 		$data     = $payload->data;
 		$selfData = $payload->selfData;
 
