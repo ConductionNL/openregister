@@ -64,6 +64,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
 					'schema' => 'het schema',
 					"property '%s'" => "eigenschap '%s'",
 					"action '%s' in %s" => "actie '%s' in %s",
@@ -1969,4 +1970,69 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheAuthorizationAndLensRefusalsAreInEveryCatalogue()
+	/**
+	 * A view, map overview, report or duplicate-search refusal a controller returns
+	 * as 400 or 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAViewOrReportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Kanban view is missing kanban.groupByField'], 400));
+		$this->assertSame('De kanbanweergave mist kanban.groupByField', $out->getData()['error']);
+	}//end testAViewOrReportRefusalIsTranslated()
+
+	/**
+	 * The view, map overview, report and duplicate-search refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheViewAndReportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'calendar.endDateField must be a non-empty string when provided',
+			'Presentation gallery.cardSize must be small, medium or large',
+			'Kanban view is missing kanban.groupByField',
+			'Kanban view requires a register and schema in its query',
+			'Calendar view is missing calendar.dateField',
+			'Calendar view requires a register and schema in its query',
+			'A logged-in user is required to register a map overview',
+			'overviewKey is required to register a map overview',
+			'register and schema are required to register a map overview',
+			'register and schema are required to query map points',
+			'Give exactly one scope: objectIds, folderId or fileIds',
+			'`having` MUST name a metric, e.g. having[count][gt]=10',
+			'avg cannot be combined across registers; ask for sum and count instead',
+			'`from` MUST be an ISO-8601 date or datetime',
+			'`to` MUST be an ISO-8601 date or datetime',
+			'A report section MUST have a register and a schema, its own or the template\'s `dataSource`.',
+			'A report template MUST carry a non-empty `sections` array.',
+			'The metric expression is empty',
+			'The metric expression ends where a value was expected',
+			'DATEDIFF needs two date fields',
+			'DATEDIFF takes its unit quoted, as \'days\'',
+			'COUNT needs a quoted value after = or !=',
+			'Dashboard MUST carry a `widgets` array.',
+			'DATEDIFF is not available here',
+			'`dateRange.to` MUST NOT precede `dateRange.from`',
+			'`thresholds` MUST be a list of {min?, level}',
+			'Every threshold MUST name a `level`',
+			'A report-template report needs options with a templateId.',
+			'options.templateId is required for a report-template report.',
+			'_presentation must be a presentation object',
+			'`dateRange` ({from, to}) or `year` is required',
+			'`register` and `year` (YYYY) are required',
+			'folderId must be a folder id',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheViewAndReportRefusalsAreInEveryCatalogue()
 }//end class
