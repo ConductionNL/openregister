@@ -660,6 +660,9 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 *
+	 * @no-admin-idor-exempt Guarded per read: AggregationBatch answers each read through AggregationController's own value/grouped/timeseries
+	 *   action as the same caller, so every read keeps its validation, RBAC and multitenancy; the batch adds no access of its own.
 	 */
 	#[Sheddable]
 	public function batch(): JSONResponse {

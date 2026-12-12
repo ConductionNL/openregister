@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
@@ -324,6 +325,40 @@ class SyncRecordResolverTest extends TestCase {
 				$this->assertSame(422, $refused->status);
 			}
 		}
+	}
+
+	public function testAHarvestedItemThatCannotBeMappedIsRefused422AndNothingIsWritten(): void {
+		$this->objects->method('find')->willReturn($this->local());
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->mappings->method('find')->willThrowException(new DoesNotExistException('mapping 8 gone'));
+		$this->objects->expects($this->never())->method('saveObject');
+
+		try {
+			$this->resolver->resolve($this->source(), $this->conflict(), ['action' => 'use-harvested'], 'alice', false);
+			$this->fail('Expected a refusal');
+		} catch (ResolutionRefused $refused) {
+			$this->assertSame(422, $refused->status);
+			$this->assertSame('The harvested item cannot be mapped: mapping 8 gone', $refused->getMessage());
+		}
+	}
+
+	public function testAMergeTakingAFieldTheHarvestedItemLacksDropsIt(): void {
+		$this->objects->method('find')->willReturn($this->local());
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->mapsTo(['title' => 'Harvested title']);
+		$this->objects->expects($this->once())->method('saveObject')
+			->with(['title' => 'Harvested title', 'status' => 'draft', 'sourceId' => 'ext-1'])
+			->willReturn($this->local());
+
+		$record = $this->resolver->resolve(
+			$this->source(),
+			$this->conflict(),
+			['action' => 'merge', 'fields' => ['title' => 'harvested', 'note' => 'harvested']],
+			'alice',
+			false
+		);
+
+		$this->assertSame(SyncRecordStatus::IMPORTED, $record->getStatus());
 	}
 
 	public function testUseHarvestedOnADeletedObjectNeedsTheCreateRightAndCreates(): void {
