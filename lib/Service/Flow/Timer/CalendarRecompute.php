@@ -46,6 +46,7 @@ namespace OCA\OpenRegister\Service\Flow\Timer;
 
 use OCA\OpenRegister\Db\FlowTimer;
 use DateTimeImmutable;
+use DateTimeInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -123,11 +124,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 */
 	public function recompute(CalendarBatch $batch): array {
 		if ($this->alreadyRan(slug: $batch->slug, version: $batch->version) === true) {
-			$this->logger->info(
-				sprintf('[CalendarRecompute] %s version %s has already been recomputed; skipping', $batch->slug, $batch->version)
-			);
-
-			return ['examined' => 0, 'moved' => 0, 'unchanged' => 0, 'unresolvable' => 0, 'deferred' => 0, 'skipped' => true];
+			return $this->skipped(batch: $batch);
 		}
 
 		$counts = ['examined' => 0, 'moved' => 0, 'unchanged' => 0, 'unresolvable' => 0, 'deferred' => 0, 'skipped' => false];
@@ -142,6 +139,21 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 
 		return $counts;
 	}//end recompute()
+
+	/**
+	 * The counts of a batch whose calendar version has already been recomputed.
+	 *
+	 * @param CalendarBatch $batch The batch.
+	 *
+	 * @return array{examined: int, moved: int, unchanged: int, unresolvable: int, deferred: int, skipped: bool} All zero, skipped.
+	 */
+	private function skipped(CalendarBatch $batch): array {
+		$this->logger->info(
+			sprintf('[CalendarRecompute] %s version %s has already been recomputed; skipping', $batch->slug, $batch->version)
+		);
+
+		return ['examined' => 0, 'moved' => 0, 'unchanged' => 0, 'unresolvable' => 0, 'deferred' => 0, 'skipped' => true];
+	}//end skipped()
 
 	/**
 	 * Log what one batch did.
@@ -248,17 +260,9 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 		} catch (Throwable $e) {
 			// One timer that cannot be superseded must not abandon the rest:
 			// the batch is thousands of other people's deadlines.
-			$this->logger->error(
-				sprintf(
-					'[CalendarRecompute] timer %s could not be superseded for %s: %s',
-					(string)$timer->getUuid(),
-					$batch->slug,
-					$e->getMessage()
-				)
-			);
-
+			$this->logger->error($this->failureLine(timer: $timer, why: sprintf('superseded for %s: %s', $batch->slug, $e->getMessage())));
 			return 'unresolvable';
-		}//end try
+		}
 	}//end superseded()
 
 	/**
@@ -282,34 +286,53 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 		}
 
 		try {
-			$calendar = $this->sources->calendars->resolve(
-				calendarSlug: $timer->getCalendarSlug(),
-				organisation: $timer->getOrganisation()
-			);
-
-			$remaining = ((float)$timer->getBudgetValue() - (float)$timer->getConsumedValue());
-
-			return $this->sources->calculator->add(
-				addition: new SlaAddition(
-					start: DateTimeImmutable::createFromInterface($runningSince),
-					value: max(0.0, $remaining),
-					unit: (string)$timer->getBudgetUnit(),
-					calendar: $calendar
-				)
-			)->getTimestamp();
+			return $this->project(timer: $timer, runningSince: $runningSince);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[CalendarRecompute] timer %s could not be projected against %s: %s',
-					(string)$timer->getUuid(),
-					$slug,
-					$e->getMessage()
-				)
-			);
-
+			$this->logger->warning($this->failureLine(timer: $timer, why: sprintf('projected against %s: %s', $slug, $e->getMessage())));
 			return null;
-		}//end try
+		}
 	}//end projectedFireAt()
+
+	/**
+	 * The fire moment of a running timer: its start plus its remaining budget,
+	 * counted in its own unit against its own calendar.
+	 *
+	 * @param FlowTimer         $timer        The timer.
+	 * @param DateTimeInterface $runningSince When its budget started running.
+	 *
+	 * @return int The projected timestamp.
+	 *
+	 * @throws Throwable When the calendar cannot be resolved or the addition fails.
+	 */
+	private function project(FlowTimer $timer, DateTimeInterface $runningSince): int {
+		$calendar = $this->sources->calendars->resolve(
+			calendarSlug: $timer->getCalendarSlug(),
+			organisation: $timer->getOrganisation()
+		);
+
+		$remaining = ((float)$timer->getBudgetValue() - (float)$timer->getConsumedValue());
+
+		return $this->sources->calculator->add(
+			addition: new SlaAddition(
+				start: DateTimeImmutable::createFromInterface($runningSince),
+				value: max(0.0, $remaining),
+				unit: (string)$timer->getBudgetUnit(),
+				calendar: $calendar
+			)
+		)->getTimestamp();
+	}//end project()
+
+	/**
+	 * The log line for one timer that could not be handled.
+	 *
+	 * @param FlowTimer $timer The timer.
+	 * @param string    $why   What could not be done to it, against which calendar, and why.
+	 *
+	 * @return string The line.
+	 */
+	private function failureLine(FlowTimer $timer, string $why): string {
+		return sprintf('[CalendarRecompute] timer %s could not be %s', (string)$timer->getUuid(), $why);
+	}//end failureLine()
 
 	/**
 	 * The app-config key holding the last recomputed version of one calendar.
