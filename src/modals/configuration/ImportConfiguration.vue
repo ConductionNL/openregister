@@ -409,25 +409,45 @@ import {
  */
 async function importDiscovered(result) {
 	if (result.repository) {
-		const [owner, repo] = result.repository.split('/')
-		await configurationStore.importFromGitHub({
-			owner,
-			repo,
-			path: result.path,
-			branch: result.ref || 'main',
-			syncEnabled: true,
-			syncInterval: 24,
-		})
+		await configurationStore.importFromGitHub(gitHubImportOf(result))
 		return
 	}
-	await configurationStore.importFromGitLab({
+	await configurationStore.importFromGitLab(gitLabImportOf(result))
+}
+
+/**
+ * The GitHub import of a discovered configuration: its repository, path and ref (main by default), synced daily.
+ *
+ * @param {object} result The discovered configuration, with `owner/repo` in its repository
+ * @return {object} The parameters of configurationStore.importFromGitHub
+ */
+function gitHubImportOf(result) {
+	const [owner, repo] = result.repository.split('/')
+	return {
+		owner,
+		repo,
+		path: result.path,
+		branch: result.ref || 'main',
+		syncEnabled: true,
+		syncInterval: 24,
+	}
+}
+
+/**
+ * The GitLab import of a discovered configuration: its project, path and ref (main by default), synced daily.
+ *
+ * @param {object} result The discovered configuration, with a namespace and project
+ * @return {object} The parameters of configurationStore.importFromGitLab
+ */
+function gitLabImportOf(result) {
+	return {
 		namespace: result.namespace,
 		project: result.project,
 		path: result.path,
 		ref: result.ref || 'main',
 		syncEnabled: true,
 		syncInterval: 24,
-	})
+	}
 }
 
 /**
@@ -561,18 +581,7 @@ export default {
 		 * @spec exclude On-mount fetch of masked api-token presence to toggle UI warnings; modal init plumbing.
 		 */
 		async checkTokenAvailability() {
-			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/settings/api-tokens'),
-				)
-				// Check if tokens exist and are not empty strings
-				// The backend returns masked tokens, so we just check if they exist
-				this.hasGithubToken = isSetToken(response.data.github_token)
-				this.hasGitlabToken = isSetToken(response.data.gitlab_token)
-			} catch {
-				// Assume no tokens if check fails
-				this.hasGithubToken = false
-				this.hasGitlabToken = false
+			if (!(await readTokenPresence(this))) {
 				return
 			}
 
@@ -594,20 +603,7 @@ export default {
 		async verifySavedToken(service) {
 			const has = service === 'github' ? 'hasGithubToken' : 'hasGitlabToken'
 			const refusal = service + 'TokenRefusal'
-			let answer
-			try {
-				const response = await axios.post(
-					generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
-					{},
-				)
-				answer = response.data
-			} catch (error) {
-				if (error?.response?.status !== 400) {
-					return
-				}
-				answer = error.response.data
-			}
-
+			const answer = await tokenTestAnswer(service)
 			if (answer?.success === false) {
 				this[has] = false
 				this[refusal] = refusalReason(answer.message)
@@ -670,12 +666,7 @@ export default {
 		 * @spec exclude Discover-tab search handler delegating to configurationStore.discoverConfigurations; UI search plumbing.
 		 */
 		async searchConfigurations() {
-			this.searchLoading = true
-			this.hasSearched = true
-			this.error = null
-			this.searchError = null
-			this.searchResults = []
-
+			beginSearch(this)
 			try {
 				this.searchResults = await configurationStore.discoverConfigurations(
 					this.searchSource,
@@ -698,19 +689,9 @@ export default {
 
 			try {
 				await importDiscovered(result)
-
-				this.successMessage = t('openregister', 'Configuration imported successfully')
-				this.success = true
-				// Refresh all lists to show newly imported entities
-				await refreshImportedLists()
-				setTimeout(() => this.closeModal(), 1500)
+				await completeImport(this, t('openregister', 'Configuration imported successfully'))
 			} catch (error) {
-				// Don't show error if configuration already exists (UI shows this visually)
-				const errorMessage =
-					error.message || t('openregister', 'Failed to import configuration')
-				if (!errorMessage.includes('already exists')) {
-					this.error = errorMessage
-				}
+				showDiscoveredImportFailure(this, error)
 				// Always refresh all lists to update UI
 				await refreshImportedLists()
 			} finally {
@@ -757,8 +738,7 @@ export default {
 		clearRepositoryChoice() {
 			this.branches = []
 			this.selectedBranch = null
-			this.configFiles = []
-			this.selectedFile = null
+			clearFileChoice(this)
 		},
 
 		/**
@@ -809,19 +789,27 @@ export default {
 
 			this.loading = true
 			this.error = null
-			this.configFiles = []
-			this.selectedFile = null
+			clearFileChoice(this)
 
 			try {
-				this.configFiles = await configurationStore.getConfigurationFiles(
-					this.repoSource.toLowerCase(),
-					this.branchParams(),
-				)
+				this.configFiles = await this.requestConfigurationFiles()
 			} catch (error) {
 				this.error = error.message || t('openregister', 'Failed to fetch configuration files')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Ask the chosen source for the configuration files on the selected branch.
+		 *
+		 * @return {Promise<Array<object>>} The configuration files
+		 */
+		requestConfigurationFiles() {
+			return configurationStore.getConfigurationFiles(
+				this.repoSource.toLowerCase(),
+				this.branchParams(),
+			)
 		},
 
 		/**
@@ -833,17 +821,9 @@ export default {
 
 			try {
 				const message = await this.importFromTab()
-				if (message === false) {
-					return
+				if (message !== false) {
+					await completeImport(this, message)
 				}
-				if (message) {
-					this.successMessage = message
-				}
-
-				this.success = true
-				// Refresh all lists to show newly imported entities
-				await refreshImportedLists()
-				setTimeout(() => this.closeModal(), 1500)
 			} catch (error) {
 				this.error = error.message || t('openregister', 'Failed to import configuration')
 			} finally {
@@ -880,21 +860,16 @@ export default {
 		 */
 		async importFromRepository() {
 			const params = {
+				...this.branchParams(),
 				path: this.selectedFile.path,
 				syncEnabled: this.syncEnabled,
 				syncInterval: parseInt(this.syncInterval),
 			}
 
 			if (this.repoSource === 'GitHub') {
-				await configurationStore.importFromGitHub({
-					...this.branchParams(),
-					...params,
-				})
+				await configurationStore.importFromGitHub(params)
 			} else {
-				await configurationStore.importFromGitLab({
-					...this.branchParams(),
-					...params,
-				})
+				await configurationStore.importFromGitLab(params)
 			}
 		},
 
@@ -1001,6 +976,104 @@ export default {
 			return response.data
 		},
 	},
+}
+
+/**
+ * Read which forge tokens the settings hold; when they cannot be read, assume none.
+ *
+ * @param {object} modal The import modal
+ * @return {Promise<boolean>} True when the settings were read
+ */
+async function readTokenPresence(modal) {
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/settings/api-tokens'),
+		)
+		modal.hasGithubToken = isSetToken(response.data.github_token)
+		modal.hasGitlabToken = isSetToken(response.data.gitlab_token)
+		return true
+	} catch {
+		modal.hasGithubToken = false
+		modal.hasGitlabToken = false
+		return false
+	}
+}
+
+/**
+ * What the test of a saved forge token answered: the answer of a passed test or
+ * of a refusal (HTTP 400), nothing when the test could not be run.
+ *
+ * @param {string} service 'github' or 'gitlab'
+ * @return {Promise<object|undefined>} The answer
+ */
+async function tokenTestAnswer(service) {
+	try {
+		const response = await axios.post(
+			generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
+			{},
+		)
+		return response.data
+	} catch (error) {
+		return error?.response?.status === 400 ? error.response.data : undefined
+	}
+}
+
+/**
+ * Show a running search with no results and no error yet.
+ *
+ * @param {object} modal The import modal
+ * @return {void}
+ */
+function beginSearch(modal) {
+	modal.searchLoading = true
+	modal.hasSearched = true
+	modal.error = null
+	modal.searchError = null
+	modal.searchResults = []
+}
+
+/**
+ * Show an import as done: its message when there is one, the refreshed lists,
+ * and close the modal after a moment.
+ *
+ * @param {object} modal The import modal
+ * @param {string|undefined} message The success message, or nothing to keep the current one
+ * @return {Promise<void>}
+ */
+async function completeImport(modal, message) {
+	if (message) {
+		modal.successMessage = message
+	}
+	modal.success = true
+	// Refresh all lists to show newly imported entities
+	await refreshImportedLists()
+	setTimeout(() => modal.closeModal(), 1500)
+}
+
+/**
+ * Show why a discovered configuration did not import, except that it already
+ * exists: the result card shows that.
+ *
+ * @param {object} modal The import modal
+ * @param {Error} error What the import threw
+ * @return {void}
+ */
+function showDiscoveredImportFailure(modal, error) {
+	const errorMessage = error.message || t('openregister', 'Failed to import configuration')
+	if (!errorMessage.includes('already exists')) {
+		modal.error = errorMessage
+	}
+}
+
+/**
+ * Forget the configuration files of the previous branch.
+ *
+ * @param {object} modal The import modal
+ * @return {void}
+ */
+function clearFileChoice(modal) {
+	modal.configFiles = []
+	modal.selectedFile = null
 }
 
 /**

@@ -49,41 +49,114 @@ export function policyFor(updateExisting) {
  */
 export function planRows(plan) {
 	const schemas = plan?.proposal?.schemas || {}
-	const tableBySlug = {}
+	const context = { plan, schemas, links: linkColumnsByTable(plan, schemas) }
+	const order = plan?.order || Object.keys(schemas)
+	return [...order.map((table) => newTableRow(context, table)), ...historyRows(plan, schemas)]
+}
+
+/**
+ * The source table of each proposed schema, keyed by the schema's slug.
+ *
+ * @param {object} schemas The proposed schemas, keyed by source table
+ * @return {object} The source table per schema slug
+ */
+function tableBySlug(schemas) {
+	const tables = {}
 	for (const [table, schema] of Object.entries(schemas)) {
-		tableBySlug[schema.slug] = table
+		tables[schema.slug] = table
 	}
+	return tables
+}
+
+/**
+ * The link fields of each source table: the columns that become a relation.
+ *
+ * @param {object|null} plan The plan
+ * @param {object} schemas The proposed schemas, keyed by source table
+ * @return {object} The link columns per source table
+ */
+function linkColumnsByTable(plan, schemas) {
+	const tables = tableBySlug(schemas)
 	const links = {}
 	for (const relation of plan?.proposal?.relations || []) {
-		const table = tableBySlug[relation.schema]
-		if (table === undefined) {
-			continue
+		const table = tables[relation.schema]
+		if (table !== undefined) {
+			links[table] = [...(links[table] || []), linkColumn(schemas[table], relation)]
 		}
-		const columns = schemas[table].columns || {}
-		const column = Object.keys(columns).find((name) => columns[name] === relation.property) || relation.property
-		links[table] = [...(links[table] || []), column]
 	}
-	const order = plan?.order || Object.keys(schemas)
-	const history = Object.entries(plan?.history || {}).map(([table, entry]) => ({
+	return links
+}
+
+/**
+ * The source column a relation was read from, or the relation's property when no column maps to it.
+ *
+ * @param {object} schema The proposed schema of the table
+ * @param {object} relation The proposed relation
+ * @return {string} The column name
+ */
+function linkColumn(schema, relation) {
+	const columns = schema.columns || {}
+	return Object.keys(columns).find((name) => columns[name] === relation.property) || relation.property
+}
+
+/**
+ * The step 2 row of one table that becomes a new type.
+ *
+ * @param {{plan: object, schemas: object, links: object}} context The plan, its schemas and the link columns per table
+ * @param {string} table The source table
+ * @return {object} The row
+ */
+function newTableRow(context, table) {
+	return {
+		table,
+		type: context.schemas[table]?.title || table,
+		isNew: true,
+		rows: context.plan?.tables?.[table] || 0,
+		links: context.links[table] || [],
+		attachments: attachmentsOf(context.plan, table),
+	}
+}
+
+/**
+ * The attachments a table holds: how many and their total size.
+ *
+ * @param {object|null} plan The plan
+ * @param {string} table The source table
+ * @return {{count: number, bytes: number}} The attachments
+ */
+function attachmentsOf(plan, table) {
+	const attachments = plan?.attachments?.[table]
+	return { count: attachments?.count || 0, bytes: attachments?.bytes || 0 }
+}
+
+/**
+ * The step 2 rows of the history tables, which become the audit trail of their parent.
+ *
+ * @param {object|null} plan The plan
+ * @param {object} schemas The proposed schemas, keyed by source table
+ * @return {Array<object>} One row per history table
+ */
+function historyRows(plan, schemas) {
+	return Object.entries(plan?.history || {}).map(([table, entry]) => ({
 		table,
 		type: '',
 		isNew: false,
 		rows: entry.rows || 0,
 		links: [],
 		attachments: { count: 0, bytes: 0 },
-		historyOf: schemas[entry.parent]?.title || entry.parent,
+		historyOf: historyParent(schemas, entry),
 	}))
-	return [...order.map((table) => ({
-		table,
-		type: schemas[table]?.title || table,
-		isNew: true,
-		rows: plan?.tables?.[table] || 0,
-		links: links[table] || [],
-		attachments: {
-			count: plan?.attachments?.[table]?.count || 0,
-			bytes: plan?.attachments?.[table]?.bytes || 0,
-		},
-	})), ...history]
+}
+
+/**
+ * The type a history table's rows belong to: its parent's title, or the parent table.
+ *
+ * @param {object} schemas The proposed schemas, keyed by source table
+ * @param {object} entry The history entry of the plan
+ * @return {string} The parent
+ */
+function historyParent(schemas, entry) {
+	return schemas[entry.parent]?.title || entry.parent
 }
 
 /**
@@ -97,52 +170,70 @@ export function planRows(plan) {
 export function jobTables(plan, job) {
 	const done = {}
 	for (const row of tableOutcomes(job)) {
-		if (row.pass !== 'rows') {
-			continue
+		if (row.pass === 'rows') {
+			done[row.table] = row
 		}
-		done[row.table] = row
 	}
 	let runningGiven = isFinished(job)
 	return (plan?.order || []).map((table) => {
-		const row = done[table]
-		if (row !== undefined) {
-			return {
-				table,
-				status: 'done',
-				records: row.created + row.updated,
-				failed: row.refused + row.failed,
-				files: row.files,
-				filesTooLarge: row.filesTooLarge,
-				filesNotWritten: row.filesSkipped - row.filesTooLarge,
-			}
+		if (done[table] !== undefined) {
+			return doneTableRow(table, done[table])
 		}
 		const status = runningGiven ? 'waiting' : 'running'
 		runningGiven = true
-		return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
-	}).concat(historyOutcomes(plan, job, runningGiven))
+		return pendingRow(table, status)
+	}).concat(historyOutcomes(plan, { job, pending: runningGiven ? 'waiting' : 'running' }))
+}
+
+/**
+ * The status row of a table the job has written.
+ *
+ * @param {string} table The source table
+ * @param {object} row Its outcome, as tableOutcomes reads it
+ * @return {object} The status row
+ */
+function doneTableRow(table, row) {
+	return {
+		table,
+		status: 'done',
+		records: row.created + row.updated,
+		failed: row.refused + row.failed,
+		files: row.files,
+		filesTooLarge: row.filesTooLarge,
+		filesNotWritten: row.filesSkipped - row.filesTooLarge,
+	}
+}
+
+/**
+ * The status row of a table the job has not written yet.
+ *
+ * @param {string} table The source table
+ * @param {string} status `running` or `waiting`
+ * @return {object} The status row
+ */
+function pendingRow(table, status) {
+	return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
 }
 
 /**
  * The outcome of each history table: its rows become audit trail entries on the parent's records.
  *
  * @param {object|null} plan The plan.
- * @param {object|null} job The job.
- * @param {boolean} anyRunning Whether a table before it is still running.
+ * @param {{job: object|null, pending: string}} progress The job, and the status of a history table it has not written yet.
  * @return {Array<object>} One row per history table
  */
-function historyOutcomes(plan, job, anyRunning) {
+function historyOutcomes(plan, progress) {
 	const schemas = plan?.proposal?.schemas || {}
 	const written = {}
-	for (const row of job?.report?.history || []) {
+	for (const row of progress.job?.report?.history || []) {
 		written[row.table] = row
 	}
 	return Object.entries(plan?.history || {}).map(([table, entry]) => {
 		const row = written[table]
-		const historyOf = schemas[entry.parent]?.title || entry.parent
-		if (row === undefined) {
-			return { table, status: isFinished(job) || anyRunning ? 'waiting' : 'running', records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
-		}
-		return { table, status: 'done', records: row.entries ?? 0, failed: row.skipped ?? 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
+		const outcome = row === undefined
+			? pendingRow(table, progress.pending)
+			: { ...pendingRow(table, 'done'), records: row.entries ?? 0, failed: row.skipped ?? 0 }
+		return { ...outcome, historyOf: historyParent(schemas, entry) }
 	})
 }
 
@@ -196,18 +287,26 @@ export const FINISHED_STATES = ['completed', 'failed', 'cancelled']
  * @return {Array<object>} One row per table and pass
  */
 export function tableOutcomes(job) {
-	return (job?.report?.tables || []).map((table) => ({
-		table: table.table,
-		pass: table.pass,
-		created: table.created ?? 0,
-		updated: table.updated ?? 0,
-		skipped: table.skipped ?? 0,
-		refused: table.refused ?? 0,
-		failed: table.failed ?? 0,
-		files: table.files ?? 0,
-		filesSkipped: table.filesSkipped ?? 0,
-		filesTooLarge: table.filesTooLarge ?? 0,
-	}))
+	return (job?.report?.tables || []).map(tableOutcome)
+}
+
+/**
+ * The counters of one table's outcome that default to zero, in the order the outcome lists them.
+ */
+const OUTCOME_COUNTS = ['created', 'updated', 'skipped', 'refused', 'failed', 'files', 'filesSkipped', 'filesTooLarge']
+
+/**
+ * One table's outcome, every counter defaulting to zero.
+ *
+ * @param {object} table The table as the job report lists it
+ * @return {object} The outcome
+ */
+function tableOutcome(table) {
+	const outcome = { table: table.table, pass: table.pass }
+	for (const count of OUTCOME_COUNTS) {
+		outcome[count] = table[count] ?? 0
+	}
+	return outcome
 }
 
 /**
