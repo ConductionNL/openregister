@@ -11,7 +11,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Nextcloud Contacts IContactsMenuProvider backend — covered by PHPUnit
 TBD - created by archiving change contacts-actions. Update Purpose after archive.
 
 The capability now also covers the inbound+management surface added by `retrofit-2026-05-24-contacts-actions` (REQ-010..REQ-014): per-object contact-link CRUD via dual storage, reverse lookup, match-API deep-link enrichment, the `ContactsProvider` integration-registry adapter, and the `ContactsTab` frontend tab with graceful 501 degradation.
@@ -28,6 +27,7 @@ The app MUST implement `OCP\Contacts\ContactsMenu\IProvider` as `ContactsMenuPro
 - **AND** the provider SHALL call `ContactMatchingService::matchContact()` with the extracted metadata
 
 #### Scenario: Provider registration in Application
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the `Application::register()` method in `lib/AppInfo/Application.php`
 - **WHEN** the app boots
 - **THEN** `$context->registerContactsMenuProvider(ContactsMenuProvider::class)` SHALL be called
@@ -38,6 +38,7 @@ The app MUST implement `OCP\Contacts\ContactsMenu\IProvider` as `ContactsMenuPro
 A shared `ContactMatchingService` SHALL match contact metadata (email, name, organization) to OpenRegister objects across all registers and schemas. The service is the core matching engine used by both the contacts-actions provider and the mail-sidebar integration.
 
 #### Scenario: Match by email address
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a contact with email address `jan.devries@gemeente.nl`
 - **AND** an OpenRegister object in schema "Medewerkers" has a property `email` with value `jan.devries@gemeente.nl`
 - **WHEN** `ContactMatchingService::matchByEmail('jan.devries@gemeente.nl')` is called
@@ -52,6 +53,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 - **AND** the matching SHALL be secondary to email matching (email is the primary key)
 
 #### Scenario: Match by organization
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a contact with organization field `Gemeente Tilburg`
 - **AND** an OpenRegister object in schema "Organisaties" has a property `naam` with value `Gemeente Tilburg`
 - **WHEN** `ContactMatchingService::matchByOrganization('Gemeente Tilburg')` is called
@@ -59,6 +61,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 - **AND** the results SHALL be returned alongside person matches, tagged with match type `organization`
 
 #### Scenario: Combined matching via matchContact
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a contact entry with email `jan@example.nl`, name `Jan de Vries`, and organization `Gemeente Tilburg`
 - **WHEN** `ContactMatchingService::matchContact(email: 'jan@example.nl', name: 'Jan de Vries', organization: 'Gemeente Tilburg')` is called
 - **THEN** the service SHALL execute email matching first (highest confidence)
@@ -78,6 +81,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 The `ContactMatchingService` MUST cache entity lookup results in APCu to ensure the contacts menu popup renders within the 200ms performance budget.
 
 #### Scenario: Cache hit for repeated email lookup
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a previous call to `matchByEmail('jan@example.nl')` returned 3 matches
 - **AND** the cache TTL (60 seconds) has not expired
 - **WHEN** `matchByEmail('jan@example.nl')` is called again
@@ -85,12 +89,14 @@ The `ContactMatchingService` MUST cache entity lookup results in APCu to ensure 
 - **AND** the response time SHALL be under 10ms
 
 #### Scenario: Cache miss triggers database query
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** no cached result exists for `info@bedrijf.nl`
 - **WHEN** `matchByEmail('info@bedrijf.nl')` is called
 - **THEN** the service SHALL query OpenRegister objects via `ObjectService::searchObjects()`
 - **AND** the result SHALL be stored in APCu with key prefix `or_contact_match_` and TTL 60 seconds
 
 #### Scenario: Cache invalidation on object save
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an OpenRegister object with email `jan@example.nl` is updated
 - **WHEN** `ObjectService::saveObject()` completes
 - **THEN** the service SHALL invalidate the APCu cache entry for `jan@example.nl`
@@ -111,6 +117,7 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
   - `setPriority(10)`
 
 #### Scenario: URL template placeholder resolution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an action URL template `"/apps/openregister/#/objects?email={contactEmail}&name={contactName}&entity={entityId}"`
 - **AND** the contact has email `jan@example.nl`, name `Jan de Vries`, and a matched entity with UUID `550e8400-e29b-41d4-a716-446655440000`
 - **WHEN** the URL template is resolved
@@ -124,6 +131,7 @@ The `ContactsMenuProvider` MUST query the action registry for actions with `cont
 - **AND** a default "View in OpenRegister" action SHALL be added linking to the matched entity's detail page
 
 #### Scenario: Multiple matched entities produce multiple action sets
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a contact matches 2 OpenRegister entities (one person, one organization)
 - **AND** there are 2 actions registered for `context: "contact"`
 - **WHEN** actions are injected
@@ -152,6 +160,7 @@ When a contact matches OpenRegister entities, the provider MUST add a summary ac
 A new API endpoint SHALL provide programmatic access to the contact matching service, enabling reuse by the mail-sidebar change and external integrations.
 
 #### Scenario: Match by email via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user
 - **WHEN** `GET /api/contacts/match?email=jan@example.nl` is called
 - **THEN** the response SHALL return HTTP 200 with a JSON body containing:
@@ -160,17 +169,20 @@ A new API endpoint SHALL provide programmatic access to the contact matching ser
   - `cached`: boolean indicating whether the result was served from cache
 
 #### Scenario: Match by name and email via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user
 - **WHEN** `GET /api/contacts/match?email=jan@example.nl&name=Jan+de+Vries` is called
 - **THEN** the response SHALL combine email and name matches, deduplicated by UUID
 - **AND** email matches SHALL have higher confidence than name matches
 
 #### Scenario: Match by organization via API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user
 - **WHEN** `GET /api/contacts/match?organization=Gemeente+Tilburg` is called
 - **THEN** the response SHALL return organization-type entity matches
 
 #### Scenario: Unauthenticated request returns 401
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** no authentication credentials
 - **WHEN** `GET /api/contacts/match?email=jan@example.nl` is called
 - **THEN** the response SHALL be HTTP 401 Unauthorized
@@ -180,12 +192,14 @@ A new API endpoint SHALL provide programmatic access to the contact matching ser
 When generating action URLs for matched entities, the provider MUST use `DeepLinkRegistryService::resolveUrl()` to determine the best URL for each entity, preferring consuming app deep links over raw OpenRegister URLs.
 
 #### Scenario: Deep link to consuming app
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a matched entity in schema "Zaken" with a deep link registered by Procest
 - **WHEN** the default "View in OpenRegister" action URL is generated
 - **THEN** the URL SHALL point to the Procest route (e.g., `/apps/procest/#/zaken/{uuid}`) instead of the OpenRegister generic view
 - **AND** the action icon SHALL use Procest's app icon via `DeepLinkRegistryService::resolveIcon()`
 
 #### Scenario: No deep link falls back to OpenRegister
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a matched entity in a schema with no deep link registered
 - **WHEN** the action URL is generated
 - **THEN** the URL SHALL point to the OpenRegister object detail view
@@ -196,6 +210,7 @@ When generating action URLs for matched entities, the provider MUST use `DeepLin
 The deep link registry URL templates MUST be extended to support contact-specific placeholder variables beyond the existing object placeholders.
 
 #### Scenario: Contact placeholders in URL templates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a deep link URL template `"/apps/crm/#/contacts/{contactEmail}/cases"`
 - **WHEN** resolved for a contact with email `jan@example.nl`
 - **THEN** `{contactEmail}` SHALL be replaced with `jan%40example.nl` (URL-encoded)
@@ -219,11 +234,13 @@ All user-visible strings in the `ContactsMenuProvider` and `ContactMatchingServi
 - **THEN** the label SHALL use Dutch translations (e.g., "3 zaken, 1 lead, 5 documenten")
 
 #### Scenario: Default action label is translated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the default "View in OpenRegister" action
 - **WHEN** rendered for a Dutch user
 - **THEN** the label SHALL be "Bekijk in OpenRegister"
 
 #### Scenario: API error messages are translated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a failed contact matching API call
 - **WHEN** the error response is generated
 - **THEN** error messages SHALL use `IL10N::t()` for translation
@@ -256,6 +273,7 @@ The supporting service methods on `ContactService`:
 - `findUserAddressbook()` — returns the first addressbook from `CardDavBackend::getAddressBooksForUser('principals/users/{uid}')`, or `null` if the user has none.
 
 #### Scenario: List contacts for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an OpenRegister object `obj-uuid-1` with two linked vCard contacts
 - **WHEN** a `GET /api/objects/register-slug/schema-slug/obj-uuid-1/contacts` is made
@@ -263,6 +281,7 @@ The supporting service methods on `ContactService`:
 - **AND** each entry SHALL carry the link-row fields plus `phone`, `org`, and `avatarUrl` resolved from the vCard (with `null` values when the vCard or any of those fields is unavailable)
 
 #### Scenario: Link an existing contact
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an existing vCard at `(addressbookId=3, contactUri='jan.vcf')`
 - **WHEN** a `POST /api/objects/.../contacts` is made with body `{ "addressbookId": 3, "contactUri": "jan.vcf", "role": "applicant" }`
@@ -271,6 +290,7 @@ The supporting service methods on `ContactService`:
 - **AND** the response SHALL be HTTP 201 with the serialised link
 
 #### Scenario: Create a new contact and link it
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an authenticated user with at least one addressbook
 - **WHEN** a `POST /api/objects/.../contacts` is made with body `{ "fullName": "Jan de Vries", "email": "jan@example.nl", "role": "handler" }`
@@ -279,18 +299,21 @@ The supporting service methods on `ContactService`:
 - **AND** the response SHALL be HTTP 201
 
 #### Scenario: Neither link-data nor create-data supplied
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an authenticated user
 - **WHEN** a `POST /api/objects/.../contacts` is made with body `{ "role": "advisor" }`
 - **THEN** the controller SHALL return HTTP 400 with body `{ "error": "Either addressbookId+contactUri or fullName is required" }`
 
 #### Scenario: Object not found
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a request with a register/schema/id triple that resolves to no object
 - **WHEN** any of `index`, `create`, `update`, or `destroy` is invoked
 - **THEN** the response SHALL be HTTP 404 with body `{ "error": "Object not found" }`
 
 #### Scenario: Cleanup links when an object is removed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an object with multiple linked contacts
 - **WHEN** `ContactService::deleteLinksForObject(objectUuid)` is called
@@ -311,18 +334,21 @@ Endpoint: `GET /api/contacts/{contactUid}/objects` (`ContactsController::objects
 Backed by `ContactService::getObjectsForContact(contactUid)` which delegates to `ContactLinkMapper::findByContactUid()` and maps each row through `ContactLink::jsonSerialize()`.
 
 #### Scenario: Reverse-lookup happy path
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a vCard with UID `ABCD-1234` linked to three OpenRegister objects across different schemas
 - **WHEN** a `GET /api/contacts/ABCD-1234/objects` is made
 - **THEN** the response SHALL be HTTP 200 with body `{ "results": [...3 link rows...], "total": 3 }`
 
 #### Scenario: Contact has no linked objects
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a vCard UID with no `openregister_contact_links` rows
 - **WHEN** the endpoint is called
 - **THEN** the response SHALL be HTTP 200 with body `{ "results": [], "total": 0 }`
 
 #### Scenario: Service-level exception
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the underlying mapper throws an unexpected `Exception`
 - **WHEN** the endpoint catches it
@@ -352,6 +378,7 @@ Failure modes:
 The supporting helper `ContactMatchingService::getRelatedObjectCounts(matches)` groups matches by `schema.title` and returns `{ "<schemaTitle>": <count>, ... }`, intended for the count-badge use case in the contacts-menu popup. Unknown schema titles bucket under `"Unknown"`.
 
 #### Scenario: Match-API call returns enriched results
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an active deep link registration mapping schema `Zaken` to Procest
 - **AND** a match for `email=jan@example.nl` returns one raw object in schema `Zaken`
@@ -359,6 +386,7 @@ The supporting helper `ContactMatchingService::getRelatedObjectCounts(matches)` 
 - **THEN** the response body SHALL be `{ "matches": [{...raw match..., "url": "/apps/procest/#/zaken/<uuid>", "icon": "<procest-icon-path>"}], "total": 1 }`
 
 #### Scenario: No deep link → fallback URL and icon
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a matched object in a schema with no deep-link registration
 - **WHEN** the match is enriched
@@ -366,12 +394,14 @@ The supporting helper `ContactMatchingService::getRelatedObjectCounts(matches)` 
 - **AND** `match.icon` SHALL be OpenRegister's default app icon path
 
 #### Scenario: Missing both `email` and `name` query params
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a request `GET /api/contacts/match?organization=Acme`
 - **WHEN** the controller checks the inputs
 - **THEN** the response SHALL be HTTP 400 with body `{ "error": "At least email or name must be provided", "matches": [], "total": 0 }`
 
 #### Scenario: Internal matching failure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ContactMatchingService::matchContact()` throws `Exception` mid-request
 - **WHEN** the controller catches it
@@ -406,6 +436,7 @@ Provider operations:
 The provider intentionally does **not** implement `create()` — the consuming UI has two distinct flows (link existing vs. create new) which the dedicated `ContactsController::create` routes, and the registry's generic create() would lose that distinction.
 
 #### Scenario: List linked contacts through the registry surface
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a registered `ContactsProvider` and an object with two linked contacts
 - **WHEN** the integration registry invokes `provider.list('any-register', 'any-schema', 'obj-uuid-1')`
@@ -418,18 +449,21 @@ The provider intentionally does **not** implement `create()` — the consuming U
 - **THEN** the provider SHALL return `[]` so the integration tab renders an empty state instead of crashing
 
 #### Scenario: Update role through the registry surface
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an existing contact link with id `42`
 - **WHEN** the registry invokes `provider.update('r', 's', 'o', '42', ['role' => 'handler'])`
 - **THEN** the provider SHALL call `ContactService::updateRole(linkId: 42, role: 'handler')` and return the link's JSON representation
 
 #### Scenario: Delete via the registry surface is idempotent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a link row with id `42` whose vCard has been removed externally
 - **WHEN** the registry invokes `provider.delete('r', 's', 'o', '42')`
 - **THEN** the provider SHALL still drop the link row (the underlying service swallows the missing-card error and logs a warning)
 
 #### Scenario: Health check reflects NC Contacts availability
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** NC Contacts is installed
 - **WHEN** `provider.health()` is called
@@ -463,6 +497,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - The unlink button per row calls `store.unlink(...)` and emits `contacts-changed` with the new list length on success.
 
 #### Scenario: Fetch and render contacts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an object `obj-1` with two linked contacts
 - **WHEN** `ContactsTab` mounts with `objectId='obj-1'`
@@ -478,6 +513,7 @@ Tab responsibilities (`ContactsTab` component, props: `register`, `schema`, `obj
 - **AND** the "Add contact" toolbar SHALL be hidden
 
 #### Scenario: Unlink optimistic update
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a contact list with three items and a contact with `uid="ABC"`
 - **WHEN** the user clicks the unlink button on the `ABC` row

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend RBAC enforcement — covered by PHPUnit
 Implement role-based access control (RBAC) at the zaaktype (case type) and objecttype level. Users and groups MUST only access records belonging to types they are authorized for. This covers read, write, and delete permissions scoped to specific register schema combinations, enabling fine-grained data compartmentalization across departments.
 
 **Tender demand**: 86% of analyzed government tenders require RBAC per zaaktype.
@@ -15,6 +14,7 @@ Implement role-based access control (RBAC) at the zaaktype (case type) and objec
 Each schema in a register MUST support an authorization policy that defines which Nextcloud groups or users may perform CRUD operations on its objects.
 
 #### Scenario: Define read-only access for a group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a register `zaken` with schema `bezwaarschriften`
 - AND group `juridisch-team` is granted `read` permission on `bezwaarschriften`
 - WHEN a user in `juridisch-team` attempts to list bezwaarschriften objects
@@ -23,11 +23,13 @@ Each schema in a register MUST support an authorization policy that defines whic
 - THEN the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Define full access for a group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schema `vergunningen` with group `vth-behandelaars` granted `read,write,delete`
 - WHEN a user in `vth-behandelaars` creates, updates, or deletes a vergunning object
 - THEN all operations MUST succeed
 
 #### Scenario: Deny access to unauthorized users
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schema `bezwaarschriften` with only `juridisch-team` authorized
 - WHEN a user NOT in `juridisch-team` attempts any CRUD operation on bezwaarschriften
 - THEN the system MUST return HTTP 403 Forbidden
@@ -37,6 +39,7 @@ Each schema in a register MUST support an authorization policy that defines whic
 Individual users MUST be grantable permissions independent of group membership for delegation scenarios.
 
 #### Scenario: Delegated access for a single user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schema `personeelszaken` restricted to group `hr-team`
 - AND user `extern-adviseur` is individually granted `read` on `personeelszaken`
 - WHEN `extern-adviseur` lists personeelszaken objects
@@ -47,12 +50,14 @@ Individual users MUST be grantable permissions independent of group membership f
 All REST API endpoints (list, get, create, update, delete) MUST enforce the authorization policy before processing the request.
 
 #### Scenario: API request without permission
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN an authenticated API consumer mapped to user `api-user`
 - AND `api-user` has no permissions on schema `vertrouwelijk`
 - WHEN the consumer sends GET /api/objects/{register}/{schema}
 - THEN the system MUST return HTTP 403 Forbidden
 
 #### Scenario: API request with read-only permission
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN `api-user` has `read` on schema `meldingen`
 - WHEN the consumer sends POST /api/objects/{register}/{schema}
 - THEN the system MUST return HTTP 403 Forbidden
@@ -62,6 +67,7 @@ All REST API endpoints (list, get, create, update, delete) MUST enforce the auth
 Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted access to all schemas and objects.
 
 #### Scenario: Admin bypasses RBAC
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN schema `vertrouwelijk` with access restricted to `directie` group
 - WHEN a Nextcloud admin user accesses `vertrouwelijk` objects
 - THEN all CRUD operations MUST succeed regardless of group membership
@@ -70,11 +76,13 @@ Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted acc
 Every change to an authorization policy MUST produce an audit trail entry recording who changed what.
 
 #### Scenario: Permission grant logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN admin grants `read,write` on schema `meldingen` to group `kcc-team`
 - THEN an audit trail entry MUST be created with action `rbac.permission_granted`
 - AND the entry MUST record the schema, group, and permissions granted
 
 #### Scenario: Permission revocation logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN admin revokes `write` from group `kcc-team` on schema `meldingen`
 - THEN an audit trail entry MUST be created with action `rbac.permission_revoked`
 - AND existing sessions of affected users SHOULD have their cached permissions invalidated
@@ -92,6 +100,7 @@ Administrators MUST be able to view and edit permissions in a matrix of schemas 
 Each schema in a register MUST support an authorization policy that defines which Nextcloud groups or users may perform CRUD operations on its objects. The authorization block on the schema entity SHALL be the primary mechanism for zaaktype-scoped access control, where each schema maps to a zaaktype or objecttype.
 
 #### Scenario: Define read-only access for a group on a specific zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register `zaken` with schema `bezwaarschriften` (representing zaaktype "Bezwaarschrift")
 - **AND** group `juridisch-team` is granted `read` permission on `bezwaarschriften`
 - **WHEN** a user in `juridisch-team` attempts to list bezwaarschriften objects
@@ -100,12 +109,14 @@ Each schema in a register MUST support an authorization policy that defines whic
 - **THEN** the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Define full CRUD access for a group on a zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vergunningen` with authorization: `{ "read": ["vth-behandelaars"], "create": ["vth-behandelaars"], "update": ["vth-behandelaars"], "delete": ["vth-behandelaars"] }`
 - **WHEN** a user in `vth-behandelaars` creates, reads, updates, or deletes a vergunning object
 - **THEN** all operations MUST succeed
 - **AND** `PermissionHandler::hasPermission()` MUST return `true` for each action
 
 #### Scenario: Deny access to unauthorized users for a zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `bezwaarschriften` with only `juridisch-team` authorized for all CRUD operations
 - **WHEN** a user NOT in `juridisch-team` attempts any CRUD operation on bezwaarschriften
 - **THEN** the system MUST return HTTP 403 Forbidden
@@ -113,6 +124,7 @@ Each schema in a register MUST support an authorization policy that defines whic
 - **AND** the schema MUST NOT appear in the user's schema listing when using RBAC-filtered queries
 
 #### Scenario: Separate read and write permissions per zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen-openbare-ruimte` with authorization: `{ "read": ["kcc-team", "behandelaars"], "create": ["kcc-team"], "update": ["behandelaars"], "delete": ["admin"] }`
 - **WHEN** a user in `kcc-team` (but not `behandelaars`) creates a melding
 - **THEN** the create operation MUST succeed
@@ -120,6 +132,7 @@ Each schema in a register MUST support an authorization policy that defines whic
 - **THEN** the system MUST return HTTP 403 Forbidden (user can create but not update)
 
 #### Scenario: Multiple groups authorized for the same zaaktype action
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `klachten` with authorization: `{ "read": ["kcc-team", "juridisch-team", "management"] }`
 - **WHEN** a user in any of those three groups reads klachten
 - **THEN** access MUST be granted because `PermissionHandler::hasPermission()` iterates over all user groups and returns `true` on first match
@@ -128,6 +141,7 @@ Each schema in a register MUST support an authorization policy that defines whic
 Individual users MUST be grantable permissions independent of group membership to support delegation scenarios such as external advisors, temporary assignments, and escalation paths. User-level overrides SHALL take precedence over group-level denials.
 
 #### Scenario: Delegated access for a single user on a zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `personeelszaken` restricted to group `hr-team`
 - **AND** user `extern-adviseur` is individually granted `read` on `personeelszaken` via user-level override
 - **WHEN** `extern-adviseur` lists personeelszaken objects
@@ -135,6 +149,7 @@ Individual users MUST be grantable permissions independent of group membership t
 - **AND** `extern-adviseur` MUST NOT be able to write or delete (only explicitly granted permissions apply)
 
 #### Scenario: Temporary delegation with expiry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `bezwaarschriften` restricted to group `juridisch-team`
 - **AND** user `vervanger-1` is granted temporary `read,update` access with expiry date `2026-04-01`
 - **WHEN** `vervanger-1` accesses bezwaarschriften before the expiry date
@@ -142,6 +157,7 @@ Individual users MUST be grantable permissions independent of group membership t
 - **AND** after `2026-04-01`, the delegation MUST automatically expire and access MUST be denied
 
 #### Scenario: A delegation ending on `_expires` reads the record's own expiry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user override `{ "user": "vervanger-1", "match": { "_expires": { "$gt": "$now" } } }`
 - **WHEN** it is evaluated against a record
 - **THEN** `_expires` MUST be read from the record's own `expires`, which the match envelope carries (the rendered `@self` does not)
@@ -150,6 +166,7 @@ Individual users MUST be grantable permissions independent of group membership t
 - **AND** saving such a rule MUST NOT be refused as a condition on unknown record metadata
 
 #### Scenario: Delegation does not affect group permissions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` is in group `kcc-team` which has `read` on schema `meldingen`
 - **AND** `jan` is individually granted `update` on `meldingen` via delegation
 - **WHEN** `jan` reads or updates a melding
@@ -160,6 +177,7 @@ Individual users MUST be grantable permissions independent of group membership t
 The system MUST support a model where a user can have different roles for different zaaktypes, analogous to ZGW's per-zaaktype autorisatie model and Dimpact ZAC's PABC architecture. This SHALL be achieved through Nextcloud group naming conventions that encode both the role and the zaaktype scope.
 
 #### Scenario: User has different roles for different zaaktypes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` is in groups `vergunningen-behandelaar` and `klachten-raadpleger`
 - **AND** schema `vergunningen` has authorization: `{ "read": ["vergunningen-behandelaar", "vergunningen-raadpleger"], "update": ["vergunningen-behandelaar"] }`
 - **AND** schema `klachten` has authorization: `{ "read": ["klachten-raadpleger", "klachten-behandelaar"], "update": ["klachten-behandelaar"] }`
@@ -169,12 +187,14 @@ The system MUST support a model where a user can have different roles for differ
 - **AND** when `behandelaar-1` updates a vergunning, access MUST be granted (in `vergunningen-behandelaar`)
 
 #### Scenario: Wildcard domain group grants access to all zaaktypes of a role level
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** group `elk-zaaktype-raadpleger` is referenced in multiple schema authorization rules via a shared group pattern
 - **AND** user `manager-1` is in group `elk-zaaktype-raadpleger`
 - **WHEN** `manager-1` reads objects from any schema that includes `elk-zaaktype-raadpleger` in its `read` authorization
 - **THEN** access MUST be granted across all those schemas
 
 #### Scenario: Role hierarchy through group composition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the role hierarchy: raadpleger (read-only) < behandelaar (read+write) < coordinator (read+write+assign) < beheerder (all)
 - **AND** user `coordinator-1` is in groups `vergunningen-coordinator`, `vergunningen-behandelaar`, `vergunningen-raadpleger`
 - **WHEN** `coordinator-1` performs any operation on vergunningen
@@ -202,6 +222,7 @@ Administrators MUST be able to configure and view a permission matrix that maps 
 - **AND** hovering/clicking MUST reveal the match condition: `_organisation = $organisation`
 
 #### Scenario: Export permission matrix as CSV
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register with 20 schemas and 10 groups
 - **WHEN** the admin exports the permission matrix
 - **THEN** a CSV file MUST be generated with columns: schema, group, read, create, update, delete, conditions
@@ -219,6 +240,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **AND** zaken with `vertrouwelijk` or higher MUST NOT be visible
 
 #### Scenario: Higher clearance group sees more confidential objects
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** group `management` has authorization with match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern", "zaakvertrouwelijk", "vertrouwelijk", "confidentieel"] } }`
 - **AND** group `kcc-team` has match: `{ "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern"] } }`
 - **WHEN** a user in `management` and a user in `kcc-team` both list the same schema
@@ -226,11 +248,13 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **AND** the kcc-team user MUST only see objects up to `intern`
 
 #### Scenario: Admin bypasses vertrouwelijkheidaanduiding filtering
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user in the `admin` group
 - **WHEN** they list objects from any schema regardless of vertrouwelijkheidaanduiding
 - **THEN** all objects MUST be returned because `PermissionHandler::hasPermission()` returns `true` immediately for admin group members
 
 #### Scenario: Vertrouwelijkheidaanduiding enforcement on single object access
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user in `kcc-team` with maxVertrouwelijkheidaanduiding `intern`
 - **AND** object `zaak-123` has `vertrouwelijkheidaanduiding: "vertrouwelijk"`
 - **WHEN** the user sends GET `/api/objects/{register}/{schema}/zaak-123`
@@ -238,6 +262,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **AND** the response MUST NOT leak the object's data
 
 #### Scenario: Confidentiality level hierarchy ordering
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the ZGW vertrouwelijkheidaanduiding enum with ordering: `openbaar` (1) < `beperkt_openbaar` (2) < `intern` (3) < `zaakvertrouwelijk` (4) < `vertrouwelijk` (5) < `confidentieel` (6) < `geheim` (7) < `zeer_geheim` (8)
 - **WHEN** comparing confidentiality levels for access decisions
 - **THEN** the system MUST use ordinal comparison (lower number = less restrictive)
@@ -247,18 +272,21 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 Users with coordinator or management roles MUST be able to access objects across multiple zaaktypes for work distribution, reporting, and oversight purposes, without requiring individual zaaktype-level permissions for each schema.
 
 #### Scenario: Coordinator with cross-zaaktype read access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `coordinator-1` is in group `alle-zaken-coordinator`
 - **AND** schemas `vergunningen`, `klachten`, `meldingen` all include `alle-zaken-coordinator` in their `read` authorization
 - **WHEN** `coordinator-1` lists objects from any of those schemas
 - **THEN** access MUST be granted for all three schemas
 
 #### Scenario: Management dashboard aggregates across zaaktypes
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `manager-1` is in group `management` which has `read` on all zaaktype schemas
 - **WHEN** `manager-1` queries a cross-schema aggregation endpoint (e.g., GraphQL query spanning multiple schemas)
 - **THEN** objects from all authorized schemas MUST be returned
 - **AND** schemas where `management` is NOT in the `read` authorization MUST be excluded
 
 #### Scenario: Coordinator can reassign across zaaktypes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `coordinator-1` has `update` permission on both `vergunningen` and `klachten` schemas
 - **WHEN** `coordinator-1` updates a vergunning object's `assignedTo` field
 - **THEN** the update MUST succeed
@@ -268,6 +296,7 @@ Users with coordinator or management roles MUST be able to access objects across
 All REST API endpoints (list, get, create, update, delete), GraphQL queries and mutations, MCP tool invocations, and public endpoints MUST enforce the zaaktype-scoped authorization policy via `PermissionHandler::checkPermission()` before processing the request.
 
 #### Scenario: REST API request without zaaktype permission
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated API consumer mapped to user `api-user`
 - **AND** `api-user` has no permissions on schema `vertrouwelijk-zaaktype`
 - **WHEN** the consumer sends GET `/api/objects/{register}/vertrouwelijk-zaaktype`
@@ -275,6 +304,7 @@ All REST API endpoints (list, get, create, update, delete), GraphQL queries and 
 - **AND** the response body MUST include a clear error message about missing permission
 
 #### Scenario: REST API request with read-only zaaktype permission
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** `api-user` has `read` on schema `meldingen`
 - **WHEN** the consumer sends POST `/api/objects/{register}/meldingen`
 - **THEN** the system MUST return HTTP 403 Forbidden
@@ -282,18 +312,21 @@ All REST API endpoints (list, get, create, update, delete), GraphQL queries and 
 - **AND** the error message MUST indicate that `create` permission is required
 
 #### Scenario: GraphQL query enforces zaaktype RBAC
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` has `read` on schema `vergunningen` but NOT on `bezwaarschriften`
 - **WHEN** `medewerker-1` executes a GraphQL query: `{ vergunningen { edges { node { title } } } bezwaarschriften { edges { node { title } } } }`
 - **THEN** `vergunningen` data MUST be returned
 - **AND** `bezwaarschriften` MUST return a partial error with `extensions.code: "FORBIDDEN"`
 
 #### Scenario: MCP tool invocation enforces zaaktype RBAC
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an MCP client authenticated as user `mcp-user`
 - **AND** `mcp-user` has `read` on schema `meldingen` but NOT `create`
 - **WHEN** the MCP client calls `mcp__openregister__objects` with action `create` on the `meldingen` schema
 - **THEN** the MCP response MUST contain an error indicating insufficient permissions
 
 #### Scenario: Bulk operations enforce per-object zaaktype permission
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user submits a bulk update request affecting 50 objects across 3 schemas
 - **AND** the user has `update` on 2 of the 3 schemas
 - **THEN** objects in authorized schemas MUST be updated
@@ -318,6 +351,7 @@ The frontend application MUST adapt its UI based on the current user's zaaktype 
 - **AND** the "Edit" action MUST be hidden or disabled (no `update` permission)
 
 #### Scenario: Form fields reflect property-level RBAC within a zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `zaken` has property `interneAantekening` with authorization: `{ "read": [{ "group": "redacteuren" }], "update": [{ "group": "redacteuren" }] }`
 - **AND** the user is NOT in group `redacteuren`
 - **WHEN** the user views a zaak object detail page
@@ -334,18 +368,21 @@ The frontend application MUST adapt its UI based on the current user's zaaktype 
 Every access attempt (granted or denied) against a zaaktype-scoped schema MUST produce an audit trail entry for compliance with BIO (Baseline Informatiebeveiliging Overheid) and AVG requirements.
 
 #### Scenario: Permission grant event logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** admin grants `read,write` on schema `meldingen` to group `kcc-team`
 - **THEN** an audit trail entry MUST be created with action `rbac.permission_granted`
 - **AND** the entry MUST record the schema UUID, schema title, group name, permissions granted, and the admin user who made the change
 - **AND** the entry MUST include a timestamp in ISO 8601 format
 
 #### Scenario: Permission revocation event logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** admin revokes `write` from group `kcc-team` on schema `meldingen`
 - **THEN** an audit trail entry MUST be created with action `rbac.permission_revoked`
 - **AND** existing sessions of affected users SHOULD have their cached permissions invalidated
 - **AND** the audit entry MUST record the previous and new permission states
 
 #### Scenario: Access denied event logged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `ongeautoriseerd` attempts to read objects from schema `vertrouwelijk`
 - **AND** `ongeautoriseerd` has no permissions on `vertrouwelijk`
 - **WHEN** the request is denied with HTTP 403
@@ -354,11 +391,13 @@ Every access attempt (granted or denied) against a zaaktype-scoped schema MUST p
 - **AND** the `confidentiality` field on the AuditTrail entity MUST reflect the schema's sensitivity
 
 #### Scenario: Bulk permission change produces individual audit entries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** admin assigns permissions on 5 schemas to group `nieuwe-afdeling` in one bulk operation
 - **THEN** 5 individual audit trail entries MUST be created (one per schema)
 - **AND** each entry MUST be independently queryable
 
 #### Scenario: Audit trail for vertrouwelijkheidaanduiding-based denial
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** user `kcc-1` with maxVertrouwelijkheidaanduiding `intern` attempts to access object with `vertrouwelijkheidaanduiding: "vertrouwelijk"`
 - **WHEN** the request is denied
 - **THEN** the audit entry MUST record both the user's max level and the object's actual level
@@ -368,6 +407,7 @@ Every access attempt (granted or denied) against a zaaktype-scoped schema MUST p
 Administrators MUST be able to assign a permission template (a set of zaaktype permissions) to a group or user in a single operation, supporting department onboarding and role provisioning.
 
 #### Scenario: Assign permission template to a new department group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a permission template `kcc-standaard` defines: `{ "meldingen": ["read", "create"], "klachten": ["read", "create"], "producten": ["read"] }`
 - **AND** a new group `kcc-den-haag` is created
 - **WHEN** admin applies template `kcc-standaard` to group `kcc-den-haag`
@@ -375,12 +415,14 @@ Administrators MUST be able to assign a permission template (a set of zaaktype p
 - **AND** a single bulk audit trail entry MUST be created referencing all affected schemas
 
 #### Scenario: Copy permissions from existing group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** group `kcc-amsterdam` has permissions on 8 schemas
 - **WHEN** admin copies all permissions from `kcc-amsterdam` to new group `kcc-rotterdam`
 - **THEN** the authorization blocks of all 8 schemas MUST be updated to include `kcc-rotterdam`
 - **AND** the permissions MUST be identical to `kcc-amsterdam`'s permissions on each schema
 
 #### Scenario: Revoke all permissions for a group across all schemas
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** group `vertrekkende-afdeling` has permissions on 12 schemas
 - **WHEN** admin revokes all permissions for `vertrekkende-afdeling`
 - **THEN** the authorization blocks of all 12 schemas MUST be updated to remove `vertrekkende-afdeling`
@@ -390,6 +432,7 @@ Administrators MUST be able to assign a permission template (a set of zaaktype p
 The system MUST support delegation (granting temporary access to another user) and escalation (elevating access for a specific case) within the zaaktype authorization framework.
 
 #### Scenario: Case-specific delegation to another user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `behandelaar-1` is handling case `zaak-456` in schema `vergunningen`
 - **AND** `behandelaar-1` delegates `zaak-456` to `collega-2` by updating the object's `_owner` or `assignedTo` field
 - **WHEN** `collega-2` accesses `zaak-456`
@@ -397,6 +440,7 @@ The system MUST support delegation (granting temporary access to another user) a
 - **AND** `collega-2` MUST still require `read` permission on the zaaktype schema to list other objects
 
 #### Scenario: Escalation to supervisor within same zaaktype
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** case `zaak-789` in schema `bezwaarschriften` needs supervisor review
 - **AND** user `supervisor-1` is in group `bezwaarschriften-coordinator`
 - **WHEN** `supervisor-1` accesses `zaak-789`
@@ -404,6 +448,7 @@ The system MUST support delegation (granting temporary access to another user) a
 - **AND** `supervisor-1` MUST be able to update the case status
 
 #### Scenario: Cross-zaaktype escalation with temporary delegation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** case `zaak-101` in schema `vergunningen` requires legal review
 - **AND** user `jurist-1` is in group `juridisch-team` which has permissions only on `bezwaarschriften`
 - **WHEN** admin grants `jurist-1` temporary individual access to schema `vergunningen` with `read` permission
@@ -414,30 +459,35 @@ The system MUST support delegation (granting temporary access to another user) a
 The system MUST provide a clear mapping from ZGW Autorisaties API concepts (Applicatie, scope, maxVertrouwelijkheidaanduiding, heeftAlleAutorisaties) to OpenRegister's group-based RBAC model, ensuring compliance with VNG standards.
 
 #### Scenario: ZGW Applicatie maps to Consumer + Nextcloud user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a ZGW Applicatie with `clientIds: ["zaaksysteem-1"]` and `heeftAlleAutorisaties: false`
 - **WHEN** configured in OpenRegister
 - **THEN** a Consumer entity MUST be created with `authorizationType: jwt` and `userId` pointing to a dedicated Nextcloud user
 - **AND** the Nextcloud user's group memberships MUST define the Applicatie's effective scopes
 
 #### Scenario: ZGW scope maps to Nextcloud group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the ZGW scopes: `zaken.lezen`, `zaken.aanmaken`, `zaken.bijwerken`, `zaken.verwijderen`
 - **WHEN** configuring equivalent access in OpenRegister
 - **THEN** Nextcloud groups SHALL be named to match the scope pattern (e.g., `zaken-lezen`, `zaken-aanmaken`)
 - **AND** schema authorization blocks SHALL reference these groups: `{ "read": ["zaken-lezen"], "create": ["zaken-aanmaken"], "update": ["zaken-bijwerken"], "delete": ["zaken-verwijderen"] }`
 
 #### Scenario: ZGW heeftAlleAutorisaties maps to admin group
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a ZGW Applicatie with `heeftAlleAutorisaties: true`
 - **WHEN** the corresponding Nextcloud user is added to the `admin` group
 - **THEN** `PermissionHandler::hasPermission()` MUST return `true` immediately for all schemas and actions
 - **AND** `MagicRbacHandler::applyRbacFilters()` MUST return without adding WHERE clauses
 
 #### Scenario: ZGW maxVertrouwelijkheidaanduiding maps to conditional authorization
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a ZGW Applicatie with autorisatie: `{ "zaaktype": "https://catalogi.nl/zaaktypen/uuid-1", "scopes": ["zaken.lezen"], "maxVertrouwelijkheidaanduiding": "zaakvertrouwelijk" }`
 - **WHEN** configured in OpenRegister
 - **THEN** the corresponding schema authorization MUST include a conditional match: `{ "group": "zaaksysteem-1-lezen", "match": { "vertrouwelijkheidaanduiding": { "$in": ["openbaar", "beperkt_openbaar", "intern", "zaakvertrouwelijk"] } } }`
 - **AND** objects with vertrouwelijkheidaanduiding higher than `zaakvertrouwelijk` MUST be filtered at the database level
 
 #### Scenario: ZGW Autorisaties API compatibility endpoint
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the system exposes ZGW-compatible API endpoints via the zgw-api-mapping spec
 - **WHEN** an external system queries the equivalent of `/autorisaties/v1/applicaties`
 - **THEN** the response MUST be translatable to ZGW Autorisaties API format via Twig mapping templates
@@ -447,6 +497,7 @@ The system MUST provide a clear mapping from ZGW Autorisaties API concepts (Appl
 When a register models a zaakcatalogus (catalog of zaaktypen), schemas (zaaktypen) within that catalogus SHALL be able to inherit default authorization rules from the catalogus level, with per-zaaktype overrides.
 
 #### Scenario: Schema inherits default authorization from register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaakregistratie` has a default authorization policy: `{ "read": ["alle-medewerkers"], "create": ["behandelaars"] }`
 - **AND** schema `standaard-zaak` has no explicit authorization block
 - **WHEN** a user in `alle-medewerkers` reads `standaard-zaak` objects
@@ -454,6 +505,7 @@ When a register models a zaakcatalogus (catalog of zaaktypen), schemas (zaaktype
 - **AND** access MUST be granted
 
 #### Scenario: Schema-level authorization overrides register defaults
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** register `zaakregistratie` has default authorization allowing `alle-medewerkers` to read
 - **AND** schema `vertrouwelijk-zaaktype` has explicit authorization: `{ "read": ["directie"] }`
 - **WHEN** a user in `alle-medewerkers` (but NOT `directie`) reads `vertrouwelijk-zaaktype`
@@ -478,12 +530,14 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 - **AND** vergunningen from `gemeente-b` MUST NOT be visible
 
 #### Scenario: Cross-tenant zaaktype access for SaaS administrators
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `saas-admin` is in the `admin` group
 - **WHEN** `saas-admin` lists vergunningen
 - **THEN** vergunningen from ALL organisations MUST be returned
 - **AND** `MultiTenancyTrait` MUST be bypassed for admin users
 
 #### Scenario: RBAC conditional rule with organisation scoping
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `meldingen` has authorization: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
 - **AND** user `jan` is in `behandelaars` with active organisation `org-uuid-1`
 - **WHEN** `jan` queries meldingen
@@ -492,6 +546,7 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 - **AND** multi-tenancy filtering and RBAC filtering MUST work together additively
 
 #### Scenario: Organisation switch changes effective zaaktype access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `jan` is a member of two organisations: `gemeente-a` and `gemeente-b`
 - **AND** `jan` has `vergunningen-behandelaar` permissions in both
 - **WHEN** `jan` switches active organisation from `gemeente-a` to `gemeente-b`
@@ -502,6 +557,7 @@ In multi-tenant deployments, zaaktype authorization MUST be combined with organi
 Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted access to all schemas and objects regardless of zaaktype-level authorization configuration.
 
 #### Scenario: Admin bypasses zaaktype RBAC
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** schema `vertrouwelijk` with access restricted to `directie` group
 - **WHEN** a Nextcloud admin user accesses `vertrouwelijk` objects
 - **THEN** all CRUD operations MUST succeed regardless of group membership
@@ -514,6 +570,7 @@ Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted acc
 - **AND** no RBAC filtering MUST be applied to the schema list
 
 #### Scenario: Admin bypasses vertrouwelijkheidaanduiding restrictions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** objects with `vertrouwelijkheidaanduiding: "zeer_geheim"`
 - **WHEN** an admin user queries these objects
 - **THEN** all objects MUST be returned regardless of confidentiality level
@@ -523,6 +580,7 @@ Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted acc
 Automated tests MUST verify that the zaaktype-scoped RBAC implementation complies with ZGW Autorisaties API patterns, ensuring interoperability with other VNG-compliant systems.
 
 #### Scenario: Test zaaktype-scoped read filtering
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a test register with 3 schemas and 3 groups with varying permissions
 - **WHEN** the VNG compliance test suite runs
 - **THEN** each user MUST only see objects from schemas they are authorized for
@@ -530,6 +588,7 @@ Automated tests MUST verify that the zaaktype-scoped RBAC implementation complie
 - **AND** the test MUST verify that list endpoints return empty results (not 403) when the user has `read` permission but no objects exist
 
 #### Scenario: Test vertrouwelijkheidaanduiding filtering
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** objects at all 8 confidentiality levels in a single schema
 - **AND** a user with maxVertrouwelijkheidaanduiding `intern`
 - **WHEN** the compliance test runs
@@ -537,12 +596,14 @@ Automated tests MUST verify that the zaaktype-scoped RBAC implementation complie
 - **AND** the test MUST verify exact count matches
 
 #### Scenario: Test heeftAlleAutorisaties (admin bypass)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user mapped to the `admin` group
 - **WHEN** the compliance test accesses all schemas and all confidentiality levels
 - **THEN** all requests MUST succeed with HTTP 200
 - **AND** no authorization filtering MUST be applied
 
 #### Scenario: Test cross-zaaktype isolation between API consumers
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** two API consumers (Consumer entities) with different zaaktype permissions
 - **WHEN** each consumer authenticates and queries the same register
 - **THEN** each MUST only receive objects from their authorized schemas

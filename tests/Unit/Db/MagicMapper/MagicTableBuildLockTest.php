@@ -21,6 +21,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  *
  * @spec openspec/specs/magic-table-columns/spec.md
  */

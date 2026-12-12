@@ -64,6 +64,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
+					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
 					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
 					'schema' => 'het schema',
 					"property '%s'" => "eigenschap '%s'",
@@ -2035,4 +2038,165 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheViewAndReportRefusalsAreInEveryCatalogue()
+	/**
+	 * A timeseries, aggregation or geo query refusal a controller returns as 400 or
+	 * 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAQueryRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'bbox values MUST be numeric'], 422));
+		$this->assertSame('De waarden van bbox moeten getallen zijn', $out->getData()['error']);
+	}//end testAQueryRefusalIsTranslated()
+
+	/**
+	 * The timeseries, aggregation and geo query refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheQueryRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'`field` is required',
+			'`cumulative` requires `interval` (and `from`/`to`) to be set — it orders and accumulates over time buckets',
+			'`fields` members MUST be non-empty strings',
+			'`metrics` entries MUST be objects',
+			'`from` and `to` are required when `interval` is set',
+			'`from` and `to` MUST be parseable ISO-8601 datetimes',
+			'`dateField` bounds a count that is not bucketed; with `interval` the period applies to `field` itself',
+			'`from` and `to` are required when `dateField` is set',
+			'`from` must lie before `to`: the period is [from, to)',
+			'metrics list, when supplied, MUST NOT be empty',
+			'a multi-metric `metrics` list MUST NOT be combined with dateBucket (time-bucket) aggregation',
+			'each metrics entry MUST be an array with a `metric` key',
+			'groupBy MUST include a non-empty `field` or a non-empty `fields` list',
+			'groupBy fields MUST be distinct (duplicate field in groupBy list)',
+			'groupBy MUST include a non-empty `field`; every group field MUST be a non-empty string',
+			'groupBy and dateBucket MUST NOT be combined — pick one bucketing strategy',
+			'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation',
+			'dateBucket MUST include non-empty `field`, `start`, `end`, `gap`',
+			'bbox MUST be exactly 4 comma-separated decimal values',
+			'bbox values MUST be numeric',
+			'bbox west MUST be less than or equal to east',
+			'bbox south MUST be less than or equal to north',
+			'near coordinates and radius MUST be numeric',
+			'radius MUST be greater than 0 meters',
+			'geo.near and geo.radius MUST be used together — neither is meaningful alone',
+			'geo.near MUST be `lon,lat` — exactly two values',
+			'geo-search body MUST include a geometry object',
+			'geo-search body MUST include at least one of: geometry.within, geometry.intersects',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheQueryRefusalsAreInEveryCatalogue()
+	/**
+	 * A whole-base import, instance set or import source refusal a controller returns
+	 * as 400 or 409 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnImportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'This instance set is encrypted: give its passphrase or export key.'], 400));
+		$this->assertSame('Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.', $out->getData()['error']);
+	}//end testAnImportRefusalIsTranslated()
+
+	/**
+	 * The whole-base import, instance set and import source refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'This import cannot be rolled back: only a completed whole-base import that was not rolled back before can be.',
+			'The base export could not be staged for the import.',
+			'The staged base export is gone.',
+			'This is not an OpenRegister instance set.',
+			'The instance set could not be staged for loading.',
+			'This instance set is encrypted: give its passphrase or export key.',
+			'This job has not written an instance set.',
+			'The instance set this job wrote is no longer available; serialise again.',
+			'The staged instance set is gone.',
+			'Encrypted instance sets are not available here.',
+			'The instance set could not be written.',
+			'The base read from NocoDB could not be kept for the import.',
+			'The NocoDB address must be an http or https address, for example https://app.nocodb.com.',
+			'Name the NocoDB base by its id, as in the base\'s address (for example p8x3k2m9q1w7e5r).',
+			'A personal API token is needed to read the NocoDB base.',
+			'The file is not an Airtable base export: no tables with fields were found in it.',
+			'The file is not a Baserow export: no database application was found in it.',
+			'A source file is required to preview an import.',
+			'The file is not a NocoDB base export: no tables with columns were found in it.',
+			'The source file could not be staged for a background preview.',
+			'No column headers were found in the source file.',
+			'The source file is not a JSON document.',
+			'The source file holds no list of objects. Pass a JSON array, or an object with a "results" array.',
+			'A register is required to preview an import.',
+			'A schema is required to preview an import.',
+			'The record file cannot be read.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheImportRefusalsAreInEveryCatalogue()
+	/**
+	 * A flow progress, credential identity, draft pin, organisation halt or
+	 * selectielijst import refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowOrHaltRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A halt carries a reason.'], 400));
+		$this->assertSame('Een stilzetting heeft een reden.', $out->getData()['error']);
+	}//end testAFlowOrHaltRefusalIsTranslated()
+
+	/**
+	 * The flow progress, credential identity, draft pin, organisation halt and
+	 * selectielijst import refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowAndHaltRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Parameter "from" must not be after "to".',
+			'credentialIdentity must be "runner" or "owner".',
+			'Pins must be a JSON object of step id to items.',
+			'A halt needs an actor, and there is no session.',
+			'Releasing a halt needs an actor, and there is no session.',
+			'A halt names the app whose work stops.',
+			'A halt carries a reason.',
+			'The selectielijst file holds no rows',
+			'The selectielijst CSV has no header row',
+			'A selectielijst import names the version it is, so the rows it writes can be told from the ones already here',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowAndHaltRefusalsAreInEveryCatalogue()
 }//end class
