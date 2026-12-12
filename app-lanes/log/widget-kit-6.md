@@ -53,3 +53,4 @@
 - 2026-12-12T18:13:54Z coordinator merged hermiq#2352 (setup status admin-only). Still queued: nextcloud-vue#3540, keepiq#2141
 - 2026-12-12T18:14:15Z coordinator merged nextcloud-vue#3540 (CnPageEditor Ctrl+Z with focus on body); launchpad gets it after the next -dev release + bump. Still queued: keepiq#2141
 - 2026-12-12T18:39:39Z run start (lease app-widget-kit-6); WIDGET-KIT still DONE; OVERFLOW run start
+- 2026-12-12T18:42:43Z MERGED hermiq#2355 (d818fd35, [skip ci]): AgentDetail agent-tool-activity had layout id 11 like agent-eval-baseline; CnDashboardGrid keys cells + finds GridStack nodes by id, so the late visibleWhen cell was drawn over agent-core (cov-pw-n5 NOTE). Id -> 15 + vitest unique layout/band ids per page (red before). Not live. CnDashboardGrid itself not at fault
