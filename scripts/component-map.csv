@@ -2176,6 +2176,7 @@ Service/Config/BundleSigner.php,94,Service,Integrations,Integrations/Service/Con
 Service/Config/FederatedConfigAccess.php,41,Service,Configuration,Configuration/Service/Config/FederatedConfigAccess.php,0,,Configuration
 Service/Config/FederatedConfigService.php,318,Service,Integrations,Integrations/Service/Config/FederatedConfigService.php,0,67,Configuration
 Service/Config/GitHubArchiveExtractor.php,126,Service,Integrations,Integrations/Service/Config/GitHubArchiveExtractor.php,0,,Configuration
+Service/Config/GitHubReadAccess.php,20,Service,Integrations,Integrations/Service/Config/GitHubReadAccess.php,0,,Configuration
 Service/Config/GitHubRepoRead.php,50,Service,Integrations,Integrations/Service/Config/GitHubRepoRead.php,0,,Configuration
 Service/Config/GitHubRepoReader.php,161,Service,Integrations,Integrations/Service/Config/GitHubRepoReader.php,0,,Configuration
 Service/Config/GitHubTreeCommitter.php,122,Service,Integrations,Integrations/Service/Config/GitHubTreeCommitter.php,0,,Configuration
