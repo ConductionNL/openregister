@@ -23,6 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware\Support;
 
 use Closure;
+use OC\Group\Database as GroupDatabase;
+use OC\Log\ErrorHandler;
+use OC\Server;
+use OC\SystemConfig;
+use OC\User\Database as UserDatabase;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -40,23 +45,12 @@ use Psr\Container\ContainerInterface;
  * until {@see self::boot()} has loaded Nextcloud.
  *
  * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess)           A bootstrap: it works on Nextcloud's static OC class.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It wires the server container's services, as OC::init() does.
  */
 final class LeanBoot {
 
-	/**
-	 * System config key (config.php) that lets the lean entry point boot without `OC::init()`.
-	 */
-	public const SYSTEM_FLAG = 'openregister.lean_boot';
-
-	/**
-	 * The Nextcloud major versions whose `OC::init()` this class mirrors.
-	 */
-	public const SUPPORTED_MAJORS = [34];
-
-	/**
-	 * The last statement of `lib/base.php`, the one this class leaves out.
-	 */
-	private const INIT_CALL = 'OC::init();';
 
 	/**
 	 * App ids this class registered with the bootstrap coordinator.
@@ -66,165 +60,9 @@ final class LeanBoot {
 	private static array $registered = [];
 
 	/**
-	 * The preflight checks in order, each with the reason it gives when it fails.
-	 */
-	private const CHECKS = [
-		'flagOn'         => 'flag off',
-		'installed'      => 'not installed or in maintenance',
-		'supportedMajor' => 'unsupported Nextcloud version',
-		'coreCurrent'    => 'core upgrade pending',
-		'trustedRequest' => 'host not literally trusted',
-		'knownBase'      => 'unexpected base.php',
-		'noExtend'       => 'extend asked',
-	];
-
-	/**
-	 * Why the minimal boot cannot serve this request, decided from config.php and the version file alone.
-	 *
-	 * @param array<string, mixed> $request `config` (the merged system config, config.php and *.config.php),
-	 *                                      `ocVersion` (`$OC_Version` from version.php), `host` (the requested
-	 *                                      Host, without port), `baseSource` (the source of lib/base.php) and
-	 *                                      `query` (the query string).
-	 *
-	 * @return string|null The reason to use the normal boot, or null when the minimal boot may run.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function preflight(array $request): ?string {
-		foreach (self::CHECKS as $check => $reason) {
-			if (self::$check(request: $request) === false) {
-				return $reason;
-			}
-		}
-
-		return null;
-	}//end preflight()
-
-	/**
-	 * Whether config.php opts in.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True when `openregister.lean_boot` is true.
-	 */
-	private static function flagOn(array $request): bool {
-		return (($request['config'] ?? [])[self::SYSTEM_FLAG] ?? false) === true;
-	}//end flagOn()
-
-	/**
-	 * Whether Nextcloud is installed and not in maintenance.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True when installed and serving.
-	 */
-	private static function installed(array $request): bool {
-		$config = ($request['config'] ?? []);
-		return ($config['installed'] ?? false) === true && ($config['maintenance'] ?? false) !== true;
-	}//end installed()
-
-	/**
-	 * Whether this is a Nextcloud major whose `OC::init()` this class mirrors.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True for a supported major.
-	 */
-	private static function supportedMajor(array $request): bool {
-		return in_array((int)(($request['ocVersion'] ?? [])[0] ?? 0), self::SUPPORTED_MAJORS, true);
-	}//end supportedMajor()
-
-	/**
-	 * Whether no core upgrade is pending: config.php names the version the code has.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True when current.
-	 */
-	private static function coreCurrent(array $request): bool {
-		$installed = (string)(($request['config'] ?? [])['version'] ?? '');
-		return version_compare($installed, implode('.', ($request['ocVersion'] ?? [])), '==') === true;
-	}//end coreCurrent()
-
-	/**
-	 * Whether the requested host is literally trusted.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True when trusted.
-	 */
-	private static function trustedRequest(array $request): bool {
-		return self::trustedHost(config: ($request['config'] ?? []), host: (string)($request['host'] ?? ''));
-	}//end trustedRequest()
-
-	/**
-	 * Whether lib/base.php has the shape this class can strip.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True for a known shape.
-	 */
-	private static function knownBase(array $request): bool {
-		return self::strippable(source: (string)($request['baseSource'] ?? ''));
-	}//end knownBase()
-
-	/**
-	 * Whether the read asks for no `_extend`, which can reach a provider of an app the minimal boot does not
-	 * register.
-	 *
-	 * @param array<string, mixed> $request See {@see self::preflight()}.
-	 *
-	 * @return bool True without extend.
-	 */
-	private static function noExtend(array $request): bool {
-		parse_str((string)($request['query'] ?? ''), $parameters);
-		return array_key_exists('_extend', $parameters) === false && array_key_exists('extend', $parameters) === false;
-	}//end noExtend()
-
-	/**
-	 * Whether the host is one of `trusted_domains` written out in full (no wildcard, no pattern), on an
-	 * instance that does not rewrite hosts or trust proxies.
-	 *
-	 * Wildcards and the trusted-proxy rules stay with Nextcloud's own check on the normal boot.
-	 *
-	 * @param array<string, mixed> $config The system config.
-	 * @param string               $host   The requested host, without port.
-	 *
-	 * @return bool True when the host is literally trusted.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function trustedHost(array $config, string $host): bool {
-		if ($host === '' || isset($config['overwritehost']) === true || isset($config['trusted_proxies']) === true) {
-			return false;
-		}
-
-		$domains = $config['trusted_domains'] ?? [];
-		if (is_array($domains) === false) {
-			return false;
-		}
-
-		return in_array(strtolower($host), array_map(static fn (mixed $domain): string => strtolower((string)$domain), $domains), true);
-	}//end trustedHost()
-
-	/**
-	 * Whether `lib/base.php` ends in exactly one `OC::init();`, the shape this class knows how to strip.
-	 *
-	 * @param string $source The source of `lib/base.php`.
-	 *
-	 * @return bool True when the source can be loaded without running `init()`.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function strippable(string $source): bool {
-		return substr_count($source, "\n" . self::INIT_CALL) === 1
-			&& str_ends_with(rtrim($source), "\n" . self::INIT_CALL) === true;
-	}//end strippable()
-
-	/**
 	 * The source of `lib/base.php` without its last `OC::init();`.
 	 *
-	 * @param string $source The source of `lib/base.php`, {@see self::strippable()}.
+	 * @param string $source The source of `lib/base.php`, {@see LeanPreflight::strippable()}.
 	 *
 	 * @return string The source that declares `OC` and runs nothing.
 	 *
@@ -232,94 +70,80 @@ final class LeanBoot {
 	 */
 	public static function strip(string $source): string {
 		$trimmed = rtrim($source);
-		return substr($trimmed, 0, (strlen($trimmed) - strlen(self::INIT_CALL))) . "\n";
+		return substr($trimmed, 0, (strlen($trimmed) - strlen(LeanPreflight::INIT_CALL))) . "\n";
 	}//end strip()
-
-	/**
-	 * Read the system config the way `OC\Config` does: config.php, then every `*.config.php` beside it.
-	 *
-	 * @param string $configDir The config directory, with a trailing slash.
-	 *
-	 * @return array<string, mixed> The merged config, empty when config.php is missing.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function readConfig(string $configDir): array {
-		$files = glob($configDir . '*.config.php');
-		if (is_array($files) === false) {
-			$files = [];
-		}
-
-		$merged = [];
-		foreach ([$configDir . 'config.php', ...$files] as $file) {
-			$merged = array_merge($merged, self::readConfigFile(file: $file));
-		}
-
-		return $merged;
-	}//end readConfig()
-
-	/**
-	 * The `$CONFIG` array one config file sets.
-	 *
-	 * @param string $file The file.
-	 *
-	 * @return array<string, mixed> Its values, empty when the file is missing or sets none.
-	 */
-	private static function readConfigFile(string $file): array {
-		if (is_file($file) === false) {
-			return [];
-		}
-
-		$values = (static function (string $configFile): mixed {
-			include $configFile;
-			return (get_defined_vars()['CONFIG'] ?? null);
-		})($file);
-		if (is_array($values) === false) {
-			return [];
-		}
-
-		return $values;
-	}//end readConfigFile()
 
 	/**
 	 * Load the `OC` class from a stripped copy of `lib/base.php`, cached in the data directory.
 	 *
-	 * @param string               $root   The Nextcloud root.
-	 * @param array<string, mixed> $config The system config.
-	 * @param string               $source The source of `lib/base.php`.
+	 * @param string               $root    The Nextcloud root.
+	 * @param array<string, mixed> $request The preflight request ({@see LeanPreflight::reason()}): `config`
+	 *                                      for the data directory, `baseSource` for the source.
 	 *
-	 * @return void
+	 * @return bool False when the copy cannot be written; `OC` is then not loaded and the caller boots normally.
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	public static function loadOcClass(string $root, array $config, string $source): void {
-		$dataDir = rtrim((string)($config['datadirectory'] ?? ($root . '/data')), '/');
-		$dir     = $dataDir . '/openregister_lean';
-		$file    = $dir . '/base-' . sha1($root . "\0" . $source) . '.php';
-		if (is_file($file) === false) {
-			$stripped = self::strip(source: $source);
-			// `__DIR__` and relative includes in base.php name lib/; the copy lives elsewhere.
-			$stripped = str_replace('__DIR__', var_export($root . '/lib', true), $stripped);
-			$stripped = (string)preg_replace(
-				'/\\b((?:require|include)(?:_once)?)\\s+\'(?!\\/)([^\']+)\';/',
-				'$1 ' . var_export($root . '/lib/', true) . " . '$2';",
-				$stripped
-			);
-			if (is_dir($dir) === false) {
-				@mkdir($dir, 0750, true);
-			}
-
-			$tmp = $file . '.' . bin2hex(random_bytes(4));
-			if (@file_put_contents($tmp, $stripped) === false || @rename($tmp, $file) === false) {
-				@unlink($tmp);
-				// Not writable: compile it from memory instead (slower, still correct).
-				eval('?>' . $stripped);
-				return;
-			}
+	public static function loadOcClass(string $root, array $request): bool {
+		$source  = (string)($request['baseSource'] ?? '');
+		$dataDir = (string)(($request['config'] ?? [])['datadirectory'] ?? ($root . '/data'));
+		$file    = rtrim($dataDir, '/') . '/openregister_lean/base-' . sha1($root . "\0" . $source) . '.php';
+		if (is_file($file) === false && self::writeCopy(file: $file, content: self::relocate(root: $root, source: $source)) === false) {
+			return false;
 		}
 
 		require_once $file;
+		return true;
 	}//end loadOcClass()
+
+	/**
+	 * The stripped `base.php` with `__DIR__` and its relative includes pointing at the real `lib/`.
+	 *
+	 * @param string $root   The Nextcloud root.
+	 * @param string $source The source of `lib/base.php`.
+	 *
+	 * @return string The source to store.
+	 */
+	private static function relocate(string $root, string $source): string {
+		$stripped = str_replace('__DIR__', var_export($root . '/lib', true), self::strip(source: $source));
+		return (string)preg_replace(
+			'/\\b((?:require|include)(?:_once)?)\\s+\'(?!\\/)([^\']+)\';/',
+			'$1 ' . var_export($root . '/lib/', true) . " . '$2';",
+			$stripped
+		);
+	}//end relocate()
+
+	/**
+	 * Write the copy atomically, only into a directory that is (or can be made) writable.
+	 *
+	 * @param string $file    The target file.
+	 * @param string $content The content.
+	 *
+	 * @return bool True when the file is in place.
+	 */
+	private static function writeCopy(string $file, string $content): bool {
+		if (self::writableDirectory(dir: dirname($file)) === false) {
+			return false;
+		}
+
+		$tmp = $file . '.' . bin2hex(random_bytes(4));
+		return file_put_contents($tmp, $content) !== false && rename($tmp, $file) === true;
+	}//end writeCopy()
+
+	/**
+	 * Whether the directory exists and is writable, creating it when its parent is writable.
+	 *
+	 * @param string $dir The directory.
+	 *
+	 * @return bool True when files can be written there.
+	 */
+	private static function writableDirectory(string $dir): bool {
+		if (is_dir($dir) === false && is_writable(dirname($dir)) === true) {
+			mkdir($dir, 0750, true);
+		}
+
+		return is_dir($dir) === true && is_writable($dir) === true;
+	}//end writableDirectory()
 
 	/**
 	 * Boot: everything of `OC::init()` a stateless objects read needs before any app is registered.
@@ -331,6 +155,20 @@ final class LeanBoot {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function boot(string $root): void {
+		self::preparePhp();
+		self::loadAutoloaders(root: $root);
+		self::startServer();
+		self::installErrorHandlers();
+		register_shutdown_function([self::container()->get(\OCP\ITempManager::class), 'clean']);
+		register_shutdown_function([self::container()->get(\OCP\Lock\ILockingProvider::class), 'releaseAll']);
+	}//end boot()
+
+	/**
+	 * PHP settings, the auth-header copy, the libxml guard and UTC, as `OC::init()` sets them first.
+	 *
+	 * @return void
+	 */
+	private static function preparePhp(): void {
 		\OC::setRequiredIniValues();
 		self::inOc(
 			closure: static function (): void {
@@ -343,27 +181,39 @@ final class LeanBoot {
 			}
 		);
 		date_default_timezone_set('UTC');
+	}//end preparePhp()
 
+	/**
+	 * The composer and 3rdparty autoloaders and the paths (config, web root).
+	 *
+	 * @param string $root The Nextcloud root.
+	 *
+	 * @return void
+	 */
+	private static function loadAutoloaders(string $root): void {
 		\OC::$SERVERROOT         = $root;
 		\OC::$CLI                = false;
 		\OC::$composerAutoloader = require_once $root . '/lib/composer/autoload.php';
 		\OC::$composerAutoloader->setApcuPrefix(apcuPrefix: null);
 		\OC::initPaths();
 		require_once $root . '/3rdparty/autoload.php';
+	}//end loadAutoloaders()
 
+	/**
+	 * The server container on the config `initPaths()` read: database, caches, every core service.
+	 *
+	 * @return void
+	 */
+	private static function startServer(): void {
 		$config = self::inOc(
 			closure: static function (): \OC\Config {
 				return static::$config;
 			}
 		);
 		\OC\AppFramework\Utility\SimpleContainer::$useLazyObjects = (bool)$config->getValue(key: 'enable_lazy_objects', default: true);
-		\OC::$server = new \OC\Server(webRoot: \OC::$WEBROOT, config: $config);
+		\OC::$server = new Server(webRoot: \OC::$WEBROOT, config: $config);
 		\OC::$server->boot();
-
-		self::installErrorHandlers();
-		register_shutdown_function([self::container()->get(\OCP\ITempManager::class), 'clean']);
-		register_shutdown_function([self::container()->get(\OCP\Lock\ILockingProvider::class), 'releaseAll']);
-	}//end boot()
+	}//end startServer()
 
 	/**
 	 * The booted server container.
@@ -385,8 +235,22 @@ final class LeanBoot {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function registerMinimal(): void {
-		$container  = self::container();
-		$appManager = $container->get(\OCP\App\IAppManager::class);
+		self::register(apps: self::minimalApps());
+		self::setUpUserBackends();
+		self::inOc(
+			closure: static function (): void {
+				static::addSecurityHeaders();
+			}
+		);
+	}//end registerMinimal()
+
+	/**
+	 * Core, OpenRegister and every enabled app of type authentication or prelogin.
+	 *
+	 * @return list<string> The app ids, core first.
+	 */
+	private static function minimalApps(): array {
+		$appManager = self::container()->get(\OCP\App\IAppManager::class);
 		$apps       = ['core', 'openregister'];
 		foreach ($appManager->getEnabledApps() as $appId) {
 			if ($appId !== 'openregister' && $appManager->isType(app: $appId, types: ['authentication', 'prelogin']) === true) {
@@ -394,19 +258,19 @@ final class LeanBoot {
 			}
 		}
 
-		self::register(apps: $apps);
+		return $apps;
+	}//end minimalApps()
 
-		// Users and groups: the database backends and the configured extra backends, as OC::init() does.
-		$container->get(\OCP\IUserManager::class)->registerBackend(backend: new \OC\User\Database());
-		$container->get(\OCP\IGroupManager::class)->addBackend(backend: new \OC\Group\Database());
+	/**
+	 * Users and groups: the database backends and the configured extra backends, as `OC::init()` does.
+	 *
+	 * @return void
+	 */
+	private static function setUpUserBackends(): void {
+		self::container()->get(\OCP\IUserManager::class)->registerBackend(backend: new UserDatabase());
+		self::container()->get(\OCP\IGroupManager::class)->addBackend(backend: new GroupDatabase());
 		\OC_User::setupBackends();
-
-		self::inOc(
-			closure: static function (): void {
-				static::addSecurityHeaders();
-			}
-		);
-	}//end registerMinimal()
+	}//end setUpUserBackends()
 
 	/**
 	 * Load (boot) the authentication apps {@see self::registerMinimal()} registered, as the normal stack
@@ -431,13 +295,27 @@ final class LeanBoot {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function completeAndHandle(): void {
-		$container  = self::container();
-		$appManager = $container->get(\OCP\App\IAppManager::class);
+		$appManager = self::container()->get(\OCP\App\IAppManager::class);
 		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
-
-		$systemConfig = $container->get(\OC\SystemConfig::class);
-		$config       = $container->get(\OCP\IConfig::class);
 		$appManager->loadApps(types: ['session']);
+		if (self::completeSessionAndChecks() === false) {
+			return;
+		}
+
+		self::completeHooks();
+		$appManager->loadApp(app: 'settings');
+		\OC::handleRequest();
+	}//end completeAndHandle()
+
+	/**
+	 * The session, config and installation checks, same-site cookies, security headers and server checks.
+	 *
+	 * @return bool False when the server checks answered with their error page.
+	 */
+	private static function completeSessionAndChecks(): bool {
+		$container    = self::container();
+		$systemConfig = $container->get(SystemConfig::class);
+		$config       = $container->get(\OCP\IConfig::class);
 		\OC::initSession();
 		\OC::checkConfig();
 		\OC::checkInstalled(systemConfig: $systemConfig);
@@ -448,42 +326,66 @@ final class LeanBoot {
 			}
 		);
 
-		$errors = \OC_Util::checkServer(config: $systemConfig);
-		if (count($errors) > 0) {
-			http_response_code(503);
-			$container->get(\OCP\Template\ITemplateManager::class)->printGuestPage(
-				application: '',
-				name: 'error',
-				parameters: ['errors' => $errors]
-			);
-			exit();
-		}
+		return self::serverBroken(container: $container, systemConfig: $systemConfig) === false;
+	}//end completeSessionAndChecks()
 
-		$container->get(\OCP\IUserManager::class)->registerBackend(backend: new \OC\User\Database());
-		$container->get(\OCP\IGroupManager::class)->addBackend(backend: new \OC\Group\Database());
+	/**
+	 * The user backends and every hook `OC::init()` registers.
+	 *
+	 * @return void
+	 */
+	private static function completeHooks(): void {
+		$systemConfig = self::container()->get(SystemConfig::class);
 		\OCP\Util::connectHook(
 			signalClass: '\OCA\Files_Sharing\API\Server2Server',
 			signalName: 'preLoginNameUsedAsUserName',
 			slotClass: '\OC\User\Database',
 			slotName: 'preLoginNameUsedAsUserName'
 		);
-		\OC_User::setupBackends();
+		self::setUpUserBackends();
 		\OC::registerCleanupHooks(systemConfig: $systemConfig);
 		\OC::registerShareHooks(systemConfig: $systemConfig);
-		self::inOc(
-			closure: static function (): void {
-				static::registerEncryptionWrapperAndHooks();
-				static::registerAccountHooks();
-				static::registerResourceCollectionHooks();
-				static::registerFileReferenceEventListener();
-				static::registerRenderReferenceEventListener();
-				static::registerAppRestrictionsHooks();
-			}
-		);
-		$appManager->loadApp(app: 'settings');
+		self::inOc(closure: self::privateHooks());
+	}//end completeHooks()
 
-		\OC::handleRequest();
-	}//end completeAndHandle()
+	/**
+	 * The hooks `OC::init()` registers through its private methods, as a closure to run in `OC`'s scope.
+	 *
+	 * @return Closure The closure.
+	 */
+	private static function privateHooks(): Closure {
+		return static function (): void {
+			static::registerEncryptionWrapperAndHooks();
+			static::registerAccountHooks();
+			static::registerResourceCollectionHooks();
+			static::registerFileReferenceEventListener();
+			static::registerRenderReferenceEventListener();
+			static::registerAppRestrictionsHooks();
+		};
+	}//end privateHooks()
+
+	/**
+	 * Nextcloud's server checks, as `OC::init()` runs them; on a finding, the same 503 error page.
+	 *
+	 * @param ContainerInterface $container    The server container.
+	 * @param SystemConfig       $systemConfig The system config.
+	 *
+	 * @return bool True when the error page was sent and the request is answered.
+	 */
+	private static function serverBroken(ContainerInterface $container, SystemConfig $systemConfig): bool {
+		$errors = \OC_Util::checkServer(config: $systemConfig);
+		if (count($errors) === 0) {
+			return false;
+		}
+
+		http_response_code(503);
+		$container->get(\OCP\Template\ITemplateManager::class)->printGuestPage(
+			application: '',
+			name: 'error',
+			parameters: ['errors' => $errors]
+		);
+		return true;
+	}//end serverBroken()
 
 	/**
 	 * Serve on the lean path: OpenRegister's controller action through `App::main`, without Nextcloud's
@@ -501,24 +403,35 @@ final class LeanBoot {
 		// Names the entry point that answered; the comparison test and operators read it.
 		header('X-OpenRegister-Entry: ' . $entry);
 
-		$container = self::container();
 		try {
-			$container->get(\OCP\IRequest::class)->throwDecodingExceptionIfAny();
-			\OC\AppFramework\App::main(
-				controllerName: 'ObjectsController',
-				methodName: $route->action,
-				container: $container->get(\OCA\OpenRegister\AppInfo\Application::class)->getContainer(),
-				urlParams: $route->urlParams + ['_route' => $route->routeName()]
-			);
+			self::runController(route: $route);
 		} catch (\Throwable $exception) {
 			// The same last resort as Nextcloud's index.php: log and answer 500 without leaking the exception.
-			$container->get(\Psr\Log\LoggerInterface::class)->error(
+			self::container()->get(\Psr\Log\LoggerInterface::class)->error(
 				$exception->getMessage(),
 				['app' => 'openregister', 'exception' => $exception]
 			);
 			http_response_code(500);
 		}
 	}//end dispatch()
+
+	/**
+	 * The controller action through `App::main`, with the request's decoding error raised first.
+	 *
+	 * @param LeanRoute $route The matched route.
+	 *
+	 * @return void
+	 */
+	private static function runController(LeanRoute $route): void {
+		$container = self::container();
+		$container->get(\OCP\IRequest::class)->throwDecodingExceptionIfAny();
+		\OC\AppFramework\App::main(
+			controllerName: 'ObjectsController',
+			methodName: $route->action,
+			container: $container->get(\OCA\OpenRegister\AppInfo\Application::class)->getContainer(),
+			urlParams: $route->urlParams + ['_route' => $route->routeName()]
+		);
+	}//end runController()
 
 	/**
 	 * Register apps with Nextcloud's bootstrap coordinator, each once.
@@ -552,12 +465,13 @@ final class LeanBoot {
 	 */
 	private static function installErrorHandlers(): void {
 		$container    = self::container();
-		$errorHandler = new \OC\Log\ErrorHandler(logger: $container->get(\Psr\Log\LoggerInterface::class));
+		$errorHandler = new ErrorHandler(logger: $container->get(\Psr\Log\LoggerInterface::class));
+		$method = 'onError';
 		if ($container->get(\OCP\IConfig::class)->getSystemValueBool(key: 'debug', default: false) === true) {
-			set_error_handler([$errorHandler, 'onAll'], E_ALL);
-		} else {
-			set_error_handler([$errorHandler, 'onError']);
+			$method = 'onAll';
 		}
+
+		set_error_handler([$errorHandler, $method], E_ALL);
 
 		register_shutdown_function([$errorHandler, 'onShutdown']);
 		set_exception_handler([$errorHandler, 'onException']);

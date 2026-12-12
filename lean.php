@@ -30,12 +30,14 @@ declare(strict_types=1);
 use OCA\OpenRegister\Middleware\Support\LeanBoot;
 use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
+use OCA\OpenRegister\Middleware\Support\LeanPreflight;
 use OCA\OpenRegister\Middleware\Support\LeanRoute;
 use OCA\OpenRegister\Middleware\Support\LeanRouter;
 
 require_once __DIR__ . '/lib/Middleware/Support/LeanRoute.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanRouter.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanGate.php';
+require_once __DIR__ . '/lib/Middleware/Support/LeanPreflight.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanBoot.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanListenerManifest.php';
 
@@ -96,7 +98,7 @@ if ($openRegisterLeanRoute->writes() === false) {
 	$openRegisterLeanConfigDir = getenv('NEXTCLOUD_CONFIG_DIR');
 	$openRegisterLeanConfigDir = is_string($openRegisterLeanConfigDir) === true && $openRegisterLeanConfigDir !== ''
 		? rtrim($openRegisterLeanConfigDir, '/') . '/' : $openRegisterLeanRoot . '/config/';
-	$openRegisterLeanConfig    = LeanBoot::readConfig(configDir: $openRegisterLeanConfigDir);
+	$openRegisterLeanConfig    = LeanPreflight::readConfig(configDir: $openRegisterLeanConfigDir);
 	$openRegisterLeanBase      = (string)file_get_contents($openRegisterLeanRoot . '/lib/base.php');
 	$openRegisterLeanVersion   = (static function (string $root): array {
 		$OC_Version = [];
@@ -104,19 +106,20 @@ if ($openRegisterLeanRoute->writes() === false) {
 		return $OC_Version;
 	})($openRegisterLeanRoot);
 	$openRegisterLeanHost      = strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
-	$openRegisterLeanPreflight = LeanBoot::preflight(
-		request: [
-			'config'     => $openRegisterLeanConfig,
-			'ocVersion'  => $openRegisterLeanVersion,
-			'host'       => $openRegisterLeanHost,
-			'baseSource' => $openRegisterLeanBase,
-			'query'      => $openRegisterLeanQuery,
-		]
-	);
-	if ($openRegisterLeanPreflight === null) {
+	$openRegisterLeanRequest   = [
+		'config'     => $openRegisterLeanConfig,
+		'ocVersion'  => $openRegisterLeanVersion,
+		'host'       => $openRegisterLeanHost,
+		'baseSource' => $openRegisterLeanBase,
+		'query'      => $openRegisterLeanQuery,
+	];
+	$openRegisterLeanPreflight = LeanPreflight::reason(request: $openRegisterLeanRequest);
+	// Without a writable data directory the copy of base.php cannot be kept: boot normally (step 1).
+	if ($openRegisterLeanPreflight === null
+		&& LeanBoot::loadOcClass(root: $openRegisterLeanRoot, request: $openRegisterLeanRequest) === true
+	) {
 		chdir($openRegisterLeanRoot);
 		require_once $openRegisterLeanRoot . '/lib/versioncheck.php';
-		LeanBoot::loadOcClass(root: $openRegisterLeanRoot, config: $openRegisterLeanConfig, source: $openRegisterLeanBase);
 		try {
 			LeanBoot::boot(root: $openRegisterLeanRoot);
 		} catch (\Throwable $exception) {

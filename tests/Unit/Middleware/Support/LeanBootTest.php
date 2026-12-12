@@ -1,7 +1,7 @@
 <?php
 
 /**
- * LeanBootTest: when the minimal boot may run, and how it loads Nextcloud's OC class (ADR-015 step 2).
+ * LeanBootTest: how the minimal boot loads Nextcloud's OC class without running init() (ADR-015 Rule 2a).
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Middleware\Support
@@ -17,113 +17,22 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanBoot;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\LeanBoot
+ * @uses \OCA\OpenRegister\Middleware\Support\LeanPreflight
  */
 class LeanBootTest extends TestCase {
 
 	private const BASE = "<?php\nclass OC {\n\tpublic static function init(): void {\n\t}\n}\n\nOC::init();\n";
 
-	private const VERSION = [34, 0, 7, 2];
-
 	/**
-	 * A config the minimal boot accepts.
-	 *
-	 * @return array<string, mixed> The config.
-	 */
-	private static function config(): array {
-		return [
-			LeanBoot::SYSTEM_FLAG => true,
-			'installed'           => true,
-			'maintenance'         => false,
-			'version'             => '34.0.7.2',
-			'trusted_domains'     => ['localhost', 'Registers.Example.NL'],
-		];
-	}//end config()
-
-	/**
-	 * The accepted case: flag on, installed, same version, literally trusted host, known base.php.
-	 *
-	 * @return void
-	 */
-	public function testPreflightAcceptsAKnownInstance(): void {
-		$this->assertNull(
-			LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'registers.example.nl', 'baseSource' => self::BASE])
-		);
-	}//end testPreflightAcceptsAKnownInstance()
-
-	/**
-	 * Every condition that sends a read to the normal boot.
-	 *
-	 * @return array<string, array{0: array<string, mixed>, 1: array<int, int>, 2: string, 3: string, 4: string}>
-	 */
-	public static function refusals(): array {
-		$base = self::config();
-		return [
-			'flag absent'       => [array_diff_key($base, [LeanBoot::SYSTEM_FLAG => 1]), self::VERSION, 'localhost', self::BASE, 'flag off'],
-			'flag not true'     => [[LeanBoot::SYSTEM_FLAG => 'yes'] + $base, self::VERSION, 'localhost', self::BASE, 'flag off'],
-			'not installed'     => [['installed' => false] + $base, self::VERSION, 'localhost', self::BASE, 'not installed or in maintenance'],
-			'maintenance'       => [['maintenance' => true] + $base, self::VERSION, 'localhost', self::BASE, 'not installed or in maintenance'],
-			'other major'       => [['version' => '35.0.0.1'] + $base, [35, 0, 0, 1], 'localhost', self::BASE, 'unsupported Nextcloud version'],
-			'upgrade pending'   => [['version' => '34.0.6.1'] + $base, self::VERSION, 'localhost', self::BASE, 'core upgrade pending'],
-			'untrusted host'    => [$base, self::VERSION, 'evil.example', self::BASE, 'host not literally trusted'],
-			'no host'           => [$base, self::VERSION, '', self::BASE, 'host not literally trusted'],
-			'wildcard only'     => [['trusted_domains' => ['*.example.nl']] + $base, self::VERSION, 'a.example.nl', self::BASE, 'host not literally trusted'],
-			'overwritehost'     => [['overwritehost' => 'proxy.example'] + $base, self::VERSION, 'localhost', self::BASE, 'host not literally trusted'],
-			'trusted proxies'   => [['trusted_proxies' => ['10.0.0.1']] + $base, self::VERSION, 'localhost', self::BASE, 'host not literally trusted'],
-			'base.php changed'  => [$base, self::VERSION, 'localhost', self::BASE . "echo 1;\n", 'unexpected base.php'],
-			'init called twice' => [$base, self::VERSION, 'localhost', "<?php\nOC::init();\nOC::init();\n", 'unexpected base.php'],
-		];
-	}//end refusals()
-
-	/**
-	 * A read that asks to extend into related objects takes the normal boot; other parameters do not.
-	 *
-	 * @return void
-	 */
-	public function testExtendTakesTheNormalBoot(): void {
-		foreach (['_extend=owner', '_extend[]=owner&_limit=2', 'extend=owner', '_limit=5&_extend=a,b'] as $query) {
-			$this->assertSame(
-				'extend asked',
-				LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'localhost', 'baseSource' => self::BASE, 'query' => $query]),
-				$query
-			);
-		}
-
-		foreach (['', '_limit=5&_page=2', '_search=extend', '_order[n]=desc'] as $query) {
-			$this->assertNull(
-				LeanBoot::preflight(request: ['config' => self::config(), 'ocVersion' => self::VERSION, 'host' => 'localhost', 'baseSource' => self::BASE, 'query' => $query]),
-				$query
-			);
-		}
-	}//end testExtendTakesTheNormalBoot()
-
-	/**
-	 * Each refusal names its reason.
-	 *
-	 * @param array<string, mixed> $config  The system config.
-	 * @param array<int, int>      $version The core version.
-	 * @param string               $host    The requested host.
-	 * @param string               $base    The base.php source.
-	 * @param string               $reason  The expected reason.
-	 *
-	 * @return void
-	 */
-	#[DataProvider('refusals')]
-	public function testPreflightRefuses(array $config, array $version, string $host, string $base, string $reason): void {
-		$this->assertSame($reason, LeanBoot::preflight(request: ['config' => $config, 'ocVersion' => $version, 'host' => $host, 'baseSource' => $base]));
-	}//end testPreflightRefuses()
-
-	/**
-	 * Stripping removes exactly the trailing init call and nothing else.
+	 * Stripping removes exactly the trailing init call.
 	 *
 	 * @return void
 	 */
 	public function testStripRemovesOnlyTheTrailingInit(): void {
-		$this->assertTrue(LeanBoot::strippable(source: self::BASE));
 		$stripped = LeanBoot::strip(source: self::BASE);
 		$this->assertStringNotContainsString('OC::init();', $stripped);
 		$this->assertStringContainsString('public static function init(): void', $stripped);
@@ -131,24 +40,34 @@ class LeanBootTest extends TestCase {
 	}//end testStripRemovesOnlyTheTrailingInit()
 
 	/**
-	 * The config is read like OC\Config: config.php first, then *.config.php overriding it.
+	 * The copy is written once into the data directory, with __DIR__ and relative includes pointing at the
+	 * real lib/, and loaded without running the init call.
 	 *
 	 * @return void
 	 */
-	public function testReadConfigMergesExtraConfigFiles(): void {
-		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
-		mkdir($dir);
-		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true, 'version' => '34.0.0.0'];\n");
-		file_put_contents($dir . 'lean.config.php', "<?php\n\$CONFIG = ['version' => '34.0.7.2', '" . LeanBoot::SYSTEM_FLAG . "' => true];\n");
+	public function testLoadsTheCopyWithoutRunningInit(): void {
+		$root  = sys_get_temp_dir() . '/or-lean-root-' . bin2hex(random_bytes(4));
+		$class = 'LeanBootFake' . bin2hex(random_bytes(4));
+		mkdir($root . '/lib', 0700, true);
+		mkdir($root . '/data', 0700, true);
+		file_put_contents($root . '/lib/side.php', "<?php\n\$GLOBALS['leanBootSide'] = __FILE__;\n");
+		$source = "<?php\nrequire_once 'side.php';\nclass " . $class . " {\n\tpublic const DIR = __DIR__;\n}\n\nOC::init();\n";
 
-		try {
-			$config = LeanBoot::readConfig(configDir: $dir);
-		} finally {
-			array_map('unlink', (array)glob($dir . '*.php'));
-			rmdir($dir);
-		}
+		$this->assertTrue(LeanBoot::loadOcClass(root: $root, request: ['config' => ['datadirectory' => $root . '/data'], 'baseSource' => $source]));
+		$this->assertTrue(class_exists($class, false));
+		$this->assertSame($root . '/lib', constant($class . '::DIR'));
+		$this->assertSame($root . '/lib/side.php', $GLOBALS['leanBootSide']);
+		$this->assertCount(1, (array)glob($root . '/data/openregister_lean/base-*.php'));
+	}//end testLoadsTheCopyWithoutRunningInit()
 
-		$this->assertSame(['installed' => true, 'version' => '34.0.7.2', LeanBoot::SYSTEM_FLAG => true], $config);
-		$this->assertSame([], LeanBoot::readConfig(configDir: $dir));
-	}//end testReadConfigMergesExtraConfigFiles()
+	/**
+	 * Without a writable data directory nothing is loaded and the caller boots normally.
+	 *
+	 * @return void
+	 */
+	public function testRefusesAnUnwritableDataDirectory(): void {
+		$this->assertFalse(
+			LeanBoot::loadOcClass(root: '/nonexistent-root', request: ['config' => ['datadirectory' => '/nonexistent-root/data'], 'baseSource' => self::BASE])
+		);
+	}//end testRefusesAnUnwritableDataDirectory()
 }//end class

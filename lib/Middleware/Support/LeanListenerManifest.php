@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware\Support;
 
+use Closure;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
+use ReflectionFunction;
+use ReflectionObject;
 
 /**
  * Listener counts per object write event. The full stack (every enabled app booted) records them; the lean
@@ -231,11 +234,11 @@ final class LeanListenerManifest {
 	 * @return string The class name, or empty.
 	 */
 	private static function objectOwner(object $listener): string {
-		if ($listener instanceof \Closure) {
-			return ((new \ReflectionFunction($listener))->getClosureScopeClass()?->getName() ?? '');
+		if ($listener instanceof Closure) {
+			return ((new ReflectionFunction($listener))->getClosureScopeClass()?->getName() ?? '');
 		}
 
-		$reflection = new \ReflectionObject($listener);
+		$reflection = new ReflectionObject($listener);
 		if ($reflection->hasProperty('class') === false) {
 			return $listener::class;
 		}

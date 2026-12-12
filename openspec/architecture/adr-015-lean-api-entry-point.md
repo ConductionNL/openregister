@@ -79,8 +79,8 @@ Step 2 replaces `OC::init()` for reads with a minimal boot, `LeanBoot`, without 
   `OC::init();`. `LeanBoot` loads a copy of `base.php` without that last line, written once to
   `<datadirectory>/openregister_lean/base-<sha1>.php` (keyed by the root and the source, so an update of
   `base.php` writes a new copy; OPcache caches it like any file). `__DIR__` and relative includes are rewritten
-  to the real `lib/` path. If the directory is not writable, the copy is compiled from memory instead.
-- **Before anything boots** (`LeanBoot::preflight()`, from `config.php` and `version.php` only), the read
+  to the real `lib/` path. If the directory is not writable, nothing is loaded and the read boots normally (step 1).
+- **Before anything boots** (`LeanPreflight::reason()`, from `config.php` and `version.php` only), the read
   goes to the step-1 path (full `OC::init()`) unless: `config.php` has `'openregister.lean_boot' => true`;
   Nextcloud is installed and not in maintenance; the major version is one `LeanBoot` mirrors (34); no core
   upgrade is pending; the Host is written out literally in `trusted_domains` (no wildcard, no
@@ -219,7 +219,7 @@ any enable, disable or upgrade, until a normal request records again). Creates h
   only the shapes of Rule 1 and falls back for anything else, so a too-wide rule costs time, not
   correctness.
 - (−) Risk (step 2): `LeanBoot` mirrors part of `OC::init()` and calls non-public members of `OC` and of the
-  bootstrap coordinator. It is pinned to the Nextcloud majors it was written against (`SUPPORTED_MAJORS`),
+  bootstrap coordinator. It is pinned to the Nextcloud majors it was written against (`LeanPreflight::SUPPORTED_MAJORS`),
   refuses a `base.php` of another shape, and the comparison test runs against the minimal boot. A new major
   needs `LeanBoot` reviewed against that major's `OC::init()` before it is added.
 - (−) Risk (step 2): a check `OC::init()` gains in a minor release would be missing on the minimal path until

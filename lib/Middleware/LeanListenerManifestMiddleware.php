@@ -65,6 +65,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware signature; every controller is recorded alike.
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
@@ -84,6 +86,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * Write the listener counts for the installed app versions.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LeanListenerManifest's pure helpers are static by design.
 	 */
 	private function record(): void {
 		$counts = LeanListenerManifest::snapshot(dispatcher: $this->container->get(IEventDispatcher::class));
