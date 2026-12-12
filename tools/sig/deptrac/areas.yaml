@@ -1326,15 +1326,21 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DocumentMoveOutcome[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentMoveTarget[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentReferenceMap[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStore[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStoreMove[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentStoreMoveContent[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentStoreMoveOptions[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStoreMovePlatform[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentStoreMoveRecords[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStoreObjects[.]php$'
         - type: directory
