@@ -24,3 +24,4 @@
 - 2026-12-12T15:59:06Z perf-dossiq-n1 MEMORY dossiq#9709: peak memory of a case create a few percent lower with the forecast (median of 8 interleaved pairs, same stack). Run ends; no lease held, worktrees local only.
 - 2026-12-12T16:00:17Z perf-dossiq-n1 dossiq#9709 merged main in after dossiq#9686 landed (TermStarts: kept both new methods); 1630 term/deadline/intake unit tests green; mergeable again, MERGE PLEASE stands.
 - 2026-12-12T16:13:48Z perf-dossiq-n1 MERGED dossiq#9709 case-carries-statutory-deadline (merged by the coordinator 16:13Z)
+- 2026-12-12T16:39:53Z perf-dossiq-n1 START wave 2: create at 1 user, CPU per request on list/search/read, 5xx under load (lease perf-dossiq-create-cpu)
