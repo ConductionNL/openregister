@@ -264,6 +264,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
 	private function refuseSequenceFields(array $data): void {
+		$given = self::givenSequenceFields(data: $data);
+		if ($given !== []) {
+			throw new TaskValidationException(
+				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
+			);
+		}
+	}//end refuseSequenceFields()
+
+	/**
+	 * The sequence fields the create data carries a value for, in SEQUENCE_FIELDS order,
+	 * then the snapshot's approving outcomes.
+	 *
+	 * @param array<string, mixed> $data The task fields.
+	 *
+	 * @return list<string> The given sequence fields.
+	 */
+	private static function givenSequenceFields(array $data): array {
 		$given = [];
 		foreach (self::SEQUENCE_FIELDS as $field) {
 			if (($data[$field] ?? null) !== null) {
@@ -276,12 +293,8 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			$given[] = 'templateSnapshot.approvingOutcomes';
 		}
 
-		if ($given !== []) {
-			throw new TaskValidationException(
-				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
-			);
-		}
-	}//end refuseSequenceFields()
+		return $given;
+	}//end givenSequenceFields()
 
 	/**
 	 * Create a task on the TRUSTED path: migrations and in-process callers
@@ -1628,13 +1641,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	public function substituteForAbsence(string $uuid): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
-		if ($task->isInTerminalState() === true || $task->getOnBehalfOf() !== null) {
-			// Closed, or already handled for somebody: a delegated task is not
-			// the absent person's to hand on.
-			return null;
-		}
-
-		$substitution = $this->substituted(task: $task);
+		$substitution = $this->substitutionFor(task: $task);
 		if ($substitution === null) {
 			return null;
 		}
@@ -1645,6 +1652,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $substitution));
 	}//end substituteForAbsence()
+
+	/**
+	 * The substitution an open, not yet handed-on task gets, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return TaskAct|null The decided substitution (or refusal), or null when nothing happens.
+	 */
+	private function substitutionFor(Task $task): ?TaskAct {
+		if ($task->isInTerminalState() === true || $task->getOnBehalfOf() !== null) {
+			// Closed, or already handled for somebody: a delegated task is not
+			// the absent person's to hand on.
+			return null;
+		}
+
+		return $this->substituted(task: $task);
+	}//end substitutionFor()
 
 	/**
 	 * Give a substituted task back to the person it was substituted for, when
@@ -1664,12 +1688,12 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
-		$absent = trim((string)$task->getOnBehalfOf());
-		$standIn = trim((string)$task->getAssignee());
-		if ($task->isInTerminalState() === true || $absent === '' || $standIn === '') {
+		$pair = self::absentAndStandIn(task: $task);
+		if ($pair === null) {
 			return null;
 		}
 
+		[$absent, $standIn] = $pair;
 		$actor = TaskSubstitution::ACTOR_PREFIX . $absenceId;
 		$entries = $this->services->tables->audits->findForTask(taskId: (int)$task->getId());
 		if ($this->untouchedSince(entries: $entries, actor: $actor, standIn: $standIn) === false) {
@@ -1687,6 +1711,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $act));
 	}//end returnFromStandIn()
+
+	/**
+	 * The absent person and the stand-in of an open substituted task, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return array{0: string, 1: string}|null The absent person and the stand-in, or null.
+	 */
+	private static function absentAndStandIn(Task $task): ?array {
+		$absent = trim((string)$task->getOnBehalfOf());
+		$standIn = trim((string)$task->getAssignee());
+		if ($task->isInTerminalState() === true || $absent === '' || $standIn === '') {
+			return null;
+		}
+
+		return [$absent, $standIn];
+	}//end absentAndStandIn()
 
 	/**
 	 * Whether the task's last move was this absence's substitution and the
@@ -1710,13 +1751,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 				continue;
 			}
 
-			if ($found === true && ($entry->getActor() === $standIn || in_array($entry->getAction(), self::REASSIGNING_ACTIONS, true) === true)) {
-				$found = false;
-			}
+			$found = ($found === true && self::movesAwayFrom(entry: $entry, standIn: $standIn) === false);
 		}
 
 		return $found;
 	}//end untouchedSince()
+
+	/**
+	 * Whether an audit entry ends the stand-in's untouched hold: the stand-in acted, or the task was reassigned.
+	 *
+	 * @param TaskAudit $entry   The audit entry.
+	 * @param string    $standIn The stand-in.
+	 *
+	 * @return bool
+	 */
+	private static function movesAwayFrom(TaskAudit $entry, string $standIn): bool {
+		return $entry->getActor() === $standIn || in_array($entry->getAction(), self::REASSIGNING_ACTIONS, true) === true;
+	}//end movesAwayFrom()
 
 	/**
 	 * Make an identity the task's own performer, ending any delegation.
