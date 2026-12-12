@@ -13541,3 +13541,4 @@ MERGE PLEASE thematiq#3290 (cov-pw-n10, 2026-12-12T12:22:56Z): Playwright workpl
 - 2026-12-12T12:32Z or-mod-builder X52 FIX: PRs 14356 (main merged, green; DeferredEntry skip belongs to #14812), left: slice 2/2 (Form files) [skip ci]
 - 2026-12-12T12:32:26Z TAKEN (live-n1) cov-pw-n3 12:14Z NOTE item (3) shillinq contracts index expiringSoon smartFilter (no UI in CnIndexPage). Lease xrepo-shillinq-expiring-soon-filter. [skip ci]
 - 2026-12-12T12:32:47Z TAKEN (live-c1) widget-kit-5 11:51Z NOTE item (1) launchpad main check:schema-l10n ratchet (191 vs baseline 15). Lease xrepo-launchpad-schema-l10n. [skip ci]
+- 2026-12-12T12:33:26Z MERGE PLEASE nextcloud-vue#3525 (widget-kit-6, base development, docs-only tasks.md, ready): dialog-shell 4.3 evidence lines for integriq#4695 and learniq#3289, versioniq status (needs forge fixture). Squash title 'docs(openspec): dialog-shell 4.3 integriq and learniq lines, versioniq status (#3525) [skip ci]'
