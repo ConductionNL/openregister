@@ -121,4 +121,18 @@ final class RenderPageMemo {
 	 * @var list<string>|null
 	 */
 	public ?array $unreadUuids = null;
+
+	/**
+	 * How many objects rendered outside a page asked their own watcher count.
+	 *
+	 * @var int
+	 */
+	public int $singleWatchPrimes = 0;
+
+	/**
+	 * How many objects rendered outside a page asked their own read state.
+	 *
+	 * @var int
+	 */
+	public int $singleUnreadPrimes = 0;
 }//end class

@@ -678,23 +678,41 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testAPagePrimesItsWatcherCountsOnce()
 
 	/**
-	 * A reader who may see no count, and a single read, prime nothing.
+	 * A reader who may see no count primes nothing; a single read primes only its own object.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
-	public function testNoPrimeWithoutAVisibleCountOrOutsideAPage(): void {
+	public function testNoPrimeWithoutAVisibleCountAndASingleReadPrimesItsOwnObject(): void {
 		$this->givenSchema();
 		$hidden = $this->watchers(maySee: false);
 		$hidden->expects($this->never())->method('primeWatcherCounts');
 		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
 
 		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
-		$single->expects($this->never())->method('primeWatcherCounts');
+		$single->expects($this->once())->method('primeWatcherCounts')->with([self::UUID]);
 		$render = $this->render(container: $this->containerWithWatchers($single));
 		$this->assertSame(4, (fn () => $this->watcherCount)->call($render->renderEntity(entity: $this->entity())));
-	}//end testNoPrimeWithoutAVisibleCountOrOutsideAPage()
+	}//end testNoPrimeWithoutAVisibleCountAndASingleReadPrimesItsOwnObject()
+
+	/**
+	 * Objects rendered one by one prime their own counts for one page's worth, then leave it to the service.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
+	 */
+	public function testSingleRendersPrimeOnePagesWorthAtMost(): void {
+		$this->givenSchema();
+		$watchers = $this->watchers(maySee: true);
+		$watchers->expects($this->exactly(20))->method('primeWatcherCounts');
+		$render = $this->render(container: $this->containerWithWatchers($watchers));
+
+		for ($i = 0; $i < 25; $i++) {
+			$render->renderEntity(entity: $this->entity());
+		}
+	}//end testSingleRendersPrimeOnePagesWorthAtMost()
 
 	/**
 	 * Entities of schema 7 with the given uuids.
@@ -835,22 +853,29 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testAPagePrimesItsReadStateOnce()
 
 	/**
-	 * An anonymous page and a single read prime nothing.
+	 * An anonymous page primes nothing; a single read asks only its own object, one page's worth at most.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	public function testNoReadStatePrimeForAnonymousOrOutsideAPage(): void {
+	public function testNoReadStatePrimeForAnonymousAndASingleReadAsksItsOwnObject(): void {
 		$this->givenSchema();
 		$anonymous = $this->readState(uid: null);
 		$anonymous->expects($this->never())->method('primeUnreadMarkers');
 		$this->render(container: $this->containerWithReadState($anonymous))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
 
 		$single = $this->readState(uid: 'anna', unread: [self::UUID]);
-		$single->expects($this->never())->method('primeUnreadMarkers');
-		$this->render(container: $this->containerWithReadState($single))->renderEntity(entity: $this->entity());
-	}//end testNoReadStatePrimeForAnonymousOrOutsideAPage()
+		$single->expects($this->once())->method('primeUnreadMarkers')->with([self::UUID]);
+		$this->assertTrue($this->render(container: $this->containerWithReadState($single))->renderEntity(entity: $this->entity())->jsonSerialize()['@self']['unread']);
+
+		$many = $this->readState(uid: 'anna');
+		$many->expects($this->exactly(20))->method('primeUnreadMarkers');
+		$render = $this->render(container: $this->containerWithReadState($many));
+		for ($i = 0; $i < 25; $i++) {
+			$render->renderEntity(entity: $this->entity());
+		}
+	}//end testNoReadStatePrimeForAnonymousAndASingleReadAsksItsOwnObject()
 
 	/**
 	 * Registry state is read only for an annotated schema; a failure is only logged.

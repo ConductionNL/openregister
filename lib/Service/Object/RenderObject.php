@@ -1039,6 +1039,14 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private const MAX_BASE64_BYTES = (10 * 1024 * 1024);
 
 	/**
+	 * How many objects rendered outside a page ask their own watcher count and
+	 * read state before the whole-table answers take over: one page's worth.
+	 *
+	 * @var int
+	 */
+	private const SINGLE_PRIME_LIMIT = 20;
+
+	/**
 	 * The schema configuration keys that copy a property into `@self` metadata.
 	 *
 	 * @var array<string, string> configuration key => `@self` field
@@ -3652,7 +3660,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// The count is a fact about the object's audience, so it is only
 		// told to a reader who may edit the object.
 		if ($watchers->maySeeWatchers(object: $entity) === true) {
-			$this->primePageWatcherCounts(watchers: $watchers);
+			$this->primePageWatcherCounts(watchers: $watchers, uuid: $uuid);
 			$entity->setWatcherCount($watchers->watcherCount(objectUuid: $uuid));
 		}
 	}//end setWatcherMarkers()
@@ -3661,17 +3669,29 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * Ask the watcher counts of the page being rendered in one go, once.
 	 *
 	 * Called by the first row whose reader may see a count, so a reader who may
-	 * see none costs no query. Outside a page render every row asks on its own
-	 * as before.
+	 * see none costs no query. Outside a page render (a single read) the first
+	 * SINGLE_PRIME_LIMIT objects ask their own count with the object_uuid index,
+	 * instead of grouping the whole watchers table; after that the service's
+	 * whole-table map answers, as before.
 	 *
 	 * @param ObjectWatchMarkersInterface $watchers The watcher service.
+	 * @param string                      $uuid     The object being rendered.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
-	private function primePageWatcherCounts(ObjectWatchMarkersInterface $watchers): void {
-		if ($this->memo()->watchCountUuids === null || $this->memo()->watchCountUuids === []) {
+	private function primePageWatcherCounts(ObjectWatchMarkersInterface $watchers, string $uuid): void {
+		if ($this->memo()->watchCountUuids === null) {
+			if ($this->memo()->singleWatchPrimes < self::SINGLE_PRIME_LIMIT) {
+				$this->memo()->singleWatchPrimes++;
+				$watchers->primeWatcherCounts(objectUuids: [$uuid]);
+			}
+
+			return;
+		}
+
+		if ($this->memo()->watchCountUuids === []) {
 			return;
 		}
 
@@ -3725,7 +3745,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				return;
 			}
 
-			$this->primePageUnreadMarkers(readState: $readState);
+			$this->primePageUnreadMarkers(readState: $readState, uuid: $uuid);
 			$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
 		} catch (\Throwable $e) {
 			// A read-state lookup must never take out object rendering.
@@ -3738,17 +3758,29 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Ask the read state of the page being rendered in one go, once.
 	 *
-	 * Called by the first row with a signed-in reader. Outside a page render
-	 * every row is answered from the reader's seen set as before.
+	 * Called by the first row with a signed-in reader. Outside a page render (a
+	 * single read) the first SINGLE_PRIME_LIMIT objects ask their own read state,
+	 * instead of loading the reader's whole seen set; after that the seen set
+	 * answers, as before.
 	 *
 	 * @param ObjectUnreadMarkerInterface $readState The read-state service.
+	 * @param string                      $uuid      The object being rendered.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
-	private function primePageUnreadMarkers(ObjectUnreadMarkerInterface $readState): void {
-		if ($this->memo()->unreadUuids === null || $this->memo()->unreadUuids === []) {
+	private function primePageUnreadMarkers(ObjectUnreadMarkerInterface $readState, string $uuid): void {
+		if ($this->memo()->unreadUuids === null) {
+			if ($this->memo()->singleUnreadPrimes < self::SINGLE_PRIME_LIMIT) {
+				$this->memo()->singleUnreadPrimes++;
+				$readState->primeUnreadMarkers(objectUuids: [$uuid]);
+			}
+
+			return;
+		}
+
+		if ($this->memo()->unreadUuids === []) {
 			return;
 		}
 
