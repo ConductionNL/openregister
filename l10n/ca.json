@@ -4317,7 +4317,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "El \"runAs\" de l'activador de webhook entrant indica \"%s\", que no és cap compte d'usuari existent.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "El \"runAs\" de l'activador programat indica \"%s\", que no és cap compte d'usuari existent. Una execució que no pot determinar la identitat amb què actua es rebutja en lloc d'iniciar-se.",
         "The schema \"%s\" has no property \"%s\".": "L'esquema \"%s\" no té la propietat \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "L'activador de webhook \"%s\" declara una resposta, però el flux s'executa de manera asíncrona, de manera que qui fa la crida no la rebria mai. Establiu el mode d'execució del flux a \"sync\" o suprimiu la resposta."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "L'activador de webhook \"%s\" declara una resposta, però el flux s'executa de manera asíncrona, de manera que qui fa la crida no la rebria mai. Establiu el mode d'execució del flux a \"sync\" o suprimiu la resposta.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Un activador d'objecte ha d'indicar un sol \"%s\". Un activador sense %s no coincideix amb res i no s'activa mai, o coincideix amb tot — i tots dos casos passen desapercebuts.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Un filtre \"transition\" és un objecte de llistes: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Un objecte buit inicia el flux a cada transició.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Un filtre \"transition\" no té cap llista \"%s\"; conté: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" només filtra %s; aquest activador indica \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" ha de ser una llista de noms no buida. Ometeu-lo per acceptar qualsevol valor.",
+        "\"%s\" holds only non-blank names.": "\"%s\" només pot contenir noms no buits.",
+        "An object trigger must name an \"event\" — one of: %s": "Un activador d'objecte ha d'indicar un \"event\" — un de: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Esdeveniment d'activador desconegut \"%s\". El motor emet: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "L'àmbit d'un activador d'objecte indica una sola \"property\" i un sol \"value\" escalar, per exemple {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" no vàlida — s'esperava un de: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" no vàlid — s'esperava un de: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor pagina per UUID i no es pot combinar amb %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

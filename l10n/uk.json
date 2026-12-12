@@ -4323,7 +4323,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Параметр \"runAs\" тригера вхідного вебхука вказує \"%s\", але такого облікового запису користувача не існує.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Параметр \"runAs\" тригера розкладу вказує \"%s\", але такого облікового запису користувача не існує. Запуск, для якого не вдається визначити діючу ідентичність, відхиляється, а не розпочинається.",
         "The schema \"%s\" has no property \"%s\".": "Схема \"%s\" не має властивості \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Тригер вебхука \"%s\" оголошує відповідь, але потік виконується асинхронно, тому сторона, що викликає, ніколи її не отримає. Встановіть режим виконання потоку \"sync\" або видаліть відповідь."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Тригер вебхука \"%s\" оголошує відповідь, але потік виконується асинхронно, тому сторона, що викликає, ніколи її не отримає. Встановіть режим виконання потоку \"sync\" або видаліть відповідь.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Тригер об’єкта повинен вказувати рівно один \"%s\". Тригер без %s або нічому не відповідає й ніколи не спрацьовує, або відповідає всьому — і обидва випадки минають непомітно.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Фільтр \"transition\" — це об’єкт зі списків: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Порожній об’єкт запускає потік за кожного переходу.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "У фільтрі \"transition\" немає списку \"%s\"; він містить: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" фільтрує лише %s; цей тригер вказує \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" має бути непорожнім списком імен. Пропустіть його, щоб підходило будь-яке значення.",
+        "\"%s\" holds only non-blank names.": "\"%s\" може містити лише непорожні імена.",
+        "An object trigger must name an \"event\" — one of: %s": "Тригер об’єкта повинен вказувати \"event\" — одну з: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Невідома подія тригера \"%s\". Рушій генерує: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Область тригера об’єкта вказує одну \"property\" та одне скалярне \"value\", наприклад {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Неприпустиме значення \"visibility\" — очікується одне з: %s",
+        "Invalid chartType — expected one of: %s": "Неприпустиме значення \"chartType\" — очікується одне з: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor розбиває на сторінки за UUID і не може поєднуватися з %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);",
     "plurals": {

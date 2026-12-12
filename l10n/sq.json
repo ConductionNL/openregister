@@ -4317,7 +4317,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "\"runAs\" i aktivizuesit të webhook-ut hyrës emërton \"%s\", e cila nuk është një llogari ekzistuese përdoruesi.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "\"runAs\" i aktivizuesit të planifikimit emërton \"%s\", e cila nuk është një llogari ekzistuese përdoruesi. Një ekzekutim që nuk mund të përcaktojë identitetin në emër të të cilit vepron refuzohet në vend që të niset.",
         "The schema \"%s\" has no property \"%s\".": "Skema \"%s\" nuk ka veti \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Aktivizuesi i webhook-ut \"%s\" deklaron një përgjigje, por rrjedha ekzekutohet në mënyrë asinkrone, prandaj thirrësi nuk do ta merrte kurrë. Caktoni mënyrën e ekzekutimit të rrjedhës në \"sync\" ose hiqni përgjigjen."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Aktivizuesi i webhook-ut \"%s\" deklaron një përgjigje, por rrjedha ekzekutohet në mënyrë asinkrone, prandaj thirrësi nuk do ta merrte kurrë. Caktoni mënyrën e ekzekutimit të rrjedhës në \"sync\" ose hiqni përgjigjen.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Një aktivizues objekti duhet të emërtojë saktësisht një \"%s\". Një aktivizues pa %s ose nuk përputhet me asgjë dhe nuk aktivizohet kurrë, ose përputhet me gjithçka — dhe të dyja ndodhin pa u vënë re.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Një filtër \"transition\" është një objekt listash: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Një objekt bosh e nis rrjedhën në çdo kalim.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Një filtër \"transition\" nuk ka listë \"%s\"; përmban: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtron vetëm %s; ky aktivizues emërton \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" duhet të jetë një listë emrash jo bosh. Lëreni jashtë për të pranuar çdo vlerë.",
+        "\"%s\" holds only non-blank names.": "\"%s\" mund të përmbajë vetëm emra jo bosh.",
+        "An object trigger must name an \"event\" — one of: %s": "Një aktivizues objekti duhet të emërtojë një \"event\" — një nga: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Ngjarje e panjohur aktivizuesi \"%s\". Motori lëshon: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Fusha e një aktivizuesi objekti emërton një \"property\" dhe një \"value\" skalare, për shembull {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" e pavlefshme — pritej një nga: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" i pavlefshëm — pritej një nga: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor faqoson sipas UUID dhe nuk mund të kombinohet me %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

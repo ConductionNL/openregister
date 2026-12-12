@@ -4323,7 +4323,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Položka \"runAs\" spúšťača prichádzajúceho webhooku uvádza \"%s\", čo nie je existujúci používateľský účet.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Položka \"runAs\" plánovaného spúšťača uvádza \"%s\", čo nie je existujúci používateľský účet. Beh, ktorý nedokáže určiť identitu, v mene ktorej koná, sa namiesto spustenia odmietne.",
         "The schema \"%s\" has no property \"%s\".": "Schéma \"%s\" nemá vlastnosť \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Spúšťač webhooku \"%s\" deklaruje odpoveď, ale tok beží asynchrónne, takže volajúci by ju nikdy nedostal. Nastavte režim vykonávania toku na \"sync\" alebo odpoveď odstráňte."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Spúšťač webhooku \"%s\" deklaruje odpoveď, ale tok beží asynchrónne, takže volajúci by ju nikdy nedostal. Nastavte režim vykonávania toku na \"sync\" alebo odpoveď odstráňte.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Spúšťač objektu musí uvádzať práve jeden \"%s\". Spúšťač bez %s buď nezodpovedá ničomu a nikdy sa nespustí, alebo zodpovedá všetkému — a oboje prebehne nepozorovane.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Filter \"transition\" je objekt zoznamov: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Prázdny objekt spustí tok pri každom prechode.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Filter \"transition\" nemá zoznam \"%s\"; obsahuje: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtruje iba %s; tento spúšťač uvádza \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" musí byť neprázdny zoznam názvov. Vynechajte ho, ak chcete prijať akúkoľvek hodnotu.",
+        "\"%s\" holds only non-blank names.": "\"%s\" smie obsahovať iba neprázdne názvy.",
+        "An object trigger must name an \"event\" — one of: %s": "Spúšťač objektu musí uvádzať \"event\" — jednu z: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Neznáma udalosť spúšťača \"%s\". Engine vyvoláva: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Rozsah spúšťača objektu uvádza jednu \"property\" a jednu skalárnu \"value\", napríklad {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Neplatná hodnota \"visibility\" — očakávaná jedna z: %s",
+        "Invalid chartType — expected one of: %s": "Neplatná hodnota \"chartType\" — očakávaná jedna z: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor stránkuje podľa UUID a nemožno ho kombinovať s %s"
     },
     "pluralForm": "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);",
     "plurals": {

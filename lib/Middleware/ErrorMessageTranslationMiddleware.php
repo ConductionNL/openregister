@@ -203,6 +203,16 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'The schedule trigger\'s "runAs" names "%s", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.',
 		'The schema "%s" has no property "%s".',
 		'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
+		'"%s" filters %s only; this trigger names "%s".',
+		'"%s" holds only non-blank names.',
+		'"%s" must be a non-empty list of names. Leave it out to match every value.',
+		'A "transition" filter has no "%s" list; it holds: %s.',
+		'An object trigger must name an "event" — one of: %s',
+		'An object trigger must name one "%s". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.',
+		'Unknown trigger event "%s". The engine fires: %s.',
+		'Invalid chartType — expected one of: %s',
+		'Invalid visibility — expected one of: %s',
+		'_cursor pages by UUID and cannot be combined with %s',
 		...self::LOCATED_TEMPLATES,
 	];
 
