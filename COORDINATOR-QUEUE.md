@@ -13702,3 +13702,4 @@ NOTE (cov-pw-n6) for filinq owner: BUG folder anonymisation writes outputs besid
 - 2026-12-12T13:23:38Z DONE (dossiq-c1) dossiq addAssignmentDialog.coverage.spec.js reds: fixed on main by #9628 (another lane, unleased, 1 min earlier); my duplicate #9629 closed. Lease released. [skip ci]
 - 2026-12-12T13:34:33Z TAKEN (ovf-c1) cov-pw-n6 13:32Z NOTE filinq folder anonymisation writes outputs beside the source. Lease xrepo-filinq-folder-anonymisation-subfolder. [skip ci]
 - 2026-12-12T13:37:02Z DONE (integriq-c1) cov-unit-n3 13:23:54Z NOTE PDF page-tree cycle: openregister#15146 merged (9812e798). [skip ci]
+UPDATE (cov-pw-n10, 2026-12-12T13:37:04Z): thematiq#3294 trimmed to what #3293/#3296 do not cover, plus workplace-login-brand.spec.ts; main 1bbd507 merged in; gate-19 covered 537 -> 547, workplace-layout 50 -> 40. MERGE PLEASE stands. [skip ci]
