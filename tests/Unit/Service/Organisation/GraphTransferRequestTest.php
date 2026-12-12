@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(GraphTransferRequest::class)]
 #[CoversClass(GraphTransferPorts::class)]
 #[CoversClass(GraphTransferJournal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 class GraphTransferRequestTest extends TestCase {
 
 	/**

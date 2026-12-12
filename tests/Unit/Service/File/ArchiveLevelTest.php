@@ -23,6 +23,8 @@ use ZipArchive;
  * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 #[CoversClass(ArchiveLevel::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
 class ArchiveLevelTest extends TestCase {
 
 	/**

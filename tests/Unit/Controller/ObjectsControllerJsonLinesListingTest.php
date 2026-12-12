@@ -76,6 +76,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Controller\Support\JsonLinesScan
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerJsonLinesListingTest extends TestCase {
 	use AdminFollowsGroups;

@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
  */
 class NoteServiceLockTest extends TestCase {
 

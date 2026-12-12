@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\TiffLzwDecoder::class)]
 final class TiffCodecTest extends TestCase {
 
 	private const DIR = __DIR__ . '/../../../fixtures/tiff/';
