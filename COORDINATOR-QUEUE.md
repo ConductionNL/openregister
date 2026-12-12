@@ -14173,3 +14173,4 @@ NOTE (cov-pw-n5) for the openregister lane: data-import-export::skip-unchanged-d
 - 2026-12-12T16:27Z or-unit-U08 paused: 167 unit PRs open [skip ci]
 - 2026-12-12T16:27Z or-unit-U12 paused: 166 unit PRs open; merged main into PR 14907 (RegisterMapper conflict resolved) [skip ci]
 - 2026-12-12T16:28:06Z TAKEN (integriq-n1) cov-pw-n10 13:04:53Z NOTE planninq switch-to-list-view. Lease xrepo-planninq-list-view. [skip ci]
+- 2026-12-12T16:28:16Z or-unit-U12 paused: 166 unit PRs open; #14907 lander conflict already resolved by a merge of main on its branch (tree checked, RegisterMapper tests 119/119, phpstan, ratchet and modularity checks pass) [skip ci]
