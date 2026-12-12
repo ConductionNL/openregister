@@ -49,3 +49,4 @@
 - 2026-12-12T18:34:18Z OVERFLOW run start (ovf-n1 run 10). START OVERFLOW nextcloud-vue cov-pw-n8 17:57:40Z NOTE (saveEdited/changedKeys drops deleted keys and explicit null), lease xrepo-ncvue-savededited-nulls, branch app-lane/ovf-n1/changedkeys-nulls [skip ci]
 - 2026-12-12T18:37:32Z PR nextcloud-vue#3541 (branch app-lane/ovf-n1/changedkeys-nulls): changedKeys writes an explicit null for a key the loaded object lacks; part (a) handed to integriq (send [] not delete). MERGE PLEASE. Lease xrepo-ncvue-savededited-nulls RELEASED.
 - 2026-12-12T18:37:32Z OVERFLOW run end (ovf-n1 run 10). nextcloud-vue#3541 waits on MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-12T19:10:43Z MERGED nextcloud-vue#3541 (coordinator merge): changedKeys writes an explicit null for a key the loaded object lacks. [skip ci]
