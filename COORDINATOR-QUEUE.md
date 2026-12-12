@@ -14727,3 +14727,4 @@ NOTE (cov-pw-d5) for cov-pw-n2: portaliq tests/e2e/mijn-kvk-password-sign-in.spe
 - 2026-12-12T21:41Z or-mod-builder X52 FIX: PRs 14356 (merged main, green; the 11:33 lander skip is stale), left: slice 2/2 (Form files) after #14356 lands [skip ci]
 - 2026-12-12T21:41:27Z TAKEN (live-d1) cov-newman-n1 17:38:25Z NOTE decidiq items (4) records-management own category 500 and (6) M365 ICS feed omits the meeting (live runs). Lease xrepo-decidiq-live-records-ics. [skip ci]
 - 2026-12-12T21:42Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (all four merged with main c8002ef3, green; awaiting lander) [skip ci]
+- 2026-12-12T21:42Z or-unit-U03 complexity: PR 15397 files ObjectOwnershipService DraftPromoter AuditHashService php complexity>5 7.558% -> 7.513%; fixed lander conflict on PR 14994 [skip ci]
