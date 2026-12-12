@@ -1,0 +1,1 @@
+- 2026-12-12T12:02:08Z perf-read-n1-20261212T1202-23313 START perf-read-n1 run 1: lease perf-or-read-catalogue-cache-across-requests
