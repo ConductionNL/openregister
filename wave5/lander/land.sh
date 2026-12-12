@@ -9,7 +9,9 @@
 #   STOP_AFTER=45      minutes after which no new batch or PR is started
 # Per PR: merge main in, resolve the generated files, regenerate the maps, re-record the baselines
 # (the edge baseline may only shrink; a modularity line must name a file the PR changes, or a contract
-# under lib/Kernel/Contracts/, new or newly exposed). Anything else is skipped with a reason.
+# under lib/Kernel/Contracts/, new or newly exposed; the unit shares may not rise), each judged against
+# references measured fresh on the base (refs), so work merged with [skip ci] outside this programme
+# that leaves the committed baselines behind is not charged to a PR. Anything else is skipped with a reason.
 # Batch mode: up to BATCH PRs whose changed lib files do not overlap are merged one after another onto
 # main in a local integration chain (each step passes the per-PR checks above), and the chain's tip is
 # verified once: php -l, phpstan against main, the touched tests, the architecture tests, modularity and
@@ -42,6 +44,26 @@ present() { for f in $1; do [ -f "$f" ] && echo "$f"; done; }
 git fetch -q origin main
 if [ "$DRY" = 1 ]; then git update-ref refs/lander/main origin/main; MAIN=refs/lander/main; else MAIN=origin/main; fi
 
+# refs BASE: set M to a directory holding the references a PR merged onto BASE is judged against:
+# cdb.json, mod.json, unit.json. On main they are measured fresh (once per main commit); on a batch
+# step they are that step's own committed baselines, which gates re-recorded on exactly that tree.
+refs() {
+	local here
+	M=$T/ref-$(git rev-parse "$1")
+	[ -f "$M/done" ] && return
+	mkdir -p "$M"
+	if [ "$(git rev-parse "$1")" != "$(git rev-parse "$MAIN")" ]; then
+		git show "$1:$CDB" > "$M/cdb.json"; git show "$1:tools/sig/modularity-baseline.json" > "$M/mod.json"; git show "$1:tools/sig/unit-baseline.json" > "$M/unit.json"
+		touch "$M/done"; return
+	fi
+	here=$(git rev-parse HEAD); git checkout -q --detach "$1"; git reset -q --hard
+	python3 scripts/component-patterns.py >/dev/null 2>&1; python3 tools/sig/deptrac_areas.py >/dev/null 2>&1
+	python3 scripts/component-deps.py --write-baseline >/dev/null 2>&1; cp $CDB "$M/cdb.json"
+	cp tools/sig/modularity-baseline.json "$M/mod.json"; python3 tools/sig/modularity_check.py --write-baseline --baseline "$M/mod.json" >/dev/null 2>&1
+	cp tools/sig/unit-baseline.json "$M/unit.json"; python3 tools/sig/unit_ratchet.py --write-baseline --reset --baseline "$M/unit.json" >/dev/null 2>&1
+	git reset -q --hard; git checkout -q --detach "$here"; touch "$M/done"
+}
+
 # merge_in REF SIDE MSG: merge REF into HEAD; conflicted generated files take SIDE's copy (ours/theirs),
 # the component map takes the union. A conflict outside the generated files aborts and sets CONFLICT.
 merge_in() {
@@ -57,17 +79,16 @@ merge_in() {
 	git add $GEN; who commit -q --no-edit -m "$3 [skip ci]" -m "$TRAILER"
 }
 
-# gates BASE: HEAD is BASE with one PR merged in. Regenerate the maps, refuse new component edges and
-# modularity lines the PR does not own, re-record the baselines, check the unit ratchet, commit the
-# generated files. Sets REASON on a refusal.
+# gates BASE: HEAD is BASE with one PR merged in; M holds refs BASE. Regenerate the maps, refuse new
+# component edges and modularity lines the PR does not own, check the unit ratchet, re-record the
+# baselines, commit the generated files. Sets REASON on a refusal.
 gates() {
 	local own badm grow
 	python3 scripts/component-patterns.py >/dev/null 2>&1; python3 tools/sig/deptrac_areas.py >/dev/null 2>&1
-	git show "$1:$CDB" > "$T/cdb.base"
 	python3 scripts/component-deps.py --write-baseline >/dev/null 2>&1
-	grow=$(python3 -c "import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));print(' '.join(sorted(set(b['forbidden_edges'])-set(a['forbidden_edges']))))" "$T/cdb.base" "$CDB")
+	grow=$(python3 -c "import json,sys;a=json.load(open(sys.argv[1]));b=json.load(open(sys.argv[2]));print(' '.join(sorted(set(b['forbidden_edges'])-set(a['forbidden_edges']))))" "$M/cdb.json" "$CDB")
 	if [ -n "$grow" ]; then git reset -q --hard; REASON="new component edges: $grow"; return 1; fi
-	python3 tools/sig/modularity_check.py --check > "$T/mod.txt" 2>&1 || {
+	python3 tools/sig/modularity_check.py --check --baseline "$M/mod.json" > "$T/mod.txt" 2>&1 || {
 		own=$(git diff --name-only "$1" HEAD)
 		badm=$(grep -vE 'FAILED|stale row|lower the baseline|^pre-commit|^$' "$T/mod.txt" | while read -r l; do
 			case "$l" in *"against the order"*|*" -> "*) echo "$l"; continue ;; *" lib/Kernel/Contracts/"*) continue ;; esac
@@ -75,8 +96,8 @@ gates() {
 		if [ -n "$badm" ]; then git reset -q --hard; REASON="modularity: $(echo $badm)"; return 1; fi
 	}
 	python3 tools/sig/modularity_check.py --write-baseline >/dev/null 2>&1
-	if ! python3 tools/sig/unit_ratchet.py --check > "$T/unit.txt" 2>&1; then git reset -q --hard; REASON="unit ratchet: $(grep -E ' -> ' "$T/unit.txt" | head -3 | tr '\n' ';')"; return 1; fi
-	python3 tools/sig/unit_ratchet.py --write-baseline >/dev/null 2>&1
+	if ! python3 tools/sig/unit_ratchet.py --check --baseline "$M/unit.json" > "$T/unit.txt" 2>&1; then git reset -q --hard; REASON="unit ratchet: $(grep -E ' -> ' "$T/unit.txt" | head -3 | tr '\n' ';')"; return 1; fi
+	python3 tools/sig/unit_ratchet.py --write-baseline --reset >/dev/null 2>&1
 	if ! git diff --quiet -- $GEN; then git add $GEN; who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "$TRAILER"; fi
 	return 0
 }
@@ -129,7 +150,7 @@ single() {
 	local p=$1 br=${BR[$1]} files before
 	# like the original lander: a real run takes main and the branch fresh for every PR
 	[ "$DRY" = 1 ] || git fetch -q origin main "+refs/heads/$br:refs/remotes/origin/$br" || { skip "$p" "fetch failed"; return; }
-	git checkout -q --detach "$MAIN"; git reset -q --hard
+	git checkout -q --detach "$MAIN"; git reset -q --hard; refs "$MAIN"
 	files=$(git diff --name-only "$MAIN"...origin/"$br" -- lib | grep '\.php$')
 	before=$(stan "$(present "$files")")
 	git checkout -q -B "$br" "origin/$br"
@@ -152,7 +173,7 @@ build() {
 	BMEM=""; BCHAIN=""
 	git checkout -q --detach "$start"; git reset -q --hard
 	for p in "$@"; do
-		br=${BR[$p]}; prev=$(git rev-parse HEAD)
+		br=${BR[$p]}; prev=$(git rev-parse HEAD); refs "$prev"
 		if ! merge_in "origin/$br" ours "Merge #$p ($br) into the batch"; then
 			if [ "$prev" = "$(git rev-parse "$MAIN")" ]; then skip "$p" "code conflict: $CONFLICT"
 			elif mc=$(main_conflicts "origin/$br"); [ -n "$mc" ]; then skip "$p" "code conflict: $(echo $mc)"
