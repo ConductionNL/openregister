@@ -182,7 +182,6 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two party records, one with the correct address and the other with the correct phone number
 - **WHEN** the merge is previewed and executed with a decision map naming the first for `address` and the second for `phone`
 - **THEN** the survivor holds that address and that phone number
-- @e2e exclude {service-level merge, covered by MergeService unit tests}
 
 #### Scenario: a decision map that does not match the preview is refused
 
@@ -197,7 +196,6 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two readable objects and a merge requested with no decision map
 - **WHEN** it executes
 - **THEN** the survivor is the one `SurvivorshipResolver` computes, unchanged from before this change
-- @e2e exclude the survivor's computed values are not shown after the wizard closes; asserted by MergeFieldDecisionTest::testNoMapLeavesThePayloadPropertiesAlone
 
 ### Requirement: A merge is refused when the merger cannot read everything being merged (REQ-DMD-002)
 
@@ -232,7 +230,6 @@ object, and the reversal window SHALL restore both parties and their roles.
 - **GIVEN** the merge above, inside the reversal window
 - **WHEN** the merge is reversed
 - **THEN** both parties exist again and each holds the roles it held before
-- @e2e exclude {reversal path, covered by the merge unit tests}
 
 ### Requirement: A merge relinks every reference to the losing record
 
