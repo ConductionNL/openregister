@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
@@ -140,9 +141,9 @@ class McpClientNodeTest extends TestCase {
 	public function testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer(): void {
 		$calls = [];
 		$this->caller->method('callTool')->willReturnCallback(
-			function (string $serverUrl, string $toolName, array $arguments, ?string $credentialId, ?string $actingUserId) use (&$calls): array {
-				$calls[] = [$serverUrl, $toolName, $arguments, $credentialId, $actingUserId];
-				return self::toolAnswer('found '.$arguments['query']);
+			function (McpToolCall $call) use (&$calls): array {
+				$calls[] = [$call->endpoint->url, $call->toolName, $call->arguments, $call->endpoint->credentialId, $call->endpoint->actingUserId];
+				return self::toolAnswer('found '.$call->arguments['query']);
 			}
 		);
 
@@ -168,11 +169,7 @@ class McpClientNodeTest extends TestCase {
 
 	public function testTheCredentialResolvesAsTheRunsCredentialIdentity(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
-			'https://mcp.example.org/mcp',
-			'lookup',
-			$this->anything(),
-			'cred-1',
-			'owner-uid'
+			$this->callTo(url: 'https://mcp.example.org/mcp', toolName: 'lookup', credentialId: 'cred-1', actingUserId: 'owner-uid')
 		)->willReturn(self::toolAnswer('ok'));
 
 		$this->node->execute(new FlowNodeCall(
@@ -184,11 +181,7 @@ class McpClientNodeTest extends TestCase {
 
 	public function testWithoutACredentialIdentityTheRunAsUserIsUsed(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			null,
-			'runner-uid'
+			$this->callTo(url: null, toolName: null, credentialId: null, actingUserId: 'runner-uid')
 		)->willReturn(self::toolAnswer('ok'));
 
 		$this->node->execute(new FlowNodeCall(
@@ -197,6 +190,25 @@ class McpClientNodeTest extends TestCase {
 			context: [FlowRunServiceInterface::RUN_AS_CONTEXT_KEY => 'runner-uid']
 		));
 	}//end testWithoutACredentialIdentityTheRunAsUserIsUsed()
+
+	/**
+	 * A tool call to this server and tool (null: any) with this credential and acting user.
+	 *
+	 * @param string|null $url          The server URL, or null for any.
+	 * @param string|null $toolName     The tool, or null for any.
+	 * @param string|null $credentialId The credential.
+	 * @param string|null $actingUserId The acting user.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<McpToolCall>
+	 */
+	private function callTo(?string $url, ?string $toolName, ?string $credentialId, ?string $actingUserId): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			static fn (McpToolCall $call): bool => ($url === null || $call->endpoint->url === $url)
+				&& ($toolName === null || $call->toolName === $toolName)
+				&& $call->endpoint->credentialId === $credentialId
+				&& $call->endpoint->actingUserId === $actingUserId
+		);
+	}//end callTo()
 
 	public function testAToolErrorFailsTheItem(): void {
 		$this->caller->method('callTool')->willReturn(self::toolAnswer('quota exceeded', true));

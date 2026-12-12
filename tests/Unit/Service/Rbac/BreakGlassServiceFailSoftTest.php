@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassPeople;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -136,12 +138,8 @@ final class BreakGlassServiceFailSoftTest extends TestCase {
 
 		return new BreakGlassService(
 			trail: $trail,
-			userSession: $session,
-			groupManager: $groups,
-			notifications: $this->notifier(failFor: $failFor),
-			appConfig: $config,
-			clock: $clock,
-			logger: $this->logger()
+			people: new BreakGlassPeople(userSession: $session, groupManager: $groups, notifications: $this->notifier(failFor: $failFor)),
+			runtime: new BreakGlassRuntime(appConfig: $config, clock: $clock, logger: $this->logger())
 		);
 	}//end service()
 

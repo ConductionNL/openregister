@@ -31,12 +31,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use OCP\Notification\IManager as INotificationManager;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -108,22 +102,14 @@ class BreakGlassService {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $trail         The chained trail the takes and uses are sealed in.
-	 * @param IUserSession              $userSession   Who is asking.
-	 * @param IGroupManager             $groupManager  The caller's groups, and the recipients' members.
-	 * @param INotificationManager      $notifications Tells the declared recipients.
-	 * @param IAppConfig                $appConfig     The administered limit.
-	 * @param ITimeFactory              $clock         Now.
-	 * @param LoggerInterface           $logger        Says why something answered no.
+	 * @param AuditTrailMapperInterface $trail   The chained trail the takes and uses are sealed in.
+	 * @param BreakGlassPeople          $people  Who is asking, their groups, and how the recipients are told.
+	 * @param BreakGlassRuntime         $runtime The administered limit, the clock and the log.
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $trail,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly INotificationManager $notifications,
-		private readonly IAppConfig $appConfig,
-		private readonly ITimeFactory $clock,
-		private readonly LoggerInterface $logger,
+		private readonly BreakGlassPeople $people,
+		private readonly BreakGlassRuntime $runtime,
 	) {
 	}//end __construct()
 
@@ -149,7 +135,7 @@ class BreakGlassService {
 			);
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $this->people->userSession->getUser();
 		if ($user === null) {
 			throw new NotAuthorizedException(message: 'Emergency access is taken by a signed-in user');
 		}
@@ -158,7 +144,7 @@ class BreakGlassService {
 			throw new InvalidArgumentException('A reason is required to take emergency access');
 		}
 
-		if ($declaration->mayBeTakenBy(callerGroups: $this->groupManager->getUserGroupIds($user)) === false) {
+		if ($declaration->mayBeTakenBy(callerGroups: $this->people->groupManager->getUserGroupIds($user)) === false) {
 			throw new NotAuthorizedException(message: 'You may not take emergency access on this schema');
 		}
 
@@ -167,7 +153,7 @@ class BreakGlassService {
 			declaration: $declaration,
 			grantee: $grantee,
 			priorTakes: $this->takesOn(objectUuid: (string)$object->getUuid()),
-			now: $this->clock->getTime(),
+			now: $this->runtime->clock->getTime(),
 			limitSeconds: $this->limitSeconds()
 		);
 
@@ -209,7 +195,7 @@ class BreakGlassService {
 			return false;
 		}
 
-		$now = $this->clock->getTime();
+		$now = $this->runtime->clock->getTime();
 		$current = (new BreakGlassPolicy())->currentRun(priorTakes: $this->takesOn(objectUuid: $uuid), grantee: $userId, now: $now);
 		if ($current === null || $current->grantsAt(verb: $verb, now: $now) === false) {
 			return false;
@@ -237,7 +223,7 @@ class BreakGlassService {
 			);
 		} catch (Throwable $e) {
 			// Fail CLOSED: a take that cannot be read admits nobody.
-			$this->logger->warning(
+			$this->runtime->logger->warning(
 				message: '[BreakGlassService] Could not read the emergency takes; none holds',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'objectUuid' => $objectUuid, 'error' => $e->getMessage()]
 			);
@@ -314,7 +300,7 @@ class BreakGlassService {
 	 */
 	private function limitSeconds(): ?int {
 		try {
-			$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, self::LIMIT_CONFIG_KEY, '');
+			$configured = $this->runtime->appConfig->getValueString(AppIdentity::APP_ID, self::LIMIT_CONFIG_KEY, '');
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -338,10 +324,10 @@ class BreakGlassService {
 	private function announce(BreakGlassDeclaration $declaration, ObjectEntity $object, array $context): void {
 		foreach ($this->recipients(declaration: $declaration, grantee: (string)$context['grantee']) as $recipient) {
 			try {
-				$notification = $this->notifications->createNotification();
+				$notification = $this->people->notifications->createNotification();
 				$notification->setApp(AppIdentity::APP_ID);
 				$notification->setUser($recipient);
-				$notification->setDateTime(new DateTime('@' . $this->clock->getTime()));
+				$notification->setDateTime(new DateTime('@' . $this->runtime->clock->getTime()));
 				$notification->setObject('object', (string)$object->getUuid());
 				$notification->setSubject(
 					self::NOTIFICATION_SUBJECT,
@@ -354,9 +340,9 @@ class BreakGlassService {
 						'reason' => $context['reason'],
 					]
 				);
-				$this->notifications->notify($notification);
+				$this->people->notifications->notify($notification);
 			} catch (Throwable $e) {
-				$this->logger->warning(
+				$this->runtime->logger->warning(
 					message: '[BreakGlassService] Could not tell a recipient about emergency access',
 					context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $object->getUuid(), 'error' => $e->getMessage()]
 				);
@@ -378,9 +364,9 @@ class BreakGlassService {
 	private function recipients(BreakGlassDeclaration $declaration, string $grantee): array {
 		$recipients = $declaration->notifyUsers;
 		foreach ($declaration->notifyGroups as $groupId) {
-			$group = $this->groupManager->get($groupId);
+			$group = $this->people->groupManager->get($groupId);
 			if ($group === null) {
-				$this->logger->warning(
+				$this->runtime->logger->warning(
 					message: '[BreakGlassService] A declared recipient group does not exist',
 					context: ['file' => __FILE__, 'line' => __LINE__, 'group' => $groupId, 'grantee' => $grantee]
 				);

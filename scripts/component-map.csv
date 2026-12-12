@@ -5711,3 +5711,9 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/McpEndpoint.php,,Kernel,,,,,Kernel
+Kernel/Contracts/McpToolCall.php,,Kernel,,,,,Kernel
+Service/Integration/McpPost.php,,Service,,,,,Integrations
+Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
+Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
+Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core

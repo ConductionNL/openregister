@@ -114,6 +114,7 @@ use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
@@ -6160,10 +6161,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			$copied = $this->createdCopy(created: $created, create: $copy->create);
 			$links  = $this->container->get(\OCA\OpenRegister\Service\Object\CopyObject::class)->links(
-				source: $copy->source,
-				copy: $copied,
-				include: $copy->include,
-				objects: $copy->create->objectService
+				pair: new ObjectCopyLinks(source: $copy->source, copy: $copied, objects: $copy->create->objectService),
+				include: $copy->include
 			);
 			$db->commit();
 		} catch (\Throwable $e) {
