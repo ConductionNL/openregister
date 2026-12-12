@@ -99,27 +99,54 @@ class FlowReadCache {
 			return $read();
 		}
 
-		$key = $this->keyOf(question: $question);
-		try {
-			$held = $this->cache->get($key);
-		} catch (Throwable $e) {
-			$held = null;
-		}
-
-		if (is_array($held) === true) {
+		$key  = $this->keyOf(question: $question);
+		$held = $this->held(key: $key);
+		if ($held !== null) {
 			return $held;
 		}
 
 		$answer = $read();
-		try {
-			$this->cache->set($key, $answer, self::HELD_SECONDS);
-		} catch (Throwable $e) {
-			// An answer that cannot be held is read again next time.
-			return $answer;
-		}
+		$this->hold(key: $key, answer: $answer);
 
 		return $answer;
 	}//end remember()
+
+	/**
+	 * The answer held under a key, or null when none is.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return array<mixed>|null The held answer.
+	 */
+	private function held(string $key): ?array {
+		try {
+			$held = $this->cache?->get($key);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (is_array($held) === false) {
+			return null;
+		}
+
+		return $held;
+	}//end held()
+
+	/**
+	 * Hold an answer under a key; one that cannot be held is read again next time.
+	 *
+	 * @param string       $key    The cache key.
+	 * @param array<mixed> $answer The answer.
+	 *
+	 * @return void
+	 */
+	private function hold(string $key, array $answer): void {
+		try {
+			$this->cache?->set($key, $answer, self::HELD_SECONDS);
+		} catch (Throwable $e) {
+			return;
+		}
+	}//end hold()
 
 	/**
 	 * Start a new generation: every held answer is read again.
