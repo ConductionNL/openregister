@@ -3,3 +3,4 @@
 - 2026-12-12T06:42:20Z DONE WIDGET-KIT.md (nothing unleased left); following OVERFLOW.md
 - 2026-12-12T06:42:27Z OVERFLOW run start
 - 2026-12-12T06:43:11Z START OVERFLOW nextcloud-vue/manifest-delta-merge-and-flex-columns 7.1 (hydra ADR-036 amendment: per-page slotColumns override + delta mode; Ruben 10 Dec answer 9 ACCEPT) branch app-lane/widget-kit-5/adr-036-delta-amendment, lease overflow-hydra-adr-036-delta-amendment
+- 2026-12-12T06:46:39Z PR nextcloud-vue#3505 (manifest-delta-merge-and-flex-columns 7.3 --backfill-widget-ids built, 7.1/7.2 ticked with evidence, change archived + specs synced) MERGE PLEASE queued
