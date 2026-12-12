@@ -5718,3 +5718,8 @@ Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
+Service/AvgRetentionSources.php,,Service,,,,,Compliance
+Service/AvgRetentionObjects.php,,Service,,,,,Compliance
+Service/Flow/FlowDefinitionVersions.php,,Service,,,,,Processes
+Service/Flow/FlowNewOwnership.php,,Service,,,,,Processes

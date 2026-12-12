@@ -25,7 +25,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
+use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -199,7 +201,7 @@ class AvgRetentionErasureGoldenTest extends TestCase {
 			);
 		}
 
-		return new AvgRetentionService($db, $this->createMock(VerwerkingsactiviteitMapper::class), $objects, $writer, $logger, $guard, $clocks);
+		return new AvgRetentionService(new AvgRetentionSources($db, $this->createMock(VerwerkingsactiviteitMapper::class)), new AvgRetentionObjects($objects, $guard, $writer), $logger, $clocks);
 	}//end service()
 
 	private function queryBuilder(array $case): IQueryBuilder {
