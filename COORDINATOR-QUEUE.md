@@ -13868,3 +13868,4 @@ MERGE PLEASE planninq#1568 (cov-pw-n10, 2026-12-12T14:41:22Z): Playwright tasks 
 - 2026-12-12T14:42:33Z or-mod-builder X61 FIX: PRs 14499, left: nothing (awaits lander) [skip ci]
 - 2026-12-12T14:42Z or-unit-U03 complexity: PR 15209 files lib/Service/Retention/ExpiryDeclaration.php lib/Files/Service/File/Pdf/PdfReachableSerialiser.php lib/Service/Translation/GlossaryService.php php complexity>5 9.924% -> 9.881% [skip ci]
 - 2026-12-12T14:43Z or-unit-U13 interfacing: PR 15208 files lib/Service/Resilience/BreakerThresholds.php lib/Service/Rbac/ObjectShareSurface.php lib/Service/Object/ObjectDeleteRequest.php php interfacing 11.459/1.564/0.315% -> 11.457/1.557/0.308% [skip ci]
+- 2026-12-12T14:43Z or-mod-builder X52 FIX: PRs 14356 (merged main clean, no code change; green against main; last lander skip 11:33Z DeferredEntry does not reproduce, pick.py keeps re-selecting it on that old comment), left: slice 2/2 (Form files) [skip ci]
