@@ -888,6 +888,7 @@ Db/OpenProjectLink.php,57,Db,Integrations,Integrations/Db/OpenProjectLink.php,0,
 Db/OpenProjectLinkMapper.php,23,Db,Integrations,Integrations/Db/OpenProjectLinkMapper.php,0,,Integrations
 Db/Organisation.php,352,Db,Access,Access/Db/Organisation.php,187,60,Core
 Db/OrganisationMapper.php,600,Db,Access,Access/Db/OrganisationMapper.php,138,16,Core
+Db/OrganisationReadCache.php,,Db,,,,,Core
 Db/OrganisationMapperInterface.php,38,Db,Access,Access/Db/OrganisationMapperInterface.php,0,,Core
 Db/OutcomeFilter.php,17,Db,Service,Service/Db/OutcomeFilter.php,0,,Core
 Db/PhotoLink.php,45,Db,Integrations,Integrations/Db/PhotoLink.php,0,,Integrations
