@@ -63,6 +63,12 @@ require_once __DIR__ . '/stubs/NextcloudInternalStubs.php';
 // DoriathCredentialStoreTest / CredentialStoreResolverTest resolve their fixtures.
 require_once __DIR__ . '/stubs/DoriathStubs.php';
 
+// Integriq's events, sent by class-name string (ConnectionReporter, OptOutAuthority);
+// the same class_exists-guarded stubs as tests/bootstrap-unit.php. Without them the
+// opt-out question is never asked here and every external-recipient test reads integriq
+// as absent (FlowMessagingServiceExternalRecipientsTest, OptOutAuthorityTest).
+require_once __DIR__ . '/stubs/IntegriqStubs.php';
+
 // Minimal in-process Doctrine\DBAL\* stubs.
 // OCP\DB\QueryBuilder\IQueryBuilder references ParameterType::*, Types::*,
 // ArrayParameterType::*, and Connection::* class constants at parse time

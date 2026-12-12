@@ -20,6 +20,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\AppPrincipalContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -145,4 +146,22 @@ class AppPrincipalContextTest extends TestCase {
 		$this->assertFalse($ran);
 		$this->assertNull(AppPrincipalContext::current());
 	}//end testAnInvalidAppIdIsRefusedBeforeTheCallableRuns()
+
+	/**
+	 * A static scope: its constructor is private, so it cannot be built from
+	 * outside, and running it on a bare instance does nothing.
+	 *
+	 * @return void
+	 */
+	public function testItIsAStaticScopeThatCannotBeConstructed(): void {
+		$reflection = new ReflectionClass(AppPrincipalContext::class);
+		$constructor = $reflection->getConstructor();
+		$this->assertNotNull($constructor);
+		$this->assertTrue($constructor->isPrivate());
+		$this->assertNull($constructor->invoke($reflection->newInstanceWithoutConstructor()));
+
+		$this->expectException(\Error::class);
+		$this->expectExceptionMessage('private OCA\OpenRegister\Service\AppPrincipalContext::__construct()');
+		new AppPrincipalContext();
+	}//end testItIsAStaticScopeThatCannotBeConstructed()
 }//end class

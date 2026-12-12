@@ -97,6 +97,9 @@ class PollLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -132,6 +135,9 @@ class PollLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); PollLinkService::linkPoll links only a poll whose owner is the caller (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -171,6 +177,9 @@ class PollLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the poll is created as the session user.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
 		return $this->createNewForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -205,6 +214,9 @@ class PollLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pollId): JSONResponse {
 		return $this->destroyForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), pollId: $pollId);

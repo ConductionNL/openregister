@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\RegisterLookup
  */
 final class TaskMapperReadsAndRegisterFindMultipleTest extends TestCase {
 	use RecordsQueries;

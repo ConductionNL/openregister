@@ -7,7 +7,7 @@ import { createServer } from 'node:http'
  * @copyright 2026 Conduction B.V.
  */
 import { after, before, describe, it } from 'node:test'
-import { handlerFor } from '../lib/server.js'
+import { handlerFor, MAX_REQUEST_BYTES } from '../lib/server.js'
 
 const secret = 'test-secret'
 const signed = { 'AUTHORIZATION-APP-API': Buffer.from(`admin:${secret}`).toString('base64'), 'Content-Type': 'application/json' }
@@ -59,5 +59,35 @@ describe('the runner server', () => {
 	it('answers a request it cannot take with 400', async () => {
 		const response = await fetch(`${base}/run`, { method: 'POST', headers: signed, body: '{' })
 		assert.equal(response.status, 400)
+	})
+
+	it('answers the AppAPI enable and init calls signed', async () => {
+		const enabled = await fetch(`${base}/enabled?enabled=1`, { method: 'PUT', headers: signed })
+		assert.equal(enabled.status, 200)
+		assert.deepEqual(await enabled.json(), { error: '' })
+		const init = await fetch(`${base}/init`, { method: 'POST', headers: signed })
+		assert.equal(init.status, 200)
+		assert.deepEqual(await init.json(), {})
+	})
+
+	it('answers an unknown route or method with 404 once signed, and 401 before', async () => {
+		assert.equal((await fetch(`${base}/elsewhere`, { headers: signed })).status, 404)
+		assert.equal((await fetch(`${base}/run`, { headers: signed })).status, 404)
+		assert.equal((await fetch(`${base}/elsewhere`)).status, 401)
+	})
+
+	it('refuses a body larger than the limit with 413', async () => {
+		const response = await fetch(`${base}/run`, { method: 'POST', headers: signed, body: 'x'.repeat(MAX_REQUEST_BYTES + 1) })
+		assert.equal(response.status, 413)
+	})
+})
+
+describe('the request handler', () => {
+	it('answers a failure that is not a run error with 500 and no logs', async () => {
+		const request = { url: '/run', headers: {}, get method() { throw new Error('broken') } }
+		const response = { writeHead(status) { this.status = status }, end(body) { this.body = body } }
+		await handlerFor({ secret })(request, response)
+		assert.equal(response.status, 500)
+		assert.deepEqual(JSON.parse(response.body), { error: 'the runner failed', logs: [] })
 	})
 })

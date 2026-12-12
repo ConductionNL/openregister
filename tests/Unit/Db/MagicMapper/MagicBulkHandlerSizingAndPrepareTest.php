@@ -53,6 +53,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
  */
 class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 

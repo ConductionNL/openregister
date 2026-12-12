@@ -126,6 +126,20 @@ class NoteService implements NoteServiceInterface {
 	private const SWEEP_PAGE = 100;
 
 	/**
+	 * The edit fields of a note nobody has edited. Every read that can afford
+	 * the query replaces them through {@see withEditSummaries()}; a note that
+	 * has just been created carries them as they stand, which is the truth about it.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const UNEDITED = [
+		'editedAt' => null,
+		'editedBy' => null,
+		'editedByDisplayName' => null,
+		'versionCount' => 0,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ICommentsManager                   $commentsManager Comments manager for CRUD operations
@@ -184,11 +198,7 @@ class NoteService implements NoteServiceInterface {
 			($query->page->offset ?? 0)
 		);
 
-		$notes = [];
-		$pageIds = $this->replies()->idsOf(comments: $comments);
-		foreach ($comments as $comment) {
-			$notes[] = $this->commentToArray(comment: $comment, knownIds: $pageIds);
-		}
+		$notes = $this->pageToArray(comments: $comments);
 
 		// One query for the whole page rather than one per note: the edit
 		// marker is the cheapest thing on the row and must not cost fifty
@@ -199,6 +209,23 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->visibility->filterRows(rows: $notes, filter: $query->visibility);
 	}//end listNotes()
+
+	/**
+	 * The notes of one page, each knowing which of the page's notes exist.
+	 *
+	 * @param array<int, IComment> $comments The page.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private function pageToArray(array $comments): array {
+		$notes = [];
+		$pageIds = $this->replies()->idsOf(comments: $comments);
+		foreach ($comments as $comment) {
+			$notes[] = $this->commentToArray(comment: $comment, knownIds: $pageIds);
+		}
+
+		return $notes;
+	}//end pageToArray()
 
 	/**
 	 * Whether the current reader may read a note, given the groups it is restricted to.
@@ -383,30 +410,8 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
-		if (trim($author->type) === '' || trim($author->id) === '') {
-			throw new Exception('A note needs an actor');
-		}
-
-		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
-		$this->closures?->assertOpen(objectUuid: $draft->objectUuid);
-
-		$comment = $this->commentsManager->create(trim($author->type), trim($author->id), self::OBJECT_TYPE, $draft->objectUuid);
-
-		$visibility = $draft->visibility;
-		if ($draft->parentId !== null) {
-			$visibility = $this->replies()->attach(reply: $comment, draft: $draft);
-		}
-
-		$comment->setMessage($draft->message);
-		$comment->setVerb('comment');
-		$this->applyVisibility(comment: $comment, visibility: $visibility);
-		$audience = $this->audienceOf(draft: $draft);
-		if ($audience !== [] && $this->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
-			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
-		}
-
-		$this->applyAudience(comment: $comment, groups: $audience);
-		$this->commentsManager->save($comment);
+		$this->assertMayPost(draft: $draft, author: $author);
+		$comment = $this->storedComment(draft: $draft, author: $author);
 
 		// After the save, so a listener never sees a note that is not stored.
 		$this->events?->dispatchTyped(
@@ -422,6 +427,71 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->commentToArray(comment: $comment);
 	}//end postNote()
+
+	/**
+	 * Refuse a note without an author, and one on a record closed to new entries.
+	 *
+	 * @param NoteDraft  $draft  The note.
+	 * @param NoteAuthor $author Its author.
+	 *
+	 * @throws Exception If the author is blank.
+	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException If the object is closed to new entries.
+	 *
+	 * @return void
+	 */
+	private function assertMayPost(NoteDraft $draft, NoteAuthor $author): void {
+		if (trim($author->type) === '' || trim($author->id) === '') {
+			throw new Exception('A note needs an actor');
+		}
+
+		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
+		$this->closures?->assertOpen(objectUuid: $draft->objectUuid);
+	}//end assertMayPost()
+
+	/**
+	 * Create and save the comment a draft describes.
+	 *
+	 * @param NoteDraft  $draft  The note.
+	 * @param NoteAuthor $author Its author.
+	 *
+	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
+	 *
+	 * @return IComment The saved comment.
+	 */
+	private function storedComment(NoteDraft $draft, NoteAuthor $author): IComment {
+		$comment = $this->commentsManager->create(trim($author->type), trim($author->id), self::OBJECT_TYPE, $draft->objectUuid);
+		$this->applyDraft(comment: $comment, draft: $draft);
+		$this->commentsManager->save($comment);
+
+		return $comment;
+	}//end storedComment()
+
+	/**
+	 * Write a draft's place in its conversation, text, visibility and audience onto a new comment.
+	 *
+	 * @param IComment  $comment The new comment.
+	 * @param NoteDraft $draft   The note.
+	 *
+	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
+	 *
+	 * @return void
+	 */
+	private function applyDraft(IComment $comment, NoteDraft $draft): void {
+		$visibility = $draft->visibility;
+		if ($draft->parentId !== null) {
+			$visibility = $this->replies()->attach(reply: $comment, draft: $draft);
+		}
+
+		$comment->setMessage($draft->message);
+		$comment->setVerb('comment');
+		$this->applyVisibility(comment: $comment, visibility: $visibility);
+		$audience = $this->audienceOf(draft: $draft);
+		if ($audience !== [] && $this->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
+			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
+		}
+
+		$this->applyAudience(comment: $comment, groups: $audience);
+	}//end applyDraft()
 
 	/**
 	 * Where a note sits in a conversation, and the checks a reply passes.
@@ -474,21 +544,12 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function editNote(int $noteId, NoteEdit $edit): array {
-		$user = $this->accounts->userSession->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in');
-		}
-
-		$comment = $this->loadComment(noteId: $noteId);
-		$audience = $this->readAudience(comment: $comment);
-		if ($this->mayReadNote(note: ['audienceGroups' => $audience]) === false) {
-			throw new Exception('Note not found', 404);
-		}
-
-		$this->assertMayEdit(comment: $comment, audience: $audience, edit: $edit, userId: $user->getUID(), noteId: $noteId);
+		$userId = $this->sessionAuthor()->id;
+		$comment = $this->readableComment(noteId: $noteId);
+		$this->assertMayEdit(comment: $comment, edit: $edit, userId: $userId, noteId: $noteId);
 
 		if ($edit->message !== null) {
-			$this->versions->record(previous: $comment, editedBy: $user->getUID());
+			$this->versions->record(previous: $comment, editedBy: $userId);
 
 			$comment->setMessage($edit->message);
 		}
@@ -499,34 +560,49 @@ class NoteService implements NoteServiceInterface {
 
 		$this->commentsManager->save($comment);
 
-		$notes = $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)]);
-
-		return $notes[0];
+		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
 	}//end editNote()
+
+	/**
+	 * A note the caller may read; one for groups the caller is not in reads as missing.
+	 *
+	 * @param int $noteId The note.
+	 *
+	 * @throws Exception If the note does not exist or may not be read (404).
+	 *
+	 * @return IComment The note.
+	 */
+	private function readableComment(int $noteId): IComment {
+		$comment = $this->loadComment(noteId: $noteId);
+		if ($this->mayReadNote(note: ['audienceGroups' => $this->readAudience(comment: $comment)]) === false) {
+			throw new Exception('Note not found', 404);
+		}
+
+		return $comment;
+	}//end readableComment()
 
 	/**
 	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
 	 * someone who neither wrote the note nor manages the object.
 	 *
-	 * @param IComment      $comment  The note.
-	 * @param array<string> $audience The note's audience groups.
-	 * @param NoteEdit      $edit     The edit.
-	 * @param string        $userId   The editor.
-	 * @param int           $noteId   The note id.
+	 * @param IComment $comment The note.
+	 * @param NoteEdit $edit    The edit.
+	 * @param string   $userId  The editor.
+	 * @param int      $noteId  The note id.
 	 *
 	 * @return void
 	 *
 	 * @throws NoteLockedException If the note is locked.
 	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
 	 */
-	private function assertMayEdit(IComment $comment, array $audience, NoteEdit $edit, string $userId, int $noteId): void {
+	private function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId): void {
 		if ($this->lockService->isLocked(comment: $comment) === true) {
 			throw new NoteLockedException(noteId: $noteId);
 		}
 
 		// A note for named groups stays internal: making it public would hand
 		// it to every reader the groups were named to keep out.
-		if ($audience !== [] && $edit->visibility !== null
+		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
 			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
 		) {
 			throw new NoteEditForbiddenException();
@@ -805,23 +881,32 @@ class NoteService implements NoteServiceInterface {
 		$offset = 0;
 
 		do {
-			$comments = $this->commentsManager->getForObject(
-				self::OBJECT_TYPE,
-				$objectUuid,
-				self::SWEEP_PAGE,
-				$offset
-			);
-
-			foreach ($comments as $comment) {
-				$ids[] = (int)$comment->getId();
-			}
-
+			$page = $this->noteIdsOnPage(objectUuid: $objectUuid, offset: $offset);
+			$ids = array_merge($ids, $page);
 			$offset += self::SWEEP_PAGE;
-			$pageSize = count($comments);
-		} while ($pageSize === self::SWEEP_PAGE);
+		} while (count($page) === self::SWEEP_PAGE);
 
 		return $ids;
 	}//end noteIdsForObject()
+
+	/**
+	 * The note ids on one sweep page of an object.
+	 *
+	 * @param string $objectUuid The UUID of the OpenRegister object
+	 * @param int    $offset     The first note of the page.
+	 *
+	 * @return int[] The note ids
+	 */
+	private function noteIdsOnPage(string $objectUuid, int $offset): array {
+		$comments = $this->commentsManager->getForObject(
+			self::OBJECT_TYPE,
+			$objectUuid,
+			self::SWEEP_PAGE,
+			$offset
+		);
+
+		return array_map(static fn (IComment $comment): int => (int) $comment->getId(), $comments);
+	}//end noteIdsOnPage()
 
 	/**
 	 * Convert an IComment to a JSON-friendly array.
@@ -833,45 +918,67 @@ class NoteService implements NoteServiceInterface {
 	 */
 	private function commentToArray(IComment $comment, array $knownIds=[]): array {
 		$actorId = $comment->getActorId();
-		$actorDisplayName = $actorId;
-
-		// Resolve the display name from the user manager.
-		$actorUser = $this->accounts->userManager->get($actorId);
-		if ($actorUser !== null) {
-			$actorDisplayName = $actorUser->getDisplayName();
-		}
-
-		// Check if the current user is the author.
-		$isCurrentUser = false;
-		$currentUser = $this->accounts->userSession->getUser();
-		if ($currentUser !== null) {
-			$isCurrentUser = $currentUser->getUID() === $actorId;
-		}
 
 		return [
 			'id' => (int)$comment->getId(),
 			'message' => $comment->getMessage(),
 			'actorType' => $comment->getActorType(),
 			'actorId' => $actorId,
-			'actorDisplayName' => $actorDisplayName,
+			'actorDisplayName' => $this->actorDisplayName(actorId: $actorId),
 			'createdAt' => $comment->getCreationDateTime()->format('c'),
-			'isCurrentUser' => $isCurrentUser,
+			'isCurrentUser' => $this->isCurrentUser(actorId: $actorId),
+		] + $this->accessFields(comment: $comment) + self::UNEDITED + $this->replies()->fields(comment: $comment, knownIds: $knownIds);
+	}//end commentToArray()
+
+	/**
+	 * The display name of a note's author: the account's display name, or the actor id itself.
+	 *
+	 * @param string|null $actorId The actor id.
+	 *
+	 * @return string|null The display name.
+	 */
+	private function actorDisplayName(?string $actorId): ?string {
+		$actorUser = $this->accounts->userManager->get($actorId);
+		if ($actorUser === null) {
+			return $actorId;
+		}
+
+		return $actorUser->getDisplayName();
+	}//end actorDisplayName()
+
+	/**
+	 * Whether the session user wrote the note.
+	 *
+	 * @param string|null $actorId The note's actor id.
+	 *
+	 * @return bool True for the author.
+	 */
+	private function isCurrentUser(?string $actorId): bool {
+		$currentUser = $this->accounts->userSession->getUser();
+		if ($currentUser === null) {
+			return false;
+		}
+
+		return $currentUser->getUID() === $actorId;
+	}//end isCurrentUser()
+
+	/**
+	 * Who may read a note and whether it is locked, as note fields.
+	 *
+	 * @param IComment $comment The note.
+	 *
+	 * @return array<string, mixed> `visibility`, `audienceGroups`, `locked`, `lockedBy`, `lockedByDisplayName`, `lockedAt`.
+	 */
+	private function accessFields(IComment $comment): array {
+		return [
 			'visibility' => $this->readVisibility(comment: $comment),
 			'audienceGroups' => $this->readAudience(comment: $comment),
 			'locked' => $this->lockService->isLocked(comment: $comment),
 			'lockedBy' => $this->lockService->lockedBy(comment: $comment)['by'],
 			'lockedByDisplayName' => $this->displayNameOf(userId: $this->lockService->lockedBy(comment: $comment)['by']),
 			'lockedAt' => $this->lockService->lockedBy(comment: $comment)['at'],
-			// The defaults of a note nobody has edited. Every read that can
-			// afford the query replaces them through
-			// {@see withEditSummaries()}; a note that has just been created
-			// carries them as they stand, which is the truth about it.
-			'editedAt' => null,
-			'editedBy' => null,
-			'editedByDisplayName' => null,
-			'versionCount' => 0,
-		] + $this->replies()->fields(comment: $comment, knownIds: $knownIds);
-	}//end commentToArray()
+		];
+	}//end accessFields()
 
 	/**
 	 * A user's display name, their id when the account is gone, or null for no user.
