@@ -65,6 +65,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware signature; every controller is recorded alike.
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
@@ -84,6 +86,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * Write the listener counts for the installed app versions.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LeanListenerManifest's pure helpers are static by design.
 	 */
 	private function record(): void {
 		$counts = LeanListenerManifest::snapshot(dispatcher: $this->container->get(IEventDispatcher::class));
@@ -91,8 +95,14 @@ class LeanListenerManifestMiddleware extends Middleware {
 			return;
 		}
 
-		$cache    = $this->container->get(ICacheFactory::class)->createDistributed('openregister_lean');
-		$versions = $this->container->get(IAppManager::class)->getAppInstalledVersions(true);
-		(new LeanListenerManifest(cache: $cache))->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+		$dispatcher = $this->container->get(IEventDispatcher::class);
+		$manifest   = new LeanListenerManifest(cache: $this->container->get(ICacheFactory::class)->createDistributed('openregister_lean'));
+		$versions   = $this->container->get(IAppManager::class)->getAppInstalledVersions(true);
+		$manifest->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+		// The minimal boot (ADR-015 Rule 2a) also needs to know whether another app listens to an OpenRegister event.
+		$foreign = LeanListenerManifest::foreignEvents(dispatcher: $dispatcher);
+		if ($foreign !== null) {
+			$manifest->recordForeign(key: LeanListenerManifest::foreignKey(appVersions: $versions), events: $foreign);
+		}
 	}//end record()
 }//end class
