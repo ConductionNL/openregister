@@ -26,7 +26,6 @@ use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
 use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\App\IAppManager;
-use OCP\AppFramework\App;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Middleware;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -130,13 +129,12 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * The namespace of every enabled app (the part after OCA\), to its app id.
 	 *
 	 * @return array<string, string> Namespace to app id.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud's App::buildAppNamespace is static.
 	 */
 	private function namespaceApps(): array {
-		$apps = [];
-		foreach ($this->container->get(IAppManager::class)->getEnabledApps() as $appId) {
-			$apps[App::buildAppNamespace($appId, '')] = $appId;
+		$appManager = $this->container->get(IAppManager::class);
+		$apps       = [];
+		foreach ($appManager->getEnabledApps() as $appId) {
+			$apps[substr($appManager->getAppNamespace($appId), strlen('OCA\\'))] = $appId;
 		}
 
 		return $apps;

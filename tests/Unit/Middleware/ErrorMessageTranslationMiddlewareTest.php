@@ -64,6 +64,14 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
 					'title' => 'titel',
+					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
+					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
+					'That grant does not belong to this object' => 'Die toekenning hoort niet bij dit object',
+					'An access link must expire in the future.' => 'Een toegangslink moet in de toekomst verlopen.',
+					'scheduleHour must be between 0 and 23.' => 'scheduleHour moet tussen 0 en 23 liggen.',
+					'This instance set is encrypted: give its passphrase or export key.' => 'Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.',
+					'bbox values MUST be numeric' => 'De waarden van bbox moeten getallen zijn',
+					'Kanban view is missing kanban.groupByField' => 'De kanbanweergave mist kanban.groupByField',
 					'schema' => 'het schema',
 					"property '%s'" => "eigenschap '%s'",
 					"action '%s' in %s" => "actie '%s' in %s",
@@ -1969,4 +1977,340 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheAuthorizationAndLensRefusalsAreInEveryCatalogue()
+	/**
+	 * A view, map overview, report or duplicate-search refusal a controller returns
+	 * as 400 or 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAViewOrReportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Kanban view is missing kanban.groupByField'], 400));
+		$this->assertSame('De kanbanweergave mist kanban.groupByField', $out->getData()['error']);
+	}//end testAViewOrReportRefusalIsTranslated()
+
+	/**
+	 * The view, map overview, report and duplicate-search refusals are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheViewAndReportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'calendar.endDateField must be a non-empty string when provided',
+			'Presentation gallery.cardSize must be small, medium or large',
+			'Kanban view is missing kanban.groupByField',
+			'Kanban view requires a register and schema in its query',
+			'Calendar view is missing calendar.dateField',
+			'Calendar view requires a register and schema in its query',
+			'A logged-in user is required to register a map overview',
+			'overviewKey is required to register a map overview',
+			'register and schema are required to register a map overview',
+			'register and schema are required to query map points',
+			'Give exactly one scope: objectIds, folderId or fileIds',
+			'`having` MUST name a metric, e.g. having[count][gt]=10',
+			'avg cannot be combined across registers; ask for sum and count instead',
+			'`from` MUST be an ISO-8601 date or datetime',
+			'`to` MUST be an ISO-8601 date or datetime',
+			'A report section MUST have a register and a schema, its own or the template\'s `dataSource`.',
+			'A report template MUST carry a non-empty `sections` array.',
+			'The metric expression is empty',
+			'The metric expression ends where a value was expected',
+			'DATEDIFF needs two date fields',
+			'DATEDIFF takes its unit quoted, as \'days\'',
+			'COUNT needs a quoted value after = or !=',
+			'Dashboard MUST carry a `widgets` array.',
+			'DATEDIFF is not available here',
+			'`dateRange.to` MUST NOT precede `dateRange.from`',
+			'`thresholds` MUST be a list of {min?, level}',
+			'Every threshold MUST name a `level`',
+			'A report-template report needs options with a templateId.',
+			'options.templateId is required for a report-template report.',
+			'_presentation must be a presentation object',
+			'`dateRange` ({from, to}) or `year` is required',
+			'`register` and `year` (YYYY) are required',
+			'folderId must be a folder id',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheViewAndReportRefusalsAreInEveryCatalogue()
+	/**
+	 * A timeseries, aggregation or geo query refusal a controller returns as 400 or
+	 * 422 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAQueryRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'bbox values MUST be numeric'], 422));
+		$this->assertSame('De waarden van bbox moeten getallen zijn', $out->getData()['error']);
+	}//end testAQueryRefusalIsTranslated()
+
+	/**
+	 * The timeseries, aggregation and geo query refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheQueryRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'`field` is required',
+			'`cumulative` requires `interval` (and `from`/`to`) to be set — it orders and accumulates over time buckets',
+			'`fields` members MUST be non-empty strings',
+			'`metrics` entries MUST be objects',
+			'`from` and `to` are required when `interval` is set',
+			'`from` and `to` MUST be parseable ISO-8601 datetimes',
+			'`dateField` bounds a count that is not bucketed; with `interval` the period applies to `field` itself',
+			'`from` and `to` are required when `dateField` is set',
+			'`from` must lie before `to`: the period is [from, to)',
+			'metrics list, when supplied, MUST NOT be empty',
+			'a multi-metric `metrics` list MUST NOT be combined with dateBucket (time-bucket) aggregation',
+			'each metrics entry MUST be an array with a `metric` key',
+			'groupBy MUST include a non-empty `field` or a non-empty `fields` list',
+			'groupBy fields MUST be distinct (duplicate field in groupBy list)',
+			'groupBy MUST include a non-empty `field`; every group field MUST be a non-empty string',
+			'groupBy and dateBucket MUST NOT be combined — pick one bucketing strategy',
+			'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation',
+			'dateBucket MUST include non-empty `field`, `start`, `end`, `gap`',
+			'bbox MUST be exactly 4 comma-separated decimal values',
+			'bbox values MUST be numeric',
+			'bbox west MUST be less than or equal to east',
+			'bbox south MUST be less than or equal to north',
+			'near coordinates and radius MUST be numeric',
+			'radius MUST be greater than 0 meters',
+			'geo.near and geo.radius MUST be used together — neither is meaningful alone',
+			'geo.near MUST be `lon,lat` — exactly two values',
+			'geo-search body MUST include a geometry object',
+			'geo-search body MUST include at least one of: geometry.within, geometry.intersects',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheQueryRefusalsAreInEveryCatalogue()
+	/**
+	 * A whole-base import, instance set or import source refusal a controller returns
+	 * as 400 or 409 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnImportRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'This instance set is encrypted: give its passphrase or export key.'], 400));
+		$this->assertSame('Deze instantieset is versleuteld: geef de wachtwoordzin of de exportsleutel op.', $out->getData()['error']);
+	}//end testAnImportRefusalIsTranslated()
+
+	/**
+	 * The whole-base import, instance set and import source refusals are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheImportRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'This import cannot be rolled back: only a completed whole-base import that was not rolled back before can be.',
+			'The base export could not be staged for the import.',
+			'The staged base export is gone.',
+			'This is not an OpenRegister instance set.',
+			'The instance set could not be staged for loading.',
+			'This instance set is encrypted: give its passphrase or export key.',
+			'This job has not written an instance set.',
+			'The instance set this job wrote is no longer available; serialise again.',
+			'The staged instance set is gone.',
+			'Encrypted instance sets are not available here.',
+			'The instance set could not be written.',
+			'The base read from NocoDB could not be kept for the import.',
+			'The NocoDB address must be an http or https address, for example https://app.nocodb.com.',
+			'Name the NocoDB base by its id, as in the base\'s address (for example p8x3k2m9q1w7e5r).',
+			'A personal API token is needed to read the NocoDB base.',
+			'The file is not an Airtable base export: no tables with fields were found in it.',
+			'The file is not a Baserow export: no database application was found in it.',
+			'A source file is required to preview an import.',
+			'The file is not a NocoDB base export: no tables with columns were found in it.',
+			'The source file could not be staged for a background preview.',
+			'No column headers were found in the source file.',
+			'The source file is not a JSON document.',
+			'The source file holds no list of objects. Pass a JSON array, or an object with a "results" array.',
+			'A register is required to preview an import.',
+			'A schema is required to preview an import.',
+			'The record file cannot be read.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheImportRefusalsAreInEveryCatalogue()
+	/**
+	 * A flow progress, credential identity, draft pin, organisation halt or
+	 * selectielijst import refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowOrHaltRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A halt carries a reason.'], 400));
+		$this->assertSame('Een stilzetting heeft een reden.', $out->getData()['error']);
+	}//end testAFlowOrHaltRefusalIsTranslated()
+
+	/**
+	 * The flow progress, credential identity, draft pin, organisation halt and
+	 * selectielijst import refusals are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowAndHaltRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Parameter "from" must not be after "to".',
+			'credentialIdentity must be "runner" or "owner".',
+			'Pins must be a JSON object of step id to items.',
+			'A halt needs an actor, and there is no session.',
+			'Releasing a halt needs an actor, and there is no session.',
+			'A halt names the app whose work stops.',
+			'A halt carries a reason.',
+			'The selectielijst file holds no rows',
+			'The selectielijst CSV has no header row',
+			'A selectielijst import names the version it is, so the rows it writes can be told from the ones already here',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowAndHaltRefusalsAreInEveryCatalogue()
+	/**
+	 * A scheduled report refusal the controller returns as 422, and an access
+	 * link refusal it returns as 400 under "message", read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAScheduledReportOrAccessLinkRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'scheduleHour must be between 0 and 23.'], 422));
+		$this->assertSame('scheduleHour moet tussen 0 en 23 liggen.', $out->getData()['error']);
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'An access link must expire in the future.'], 400));
+		$this->assertSame('Een toegangslink moet in de toekomst verlopen.', $out->getData()['message']);
+	}//end testAScheduledReportOrAccessLinkRefusalIsTranslated()
+
+	/**
+	 * The scheduled report and access link refusals are keys in every backend
+	 * locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheScheduledReportAndAccessLinkRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A name is required.',
+			'A connection-health report is delivered by e-mail.',
+			'Report templates are not available on this instance.',
+			'A registerId is required.',
+			'Register not found or not accessible.',
+			'Schema not found or not accessible.',
+			'CSV export requires a specific schemaId.',
+			'scheduleHour must be between 0 and 23.',
+			'scheduleDayOfWeek (0-6) is required when scheduleType is weekly.',
+			'scheduleDayOfMonth (1-28) is required when scheduleType is monthly.',
+			'recipients must be an array of email addresses.',
+			'A logged-in user is required to mint an access link.',
+			'A draft preview link can only read.',
+			'An access link must name the subject it opens.',
+			'Only a link that declares edit can carry a journey.',
+			'Only a link over one object can declare edit.',
+			'A link that declares edit must name the journey it changes the object through.',
+			'A capability must be named as a string.',
+			'An access link must carry an expiry: pass expiresAt as a date this instance can read.',
+			'An access link must expire in the future.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheScheduledReportAndAccessLinkRefusalsAreInEveryCatalogue()
+	/**
+	 * A hardening refusal the controller returns as 400 under "error", and an
+	 * object sharing refusal it returns as 400 under "message", read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAHardeningOrSharingRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'An administrator cannot bar their own account.'], 400));
+		$this->assertSame('Een beheerder kan het eigen account niet blokkeren.', $out->getData()['error']);
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'That grant does not belong to this object'], 400));
+		$this->assertSame('Die toekenning hoort niet bij dit object', $out->getData()['message']);
+	}//end testAHardeningOrSharingRefusalIsTranslated()
+
+	/**
+	 * The address allowlist, statement, held grant, bar and object sharing
+	 * refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheHardeningAndSharingRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'An address allowlist is kept for the admin and the api surface only.',
+			'An address must be written out as text.',
+			'Each entry must be an address or a range in CIDR notation, such as 192.0.2.0/24.',
+			'An origin must be written out as text.',
+			'An origin reads as https://example.nl, with no path.',
+			'An origin is http or https.',
+			'An origin carries no path, query or credentials.',
+			'A statement carries a version, so an acceptance can name one.',
+			'A statement carries the text a user is asked to accept.',
+			'This instance publishes no statement, so there is nothing to accept.',
+			'An acceptance is recorded against an account.',
+			'A grant is held on a stored register or schema.',
+			'A held grant is settled by a different administrator than the one who made it.',
+			'A bar needs an account and a reason.',
+			'An administrator cannot bar their own account.',
+			'A grant needs a principal to grant to',
+			'A valid email address is required',
+			'Could not resolve the object folder to share',
+			'Could not resolve the object folder',
+			'No such grant',
+			'That grant does not belong to this object',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheHardeningAndSharingRefusalsAreInEveryCatalogue()
 }//end class

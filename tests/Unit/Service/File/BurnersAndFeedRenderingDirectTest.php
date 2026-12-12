@@ -42,7 +42,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\OpenRegister\Service\File\PdfImageBurner
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  */
 final class BurnersAndFeedRenderingDirectTest extends TestCase {
 

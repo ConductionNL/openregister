@@ -163,6 +163,22 @@ class LeanListenerManifestTest extends TestCase {
 	}//end testOwnerNamesTheListenerClass()
 
 	/**
+	 * A wrapped listener whose class property is not a string names no owner.
+	 *
+	 * @return void
+	 */
+	public function testAWrappedListenerWithoutAClassNameHasNoOwner(): void {
+		$wrapped = new class (42) {
+			/**
+			 * @param int $class Not a class name.
+			 */
+			public function __construct(public int $class) {
+			}
+		};
+		$this->assertSame('', LeanListenerManifest::owner(listener: $wrapped));
+	}//end testAWrappedListenerWithoutAClassNameHasNoOwner()
+
+	/**
 	 * An in-memory ICache.
 	 *
 	 * @return ICache The cache.
