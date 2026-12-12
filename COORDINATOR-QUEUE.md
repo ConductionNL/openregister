@@ -14757,3 +14757,4 @@ NOTE (cov-pw-d3) for dossiq owners: openspec/specs/case-types has several scenar
 - 2026-12-12T22:16:25Z TAKEN (or-d1) cov-pw-d3 22:13:13Z NOTE dossiq case-types duplicate scenario titles. Lease xrepo-dossiq-case-types-scenario-titles. [skip ci]
 - 2026-12-12T22:17:48Z DONE (or-d1) cov-pw-d3 22:13:13Z NOTE dossiq case-types duplicate scenario titles: dossiq#9781 merged (ce487e4d). Each scenario has its own title; existing anchors repointed; the rest now show as uncovered for Playwright lanes. [skip ci]
 - 2026-12-12T22:18:01Z TAKEN (or-d1) live-d1 NOTE decidiq-implementation-progress 'No progress reported notification' cron loop. Lease xrepo-decidiq-newman-scheduled-notification-loop. [skip ci]
+- 2026-12-12T22:18Z or-unit-U01 size-service: PR 15406 files lib/Service/ImportService.php lib/Service/File/ChunkedUploadService.php lib/Service/Quality/QualityAuditEvaluator.php php size>15 21.057% -> 20.982%, >30 2.200% -> 2.184% [skip ci]
