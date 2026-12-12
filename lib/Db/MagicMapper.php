@@ -79,6 +79,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableVerifiedMarker;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
@@ -973,9 +974,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			sql: $this->tableSql(),
 			appConfig: $this->appConfig,
 			magicMapper: $this,
-			metadataColumns: $this->metadataColumnHealer
+			metadataColumns: $this->metadataColumnHealer,
+			verified: new MagicTableVerifiedMarker(cache: $this->createVerifiedTableCache(), appConfig: $this->appConfig)
 		);
 	}//end initializeTableHandler()
+
+	/**
+	 * The shared cache that remembers passed magic-table column checks across requests.
+	 *
+	 * @return \OCP\ICache|null The cache, or null when none can be made.
+	 */
+	private function createVerifiedTableCache(): ?\OCP\ICache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($factory instanceof ICacheFactory === false || $factory->isAvailable() === false) {
+				return null;
+			}
+
+			return $factory->createDistributed('openregister_magic_verified');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end createVerifiedTableCache()
 
 	/**
 	 * Assemble the related-row applier from the RBAC and table handlers.

@@ -464,6 +464,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicTableMaintenanceInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableSql[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableTarget[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTableVerifiedMarker[.]php"
       - ".*/lib/Db/MagicMapper/MagicUnaccentProbe[.]php"
       - ".*/lib/Db/MagicMapper/MagicUnionArm[.]php"
       - ".*/lib/Db/MagicMapper/MagicUnionOrder[.]php"

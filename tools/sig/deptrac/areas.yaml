@@ -916,6 +916,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableTarget[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableVerifiedMarker[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicUnaccentProbe[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionArm[.]php$'

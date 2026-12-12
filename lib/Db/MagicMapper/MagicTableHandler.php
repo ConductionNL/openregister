@@ -72,12 +72,14 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @param IAppConfig                     $appConfig       App configuration for feature flags
 	 * @param MagicMapperInterface           $magicMapper     Parent MagicMapper for callback access to helpers
 	 * @param MagicMetadataColumnHealer|null $metadataColumns Adds missing metadata columns on first use of a table
+	 * @param MagicTableVerifiedMarker|null  $verified        Remembers a passed column check across requests
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IAppConfig $appConfig,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
+		private readonly ?MagicTableVerifiedMarker $verified = null,
 	) {
 	}//end __construct()
 
@@ -144,8 +146,21 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return bool True when the table needs no work.
 	 */
 	private function isVerifiedAndCurrent(MagicTableTarget $target): bool {
-		return MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true
-			&& $this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === false;
+		if ($this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === true) {
+			return false;
+		}
+
+		if (MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true) {
+			return true;
+		}
+
+		// A check that passed in an earlier request, at these same versions.
+		if ($this->verified?->isRemembered(cacheKey: $target->cacheKey) === true) {
+			MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
+			return true;
+		}
+
+		return false;
 	}//end isVerifiedAndCurrent()
 
 	/**
@@ -277,6 +292,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return void
 	 */
 	private function forgetTableState(MagicTableTarget $target): void {
+		$this->verified?->forget(cacheKey: $target->cacheKey);
 		$this->magicMapper->invalidateTableCache(cacheKey: $target->cacheKey);
 		$this->magicMapper->invalidateTableMemos();
 		// The stored schema version lives in app config, which this process
@@ -355,6 +371,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		$retypeColumns = $this->retypeColumns(tableName: $target->tableName, columns: $columns);
 		if (empty($missingColumns) === true && empty($retypeColumns) === true) {
 			MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
+			$this->verified?->remember(cacheKey: $target->cacheKey);
 			return true;
 		}
 
@@ -718,6 +735,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function clearOneCache(int $registerId, int $schemaId): void {
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $registerId, schemaId: $schemaId);
+		$this->verified?->forget(cacheKey: $cacheKey);
 		$this->magicMapper->invalidateTableCache(cacheKey: $cacheKey);
 
 		$this->sql->logger->debug(
@@ -739,6 +757,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function clearAllCaches(): void {
 		MagicMapper::clearAllStaticCaches();
+		$this->verified?->forget();
 
 		$this->sql->logger->debug(message: '[MagicTableHandler] Cleared all MagicMapper caches', context: ['file' => __FILE__, 'line' => __LINE__]);
 	}//end clearAllCaches()
