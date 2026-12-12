@@ -234,7 +234,6 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 - AND the tab MUST display a list of configured hooks from the schema's `hooks` JSON property
 
 #### Scenario: Add a new hook via UI
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN the admin clicks "Add hook" in the Workflows tab
 - WHEN the hook form is displayed
@@ -249,7 +248,6 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 - AND on save, the hook MUST be updated in-place in the `hooks` array
 
 #### Scenario: Delete a hook
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a hook `validate-kvk` exists in the schema's hooks array
 - WHEN the admin clicks the delete icon and confirms
