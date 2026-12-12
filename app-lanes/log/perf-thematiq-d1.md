@@ -1,0 +1,1 @@
+- 2026-12-12T20:45:47Z perf-thematiq-d1 START config-lock-lazy branch app-lane/perf-thematiq-d1/config-lock-lazy (ConfigSourceLockMiddleware builds the whole config-bundle service graph, ~70 classes, on every thematiq request incl. GETs). lease perf-thematiq-config-lock-lazy [skip ci]
