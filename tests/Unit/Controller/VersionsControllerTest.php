@@ -40,7 +40,9 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Http\JSONResponse;
@@ -182,7 +184,7 @@ class VersionsControllerTest extends TestCase {
 	public function testIndexListsTheVisibleDrafts(): void {
 		$controller = $this->controller();
 		$this->drafts->expects($this->once())->method('visibleDrafts')
-			->with($this->object, $this->isInstanceOf(Schema::class), 'medewerker-1')
+			->with($this->accessBy('medewerker-1'))
 			->willReturn([self::draft('update-1')]);
 
 		$response = $controller->index('r', 's', 'melding-1');
@@ -217,7 +219,7 @@ class VersionsControllerTest extends TestCase {
 		$controller = $this->controller(['key' => 'main', 'name' => '', 'object' => ['status' => 'gesloten']]);
 		$this->drafts->method('mayCreate')->willReturn(true);
 		$this->drafts->expects($this->exactly(2))->method('create')
-			->with($this->object, 'main', '', ['status' => 'gesloten'], 'medewerker-1')
+			->with($this->object, new NewDraft('main', '', ['status' => 'gesloten'], 'medewerker-1'))
 			->willReturnOnConsecutiveCalls(
 				$this->throwException(new InvalidArgumentException('The key "main" is reserved for the published version.')),
 				self::draft('main')
@@ -253,12 +255,12 @@ class VersionsControllerTest extends TestCase {
 	public function testReadUpdateAndDiscardAVisibleDraft(): void {
 		$controller = $this->controller(['object' => ['status' => 'gesloten']]);
 		$draft = self::draft('update-1');
-		$this->drafts->method('find')->with($this->object, $this->isInstanceOf(Schema::class), 'update-1', 'medewerker-1')->willReturn($draft);
+		$this->drafts->method('find')->with($this->accessBy('medewerker-1'), 'update-1')->willReturn($draft);
 		$this->drafts->method('merged')->with($this->object, $draft)->willReturn(['titel' => 'Kapotte lamp', 'status' => 'gesloten']);
 		$this->drafts->expects($this->once())->method('update')
-			->with($draft, $this->object, $this->isInstanceOf(Schema::class), ['status' => 'gesloten'], 'medewerker-1')
+			->with($draft, $this->accessBy('medewerker-1'), ['status' => 'gesloten'])
 			->willReturn($draft);
-		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->object, $this->isInstanceOf(Schema::class), 'medewerker-1');
+		$this->drafts->expects($this->once())->method('discard')->with($draft, $this->accessBy('medewerker-1'));
 
 		$this->assertSame(
 			['titel' => 'Kapotte lamp', 'status' => 'gesloten', '@self' => ['id' => 'melding-1', '_version' => 'update-1']],
@@ -453,4 +455,15 @@ class VersionsControllerTest extends TestCase {
 		$second = $controller->promote('r', 's', 'melding-1', 'a');
 		$this->assertSame(['message' => 'status ongeldig'], $second->getData());
 	}//end testAPromotionRefusedOnValidationAnswersTheValidationResponse()
+
+	/**
+	 * Matches the DraftAccess the controller hands the drafts: the found object, a schema, and the caller.
+	 *
+	 * @param string $caller The calling user.
+	 */
+	private function accessBy(string $caller): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			fn (DraftAccess $access): bool => $access->object === $this->object && $access->schema instanceof Schema && $access->caller === $caller
+		);
+	}
 }//end class

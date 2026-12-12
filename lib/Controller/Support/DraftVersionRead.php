@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 
 /**
@@ -79,7 +80,7 @@ final class DraftVersionRead {
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public static function of(DraftService $drafts, ObjectEntity $object, Schema $schema, string $key, ?string $caller): ?self {
-		$draft = $drafts->find(object: $object, schema: $schema, key: $key, caller: $caller);
+		$draft = $drafts->find(access: new DraftAccess(object: $object, schema: $schema, caller: $caller), key: $key);
 		if ($draft === null) {
 			return null;
 		}

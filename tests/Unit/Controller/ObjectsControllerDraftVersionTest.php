@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -161,7 +162,12 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 
 	public function testADraftTheCallerMayNotSeeAnswersNotFound(): void {
 		$this->drafts->expects($this->once())->method('find')
-			->with($this->isInstanceOf(ObjectEntity::class), $this->isInstanceOf(Schema::class), 'update-1', 'bob')
+			->with(
+				$this->callback(
+					static fn (DraftAccess $access): bool => $access->object instanceof ObjectEntity && $access->schema instanceof Schema && $access->caller === 'bob'
+				),
+				'update-1'
+			)
 			->willReturn(null);
 		$this->drafts->expects($this->never())->method('merged');
 

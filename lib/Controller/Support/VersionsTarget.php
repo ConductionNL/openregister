@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 
 /**
  * The object a versions route works on, its schema, and the signed-in caller who may read it.
@@ -44,4 +45,13 @@ final class VersionsTarget {
 		public readonly string $caller,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same object, schema and caller as the draft service takes them.
+	 *
+	 * @return DraftAccess
+	 */
+	public function access(): DraftAccess {
+		return new DraftAccess(object: $this->object, schema: $this->schema, caller: $this->caller);
+	}//end access()
 }//end class
