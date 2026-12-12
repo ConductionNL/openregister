@@ -108,8 +108,6 @@
   "lib/Db/AuditTrail/ActionScope.php",
   "lib/Db/AuditTrail/AuditStatisticsScope.php",
   "lib/Db/AuditTrail/AuditedChange.php",
-  "lib/Db/AuditTrail/AuditedObject.php",
-  "lib/Db/AuditTrail/ExportOutcome.php",
   "lib/Db/AuditTrail/HardeningChange.php",
   "lib/Db/AuditTrail/NamedActor.php",
   "lib/Db/AuditTrail/ObjectAuditEvent.php",
@@ -120,7 +118,6 @@
   "lib/Db/AuditTrail/RevertOptions.php",
   "lib/Db/AuditTrail/SharedMasterDataRefusal.php",
   "lib/Db/AuditTrail/SlugBackfill.php",
-  "lib/Db/AuditTrail/ToolInvocation.php",
   "lib/Db/AuditTrailMapperInterface.php",
   "lib/Db/AuthorizationRulesTrait.php",
   "lib/Db/ColumnFiltersTrait.php",
@@ -447,6 +444,7 @@
   "lib/Kernel/Contracts/Core/AuditEntry.php",
   "lib/Kernel/Contracts/Core/AuditEntryWriterInterface.php",
   "lib/Kernel/Contracts/Core/AuditRecorderInterface.php",
+  "lib/Kernel/Contracts/Core/AuditedObject.php",
   "lib/Kernel/Contracts/Core/AuthRateLimitCeilingInterface.php",
   "lib/Kernel/Contracts/Core/BulkRowRefusalsInterface.php",
   "lib/Kernel/Contracts/Core/BundleImport.php",
@@ -461,6 +459,7 @@
   "lib/Kernel/Contracts/Core/EntityFolderInterface.php",
   "lib/Kernel/Contracts/Core/EnvelopedDefinitionControllerInterface.php",
   "lib/Kernel/Contracts/Core/ExportGuardInterface.php",
+  "lib/Kernel/Contracts/Core/ExportOutcome.php",
   "lib/Kernel/Contracts/Core/ExpressionDefaultRefusalInterface.php",
   "lib/Kernel/Contracts/Core/ExpressionDefaultsInterface.php",
   "lib/Kernel/Contracts/Core/ExpressionEvaluatorInterface.php",
@@ -554,6 +553,7 @@
   "lib/Kernel/Contracts/Core/TablesSchemaRetirementInterface.php",
   "lib/Kernel/Contracts/Core/TenancyInterface.php",
   "lib/Kernel/Contracts/Core/ToolCallAuditInterface.php",
+  "lib/Kernel/Contracts/Core/ToolInvocation.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
   "lib/Kernel/Contracts/Core/TranslationProjectionInterface.php",
   "lib/Kernel/Contracts/Core/TranslationRowStatusInterface.php",
@@ -769,7 +769,6 @@
   "lib/Kernel/Contracts/Search/UnifiedSearchProviders.php",
   "lib/Kernel/Contracts/Search/VectorIndexInterface.php",
   "lib/Kernel/Contracts/Search/VectorSearchInterface.php",
-  "lib/Kernel/Contracts/Search/ViewSeedInterface.php",
   "lib/Kernel/Contracts/Search/WebhookLogStatisticsInterface.php",
   "lib/Kernel/Contracts/SearchSchemaNarrowingInterface.php",
   "lib/Kernel/Contracts/SemanticProvidersInterface.php",
@@ -931,6 +930,7 @@
   "lib/Search/Service/ViewAudience.php",
   "lib/Search/Service/ViewDefinition.php",
   "lib/Search/Service/ViewEdit.php",
+  "lib/Search/Service/ViewService.php",
   "lib/Service/ActivityEntriesOptions.php",
   "lib/Service/Aggregation/AggregationRunner.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php",
@@ -1281,16 +1281,16 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 2250,
+  "Compliance": 2251,
   "Configuration": 540,
-  "Core": 24556,
+  "Core": 24558,
   "Files": 279,
   "Integrations": 3138,
   "Kernel": 11493,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 687,
-  "Search": 402
+  "Search": 669
  },
  "kernel_files": [
   "lib/BulkAction/BulkActionInterface.php",
@@ -1908,6 +1908,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13583,
- "total_loc": 549979,
+ "total_loc": 550023,
  "violation_degree": 0.0037
 }
