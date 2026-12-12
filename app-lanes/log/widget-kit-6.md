@@ -57,3 +57,4 @@
 - 2026-12-12T18:51:49Z PR nextcloud-vue#3542 (MERGE PLEASE): validateManifest warns when grid items of one page share an id; jest 25086 green, mutant red
 - 2026-12-12T18:53:03Z MERGED planninq#1601 (5e9b9850, [skip ci], spec only): add-a-comment-to-a-task follows the shared CnNotesTab row (comment icon, name, full date/time; no avatar) per cov-pw-n10 18:23Z NOTE
 - 2026-12-12T18:56:10Z MERGED integriq#4756 (cfe84f21, [skip ci]): ConsumerEditorModal sends an emptied allowlist the record had as null (was left out, so the changed-keys PATCH kept the stored domains); spec scenario + golden. vitest 2806 green; not live
+- 2026-12-12T18:59:40Z PR nextcloud-vue#3543 (MERGE PLEASE): CnObjectListWidget content.editableWhen + lockedNote (sent quote lines read-only); jest 3/3 new, 283 related green. pipelinq adoption + empty-quote send guard left FREE with a plan in the queue
