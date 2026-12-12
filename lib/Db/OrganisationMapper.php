@@ -131,8 +131,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		private readonly ?OrganisationReadCache $reads = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_organisations', entityClass: Organisation::class);
-		$this->appConfig = $configs->appConfig;
-		$this->config = $configs->config;
+		[$this->appConfig, $this->config] = [$configs->appConfig, $configs->config];
 	}//end __construct()
 
 	/**
@@ -747,45 +746,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return $this->parentChainCache[$organisationUuid];
 		}
 
-		// Use raw SQL for recursive CTE (Common Table Expression).
-		// This is more efficient than multiple queries for hierarchical data.
-		$sql = '
-            WITH RECURSIVE org_hierarchy AS (
-                -- Base case: the organisation itself
-                SELECT uuid, parent, 0 as level
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . '
-                WHERE uuid = :org_uuid
-
-                UNION ALL
-
-                -- Recursive case: get parent organisations
-                SELECT o.uuid, o.parent, oh.level + 1
-                FROM ' . $this->getTablePrefix() . $this->getTableName() . ' o
-                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
-                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
-            )
-            SELECT uuid
-            FROM org_hierarchy
-            WHERE level > 0
-            ORDER BY level ASC
-        ';
-
 		try {
-			$read = function () use ($sql, $organisationUuid): array {
-				$stmt = $this->db->prepare($sql);
-				$stmt->bindValue(':org_uuid', $organisationUuid);
-				$result = $stmt->execute();
-
-				$parents = [];
-				$row = $result->fetch();
-				while ($row !== false) {
-					$parents[] = $row['uuid'];
-
-					$row = $result->fetch();
-				}
-
-				return $parents;
-			};
+			$read = fn (): array => $this->readParentChain(organisationUuid: $organisationUuid);
 
 			// Shared across requests until an organisation is written.
 			$parents = $this->reads?->remember(question: 'parents ' . $organisationUuid, read: $read) ?? $read();
@@ -818,6 +780,61 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return [];
 		}//end try
 	}//end findParentChain()
+
+	/**
+	 * The parent chain of an organisation, read with one recursive CTE (Common Table Expression).
+	 *
+	 * @param string $organisationUuid The starting organisation UUID.
+	 *
+	 * @return list<string> Parent UUIDs, direct parent first.
+	 *
+	 * @throws Exception When the query fails.
+	 */
+	private function readParentChain(string $organisationUuid): array {
+		$stmt = $this->db->prepare($this->parentChainSql());
+		$stmt->bindValue(':org_uuid', $organisationUuid);
+		$result = $stmt->execute();
+
+		$parents = [];
+		$row = $result->fetch();
+		while ($row !== false) {
+			$parents[] = $row['uuid'];
+
+			$row = $result->fetch();
+		}
+
+		return $parents;
+	}//end readParentChain()
+
+	/**
+	 * The recursive CTE that walks up from :org_uuid, at most 10 levels.
+	 *
+	 * @return string The SQL.
+	 */
+	private function parentChainSql(): string {
+		// Raw SQL for a recursive CTE: one query instead of one per level.
+		$table = $this->getTablePrefix() . $this->getTableName();
+		return '
+            WITH RECURSIVE org_hierarchy AS (
+                -- Base case: the organisation itself
+                SELECT uuid, parent, 0 as level
+                FROM ' . $table . '
+                WHERE uuid = :org_uuid
+
+                UNION ALL
+
+                -- Recursive case: get parent organisations
+                SELECT o.uuid, o.parent, oh.level + 1
+                FROM ' . $table . ' o
+                INNER JOIN org_hierarchy oh ON o.uuid = oh.parent
+                WHERE oh.level < 10  -- Prevent infinite loops, max 10 levels
+            )
+            SELECT uuid
+            FROM org_hierarchy
+            WHERE level > 0
+            ORDER BY level ASC
+        ';
+	}//end parentChainSql()
 
 	/**
 	 * Find all child organisations recursively for a given organisation UUID
