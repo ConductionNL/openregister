@@ -233,7 +233,7 @@ users for that action on rows whose `field` equals `value`, where the value
 - **GIVEN** a schema `melding` with `conditions.read: { "field": "behandelaar", "operator": "equals", "value": "@user.uid" }`
 - **WHEN** user Carla lists `GET /api/objects/{register}/melding`
 - **THEN** the list holds exactly the meldingen whose `behandelaar` is `carla`
-- @e2e exclude {specified only; covered by MagicRbacHandlerTest in task 1.2}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: The capabilities document states the enforced scope kinds
 
@@ -247,7 +247,7 @@ only in a build that enforces all three.
 - **WHEN** buildiq reads `GET /ocs/v2.php/cloud/capabilities`
 - **THEN** `openregister.authorization.scopes` lists `group`, `creator` and `condition`
 - **AND** buildiq's access editor offers "only their own records" and a condition
-- @e2e exclude {specified only; the capability is asserted in Newman in task 2.1}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: An export about one object evaluates row grants against it (REQ-EXP-002)
 
