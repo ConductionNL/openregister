@@ -116,10 +116,10 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * The object finder, typed against the role this job needs: it only reads
 	 * a schema's objects.
 	 *
-	 * @return MagicObjectFinderInterface The magic mapper of the schema catalog.
+	 * @return MagicObjectFinderInterface The magic mapper, read-only.
 	 */
 	private function objectFinder(): MagicObjectFinderInterface {
-		return $this->sources->catalog->tables();
+		return $this->sources->tables->objects;
 	}//end objectFinder()
 
 	/**
@@ -162,7 +162,7 @@ final class ScheduledNotificationJob extends TimedJob {
 	 */
 	private function loadSchemas(): ?array {
 		try {
-			return $this->sources->catalog->schemas()->findAll();
+			return $this->sources->tables->schemas->findAll();
 		} catch (\Throwable $e) {
 			$this->delivery->logger->warning(sprintf('[ScheduledNotificationJob] schema list failed: %s', $e->getMessage()));
 			return null;

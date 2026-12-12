@@ -457,7 +457,7 @@ Controller/Support/ConfigurationsControllerServices.php,16,Controller,Configurat
 Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/ContactsControllerServices.php,0,,Integrations
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
-Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Core
+Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
 Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
@@ -730,7 +730,7 @@ Db/DeckLink.php,65,Db,Integrations,Integrations/Db/DeckLink.php,0,337,Integratio
 Db/DeckLinkMapper.php,32,Db,Integrations,Integrations/Db/DeckLinkMapper.php,0,365,Integrations
 Db/DelegationGrant.php,77,Db,Access,Access/Db/DelegationGrant.php,0,,Core
 Db/DelegationGrantMapper.php,96,Db,Access,Access/Db/DelegationGrantMapper.php,0,,Core
-Db/DeleteByObjectTrait.php,11,Db,Service,Service/Db/DeleteByObjectTrait.php,0,,Core
+Db/DeleteByObjectTrait.php,11,Db,Service,Service/Db/DeleteByObjectTrait.php,0,,Kernel
 Db/DeleteLinksByObjectUuidTrait.php,11,Db,Integrations,Integrations/Db/DeleteLinksByObjectUuidTrait.php,0,,Integrations
 Db/EmailLink.php,76,Db,Integrations,Integrations/Db/EmailLink.php,0,334,Integrations
 Db/EmailLinkMapper.php,136,Db,Integrations,Integrations/Db/EmailLinkMapper.php,0,179,Integrations
@@ -2875,7 +2875,7 @@ Service/Integration/Providers/TimeProvider.php,145,Service,Integrations,Integrat
 Service/Integration/Providers/XwikiProvider.php,150,Service,Integrations,Integrations/Service/Integration/Providers/XwikiProvider.php,0,,Integrations
 Service/Integration/QueryTimeContract.php,18,Service,Integrations,Integrations/Service/Integration/QueryTimeContract.php,0,,Integrations
 Service/Integration/TimeProvider.php,39,Service,Integrations,Integrations/Service/Integration/TimeProvider.php,0,,Integrations
-Service/Interaction/AddressedObject.php,,Service,,,,,Core
+Service/Interaction/AddressedObject.php,,Service,,,,,Kernel
 Service/Interaction/FavouriteService.php,25,Service,Work,Work/Service/Interaction/FavouriteService.php,0,,Notifications
 Service/Interaction/ReadHistoryService.php,125,Service,Compliance,Compliance/Service/Interaction/ReadHistoryService.php,0,335,Processes
 Service/Interaction/ReadStateService.php,141,Service,Work,Work/Service/Interaction/ReadStateService.php,1,208,Core
@@ -3646,7 +3646,7 @@ Service/WebhookRequestOptions.php,56,Service,Service,Service/WebhookRequestOptio
 Service/WebhookService.php,611,Service,Service,Service/WebhookService.php,40,27,Integrations
 Service/WebhookSubscriptions.php,39,Service,Integrations,Integrations/Service/WebhookSubscriptions.php,0,,Integrations
 Service/WellKnown/SecurityTxtBuilder.php,88,Service,Integrations,Integrations/Service/WellKnown/SecurityTxtBuilder.php,0,,Integrations
-Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Core
+Service/WriteCause.php,64,Service,Service,Service/WriteCause.php,0,361,Kernel
 Service/WritePhaseProbe.php,123,Service,Service,Service/WritePhaseProbe.php,0,231,Core
 Service/XwikiLinkService.php,309,Service,Integrations,Integrations/Service/XwikiLinkService.php,0,,Integrations
 Settings/IntegrationLinks.php,20,Settings,Integrations,Integrations/Settings/IntegrationLinks.php,0,,Integrations
@@ -4259,7 +4259,7 @@ Service/CalendarScanRun.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
 Service/CaseTokenServiceInterface.php,,Service,,,,,Integrations
 Service/CaseTokenTarget.php,,Service,,,,,Integrations
-Service/CauseFrame.php,,Service,,,,,Core
+Service/CauseFrame.php,,Service,,,,,Kernel
 Service/CollectiveLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CollectivePageDraft.php,,Service,,,,,Integrations
 Service/ConditionUserResolvers.php,,Service,,,,,Core
@@ -5251,7 +5251,7 @@ Search/Listener/Registrar/SearchListenerRegistrar.php,,Search,,,,,Search
 Notifications/Service/Webhook/CloudEventAttributes.php,,Notifications,,,,,Integrations
 Notifications/Service/Webhook/WebhookInterceptionCacheInterface.php,,Notifications,,,,,Integrations
 Service/Interaction/FavouriteServiceInterface.php,,Service,,,,,Notifications
-Notifications/Controller/Support/ReadableObject.php,,Notifications,,,,,Core
+Notifications/Controller/Support/ReadableObject.php,,Notifications,,,,,Kernel
 Db/SchemaMapper/SchemaRowCache.php,,Db,,,,,Core
 Capabilities/SearchCapability.php,,Capabilities,,,,,Platform
 Service/Search/TextSearchConfiguration.php,,Service,,,,,Kernel
