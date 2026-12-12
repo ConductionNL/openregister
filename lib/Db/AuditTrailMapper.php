@@ -1112,8 +1112,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * On PostgreSQL the transaction commits with `synchronous_commit = off`: the
 	 * row is in the WAL at once and on disk within a few hundred milliseconds,
 	 * so a read row does not wait for a disk flush. A crash in that window loses
-	 * at most those read rows, never a write. Inside a transaction someone else
-	 * opened the rows join it as they are. A failure is logged at error level:
+	 * at most those read rows, never a write. On other databases a single row
+	 * is one INSERT, atomic on its own, with no transaction around it. Inside a
+	 * transaction someone else opened the rows join it as they are. A row is
+	 * written without asking the database for its new id unless an audit sink
+	 * ships it (the sink names the id). A failure is logged at error level:
 	 * the response has gone out, so there is nobody left to refuse.
 	 *
 	 * @return void
@@ -1127,9 +1130,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$own = $this->beginReadTransaction();
+		$own = $this->beginReadTransaction(rows: count($rows));
 		try {
-			$inserted = array_map(fn (AuditTrail $row): Entity => $this->insert(entity: $row), $rows);
+			array_map($this->readRowWriter(), $rows);
 			if ($own === true) {
 				$this->db->commit();
 			}
@@ -1138,22 +1141,77 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$this->shipToSink(entries: $inserted);
+		$this->shipToSink(entries: $rows);
 	}//end flushDeferredReads()
 
 	/**
-	 * Open a transaction for the read rows unless one is already open; on
-	 * PostgreSQL it commits without waiting for the disk flush.
+	 * Insert one read row as one statement, without reading back its new id.
+	 *
+	 * The same columns with the same parameter types as insert(); only the id
+	 * round trip after the INSERT is left out (nothing in this request reads a
+	 * read row's id unless a sink ships it, and then insert() is used).
+	 *
+	 * @param AuditTrail $row The read row.
+	 *
+	 * @return void
+	 */
+	private function insertWithoutId(AuditTrail $row): void {
+		$this->stampCategory(auditTrail: $row);
+		$qb = $this->db->getQueryBuilder();
+		$qb->insert($this->getTableName());
+		foreach (array_keys($row->getUpdatedFields()) as $property) {
+			if ($property !== 'id') {
+				$value = $row->{'get'.ucfirst($property)}();
+				$type  = $this->getParameterTypeForProperty(entity: $row, property: $property);
+				$qb->setValue($row->propertyToColumn($property), $qb->createNamedParameter($value, $type));
+			}
+		}
+
+		$qb->executeStatement();
+	}//end insertWithoutId()
+
+	/**
+	 * How a read row is written: with its new id when an audit sink ships it
+	 * (the sink names the id), else without the id round trip.
+	 *
+	 * @return callable(AuditTrail): mixed The writer.
+	 */
+	private function readRowWriter(): callable {
+		try {
+			$sink = $this->container->get(AuditSinkShipperInterface::class);
+		} catch (Throwable $e) {
+			return $this->insertWithoutId(...);
+		}
+
+		if ($sink instanceof AuditSinkShipperInterface && $sink->isConfigured() === true) {
+			return $this->insert(...);
+		}
+
+		return $this->insertWithoutId(...);
+	}//end readRowWriter()
+
+	/**
+	 * Open a transaction for the read rows unless one is already open or none
+	 * is needed; on PostgreSQL it commits without waiting for the disk flush.
+	 *
+	 * Elsewhere a single row needs no transaction: one INSERT is atomic.
+	 *
+	 * @param int $rows How many read rows are written.
 	 *
 	 * @return bool True when this call opened the transaction.
 	 */
-	private function beginReadTransaction(): bool {
+	private function beginReadTransaction(int $rows): bool {
 		if ($this->db->inTransaction() === true) {
 			return false;
 		}
 
+		$postgres = $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		if ($postgres === false && $rows === 1) {
+			return false;
+		}
+
 		$this->db->beginTransaction();
-		if ($this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+		if ($postgres === true) {
 			$this->db->executeStatement('SET LOCAL synchronous_commit = off');
 		}
 
