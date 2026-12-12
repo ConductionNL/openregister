@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  */
 class PdfTextReplacerSappFailureTest extends TestCase {
 

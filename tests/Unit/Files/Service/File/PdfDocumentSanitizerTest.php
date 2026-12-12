@@ -34,6 +34,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
  * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationReport
@@ -293,6 +294,43 @@ class PdfDocumentSanitizerTest extends TestCase {
 		}
 
 	}//end testAnEncryptedPdfIsRefused()
+
+	/**
+	 * A page tree whose /Kids points back at a /Pages node used to recurse in
+	 * sapp until memory_limit (a fatal, not an exception); it is now refused.
+	 *
+	 * @return array<string, array{0: array<int, string>}> Cases.
+	 */
+	public static function cyclicPageTrees(): array {
+		return [
+			'Pages lists itself'        => [[2 => '<< /Type /Pages /Kids [ 2 0 R ] /Count 1 >>']],
+			'Pages -> Pages -> ancestor' => [
+				[
+					2 => '<< /Type /Pages /Kids [ 3 0 R ] /Count 1 >>',
+					3 => '<< /Type /Pages /Parent 2 0 R /Kids [ 2 0 R ] /Count 1 >>',
+				],
+			],
+		];
+
+	}//end cyclicPageTrees()
+
+	/**
+	 * @dataProvider cyclicPageTrees
+	 *
+	 * @param array<int, string> $tree The page tree objects.
+	 */
+	public function testAPageTreeThatCyclesIsRefusedNotAFatal(array $tree): void {
+		$bytes = self::pdf([1 => '<< /Type /Catalog /Pages 2 0 R >>'] + $tree, '');
+
+		try {
+			$this->sanitizer()->sanitizeBytes(bytes: $bytes);
+			$this->fail('A cyclic page tree must be refused.');
+		} catch (SanitizationException $e) {
+			$this->assertSame(SanitizationException::REASON_INTERNAL, $e->getReason());
+			$this->assertSame('The PDF could not be parsed', $e->getMessage());
+		}
+
+	}//end testAPageTreeThatCyclesIsRefusedNotAFatal()
 
 	public function testBytesThatAreNotAPdfAreRefused(): void {
 		$this->expectException(SanitizationException::class);

@@ -10,7 +10,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude backend audit trail — covered by PHPUnit
 Implement an immutable audit trail with cryptographic hash chaining for all register operations. Every create, read (of sensitive data), update, and delete MUST be recorded in a tamper-evident log with minimum 10-year retention. The audit trail MUST be independently verifiable and exportable for compliance auditing.
 
 **Tender demand**: 56% of analyzed government tenders require immutable audit trail capabilities.
@@ -151,6 +150,7 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced single-file actions such as `file.renamed`, `file.locked`, `file.version_restored`) MUST produce `AuditTrail` rows persisted via `AuditTrailMapper::insert`, so they inherit the same hash-chain integrity, immutability, and verification guarantees as object mutations. File-event audit rows MUST be keyed to the parent `ObjectEntity` (object id, objectUuid, register, schema) so they surface in the same audit timeline as object updates. Audit-logging failures MUST NOT break the underlying file operation — the audit write is best-effort and any exception MUST be swallowed and logged at warning level.
 
 #### Scenario: Bulk download produces a single audit row for the ZIP
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an authenticated user downloads files `[42, 43, 44]` from object `obj-uuid-1` as a single ZIP archive named `bundle.zip`
 - **WHEN** `FileAuditHandler::logBulkDownload($object, [42,43,44], ['a.pdf','b.pdf','c.pdf'], 'bundle.zip', 3200)` is called
@@ -167,6 +167,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **AND** the row's `userName` MUST contain the remote address (e.g. `Anonymous (203.0.113.7)`)
 
 #### Scenario: Namespaced file action produces an audit row
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file `42` attached to object `obj-uuid-1` is renamed
 - **WHEN** `FileAuditHandler::logFileAction($object, 42, 'file.renamed', ['newName' => 'report-final.pdf'])` is called
@@ -191,6 +192,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 `DELETE /api/audit-trails/clear-all` (route `auditTrail#clearAll`) SHALL answer HTTP 405 with `{error: 'Audit trail entries cannot be deleted'}` for every caller, admin included, and SHALL delete nothing, the same as `auditTrail#destroy` and `auditTrail#destroyMultiple`. `AuditTrailMapper` SHALL NOT offer a public method that empties the table. The search trail keeps its own clear-all. Removing audit content is only possible through a destruction scope that declares `auditContent`, which leaves its own evidence row. Decision (#1774, 8 Dec 2026): no clear-all on the audit trail.
 
 #### Scenario: An admin cannot clear the audit trail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an authenticated admin user
 - **WHEN** the admin issues `DELETE /api/audit-trails/clear-all`
@@ -569,6 +571,7 @@ the index alone, without visiting the rows.
 Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SHALL carry a `ruleDigest` and a `ruleVersion`. `ruleDigest` SHALL be the 64-character hex SHA-256 of the canonical JSON of the schema authorization rule that granted the read: the first rule in the schema's `read` list the reader matched, with its `group` and `match` conditions as declared, not as resolved for this reader. `ruleVersion` SHALL be the schema's version at the time of the read. When no rule mediated the read (an administrator, the object's owner, or a schema without read rules), `ruleDigest` and `ruleVersion` SHALL be `null`. The digest SHALL be computed by one helper, so the same rule gives the same digest on every read path that writes a read entry, and a different rule gives a different digest.
 
 #### Scenario: A read under a row-level rule records that rule
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** schema `melding` has the read rule `{ "group": "behandelaars", "match": { "afdeling": "$activeDepartment" } }`
 - **AND** user `alice` is in group `behandelaars` and her department matches melding `m-123`
 - **WHEN** `alice` opens `m-123` through `GET /api/objects/{register}/melding/m-123`
@@ -768,6 +771,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **THEN** the page lists three entries, newest first, each with who, when, cause and the changed paths with old and new values
 
 #### Scenario: a caseworker cannot read the change history
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `GET /api/schemas/12/changes`
@@ -802,6 +806,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **AND** the default view lists the five object updates and neither administrative row
 
 #### Scenario: an object reader does not see administrative rows
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a caseworker who may read objects of schema `melding`, and an administrative row for that schema
 - **WHEN** the caseworker calls `GET /api/audit-trails?category=administrative` or reads the schema's object trail
