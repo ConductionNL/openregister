@@ -41,9 +41,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- */
 class MagicMapperCacheLookupsTest extends TestCase {
 
 	/**
