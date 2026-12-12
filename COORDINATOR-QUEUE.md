@@ -14092,3 +14092,4 @@ MERGE PLEASE keepiq#2134 (cov-pw-c1) test(e2e) federated-sharing-lifecycle.spec.
 - 2026-12-12T15:52Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) after #14356 lands [skip ci]
 - 2026-12-12T15:54Z or-unit-U15 paused: 173 unit PRs open [skip ci]
 - 2026-12-12T15:54:29Z DONE (live-n1) cov-pw-n6 15:43:52Z NOTE buildiq false condition: buildiq#2372 merged (d21f1a48, main): a manual run whose condition let no record through is recorded 'skipped' with reason 'The condition was false: <expression>.' (was 'succeeded'; OR's filter completes with 0 items). Unit only; cov-pw-n6 can cover automation-designer::a-false-condition-is-a-skipped-run-with-its-reason. If the action itself still fires on 0 items, that is OR's engine: re-NOTE with the run log. [skip ci]
+- 2026-12-12T15:55:18Z TAKEN (live-n1) cov-pw-c1 15:51:40Z BUG keepiq federated-sharing resume after partner re-add (keepiq#2134). Lease xrepo-keepiq-readded-partner-resume. [skip ci]
