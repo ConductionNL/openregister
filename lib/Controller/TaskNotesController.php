@@ -135,7 +135,8 @@ class TaskNotesController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -153,7 +154,8 @@ class TaskNotesController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function create(string $uuid): JSONResponse {

@@ -143,7 +143,8 @@ class TaskEventsController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -161,7 +162,8 @@ class TaskEventsController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function create(string $uuid): JSONResponse {
@@ -178,7 +180,8 @@ class TaskEventsController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function link(string $uuid): JSONResponse {
@@ -196,7 +199,8 @@ class TaskEventsController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function unlink(string $uuid, string $eventUid): JSONResponse {
@@ -224,7 +228,8 @@ class TaskEventsController extends Controller {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 *
-	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before the action, answering 404 otherwise.
+	 * @no-admin-idor-exempt TaskLeafGuard::withReadableTask resolves the task and checks read visibility (TaskAuthorizationService) before
+	 *   the action, answering 404 otherwise.
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $uuid, string $eventId): JSONResponse {

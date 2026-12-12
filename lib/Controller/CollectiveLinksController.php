@@ -104,7 +104,8 @@ class CollectiveLinksController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 *
-	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC + multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkedPages(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -125,7 +126,9 @@ class CollectiveLinksController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 *
-	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); CollectiveLinkService reads the page through Collectives' PageService as the caller (getCollectives/find with the caller's uid).
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); CollectiveLinkService reads the page through Collectives' PageService as the caller (getCollectives/find with the
+	 *   caller's uid).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->pageLinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -146,7 +149,8 @@ class CollectiveLinksController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 *
-	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); the page is created through Collectives' PageService as the session user.
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the page is created through Collectives' PageService as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		return $this->pageCreated(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -166,7 +170,8 @@ class CollectiveLinksController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 *
-	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pageId): JSONResponse {
 		return $this->pageUnlinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), pageId: $pageId);
