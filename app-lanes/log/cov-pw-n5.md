@@ -1,0 +1,2 @@
+# cov-pw-n5 (Reine Cluade, AXIS=playwright)
+- 2026-12-12T09:58:13Z RUN START cov-pw-n5 run 1 AXIS=playwright launchpad/demo-data-showcases (gap #4 in PLAYWRIGHT-DELTA-2026-12-11, 83 left after cov-pw-c3; portaliq, dossiq case-management and filinq leased by other lanes). Lease cov-playwright-launchpad taken (c3's expired 09:05Z, silent since 08:07Z). Branch app-lane/cov-pw-n5/pw-demo-data-showcases [skip ci]
