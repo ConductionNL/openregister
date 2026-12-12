@@ -7,7 +7,6 @@ status: in-progress
 
 ## Purpose
 
-@e2e exclude MCP adapter/backend bridge — covered by PHPUnit
 
 OpenRegister exposes Model Context Protocol (MCP) tools to LLPhant-driven chat agents through two cooperating mechanisms: (1) an event-driven `ToolRegistry` that lets every installed Nextcloud app contribute LLPhant `ToolInterface` instances to the chat agent's tool-loop, and (2) an `McpProviderBridge` adapter that lifts `IMcpToolProvider` implementations (the per-app MCP plugin contract) into LLPhant function descriptors. The bridge handles the impedance mismatch between MCP's dot-namespaced tool ids and LLPhant/OpenAI/Ollama function-name constraints (no dots), and collapses JSON-Schema nullable types into the scalar strings LLPhant's `Parameter` accepts.
 
@@ -52,6 +51,7 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 `ToolRegistry` MUST be the single in-process registry of LLPhant `ToolInterface` instances available to chat agents. On the first read (`getTool`, `getTools`, or `getAllTools`), `ToolRegistry` MUST dispatch a typed `ToolRegistrationEvent` whose listeners may call `$event->registerTool(...)` to contribute one tool each. The dispatch MUST happen at most once per registry instance (lazy-load via a `$loaded` flag set after the first dispatch). After dispatch, subsequent accessor calls MUST NOT re-dispatch the event.
 
 #### Scenario: Tools are loaded lazily on first access
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a fresh `ToolRegistry` instance and one external app listening on `ToolRegistrationEvent`
 - **WHEN** any caller invokes `getTool($id)`, `getTools($ids)`, or `getAllTools()` for the first time
 - **THEN** `ToolRegistry::loadTools()` MUST dispatch a typed `ToolRegistrationEvent`
@@ -59,12 +59,14 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 - **AND** the registry MUST log `'[ToolRegistry] Loaded tools'` at info level with the registered tool count and tool ids
 
 #### Scenario: Subsequent accesses do not re-dispatch
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `ToolRegistry` instance whose `loadTools()` has already run
 - **WHEN** any further accessor (`getTool`, `getTools`, `getAllTools`) is called
 - **THEN** the event MUST NOT be dispatched again
 - **AND** the result MUST reflect the same set of tools registered during the first dispatch
 
 #### Scenario: Event delegates registration to the registry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a listener receives a `ToolRegistrationEvent`
 - **WHEN** the listener calls `$event->registerTool($id, $tool, $metadata)`
 - **THEN** the event MUST forward the call to the wrapped `ToolRegistry::registerTool` with the same arguments
@@ -78,32 +80,38 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 `ToolRegistry::registerTool` MUST enforce a dotted id format with a lowercase Nextcloud app id as the first segment and one or more mixed-case identifier segments after it (regex `^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$`), rejecting ids that fail the pattern. Two-segment ids (`{appId}.{toolName}`, e.g. `openbuild.createApp`) and three-segment schema-derived ids (`{appId}.{schema}.{verb}`, e.g. `pipelinq.lead.search` — ADR-063 chain 2/3, `or-mcp-derived-tool-provider`) are both valid. Registrations MUST NOT silently overwrite — re-registering an already-known id MUST throw `InvalidArgumentException`. The metadata array MUST contain the four required keys `name`, `description`, `icon`, `app`; missing any key MUST also throw `InvalidArgumentException`. The same widened pattern MUST govern `ToolRegistrationListener`'s bridge-side id gate so a derived provider's tools are not silently dropped from the chat surface.
 
 #### Scenario: Valid dotted id with camelCase right side is accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the registry has not yet seen tool id `openbuild.createApp`
 - **WHEN** a listener calls `registerTool('openbuild.createApp', $tool, $fullMetadata)`
 - **THEN** the registry MUST store the tool under that id
 - **AND** the registry MUST log `'[ToolRegistry] Tool registered'` at info level with id, name, app fields
 
 #### Scenario: Three-segment schema-derived id is accepted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the registry has not yet seen tool id `pipelinq.lead.search`
 - **WHEN** a listener calls `registerTool('pipelinq.lead.search', $tool, $fullMetadata)`
 - **THEN** the registry MUST store the tool under that id
 
 #### Scenario: Id without a dot is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any registration attempt
 - **WHEN** the id supplied is `mytool` (no dot)
 - **THEN** `registerTool` MUST throw `InvalidArgumentException` with message `"Invalid tool ID format: mytool. Must be 'app_name.tool_name'"`
 
 #### Scenario: Uppercase left-side app id is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any registration attempt
 - **WHEN** the id supplied is `MyApp.tool` (uppercase before the dot)
 - **THEN** `registerTool` MUST throw `InvalidArgumentException` — the left side MUST be lowercase since it maps to a Nextcloud app id
 
 #### Scenario: Duplicate registration is rejected
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the registry already holds tool id `decidesk.listMeetings`
 - **WHEN** a second listener attempts to register the same id
 - **THEN** `registerTool` MUST throw `InvalidArgumentException` with message `"Tool already registered: decidesk.listMeetings"`
 
 #### Scenario: Missing metadata keys are rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a registration attempt with valid id and tool instance
 - **WHEN** the metadata array is missing any of `name`, `description`, `icon`, `app`
 - **THEN** `registerTool` MUST throw `InvalidArgumentException` with message `"Missing required metadata field: {fieldName}"` for the first missing field detected
@@ -117,6 +125,7 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 `ToolRegistry::getTools(array $ids)` MUST return an associative map `[id => ToolInterface]` containing only the tools whose ids are known to the registry. For any requested id that is not registered, the registry MUST log a `'[ToolRegistry] Tool not found'` warning with the missing id and MUST omit the entry from the result (no exception). `getTool($id)` MUST return `null` when the id is unknown (no exception). `getAllTools()` MUST return the full metadata map keyed by id without including the `ToolInterface` instances themselves.
 
 #### Scenario: Multi-id selection returns the known intersection
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the registry has tools `decidesk.listMeetings` and `openbuild.createApp` registered
 - **WHEN** an agent configuration calls `getTools(['decidesk.listMeetings', 'openbuild.createApp', 'ghost.gone'])`
 - **THEN** the result MUST contain exactly two entries: the two known tools
@@ -124,11 +133,13 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 - **AND** no exception MUST be thrown
 
 #### Scenario: Unknown single-id lookup returns null
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the registry does NOT hold tool id `unknown.thing`
 - **WHEN** a caller invokes `getTool('unknown.thing')`
 - **THEN** the result MUST be `null` (no exception)
 
 #### Scenario: All-tools listing returns metadata-only
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the registry holds two tools
 - **WHEN** `getAllTools()` is called
 - **THEN** the result MUST be a map keyed by id where each value is the registered metadata array
@@ -143,6 +154,7 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 `McpProviderBridge` MUST wrap a single `IMcpToolProvider` and expose it through the LLPhant `ToolInterface`. `getName()` MUST return the provider's `getAppId()` so all MCP tools cluster under one tool-group name. `getDescription()` MUST return a fixed-format string `"MCP-bridged tools from the {appId} app."`. `getFunctions()` MUST iterate `$provider->getTools()` and produce one LLPhant function descriptor per MCP descriptor, dropping descriptors with empty `id`. When the bridge has been narrowed via `setOnlyMcpId(...)`, `getFunctions()` MUST return at most one descriptor — the one matching the whitelisted MCP id. JSON-Schema nullable types (`['type' => ['string', 'null']]`) MUST be collapsed to a scalar string type via `sanitiseSchema` + `collapseType` before being passed through to LLPhant.
 
 #### Scenario: Bridge surfaces all provider tools as LLPhant functions
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `IMcpToolProvider` whose `getAppId()` returns `decidesk` and whose `getTools()` returns 3 descriptors
 - **WHEN** an LLPhant tool-loop calls `bridge->getFunctions()`
 - **THEN** the result MUST contain 3 function descriptors, one per source MCP descriptor
@@ -150,23 +162,27 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 - **AND** `mcpId` MUST preserve the raw dotted MCP id verbatim
 
 #### Scenario: Bridge can be narrowed to a single MCP id
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bridge wrapping a provider with 3 tool descriptors
 - **WHEN** `bridge->setOnlyMcpId('decidesk.listMeetings')` has been called, then `getFunctions()` invoked
 - **THEN** the result MUST contain exactly 1 function descriptor whose `mcpId` equals `'decidesk.listMeetings'`
 - **AND** the other 2 descriptors MUST be omitted from the result
 
 #### Scenario: Descriptors with empty id are skipped
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a provider whose `getTools()` includes one descriptor with `id` equal to `''` or unset
 - **WHEN** `getFunctions()` is called
 - **THEN** the empty-id descriptor MUST be omitted from the result with no exception
 
 #### Scenario: Name and description follow the fixed format
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a provider whose `getAppId()` returns `opencatalogi`
 - **WHEN** `bridge->getName()` and `bridge->getDescription()` are called
 - **THEN** `getName()` MUST return `'opencatalogi'`
 - **AND** `getDescription()` MUST return `'MCP-bridged tools from the opencatalogi app.'`
 
 #### Scenario: Nullable JSON-Schema type is collapsed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a provider whose `inputSchema` declares `properties.name.type = ['string', 'null']`
 - **WHEN** `bridge->getFunctions()` builds the LLPhant descriptor
 - **THEN** `sanitiseSchema` MUST replace the array with the scalar string `'string'`
@@ -182,6 +198,7 @@ and PHP attributes. Three chained changes deliver OpenRegister's half:
 The bridge MUST expose each MCP tool under two function names: the raw dotted MCP id (e.g., `decidesk.createMeeting`) AND a safe alias produced by replacing every `.` with `_` (e.g., `decidesk_createMeeting`). LLM tool-call invocations using either form MUST route back to the same `IMcpToolProvider::invokeTool($mcpId, $arguments)` call. The bridge's `__call(functionName, args)` magic method MUST be the dispatch entry from LLPhant's `$toolInstance->{$functionName}(...$args)` call site; it MUST flatten single-array argument lists to the MCP arguments object shape and forward to `executeFunction`. Every error the bridge answers MUST use the MCP `CallToolResult` error shape that `McpToolsService::callTool` uses: `content` holding one `text` item with the message, and `isError: true`; the bridge MUST keep its machine-readable `error` code and the `message` beside them (`McpToolErrorEnvelope::of($code, $message)`). When the provider throws, the bridge MUST log at error level and return that envelope with code `internal_error` and the exception message. When the function name cannot be resolved, it MUST return code `unknown_function` with message `No MCP tool registered for function: {name}`. When `__call` cannot JSON-encode a result, it MUST return the envelope with code `encode_failed`, JSON-encoded. A result that carries `isError: true`, as an array or as JSON text, MUST be reported as a failure by the chat stream's `tool_result` frame (`StreamingToolInstanceWrapper`) and by `ToolRegistryFacade::invokeTool` (`isError: true` in its envelope), even when the tool did not throw.
 
 #### Scenario: Raw MCP id routes back to the provider
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bridge wrapping a provider with descriptor id `decidesk.listMeetings`
 - **WHEN** LLPhant invokes `bridge('decidesk.listMeetings', ['limit' => 5])` via `__call` or `executeFunction`
 - **THEN** the bridge MUST resolve the MCP id back to `'decidesk.listMeetings'`
@@ -189,12 +206,14 @@ The bridge MUST expose each MCP tool under two function names: the raw dotted MC
 - **AND** MUST return the provider's result verbatim
 
 #### Scenario: Safe alias routes back to the same MCP id
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same bridge with descriptor id `decidesk.listMeetings`
 - **WHEN** LLPhant invokes `bridge('decidesk_listMeetings', ['limit' => 5])`
 - **THEN** `resolveMcpId('decidesk_listMeetings')` MUST return `'decidesk.listMeetings'`
 - **AND** the call MUST forward to `$provider->invokeTool('decidesk.listMeetings', ['limit' => 5])`
 
 #### Scenario: Provider throwable becomes a structured isError envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a provider whose `invokeTool` throws `RuntimeException('boom')`
 - **WHEN** `bridge->executeFunction('decidesk.listMeetings', $args)` is called
 - **THEN** the bridge MUST catch the throwable
@@ -203,18 +222,21 @@ The bridge MUST expose each MCP tool under two function names: the raw dotted MC
 - **AND** MUST NOT re-throw
 
 #### Scenario: Unresolvable function name returns unknown_function envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a bridge wrapping a provider with NO descriptor matching `'ghost.tool'`
 - **WHEN** `bridge->executeFunction('ghost.tool', [])` is called
 - **THEN** the result MUST be `['content' => [['type' => 'text', 'text' => 'No MCP tool registered for function: ghost.tool']], 'isError' => true, 'error' => 'unknown_function', 'message' => 'No MCP tool registered for function: ghost.tool']`
 - **AND** the provider's `invokeTool` MUST NOT be called
 
 #### Scenario: __call flattens single-array argument list
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a bridge wrapping any provider
 - **WHEN** LLPhant invokes the bridge via `$bridge->decidesk_listMeetings(['limit' => 5])` (one argument, an associative array)
 - **THEN** the `__call` magic method MUST detect the single-array shape
 - **AND** MUST pass the inner array as the MCP `$arguments` map (not a positional list)
 
 #### Scenario: An error envelope answered as JSON text is a failed tool call
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a chat tool reached through the bridge, whose `__call` answers the `unknown_function` envelope as JSON text
 - **WHEN** the chat stream wrapper emits its `tool_result` frame
 - **THEN** the frame's `isError` MUST be `true`
@@ -248,18 +270,21 @@ The default posture MUST be OFF: a schema with no `x-openregister-mcp` block, or
 with `enabled:false`, exposes no MCP tools.
 
 #### Scenario: Dialect key is retained into configuration on import
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a register seed schema carrying a top-level `x-openregister-mcp` block
 - **WHEN** the schema is imported
 - **THEN** `x-openregister-mcp` MUST be folded into the schema's `configuration`
 - **AND** it MUST NOT appear in the dropped-unknown-key warning emitted by `SchemaMapper::logDroppedAnnotationKeys()`
 
 #### Scenario: Default OFF — absent block exposes nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with no `x-openregister-mcp` key
 - **WHEN** the schema is saved
 - **THEN** the save MUST succeed
 - **AND** the schema's `configuration` MUST NOT contain an `x-openregister-mcp` entry
 
 #### Scenario: enabled:false is a valid opt-out
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `x-openregister-mcp` block is `{ "enabled": false }`
 - **WHEN** the schema is saved
 - **THEN** the save MUST succeed
@@ -275,37 +300,44 @@ existing `x-openregister-*` validators. The validator MUST check *types and
 shape only* — it MUST NOT treat any MCP hint value as a security decision.
 
 #### Scenario: enabled must be boolean
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `x-openregister-mcp` block sets `"enabled": "yes"`
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error naming the schema and the `enabled` type violation
 
 #### Scenario: Unknown verb key is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `tools` object containing a key `list` (not in `{search,get,create,update,delete}`)
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error identifying the unrecognised verb `list`
 
 #### Scenario: search filter must reference an existing property
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `search` verb whose `filters` lists `assignee`, but the schema has no `assignee` property
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error naming the unknown filter property `assignee`
 
 #### Scenario: filters are permitted only on the search verb
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `create` verb config that includes a `filters` array
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error stating `filters` is valid on `search` only
 
 #### Scenario: scope must be a known enum value
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a verb config whose `scope` is `"admin"`
 - **WHEN** the schema is saved
 - **THEN** the save MUST fail with an error naming the invalid `scope` value
 
 #### Scenario: MCP hints are validated by type, not trusted by value
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `delete` verb declaring `"destructiveHint": false`
 - **WHEN** the schema is saved
 - **THEN** the save MUST succeed (the boolean type is valid)
 - **AND** the specification MUST record that the authoritative destructiveness gate at invoke time is OpenRegister RBAC, not this hint
 
 #### Scenario: A well-formed full block saves and round-trips
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema with `enabled:true` and all five verbs configured with valid `description`, `scope`, hints, and (for `search`) `filters` referencing real properties
 - **WHEN** the schema is saved and re-read
 - **THEN** the save MUST succeed
@@ -321,6 +353,7 @@ this declarative dialect and are the domain of the `#[McpTool]` service attribut
 (`or-mcp-tool-attribute`).
 
 #### Scenario: The verb set is closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** any `x-openregister-mcp.tools` object
 - **WHEN** it is validated
 - **THEN** only keys within `{search, get, create, update, delete}` MUST be accepted
@@ -340,17 +373,20 @@ invariant, one derived provider instance MUST be registered per owning app that
 has at least one opted-in schema, its `getAppId()` returning that owning app id.
 
 #### Scenario: Opted-in schema yields one tool per declared verb
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema `lead` in app `pipelinq` with `x-openregister-mcp.enabled:true` and all five verbs declared
 - **WHEN** the derived provider's `getTools()` runs
 - **THEN** it MUST return descriptors with ids `pipelinq.lead.search`, `pipelinq.lead.get`, `pipelinq.lead.create`, `pipelinq.lead.update`, `pipelinq.lead.delete`
 - **AND** each descriptor id MUST satisfy the ABI's `{getAppId()}.` prefix check
 
 #### Scenario: Disabled and absent schemas emit nothing
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with `x-openregister-mcp.enabled:false` and another schema with no `x-openregister-mcp` block
 - **WHEN** `getTools()` runs
 - **THEN** neither schema MUST contribute any tool descriptor
 
 #### Scenario: tools subset narrows the emitted verbs
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema whose `x-openregister-mcp.tools` declares only `search` and `get`
 - **WHEN** `getTools()` runs
 - **THEN** exactly two descriptors (`.search`, `.get`) MUST be emitted for that schema
@@ -364,11 +400,13 @@ the chat/LLPhant path via `ToolRegistry` + `McpProviderBridge`, readable through
 the same precedence MUST govern both surfaces.
 
 #### Scenario: A derived tool is listed on the JSON-RPC surface
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an opted-in schema `pipelinq.lead`
 - **WHEN** an MCP client calls `tools/list` via `McpToolsService`
 - **THEN** `pipelinq.lead.search` (and the other declared verbs) MUST be present in the catalog
 
 #### Scenario: The same derived tool is visible to the chat facade
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the same opted-in schema
 - **WHEN** a consumer calls `ToolRegistryFacade::listTools()`
 - **THEN** the derived tool MUST be present (bridged via `McpProviderBridge`, dotted id and `_`-alias forms both resolving to the same tool)
@@ -402,11 +440,13 @@ This widens the governed facade surface from two public methods to three
 (gate-27 / ADR-022).
 
 #### Scenario: The model's descriptors are unchanged
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any registered tool
 - **WHEN** `listTools()` is called
 - **THEN** each descriptor MUST carry only `name`, `description` and `parameters`
 
 #### Scenario: Every described tool is distinguishable
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the full registry
 - **WHEN** `describeTools()` is called
 - **THEN** every `app | tool | right` label MUST be distinct
@@ -420,12 +460,14 @@ self-suppress any derived tool whose id a hand-written provider already exposes,
 so the derived duplicate is absent from `tools/list` rather than merely shadowed.
 
 #### Scenario: Hand-written tool wins on collision
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** app `pipelinq` ships a hand-written provider exposing `pipelinq.lead.search` AND its `lead` schema is opted into the dialect
 - **WHEN** the catalog is built on either surface
 - **THEN** the hand-written `pipelinq.lead.search` MUST be the one served
 - **AND** the derived `pipelinq.lead.search` MUST NOT appear as a duplicate
 
 #### Scenario: Non-colliding derived verbs still emit
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same app hand-writes only `pipelinq.lead.search` while opting all five verbs into the dialect
 - **WHEN** the catalog is built
 - **THEN** `pipelinq.lead.get/create/update/delete` MUST be served as derived tools
@@ -441,6 +483,7 @@ payload. The response MUST carry enough paging metadata (total count / has-more)
 for an agent to page deliberately.
 
 #### Scenario: Only declared filters are honoured
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `search` verb whose `filters` are `["status","assignee"]`
 - **WHEN** an agent calls the tool with `{ "status": "open", "unknownField": "x" }`
 - **THEN** the `status` filter MUST be applied
@@ -459,6 +502,7 @@ for an agent to page deliberately.
 - **AND** the response MUST indicate more results exist (has-more / total count)
 
 #### Scenario: Derived reads carry the schema's virtual calculations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema declaring `x-openregister-calculations` with `materialise: false` (for example a lead's `daysSinceActivity`)
 - **WHEN** an agent calls the derived `search` or `get` tool
 - **THEN** each returned object MUST carry those calculated values, as the REST read gives them with `_extend=calculations`
@@ -473,12 +517,14 @@ MCP hints are advisory only; the authoritative authorization gate is
 `ObjectService`'s RBAC enforcement, identical to the REST/UI path.
 
 #### Scenario: Write is authorized exactly as the REST path
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an acting identity permitted to create `pipelinq.lead` objects
 - **WHEN** the `pipelinq.lead.create` tool is invoked
 - **THEN** the create MUST be performed via `ObjectService`
 - **AND** the object MUST be created with the same RBAC/ownership semantics as a REST create
 
 #### Scenario: Unauthorized write fails, no bypass
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an acting identity NOT permitted to delete a given `pipelinq.lead` object
 - **WHEN** `pipelinq.lead.delete` is invoked on that object id
 - **THEN** the invocation MUST fail with the same authorization error as the REST path
@@ -496,18 +542,21 @@ hash-chained audit-trail abstraction (`AuditTrail` / `AuditHashService`, ADR-022
 so it is tamper-evident and consumable by an oversight surface.
 
 #### Scenario: A read invocation is audited
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an agent invokes `pipelinq.lead.search`
 - **WHEN** the tool returns
 - **THEN** exactly one audit record MUST be written with the agent identity, `toolId` `pipelinq.lead.search`, a params digest, and a result summary
 - **AND** the record MUST be chained into the tamper-evident audit trail
 
 #### Scenario: A params digest, not raw params, is stored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `create` invocation whose arguments contain personal data
 - **WHEN** the audit record is written
 - **THEN** the stored parameter field MUST be a digest/summary
 - **AND** the raw argument values MUST NOT be persisted verbatim in the audit record
 
 #### Scenario: A failed invocation is still audited
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an invocation that fails authorization
 - **WHEN** the `isError` envelope is returned
 - **THEN** an audit record MUST still be written recording the attempt, the acting identity, the `toolId`, and the `isError` result summary
@@ -529,29 +578,34 @@ return type / `@return` where available. The attribute MUST be honoured only
 on public methods.
 
 #### Scenario: Attribute with defaults infers name and description
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a public method `createLead(string $email)` annotated `#[McpTool]` with a docblock summary
 - **WHEN** the method is discovered
 - **THEN** the tool name MUST default to `createLead`
 - **AND** the description MUST default to the docblock summary line
 
 #### Scenario: inputSchema is inferred from type hints and @param
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a method `#[McpTool] logContactmoment(string $subject, ?string $note = null)`
 - **WHEN** its descriptor is built
 - **THEN** the inferred `inputSchema` MUST declare `subject` (string, required) and `note` (string, optional/nullable)
 
 #### Scenario: Non-public attributed method is ignored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a `protected` or `private` method carrying `#[McpTool]`
 - **WHEN** discovery runs
 - **THEN** no tool MUST be registered for it
 - **AND** a warning MUST be logged
 
 #### Scenario: Hint and scope params are optional and independently settable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a method `#[McpTool(destructiveHint: true, scope: 'delete')]`
 - **WHEN** the attribute is constructed
 - **THEN** `destructiveHint` MUST be `true` and `scope` MUST be `'delete'`
 - **AND** `readOnlyHint`/`idempotentHint` MUST remain `null`
 
 #### Scenario: An unannotated hint/scope param stays omitted, never defaulted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a method `#[McpTool]` with none of the four new params set
 - **WHEN** its descriptor is built
 - **THEN** the descriptor MUST carry NO `readOnlyHint`/`destructiveHint`/`idempotentHint`/`scope` key
@@ -568,17 +622,20 @@ path) via the existing `IMcpToolProvider`-shaped registration and
 `McpProviderBridge`. No new serving surface is introduced.
 
 #### Scenario: Attributed method becomes a catalog tool on both surfaces
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** app `pipelinq` exposes a scannable service method `#[McpTool] createLead(...)`
 - **WHEN** MCP discovery runs
 - **THEN** `pipelinq.createLead` MUST appear in `McpToolsService::listTools()`
 - **AND** `pipelinq.createLead` MUST appear in `ToolRegistryFacade::listTools()`
 
 #### Scenario: Attributed ids are disjoint from derived ids
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** app `pipelinq` has both a derived `pipelinq.lead.search` and an attributed `pipelinq.createLead`
 - **WHEN** the catalog is built
 - **THEN** both tools MUST coexist without collision (three-part derived id vs two-part attributed id)
 
 #### Scenario: Attributed↔derived id collision is a discovery-time error
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a developer names an attributed tool such that its id equals a derived tool id
 - **WHEN** discovery runs
 - **THEN** the ambiguous attributed tool MUST be rejected/skipped with a logged error
@@ -596,12 +653,14 @@ app that owns it. OpenRegister MUST NOT impersonate or elevate the acting
 principal.
 
 #### Scenario: Invocation is a direct in-process method call
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an attributed tool `pipelinq.createLead` in the catalog
 - **WHEN** it is invoked via `tools/call` or the facade
 - **THEN** OpenRegister MUST resolve pipelinq's owning service and call `createLead(...)` in-process
 - **AND** MUST NOT perform any cross-app HTTP/RPC request to reach the method
 
 #### Scenario: The owning app's method owns its authorization
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an attributed method that performs a privileged action
 - **WHEN** it is invoked by an unauthorized principal
 - **THEN** the owning app's own authorization/IDOR check (e.g. via `ObjectService`) MUST reject it
@@ -619,12 +678,14 @@ method's responsibility in the ambient session, identical to the derived
 provider's "no impersonation, no elevation" contract.
 
 #### Scenario: Attributed invocation is audited identically to a derived invocation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an agent invokes `pipelinq.createLead`
 - **WHEN** the tool returns
 - **THEN** exactly one audit record MUST be written with the agent identity, `toolId` `pipelinq.createLead`, a params digest, and a result summary
 - **AND** the record MUST be chained into the same tamper-evident audit trail as derived-tool invocations
 
 #### Scenario: A failed attributed invocation is still audited
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an attributed invocation that throws or is rejected by the owning method's authorization
 - **WHEN** the `isError` envelope is returned
 - **THEN** an audit record MUST still be written recording the attempt, acting identity, `toolId`, and the `isError` result summary
@@ -649,27 +710,32 @@ authoritative invoke-time gate; no hint or scope value MUST alter
 invocation behavior.
 
 #### Scenario: Declared hints/scope appear in the descriptor
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** app `pipelinq` exposes `#[McpTool(readOnlyHint: false, destructiveHint: true, scope: 'delete')] deleteLead(string $id)`
 - **WHEN** `AttributeToolScanner` builds the descriptor
 - **THEN** the descriptor MUST include `readOnlyHint: false`, `destructiveHint: true`, and `scope: 'delete'`
 
 #### Scenario: Hints/scope reach the JSON-RPC surface
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the descriptor from the previous scenario is registered via `AttributeToolProvider`
 - **WHEN** `McpToolsService::listTools()` is called
 - **THEN** the `pipelinq.deleteLead` entry MUST carry the same `destructiveHint` and `scope` values
 
 #### Scenario: Hints/scope reach the chat/facade surface
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the descriptor from the first scenario is registered via `AttributeToolProvider`
 - **WHEN** `ToolRegistryFacade::listTools()` is called (through `McpProviderBridge`)
 - **THEN** the `pipelinq.deleteLead` function entry MUST carry the same `destructiveHint` and `scope` values
 
 #### Scenario: Unknown scope value is rejected at scan time
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a method `#[McpTool(scope: 'wipe-everything')]`
 - **WHEN** `AttributeToolScanner` scans the declaring class
 - **THEN** no tool MUST be registered for that method
 - **AND** a warning MUST be logged naming the invalid `scope` value
 
 #### Scenario: Hints remain advisory, not a gate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a tool descriptor carries `readOnlyHint: true`
 - **WHEN** the tool is invoked and the owning service method itself denies authorization
 - **THEN** the invocation MUST still fail with the service method's authorization error
@@ -686,6 +752,7 @@ invocation behavior.
 @e2e exclude Descriptor-shape assertion with no UI surface; asserted by AttributeToolScannerTest.
 
 #### Scenario: An undeclared reach stays omitted and fails closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a method `#[McpTool(scope: 'update')] reassignCase(string $id)` on app `dossiq`
 - **WHEN** the descriptor is built and its reach resolved
 - **THEN** the descriptor MUST NOT carry a `reach` key
@@ -699,6 +766,7 @@ invocation behavior.
 @e2e exclude Malformed-attribute path with no UI surface; asserted by AttributeToolScannerTest.
 
 #### Scenario: A declared reach arrives at the resolver on both surfaces
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the `getWorkload` descriptor is registered via `AttributeToolProvider`
 - **WHEN** it is read from `McpToolsService::listTools()` and from `ToolRegistryFacade::listTools()`
 - **THEN** `ToolReachResolver::resolve()` MUST return `user` for both entries
@@ -709,6 +777,7 @@ invocation behavior.
 `#[McpTool]` MUST accept an optional `annotations` map whose keys are non-empty strings and whose values are scalars, and whose keys MUST NOT be one of the five tool-hint keys the MCP specification reserves in a descriptor's `annotations` object (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`, `title`; compared case-insensitively), because the map is forwarded to external clients under that key and a client could trust a hint OpenRegister's own checks contradict. `AttributeToolScanner` MUST reject a malformed map at scan time (logged, the offending tool skipped, sibling tools unaffected) and MUST forward a non-empty map into the descriptor under `annotations`; an empty map MUST NOT be forwarded. `AttributeToolProvider::getTools()` and `McpProviderBridge::getFunctions()` MUST carry the key through unchanged, so a consumer reads the same map on the JSON-RPC surface and on `ToolRegistryFacade::listTools()`. OpenRegister MUST NOT interpret any mark: a mark is a claim, and grant resolution, reach and RBAC MUST NOT change because of one.
 
 #### Scenario: A declared mark appears on both surfaces
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** app `dossiq` exposes `#[McpTool(scope: 'create', action: 'create', annotations: ['citizenIntake' => true])] fileCase(string $title)`
 - **WHEN** the descriptor is read from `McpToolsService::listTools()` and from `ToolRegistryFacade::listTools()`
 - **THEN** both entries MUST carry `annotations: {citizenIntake: true}`, `scope: 'create'` and `action: 'create'`
@@ -770,6 +839,7 @@ service account, matching hydra ADR-034 Decision 7 and the `no impersonation`
 contract `IMcpToolProvider::invokeTool()` already documents.
 
 #### Scenario: listTools flattens a multi-function built-in tool
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `ToolRegistry` holds a built-in tool registered under
   `openregister.register` whose `getFunctions()` returns 5 descriptors
 - **WHEN** `ToolRegistryFacade::listTools()` is called with no whitelist
@@ -777,6 +847,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
   alongside descriptors from every other registered tool
 
 #### Scenario: listTools narrows by whitelist
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `ToolRegistry` holds two registered tools, `decidesk.listMeetings`
   (bridge, 1 function) and `openregister.register` (built-in, 5 functions)
 - **WHEN** `ToolRegistryFacade::listTools(['decidesk.listMeetings'])` is called
@@ -785,6 +856,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - **AND** none of `openregister.register`'s 5 descriptors MUST appear
 
 #### Scenario: listTools with an empty whitelist returns everything
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `ToolRegistry` holds any number of registered tools
 - **WHEN** `ToolRegistryFacade::listTools([])` (or `listTools()` with the
   default) is called
@@ -792,6 +864,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
   — empty whitelist means all discovered tools allowed
 
 #### Scenario: invokeTool delegates to the owning tool
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a registered tool whose `getFunctions()` includes a descriptor
   named `decidesk_listMeetings`
 - **WHEN** `ToolRegistryFacade::invokeTool('decidesk_listMeetings', ['limit' =>
@@ -811,6 +884,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
   ['limit' => 5])` (the tool's own resolver handles either form)
 
 #### Scenario: invokeTool with an unknown id returns a not-found envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** no registered tool exposes a function named `ghost.tool`
 - **WHEN** `ToolRegistryFacade::invokeTool('ghost.tool', [])` is called
 - **THEN** the result MUST be `['result' => ['error' => 'Unknown tool:
@@ -818,6 +892,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - **AND** no tool's `executeFunction()` MUST be called
 
 #### Scenario: invokeTool catches a Throwable from the owning tool
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a registered tool whose `executeFunction()` throws
   `RuntimeException('boom')` for function name `decidesk_listMeetings`
 - **WHEN** `ToolRegistryFacade::invokeTool('decidesk_listMeetings', [])` is
@@ -827,6 +902,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - **AND** MUST NOT let the exception propagate past the facade
 
 #### Scenario: No impersonation parameter exists on the public contract
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the `ToolRegistryFacade` public method signatures
 - **WHEN** `invokeTool()` is inspected
 - **THEN** its signature MUST be exactly `(string $toolId, array $arguments):
@@ -852,12 +928,14 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 A verb entry of the `x-openregister-mcp` dialect MAY carry a `reach` key whose value MUST be one of `self`, `user`, `instance` or `external` (`ToolReachLevels::ORDER`). The schema save MUST refuse any other value with the error code `mcp-bad-reach`. The tool derived from that verb MUST carry the declared value on its descriptor under `reach`, the key `ToolReachResolver` reads, and a verb that declares no `reach` MUST NOT get one invented. `reach` is advisory and MUST NOT gate invocation.
 
 #### Scenario: a declared reach reaches the descriptor
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema whose `x-openregister-mcp` tools declare `get` with `reach: user` and `update` with `reach: instance`
 - **WHEN** the derived tools are listed
 - **THEN** the `get` descriptor carries `reach: user` and the `update` descriptor `reach: instance`
 - **AND** a `delete` verb that declares no reach carries no `reach` key
 
 #### Scenario: an unknown reach is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a schema is saved with a verb entry declaring `reach: everyone`
 - **THEN** the save is refused with `mcp-bad-reach`
 
@@ -866,6 +944,7 @@ A verb entry of the `x-openregister-mcp` dialect MAY carry a `reach` key whose v
 An MCP caller acting for an agent MUST be able to name that agent through `OCA\OpenRegister\Contract\ActingAgentContextInterface::run(agentId, operation)`. Every audit row inserted while the frame is open MUST carry `resultSummary.agentId`, stamped before the insert so the hash chain seals it. The row's `user` MUST stay the signed-in user. Outside a frame no `agentId` is written. Frames nest (the innermost agent is current), close when the operation returns or throws, and an empty agent id MUST be refused.
 
 #### Scenario: a tool call inside a frame names the agent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a caller runs `shillinq.receipt.book` inside `run('agent-7', ...)`
 - **WHEN** the invocation is audited
@@ -873,12 +952,14 @@ An MCP caller acting for an agent MUST be able to name that agent through `OCA\O
 - **AND** its `user` is the signed-in user
 
 #### Scenario: a tool call outside a frame names no agent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no acting-agent frame is open
 - **WHEN** a tool invocation is audited
 - **THEN** its `resultSummary` has no `agentId`
 
 #### Scenario: a failing call still closes the frame
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the operation inside `run()` throws
 - **WHEN** the exception passes through

@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -63,7 +63,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Creates a related object, or runs a declared handoff, per item.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() and FlowItems::item() are the
- *   stateless renderer and item builder every node uses; WriteCause::asLookup() marks a lookup.
+ *   stateless renderer and item builder every node uses.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
@@ -92,12 +92,14 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
 	 * @param IL10N                     $l10n     Translations.
 	 * @param IURLGenerator             $urls     For the palette icon.
+	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectHandoffInterface $handoffs,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
+		private readonly LookupReadInterface $lookups,
 	) {
 	}//end __construct()
 
@@ -368,7 +370,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	private function linkSource(array $json): ObjectEntity {
 		$subject = $this->subjectOf(json: $json);
 		// A lookup to write back to, not a person opening the object.
-		$source = WriteCause::asLookup(fn () => $this->objects->find(id: $subject['uuid']));
+		$source = $this->lookups->asLookup(fn () => $this->objects->find(id: $subject['uuid']));
 		if ($source === null) {
 			throw new RuntimeException($this->l10n->t('The object to link to no longer exists.'));
 		}

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Collaboration\ObjectCollections;
 use OCA\OpenRegister\Collaboration\ObjectMembership;
 use OCA\OpenRegister\Controller\ObjectCollectionsController;
+use OCA\OpenRegister\Controller\Support\ObjectCollectionsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -40,6 +41,8 @@ use RuntimeException;
  * Tests for the collections route.
  */
 #[CoversClass(ObjectCollectionsController::class)]
+#[UsesClass(ObjectCollectionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
@@ -75,10 +78,12 @@ class ObjectCollectionsControllerTest extends TestCase {
 
 		return new ObjectCollectionsController(
 			request: $this->createMock(IRequest::class),
-			objects: $objects,
-			collections: $collections,
-			userSession: $session,
-			membership: $membership ?? $this->createMock(ObjectMembership::class)
+			services: new ObjectCollectionsControllerServices(
+				objects: $objects,
+				collections: $collections,
+				userSession: $session,
+				membership: $membership ?? $this->createMock(ObjectMembership::class)
+			)
 		);
 	}//end controller()
 
