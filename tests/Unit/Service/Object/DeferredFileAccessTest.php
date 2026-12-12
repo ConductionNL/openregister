@@ -14,12 +14,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\DeferredFileAccess;
-use OCA\OpenRegister\Service\File\DeferredFileAccessRegistrar;
+use OCA\OpenRegister\Service\Object\DeferredFileAccess;
+use OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileNodeLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
 use OCP\IUser;
@@ -27,8 +29,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\DeferredFileAccess
- * @covers \OCA\OpenRegister\Service\File\DeferredFileAccessRegistrar
+ * @covers \OCA\OpenRegister\Service\Object\DeferredFileAccess
+ * @covers \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
  */
 class DeferredFileAccessTest extends TestCase {
 
@@ -47,12 +49,19 @@ class DeferredFileAccessTest extends TestCase {
 		$fileService->expects($this->once())->method('resetFolderAccessRevalidationCache');
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(FileService::class)->willReturn($fileService);
+		$asked     = [];
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($fileService, &$asked): FileService {
+				$asked[] = $id;
+				return $fileService;
+			}
+		);
 		$access = new DeferredFileAccess(container: $container);
 
 		$this->assertSame($file, $access->getFileById(fileId: 42));
 		$access->assertObjectFolderAccessible(object: $object, currentUser: $user);
 		$access->resetFolderAccessRevalidationCache();
+		$this->assertSame([FileNodeLookupInterface::class, ObjectFolderAccessInterface::class], $asked, 'each contract resolved once');
 	}//end testResolvesFileServiceOnceOnTheFirstCall()
 
 	/**
@@ -77,7 +86,7 @@ class DeferredFileAccessTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
-				$this->assertNotSame(FileService::class, $id, 'building a holder resolved FileService');
+				$this->assertNotContains($id, [FileService::class, FileNodeLookupInterface::class, ObjectFolderAccessInterface::class], 'building a holder resolved FileService');
 				return $this->createMock($id);
 			}
 		);

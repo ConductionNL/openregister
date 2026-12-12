@@ -18,12 +18,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\File;
+namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
-use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
-use OCA\OpenRegister\Service\Object\RenderFileSources;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\SystemTag\ISystemTagManager;

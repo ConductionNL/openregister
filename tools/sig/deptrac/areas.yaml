@@ -2000,6 +2000,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/RenderEnrichers[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeferredFileAccess[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeferredFileAccessRegistrar[.]php$'
+        - type: directory
           value: 'lib/Service/Object/RenderFileSources[.]php$'
         - type: directory
           value: 'lib/Service/Object/RenderMappers[.]php$'

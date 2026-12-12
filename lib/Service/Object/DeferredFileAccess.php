@@ -18,13 +18,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\File;
+namespace OCA\OpenRegister\Service\Object;
 
 use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileNodeLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
-use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
@@ -35,24 +34,31 @@ use Psr\Container\ContainerInterface;
  * ObjectService's storage bundle and the renderer's file sources hold these two narrow contracts. Bound to
  * FileService directly, every objects request (a list, a search, a read) built FileService and its whole
  * graph, while only a save checks folder access and only rendering an object's files looks one up. Each
- * call goes to the shared FileService the container holds, so its per-request caches are the same ones
- * every other caller sees.
+ * call goes to the shared FileService the container holds (both contracts are bound to it), so its
+ * per-request caches are the same ones every other caller sees.
  *
  * @spec openspec/specs/objects-crud/spec.md
  */
 final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeLookupInterface {
 
 	/**
-	 * FileService, once resolved.
+	 * The folder access check, once resolved.
 	 *
-	 * @var FileService|null
+	 * @var ObjectFolderAccessInterface|null
 	 */
-	private ?FileService $fileService = null;
+	private ?ObjectFolderAccessInterface $folderAccess = null;
+
+	/**
+	 * The file lookup, once resolved.
+	 *
+	 * @var FileNodeLookupInterface|null
+	 */
+	private ?FileNodeLookupInterface $fileLookup = null;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Resolves FileService on the first call.
+	 * @param ContainerInterface $container Resolves the bound contract on the first call.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -70,7 +76,7 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function assertObjectFolderAccessible(ObjectEntity $object, ?IUser $currentUser=null): void {
-		$this->fileService()->assertObjectFolderAccessible(object: $object, currentUser: $currentUser);
+		$this->folderAccess()->assertObjectFolderAccessible(object: $object, currentUser: $currentUser);
 	}//end assertObjectFolderAccessible()
 
 	/**
@@ -81,7 +87,7 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function resetFolderAccessRevalidationCache(): void {
-		$this->fileService()->resetFolderAccessRevalidationCache();
+		$this->folderAccess()->resetFolderAccessRevalidationCache();
 	}//end resetFolderAccessRevalidationCache()
 
 	/**
@@ -94,27 +100,46 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function getFileById(int $fileId): ?File {
-		return $this->fileService()->getFileById(fileId: $fileId);
+		return $this->fileLookup()->getFileById(fileId: $fileId);
 	}//end getFileById()
 
 	/**
-	 * The shared FileService.
+	 * The folder access check the container binds (FileService).
 	 *
-	 * @return FileService The service.
+	 * @return ObjectFolderAccessInterface The service.
 	 *
 	 * @throws LogicException When the container returns something else.
 	 */
-	private function fileService(): FileService {
-		if ($this->fileService !== null) {
-			return $this->fileService;
+	private function folderAccess(): ObjectFolderAccessInterface {
+		if ($this->folderAccess === null) {
+			$service = $this->container->get(ObjectFolderAccessInterface::class);
+			if ($service instanceof ObjectFolderAccessInterface === false || $service instanceof self === true) {
+				throw new LogicException('The container did not return the folder access service.');
+			}
+
+			$this->folderAccess = $service;
 		}
 
-		$service = $this->container->get(FileService::class);
-		if ($service instanceof FileService === false) {
-			throw new LogicException('The container did not return FileService.');
+		return $this->folderAccess;
+	}//end folderAccess()
+
+	/**
+	 * The file lookup the container binds (FileService).
+	 *
+	 * @return FileNodeLookupInterface The service.
+	 *
+	 * @throws LogicException When the container returns something else.
+	 */
+	private function fileLookup(): FileNodeLookupInterface {
+		if ($this->fileLookup === null) {
+			$service = $this->container->get(FileNodeLookupInterface::class);
+			if ($service instanceof FileNodeLookupInterface === false || $service instanceof self === true) {
+				throw new LogicException('The container did not return the file lookup service.');
+			}
+
+			$this->fileLookup = $service;
 		}
 
-		$this->fileService = $service;
-		return $service;
-	}//end fileService()
+		return $this->fileLookup;
+	}//end fileLookup()
 }//end class

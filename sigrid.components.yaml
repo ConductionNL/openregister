@@ -1006,6 +1006,8 @@ components:
       - ".*/lib/Service/Object/RenderContext[.]php"
       - ".*/lib/Service/Object/RenderDerivations[.]php"
       - ".*/lib/Service/Object/RenderEnrichers[.]php"
+      - ".*/lib/Service/Object/DeferredFileAccess[.]php"
+      - ".*/lib/Service/Object/DeferredFileAccessRegistrar[.]php"
       - ".*/lib/Service/Object/RenderFileSources[.]php"
       - ".*/lib/Service/Object/RenderMappers[.]php"
       - ".*/lib/Service/Object/RenderObject[.]php"
