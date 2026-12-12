@@ -30,7 +30,7 @@ disjoint files, so they can run at the same time. Two exceptions, shared by ever
 - `scripts/component-map.csv` and the two files generated from it (`sigrid.components.yaml`,
   `tools/sig/deptrac/areas.yaml`). On a merge conflict keep both sides' rows, then rerun
   `python3 scripts/component-patterns.py && python3 tools/sig/deptrac_areas.py` (BRIEF.md "Traps").
-- `tools/sig/modularity-baseline.json` and `tools/sig/deptrac/areas.baseline.json`: never commit them; the
+- `tools/sig/modularity-baseline.json`, `tools/sig/unit-baseline.json` and `tools/sig/deptrac/areas.baseline.json`: never commit them; the
   coordinator records them at merge.
 
 Every other file belongs to one package per round. The hot files are deliberately serialized across rounds: one

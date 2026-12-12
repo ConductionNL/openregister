@@ -10,7 +10,7 @@
 # verified head with [skip ci]. Anything else is skipped with a reason; the run goes on.
 set -u
 REPO=ConductionNL/openregister
-GEN="scripts/component-map.csv sigrid.components.yaml tools/sig/deptrac/areas.yaml tools/sig/modularity-baseline.json tests/Unit/Architecture/component-dependency-baseline.json"
+GEN="scripts/component-map.csv sigrid.components.yaml tools/sig/deptrac/areas.yaml tools/sig/modularity-baseline.json tests/Unit/Architecture/component-dependency-baseline.json tools/sig/unit-baseline.json"
 ARCH="tests/Unit/Architecture/ComponentDependencyRulesTest.php tests/Unit/Architecture/ComponentDefinitionTest.php tests/Unit/Architecture/DataProvidersAreAttributesTest.php"
 CDB=tests/Unit/Architecture/component-dependency-baseline.json
 who() { git -c user.name="Ruben van der Linde" -c user.email=ruben@conduction.nl "$@"; }
@@ -54,6 +54,8 @@ for p in "$@"; do
 		if [ -n "$badm" ]; then git reset -q --hard; red "modularity: $(echo $badm)"; continue; fi
 	}
 	python3 tools/sig/modularity_check.py --write-baseline >/dev/null 2>&1
+	if ! python3 tools/sig/unit_ratchet.py --check > /tmp/unit.txt 2>&1; then git reset -q --hard; red "unit ratchet: $(grep -E ' -> ' /tmp/unit.txt | head -3 | tr '\n' ';')"; continue; fi
+	python3 tools/sig/unit_ratchet.py --write-baseline >/dev/null 2>&1
 	if ! git diff --quiet -- $GEN; then git add $GEN; who commit -q -m "chore(architecture): regenerate the maps and re-record the baselines on the merged tree [skip ci]" -m "Assisted-by: ClaudeCode:claude-opus-5-5"; fi
 	# verify
 	ch=$(git diff --name-only origin/main...HEAD)
@@ -67,6 +69,7 @@ for p in "$@"; do
 	for t in $tests; do [ -f "$t" ] && { ok "$t" || fail="$fail test:$t"; }; done
 	for t in $ARCH; do ok "$t" || fail="$fail arch:$(basename "$t")"; done
 	python3 tools/sig/modularity_check.py --check >/dev/null 2>&1 || fail="$fail modularity"
+	python3 tools/sig/unit_ratchet.py --check >/dev/null 2>&1 || fail="$fail units"
 	if [ -n "$fail" ]; then git reset -q --hard "origin/$br"; red "verify:$fail"; continue; fi
 	git push -q origin "$br" 2>&1 | grep -v '^remote' || true
 	h=$(git rev-parse HEAD)
