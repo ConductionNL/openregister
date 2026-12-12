@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
