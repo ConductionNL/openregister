@@ -40,6 +40,7 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
@@ -3916,10 +3917,50 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			ask: (new PermissionAsk(schema: $schema, action: 'update'))
 				->askedBy(userId: null, objectOwner: $owner)
 				->about(object: $entity, register: null)
-		);
+		) && $this->updateReachesOrganisation(entity: $entity, schema: $schema, permissions: $permissions);
 		$can['manage'] = $this->mayManage(entity: $entity, owner: $owner);
 		$entity->setCan(self::keepSourceDenials(can: $can, source: $entity->getCan()));
 	}//end setRightsMarker()
+
+	/**
+	 * Whether an update of this row stays within what the save allows across organisations.
+	 *
+	 * The save refuses a change to another organisation's row that no update rule
+	 * marked `crossOrganisation: true` admits (ObjectService::refuseACrossingUpdate),
+	 * even when a cross-organisation read rule shows the row. The marker asks the
+	 * same question, so a participant who only reads a shared row is not offered
+	 * Edit. A row without an organisation, or inside the caller's organisations
+	 * (which holds every row with multitenancy off or the admin override on), is
+	 * left to the update rule. When the question cannot be asked the marker keeps
+	 * the update rule's answer; the save still decides.
+	 *
+	 * @param ObjectEntity $entity      The row being rendered.
+	 * @param Schema       $schema      Its schema.
+	 * @param object       $permissions The permission handler.
+	 *
+	 * @return bool False when the save would refuse the update as crossing organisations.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function updateReachesOrganisation(ObjectEntity $entity, Schema $schema, object $permissions): bool {
+		if (trim((string)$entity->getOrganisation()) === '') {
+			return true;
+		}
+
+		try {
+			if ($this->runtime->container->get(MagicAccessPredicateInterface::class)->callerOrganisationsHold(row: $entity) === true) {
+				return true;
+			}
+
+			return $permissions instanceof PermissionCheckInterface
+				&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
+		} catch (\Throwable $e) {
+			$this->runtime->logger->debug(
+				sprintf('[RenderObject] organisation check of the update right skipped for %s: %s', (string)$entity->getUuid(), $e->getMessage())
+			);
+			return true;
+		}
+	}//end updateReachesOrganisation()
 
 	/**
 	 * The rights, less any an object's external source already denied.
