@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\MapLinkService;
 use OCA\OpenRegister\Service\PoiDraft;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -403,4 +404,29 @@ class MapLinkServiceFavoritesTest extends TestCase {
 		$this->expectExceptionCode(401);
 		$this->service()->unlinkPoi('obj-1', 12);
 	}//end testUnlinkingNeedsAUserAndARow()
+
+	/**
+	 * Maps enabled but its FavoritesService class not loadable: Maps is unavailable (503) and the container is never asked.
+	 *
+	 * Without the class_exists override this arm only ran when a test happened to run before the stand-in class above
+	 * was declared, so its coverage depended on test order.
+	 *
+	 * @return void
+	 */
+	public function testAMissingMapsServiceClassIsUnavailable(): void {
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] !== 'OCA\\Maps\\Service\\FavoritesService' && $real(...$args) === true)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->container = $container;
+
+		try {
+			$this->expectExceptionCode(503);
+			$this->service()->createAndLinkPoi(new LinkTarget(objectUuid: 'obj-3', registerId: 3), new PoiDraft(name: 'Depot'));
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAMissingMapsServiceClassIsUnavailable()
 }//end class

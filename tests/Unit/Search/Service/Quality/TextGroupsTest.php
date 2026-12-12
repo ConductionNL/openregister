@@ -30,13 +30,14 @@ use OCA\OpenRegister\Tests\Unit\Service\Quality\NearDuplicateTexts;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupScoringSources;
-use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator;
@@ -54,12 +55,12 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::findTextGroups
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  * @uses   \OCA\OpenRegister\Db\TextSignature
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
@@ -71,6 +72,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class TextGroupsTest extends TestCase {
 
@@ -126,18 +129,15 @@ final class TextGroupsTest extends TestCase {
 	 */
 	private function bareService(TextGroupFinder $finder): DuplicateDetectionService {
 		$sources = new DedupScoringSources(
-			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
+			new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapperInterface::class)),
 			new SimilarityCalculator()
 		);
 
 		return new DuplicateDetectionService(
-			new DuplicateDetectionServices(
-				$this->createMock(ObjectOperationsInterface::class),
-				$this->createMock(DismissedPairStore::class),
-				$finder,
-				$this->createMock(LoggerInterface::class)
-			),
-			$sources
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper), dismissals: $this->createMock(DismissedPairStore::class)),
+			$sources,
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $finder),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end bareService()
 

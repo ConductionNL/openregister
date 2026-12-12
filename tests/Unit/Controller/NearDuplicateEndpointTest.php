@@ -28,7 +28,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
@@ -75,7 +77,6 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
@@ -89,9 +90,12 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  * @uses   \OCA\OpenRegister\Db\TextSignature
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class NearDuplicateEndpointTest extends TestCase {
 
@@ -201,8 +205,17 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$config->method('getValueString')->willReturnArgument(2);
 
 		$duplicates = new DuplicateDetectionService(
-			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($this->createMock(ObjectOperationsInterface::class), $this->createMock(DismissedPairStore::class), new TextGroupFinder($mapper, $config), new NullLogger()),
-			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)), new SimilarityCalculator())
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)), dismissals: $this->createMock(DismissedPairStore::class)),
+			new DedupScoringSources(
+				new SchemaCatalog(
+					registers: $this->createMock(RegisterMapper::class),
+					schemas: $this->createMock(SchemaMapper::class),
+					tables: $this->createMock(MagicMapperInterface::class)
+				),
+				new SimilarityCalculator()
+			),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: new TextGroupFinder($mapper, $config)),
+			new NullLogger()
 		);
 
 		return new DuplicateController(

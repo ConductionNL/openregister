@@ -104,8 +104,10 @@ class DuplicateDismissalExclusionTest extends TestCase {
 		$schemaMapper->method('findInIds')->willReturn($schema);
 
 		$this->service = new DuplicateDetectionService(
-			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($this->objectService, $this->dismissals, $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class), $this->createMock(LoggerInterface::class)),
-			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), new SimilarityCalculator())
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->objectService, schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), dismissals: $this->dismissals),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

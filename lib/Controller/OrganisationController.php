@@ -1401,6 +1401,9 @@ class OrganisationController extends Controller {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function suspend(string $uuid): JSONResponse {
 		$organisation = null;
@@ -1437,6 +1440,9 @@ class OrganisationController extends Controller {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function activate(string $uuid): JSONResponse {
 		try {
@@ -1465,6 +1471,9 @@ class OrganisationController extends Controller {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function deprovision(string $uuid): JSONResponse {
 		try {
@@ -1484,6 +1493,9 @@ class OrganisationController extends Controller {
 	 * @return JSONResponse Success or error response
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function retain(string $uuid): JSONResponse {
 		try {
@@ -1538,6 +1550,9 @@ class OrganisationController extends Controller {
 	 * @return JSONResponse 201 with the landed set, 400 against the OTAP order or without a target, 403, 404 or 409.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {
@@ -1727,6 +1742,9 @@ class OrganisationController extends Controller {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 * @spec openspec/specs/tenant-isolation-audit/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function isolationVerify(): JSONResponse {
 		try {

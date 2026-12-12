@@ -48,6 +48,7 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
@@ -57,13 +58,14 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRun
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices
  * @uses \OCA\OpenRegister\Search\Service\Quality\DismissedPairStore
  * @uses \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @uses \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
  * @uses \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 class DuplicateDetectionServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/duplicate-detection-golden.json';
@@ -282,8 +284,10 @@ class DuplicateDetectionServiceGoldenTest extends TestCase {
 		});
 
 		$this->service = new DuplicateDetectionService(
-			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($objectService, $store, $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class), $logger),
-			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), new SimilarityCalculator())
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $objectService, schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registerMapper, schemaMapper: $schemaMapper), dismissals: $store),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)),
+			$logger
 		);
 		return $this->service;
 	}

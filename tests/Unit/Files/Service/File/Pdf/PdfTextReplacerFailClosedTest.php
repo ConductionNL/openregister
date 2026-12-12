@@ -44,7 +44,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  */
 class PdfTextReplacerFailClosedTest extends TestCase {
 

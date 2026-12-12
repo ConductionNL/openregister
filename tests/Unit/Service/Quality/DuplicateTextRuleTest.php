@@ -28,10 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use DateTime;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
@@ -69,12 +71,12 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRun
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
- * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices
  * @uses   \OCA\OpenRegister\Search\Service\Quality\SimilarityCalculator
  * @uses   \OCA\OpenRegister\Search\Service\Quality\ComparedValues
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\TextSignature
@@ -87,6 +89,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class DuplicateTextRuleTest extends TestCase {
 
@@ -202,8 +206,13 @@ final class DuplicateTextRuleTest extends TestCase {
 		$dismissals->method('activeFor')->willReturn([]);
 
 		$service = new DuplicateDetectionService(
-			new \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServices($objectService, $dismissals, $this->createMock(TextGroupFinder::class), $logger),
-			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registers, schemaMapper: $schemas), new SimilarityCalculator(), new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures))
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $objectService, schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $registers, schemaMapper: $schemas), dismissals: $dismissals),
+			new DedupScoringSources(
+				new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
+				new SimilarityCalculator()
+			),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $this->createMock(TextGroupFinder::class), objects: new ObjectTextSimilarity(new FileScopeReader($files, $this->createMock(FileReadScope::class)), $signatures)),
+			$logger
 		);
 
 		$request = $this->createMock(IRequest::class);
