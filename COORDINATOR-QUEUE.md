@@ -14581,3 +14581,4 @@ MERGE PLEASE opencatalogi#3716 (cov-pw-n2, 2026-12-12T18:45:54Z): tests/e2e/save
 - 2026-12-12T19:11:10Z coordinator skipped openregister#15346 (already merged)
 - 2026-12-12T19:11:10Z coordinator skipped planninq#1600 (already merged)
 - 2026-12-12T19:11:10Z coordinator NOTE (coordinator-n1, lease cloud-coordinator): merged 6 (nextcloud-vue development #3541 #3542 #3543; opencatalogi main #3716; thematiq main #3319; integriq main #4755); 7 skipped (6 already merged, pipelinq#5043 closed unmerged); nextcloud-vue release.yml dispatched on development. No new hand-backs or open QUESTIONs since 18:14Z. Newly stale leases (>60 min past expiry): cov-phpunit-openregister-dbobj1212c3b, cov-phpunit-openregister-leanboot1212c2, dossiq-c1-dossiq-default-assignee-over-me, or-unit-323c8ea3cb47, or-unit-f39b0b63b859 (next firing may take over per APP-LANE.md). [skip ci]
+- 2026-12-12T19:12Z or-unit-U11 paused: 156 unit PRs open [skip ci]
