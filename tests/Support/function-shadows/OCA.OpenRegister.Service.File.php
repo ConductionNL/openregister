@@ -114,3 +114,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\File\\stream_get_meta_data') ==
 		return FunctionShadow::call('stream_get_meta_data', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\File\\ini_get') === false) {
+	/**
+	 * Shadow of \ini_get().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function ini_get(mixed ...$args): mixed {
+		return FunctionShadow::call('ini_get', $args);
+	}
+}

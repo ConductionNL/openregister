@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(PdfPayloadStripper::class)]
 #[UsesClass(PdfReachableSerialiser::class)]
 #[UsesClass(PdfSanitizationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 class PdfDocumentSanitizerFailureTest extends TestCase {
 
 	/** @var IRootFolder&MockObject */
