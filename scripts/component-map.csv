@@ -5711,3 +5711,7 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Service/Form/JourneyStepInput.php,,Service,,,,,Processes
+Service/Form/JourneyRunLookup.php,,Service,,,,,Processes
+Service/Rules/RelativeTimeSweepTarget.php,,Service,,,,,Processes
+Service/Object/SearchTrailOutcome.php,,Service,,,,,Core

@@ -115,10 +115,12 @@ final class SearchTrailRecorder
 
         $this->searchQueryHandler->logSearchTrail(
             $query,
-            count($result['results'] ?? []),
-            (int) ($result['total'] ?? 0),
-            (float) ((microtime(true) - $this->startTime) * 1000),
-            $executionType
+            new SearchTrailOutcome(
+                count($result['results'] ?? []),
+                (int) ($result['total'] ?? 0),
+                (float) ((microtime(true) - $this->startTime) * 1000),
+                $executionType
+            )
         );
     }//end write()
 }//end class

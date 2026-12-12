@@ -76,11 +76,8 @@ final class RelativeTimeSweep {
 	/**
 	 * The search query selecting the due objects of one schema and organisation.
 	 *
-	 * @param int|string           $register     The register id.
-	 * @param int|string           $schema       The schema id.
-	 * @param mixed                $node         The `$age` node.
-	 * @param string|null          $organisation The organisation, or null for objects without one.
-	 * @param array<string, mixed> $filters      Further filters (e.g. the state a transition leaves), ANDed.
+	 * @param RelativeTimeSweepTarget $target The register, schema, organisation and further filters.
+	 * @param mixed                   $node   The `$age` node.
 	 *
 	 * @return array<string, mixed>|null The query, or null when the node is not a `$age` node.
 	 *
@@ -89,8 +86,10 @@ final class RelativeTimeSweep {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
-	public function query(int|string $register, int|string $schema, mixed $node, ?string $organisation, array $filters = []): ?array {
-		$comparison = $this->evaluation->comparisonFor(node: $node, organisation: $organisation);
+	public function query(RelativeTimeSweepTarget $target, mixed $node): ?array {
+		$organisation = $target->organisation;
+		$filters      = $target->filters;
+		$comparison   = $this->evaluation->comparisonFor(node: $node, organisation: $organisation);
 		if ($comparison === null) {
 			return null;
 		}
@@ -111,8 +110,8 @@ final class RelativeTimeSweep {
 
 		$query = $filters;
 		$query['@self'] = [
-			'register' => (string)$register,
-			'schema' => (string)$schema,
+			'register' => (string)$target->register,
+			'schema' => (string)$target->schema,
 			'organisation' => $organisationFilter,
 		];
 		$query[$property] = [self::SEARCH_OPERATORS[$comparison['operator']] => self::utc(instant: $comparison['value'])];
@@ -126,13 +125,10 @@ final class RelativeTimeSweep {
 	 * The access flags are the caller's: a background sweep has no request
 	 * user and says so explicitly, a request-bound caller keeps both checks.
 	 *
-	 * @param int|string           $register     The register id.
-	 * @param int|string           $schema       The schema id.
-	 * @param mixed                $node         The `$age` node.
-	 * @param string|null          $organisation The organisation, or null for objects without one.
-	 * @param array<string, mixed> $filters      Further filters, ANDed.
-	 * @param bool                 $rbac         Whether the caller's RBAC applies.
-	 * @param bool                 $multitenancy Whether the caller's multitenancy applies.
+	 * @param RelativeTimeSweepTarget $target       The register, schema, organisation and further filters.
+	 * @param mixed                   $node         The `$age` node.
+	 * @param bool                    $rbac         Whether the caller's RBAC applies.
+	 * @param bool                    $multitenancy Whether the caller's multitenancy applies.
 	 *
 	 * @return array<int, mixed> The due objects; none when the node is not a `$age` node.
 	 *
@@ -143,16 +139,8 @@ final class RelativeTimeSweep {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
-	public function dueObjects(
-		int|string $register,
-		int|string $schema,
-		mixed $node,
-		?string $organisation,
-		array $filters = [],
-		bool $rbac = true,
-		bool $multitenancy = true,
-	): array {
-		$query = $this->query(register: $register, schema: $schema, node: $node, organisation: $organisation, filters: $filters);
+	public function dueObjects(RelativeTimeSweepTarget $target, mixed $node, bool $rbac=true, bool $multitenancy=true): array {
+		$query = $this->query(target: $target, node: $node);
 		if ($query === null) {
 			return [];
 		}

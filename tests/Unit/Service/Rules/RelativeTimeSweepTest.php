@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use OCA\OpenRegister\Service\Rules\RelativeTimeSweep;
+use OCA\OpenRegister\Service\Rules\RelativeTimeSweepTarget;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\WorkingCalendarTest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * Verifies REQ-RCT-003, scenario "the sweep is a query, not a loop".
  */
 #[CoversClass(RelativeTimeSweep::class)]
+#[UsesClass(RelativeTimeSweepTarget::class)]
 #[UsesClass(RelativeTimeEvaluation::class)]
 #[UsesClass(RelativeTimeCondition::class)]
 #[UsesClass(SlaCalculator::class)]
@@ -164,11 +166,8 @@ class RelativeTimeSweepTest extends TestCase {
 			->willReturn(['k1' => ['id' => 'a'], 'k2' => ['id' => 'b']]);
 
 		$due = $this->sweep->dueObjects(
-			register: 4,
-			schema: 9,
+			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1', filters: ['status' => 'open']),
 			node: self::threeWorkingHoursOld(),
-			organisation: 'org-1',
-			filters: ['status' => 'open'],
 			rbac: false,
 			multitenancy: false
 		);
@@ -183,7 +182,7 @@ class RelativeTimeSweepTest extends TestCase {
 	 */
 	public function testTheQueryAgreesWithThePhpVerdict(): void {
 		$this->calendars->method('resolve')->willReturn(self::national());
-		$query = $this->sweep->query(register: 4, schema: 9, node: self::threeWorkingHoursOld(), organisation: 'org-1');
+		$query = $this->sweep->query(target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1'), node: self::threeWorkingHoursOld());
 		$this->assertNotNull($query);
 		$threshold = new DateTimeImmutable($query['createdAt']['lte']);
 
@@ -206,7 +205,7 @@ class RelativeTimeSweepTest extends TestCase {
 	public function testObjectsWithoutAnOrganisationAreSweptAsSuch(): void {
 		$this->calendars->expects($this->once())->method('resolve')->with(null, null)->willReturn(self::national());
 
-		$query = $this->sweep->query(register: 4, schema: 9, node: self::threeWorkingHoursOld(), organisation: null);
+		$query = $this->sweep->query(target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: null), node: self::threeWorkingHoursOld());
 
 		$this->assertSame('IS NULL', $query['@self']['organisation']);
 	}//end testObjectsWithoutAnOrganisationAreSweptAsSuch()
@@ -225,7 +224,7 @@ class RelativeTimeSweepTest extends TestCase {
 			],
 		];
 
-		$query = $this->sweep->query(register: 'r', schema: 's', node: $node, organisation: 'org-2');
+		$query = $this->sweep->query(target: new RelativeTimeSweepTarget(register: 'r', schema: 's', organisation: 'org-2'), node: $node);
 
 		$this->assertSame(['gt' => '2026-09-12T07:30:00+00:00'], $query['receivedAt']);
 	}//end testALessThanConditionInDaysSelectsTheYoungerObjects()
@@ -241,7 +240,7 @@ class RelativeTimeSweepTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjects');
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->sweep->dueObjects(register: 4, schema: 9, node: self::threeWorkingHoursOld(), organisation: 'org-1', filters: ['createdAt' => 'x']);
+		$this->sweep->dueObjects(target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1', filters: ['createdAt' => 'x']), node: self::threeWorkingHoursOld());
 	}//end testAFilterOnTheComparedPropertyIsRefused()
 
 	/**
@@ -252,7 +251,7 @@ class RelativeTimeSweepTest extends TestCase {
 	public function testANodeThatIsNotRelativeTimeSelectsNothing(): void {
 		$this->objects->expects($this->never())->method('searchObjects');
 
-		$this->assertSame([], $this->sweep->dueObjects(register: 4, schema: 9, node: ['==' => [1, 1]], organisation: 'org-1'));
+		$this->assertSame([], $this->sweep->dueObjects(target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1'), node: ['==' => [1, 1]]));
 	}//end testANodeThatIsNotRelativeTimeSelectsNothing()
 
 	/**
@@ -267,7 +266,7 @@ class RelativeTimeSweepTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjects');
 
 		$this->expectException(ConditionRefusedException::class);
-		$this->sweep->dueObjects(register: 4, schema: 9, node: self::threeWorkingHoursOld(), organisation: 'org-1');
+		$this->sweep->dueObjects(target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1'), node: self::threeWorkingHoursOld());
 	}//end testAnUnresolvableCalendarRefusesTheSweep()
 
 	/**
