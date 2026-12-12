@@ -1,3 +1,4 @@
 - 2026-12-12T11:41:22Z START perf-create-n1 run: consumer-secret-masked + first-create-race (main merged, pushed), START create-schema-document-once branch perf/create-schema-document-once
 - 2026-12-12T11:44:33Z PR openregister#14995 consumer-secret-masked, #14996 first-create-race, #14998 create-schema-document-once opened; diff checks green; check:strict running
 - 2026-12-12T11:44:33Z NOTE item 3 survey: per-create listener property loops (generated identifier, consent, calculations) exit early per property and are cheap; ValidateObject needs the rendered object for field rules; the schema document render x6 was the real per-property repeat (#14998)
+- 2026-12-12T12:15:35Z gate fixes pushed: #14995 (no static access, update() within unit size), #14996 (new MagicMapper files in Core area, four units split under the bounds), #14998 (memo moved to Db/Schema/SchemaDocumentArrays); full check:strict running
