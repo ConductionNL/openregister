@@ -3687,6 +3687,7 @@ components:
       - ".*/lib/Settings/PushStatusSources[.]php"
       - ".*/appinfo/[^/]*[.]php"
       - ".*/templates/.*[.]php"
+      - ".*/lean[.]php"
   - name: Frontend
     include:
       - ".*/src/.*[.](js|mjs|cjs|jsx|ts|tsx|vue|css|scss)"
