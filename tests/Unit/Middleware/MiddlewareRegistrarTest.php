@@ -49,6 +49,7 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\TenantQuotaMiddleware',
 				'OCA\OpenRegister\Middleware\RevealAuditMiddleware',
 				'OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware',
+				'OCA\OpenRegister\Middleware\ParameterRangeMiddleware',
 				'OCA\OpenRegister\Middleware\RateLimitMiddleware',
 				'OCA\OpenRegister\Middleware\PublicApiCorsMiddleware',
 				'OCA\OpenRegister\Middleware\ChatCompatMiddleware',

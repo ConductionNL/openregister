@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\AbstractPersonLinkEvent;
 use OCA\OpenRegister\Event\PersonLinkedEvent;
 use OCA\OpenRegister\Event\PersonLinkUpdatedEvent;
 use OCA\OpenRegister\Event\PersonUnlinkedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PersonLinkEventsInterface;
 use OCA\OpenRegister\Service\PersonLinkEvents;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -67,4 +68,26 @@ final class PersonLinkEventsTest extends TestCase {
 			$this->assertSame($link, $event->getLink());
 		}
 	}//end testEachCallDispatchesItsOwnEvent()
+
+	/**
+	 * Through the Integrations port, linked and unlinked dispatch the same events.
+	 *
+	 * @return void
+	 */
+	public function testThePortDispatchesTheLinkedAndUnlinkedEvents(): void {
+		$dispatched = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			function (Event $event) use (&$dispatched): void {
+				$dispatched[] = $event::class;
+			}
+		);
+
+		$port = new PersonLinkEvents($dispatcher);
+		$this->assertInstanceOf(PersonLinkEventsInterface::class, $port);
+		$port->linked(link: new ContactLink());
+		$port->unlinked(link: new ContactLink());
+
+		$this->assertSame([PersonLinkedEvent::class, PersonUnlinkedEvent::class], $dispatched);
+	}//end testThePortDispatchesTheLinkedAndUnlinkedEvents()
 }//end class

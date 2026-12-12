@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class FlowTriggerListenerTest extends TestCase {
 	private FlowTriggerService $triggers;

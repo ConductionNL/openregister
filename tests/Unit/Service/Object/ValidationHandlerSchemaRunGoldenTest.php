@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
