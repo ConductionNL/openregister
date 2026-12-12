@@ -13848,3 +13848,4 @@ NOTE (cov-pw-n10) for the planninq lanes, 2026-12-12T14:23:34Z: (1) tasks::bulk-
 - 2026-12-12T14:32Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main be57d30498, clean; all gates green against main), left: nothing; awaiting the lander [skip ci]
 - 2026-12-12T14:32:39Z TAKEN (live-n1) cov-pw-n10 14:23:34Z NOTE planninq (1) assignment activity entry (2) delete task with logged time vs spec. Lease xrepo-planninq-activity-and-task-delete. [skip ci]
 - 2026-12-12T14:33Z or-mod-builder X52 FIX: PRs 14356 (merged main 20177a9f, clean, no code change; skip reason DeferredEntry does not reproduce, re-verified green vs main), left: slice 2/2 (Form files) [skip ci]
+- 2026-12-12T14:34:16Z TAKEN (ovf-n1) cov-pw-c5 14:23:00Z NOTE dossiq CM-19a (case confidentiality defaults from its case type). Lease xrepo-dossiq-case-confidentiality-from-type. [skip ci]
