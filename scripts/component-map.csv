@@ -541,6 +541,7 @@ Controller/Support/ObjectDraftDomain.php,16,Controller,Service,Service/Controlle
 Controller/Support/ObjectDraftPlatform.php,14,Controller,Service,Service/Controller/Support/ObjectDraftPlatform.php,0,,Core
 Controller/Support/ObjectExport.php,,Controller,,,,,Configuration
 Controller/Support/ObjectGovernanceServices.php,16,Controller,Service,Service/Controller/Support/ObjectGovernanceServices.php,0,,Core
+Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
 Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Core
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
