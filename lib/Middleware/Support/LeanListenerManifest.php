@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * The object write listeners the full stack has, recorded so the lean entry point can tell whether it would
+ * miss one (ADR-015 rule 5).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Middleware
+ * @package  OCA\OpenRegister\Middleware\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Middleware\Support;
+
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\ICache;
+
+/**
+ * Listener counts per object write event. The full stack (every enabled app booted) records them; the lean
+ * path, which boots OpenRegister only, compares its own. Equal counts mean no other app added a listener at
+ * boot time that the lean path would skip. The cache key carries the enabled apps and their versions, so an
+ * enable, disable or upgrade makes the old manifest unreachable and creates fall back until a full-stack
+ * request records a new one.
+ *
+ * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+ */
+final class LeanListenerManifest {
+
+	/**
+	 * The events a create dispatches.
+	 */
+	public const EVENTS = [
+		ObjectWriteRequestEvent::class,
+		ObjectCreatingEvent::class,
+		ObjectCreatedEvent::class,
+	];
+
+	/**
+	 * How long a recorded manifest lives, in seconds.
+	 */
+	private const TTL = 86400;
+
+	/**
+	 * Build the manifest store.
+	 *
+	 * @param ICache $cache The distributed cache both entry points share.
+	 */
+	public function __construct(private readonly ICache $cache) {
+	}//end __construct()
+
+	/**
+	 * The cache key for an instance state.
+	 *
+	 * @param array<string, string> $appVersions Enabled app id to installed version.
+	 *
+	 * @return string The key.
+	 */
+	public static function key(array $appVersions): string {
+		ksort($appVersions);
+		return 'lean.listeners.' . md5((string)json_encode($appVersions));
+	}//end key()
+
+	/**
+	 * Count the listeners of each write event.
+	 *
+	 * @param IEventDispatcher $dispatcher The dispatcher.
+	 *
+	 * @return array<string, int>|null The counts, or null when the dispatcher cannot list its listeners.
+	 */
+	public static function snapshot(IEventDispatcher $dispatcher): ?array {
+		if (method_exists($dispatcher, 'getSymfonyDispatcher') === false) {
+			return null;
+		}
+
+		$symfony = $dispatcher->getSymfonyDispatcher();
+		$counts  = [];
+		foreach (self::EVENTS as $event) {
+			$counts[$event] = count($symfony->getListeners($event));
+		}
+
+		return $counts;
+	}//end snapshot()
+
+	/**
+	 * Record the full stack's counts unless this instance state already has them.
+	 *
+	 * @param string             $key    The key of {@see self::key()}.
+	 * @param array<string, int> $counts The counts of {@see self::snapshot()}.
+	 *
+	 * @return void
+	 */
+	public function record(string $key, array $counts): void {
+		if ($this->cache->get($key) === $counts) {
+			return;
+		}
+
+		$this->cache->set($key, $counts, self::TTL);
+	}//end record()
+
+	/**
+	 * Whether the lean path's counts equal the recorded ones.
+	 *
+	 * @param string                  $key    The key of {@see self::key()}.
+	 * @param array<string, int>|null $counts The lean path's counts.
+	 *
+	 * @return bool False when nothing is recorded, the counts are unknown or they differ.
+	 */
+	public function matches(string $key, ?array $counts): bool {
+		$recorded = $this->cache->get($key);
+		if (is_array($recorded) === false || $counts === null) {
+			return false;
+		}
+
+		return $recorded === $counts;
+	}//end matches()
+}//end class
