@@ -145,4 +145,13 @@ class PdfTextLayerWordsTest extends TestCase {
 		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
 		$this->assertEqualsWithDelta(0.135, $words[0]['box']['h'], 1e-9, 'a zero vertical scale is read as one');
 	}//end testEmptyAndZeroSizedRunsAreLeftOutAndAFlatMatrixReadsAsUnscaled()
+
+	public function testAPageThatCannotBeReadHasNoWords(): void {
+		$page = $this->createMock(\Smalot\PdfParser\Page::class);
+		$page->method('getDetails')->willThrowException(new \RuntimeException('unreadable page dictionary'));
+
+		$scan = new \ReflectionMethod(PdfTextLayerWords::class, 'scanPageWords');
+
+		$this->assertSame([], $scan->invoke(new PdfTextLayerWords(), $page, 1), 'an unreadable page is skipped, not fatal for the document');
+	}//end testAPageThatCannotBeReadHasNoWords()
 }//end class
