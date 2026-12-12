@@ -42,3 +42,8 @@ GRADE TARGETS (the checker grades every run now):
 - On 2 CPUs that means less CPU per request. Under load the token path still opens a PHP session per request; removing that is part of the work.
 - The laptop coordinator relays exact figures privately; never write them in public text.
  NO SESSION ON THE LEAN PATH: the lean entry point must not start or write a PHP session at all. Add a test that counts the session keys in Redis before and after a burst of lean requests and expects no change.
+
+PHASE 3 (Ruben, 12 Dec, via the checker coordinator): the benchmark measures the documented lean entry as a clearly labelled SECOND result, but the OFFICIAL GRADE stays on the DEFAULT setup: index.php, full Nextcloud boot, no web-server rule, no switches. Finish and document the lean entry (steps 1 and 2 are merged; the runner variant is being built). Then put most of your effort into the default path. Use what your profiles showed: OpenRegister's own share of a default request (its register()/boot(), the middlewares it registers, dispatch, route handling, the per-request work it adds before and after the controller) can shrink inside OpenRegister without any switch.
+- For each lean-path gain, ask whether the same saving can apply on index.php: lazy services, middlewares that skip foreign or non-API requests, no session use by OpenRegister code on token requests, cached route and schema maps.
+- Measure every change on the DEFAULT path (index.php, JWT consumer, same machine) and post MEASURE PLEASE with the main sha after merges.
+- Coordinate with perf-read-n1 and perf-create-n1 through leases.
