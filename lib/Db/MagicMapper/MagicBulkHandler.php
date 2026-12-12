@@ -165,101 +165,129 @@ class MagicBulkHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
 	 */
 	private function prepareObjectsForDynamicTable(array $objects, Register $register, Schema $schema): array {
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		// One clock for the whole batch: every row of it carries the same `_updated`.
+		$now = (new DateTime())->format('Y-m-d H:i:s');
+
 		$prepared = [];
-		$now = new DateTime();
-		$columnRoles = new MagicMetadataColumn();
-
 		foreach ($objects as $object) {
-			$preparedObject = [];
-
-			// Extract @self metadata.
-			// Handle both formats:
-			// 1. Objects with @self key (legacy format).
-			// 2. Flat selfData arrays (optimized format from TransformationHandler).
-			// Object is already a flat selfData array by default - use it directly.
-			$selfData = $object;
-			if (($object['@self'] ?? null) !== null) {
-				$selfData = $object['@self'];
+			$preparedObject = $this->metadataColumns(object: $object, table: $table, now: $now);
+			// Assigned one by one, not merged: a numeric column name keeps its key.
+			foreach ($this->propertyColumns(object: $object, schema: $schema) as $columnName => $value) {
+				$preparedObject[$columnName] = $value;
 			}
 
-			// Map metadata to prefixed columns with proper fallbacks.
-			$uuid = $selfData['uuid'] ?? $selfData['id'] ?? $object['id'] ?? Uuid::v4()->toRfc4122();
-			$preparedObject['_uuid'] = $uuid;
-			$preparedObject['_register'] = $register->getId();
-			$preparedObject['_schema'] = $schema->getId();
-
-			// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
-			// MUST already have been stamped with authoritative values by SaveObjects::
-			// prepareSingleSchemaObject() (the first strip layer).  This second strip
-			// ensures that any future code path that calls prepareObjectsForDynamicTable()
-			// directly (e.g. ImportService) cannot slip client-supplied values through.
-			// $selfData['owner'] and $selfData['organisation'] were already overwritten with
-			// the session-user and active-organisation values before this point.
-			// We do NOT fall back to $object['owner'] / $object['organisation'] here because
-			// those keys come from raw client JSON and must not be trusted.
-			$preparedObject['_owner'] = $selfData['owner'] ?? null;
-			$preparedObject['_organisation'] = $selfData['organisation'] ?? null;
-
-			// Format datetime fields to MySQL-compatible format (Y-m-d H:i:s).
-			$createdValue = $selfData['created'] ?? $object['created'] ?? $now->format('Y-m-d H:i:s');
-			$preparedObject['_created'] = $this->formatDateTimeForDatabase(
-				value: $createdValue,
-				default: $now->format('Y-m-d H:i:s')
-			);
-
-			$preparedObject['_updated'] = $now->format('Y-m-d H:i:s');
-			$preparedObject = $this->withExpiry(prepared: $preparedObject, object: $object);
-
-			$preparedObject = array_merge(
-				$preparedObject,
-				$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $schema))
-			);
-
-			$preparedObject['_version'] = $this->versionHandler->initialVersionFor(candidate: ($selfData['version'] ?? $object['version'] ?? null));
-
-			// Calculate object size for storage analytics.
-			// This is the size of the serialized object data for storage analytics.
-			$objectSize = strlen(json_encode($object));
-			$preparedObject['_size'] = (string)$objectSize;
-
-			// Map relations (scanned UUIDs/URLs from object data).
-			$preparedObject = $this->withRelations(prepared: $preparedObject, relations: ($selfData['relations'] ?? $object['relations'] ?? null));
-
-			// Map ALL object properties to columns (camelCase → snake_case).
-			// Properties can be at top level OR in 'object' key (structured format).
-			$propertySource = $object['object'] ?? $object;
-			foreach ($propertySource as $propertyName => $value) {
-				// A declared property that would write a metadata column is skipped
-				// with the undeclared `_` keys and `@self`: the metadata columns were
-				// stamped above and a client value must not replace them.
-				if ($columnRoles->skippedOnWrite(key: (string)$propertyName, schemaProperties: $schema->getProperties()) === true) {
-					continue;
-				}
-
-				$columnName = $this->sanitizeColumnName(name: $propertyName);
-
-				// Convert empty strings to NULL for all schema properties.
-				// This is necessary because:
-				// 1. PostgreSQL rejects empty strings for JSON columns
-				// 2. Column types might differ from schema (e.g., table created with old schema)
-				// 3. Empty strings are semantically equivalent to NULL for most use cases.
-				$value = match ($value) { '' => null, default => $value };
-
-				// Date/date-time normalization, matching the non-bulk path — see normalizeDateProperty().
-				$value = $this->normalizeDateProperty(value: $value, propertyFormat: ($schema->getProperties()[$propertyName]['format'] ?? null));
-
-				// Convert complex values for database storage, unescaped so non-Latin text keeps its length (#4164).
-				$preparedObject[$columnName] = match (true) {
-					is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
-					default => $value,
-				};
-			}//end foreach
-
 			$prepared[] = $preparedObject;
-		}//end foreach
+		}
 
 		return $prepared;
 	}//end prepareObjectsForDynamicTable()
+
+	/**
+	 * The metadata columns of one prepared row, in column order.
+	 *
+	 * The metadata block is `@self` (legacy format) or the object itself (the flat
+	 * selfData shape from TransformationHandler).
+	 *
+	 * @param array<string, mixed> $object The raw object payload.
+	 * @param RegisterSchema       $table  The register and schema the row belongs to.
+	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 *
+	 * @return array<string, mixed> The metadata columns.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
+	 */
+	private function metadataColumns(array $object, RegisterSchema $table, string $now): array {
+		$selfData = $object['@self'] ?? $object;
+
+		// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
+		// MUST already have been stamped with authoritative values by SaveObjects::
+		// prepareSingleSchemaObject() (the first strip layer).  This second strip
+		// ensures that any future code path that calls prepareObjectsForDynamicTable()
+		// directly (e.g. ImportService) cannot slip client-supplied values through.
+		// We do NOT fall back to $object['owner'] / $object['organisation'] here because
+		// those keys come from raw client JSON and must not be trusted.
+		$row = [
+			'_uuid'         => $selfData['uuid'] ?? $selfData['id'] ?? $object['id'] ?? Uuid::v4()->toRfc4122(),
+			'_register'     => $table->register->getId(),
+			'_schema'       => $table->schema->getId(),
+			'_owner'        => $selfData['owner'] ?? null,
+			'_organisation' => $selfData['organisation'] ?? null,
+			// MySQL-compatible format (Y-m-d H:i:s).
+			'_created'      => $this->formatDateTimeForDatabase(value: ($selfData['created'] ?? $object['created'] ?? $now), default: $now),
+			'_updated'      => $now,
+		];
+		$row = $this->withExpiry(prepared: $row, object: $object);
+		$row = array_merge(
+			$row,
+			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $table->schema))
+		);
+
+		$row['_version'] = $this->versionHandler->initialVersionFor(candidate: ($selfData['version'] ?? $object['version'] ?? null));
+		// The size of the serialized object, for storage analytics.
+		$row['_size'] = (string)strlen(json_encode($object));
+
+		// Relations: the scanned UUIDs/URLs of the object data.
+		return $this->withRelations(prepared: $row, relations: ($selfData['relations'] ?? $object['relations'] ?? null));
+	}//end metadataColumns()
+
+	/**
+	 * The property columns of one prepared row: every object property, under its snake_case column.
+	 *
+	 * Properties sit at the top level or under `object` (structured format). A
+	 * declared property that would write a metadata column is skipped with the
+	 * undeclared `_` keys and `@self`: the metadata columns are stamped by
+	 * metadataColumns() and a client value must not replace them.
+	 *
+	 * @param array<string, mixed> $object The raw object payload.
+	 * @param Schema               $schema The schema whose property formats apply.
+	 *
+	 * @return array<string, mixed> The property columns.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
+	 */
+	private function propertyColumns(array $object, Schema $schema): array {
+		$columnRoles = new MagicMetadataColumn();
+		$columns = [];
+		foreach (($object['object'] ?? $object) as $propertyName => $value) {
+			if ($columnRoles->skippedOnWrite(key: (string)$propertyName, schemaProperties: $schema->getProperties()) === true) {
+				continue;
+			}
+
+			$format = ($schema->getProperties()[$propertyName]['format'] ?? null);
+			$columns[$this->sanitizeColumnName(name: $propertyName)] = $this->columnValue(value: $value, propertyFormat: $format);
+		}
+
+		return $columns;
+	}//end propertyColumns()
+
+	/**
+	 * A property value as it is stored in its column.
+	 *
+	 * An empty string becomes NULL (PostgreSQL rejects it for JSON columns, the
+	 * column type may differ from the schema, and it means NULL for most uses);
+	 * dates are normalised like the non-bulk path (see normalizeDateProperty());
+	 * an array or object is stored as JSON, unescaped so non-Latin text keeps its
+	 * length (#4164).
+	 *
+	 * @param mixed $value          The property value.
+	 * @param mixed $propertyFormat The schema format of the property, if any.
+	 *
+	 * @return mixed The column value.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-property-whose-name-starts-with-an-underscore-is-read-as-a-property-req-mtr-001
+	 */
+	private function columnValue(mixed $value, mixed $propertyFormat): mixed {
+		$value = match ($value) { '' => null, default => $value };
+		$value = $this->normalizeDateProperty(value: $value, propertyFormat: $propertyFormat);
+
+		return match (true) {
+			is_array($value), is_object($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
+			default => $value,
+		};
+	}//end columnValue()
 
 	/**
 	 * A prepared row with its `_relations` column: an array is stored as a JSON list, a non-empty string as is.
@@ -525,55 +553,91 @@ class MagicBulkHandler {
 			return [];
 		}
 
-		$sizes = new MagicNumberColumnSizes(db: $this->sql->db, tablePrefix: $this->getFullTableName(tableName: ''));
-		$numberColumnSizes = $sizes->sizes(tableName: $tableName);
-		foreach ($preparedObjects as $preparedObject) {
-			(new MagicNumberColumn())->assertRowFits(row: $preparedObject, columnSizes: $numberColumnSizes);
-		}
+		$this->assertRowsFit(tableName: $tableName, rows: $preparedObjects);
 
 		// Determine optimal chunk size.
 		$chunkSize = $this->calculateOptimalChunkSize(objects: $preparedObjects);
-		$chunks = array_chunk($preparedObjects, $chunkSize);
 		$this->managedSlugTables[$tableName] = MagicBulkUpsertSql::hasManagedSlugs(schema: $command->table->schema);
-
-		$allResults = [];
-
-		// Process each chunk.
-		// BUG-DB-5: wrap each chunk in a transaction so a mid-chunk failure
-		// (e.g. a constraint violation on one row) rolls back the whole chunk
-		// instead of leaving a partial, inconsistent set of rows persisted.
-		foreach ($chunks as $chunkIndex => $chunk) {
-			$this->sql->db->beginTransaction();
-			try {
-				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
-				// The read-back rows carry the slug as stored (a managed slug may be frozen).
-				$this->objectIndex?->recordMany(tableName: $tableName, rows: $chunkResults);
-
-				$this->sql->db->commit();
-			} catch (\Throwable $e) {
-				$this->sql->db->rollBack();
-				$this->sql->logger->error(
-					message: '[MagicBulkHandler] Rolled back bulk upsert chunk after failure',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'chunk' => ($chunkIndex + 1),
-						'table' => $tableName,
-						'error' => $e->getMessage(),
-					]
-				);
-				throw $e;
-			}//end try
-
-			$allResults = array_merge($allResults, $chunkResults);
-		}//end foreach
 
 		// PERFORMANCE: Event dispatching disabled by default.
 		// Dispatching events for 20k+ objects causes 10x slowdown (5000 obj/s -> 500 obj/s).
 		// Enable via $dispatchEvents parameter when business logic hooks are needed.
 		// $this->dispatchBulkEvents(results: $allResults, register: $register, schema: $schema).
-		return $allResults;
+		return $this->upsertChunks(command: $command, chunks: array_chunk($preparedObjects, $chunkSize));
 	}//end upsert()
+
+	/**
+	 * Refuse the batch when a row holds a number its column cannot store.
+	 *
+	 * @param string                           $tableName The bare table name.
+	 * @param array<int, array<string, mixed>> $rows      The prepared rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function assertRowsFit(string $tableName, array $rows): void {
+		$sizes = new MagicNumberColumnSizes(db: $this->sql->db, tablePrefix: $this->getFullTableName(tableName: ''));
+		$numberColumnSizes = $sizes->sizes(tableName: $tableName);
+		foreach ($rows as $row) {
+			(new MagicNumberColumn())->assertRowFits(row: $row, columnSizes: $numberColumnSizes);
+		}
+	}//end assertRowsFit()
+
+	/**
+	 * Upsert the chunks one by one, each in its own transaction.
+	 *
+	 * BUG-DB-5: a mid-chunk failure (e.g. a constraint violation on one row)
+	 * rolls back the whole chunk instead of leaving a partial, inconsistent set
+	 * of rows persisted.
+	 *
+	 * @param BulkUpsertCommand                             $command The upsert.
+	 * @param array<int, array<int, array<string, mixed>>> $chunks  The prepared rows, chunked.
+	 *
+	 * @return array<int, array<string, mixed>> The classified rows of every chunk.
+	 *
+	 * @throws \Throwable When a chunk fails; it is rolled back first.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function upsertChunks(BulkUpsertCommand $command, array $chunks): array {
+		$allResults = [];
+		foreach ($chunks as $chunkIndex => $chunk) {
+			$this->sql->db->beginTransaction();
+			try {
+				$chunkResults = $this->executeUpsertChunk(run: $command->chunkRun(chunkNumber: ($chunkIndex + 1)), chunk: $chunk);
+				// The read-back rows carry the slug as stored (a managed slug may be frozen).
+				$this->objectIndex?->recordMany(tableName: $command->tableName, rows: $chunkResults);
+
+				$this->sql->db->commit();
+			} catch (\Throwable $e) {
+				$this->rollBackChunk(error: $e, where: ['chunk' => ($chunkIndex + 1), 'table' => $command->tableName]);
+				throw $e;
+			}
+
+			$allResults = array_merge($allResults, $chunkResults);
+		}
+
+		return $allResults;
+	}//end upsertChunks()
+
+	/**
+	 * Roll back the failed chunk's transaction and log why.
+	 *
+	 * @param \Throwable           $error The failure.
+	 * @param array<string, mixed> $where The chunk number and table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function rollBackChunk(\Throwable $error, array $where): void {
+		$this->sql->db->rollBack();
+		$this->sql->logger->error(
+			message: '[MagicBulkHandler] Rolled back bulk upsert chunk after failure',
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $where, ['error' => $error->getMessage()])
+		);
+	}//end rollBackChunk()
 
 	/**
 	 * Execute upsert operation for a single chunk
@@ -737,17 +801,7 @@ class MagicBulkHandler {
 				}
 			}
 
-			$this->sql->logger->debug(
-				message: '[MagicBulkHandler] Pre-upsert UUID check',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'chunk' => $run->chunkNumber,
-					'total_uuids' => count($run->uuids),
-					'existing_uuids' => count($run->existingUuids),
-					'new_uuids' => count($run->uuids) - count($run->existingUuids),
-				]
-			);
+			$this->logExistingRows(run: $run);
 		} catch (\Exception $e) {
 			$this->sql->logger->warning(
 				message: '[MagicBulkHandler] Failed to check existing UUIDs, will use timestamp-based classification',
@@ -755,6 +809,29 @@ class MagicBulkHandler {
 			);
 		}//end try
 	}//end loadExistingRows()
+
+	/**
+	 * Log how many of the chunk's uuids already existed.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk being upserted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logExistingRows(MagicUpsertChunkRun $run): void {
+		$this->sql->logger->debug(
+			message: '[MagicBulkHandler] Pre-upsert UUID check',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'chunk' => $run->chunkNumber,
+				'total_uuids' => count($run->uuids),
+				'existing_uuids' => count($run->existingUuids),
+				'new_uuids' => count($run->uuids) - count($run->existingUuids),
+			]
+		);
+	}//end logExistingRows()
 
 	/**
 	 * Build and run the INSERT ... ON DUPLICATE KEY UPDATE (MySQL/MariaDB) or
@@ -770,15 +847,7 @@ class MagicBulkHandler {
 	 */
 	private function executeUpsertStatement(MagicUpsertChunkRun $run): void {
 		[$valuesClause, $parameters] = $run->valuesAndParameters();
-
-		$sql = "INSERT INTO `{$run->fullTableName}` ({$run->quotedColumnList()}) VALUES " . $valuesClause;
-		$sql .= ' ON DUPLICATE KEY UPDATE ';
-		if ($run->isPostgres === true) {
-			$sql = "INSERT INTO \"{$run->fullTableName}\" ({$run->quotedColumnList()}) VALUES " . $valuesClause;
-			$sql .= ' ON CONFLICT (_uuid) DO UPDATE SET ';
-		}
-
-		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run));
+		$sql = $this->upsertSql(run: $run, valuesClause: $valuesClause);
 
 		try {
 			$stmt = $this->sql->db->prepare($sql);
@@ -797,19 +866,54 @@ class MagicBulkHandler {
 				]
 			);
 		} catch (\Exception $e) {
-			$this->sql->logger->error(
-				message: '[MagicBulkHandler] UPSERT chunk failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'chunk' => $run->chunkNumber,
-					'table' => $run->tableName,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logUpsertFailure(run: $run, error: $e);
 			throw $e;
 		}//end try
 	}//end executeUpsertStatement()
+
+	/**
+	 * Log a failed upsert statement.
+	 *
+	 * @param MagicUpsertChunkRun $run   The chunk being upserted.
+	 * @param \Exception          $error The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logUpsertFailure(MagicUpsertChunkRun $run, \Exception $error): void {
+		$this->sql->logger->error(
+			message: '[MagicBulkHandler] UPSERT chunk failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'chunk' => $run->chunkNumber,
+				'table' => $run->tableName,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logUpsertFailure()
+
+	/**
+	 * The upsert statement of the chunk, in the dialect of its database.
+	 *
+	 * @param MagicUpsertChunkRun $run          The chunk being upserted.
+	 * @param string              $valuesClause The VALUES rows of the chunk.
+	 *
+	 * @return string The statement.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
+	 */
+	private function upsertSql(MagicUpsertChunkRun $run, string $valuesClause): string {
+		$sql = "INSERT INTO `{$run->fullTableName}` ({$run->quotedColumnList()}) VALUES " . $valuesClause;
+		$sql .= ' ON DUPLICATE KEY UPDATE ';
+		if ($run->isPostgres === true) {
+			$sql = "INSERT INTO \"{$run->fullTableName}\" ({$run->quotedColumnList()}) VALUES " . $valuesClause;
+			$sql .= ' ON CONFLICT (_uuid) DO UPDATE SET ';
+		}
+
+		return $sql . implode(', ', $this->buildUpsertUpdateClauses(run: $run));
+	}//end upsertSql()
 
 	/**
 	 * The SET clauses of the upsert's update half.
@@ -896,47 +1000,7 @@ class MagicBulkHandler {
 	 */
 	private function getTableColumns(string $tableName): array {
 		try {
-			$platform = $this->sql->db->getDatabasePlatform();
-			$isPostgres = $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-
-			// Get full table name with the configured database prefix.
-			$fullTableName = $this->getFullTableName(tableName: $tableName);
-			if (SqliteCatalogue::appliesTo(db: $this->sql->db) === true) {
-				return array_column((new SqliteCatalogue(db: $this->sql->db))->columns(fullTableName: $fullTableName), 'column_name');
-			}
-
-			// MySQL/MariaDB: use SHOW COLUMNS.
-			$sql = "SHOW COLUMNS FROM `$fullTableName`";
-			if ($isPostgres === true) {
-				// PostgreSQL: query information_schema with full table name.
-				$sql = "SELECT column_name
-                        FROM information_schema.columns
-                        WHERE table_name = ? AND table_schema = 'public'";
-			}
-
-			$stmt = $this->sql->db->prepare($sql);
-			// MySQL/MariaDB: SHOW COLUMNS doesn't need parameters.
-			$stmtParams = [];
-			if ($isPostgres === true) {
-				// PostgreSQL information_schema expects table name WITH prefix.
-				$stmtParams = [$fullTableName];
-			}
-
-			$stmt->execute($stmtParams);
-
-			$columns = [];
-			$row = $stmt->fetch();
-			while ($row !== false) {
-				$columnKey = 'Field';
-				if ($isPostgres === true) {
-					$columnKey = 'column_name';
-				}
-
-				$columns[] = $row[$columnKey];
-
-				$row = $stmt->fetch();
-			}
-
+			$columns = $this->readTableColumns(tableName: $tableName);
 			$this->sql->logger->debug(
 				message: '[MagicBulkHandler] Retrieved columns',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'columns' => $columns]
@@ -956,6 +1020,52 @@ class MagicBulkHandler {
 			return [];
 		}//end try
 	}//end getTableColumns()
+
+	/**
+	 * Read the column names of a table from the database catalogue.
+	 *
+	 * @param string $tableName The bare table name.
+	 *
+	 * @return array<int, mixed> The column names.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SqliteCatalogue::appliesTo is a pure platform check.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	private function readTableColumns(string $tableName): array {
+		$platform = $this->sql->db->getDatabasePlatform();
+		$isPostgres = $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+
+		// Get full table name with the configured database prefix.
+		$fullTableName = $this->getFullTableName(tableName: $tableName);
+		if (SqliteCatalogue::appliesTo(db: $this->sql->db) === true) {
+			return array_column((new SqliteCatalogue(db: $this->sql->db))->columns(fullTableName: $fullTableName), 'column_name');
+		}
+
+		// MySQL/MariaDB: SHOW COLUMNS, no parameters. PostgreSQL: information_schema, with the prefixed table name.
+		[$sql, $stmtParams, $columnKey] = match ($isPostgres) {
+			false => ["SHOW COLUMNS FROM `$fullTableName`", [], 'Field'],
+			true => [
+				"SELECT column_name
+                        FROM information_schema.columns
+                        WHERE table_name = ? AND table_schema = 'public'",
+				[$fullTableName],
+				'column_name',
+			],
+		};
+
+		$stmt = $this->sql->db->prepare($sql);
+		$stmt->execute($stmtParams);
+
+		$columns = [];
+		$row = $stmt->fetch();
+		while ($row !== false) {
+			$columns[] = $row[$columnKey];
+			$row = $stmt->fetch();
+		}
+
+		return $columns;
+	}//end readTableColumns()
 
 	/**
 	 * Format a datetime value to MySQL-compatible format
@@ -1053,18 +1163,8 @@ class MagicBulkHandler {
 			return 0;
 		}
 
-		$qb = $this->sql->db->getQueryBuilder();
-		$qb->delete($tableName)
-			->where($qb->expr()->eq('_register', $qb->createNamedParameter($table->register->getId(), IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('_schema', $qb->createNamedParameter($table->schema->getId(), IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->isNotNull('_expires'))
-			->andWhere($qb->expr()->lt('_expires', $qb->createFunction('NOW()')));
-
-		foreach (self::PURGE_KEEPING_COLUMNS as $keeping) {
-			if (in_array($keeping, $columns, true) === true) {
-				$qb->andWhere($qb->expr()->isNull($keeping));
-			}
-		}
+		$qb = $this->expiredRowsDelete(table: $table, tableName: $tableName);
+		$this->keepRowsWithValueIn(qb: $qb, columns: $columns);
 
 		$purged = $qb->executeStatement();
 		if ($purged > 0) {
@@ -1086,4 +1186,43 @@ class MagicBulkHandler {
 
 		return $purged;
 	}//end purgeExpiredRows()
+
+	/**
+	 * The DELETE of a register+schema table's rows whose `_expires` has passed, by the database clock.
+	 *
+	 * @param RegisterSchema $table     The register and schema whose rows are swept.
+	 * @param string         $tableName The bare (unprefixed) table name to sweep.
+	 *
+	 * @return IQueryBuilder The delete, ready for further conditions.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
+	 */
+	private function expiredRowsDelete(RegisterSchema $table, string $tableName): IQueryBuilder {
+		$qb = $this->sql->db->getQueryBuilder();
+		$qb->delete($tableName)
+			->where($qb->expr()->eq('_register', $qb->createNamedParameter($table->register->getId(), IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('_schema', $qb->createNamedParameter($table->schema->getId(), IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNotNull('_expires'))
+			->andWhere($qb->expr()->lt('_expires', $qb->createFunction('NOW()')));
+
+		return $qb;
+	}//end expiredRowsDelete()
+
+	/**
+	 * Keep every row with a value in one of the PURGE_KEEPING_COLUMNS the table has.
+	 *
+	 * @param IQueryBuilder     $qb      The delete.
+	 * @param array<int, mixed> $columns The columns of the table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
+	 */
+	private function keepRowsWithValueIn(IQueryBuilder $qb, array $columns): void {
+		foreach (self::PURGE_KEEPING_COLUMNS as $keeping) {
+			if (in_array($keeping, $columns, true) === true) {
+				$qb->andWhere($qb->expr()->isNull($keeping));
+			}
+		}
+	}//end keepRowsWithValueIn()
 }//end class
