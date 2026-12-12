@@ -255,7 +255,7 @@ its own fixed sentence.
 - **GIVEN** a maker who uploaded `eisen.pdf`, from which OpenRegister extracted text
 - **WHEN** buildiq calls `GET /index.php/apps/openregister/api/files/{fileId}/text` as that maker
 - **THEN** the answer is 200 with the text of the PDF in reading order and its chunk count
-- @e2e exclude {specified only; task 4.1 adds the Newman case}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: another user's file stays closed
 
