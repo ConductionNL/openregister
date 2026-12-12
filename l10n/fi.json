@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "MCP-päätepisteelle ei ole määritetty OAuth-valtuutuspalvelinta",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Lähetys hylätty: arkiston jäsentä \"%s\" ei voitu tarkistaa (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Lähetys hylätty: haittaohjelma löytyi kohteesta \"%s\" (%s)",
-        "No %s token provided": "%s-tunnusta ei annettu"
+        "No %s token provided": "%s-tunnusta ei annettu",
+        "Invalid export format: %s": "Virheellinen vientimuoto: %s",
+        "Failed to import configuration: %s": "Määrityksen tuonti epäonnistui: %s",
+        "Unknown link kind: %s.": "Tuntematon linkkityyppi: %s.",
+        "direction must be one of: %s": "direction on oltava jokin näistä: %s",
+        "Failed to export register: %s": "Rekisterin vienti epäonnistui: %s",
+        "Failed to generate import template: %s": "Tuontimallin luominen epäonnistui: %s",
+        "URL is not allowed: %s": "URL-osoite ei ole sallittu: %s",
+        "The view cannot be shared this way: %s": "Näkymää ei voi jakaa tällä tavalla: %s",
+        "You may not change these fields on this view: %s": "Et saa muuttaa näitä tämän näkymän kenttiä: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

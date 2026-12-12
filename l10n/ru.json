@@ -3875,7 +3875,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Для конечной точки MCP не настроен сервер авторизации OAuth",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Загрузка отклонена: не удалось проверить элемент архива «%s» (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Загрузка отклонена: в «%s» найдено вредоносное ПО (%s)",
-        "No %s token provided": "Токен %s не указан"
+        "No %s token provided": "Токен %s не указан",
+        "Invalid export format: %s": "Недопустимый формат экспорта: %s",
+        "Failed to import configuration: %s": "Не удалось импортировать конфигурацию: %s",
+        "Unknown link kind: %s.": "Неизвестный вид связи: %s.",
+        "direction must be one of: %s": "direction должен быть одним из: %s",
+        "Failed to export register: %s": "Не удалось экспортировать реестр: %s",
+        "Failed to generate import template: %s": "Не удалось создать шаблон импорта: %s",
+        "URL is not allowed: %s": "URL не разрешён: %s",
+        "The view cannot be shared this way: %s": "Этим представлением нельзя поделиться таким образом: %s",
+        "You may not change these fields on this view: %s": "Вы не можете изменять эти поля этого представления: %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

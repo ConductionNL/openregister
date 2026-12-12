@@ -3872,7 +3872,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Nu este configurat niciun server de autorizare OAuth pentru endpointul MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Încărcare refuzată: membrul arhivei „%s” nu a putut fi scanat (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Încărcare refuzată: malware găsit în „%s” (%s)",
-        "No %s token provided": "Nu a fost furnizat niciun token %s"
+        "No %s token provided": "Nu a fost furnizat niciun token %s",
+        "Invalid export format: %s": "Format de export nevalid: %s",
+        "Failed to import configuration: %s": "Configurația nu a putut fi importată: %s",
+        "Unknown link kind: %s.": "Tip de legătură necunoscut: %s.",
+        "direction must be one of: %s": "direction trebuie să fie una dintre: %s",
+        "Failed to export register: %s": "Registrul nu a putut fi exportat: %s",
+        "Failed to generate import template: %s": "Șablonul de import nu a putut fi generat: %s",
+        "URL is not allowed: %s": "URL-ul nu este permis: %s",
+        "The view cannot be shared this way: %s": "Vizualizarea nu poate fi partajată în acest mod: %s",
+        "You may not change these fields on this view: %s": "Nu puteți modifica aceste câmpuri ale acestei vizualizări: %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

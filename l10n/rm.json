@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Per il endpoint MCP n'è configurà nagin server d'autorisaziun OAuth",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Chargiada refusada: il commember da l'archiv «%s» n'ha betg pudì vegnir scannà (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Chargiada refusada: malware chattà en «%s» (%s)",
-        "No %s token provided": "Nagin token %s indicà"
+        "No %s token provided": "Nagin token %s indicà",
+        "Invalid export format: %s": "Format d'export nunvalid: %s",
+        "Failed to import configuration: %s": "Betg reussì dad importar la configuraziun: %s",
+        "Unknown link kind: %s.": "Gener da colliaziun nunenconuschent: %s.",
+        "direction must be one of: %s": "direction sto esser ina da: %s",
+        "Failed to export register: %s": "Betg reussì dad exportar il register: %s",
+        "Failed to generate import template: %s": "Betg reussì da generar il model d'import: %s",
+        "URL is not allowed: %s": "L'URL n'è betg permess: %s",
+        "The view cannot be shared this way: %s": "La vista na po betg vegnir partida uschia: %s",
+        "You may not change these fields on this view: %s": "Vus na pudais betg midar quests champs da questa vista: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

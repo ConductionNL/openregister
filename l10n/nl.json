@@ -4149,7 +4149,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Er is geen OAuth-autorisatieserver ingesteld voor het MCP-endpoint",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload geweigerd: archiefbestand \"%s\" kon niet worden gescand (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Upload geweigerd: malware gevonden in \"%s\" (%s)",
-        "No %s token provided": "Geen %s-token opgegeven"
+        "No %s token provided": "Geen %s-token opgegeven",
+        "Invalid export format: %s": "Ongeldig exportformaat: %s",
+        "Failed to import configuration: %s": "Configuratie importeren mislukt: %s",
+        "Unknown link kind: %s.": "Onbekende soort koppeling: %s.",
+        "direction must be one of: %s": "direction moet een van deze zijn: %s",
+        "Failed to export register: %s": "Register exporteren mislukt: %s",
+        "Failed to generate import template: %s": "Importsjabloon maken mislukt: %s",
+        "URL is not allowed: %s": "URL is niet toegestaan: %s",
+        "The view cannot be shared this way: %s": "De weergave kan niet zo worden gedeeld: %s",
+        "You may not change these fields on this view: %s": "Je mag deze velden van deze weergave niet wijzigen: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

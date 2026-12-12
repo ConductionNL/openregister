@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Няма конфигуриран OAuth сървър за оторизация за крайната точка на MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Качването е отказано: елементът от архива „%s“ не можа да бъде сканиран (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Качването е отказано: открит е зловреден софтуер в „%s“ (%s)",
-        "No %s token provided": "Не е подаден %s токен"
+        "No %s token provided": "Не е подаден %s токен",
+        "Invalid export format: %s": "Невалиден формат за експорт: %s",
+        "Failed to import configuration: %s": "Конфигурацията не можа да бъде импортирана: %s",
+        "Unknown link kind: %s.": "Непознат вид връзка: %s.",
+        "direction must be one of: %s": "direction трябва да е едно от: %s",
+        "Failed to export register: %s": "Регистърът не можа да бъде експортиран: %s",
+        "Failed to generate import template: %s": "Шаблонът за импорт не можа да бъде създаден: %s",
+        "URL is not allowed: %s": "URL адресът не е разрешен: %s",
+        "The view cannot be shared this way: %s": "Изгледът не може да бъде споделен по този начин: %s",
+        "You may not change these fields on this view: %s": "Не можете да променяте тези полета на този изглед: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

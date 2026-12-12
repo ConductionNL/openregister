@@ -3872,7 +3872,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "No hay ningún servidor de autorización OAuth configurado para el endpoint MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Subida rechazada: no se pudo analizar el miembro del archivo \"%s\" (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Subida rechazada: se encontró malware en \"%s\" (%s)",
-        "No %s token provided": "No se proporcionó ningún token de %s"
+        "No %s token provided": "No se proporcionó ningún token de %s",
+        "Invalid export format: %s": "Formato de exportación no válido: %s",
+        "Failed to import configuration: %s": "No se pudo importar la configuración: %s",
+        "Unknown link kind: %s.": "Tipo de vínculo desconocido: %s.",
+        "direction must be one of: %s": "direction debe ser uno de: %s",
+        "Failed to export register: %s": "No se pudo exportar el registro: %s",
+        "Failed to generate import template: %s": "No se pudo generar la plantilla de importación: %s",
+        "URL is not allowed: %s": "La URL no está permitida: %s",
+        "The view cannot be shared this way: %s": "La vista no se puede compartir de esta forma: %s",
+        "You may not change these fields on this view: %s": "No puede cambiar estos campos de esta vista: %s"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

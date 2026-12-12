@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Der er ikke konfigureret en OAuth-godkendelsesserver til MCP-endpointet",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upload afvist: arkivmedlemmet \"%s\" kunne ikke scannes (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Upload afvist: malware fundet i \"%s\" (%s)",
-        "No %s token provided": "Ingen %s-token angivet"
+        "No %s token provided": "Ingen %s-token angivet",
+        "Invalid export format: %s": "Ugyldigt eksportformat: %s",
+        "Failed to import configuration: %s": "Kunne ikke importere konfigurationen: %s",
+        "Unknown link kind: %s.": "Ukendt linktype: %s.",
+        "direction must be one of: %s": "direction skal være en af: %s",
+        "Failed to export register: %s": "Kunne ikke eksportere registret: %s",
+        "Failed to generate import template: %s": "Kunne ikke generere importskabelonen: %s",
+        "URL is not allowed: %s": "URL'en er ikke tilladt: %s",
+        "The view cannot be shared this way: %s": "Visningen kan ikke deles på denne måde: %s",
+        "You may not change these fields on this view: %s": "Du må ikke ændre disse felter i denne visning: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

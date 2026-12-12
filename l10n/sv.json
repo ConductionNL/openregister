@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Ingen OAuth-auktoriseringsserver är konfigurerad för MCP-slutpunkten",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Uppladdning nekad: arkivfilen \"%s\" kunde inte genomsökas (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Uppladdning nekad: skadlig kod hittades i \"%s\" (%s)",
-        "No %s token provided": "Ingen %s-token angavs"
+        "No %s token provided": "Ingen %s-token angavs",
+        "Invalid export format: %s": "Ogiltigt exportformat: %s",
+        "Failed to import configuration: %s": "Det gick inte att importera konfigurationen: %s",
+        "Unknown link kind: %s.": "Okänd länktyp: %s.",
+        "direction must be one of: %s": "direction måste vara en av: %s",
+        "Failed to export register: %s": "Det gick inte att exportera registret: %s",
+        "Failed to generate import template: %s": "Det gick inte att skapa importmallen: %s",
+        "URL is not allowed: %s": "URL:en är inte tillåten: %s",
+        "The view cannot be shared this way: %s": "Vyn kan inte delas på det här sättet: %s",
+        "You may not change these fields on this view: %s": "Du får inte ändra de här fälten i den här vyn: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

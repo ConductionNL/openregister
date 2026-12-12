@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "MCP uç noktası için yapılandırılmış bir OAuth yetkilendirme sunucusu yok",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Yükleme reddedildi: \"%s\" arşiv öğesi taranamadı (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Yükleme reddedildi: \"%s\" içinde kötü amaçlı yazılım bulundu (%s)",
-        "No %s token provided": "%s belirteci sağlanmadı"
+        "No %s token provided": "%s belirteci sağlanmadı",
+        "Invalid export format: %s": "Geçersiz dışa aktarma biçimi: %s",
+        "Failed to import configuration: %s": "Yapılandırma içe aktarılamadı: %s",
+        "Unknown link kind: %s.": "Bilinmeyen bağlantı türü: %s.",
+        "direction must be one of: %s": "direction şunlardan biri olmalıdır: %s",
+        "Failed to export register: %s": "Kayıt defteri dışa aktarılamadı: %s",
+        "Failed to generate import template: %s": "İçe aktarma şablonu oluşturulamadı: %s",
+        "URL is not allowed: %s": "URL'ye izin verilmiyor: %s",
+        "The view cannot be shared this way: %s": "Görünüm bu şekilde paylaşılamaz: %s",
+        "You may not change these fields on this view: %s": "Bu görünümün bu alanlarını değiştiremezsiniz: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

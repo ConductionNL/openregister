@@ -3872,7 +3872,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "За MCP крајњу тачку није подешен OAuth сервер за ауторизацију",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Отпремање одбијено: члан архиве „%s” није могуће скенирати (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Отпремање одбијено: пронађен злонамерни софтвер у „%s” (%s)",
-        "No %s token provided": "Није наведен %s токен"
+        "No %s token provided": "Није наведен %s токен",
+        "Invalid export format: %s": "Неважећи формат извоза: %s",
+        "Failed to import configuration: %s": "Увоз конфигурације није успео: %s",
+        "Unknown link kind: %s.": "Непозната врста везе: %s.",
+        "direction must be one of: %s": "direction мора бити једна од: %s",
+        "Failed to export register: %s": "Извоз регистра није успео: %s",
+        "Failed to generate import template: %s": "Прављење шаблона за увоз није успело: %s",
+        "URL is not allowed: %s": "URL није дозвољен: %s",
+        "The view cannot be shared this way: %s": "Приказ не може да се дели на овај начин: %s",
+        "You may not change these fields on this view: %s": "Не смете да мењате ова поља овог приказа: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {

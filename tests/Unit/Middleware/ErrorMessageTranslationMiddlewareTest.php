@@ -57,6 +57,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Object %s not found' => 'Object %s niet gevonden',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
+					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
+					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
 					'title' => 'titel',
 				];
@@ -153,6 +155,20 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out    = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => $longer], 400));
 		$this->assertSame($longer, $out->getData()['error']);
 	}//end testTheAreaFifteenTemplatesCarryTheirValue()
+
+	/**
+	 * A refusal that lists its values after a fixed sentence (#1904) reads Dutch with
+	 * the list kept as sent.
+	 *
+	 * @return void
+	 */
+	public function testAListedValueRefusalCarriesItsList(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Unknown link kind: foo, bar.'], 422));
+		$this->assertSame('Onbekende soort koppeling: foo, bar.', $out->getData()['error']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'You may not change these fields on this view: owner, isPublic'], 403));
+		$this->assertSame('Je mag deze velden van deze weergave niet wijzigen: owner, isPublic', $out->getData()['error']);
+	}//end testAListedValueRefusalCarriesItsList()
 
 	/**
 	 * A template that opens with its value (#1904 area 17) still reads Dutch, and a

@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "No hi ha cap servidor d'autorització OAuth configurat per al punt final MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Pujada rebutjada: no s'ha pogut analitzar el membre de l'arxiu \"%s\" (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Pujada rebutjada: s'ha trobat programari maliciós a \"%s\" (%s)",
-        "No %s token provided": "No s'ha proporcionat cap testimoni de %s"
+        "No %s token provided": "No s'ha proporcionat cap testimoni de %s",
+        "Invalid export format: %s": "Format d'exportació no vàlid: %s",
+        "Failed to import configuration: %s": "No s'ha pogut importar la configuració: %s",
+        "Unknown link kind: %s.": "Tipus d'enllaç desconegut: %s.",
+        "direction must be one of: %s": "direction ha de ser un de: %s",
+        "Failed to export register: %s": "No s'ha pogut exportar el registre: %s",
+        "Failed to generate import template: %s": "No s'ha pogut generar la plantilla d'importació: %s",
+        "URL is not allowed: %s": "L'URL no està permès: %s",
+        "The view cannot be shared this way: %s": "La vista no es pot compartir d'aquesta manera: %s",
+        "You may not change these fields on this view: %s": "No podeu canviar aquests camps d'aquesta vista: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

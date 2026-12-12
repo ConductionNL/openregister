@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Enginn OAuth-heimildaþjónn er stilltur fyrir MCP-endapunktinn",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Upphleðslu hafnað: ekki tókst að skanna safnhlutann „%s“ (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Upphleðslu hafnað: spilliforrit fannst í „%s“ (%s)",
-        "No %s token provided": "Ekkert %s-tákn var gefið upp"
+        "No %s token provided": "Ekkert %s-tákn var gefið upp",
+        "Invalid export format: %s": "Ógilt útflutningssnið: %s",
+        "Failed to import configuration: %s": "Ekki tókst að flytja inn stillingu: %s",
+        "Unknown link kind: %s.": "Óþekkt tegund tengingar: %s.",
+        "direction must be one of: %s": "direction verður að vera eitt af: %s",
+        "Failed to export register: %s": "Ekki tókst að flytja út skrá: %s",
+        "Failed to generate import template: %s": "Ekki tókst að búa til innflutningssniðmát: %s",
+        "URL is not allowed: %s": "Slóðin er ekki leyfð: %s",
+        "The view cannot be shared this way: %s": "Ekki er hægt að deila sýninni á þennan hátt: %s",
+        "You may not change these fields on this view: %s": "Þú mátt ekki breyta þessum svæðum í þessari sýn: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

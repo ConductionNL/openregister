@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Δεν έχει ρυθμιστεί διακομιστής εξουσιοδότησης OAuth για το τελικό σημείο MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Η μεταφόρτωση απορρίφθηκε: το μέλος του αρχείου «%s» δεν ήταν δυνατό να σαρωθεί (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Η μεταφόρτωση απορρίφθηκε: βρέθηκε κακόβουλο λογισμικό στο «%s» (%s)",
-        "No %s token provided": "Δεν δόθηκε διακριτικό %s"
+        "No %s token provided": "Δεν δόθηκε διακριτικό %s",
+        "Invalid export format: %s": "Μη έγκυρη μορφή εξαγωγής: %s",
+        "Failed to import configuration: %s": "Αποτυχία εισαγωγής της ρύθμισης παραμέτρων: %s",
+        "Unknown link kind: %s.": "Άγνωστο είδος σύνδεσης: %s.",
+        "direction must be one of: %s": "Το direction πρέπει να είναι ένα από: %s",
+        "Failed to export register: %s": "Αποτυχία εξαγωγής του μητρώου: %s",
+        "Failed to generate import template: %s": "Αποτυχία δημιουργίας προτύπου εισαγωγής: %s",
+        "URL is not allowed: %s": "Η διεύθυνση URL δεν επιτρέπεται: %s",
+        "The view cannot be shared this way: %s": "Η προβολή δεν μπορεί να κοινοποιηθεί με αυτόν τον τρόπο: %s",
+        "You may not change these fields on this view: %s": "Δεν μπορείτε να αλλάξετε αυτά τα πεδία αυτής της προβολής: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

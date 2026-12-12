@@ -3872,7 +3872,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "MCP galapunktam nav konfigurēts OAuth autorizācijas serveris",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Augšupielāde noraidīta: arhīva dalībnieku \"%s\" nevarēja skenēt (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Augšupielāde noraidīta: failā \"%s\" atrasta ļaunprogrammatūra (%s)",
-        "No %s token provided": "Nav norādīts %s marķieris"
+        "No %s token provided": "Nav norādīts %s marķieris",
+        "Invalid export format: %s": "Nederīgs eksporta formāts: %s",
+        "Failed to import configuration: %s": "Neizdevās importēt konfigurāciju: %s",
+        "Unknown link kind: %s.": "Nezināms saites veids: %s.",
+        "direction must be one of: %s": "direction jābūt vienai no: %s",
+        "Failed to export register: %s": "Neizdevās eksportēt reģistru: %s",
+        "Failed to generate import template: %s": "Neizdevās izveidot importa veidni: %s",
+        "URL is not allowed: %s": "URL nav atļauts: %s",
+        "The view cannot be shared this way: %s": "Skatu nevar kopīgot šādā veidā: %s",
+        "You may not change these fields on this view: %s": "Jūs nedrīkstat mainīt šos šī skata laukus: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

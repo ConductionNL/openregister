@@ -3869,7 +3869,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "Nuk është konfiguruar asnjë server autorizimi OAuth për pikën fundore MCP",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Ngarkimi u refuzua: anëtari i arkivit \"%s\" nuk mund të skanohej (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Ngarkimi u refuzua: u gjet malware në \"%s\" (%s)",
-        "No %s token provided": "Nuk u dha asnjë token %s"
+        "No %s token provided": "Nuk u dha asnjë token %s",
+        "Invalid export format: %s": "Format eksporti i pavlefshëm: %s",
+        "Failed to import configuration: %s": "Konfigurimi nuk u importua dot: %s",
+        "Unknown link kind: %s.": "Lloj lidhjeje i panjohur: %s.",
+        "direction must be one of: %s": "direction duhet të jetë një nga: %s",
+        "Failed to export register: %s": "Regjistri nuk u eksportua dot: %s",
+        "Failed to generate import template: %s": "Shablloni i importit nuk u krijua dot: %s",
+        "URL is not allowed: %s": "URL-ja nuk lejohet: %s",
+        "The view cannot be shared this way: %s": "Pamja nuk mund të ndahet në këtë mënyrë: %s",
+        "You may not change these fields on this view: %s": "Nuk mund t'i ndryshoni këto fusha të kësaj pamjeje: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

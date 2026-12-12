@@ -3872,7 +3872,16 @@
         "No OAuth authorization server is configured for the MCP endpoint": "MCP galiniam taškui nesukonfigūruotas joks OAuth autorizacijos serveris",
         "Upload refused: archive member \"%s\" could not be scanned (%s)": "Įkėlimas atmestas: archyvo nario „%s“ nepavyko nuskaityti (%s)",
         "Upload refused: malware found in \"%s\" (%s)": "Įkėlimas atmestas: faile „%s“ rasta kenkėjiška programa (%s)",
-        "No %s token provided": "Nepateiktas %s prieigos raktas"
+        "No %s token provided": "Nepateiktas %s prieigos raktas",
+        "Invalid export format: %s": "Neteisingas eksporto formatas: %s",
+        "Failed to import configuration: %s": "Nepavyko importuoti konfigūracijos: %s",
+        "Unknown link kind: %s.": "Nežinoma nuorodos rūšis: %s.",
+        "direction must be one of: %s": "direction turi būti viena iš: %s",
+        "Failed to export register: %s": "Nepavyko eksportuoti registro: %s",
+        "Failed to generate import template: %s": "Nepavyko sugeneruoti importo šablono: %s",
+        "URL is not allowed: %s": "URL neleidžiamas: %s",
+        "The view cannot be shared this way: %s": "Šio rodinio negalima bendrinti šiuo būdu: %s",
+        "You may not change these fields on this view: %s": "Negalite keisti šių šio rodinio laukų: %s"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
     "plurals": {
