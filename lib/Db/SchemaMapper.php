@@ -1032,13 +1032,15 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$result = $qb->executeQuery();
+		$rows   = [];
 		if ($first === true) {
-			$row  = $result->fetch();
-			$rows = [];
+			$row = $result->fetch();
 			if (is_array($row) === true) {
 				$rows = [$row];
 			}
-		} else {
+		}
+
+		if ($first === false) {
 			$rows = $result->fetchAll();
 		}
 

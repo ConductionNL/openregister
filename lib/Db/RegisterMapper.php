@@ -393,6 +393,8 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @return Register|null The register, or null when there is none.
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) queryKey() is a pure function of the query; there is nothing to inject.
 	 */
 	private function lookupRegister(IQueryBuilder $qb): ?Register {
 		$key    = MagicCatalogueCache::queryKey(qb: $qb);
