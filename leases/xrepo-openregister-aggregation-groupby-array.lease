@@ -1,0 +1,5 @@
+lane: ovf-c1
+change: cov-pw-n9 13:59Z NOTE aggregation groupBy array property
+branch: app-lane/ovf-c1/aggregation-groupby-array
+since: 2026-12-12T14:34:06Z
+expires: 120
