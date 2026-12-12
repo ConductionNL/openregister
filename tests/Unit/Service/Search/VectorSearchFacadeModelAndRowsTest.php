@@ -15,7 +15,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,12 +28,12 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 	/**
 	 * A facade over the given settings and filter.
 	 *
-	 * @param SettingsServiceInterface $settings The settings
+	 * @param AppSettingsInterface $settings The settings
 	 * @param VectorResultFilter|null  $filter   The result filter
 	 *
 	 * @return VectorSearchFacade
 	 */
-	private function facade(SettingsServiceInterface $settings, ?VectorResultFilter $filter=null): VectorSearchFacade {
+	private function facade(AppSettingsInterface $settings, ?VectorResultFilter $filter=null): VectorSearchFacade {
 		return new VectorSearchFacade(
 			$this->createMock(VectorizationServiceInterface::class),
 			($filter ?? $this->createMock(VectorResultFilter::class)),
@@ -49,7 +49,7 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOllamaNamesItsModel(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['enabled' => true, 'embeddingProvider' => 'ollama', 'ollamaConfig' => ['model' => 'mxbai-embed-large']]);
 
 		$this->assertSame('ollama:mxbai-embed-large', $this->facade($settings)->embeddingModelId());
@@ -61,7 +61,7 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownProviderUsesTheDefaultModel(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['enabled' => true, 'embeddingProvider' => 'mistral']);
 
 		$this->assertSame('mistral:text-embedding-ada-002', $this->facade($settings)->embeddingModelId());
@@ -73,7 +73,7 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettingsFailingAfterTheAvailabilityCheckGiveNoModel(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->expects($this->exactly(2))->method('getLLMSettingsOnly')->willReturnOnConsecutiveCalls(
 			['enabled' => true, 'embeddingProvider' => 'openai'],
 			$this->throwException(new RuntimeException('settings gone'))
@@ -94,7 +94,7 @@ final class VectorSearchFacadeModelAndRowsTest extends TestCase {
 		$filter->method('readable')->willReturnArgument(0);
 
 		$rows = (new \ReflectionMethod(VectorSearchFacade::class, 'rows'))
-			->invoke($this->facade($this->createMock(SettingsServiceInterface::class), $filter), [$hit], [], 10, 'similarity');
+			->invoke($this->facade($this->createMock(AppSettingsInterface::class), $filter), [$hit], [], 10, 'similarity');
 
 		$this->assertSame(
 			[['entity_id' => 4, 'entity_type' => 'object', 'chunk_text' => 'tekst', 'similarity' => 0.75, 'metadata' => []]],

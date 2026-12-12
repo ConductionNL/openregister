@@ -21,10 +21,10 @@ namespace OCA\OpenRegister\Search\Service;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,14 +36,14 @@ class DashboardSizes {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface      $objectMapper     Object mapper.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper.
+	 * @param MagicTableResaveInterface $objectMapper     Every magic table and the object re-save (Core port).
+	 * @param AuditTrailResaveInterface $auditTrailMapper The audit trail rows and their re-save (Core port).
 	 * @param RegisterSchemaLookup      $lookup           Resolves registers and schemas.
 	 * @param LoggerInterface           $logger           Logger.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly MagicTableResaveInterface $objectMapper,
+		private readonly AuditTrailResaveInterface $auditTrailMapper,
 		private readonly RegisterSchemaLookup $lookup,
 		private readonly LoggerInterface $logger,
 	) {

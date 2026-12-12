@@ -5711,3 +5711,5 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/MagicTableResaveInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/AuditTrailResaveInterface.php,,Kernel,,,,,Kernel

@@ -37,7 +37,7 @@ use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,7 +66,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 	private ChunkMapperInterface&MockObject $chunks;
 
-	private SettingsServiceInterface&MockObject $settings;
+	private AppSettingsInterface&MockObject $settings;
 
 	private ViewService&MockObject $views;
 
@@ -76,7 +76,7 @@ class VectorSearchFacadeTest extends TestCase {
 		parent::setUp();
 		$this->vectors = $this->createMock(VectorizationServiceInterface::class);
 		$this->chunks = $this->createMock(ChunkMapperInterface::class);
-		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->settings = $this->createMock(AppSettingsInterface::class);
 		$this->views = $this->createMock(ViewService::class);
 
 		$alice = $this->createMock(IUser::class);
