@@ -43,3 +43,4 @@
 - 2026-12-12T13:16:20Z (PR watcher) coordinator merged nextcloud-vue#3526 (destructive menu item ink) at 12:53Z. All PRs of this run merged.
 - 2026-12-12T13:40:00Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE (only gallery 6 stable release parked). Taking launchpad grid-layout-placement:192 red (add height 2 vs 4), lease lp-e2e-grid-layout-placement-height
 - 2026-12-12T13:48:37Z MERGED launchpad#4250 (0f0459ef, main, [skip ci]): grid-layout-placement e2e adds a Text widget (4x4 default) instead of a Label (2 rows since #4223); live NC34 sqlite + OR main: 1 red/5 not run before, 6/6 after
+- 2026-12-12T13:52:00Z PR nextcloud-vue#3529 (form-field invalid borders + look-board error tints/edges from --color-element-error; Refs #2208) MERGE PLEASE queued. Commented on #2208 (SudoThijn): dialog danger fill fixed by #3286, rest in #3529
