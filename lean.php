@@ -148,14 +148,13 @@ if ($openRegisterLeanPreflight === null
 			LeanBoot::registerForWrite();
 		} else if ($openRegisterLeanMinimal === true) {
 			LeanBoot::registerMinimal(planApps: $openRegisterLeanPlan['apps']);
-			LeanBoot::loadAuthenticationApps();
 		}
 
 		if ($openRegisterLeanMinimal === true) {
 			$openRegisterLeanAppMgr->loadApp('openregister');
 			// Every listener of an OpenRegister event the full stack has must be there, else the full stack answers.
 			$openRegisterLeanMinimal = LeanMinimalPlan::counts(
-				dispatcher: \OCP\Server::get(\OCP\EventDispatcher\IEventDispatcher::class)
+				dispatcher: LeanBoot::container()->get(\OCP\EventDispatcher\IEventDispatcher::class)
 			) === $openRegisterLeanPlan['counts'];
 		}
 

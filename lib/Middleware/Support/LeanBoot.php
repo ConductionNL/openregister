@@ -234,9 +234,10 @@ final class LeanBoot {
 	}//end container()
 
 	/**
-	 * Register core, OpenRegister, the authentication apps and the plan's apps, set up the user backends and
-	 * send the security headers: the rest of the minimal boot of a read, once the checks after
-	 * {@see self::boot()} passed. No session is started: the server keeps its in-memory one.
+	 * Register core, OpenRegister, the authentication apps and the plan's apps, set up the user backends, send
+	 * the security headers and load (boot) the authentication apps, as the normal stack does before it
+	 * authenticates anyone: the rest of the minimal boot of a read, once the checks after {@see self::boot()}
+	 * passed. No session is started: the server keeps its in-memory one.
 	 *
 	 * @param list<string> $planApps The apps that listen to an OpenRegister event ({@see LeanMinimalPlan}).
 	 *
@@ -247,7 +248,12 @@ final class LeanBoot {
 	public static function registerMinimal(array $planApps=[]): void {
 		self::register(apps: [...self::minimalApps(), ...$planApps]);
 		self::setUpUserBackends();
-		self::sendSecurityHeaders();
+		self::inOc(
+			closure: static function (): void {
+				static::addSecurityHeaders();
+			}
+		);
+		self::container()->get(\OCP\App\IAppManager::class)->loadApps(types: ['authentication']);
 	}//end registerMinimal()
 
 	/**
@@ -263,31 +269,18 @@ final class LeanBoot {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
 		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
 		self::completeHooks();
-		self::sendSecurityHeaders();
-		$appManager->loadApps(types: ['authentication']);
-		$appManager->loadApps(types: ['filesystem', 'logging']);
-	}//end registerForWrite()
-
-	/**
-	 * The security headers `OC::init()` sends.
-	 *
-	 * @return void
-	 */
-	private static function sendSecurityHeaders(): void {
-		if (self::once(step: 'headers') === false) {
-			return;
-		}
-
 		self::inOc(
 			closure: static function (): void {
 				static::addSecurityHeaders();
 			}
 		);
-	}//end sendSecurityHeaders()
+		$appManager->loadApps(types: ['authentication']);
+		$appManager->loadApps(types: ['filesystem', 'logging']);
+	}//end registerForWrite()
 
 	/**
 	 * Whether a boot step runs for the first time in this request; marks it done. A fallback to the full
-	 * stack after a minimal boot then does not register a backend, hook or header twice.
+	 * stack after a minimal boot then does not register a backend or hook twice.
 	 *
 	 * @param string $step The step name.
 	 *
@@ -333,18 +326,6 @@ final class LeanBoot {
 		self::container()->get(\OCP\IGroupManager::class)->addBackend(backend: new GroupDatabase());
 		\OC_User::setupBackends();
 	}//end setUpUserBackends()
-
-	/**
-	 * Load (boot) the authentication apps {@see self::registerMinimal()} registered, as the normal stack
-	 * does before it authenticates anyone.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function loadAuthenticationApps(): void {
-		self::container()->get(\OCP\App\IAppManager::class)->loadApps(types: ['authentication']);
-	}//end loadAuthenticationApps()
 
 	/**
 	 * After {@see self::boot()}: run the rest of `OC::init()` and let `OC::handleRequest()` answer.
@@ -397,10 +378,17 @@ final class LeanBoot {
 	 * @return void
 	 */
 	private static function completeHooks(): void {
-		if (self::once(step: 'hooks') === false) {
-			return;
+		if (self::once(step: 'hooks') === true) {
+			self::registerHooks();
 		}
+	}//end completeHooks()
 
+	/**
+	 * Register the hooks of `OC::init()`, once ({@see self::completeHooks()}).
+	 *
+	 * @return void
+	 */
+	private static function registerHooks(): void {
 		$systemConfig = self::container()->get(SystemConfig::class);
 		\OCP\Util::connectHook(
 			signalClass: '\OCA\Files_Sharing\API\Server2Server',
@@ -412,7 +400,7 @@ final class LeanBoot {
 		\OC::registerCleanupHooks(systemConfig: $systemConfig);
 		\OC::registerShareHooks(systemConfig: $systemConfig);
 		self::inOc(closure: self::privateHooks());
-	}//end completeHooks()
+	}//end registerHooks()
 
 	/**
 	 * The hooks `OC::init()` registers through its private methods, as a closure to run in `OC`'s scope.

@@ -61,6 +61,8 @@ final class LeanMinimalPlan {
 	 * @param array<string, string> $appVersions Enabled app id to installed version.
 	 *
 	 * @return string The key.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function key(array $appVersions): string {
 		ksort($appVersions);
@@ -73,6 +75,8 @@ final class LeanMinimalPlan {
 	 * @param IEventDispatcher $dispatcher The dispatcher.
 	 *
 	 * @return array<string, int>|null Event class to count, sorted; null when the dispatcher cannot be read.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function counts(IEventDispatcher $dispatcher): ?array {
 		$listeners = self::listeners(dispatcher: $dispatcher);
@@ -92,6 +96,8 @@ final class LeanMinimalPlan {
 	 * @param array<string, string> $namespaceApps App namespace (the part after OCA\) to app id.
 	 *
 	 * @return array{apps: list<string>, counts: array<string, int>}|null Null when an owner is no known app.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function capture(IEventDispatcher $dispatcher, array $namespaceApps): ?array {
 		$listeners = self::listeners(dispatcher: $dispatcher);
@@ -121,7 +127,7 @@ final class LeanMinimalPlan {
 
 		$own = [];
 		foreach ($dispatcher->getSymfonyDispatcher()->getListeners() as $event => $listeners) {
-			if (str_starts_with((string)$event, self::OWN_NAMESPACE) === true && $listeners !== []) {
+			if (self::ownListened(event: (string)$event, listeners: $listeners) === true) {
 				$own[(string)$event] = array_values($listeners);
 			}
 		}
@@ -130,11 +136,25 @@ final class LeanMinimalPlan {
 	}//end listeners()
 
 	/**
+	 * Whether an event is OpenRegister's and has a listener.
+	 *
+	 * @param string $event     The event name.
+	 * @param array  $listeners Its listeners.
+	 *
+	 * @return bool True for an OpenRegister event with at least one listener.
+	 */
+	private static function ownListened(string $event, array $listeners): bool {
+		return str_starts_with($event, self::OWN_NAMESPACE) === true && $listeners !== [];
+	}//end ownListened()
+
+	/**
 	 * The owner classes of the listeners that are not OpenRegister's own.
 	 *
 	 * @param array<string, list<mixed>> $listeners Event class to listeners.
 	 *
 	 * @return list<string> Owner class names, one entry per listener.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LeanListenerManifest::owner() is a pure helper.
 	 */
 	private static function foreignOwners(array $listeners): array {
 		$owners = [];
@@ -155,6 +175,8 @@ final class LeanMinimalPlan {
 	 * @param array<string, string> $namespaceApps App namespace to app id.
 	 *
 	 * @return list<string>|null Sorted app ids; null when an owner is not an enabled app's class.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function ownerApps(array $owners, array $namespaceApps): ?array {
 		$apps = [];
@@ -179,10 +201,12 @@ final class LeanMinimalPlan {
 	 * @param array<string, string> $namespaceApps App namespace to app id.
 	 *
 	 * @return string|null The app id.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function appOf(string $owner, array $namespaceApps): ?string {
 		$owner = ltrim($owner, '\\');
-		if (str_starts_with($owner, 'OC\\') === true || str_starts_with($owner, 'OCP\\') === true) {
+		if (self::isCore(owner: $owner) === true) {
 			return 'core';
 		}
 
@@ -195,12 +219,25 @@ final class LeanMinimalPlan {
 	}//end appOf()
 
 	/**
+	 * Whether a class is Nextcloud's own.
+	 *
+	 * @param string $owner The class name, without a leading backslash.
+	 *
+	 * @return bool True for OC\ and OCP\ classes.
+	 */
+	private static function isCore(string $owner): bool {
+		return str_starts_with($owner, 'OC\\') === true || str_starts_with($owner, 'OCP\\') === true;
+	}//end isCore()
+
+	/**
 	 * Keep a plan, unless the same one is there already.
 	 *
 	 * @param string                                                  $key  The instance-state key.
 	 * @param array{apps: list<string>, counts: array<string, int>} $plan The plan.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function record(string $key, array $plan): void {
 		if ($this->cache->get($key) === $plan) {
@@ -216,15 +253,28 @@ final class LeanMinimalPlan {
 	 * @param string $key The instance-state key.
 	 *
 	 * @return array{apps: list<string>, counts: array<string, int>}|null The plan.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function plan(string $key): ?array {
 		$plan = $this->cache->get($key);
-		if (is_array($plan) === false || is_array($plan['apps'] ?? null) === false || is_array($plan['counts'] ?? null) === false) {
+		if (self::wellFormed(plan: $plan) === false) {
 			return null;
 		}
 
 		return ['apps' => array_values(array_map('strval', $plan['apps'])), 'counts' => $plan['counts']];
 	}//end plan()
+
+	/**
+	 * Whether a cached value has the shape of a plan.
+	 *
+	 * @param mixed $plan The cached value.
+	 *
+	 * @return bool True for an array with an apps list and a counts map.
+	 */
+	private static function wellFormed(mixed $plan): bool {
+		return is_array($plan) === true && is_array($plan['apps'] ?? null) === true && is_array($plan['counts'] ?? null) === true;
+	}//end wellFormed()
 
 	/**
 	 * Whether a recorded plan still holds: its counts are the same and nothing in it changed since.
@@ -233,6 +283,8 @@ final class LeanMinimalPlan {
 	 * @param array  $counts The counts a request has now.
 	 *
 	 * @return bool True when a plan with these counts is recorded.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public function holds(string $key, array $counts): bool {
 		return ($this->plan(key: $key)['counts'] ?? null) === $counts;

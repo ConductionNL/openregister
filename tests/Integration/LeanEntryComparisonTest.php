@@ -149,6 +149,8 @@ class LeanEntryComparisonTest extends TestCase {
 
 		if ($body !== null) {
 			$headers[] = 'Content-Type: application/json';
+			// A JWT write passes Nextcloud's CSRF check only as an OCS request, on both entry points.
+			$headers[] = 'OCS-APIRequest: true';
 		}
 
 		$received = [];
