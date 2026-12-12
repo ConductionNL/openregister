@@ -457,7 +457,7 @@ Controller/Support/ConfigurationsControllerServices.php,16,Controller,Configurat
 Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/ContactsControllerServices.php,0,,Integrations
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
-Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
+Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Core
 Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
 Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
 Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
@@ -3283,7 +3283,6 @@ Service/Rbac/ClearanceResolver.php,97,Service,Access,Access/Service/Rbac/Clearan
 Service/Rbac/SecondFactorReadGate.php,248,Service,Access,Access/Service/Rbac/SecondFactorReadGate.php,0,,Core
 Service/Rbac/CrossOrganisationMarkerChange.php,46,Service,Access,Access/Service/Rbac/CrossOrganisationMarkerChange.php,0,393,Core
 Service/Rbac/DefinitionWriteRights.php,34,Service,Access,Access/Service/Rbac/DefinitionWriteRights.php,0,433,Core
-Service/Rbac/DefinitionWriteRightsInterface.php,,Service,,,,,Kernel
 Service/Rbac/DenyEnforcementMode.php,59,Service,Access,Access/Service/Rbac/DenyEnforcementMode.php,0,356,Core
 Service/Rbac/DenyEntryMatcher.php,60,Service,Access,Access/Service/Rbac/DenyEntryMatcher.php,0,,Core
 Service/Rbac/DenyResolver.php,190,Service,Access,Access/Service/Rbac/DenyResolver.php,0,130,Core
@@ -4036,7 +4035,7 @@ Db/HandoffQueueEntryMapperInterface.php,,Db,,,,,Integrations
 Db/ImportPreviewFinderInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewMapperInterface.php,,Db,,,,,Configuration
 Db/ImportPreviewRowMapperInterface.php,,Db,,,,,Configuration
-Db/Integration/IntegrationIdIndexInterface.php,,Db,,,,,Kernel
+Db/Integration/IntegrationIdIndexInterface.php,,Db,,,,,Core
 Db/JobRun/JobRunFieldTypes.php,,Db,,,,,Configuration
 Db/JobRunFilter.php,,Db,,,,,Configuration
 Db/JobRunMapperInterface.php,,Db,,,,,Configuration
@@ -4264,7 +4263,7 @@ Service/CauseFrame.php,,Service,,,,,Core
 Service/CollectiveLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CollectivePageDraft.php,,Service,,,,,Integrations
 Service/ConditionUserResolvers.php,,Service,,,,,Core
-Service/ConfigLookup.php,,Service,,,,,Kernel
+Service/ConfigLookup.php,,Service,,,,,Core
 Service/ConfigurationTransferInterface.php,,Service,,,,,Configuration
 Service/ConfigurationUpdateNotice.php,,Service,,,,,Configuration
 Service/ContactCardRef.php,,Service,,,,,Integrations
