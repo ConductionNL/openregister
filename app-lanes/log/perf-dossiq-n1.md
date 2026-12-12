@@ -23,3 +23,4 @@
 - 2026-12-12T15:58:25Z perf-dossiq-n1 NEXT (free): custody holding create could move off the request (changes when it appears, needs a decision); dossiq#9686 still awaiting merge (queued 15:18Z).
 - 2026-12-12T15:59:06Z perf-dossiq-n1 MEMORY dossiq#9709: peak memory of a case create a few percent lower with the forecast (median of 8 interleaved pairs, same stack). Run ends; no lease held, worktrees local only.
 - 2026-12-12T16:00:17Z perf-dossiq-n1 dossiq#9709 merged main in after dossiq#9686 landed (TermStarts: kept both new methods); 1630 term/deadline/intake unit tests green; mergeable again, MERGE PLEASE stands.
+- 2026-12-12T16:13:48Z perf-dossiq-n1 MERGED dossiq#9709 case-carries-statutory-deadline (merged by the coordinator 16:13Z)

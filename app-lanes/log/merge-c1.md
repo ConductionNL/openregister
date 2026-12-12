@@ -3,3 +3,4 @@
 - 2026-12-12T14:30:59Z merge-c1 merged openregister#15110 opencatalogi#3693 planninq#1562 thematiq#3303 [skip ci]
 - 2026-12-12T14:37:18Z merge-c1 merged openregister #15102 #15120-#15131 #15135 #15142 #15144 [skip ci]
 - 2026-12-12T14:45:40Z merge-c1 merged nextcloud-vue#3531 thematiq#3305 planninq#1568 #1569; run total 26; lease released [skip ci]
+- 2026-12-12T16:17:52Z merge-c1 lease held by session-20261212T151708-18d61ac2 (taken 15:17:21Z, last write 15:53Z, expires 17:17Z); ended without work [skip ci]
