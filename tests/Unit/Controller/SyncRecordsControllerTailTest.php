@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(SyncRecordsController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SyncQueueFilter::class)]
 final class SyncRecordsControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheAdministratorCheckReadsTheQueueAsANonAdministrator(): void {

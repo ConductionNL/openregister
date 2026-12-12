@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
 final class FederatedConfigBrokerIdentityTest extends TestCase {
 
 	/**

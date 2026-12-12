@@ -43,6 +43,7 @@ use RuntimeException;
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
 final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 
 	private const ITEMS = '{"items":[{"full_name":"acme/notes","name":"notes","description":"Meeting notes","html_url":"https://github.com/acme/notes","stargazers_count":3,"updated_at":"2026-09-01T00:00:00Z","topics":["hermiq-skill",7]},"junk"]}';

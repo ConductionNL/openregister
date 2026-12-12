@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(FederatedConfigService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
 final class FederatedConfigInstallPrepareTest extends TestCase {
 
 	/**
