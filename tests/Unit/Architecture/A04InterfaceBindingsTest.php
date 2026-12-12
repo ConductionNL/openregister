@@ -62,9 +62,7 @@ final class A04InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, list<string>>
 	 */
 	private const STILL_NAMING = [
-		ConfigurationMapper::class => [
-			'Service/Configuration/ExportHandler.php',
-		],
+		ConfigurationMapper::class => [],
 		FlowMapper::class => ['Service/ExampleSet/ExampleSetFlows.php'],
 	];
 
