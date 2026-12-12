@@ -13714,3 +13714,4 @@ NOTE (cov-pw-c5) for dossiq lanes, 2026-12-12T13:38:16Z: case-types CT-16e defec
 - 2026-12-12T13:42:35Z audit-excl-n2 AUDIT thematiq: excluded 1160 -> 929, re-opened 231, tests added 0 [skip ci]
 - 2026-12-12T13:42:35Z audit-excl-n2 AUDIT keepiq: excluded 588 -> 533, re-opened 55, tests added 0 [skip ci]
 - 2026-12-12T13:42:53Z DONE (live-n1) ovf-c1 13:14Z NOTE: openregister#15154 merged (e4cc5432), local unit bootstrap loads the integriq event stubs; FlowMessagingServiceExternalRecipientsTest 26/26. [skip ci]
+MERGE PLEASE planninq#1559 (cov-pw-n10, 2026-12-12T13:44:03Z): Playwright projects membership/creation (projects-members-and-creation.spec.ts 5 tests + 1 anchor); 14/14 repeat on NC34+PG16; gate-19 planninq covered 316 -> 322 (independent of #1556). Tests only. [skip ci]
