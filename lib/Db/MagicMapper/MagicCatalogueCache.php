@@ -23,9 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use Psr\Container\ContainerInterface;
 
 /**
  * Catalogue answers (a table exists, its column names and types, its decimal
@@ -45,6 +48,10 @@ use OCP\IMemcache;
  * key, so the migrations of an upgrade start from an empty cache. TTL bounds
  * whatever a change outside OpenRegister leaves behind, matching the
  * MagicMapper::TABLE_CACHE_TIMEOUT the process caches already use.
+ *
+ * The register and schema mappers keep their lookup answers here too, keyed
+ * by the lookup query itself (see queryKey()); a register or schema write
+ * calls bump() the same way.
  *
  * Without a local and a distributed cache every call is a miss and nothing is
  * stored, which is exactly the behaviour before this cache existed.
@@ -129,6 +136,46 @@ final class MagicCatalogueCache {
 			enabled: ($factory->isLocalCacheAvailable() === true && $factory->isAvailable() === true)
 		);
 	}//end fromFactory()
+
+	/**
+	 * Build the cache from the server container; a disabled cache when it has no cache factory.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 * @param IAppConfig         $appConfig The app config, for the installed version.
+	 *
+	 * @return self The cache.
+	 */
+	public static function fromContainer(ContainerInterface $container, IAppConfig $appConfig): self {
+		try {
+			$factory = $container->get(ICacheFactory::class);
+			if ($factory instanceof ICacheFactory === true) {
+				$version = $appConfig->getValueString('openregister', 'installed_version', '');
+				return self::fromFactory(factory: $factory, version: $version);
+			}
+		} catch (\Throwable $e) {
+			// No cache: every lookup goes to the database, as it did before.
+			return new self(local: null, shared: null);
+		}
+
+		return new self(local: null, shared: null);
+	}//end fromContainer()
+
+	/**
+	 * The key of a query's answer: a hash of its SQL, parameters and parameter types.
+	 *
+	 * Everything that decides the answer (filters included) is in the query, so
+	 * two callers share an entry only when they would run the very same query.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return string The key.
+	 */
+	public static function queryKey(IQueryBuilder $qb): string {
+		return hash(
+			algo: 'xxh128',
+			data: $qb->getSQL()."\n".json_encode($qb->getParameters())."\n".json_encode($qb->getParameterTypes())
+		);
+	}//end queryKey()
 
 	/**
 	 * Whether entries are kept at all.
