@@ -8,15 +8,44 @@ It is off by default and needs two things: a web-server rule and a switch.
 
 ## 1. Route the lean URLs to `lean.php`
 
-Only paths below `/apps/openregister/api/v2/objects/` go to the lean entry point. Everything else stays as it
-is. Adjust the path if your apps live in another apps directory (for example `custom_apps`).
+Only paths below `/apps/openregister/api/v2/objects/` (also when the client writes them as
+`/index.php/apps/...`) go to the lean entry point. Everything else stays as it is.
 
-Apache, in the Nextcloud `<VirtualHost>` or the root `.htaccess`, before Nextcloud's own rewrite rules:
+Use the apps directory OpenRegister is installed in. In the official `nextcloud` Docker image an app from the
+app store lives in `custom_apps`, not `apps`; check with `ls apps/openregister custom_apps/openregister`.
+
+Apache, in Nextcloud's root `.htaccess`, **above** the line `#### DO NOT CHANGE ANYTHING ABOVE THIS LINE ####`
+(Nextcloud rewrites everything below that line on `occ maintenance:update:htaccess`) and below Nextcloud's own
+`RewriteEngine on`:
 
 ```apache
-RewriteEngine On
-RewriteRule ^/?(?:index\.php/)?apps/openregister/api/v2/objects/ /apps/openregister/lean.php [QSA,L]
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  # OpenRegister lean entry (ADR-015). END, not L: see below.
+  RewriteRule ^(?:index\.php/)?apps/openregister/api/v2/objects/ custom_apps/openregister/lean.php [QSA,END,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
 ```
+
+Replace `custom_apps` by `apps` when the app lives in `apps`. Three details matter, each found on the official
+`nextcloud:34-apache` image:
+
+- **`END`, not `L`.** With `L`, Apache runs the root `.htaccess` again for the rewritten `lean.php` URL; with
+  pretty URLs on (`htaccess.RewriteBase`), Nextcloud's front-controller rule then sends it to `index.php` and
+  every v2 path answers 404. `END` stops rewriting for the request, and `REQUEST_URI` stays as the client sent
+  it, which `lean.php` needs.
+- **The `.htaccess`, not the server config.** In that image, rewrite rules in the server or `<VirtualHost>`
+  config are not inherited by the document root, and rules in a `<Directory>` block are replaced by the
+  `.htaccess` ones. The root `.htaccess` is the placement that works there. Outside that image a
+  `<VirtualHost>` rule works too; there the pattern starts with `^/` and the target is the file path:
+  `RewriteRule ^/(?:index\.php/)?apps/openregister/api/v2/objects/ /var/www/html/custom_apps/openregister/lean.php [QSA,END,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]`.
+- **The `Authorization` header.** `END` also skips the rest of Nextcloud's `.htaccess`, including its own
+  `HTTP_AUTHORIZATION` line. The `E=` flag hands the Bearer token on (PHP sees it as
+  `HTTP_AUTHORIZATION` or `REDIRECT_HTTP_AUTHORIZATION`); `lean.php` also reads it from `apache_request_headers()` under mod_php.
+  Without the token a request falls back and is answered as an anonymous caller would be.
+
+The image copies a fresh `.htaccess` over the old one when it upgrades Nextcloud: add the rule again after an
+upgrade. Check that it took effect: a lean answer carries `X-OpenRegister-Entry: lean` or `lean-minimal`, and
+`GET .../api/v2/objects/{register}/{schema}` with a consumer JWT returns the same objects as the `v1` URL.
 
 nginx, inside the Nextcloud `server` block, before the generic `location ~ \.php(?:$|/)` block:
 

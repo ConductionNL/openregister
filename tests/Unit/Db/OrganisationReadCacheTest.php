@@ -316,8 +316,7 @@ final class OrganisationReadCacheTest extends TestCase {
 			$db,
 			$this->createMock(LoggerInterface::class),
 			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
-			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class)),
-			$reads
+			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class), $reads)
 		);
 	}//end mapper()
 }//end class

@@ -178,6 +178,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use OCP\IMemcache;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -1009,9 +1010,37 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			appConfig: $this->appConfig,
 			magicMapper: $this,
 			metadataColumns: $this->metadataColumnHealer,
-			catalogue: $this->catalogue()
+			catalogue: $this->catalogue(),
+			buildLocks: fn (): ?IMemcache => $this->buildLocks()
 		);
 	}//end initializeTableHandler()
+
+	/**
+	 * The shared memory cache the table build lock lives in, or null when none is configured.
+	 *
+	 * Asked only when a table is built or synced. The lock must not depend on
+	 * the database connection: under a transaction-mode pooler a session lock
+	 * is taken on one server connection and released on another.
+	 *
+	 * @return IMemcache|null The cache, or null to lock in the database.
+	 */
+	private function buildLocks(): ?IMemcache {
+		try {
+			$factory = $this->container->get(ICacheFactory::class);
+			if ($factory instanceof ICacheFactory === false || $factory->isAvailable() === false) {
+				return null;
+			}
+
+			$cache = $factory->createDistributed('openregister_build_lock');
+			if ($cache instanceof IMemcache === false) {
+				return null;
+			}
+
+			return $cache;
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end buildLocks()
 
 	/**
 	 * Assemble the related-row applier from the RBAC and table handlers.

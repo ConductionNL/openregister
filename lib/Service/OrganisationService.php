@@ -92,6 +92,11 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	private const CACHE_TIMEOUT = 900;
 
 	/**
+	 * Seconds the in-process memo of a user's active organisation is kept.
+	 */
+	private const MEMO_SECONDS = 30;
+
+	/**
 	 * The group that holds every RBAC permission of a new organisation.
 	 */
 	private const ADMIN_GROUP_ID = 'admin';
@@ -177,6 +182,20 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @var array<string, Organisation|null>
 	 */
 	private array $contextOrganisations = [];
+
+	/**
+	 * The active organisation per user, for the rest of this request.
+	 *
+	 * Callers ask getActiveOrganisation() many times per request (tenant filters,
+	 * permission checks, attribution); without this each call read two session
+	 * keys and rebuilt the organisation from them, parsing its timestamps.
+	 * Kept coherent with the session cache: set where it is set, dropped where
+	 * it is cleared. An entry expires after MEMO_SECONDS, so a long-running
+	 * worker still sees another process change the organisation.
+	 *
+	 * @var array<string, array{0: Organisation, 1: int}>
+	 */
+	private array $activeOrganisations = [];
 
 	/**
 	 * OrganisationService constructor
@@ -573,9 +592,15 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation|null The active organisation or null.
 	 */
 	private function activeOrganisationOfUser(string $userId, ?array $preloadedOrgs): ?Organisation {
+		$memo = $this->activeOrganisations[$userId] ?? null;
+		if ($memo !== null && (time() - $memo[1]) < self::MEMO_SECONDS) {
+			return $memo[0];
+		}
+
 		// Check session cache first for performance.
 		$cached = $this->freshCachedActiveOrganisation(userId: $userId);
 		if ($cached !== null) {
+			$this->activeOrganisations[$userId] = [$cached, time()];
 			return $cached;
 		}
 
@@ -1848,6 +1873,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->session->set($cacheKey, $orgData);
 		$this->session->set($timestampKey, time());
+		$this->activeOrganisations[$userId] = [$organisation, time()];
 
 		$this->logger->debug(
 			message: '[OrganisationService] Cached active organisation in session',
@@ -1936,6 +1962,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		$cacheKey = self::SESSION_ACTIVE_ORGANISATION . '_' . $userId;
 		$timestampKey = self::SESSION_ACTIVE_ORGANISATION_TIMESTAMP . '_' . $userId;
 
+		unset($this->activeOrganisations[$userId]);
 		$this->session->remove($cacheKey);
 		$this->session->remove($timestampKey);
 
