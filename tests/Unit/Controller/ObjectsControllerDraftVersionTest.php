@@ -89,6 +89,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\VerbListing
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 

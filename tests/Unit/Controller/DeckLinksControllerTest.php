@@ -369,6 +369,29 @@ class DeckLinksControllerTest extends TestCase {
 		$this->assertSame(501, $response->getStatus());
 	}//end testBoardsReturns501WhenDeckUnavailable()
 
+	/**
+	 * Every write and the stacks read answer 501 APP_NOT_AVAILABLE when Deck is not installed, before any object lookup.
+	 *
+	 * @return void
+	 */
+	public function testWritesAndStacksAnswer501WhenDeckIsNotInstalled(): void {
+		$this->service->method('isDeckAvailable')->willReturn(false);
+		$this->objectService->expects($this->never())->method('getObject');
+		$this->service->expects($this->never())->method('getStacksForBoard');
+
+		$responses = [
+			'link'      => $this->controller->link('reg', 'sch', 'obj'),
+			'createNew' => $this->controller->createNew('reg', 'sch', 'obj'),
+			'destroy'   => $this->controller->destroy('reg', 'sch', 'obj', '5'),
+			'stacks'    => $this->controller->stacks('7'),
+		];
+
+		foreach ($responses as $route => $response) {
+			$this->assertSame(501, $response->getStatus(), $route);
+			$this->assertSame(['error' => 'Nextcloud Deck app is not installed', 'code' => 'APP_NOT_AVAILABLE'], $response->getData(), $route);
+		}
+	}//end testWritesAndStacksAnswer501WhenDeckIsNotInstalled()
+
 	public function testStacksReturnsList(): void {
 		$this->service->method('isDeckAvailable')->willReturn(true);
 		$this->service->method('getStacksForBoard')->with(7)->willReturn(

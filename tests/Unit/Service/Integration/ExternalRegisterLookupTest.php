@@ -55,6 +55,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @covers \OCA\OpenRegister\Service\Integration\ExternalRecordRef
+ * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess
+ * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource
  */
 final class ExternalRegisterLookupTest extends TestCase {
 
