@@ -274,6 +274,10 @@ final class AnnotationVocabulary {
 		// this list it would be dropped on save and the index never made, so
 		// the lookup it backs would scan the whole table without a word.
 		Schema::INDEXES_ANNOTATION,
+		// `false` stops the audit trail recording reads of this schema's
+		// objects (writes are recorded as always). Read by GetObject. Absent
+		// from this list it would be dropped on save and reads stay audited.
+		Schema::AUDIT_READS_ANNOTATION,
 		// The reference properties a record collects map features from, each
 		// feature naming the relation it arrived through.
 		Schema::GEO_INHERITANCE_ANNOTATION,

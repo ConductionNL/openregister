@@ -197,6 +197,18 @@ interface MagicTableMaintenanceInterface {
 	public function tableIndexes(Register $register, Schema $schema): array;
 
 	/**
+	 * Create the indexes a register/schema table is missing; an index that exists is left alone.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool Whether the table exists (and so was indexed).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function createMissingIndexes(Register $register, Schema $schema): bool;
+
+	/**
 	 * Whether this instance can build a text-search (trigram) index on a property.
 	 *
 	 * True only on PostgreSQL with the pg_trgm extension installed; a property's

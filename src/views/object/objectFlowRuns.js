@@ -10,6 +10,83 @@
  */
 
 /**
+ * A value when it is text, else the empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {string} The text.
+ */
+function textOf(value) {
+	return typeof value === 'string' ? value : ''
+}
+
+/**
+ * Record the node an audit row names at its step, unless the run already
+ * changed the object in that node (the first step is kept). A row without a
+ * step sorts last.
+ *
+ * @param {Map<string, number>} steps The run's nodes with their step.
+ * @param {object} row The audit trail row.
+ * @return {void}
+ */
+function addStep(steps, row) {
+	const node = textOf(row.flowNode)
+	if (node !== '' && !steps.has(node)) {
+		steps.set(node, Number.isInteger(row.flowStep) ? row.flowStep : Number.MAX_SAFE_INTEGER)
+	}
+}
+
+/**
+ * Count an audit row towards the run it names, if any.
+ *
+ * @param {Map<string, object>} runs The runs so far, by run id.
+ * @param {object} row The audit trail row.
+ * @return {void}
+ */
+function addRow(runs, row) {
+	const run = textOf(row?.flowRun).trim()
+	if (run === '') {
+		return
+	}
+	const entry = runs.get(run) || { run, steps: new Map(), lastAt: '', changes: 0 }
+	entry.changes += 1
+	addStep(entry.steps, row)
+	const created = textOf(row.created)
+	if (created > entry.lastAt) {
+		entry.lastAt = created
+	}
+	runs.set(run, entry)
+}
+
+/**
+ * A run as it is listed: its nodes in step order.
+ *
+ * @param {{run: string, steps: Map<string, number>, lastAt: string, changes: number}} entry The counted run.
+ * @return {{run: string, nodes: Array<string>, lastAt: string, changes: number}} The listed run.
+ */
+function listed({ run, steps, lastAt, changes }) {
+	return {
+		run,
+		nodes: [...steps.entries()].sort((a, b) => a[1] - b[1]).map(([node]) => node),
+		lastAt,
+		changes,
+	}
+}
+
+/**
+ * Sort order for runs: the one changed last first, ties kept in place.
+ *
+ * @param {{lastAt: string}} a A run.
+ * @param {{lastAt: string}} b Another run.
+ * @return {number} The comparison.
+ */
+function newestFirst(a, b) {
+	if (a.lastAt === b.lastAt) {
+		return 0
+	}
+	return a.lastAt < b.lastAt ? 1 : -1
+}
+
+/**
  * The runs among audit rows, newest first, each with the nodes it changed the
  * object in (in step order) and when it last did.
  *
@@ -19,29 +96,7 @@
 export function flowRunsOf(rows) {
 	const runs = new Map()
 	for (const row of Array.isArray(rows) ? rows : []) {
-		const run = typeof row?.flowRun === 'string' ? row.flowRun.trim() : ''
-		if (run === '') {
-			continue
-		}
-		const entry = runs.get(run) || { run, steps: new Map(), lastAt: '', changes: 0 }
-		entry.changes += 1
-		const node = typeof row.flowNode === 'string' ? row.flowNode : ''
-		if (node !== '' && !entry.steps.has(node)) {
-			entry.steps.set(node, Number.isInteger(row.flowStep) ? row.flowStep : Number.MAX_SAFE_INTEGER)
-		}
-		const created = typeof row.created === 'string' ? row.created : ''
-		if (created > entry.lastAt) {
-			entry.lastAt = created
-		}
-		runs.set(run, entry)
+		addRow(runs, row)
 	}
-
-	return [...runs.values()]
-		.map(({ run, steps, lastAt, changes }) => ({
-			run,
-			nodes: [...steps.entries()].sort((a, b) => a[1] - b[1]).map(([node]) => node),
-			lastAt,
-			changes,
-		}))
-		.sort((a, b) => (a.lastAt < b.lastAt ? 1 : a.lastAt > b.lastAt ? -1 : 0))
+	return [...runs.values()].map(listed).sort(newestFirst)
 }

@@ -73,4 +73,3 @@ mistake the `running` rows it has just created for abandoned ones.
 - **GIVEN** a pass that starts a queued run
 - **WHEN** that same pass reaps
 - **THEN** the run it just started is not failed
-- @e2e exclude call order inside one FlowRunWorker background-job pass (reap, then expire, then drain the queue), not visible from a browser; PHPUnit FlowRunWorkerPassTrailTest::testOnePassTrail and FlowRunWorkerExpiryTest::testExpiryHappensBeforeTheQueueIsDrained

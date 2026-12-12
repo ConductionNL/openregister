@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude Nextcloud shares provider backend — covered by PHPUnit
 Integrations are the items an object links to outside OpenRegister: shares, mails, calendar items, Deck cards, Talk conversations and more. Each integration registers through one provider contract. The object page, widgets and the API then list, link and unlink them the same way, with the object's own permissions applied.
 
 ## Requirements
@@ -16,6 +15,7 @@ Integrations are the items an object links to outside OpenRegister: shares, mail
 `SharesProvider` SHALL be registered with id='shares', group='core', requiredApp=null (NC core), storage='query-time'.
 
 #### Scenario: Provider always present
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** any Nextcloud install
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
@@ -29,6 +29,7 @@ Integrations are the items an object links to outside OpenRegister: shares, mail
 The provider SHALL NOT maintain its own link table. Shares SHALL be queried live from `OCP\Share\IManager::getSharesBy()` filtered by the object's linked files. The legacy `MarkerLookupTrait`-on-`share.note` path MUST be removed.
 
 #### Scenario: List queries IManager per linked file
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an OR object with two linked files, each carrying a user share
 - **WHEN** `SharesProvider::list()` is invoked
@@ -144,6 +145,7 @@ When a JSON schema property declares `referenceType: <integration-id>`, frontend
 The provider SHALL conform to the umbrella's Error-Handling Contract. When the underlying NC core sharing subsystem is unreachable, the provider SHALL return an empty list and report degraded health rather than leaking generic errors.
 
 #### Scenario: Share subsystem unreachable
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `OCP\Share\IManager` is unavailable (binding misconfigured / runtime failure)
 - **WHEN** `SharesProvider::list()` is invoked
@@ -162,6 +164,7 @@ The provider SHALL conform to the umbrella's Error-Handling Contract. When the u
 Provider `list()` methods MAY return either a flat row array or a partial envelope (`{items|results, total?, nextCursor?}`); the dispatch layer MUST normalise any such value into the single canonical envelope `{items, total, nextCursor}` via `PaginatedResult::fromMixed()` before it reaches the client. Normalisation MUST be permissive: a flat list MUST yield `total = count(items)` and `nextCursor = null`; a `results` key MUST be treated as an alias of `items`; an absent `total` MUST fall back to the item count; a non-array value MUST yield an empty envelope (`items = []`, `total = 0`). The serialised form MUST additionally mirror `items` under a `results` key for backward-compatible frontend readers. This requirement documents existing behavior implemented by `lib/Service/Integration/PaginatedResult.php`.
 
 #### Scenario: Flat list is wrapped into a single-page envelope
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a provider's `list()` returns a flat array of 3 rows
 - **WHEN** the value is passed through `PaginatedResult::fromMixed()`
@@ -189,6 +192,7 @@ Provider `list()` methods MAY return either a flat row array or a partial envelo
 - **THEN** the result MUST be `{items: [], total: 0, nextCursor: null}`
 
 #### Scenario: Serialised envelope mirrors items under results
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a normalised envelope with `items = [row]`
 - **WHEN** it is serialised via `toArray()`
@@ -226,31 +230,37 @@ resources are NOT user-scoped MUST add its own authorization rather than
 inherit this contract's session-only default.
 
 #### Scenario: List linked resources for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and an object resolvable from `(register, schema, id)`
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/{id}/{provider}`
 - **THEN** the response MUST be a `{results, total}` envelope listing the resources linked to that object
 
 #### Scenario: Link an existing resource returns 201
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user and a valid resource id in the request body
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/{id}/{provider}`
 - **THEN** the link row MUST be created and the response MUST be HTTP `201` carrying the serialised link
 
 #### Scenario: Unlink returns success envelope
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an existing link between an object and a provider resource
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/{id}/{provider}/{resourceId}`
 - **THEN** the link MUST be removed and the response MUST be `{success: true}`
 
 #### Scenario: Backing app not installed yields 501
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the Nextcloud app backing the provider is not installed
 - **WHEN** any of the provider's link endpoints is invoked
 - **THEN** the response MUST be HTTP `501` with body `{error, code: "APP_NOT_AVAILABLE"}`
 
 #### Scenario: Unresolvable object yields 404
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a `(register, schema, id)` triple that does not resolve to an object
 - **WHEN** any object-scoped link endpoint is invoked
 - **THEN** the response MUST be HTTP `404` with `{error: "Object not found"}`
 
 #### Scenario: Service exception codes map to HTTP status
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the backing service throws an exception carrying code `409` (duplicate link)
 - **WHEN** the controller catches it via its `mapException()` helper
 - **THEN** the response status MUST be `409`
@@ -293,6 +303,7 @@ the list + discovery verbs and omit link/create/unlink. Admin-gated leaves
 all authenticated users.
 
 #### Scenario: List linked entities for an object
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object resolvable from `{register}/{schema}/{id}` and the backing app installed
 - **WHEN** `GET /api/objects/{register}/{schema}/{id}/{leaf}` is called
 - **THEN** the response MUST be HTTP 200 with a `{results, total}` body
@@ -527,6 +538,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - **AND** `IntegrationRegistry::list()` MUST return the new provider on the next request
 
 #### Scenario: A provider with no required app is always available
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a provider returns `null` from `getRequiredApp()`
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
@@ -552,6 +564,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - `query-time`   — no local persistence; the source system is queried live on every `list()` call. Mutation methods SHALL throw `NotImplementedException`.
 
 #### Scenario: query-time provider rejects mutation
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a provider returning `'query-time'` from `getStorageStrategy()`
 - **WHEN** `create()`, `update()`, or `delete()` is invoked
@@ -587,6 +600,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - **AND** the UI MUST render "Connector unavailable — admin: enable OpenConnector"
 
 #### Scenario: OpenConnector source for the provider is missing
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** OpenConnector is enabled but no source named `openproject` is configured
 - **WHEN** `OpenProjectProvider::list()` is called
@@ -601,6 +615,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - **AND** the UI MUST render "OpenProject offline — last seen <timestamp>"
 
 #### Scenario: Lazy auth — token refresh handled by OpenConnector
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an `external` provider whose tokens are refreshable via OpenConnector
 - **WHEN** the provider invokes an upstream call without first calling `health()`
@@ -706,6 +721,7 @@ User explicit preference — every integration gets both surfaces. Enforcing it 
 Providers with `getStorageStrategy() === 'external'` SHALL route their CRUD operations through OpenConnector instead of a local storage table. The umbrella SHALL provide an `ExternalIntegrationRouter` service that handles dispatch + auth-status surfacing.
 
 #### Scenario: External provider create call routes through OpenConnector
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an external provider `openproject` with `storage: external` and an OpenConnector source `openproject-instance-1`
 - **WHEN** `POST /api/objects/{register}/{schema}/{id}/openproject` is called
@@ -714,6 +730,7 @@ Providers with `getStorageStrategy() === 'external'` SHALL route their CRUD oper
 - **AND** return the OpenConnector response shape unchanged
 
 #### Scenario: External provider with missing credentials returns auth-status in health
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an external provider whose OpenConnector source has no configured OAuth tokens
 - **WHEN** `GET /api/integrations/openproject` is called
@@ -727,12 +744,14 @@ Providers with `getStorageStrategy() === 'external'` SHALL route their CRUD oper
 `IntegrationProvider::authRequirements()` SHALL return the auth model and a config schema for credentials. OpenRegister SHALL surface unconfigured/expired auth in the admin UI and via the OCS capabilities response.
 
 #### Scenario: Built-in NC integration declares no auth
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the built-in `notes` provider
 - **WHEN** `authRequirements()` is called
 - **THEN** the response MUST be `['type' => 'none']`
 
 #### Scenario: External integration declares OAuth2
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an `openproject` provider
 - **WHEN** `authRequirements()` is called
@@ -782,6 +801,7 @@ The sensitive fields SHALL be omitted (not set to `null`) for non-admin callers 
 OCS capabilities is reachable by every authenticated NC user. Without role-based redaction, a non-admin learning that `authStatus: 'expired'` on `openproject` is told "this org has an OpenProject integration that nobody has reconnected" — disclosure of infrastructure state. Likewise, leaking permission strings (`audit.view`, `admin`, custom roles) reveals the org's RBAC topology. Admins need the full block to operate; everyone else only needs presence + label to render the UI.
 
 #### Scenario: Non-admin caller sees only the public block
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the registry has an enabled `openproject` integration with `authStatus: 'expired'` and `requiresPermission: null`
 - **WHEN** a non-admin user calls `GET /ocs/v2.php/cloud/capabilities`
@@ -789,12 +809,14 @@ OCS capabilities is reachable by every authenticated NC user. Without role-based
 - **AND** the fields `requiresPermission`, `authStatus`, `openConnectorSource` MUST be absent from the entry
 
 #### Scenario: Admin caller sees the full block
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same registry state
 - **WHEN** an admin user calls `GET /ocs/v2.php/cloud/capabilities`
 - **THEN** the `openproject` entry MUST contain `{id, label, group, enabled, surfaces, requiresPermission, authStatus, openConnectorSource}`
 
 #### Scenario: Capabilities response advertises the registry
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the registry has 8 enabled integrations
 - **WHEN** `GET /ocs/v2.php/cloud/capabilities` is called
@@ -812,12 +834,14 @@ The umbrella SHALL ship `tags` and `audit-trail` as `IntegrationProvider` implem
 Historically these two were hardcoded tabs. Promoting them to first-class integrations makes the registry the single source of truth for what appears in the sidebar, eliminates special cases in rendering, and exposes the parity gap (neither has a card widget today) the umbrella must fill.
 
 #### Scenario: Tags provider appears in the registry
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the umbrella change is applied
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include a provider with `id='tags'`, `group='core'`, `requiredApp=null`
 
 #### Scenario: Audit-trail provider requires admin permission
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the umbrella change is applied
 - **WHEN** `IntegrationRegistry::getEnabled()` is called on behalf of a non-admin user
@@ -860,6 +884,7 @@ Silent overwrite produces the worst debugging experience. Dev-mode throw catches
 Provider methods that fail SHALL surface errors through a documented contract, not as generic 500s. `list()`, `get()`, `create()`, `update()`, `delete()` SHALL throw one of: `ProviderUnavailableException` (underlying system down), `ProviderAuthException` (credentials missing/expired), `ProviderNotFoundException` (entity doesn't exist), or `ProviderValidationException` (payload rejected). `ObjectsController` SHALL map these to HTTP statuses (503, 401, 404, 422) with a consistent JSON error body.
 
 #### Scenario: Underlying NC app unreachable returns 503
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the `deck` integration's backing Deck app crashes mid-request
 - **WHEN** `GET /api/objects/{register}/{schema}/{id}/deck` is called
@@ -867,6 +892,7 @@ Provider methods that fail SHALL surface errors through a documented contract, n
 - **AND** the response MUST be HTTP 503 with body `{"error": "Integration unavailable", "integration": "deck", "details": "..."}`
 
 #### Scenario: External auth expired returns 401 with reconnect hint
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an external provider `openproject` whose OpenConnector source has expired OAuth tokens
 - **WHEN** `POST /api/objects/.../openproject` is called
@@ -874,6 +900,7 @@ Provider methods that fail SHALL surface errors through a documented contract, n
 - **AND** the response MUST be HTTP 401 with body including a `reconnectUrl` field
 
 #### Scenario: Unknown integration id returns 404
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a request targets integration id `foobar` that is not registered
 - **WHEN** `GET /api/objects/.../foobar` is called
@@ -886,6 +913,7 @@ Provider methods that fail SHALL surface errors through a documented contract, n
 List operations (`IntegrationProvider::list()` and `GET /api/objects/.../{integrationId}`) SHALL support pagination via `limit` and `offset` query parameters. Default limit SHALL be 20; maximum limit SHALL be 100. Responses SHALL include `total` (the unfiltered count) and `hasMore` (boolean convenience flag).
 
 #### Scenario: Default pagination
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an object with 150 linked emails
 - **WHEN** `GET /api/objects/{register}/{schema}/{id}/email` is called without pagination params
@@ -893,6 +921,7 @@ List operations (`IntegrationProvider::list()` and `GET /api/objects/.../{integr
 - **AND** MUST include `{total: 150, limit: 20, offset: 0, hasMore: true}`
 
 #### Scenario: Explicit limit capped at 100
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a caller requests `?limit=500`
 - **WHEN** the list endpoint executes
