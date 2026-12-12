@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
@@ -216,17 +217,7 @@ class CodeNode extends LogicNodeBase implements
 	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function validateConfig(array $config): void {
-		$language = ($config['language'] ?? self::LANGUAGE);
-		if ($language !== self::LANGUAGE) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
-			);
-		}
-
-		$source = ($config['source'] ?? '');
-		if (is_string($source) === false || trim($source) === '') {
-			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
-		}
+		$this->validateProgram(config: $config);
 
 		if (in_array(($config['mode'] ?? 'perItem'), self::MODES, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
@@ -243,6 +234,30 @@ class CodeNode extends LogicNodeBase implements
 		}
 
 	}//end validateConfig()
+
+	/**
+	 * Refuse a step whose program cannot run: another language than JavaScript, or no source.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the language or source is unusable.
+	 */
+	private function validateProgram(array $config): void {
+		$language = ($config['language'] ?? self::LANGUAGE);
+		if ($language !== self::LANGUAGE) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
+			);
+		}
+
+		$source = ($config['source'] ?? '');
+		if (is_string($source) === false || trim($source) === '') {
+			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
+		}
+
+	}//end validateProgram()
 
 	/**
 	 * Send the items to the runner and return what the code made of them.
@@ -264,30 +279,20 @@ class CodeNode extends LogicNodeBase implements
 		}
 
 		$source = (string)($config['source'] ?? '');
-		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if (($report instanceof FlowStepReport) === false) {
-			$report = null;
-		}
-
+		$report = self::reportOf(context: $call->context);
 		$report?->put(key: 'code', value: ['language' => self::LANGUAGE, 'mode' => $mode, 'sourceHash' => hash('sha256', $source), 'source' => $source]);
 
-		try {
-			$answer = $this->runner->run(
-				new CodeRun(
-					source: $source,
-					mode: $mode,
-					items: $inputs,
-					timeoutMs: (int)($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS),
-					memoryMb: (int)($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB),
-					egress: $this->hosts(config: $config)
-				)
-			);
-		} catch (CodeRunFailedException $failed) {
-			// A failed run keeps what the runner logged before it stopped, beside the source that failed.
-			self::reportLogs(report: $report, logs: $failed->getLogs());
-			$report?->line(level: 'error', message: $failed->getMessage());
-			throw $failed;
-		}
+		$answer = $this->run(
+			run: new CodeRun(
+				source: $source,
+				mode: $mode,
+				items: $inputs,
+				timeoutMs: (int)($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS),
+				memoryMb: (int)($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB),
+				egress: $this->hosts(config: $config)
+			),
+			report: $report
+		);
 
 		self::reportLogs(report: $report, logs: $answer->logs);
 		$report?->put(key: 'runner', value: ['durationMs' => $answer->durationMs, 'itemsIn' => count($inputs), 'itemsOut' => count($answer->items)]);
@@ -297,22 +302,72 @@ class CodeNode extends LogicNodeBase implements
 		$paired = ($mode === 'perItem' && count($answer->items) === count($inputs));
 		$outputs = [];
 		foreach ($answer->items as $index => $item) {
-			$json = $item;
-			if (is_array($item[FlowItems::JSON] ?? null) === true) {
-				$json = $item[FlowItems::JSON];
-			}
-
-			$options = new FlowItemOptions();
-			if ($paired === true) {
-				$options = new FlowItemOptions(fromItemIndex: $index);
-			}
-
-			$outputs[] = FlowItems::item(json: $json, options: $options);
+			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
 		}
 
 		return $outputs;
 
 	}//end execute()
+
+	/**
+	 * The step report the engine handed in the run context, if any.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return FlowStepReport|null The report.
+	 */
+	private static function reportOf(array $context): ?FlowStepReport {
+		$report = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($report instanceof FlowStepReport) === false) {
+			return null;
+		}
+
+		return $report;
+	}//end reportOf()
+
+	/**
+	 * Hand a run to the runner; on failure, report its logs and the failure, then rethrow.
+	 *
+	 * @param CodeRun             $run    The run.
+	 * @param FlowStepReport|null $report The step report, when the engine handed one.
+	 *
+	 * @return CodeRunAnswer The runner's answer.
+	 *
+	 * @throws CodeRunFailedException When the runner is absent or the code fails.
+	 */
+	private function run(CodeRun $run, ?FlowStepReport $report): CodeRunAnswer {
+		try {
+			return $this->runner->run($run);
+		} catch (CodeRunFailedException $failed) {
+			// A failed run keeps what the runner logged before it stopped, beside the source that failed.
+			self::reportLogs(report: $report, logs: $failed->getLogs());
+			$report?->line(level: 'error', message: $failed->getMessage());
+			throw $failed;
+		}
+	}//end run()
+
+	/**
+	 * One output item from one runner answer: its `json` when it has one, else the answer itself.
+	 *
+	 * @param mixed      $item   The answer item.
+	 * @param int|string $index  Its key in the answer.
+	 * @param bool       $paired Whether answers pair one to one with inputs, so the key is the input's index.
+	 *
+	 * @return array The flow item.
+	 */
+	private static function outputItem(mixed $item, int|string $index, bool $paired): array {
+		$json = $item;
+		if (is_array($item[FlowItems::JSON] ?? null) === true) {
+			$json = $item[FlowItems::JSON];
+		}
+
+		$options = new FlowItemOptions();
+		if ($paired === true) {
+			$options = new FlowItemOptions(fromItemIndex: $index);
+		}
+
+		return FlowItems::item(json: $json, options: $options);
+	}//end outputItem()
 
 	/**
 	 * Copy the runner's log lines into the step report, as info lines.
@@ -424,14 +479,28 @@ class CodeNode extends LogicNodeBase implements
 		}
 
 		foreach ($egress as $host) {
-			if (is_string($host) === false || self::isPublicHostName(host: $host) === false) {
-				throw new UnexpectedValueException(
-					$this->l10n->t('"{host}" is not a public host name the code may call.', ['host' => (string)json_encode($host)])
-				);
-			}
+			$this->publicHost(host: $host);
 		}
 
 	}//end egress()
+
+	/**
+	 * Refuse an egress entry that is not a public host name.
+	 *
+	 * @param mixed $host The entry.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is not a public host name.
+	 */
+	private function publicHost(mixed $host): void {
+		if (is_string($host) === false || self::isPublicHostName(host: $host) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('"{host}" is not a public host name the code may call.', ['host' => (string)json_encode($host)])
+			);
+		}
+
+	}//end publicHost()
 
 	/**
 	 * Whether a value is a public DNS host name: no scheme, port, path or IP literal, and not a local name.
