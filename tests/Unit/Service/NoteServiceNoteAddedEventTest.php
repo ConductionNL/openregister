@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
  * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
  * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+ * @uses   \OCA\OpenRegister\Notifications\Service\ObjectTimeline
  */
 final class NoteServiceNoteAddedEventTest extends TestCase {
 
