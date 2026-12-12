@@ -22,13 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareListGrantsInterface;
+
 /**
  * Validates an object's share list and derives the principal lists RBAC matches.
  *
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  */
-interface SharePrincipalDeriverInterface {
+interface SharePrincipalDeriverInterface extends ShareListGrantsInterface {
 
 	/**
 	 * The rich share list property.

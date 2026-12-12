@@ -220,4 +220,23 @@ class SharePrincipalDeriver implements SharePrincipalDeriverInterface {
 	public function grants(ShareGrantee $grantee, ShareListCheck $check): bool {
 		return $grantee->holdsAnyOf(entries: $this->validEntries(sharedWith: $check->sharedWith), permissions: $check->permissions);
 	}//end grants()
+
+	/**
+	 * Whether a valid entry of the share list names the user, or one of their groups, with one of the permissions.
+	 *
+	 * @param string             $userId      The user; an empty id is granted nothing.
+	 * @param array<int, string> $groups      The user's groups.
+	 * @param mixed              $sharedWith  The raw share list.
+	 * @param array<int, mixed>  $permissions The permissions that grant (null for an entry without one).
+	 *
+	 * @return bool True when an entry grants.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 */
+	public function grantsAnyOf(string $userId, array $groups, mixed $sharedWith, array $permissions): bool {
+		return $this->grants(
+			grantee: new ShareGrantee(userId: $userId, groups: $groups),
+			check: new ShareListCheck(sharedWith: $sharedWith, permissions: $permissions)
+		);
+	}//end grantsAnyOf()
 }//end class

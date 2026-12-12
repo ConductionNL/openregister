@@ -53,9 +53,7 @@ use OCA\OpenRegister\Service\Credential\CredentialUpdateRequestInterface;
 use OCA\OpenRegister\Service\Credential\CredentialUpdateRequests;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Sharing\ShareGrantee;
-use OCA\OpenRegister\Service\Sharing\ShareListCheck;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareListGrantsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -786,10 +784,10 @@ class CredentialController extends Controller {
 		return new JSONResponse(
 			[
 				'sharedWith' => $this->services->tokens->shareDeriver->validEntries(
-					sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null)
+					sharedWith: ($data[ShareListGrantsInterface::PROP_SHARED_WITH] ?? null)
 				),
-				'sharedUsers' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
-				'sharedGroups' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
+				'sharedUsers' => ($data[ShareListGrantsInterface::PROP_SHARED_USERS] ?? []),
+				'sharedGroups' => ($data[ShareListGrantsInterface::PROP_SHARED_GROUPS] ?? []),
 			]
 		);
 	}//end shares()
@@ -824,7 +822,7 @@ class CredentialController extends Controller {
 			return $existing;
 		}
 
-		$requested = $this->request->getParam(SharePrincipalDeriverInterface::PROP_SHARED_WITH);
+		$requested = $this->request->getParam(ShareListGrantsInterface::PROP_SHARED_WITH);
 		if (is_array($requested) === false) {
 			return new JSONResponse(['message' => 'sharedWith must be an array'], Http::STATUS_BAD_REQUEST);
 		}
@@ -840,7 +838,7 @@ class CredentialController extends Controller {
 		}
 
 		$data = $existing->getObject();
-		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $valid;
+		$data[ShareListGrantsInterface::PROP_SHARED_WITH] = $valid;
 		$data = $this->services->tokens->shareDeriver->apply(object: $data);
 
 		try {
@@ -859,9 +857,9 @@ class CredentialController extends Controller {
 
 		return new JSONResponse(
 			[
-				'sharedWith' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
-				'sharedUsers' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
-				'sharedGroups' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
+				'sharedWith' => ($savedData[ShareListGrantsInterface::PROP_SHARED_WITH] ?? []),
+				'sharedUsers' => ($savedData[ShareListGrantsInterface::PROP_SHARED_USERS] ?? []),
+				'sharedGroups' => ($savedData[ShareListGrantsInterface::PROP_SHARED_GROUPS] ?? []),
 			]
 		);
 	}//end updateShares()
@@ -952,9 +950,11 @@ class CredentialController extends Controller {
 				continue;
 			}
 
-			$admits = $this->services->tokens->shareDeriver->grants(
-				grantee: new ShareGrantee(userId: $caller->uid, groups: $caller->groups),
-				check: new ShareListCheck(sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null), permissions: ['use', null])
+			$admits = $this->services->tokens->shareDeriver->grantsAnyOf(
+				userId: $caller->uid,
+				groups: $caller->groups,
+				sharedWith: ($data[ShareListGrantsInterface::PROP_SHARED_WITH] ?? null),
+				permissions: ['use', null]
 			);
 
 			if ($admits === false) {
