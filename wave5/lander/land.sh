@@ -30,8 +30,9 @@ MODE=${MODE:-batch}
 BATCH=${BATCH:-5}
 case "$MODE" in batch) ;; single) BATCH=1 ;; *) echo "MODE must be batch or single, not $MODE"; exit 2 ;; esac
 DRY=${DRY:-0}
-STOP_AFTER=${STOP_AFTER:-22}
+STOP_AFTER=${STOP_AFTER:-18}
 T=$(git rev-parse --absolute-git-dir)/lander
+AM=""
 mkdir -p "$T"
 START=$(date +%s)
 RESULTS=""
@@ -40,6 +41,8 @@ say() { echo "[$(date -u +%H:%M:%S)] $*"; }
 skip() { say "SKIP $1: ${*:2}"; RESULTS="$RESULTS\n$1 SKIP ${*:2}"; }
 late() { [ $(( ($(date +%s) - START) / 60 )) -ge "$STOP_AFTER" ]; }
 ok() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^(OK|Tests:)' | tail -1 | grep -qvE 'Failures|Errors'; }
+# archset TEST: what an architecture test fails on, as failing test names and the items its assertSame([], ...) lists.
+archset() { vendor/bin/phpunit --no-coverage "$1" 2>&1 | grep -E '^[0-9]+\) |^\+ +[0-9]+ => ' | sed -E 's/^[0-9]+\) //; s/^\+ +[0-9]+ => /+ /' | sort -u; }
 stan() { [ -n "$1" ] && vendor/bin/phpstan analyse --no-progress --error-format=raw $1 2>/dev/null | sed -E 's/:[0-9]+:/:/' | sort -u; }
 present() { for f in $1; do [ -f "$f" ] && echo "$f"; done; }
 
@@ -49,9 +52,11 @@ if [ "$DRY" = 1 ]; then git update-ref refs/lander/main origin/main; MAIN=refs/l
 # refs BASE: set M to a directory holding the references a PR merged onto BASE is judged against:
 # cdb.json, mod.json, unit.json. On main they are measured fresh (once per main commit); on a batch
 # step they are that step's own committed baselines, which gates re-recorded on exactly that tree.
+# On main it also records what each architecture test already fails on (arch-*), and sets AM to it.
 refs() {
-	local here
+	local here t
 	M=$T/ref-$(git rev-parse "$1")
+	[ "$(git rev-parse "$1")" = "$(git rev-parse "$MAIN")" ] && AM=$M
 	[ -f "$M/done" ] && return
 	mkdir -p "$M"
 	if [ "$(git rev-parse "$1")" != "$(git rev-parse "$MAIN")" ]; then
@@ -63,6 +68,7 @@ refs() {
 	python3 scripts/component-deps.py --write-baseline >/dev/null 2>&1; cp $CDB "$M/cdb.json"
 	cp tools/sig/modularity-baseline.json "$M/mod.json"; python3 tools/sig/modularity_check.py --write-baseline --baseline "$M/mod.json" >/dev/null 2>&1
 	cp tools/sig/unit-baseline.json "$M/unit.json"; python3 tools/sig/unit_ratchet.py --write-baseline --reset --baseline "$M/unit.json" >/dev/null 2>&1
+	for t in $ARCH; do archset "$t" > "$M/arch-$(basename "$t")"; [ -s "$M/arch-$(basename "$t")" ] && say "main already fails $(basename "$t"): $(head -3 "$M/arch-$(basename "$t")" | tr '\n' ';')"; done
 	git reset -q --hard; git checkout -q --detach "$here"; touch "$M/done"
 }
 
@@ -119,7 +125,7 @@ regen() {
 # verify BEFORE: full verification of HEAD against main; BEFORE is phpstan's output on main for the
 # changed lib files. Sets FAIL.
 verify() {
-	local ch php libs newstan tests t f
+	local ch php libs newstan tests t f extra
 	FAIL=""
 	ch=$(git diff --name-only "$MAIN"...HEAD)
 	php=$(present "$(echo "$ch" | grep '\.php$')")
@@ -129,7 +135,12 @@ verify() {
 	[ -z "$newstan" ] || FAIL="$FAIL phpstan:$(echo "$newstan" | head -3 | tr '\n' ';')"
 	tests=$( { echo "$php" | grep '^tests/.*Test\.php$'; for f in $libs; do find tests/Unit -name "$(basename "$f" .php)*Test.php" 2>/dev/null; done; } | grep -v '^tests/Unit/Architecture/' | sort -u)
 	for t in $tests; do [ -f "$t" ] && { ok "$t" || FAIL="$FAIL test:$t"; }; done
-	for t in $ARCH; do ok "$t" || FAIL="$FAIL arch:$(basename "$t")"; done
+	# an architecture failure main already has is not this PR's; refuse only what main does not fail on
+	for t in $ARCH; do
+		ok "$t" && continue
+		extra=$(comm -23 <(archset "$t") <(cat "$AM/arch-$(basename "$t")" 2>/dev/null))
+		[ -z "$extra" ] || FAIL="$FAIL arch:$(basename "$t"):$(echo "$extra" | head -2 | tr '\n' ';')"
+	done
 	python3 tools/sig/modularity_check.py --check >/dev/null 2>&1 || FAIL="$FAIL modularity"
 	python3 tools/sig/unit_ratchet.py --check >/dev/null 2>&1 || FAIL="$FAIL units"
 	[ -z "$FAIL" ]
