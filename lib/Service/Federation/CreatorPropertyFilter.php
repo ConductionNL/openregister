@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class CreatorPropertyFilter {
+class CreatorPropertyFilter implements CreatorReadablePropertiesInterface {
 
 	/**
 	 * Constructor.

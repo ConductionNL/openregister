@@ -22,7 +22,7 @@ use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
+use OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
@@ -55,7 +55,7 @@ class FederationControllerCreatorPropertiesTest extends TestCase {
 
 	private ObjectService&MockObject $objectService;
 
-	private CreatorPropertyFilter&MockObject $filter;
+	private CreatorReadablePropertiesInterface&MockObject $filter;
 
 	private FederationController $controller;
 
@@ -64,7 +64,7 @@ class FederationControllerCreatorPropertiesTest extends TestCase {
 
 		$this->shareMapper   = $this->createMock(FederatedShareMapper::class);
 		$this->objectService = $this->createMock(ObjectService::class);
-		$this->filter        = $this->createMock(CreatorPropertyFilter::class);
+		$this->filter        = $this->createMock(CreatorReadablePropertiesInterface::class);
 
 		$shareService = $this->createMock(FederationShareService::class);
 		$shareService->method('servingRefusal')->willReturn(null);

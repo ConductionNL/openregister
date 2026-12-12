@@ -453,6 +453,7 @@
   "lib/Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php",
   "lib/Kernel/Contracts/Core/CascadeRetentionCheckInterface.php",
   "lib/Kernel/Contracts/Core/ContactMatchCacheInterface.php",
+  "lib/Kernel/Contracts/Core/CreatorReadablePropertiesInterface.php",
   "lib/Kernel/Contracts/Core/CredentialSecretReaderInterface.php",
   "lib/Kernel/Contracts/Core/CurrentFlowRunInterface.php",
   "lib/Kernel/Contracts/Core/DeclarationRefusalInterface.php",
@@ -1028,7 +1029,6 @@
   "lib/Service/EntryScripts.php",
   "lib/Service/Export/SpreadsheetCell.php",
   "lib/Service/FailedAttempt.php",
-  "lib/Service/Federation/CreatorPropertyFilter.php",
   "lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Service/Federation/ShareGrantor.php",
   "lib/Service/Federation/ShareGrantorInterface.php",
@@ -1171,7 +1171,6 @@
   "lib/Service/Rbac/ObjectScopeResolver.php",
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
   "lib/Service/Rbac/ObjectSharingService.php",
-  "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Rbac/PermissionCatalogue.php",
   "lib/Service/Rbac/ProcessRevealAuditInterface.php",
@@ -1283,13 +1282,13 @@
  "exposed_loc": {
   "Compliance": 2250,
   "Configuration": 540,
-  "Core": 24584,
+  "Core": 24493,
   "Files": 279,
   "Integrations": 3138,
   "Kernel": 11493,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 686,
+  "Processes": 687,
   "Search": 669
  },
  "kernel_files": [
@@ -1908,6 +1907,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13583,
- "total_loc": 549978,
+ "total_loc": 549958,
  "violation_degree": 0.0037
 }

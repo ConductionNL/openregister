@@ -464,6 +464,7 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface::class => \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
 		HingeAnnotationValidatorInterface::class => HingeAnnotationValidator::class,
