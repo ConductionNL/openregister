@@ -1,0 +1,1 @@
+- 2026-12-12T20:09:31Z RUN START cov-unit-d1 phpunit openregister slice new1212d1: first run of this lane; gap rows NEW since cov/openregister-phpunit-gaps-03167105.json (whole-suite pcov re-measure at main d664f3bd), excluding n1's c2rows1212n1 rows; leased cov-phpunit-openregister-new1212d1 [skip ci]
