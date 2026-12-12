@@ -51,3 +51,4 @@
 - 2026-12-12T14:39:53Z OVERFLOW run start (cody, lease app-widget-kit-5); WIDGET-KIT still DONE
 - 2026-12-12T14:45:09Z (PR watcher) coordinator merged nextcloud-vue#3531 (NC34 error colours sweep). All PRs of this run merged.
 - 2026-12-12T14:51:58Z MERGED buildiq#2349 (70cdc1dc, [skip ci]): NC34 error colours in 50 files (text -> --color-error-text, edges/tints/4 solid badge fills -> --color-element-error, DebugLogPanel badge ink white); stylelint 0 errors, vitest 5664/5664
+- 2026-12-12T14:58:22Z MERGED portaliq#4315 (b210504b, [skip ci]): the 6 rules still on --color-error (text, NL Design danger fallback, invalid border, recording dot, path drop fill); stylelint clean, check:specs green
