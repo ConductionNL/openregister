@@ -440,6 +440,7 @@
   "lib/Kernel/Contracts/Core/ActionRightCheckInterface.php",
   "lib/Kernel/Contracts/Core/ActionRightsInterface.php",
   "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
+  "lib/Kernel/Contracts/Core/AdhocAggregationInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
   "lib/Kernel/Contracts/Core/AppDeepLinksInterface.php",
   "lib/Kernel/Contracts/Core/AppImportJobOwnersInterface.php",
@@ -932,7 +933,6 @@
   "lib/Search/Service/ViewEdit.php",
   "lib/Search/Service/ViewService.php",
   "lib/Service/ActivityEntriesOptions.php",
-  "lib/Service/Aggregation/AggregationRunner.php",
   "lib/Service/Aggregation/AggregationRunnerInterface.php",
   "lib/Service/Aggregation/NamedAggregationOptions.php",
   "lib/Service/Aggregation/NamedAggregationRef.php",
@@ -1283,13 +1283,13 @@
  "exposed_loc": {
   "Compliance": 2250,
   "Configuration": 540,
-  "Core": 24584,
+  "Core": 22058,
   "Files": 279,
   "Integrations": 3138,
-  "Kernel": 11493,
+  "Kernel": 11553,
   "Notifications": 1202,
   "Platform": 0,
-  "Processes": 686,
+  "Processes": 687,
   "Search": 669
  },
  "kernel_files": [
@@ -1329,6 +1329,7 @@
   "lib/Contract/ToolInvocationRecorderInterface.php",
   "lib/Contract/UnlockRequest.php",
   "lib/Controller/Support/RawRequestBody.php",
+  "lib/Controller/Support/TasksPlatform.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",
   "lib/Db/AfterCommitQueue.php",
@@ -1336,6 +1337,7 @@
   "lib/Db/AuditTrail/AuditTrailFieldTypes.php",
   "lib/Db/AuditTrail/AuditTrailSealedForm.php",
   "lib/Db/ColumnFiltersTrait.php",
+  "lib/Db/DraftVersion.php",
   "lib/Db/EmptyJsonHydration.php",
   "lib/Db/FreezeTerms.php",
   "lib/Db/HydrateEmptyJsonAsNullTrait.php",
@@ -1907,7 +1909,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13583,
- "total_loc": 549978,
+ "kernel_loc": 13643,
+ "total_loc": 549962,
  "violation_degree": 0.0037
 }
