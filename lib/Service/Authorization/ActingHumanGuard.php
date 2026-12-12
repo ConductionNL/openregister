@@ -26,14 +26,9 @@ namespace OCA\OpenRegister\Service\Authorization;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ActingHumanRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationResolver;
 use OCA\OpenRegister\Service\SystemOperationContext;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The one check the object write path asks before a create, update or delete.
@@ -80,26 +75,16 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig               $appConfig Holds the instance setting.
-	 * @param IRequest                 $request   Carries the acting-user header.
-	 * @param IUserSession             $session   The principal the request runs as.
-	 * @param CallingTokenInterface    $tokens    The token or Consumer the request came with.
-	 * @param MachineCredentialService $accounts  Says whether the principal is a service account.
-	 * @param DelegationResolver       $resolver  Judges whether the principal may act as the named human.
-	 * @param ActingHumanContext       $context   Receives the verified pair for the audit row.
-	 * @param ITimeFactory             $time      The moment the delegation is judged at.
+	 * @param IAppConfig                    $appConfig  Holds the instance setting.
+	 * @param ActingHumanCallerServices     $caller     The request, its principal, its token and service-account check.
+	 * @param ActingHumanDelegationServices $delegation The delegation resolver, the moment, and the audit context.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IRequest $request,
-		private readonly IUserSession $session,
-		private readonly CallingTokenInterface $tokens,
-		private readonly MachineCredentialService $accounts,
-		private readonly DelegationResolver $resolver,
-		private readonly ActingHumanContext $context,
-		private readonly ITimeFactory $time,
+		private readonly ActingHumanCallerServices $caller,
+		private readonly ActingHumanDelegationServices $delegation,
 	) {
 	}//end __construct()
 
@@ -124,24 +109,24 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			return;
 		}
 
-		$named = trim($this->request->getHeader(self::HEADER));
+		$named = trim($this->caller->request->getHeader(self::HEADER));
 		if ($named === '') {
 			throw ActingHumanRefusedException::required();
 		}
 
-		$verdict = $this->resolver->resolve(
+		$verdict = $this->delegation->resolver->resolve(
 			request: new DelegationRequest(
 				principal: $caller['principal'],
 				actingAs: $named,
 				scope: [],
-				now: $this->time->getDateTime()
+				now: $this->delegation->time->getDateTime()
 			)
 		);
 		if ($verdict->permitted === false) {
 			throw ActingHumanRefusedException::notDelegated(actingUser: $named);
 		}
 
-		$this->context->record(actingUser: $named, actorVia: $caller['via'], grant: $verdict->grant?->getUuid());
+		$this->delegation->context->record(actingUser: $named, actorVia: $caller['via'], grant: $verdict->grant?->getUuid());
 	}//end assertMayWrite()
 
 	/**
@@ -183,8 +168,8 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			return null;
 		}
 
-		$uid   = (string)($this->session->getUser()?->getUID() ?? '');
-		$token = $this->tokens->callingToken();
+		$uid   = (string)($this->caller->session->getUser()?->getUID() ?? '');
+		$token = $this->caller->tokens->callingToken();
 		if ($token !== null) {
 			$principal = $uid;
 			if ($principal === '') {
@@ -201,7 +186,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			return ['principal' => '', 'via' => 'system'];
 		}
 
-		if ($this->accounts->isServiceAccount(uid: $uid) === true) {
+		if ($this->caller->accounts->isServiceAccount(uid: $uid) === true) {
 			return ['principal' => $uid, 'via' => $uid];
 		}
 
