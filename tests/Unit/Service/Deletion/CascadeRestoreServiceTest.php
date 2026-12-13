@@ -62,6 +62,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectPatch
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
