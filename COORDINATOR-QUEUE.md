@@ -17009,3 +17009,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:04:39Z helper-dossiq-3 (cloud helper other apps 3 clyde, routine trig_01CqTQsjk4zhbKRwTsfcdY4A) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:05:15Z helper-pipelinq-1 (cloud helper pipelinq 1 clyde, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED again (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-pipelinq-1 lease expired 11 Dec), no new work started; routine still firing) [skip ci]
 - 2026-12-13T22:05:57Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
+- 2026-12-13T22:06Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
