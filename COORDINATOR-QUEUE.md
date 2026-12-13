@@ -17352,3 +17352,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:57:44Z or-unit-U03 complexity: PR 15769 files MdtoSourceReader.php PersonRegisterSource.php DetectionPatternValidationListener.php McCabe>5 lines 108 -> 0 [skip ci]
 - 2026-12-13T23:58:08Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; nothing unpushed, no lease held, nothing landed [skip ci]
 - 2026-12-13T23:58:54Z cov-newman-d1 HALTED (routine trig_016DBc7ZPLdb5z34LSmwGDar, APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T23:59:13Z perf-learniq-d1 learniq#3369 MERGED (23:58Z); drop its MERGE PLEASE [skip ci]
