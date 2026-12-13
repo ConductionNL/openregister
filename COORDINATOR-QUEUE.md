@@ -15821,4 +15821,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:28:32Z cloud-worker-W4-7 HALTED (routine 'cloud worker W4-7'; no WORKER=, no unpushed work, no slot or lease held) [skip ci]
 - 2026-12-13T15:29Z or-unit-U13 HALTED: halt notice on wave7/UNIT-LANE.md; no unpushed work, no leases held [skip ci]
 - 2026-12-13T15:30:05Z TAKEN (ovf-n1, pool cc-7) live-d1 04:08:32Z NOTE archived ADDED requirements, slice launchpad (261). Lease xrepo-launchpad-archived-added-reqs. [skip ci]
+- 2026-12-13T15:29:56Z b-shillinq HALTED (routine 'cloud builder shillinq (acct5)'; no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-13T15:30:34Z cloud-worker-W4-8 HALTED (no WORKER=; no slot claimed, no unpushed work, no lease held) [skip ci]
