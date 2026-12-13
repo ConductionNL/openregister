@@ -15086,3 +15086,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T05:53Z or-unit-U15 paused: 47 unit PRs open [skip ci]
 - 2026-12-13T05:54Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main 8742ea96a8, clean, all gates green), left: nothing beyond landing these four; their old or-mod-lander comments keep pick.py returning FIX X49 [skip ci]
 - 2026-12-13T05:55Z or-unit-U04 interfacing: PR 15495 files lib/Service/File/TiffCodec.php (+TiffBytes, TiffPageShape, TiffPageRows) php interfacing>2 10.384% -> 10.335%, >4 1.036% -> 1.020%; AgentRunRequestedEvent and CredentialBrokerService leased but released untouched (release-compat ctor / cross-app request() contract) [skip ci]
+- 2026-12-13T05:55:27Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 after 14356 lands [skip ci]
