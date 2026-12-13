@@ -38,7 +38,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 /**
  * Pins every collaborator call and the response of each LLM settings action.
@@ -52,7 +52,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsPlatform
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
  * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe
  */
 class LlmSettingsControllerActionsGoldenTest extends TestCase {

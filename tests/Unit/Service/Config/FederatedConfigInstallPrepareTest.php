@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(FederatedConfigService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
 final class FederatedConfigInstallPrepareTest extends TestCase {
 
 	/**
@@ -128,8 +129,7 @@ final class FederatedConfigInstallPrepareTest extends TestCase {
 		return new FederatedConfigService(
 			new FederatedConfigTransport($this->createMock(CredentialBrokerService::class), $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$config,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($config, $this->createMock(LoggerInterface::class))
 		);
 	}
 }

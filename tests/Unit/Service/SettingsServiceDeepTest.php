@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
@@ -105,17 +107,21 @@ class SettingsServiceDeepTest extends TestCase {
 		$this->validationOpsHandler = $this->createMock(ValidationOperationsHandler::class);
 
 		$this->service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$this->container,
-			$this->validationOpsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $this->container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOpsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 	}//end setUp()
