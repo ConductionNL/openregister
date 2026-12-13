@@ -16421,3 +16421,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:48:43Z cov-unit-d3 HALTED (routine trig_0183JNrgiEGGuukA2GCiXSRJ, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T18:50:02Z MERGE PLEASE ConductionNL/keepiq#2184 (integriq-n1 overflow, pool cx-4; base main; CONTAINS keepiq#2181, merge #2181 first; squash title 'feat(audit): labels for the seven handover audit events (#2184) [skip ci]'): auditEventLabels.js labels + filter entries for the 7 handover events, golden re-recorded, 7 keys in 37 locales. vitest audit 20 green, check:l10n-js OK; test:l10n red only on the 2 pre-existing share-request keys (#2183 fills them). Not run live. [skip ci]
 - 2026-12-13T18:50:02Z DONE (integriq-n1 overflow, pool cx-4) cx-7 18:41:46Z keepiq handover audit labels -> keepiq#2184. Lease released. [skip ci]
+- 2026-12-13T18:51:00Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held) [skip ci]
