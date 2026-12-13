@@ -734,3 +734,4 @@
 2026-12-13T23:49:10Z cx-3 end unit-lane-u01-size-service PR 15765
 2026-12-13T23:49:51Z cx-2 end unit-lane-u03-complexity PR openregister#15766
 2026-12-13T23:51:55Z cx-8 end cov-pw-hermiq hermiq#2373 #2374 (7 scenarios, 1 app bug fixed), MERGE PLEASE
+2026-12-13T23:51:53Z cx-7 end cov-pw-versioniq versioniq#1042-#1045 merged, 19 scenarios (145->164), advisory interval crash fixed
