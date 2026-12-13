@@ -527,3 +527,4 @@
 2026-12-13T20:31:40Z cx-6 end merge-b all 10 new PRs mergeable
 2026-12-13T20:32:14Z cx-5 end unit-lane-u05-frontend PR 15666
 2026-12-13T20:32:14Z cx-5 run end: checks build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 (waiting, nothing new on path), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, openregister PRs #15655 (U04) #15657 #15659 #15661 #15664 #15666 (U05)
+2026-12-13T20:31:56Z cx-8 end modularity-builder-b3..b6 nothing to fix, waits refreshed
