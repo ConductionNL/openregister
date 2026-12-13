@@ -1244,6 +1244,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
@@ -2156,7 +2158,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SearchQueryHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SearchQueryHandlerServices[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryLensServices[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SearchQueryParts[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQuerySchemaLookup[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryTermServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchReferenceKey[.]php$'
         - type: directory
@@ -2175,6 +2185,8 @@ deptrac:
           value: 'lib/Service/Object/SearchScopeFilters[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchTrailRecorder[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchTrailServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/ServerFilledProperty[.]php$'
         - type: directory

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
+use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -113,8 +114,7 @@ class ReadRuleResolverTest extends TestCase {
 
 		return new ReadRuleResolver(
 			schemas: $this->schemas,
-			userSession: $session,
-			groupManager: $groupManager,
+			callers: new ReadRuleCallers(userSession: $session, groupManager: $groupManager),
 			conditionMatcher: $conditions,
 			logger: $this->logger
 		);

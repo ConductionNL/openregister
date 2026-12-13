@@ -22,10 +22,10 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\TimeTrackerLink;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\CapturedTime;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -116,8 +116,8 @@ class TimeCaptureEndpointTest extends TestCase {
 		$seen = [];
 		$idempotency = $this->createMock(IntegrationCreateIdempotency::class);
 		$idempotency->expects($this->once())->method('run')->willReturnCallback(
-			function (string $key, string $integrationId, ObjectRef $object, array $payload, callable $create) use (&$seen): array {
-				$seen = compact('key', 'integrationId', 'object', 'payload');
+			function (IntegrationCreateRequest $request, callable $create) use (&$seen): array {
+				$seen = ['key' => $request->key, 'integrationId' => $request->integrationId, 'object' => $request->object, 'payload' => $request->payload];
 				return ['answer' => ['id' => 7], 'replayed' => true];
 			}
 		);
@@ -152,8 +152,8 @@ class TimeCaptureEndpointTest extends TestCase {
 		$seen = [];
 		$idempotency = $this->createMock(IntegrationCreateIdempotency::class);
 		$idempotency->method('run')->willReturnCallback(
-			function (string $key, string $integrationId, ObjectRef $object, array $payload, callable $create) use (&$seen): array {
-				$seen = ['key' => $key, 'object' => $object];
+			function (IntegrationCreateRequest $request, callable $create) use (&$seen): array {
+				$seen = ['key' => $request->key, 'object' => $request->object];
 				return ['answer' => $create(), 'replayed' => false];
 			}
 		);
