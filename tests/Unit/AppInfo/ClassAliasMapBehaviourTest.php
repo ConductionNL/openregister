@@ -57,14 +57,14 @@ class ClassAliasMapBehaviourTest extends TestCase {
 
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]
-	public function testOnlyEagerEntriesRegisterNoAutoloader(): void {
-		// A booted app may already have registered the autoloader; the eager map must add none.
-		$before = $this->autoloaderCount();
+	public function testAnEagerMapRegistersTheAutoloaderOnce(): void {
+		// An eager old name is also served on its first autoload; applying the map twice adds no second loader.
+		(new ClassAliasMap(entries: [self::OLD_EAGER => ['class' => ClassAliasMapBehaviourTarget::class, 'eager' => true]]))->aliasClasses();
 		(new ClassAliasMap(entries: [self::OLD_EAGER => ['class' => ClassAliasMapBehaviourTarget::class, 'eager' => true]]))->aliasClasses();
 
-		$this->assertSame($before, $this->autoloaderCount());
+		$this->assertSame(1, $this->autoloaderCount());
 		$this->assertSame(ClassAliasMapBehaviourTarget::class, get_class(new (self::OLD_EAGER)()));
-	}//end testOnlyEagerEntriesRegisterNoAutoloader()
+	}//end testAnEagerMapRegistersTheAutoloaderOnce()
 
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]

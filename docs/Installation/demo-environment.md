@@ -87,6 +87,19 @@ curl -H 'OCS-APIRequest: true' -s -o /dev/null -w '%{http_code}\n' -u admin:admi
 curl -H 'OCS-APIRequest: true' -s -u admin:admin "http://localhost:8601/apps/openregister/api/registers" | head -c 300
 ```
 
+## Background jobs
+
+Nextcloud's background jobs (scheduled flows, harvests, retention sweeps) run from the `cron` service: the same Nextcloud image and volumes as the web container, running `cron.php` every 5 minutes. Without it they would only run while somebody has a page open. `docker-compose.demo.yml` has the same `cron` service.
+
+Check that it runs:
+
+```bash
+docker compose -f openregister-compose.yaml ps cron
+docker compose -f openregister-compose.yaml exec -u www-data nextcloud php occ config:app:get core lastcron
+```
+
+`lastcron` is a Unix timestamp, so it should be at most about 5 minutes old. In the browser: **Administration settings → Basic settings → Background jobs** shows *Cron* selected with a recent last run.
+
 ## Changing the defaults
 
 The port and every version are overridable:

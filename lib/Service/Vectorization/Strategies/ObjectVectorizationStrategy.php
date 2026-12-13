@@ -251,12 +251,11 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 * @return mixed The object data.
 	 */
 	private function objectDataOf($entity): mixed {
-		$objectData = $entity->jsonSerialize();
 		if (is_array($entity) === true) {
-			$objectData = $entity;
+			return $entity;
 		}
 
-		return $objectData;
+		return $entity->jsonSerialize();
 	}//end objectDataOf()
 
 	/**

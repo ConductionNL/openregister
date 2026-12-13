@@ -102,6 +102,22 @@ class McpClientNodeTest extends TestCase {
 		$this->assertSame('integrations', $this->node->getCategory());
 	}//end testItIsTheMcpClientType()
 
+	public function testThePaletteDescribesTheStepAndUsesTheCoreExternalIcon(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->once())->method('imagePath')
+			->with('core', 'actions/external.svg')
+			->willReturn('/core/img/actions/external.svg');
+		$node = new McpClientNode($this->caller, $l10n, $urls);
+
+		$this->assertSame(
+			'Call a tool on an external MCP server for each item and add its answer to the item.',
+			$node->getDescription()
+		);
+		$this->assertSame('/core/img/actions/external.svg', $node->getIcon());
+	}//end testThePaletteDescribesTheStepAndUsesTheCoreExternalIcon()
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>}>
 	 */

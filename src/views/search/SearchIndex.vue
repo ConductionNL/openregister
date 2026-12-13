@@ -114,6 +114,52 @@ function extendSearch(key) {
 	return true
 }
 
+/**
+ * The display title of the entity with the given id in a store list: its
+ * label, else its title; the fallback when the list does not hold it.
+ *
+ * @param {Array<object>} list The registers or schemas
+ * @param {number|string} id The id to look up
+ * @param {string} fallback The title when no entity matches
+ * @return {string} The title
+ */
+function entityTitle(list, id, fallback) {
+	const entity = list.find((item) => item.id === id)
+	return entity ? entity.label || entity.title : fallback
+}
+
+/**
+ * The initial state of the board, calendar and map presentations.
+ *
+ * @return {object} The presentation state
+ */
+function presentationData() {
+	return {
+		// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
+		// shape from GET /api/views/{id}/kanban, refetched wholesale on
+		// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
+		// backend paginates every column with the same _limit/_offset.
+		kanbanBoard: null,
+		kanbanLoading: false,
+		// Column values currently doing a "load more" fetch — drives
+		// CnObjectKanban's per-column spinner.
+		loadingColumns: [],
+		// Calendar objects for the currently visible range
+		// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
+		calendarObjects: [],
+		calendarLoading: false,
+		// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
+		// request for a schema with a geometry property; `mapArea` is the
+		// drawn polygon and `mapAreaObjects` the records geo-search found
+		// inside it (null while no area is drawn).
+		mapOpen: false,
+		mapArea: null,
+		mapAreaObjects: null,
+		mapLoading: false,
+		mapError: '',
+	}
+}
+
 export default {
 	name: 'SearchIndex',
 	components: {
@@ -171,28 +217,7 @@ export default {
 			// A reader's switch of the open view's presentation, for this page
 			// only (REQ-VIEW-PRES-07); null shows the view's own presentation.
 			sessionPresentation: null,
-			// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
-			// shape from GET /api/views/{id}/kanban, refetched wholesale on
-			// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
-			// backend paginates every column with the same _limit/_offset.
-			kanbanBoard: null,
-			kanbanLoading: false,
-			// Column values currently doing a "load more" fetch — drives
-			// CnObjectKanban's per-column spinner.
-			loadingColumns: [],
-			// Calendar objects for the currently visible range
-			// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
-			calendarObjects: [],
-			calendarLoading: false,
-			// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
-			// request for a schema with a geometry property; `mapArea` is the
-			// drawn polygon and `mapAreaObjects` the records geo-search found
-			// inside it (null while no area is drawn).
-			mapOpen: false,
-			mapArea: null,
-			mapAreaObjects: null,
-			mapLoading: false,
-			mapError: '',
+			...presentationData(),
 		}
 	},
 
@@ -260,16 +285,10 @@ export default {
 		 */
 		pageTitle() {
 			if (!this.hasSelectedRegisters) return 'No register selected'
-			const reg = registerStore.registerList.find(
-				(r) => r.id === objectStore.searchParams.register,
-			)
-			const regTitle = reg ? reg.label || reg.title : 'Register'
+			const { register, schema } = objectStore.searchParams
+			const regTitle = entityTitle(registerStore.registerList, register, 'Register')
 			if (!this.hasSelectedSchemas) return `${regTitle} / No schema selected`
-			const schema = schemaStore.schemaList.find(
-				(s) => s.id === objectStore.searchParams.schema,
-			)
-			const schemaTitle = schema ? schema.label || schema.title : 'Schema'
-			return `${regTitle} / ${schemaTitle}`
+			return `${regTitle} / ${entityTitle(schemaStore.schemaList, schema, 'Schema')}`
 		},
 
 		/**
@@ -755,6 +774,29 @@ export default {
 		 */
 		handleSort({ key, order }) {
 			objectStore.updateSearchParams(orderParams(key, order))
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
+		 * Apply a column-header filter and re-run the search. The table's
+		 * header filter speaks the sidebar's query language, so its values
+		 * go into the same filter map the facet selects write; without this
+		 * listener Apply in a header filter did nothing on this page.
+		 *
+		 * @param {object} root0 The filter event payload.
+		 * @param {string} root0.key The property the filter is on.
+		 * @param {Array|undefined} root0.values The chosen values; empty clears it.
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-field-level-filtering-with-comparison-operators
+		 * @return {void}
+		 */
+		handleColumnFilter({ key, values }) {
+			const filters = { ...(objectStore.searchParams?.filters || {}) }
+			if (Array.isArray(values) && values.length > 0) {
+				filters[key] = values
+			} else {
+				delete filters[key]
+			}
+			objectStore.updateSearchParams({ filters })
 			objectStore.refetchSearchCollection()
 		},
 
@@ -1285,6 +1327,7 @@ export default {
 			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
+			@filterChange="handleColumnFilter"
 			@pageChanged="handlePageChanged"
 			@pageSizeChanged="handlePageSizeChanged"
 			@select="handleSelect">
