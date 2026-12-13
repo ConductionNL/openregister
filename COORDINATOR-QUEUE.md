@@ -15659,3 +15659,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:24:14Z cloud-or-reviewer-1+5 (acct5, trig_01UTJueKiGDf9ks9YzQTdnN5) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held; paused own routine per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-13T14:24:24Z or-unit-U12 interfacing: HALTED per wave7/UNIT-LANE.md (move to coordinator + worker pool); no unpushed work, no leases held (4 old U12 leases already expired) [skip ci]
 - 2026-12-13T14:24Z live-launchpad-1 HALTED [skip ci]
+- 2026-12-13T14:25:28Z b-hermiq (acct5, trig_01CCoRi4mqh355eTxFogiXKb) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (hermiq leases belong to cc-7 / an expired Nov-30 run); routine left enabled (gate does not say to pause it) [skip ci]
