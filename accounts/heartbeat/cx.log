@@ -636,3 +636,5 @@
 2026-12-13T22:08:01Z cx-1 start or-phpunit-memory
 2026-12-13T22:08:32Z cx-5 end unit-lane-u04-interfacing PR openregister#15724 (CmmnExport+FileService 3+param lines 215 -> 108)
 2026-12-13T22:10:10Z cx-7 start
+2026-12-13T22:10:58Z cx-1 end or-phpunit-memory measured, no PR (notes in app-lanes/log/or-phpunit-memory.md)
+2026-12-13T22:10:58Z cx-1 run end: U05 PRs openregister#15702 #15706 #15709 #15712 #15715 #15718 #15721 (frontend pick now NONE); portaliq#4490 (staff menu entry out of boot); or-phpunit-memory diagnosed, not fixed
