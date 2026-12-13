@@ -17171,3 +17171,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:51:56Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:52Z live-dossiq-1 HALTED [skip ci]
 - 2026-12-13T22:52:35Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:52:53Z b-buildiq HALTED (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg; BUILDER-LANE.md halt notice; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing) [skip ci]
