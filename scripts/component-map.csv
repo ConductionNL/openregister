@@ -4668,6 +4668,8 @@ Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
+Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryReader.php,,Service,,,,,Integrations
 Service/Connection/ConnectionReportForbiddenException.php,,Service,,,,,Notifications
@@ -5791,6 +5793,9 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
 Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core
+Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharedObjectPropertiesInterface.php,,Kernel,,,,,Core
+Service/Rbac/SchemaAuthorizationRules.php,,Service,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
@@ -5798,6 +5803,8 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
+Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
@@ -5876,3 +5883,13 @@ Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
+Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
+Search/ObjectsProviderArms.php,,Search,,,,,Search
+Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
+Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration
+Controller/Support/RecordImportReading.php,,Controller,,,,,Core
+Controller/Support/RecordImportOutcome.php,,Controller,,,,,Core
+Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
+Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
+Files/Service/NoteTimeline.php,,Files,,,,,Files
+Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
