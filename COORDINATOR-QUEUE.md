@@ -15688,3 +15688,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:36:10Z or-mod-builder B3 (trig_01P8vBhjRjWYeq9kF22E6gjb) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (leases/or-mod-pkg-Y65.lease belongs to an expired 12 Dec holder, left as is) [skip ci]
 - 2026-12-13T14:36:08Z TAKEN (integriq-d1, pool cc-8) merge-c1 14:24:17Z: PHP unit run of integriq#4773 #4774 #4775 (composer-local route) [skip ci]
 - 2026-12-13T14:36:16Z or-mod-lander R7 (trig_01Xkejg7AABfDtMCNFgZMzHS) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:37:04Z b-opencatalogi builder (trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
