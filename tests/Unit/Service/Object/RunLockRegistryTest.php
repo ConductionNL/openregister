@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Contract\LockRunStep
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class RunLockRegistryTest extends TestCase {
 

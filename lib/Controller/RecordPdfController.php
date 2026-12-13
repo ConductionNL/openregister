@@ -43,6 +43,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -110,43 +111,127 @@ class RecordPdfController extends Controller {
 		}
 
 		try {
-			// The schema is resolved inside the register, never instance-wide: the
-			// same register-scoped resolution the list export uses.
-			$this->objectService->setRegister(register: $register);
-			$this->objectService->setSchema(schema: $schema);
-			$pair = [
-				'register' => $this->objectService->getCurrentRegisterEntity(),
-				'schema'   => $this->objectService->getCurrentSchemaEntity(),
-			];
-			if ($pair['register'] === null || $pair['schema'] === null) {
-				return self::notFound();
-			}
-
-			$refusal = $this->exportGate->refusalFor(schema: $pair['schema'], profile: self::PROFILE, registerId: $pair['register']->getId());
-			if ($refusal !== null) {
-				return $refusal;
-			}
-
-			$object = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $pair['register']->getId(), schema: $pair['schema']->getId())
-			);
-			if ($object === null) {
-				return self::notFound();
-			}
-
-			$pdf = $this->exportService->recordToPdf(object: $object, schema: $pair['schema'], currentUser: $user);
-		} catch (RegisterNotFoundException | SchemaNotInRegisterException | DoesNotExistException $e) {
-			return self::notFound();
-		} catch (OfficeServerRequiredException $e) {
-			return new JSONResponse(data: $e->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
+			$pair = $this->resolvePair(register: $register, schema: $schema);
+			return $this->exportTarget(target: self::withUser(pair: $pair, user: $user), id: $id);
 		} catch (Throwable $e) {
-			$this->logger->error(message: '[RecordPdfController] Record PDF export failed', context: ['exception' => $e]);
-			return new JSONResponse(data: ['error' => 'The record could not be exported.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-
-		return new DataDownloadResponse($pdf, self::filename(name: $object->getName(), id: $id), 'application/pdf');
+			return $this->failureResponse(error: $e);
+		}
 	}//end show()
+
+	/**
+	 * The register and schema with the signed-in user added, or null when the pair is missing.
+	 *
+	 * @param array{register: mixed, schema: mixed}|null $pair The register and schema.
+	 * @param IUser                                      $user The signed-in user.
+	 *
+	 * @return array{register: mixed, schema: mixed, user: IUser}|null The target, or null.
+	 */
+	private static function withUser(?array $pair, IUser $user): ?array {
+		if ($pair === null) {
+			return null;
+		}
+
+		return $pair + ['user' => $user];
+	}//end withUser()
+
+	/**
+	 * The 404 or export refusal for the target, else its PDF download.
+	 *
+	 * @param array{register: mixed, schema: mixed, user: IUser}|null $target The register, schema and user, or null when not found.
+	 * @param string                                                        $id     The record's id.
+	 *
+	 * @return Response The PDF, or a refusal.
+	 */
+	private function exportTarget(?array $target, string $id): Response {
+		$refusal = $this->exportRefusal(pair: $target);
+		if ($refusal !== null || $target === null) {
+			return $refusal ?? self::notFound();
+		}
+
+		return $this->pdfDownload(target: $target, id: $id);
+	}//end exportTarget()
+
+	/**
+	 * The register and the schema within it, or null when either is missing.
+	 *
+	 * The schema is resolved inside the register, never instance-wide: the
+	 * same register-scoped resolution the list export uses.
+	 *
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 *
+	 * @return array{register: mixed, schema: mixed}|null The pair, or null.
+	 */
+	private function resolvePair(string $register, string $schema): ?array {
+		$this->objectService->setRegister(register: $register);
+		$this->objectService->setSchema(schema: $schema);
+		$pair = [
+			'register' => $this->objectService->getCurrentRegisterEntity(),
+			'schema'   => $this->objectService->getCurrentSchemaEntity(),
+		];
+		if ($pair['register'] === null || $pair['schema'] === null) {
+			return null;
+		}
+
+		return $pair;
+	}//end resolvePair()
+
+	/**
+	 * The 404 for a missing pair, else the export gate's refusal, else null.
+	 *
+	 * @param array<string, mixed>|null $pair The register and schema (and user).
+	 *
+	 * @return Response|null The refusal, or null when the export may go ahead.
+	 */
+	private function exportRefusal(?array $pair): ?Response {
+		if ($pair === null) {
+			return self::notFound();
+		}
+
+		return $this->exportGate->refusalFor(schema: $pair['schema'], profile: self::PROFILE, registerId: $pair['register']->getId());
+	}//end exportRefusal()
+
+	/**
+	 * The record, read with the user's rights, as a PDF download; 404 when it is not found.
+	 *
+	 * @param array{register: mixed, schema: mixed, user: IUser} $target The register, schema and user.
+	 * @param string                                                   $id     The record's id.
+	 *
+	 * @return Response The PDF, or a 404.
+	 */
+	private function pdfDownload(array $target, string $id): Response {
+		$object = $this->objectService->find(
+			id: $id,
+			options: new ObjectFindOptions(register: $target['register']->getId(), schema: $target['schema']->getId())
+		);
+		if ($object === null) {
+			return self::notFound();
+		}
+
+		$pdf = $this->exportService->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);
+		return new DataDownloadResponse($pdf, self::filename(name: $object->getName(), id: $id), 'application/pdf');
+	}//end pdfDownload()
+
+	/**
+	 * The response for a failed export: 404 for an unreachable register, schema
+	 * or record, the office-server notice, else a logged 500.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function failureResponse(Throwable $error): JSONResponse {
+		if ($error instanceof RegisterNotFoundException || $error instanceof SchemaNotInRegisterException || $error instanceof DoesNotExistException) {
+			return self::notFound();
+		}
+
+		if ($error instanceof OfficeServerRequiredException) {
+			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
+		}
+
+		$this->logger->error(message: '[RecordPdfController] Record PDF export failed', context: ['exception' => $error]);
+		return new JSONResponse(data: ['error' => 'The record could not be exported.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end failureResponse()
 
 	/**
 	 * The 404 for a register, schema or record the user cannot reach.

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICredentialsManager;
@@ -133,7 +134,20 @@ class VaultBacklogMigrator {
 			return 'cleared';
 		}
 
-		$secret = $this->vault->retrieve($owner, $identifier);
+		return $this->moveSecret(row: ['owner' => $owner, 'identifier' => $identifier], scope: $scope);
+	}//end migrateRow()
+
+	/**
+	 * Copy a vault secret Doriath does not hold yet into Doriath, then clear the vault row.
+	 *
+	 * @param array{owner: string, identifier: string} $row   The vault row.
+	 * @param string                                   $scope The credential's scope.
+	 *
+	 * @return string `migrated`, or `kept` when the vault value is empty or the write failed.
+	 */
+	private function moveSecret(array $row, string $scope): string {
+		$uuid   = substr($row['identifier'], strlen(self::KEY_PREFIX));
+		$secret = $this->vault->retrieve($row['owner'], $row['identifier']);
 		if (is_string($secret) === false || $secret === '') {
 			return 'kept';
 		}
@@ -148,10 +162,10 @@ class VaultBacklogMigrator {
 			return 'kept';
 		}
 
-		$this->vault->delete($owner, $identifier);
+		$this->vault->delete($row['owner'], $row['identifier']);
 
 		return 'migrated';
-	}//end migrateRow()
+	}//end moveSecret()
 
 	/**
 	 * The credential's scope when the vault row sits under the right owner, else null.
@@ -176,21 +190,59 @@ class VaultBacklogMigrator {
 			return null;
 		}
 
+		return $this->scopeFor(credential: $credential, owner: $owner);
+	}//end scopeIfOwnerMatches()
+
+	/**
+	 * The credential's scope when the vault row's owner is the one that scope requires, else null.
+	 *
+	 * An organisation secret sits under the system identity ''; any other scope is a personal
+	 * secret under the credential's own owner.
+	 *
+	 * @param ObjectEntity $credential The credential object.
+	 * @param string       $owner      The vault row's user ('' is the system identity).
+	 *
+	 * @return string|null `organisation` or `personal`, or null when the owners differ.
+	 */
+	private function scopeFor(ObjectEntity $credential, string $owner): ?string {
 		$scope = (string)($credential->getObject()['scope'] ?? 'personal');
 		if ($scope === self::SCOPE_ORGANISATION) {
-			if ($owner === '') {
-				return $scope;
-			}
+			return self::organisationScope(owner: $owner);
+		}
 
+		return self::personalScope(credential: $credential, owner: $owner);
+	}//end scopeFor()
+
+	/**
+	 * `organisation` when the vault row sits under the system identity, else null.
+	 *
+	 * @param string $owner The vault row's user ('' is the system identity).
+	 *
+	 * @return string|null The scope, or null when a user holds the row.
+	 */
+	private static function organisationScope(string $owner): ?string {
+		if ($owner !== '') {
 			return null;
 		}
 
+		return self::SCOPE_ORGANISATION;
+	}//end organisationScope()
+
+	/**
+	 * `personal` when the vault row sits under the credential's own owner, else null.
+	 *
+	 * @param ObjectEntity $credential The credential object.
+	 * @param string       $owner      The vault row's user ('' is the system identity).
+	 *
+	 * @return string|null The scope, or null when the owners differ.
+	 */
+	private static function personalScope(ObjectEntity $credential, string $owner): ?string {
 		if ($owner !== '' && $credential->getOwner() === $owner) {
 			return 'personal';
 		}
 
 		return null;
-	}//end scopeIfOwnerMatches()
+	}//end personalScope()
 
 	/**
 	 * The vault rows that hold a credential secret, oldest first.
