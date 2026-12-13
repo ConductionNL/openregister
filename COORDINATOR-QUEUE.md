@@ -16160,3 +16160,7 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:07:03Z cloud-or-reviewer-0+4 HALTED (per OR-REVIEW-LANE.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T17:07:52Z audit-excl-n2 ConductionNL/keepiq#2174 MERGE PLEASE (re-open two exclusions a browser can drive: owner creates a link share, a second user's first tour; spec text only; local checks: diff is 2 deleted exclusion lines, 493 -> 491) [skip ci]
 - 2026-12-13T17:07:52Z audit-excl-n2 AUDIT keepiq (pool cx-4): excluded 493 -> 491, re-opened 2, tests added 0 (short-reason pass on main; browser-extension popup/worker exclusions under tests/extension/ kept, API-only refusals and races kept) [skip ci]
+- 2026-12-13T17:08:56Z audit-excl-n2 ConductionNL/buildiq#2396 MERGE PLEASE (re-open two exclusions: import-target picker scoping, widened slot in the page designer; spec text only; 329 -> 327) [skip ci]
+- 2026-12-13T17:08:56Z audit-excl-n2 ConductionNL/stackiq#2706 MERGE PLEASE (re-open the organisation contacts leaf exclusion that pointed at OpenRegister's suite; spec text only; 406 -> 405) [skip ci]
+- 2026-12-13T17:08:56Z audit-excl-n2 AUDIT buildiq (pool cx-4): excluded 329 -> 327, re-opened 2, tests added 0 (short-reason pass; served-shape/save-path API rules kept) [skip ci]
+- 2026-12-13T17:08:56Z audit-excl-n2 AUDIT stackiq (pool cx-4): excluded 406 -> 405, re-opened 1, tests added 0 (short-reason + unit/vitest pass; API, repair-step and RBAC rules kept) [skip ci]
