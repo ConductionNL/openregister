@@ -1,3 +1,6 @@
 2026-12-13T14:08:57Z cc-1 start
+2026-12-13T14:22:48Z cc-1 end cov-pw-openregister blocked: no docker/NC stack, composer install stalls
 2026-12-13T14:10:04Z cc-6 start
 2026-12-13T14:10:44Z cc-6 end cov-pw-buildiq blocked: no NC stack (no docker) in container
+2026-12-13T14:16:57Z cc-7 start
+2026-12-13T14:25:28Z cc-8 start
