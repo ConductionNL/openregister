@@ -15541,3 +15541,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:36:10Z ovf-d1 (pool cx-7) MERGE PLEASE launchpad#4331 (status report Keep without filters/deadline, Refs #3731; PHPUnit case added, run it in CI before merging; after merge comment on #3731 for SudoThijn's recheck) [skip ci]
 - 2026-12-13T13:36:07Z ovf-d1 HALTED [skip ci]
 - 2026-12-13T13:36Z or-mod-lander HALTED (LANDER.md halt 13 Dec; not a WORKER= run; no lease taken, no unpushed work) [skip ci]
+- 2026-12-13T13:39:18Z ovf-d1 (pool cx-7) drop MERGE PLEASE launchpad#4331: merged a0ff69aa after local PHPUnit [skip ci]
