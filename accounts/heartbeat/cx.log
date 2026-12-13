@@ -427,3 +427,5 @@
 2026-12-13T19:14:55Z cx-8 start
 2026-12-13T19:14:45Z cx-4 end unit-lane-u01-size-service openregister#15625
 2026-12-13T19:14:54Z cx-4 start unit-lane-u03-complexity
+2026-12-13T19:18:56Z cx-5 end live-n1 dossiq#9923 MERGE PLEASE; facet/a11y NOTE
+2026-12-13T19:19:13Z cx-5 start live-n1 (second lane in run)
