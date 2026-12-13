@@ -17285,3 +17285,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:34:48Z or-unit-U01 size-service: PR 15761 files FlowRunCommit php size>15 15.882% -> 15.864% (PollLinkService picked, released untouched) [skip ci]
 - 2026-12-13T23:35:38Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:35:59Z b-opencatalogi HALTED (cloud builder lane APP=opencatalogi clyde, routine trig_01CNxwbatbzFt5j6cxJgqz5n; BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:36:05Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T23:36Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing landed, no leases held [skip ci]
