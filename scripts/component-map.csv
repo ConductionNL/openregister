@@ -4694,6 +4694,7 @@ Repair/ImportRedactionPolicyRegister.php,14,Repair,Platform,Platform/Repair/Impo
 Service/RedactionPolicy/PolicyIndex.php,47,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndex.php,0,,Configuration
 Service/RedactionPolicy/PolicyIndexCache.php,25,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyIndexCache.php,0,,Configuration
 Service/RedactionPolicy/PolicyMatch.php,21,Service,Configuration,Configuration/Service/RedactionPolicy/PolicyMatch.php,0,,Configuration
+Service/RedactionPolicy/TermDetection.php,13,Service,Configuration,Configuration/Service/RedactionPolicy/TermDetection.php,0,,Configuration
 Service/RedactionPolicy/TermRule.php,101,Service,Configuration,Configuration/Service/RedactionPolicy/TermRule.php,0,,Configuration
 Service/RedactionPolicy/TermRuleMatcher.php,73,Service,Configuration,Configuration/Service/RedactionPolicy/TermRuleMatcher.php,0,,Configuration
 Service/RedactionPolicy/TermRuleSourceInterface.php,6,Service,Configuration,Configuration/Service/RedactionPolicy/TermRuleSourceInterface.php,0,,Configuration

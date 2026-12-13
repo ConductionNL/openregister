@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
+use OCA\OpenRegister\Service\RedactionPolicy\TermDetection;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch
+ * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermDetection
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRule
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher
  * @uses   \OCA\OpenRegister\Service\RedactionPolicy\TextFolder
@@ -108,12 +110,12 @@ final class ObjectTermRuleSourceTest extends TestCase {
 		);
 		$cache = $this->cacheOver(new ObjectTermRuleSource($objects));
 
-		$match = (new TermRuleMatcher(new TextFolder()))->match($cache->index(), 'Jan Jansen', 'PERSON');
+		$match = (new TermRuleMatcher(new TextFolder()))->match($cache->index(), new TermDetection('Jan Jansen', 'PERSON'));
 
 		$this->assertNotNull($match);
 		$this->assertSame('always', $match->rule->list);
 		$this->assertSame('22222222-2222-2222-2222-222222222222', $match->rule->uuid);
-		$this->assertNull((new TermRuleMatcher(new TextFolder()))->match($cache->index(), 'Piet Jansen', 'PERSON'));
+		$this->assertNull((new TermRuleMatcher(new TextFolder()))->match($cache->index(), new TermDetection('Piet Jansen', 'PERSON')));
 	}
 
 	public function testAFailedReadIsNotAnEmptyPolicyAndIsNotKept(): void {

@@ -336,7 +336,10 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$identifiers = self::identifiers(type: $type, value: $value);
 
 		foreach (self::typeNames(type: $type) as $entityType) {
-			$match = $this->matcher->match(index: $index, text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef);
+			$match = $this->matcher->match(
+				index: $index,
+				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef)
+			);
 			if ($match !== null) {
 				return $match;
 			}
