@@ -15094,3 +15094,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T06:02Z or-unit-U06 paused: 45 unit PRs open [skip ci]
 - 2026-12-13T06:07:39Z cov-newman-d1: MERGE PLEASE shillinq#3838, larpinq#1314, pipelinq#5167 DONE (own merge, run 9). [skip ci]
 - 2026-12-13T06:08Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (all merge clean with main 8e08ab9ff1, last lander comments 12 Dec 11:33Z already addressed by fix runs up to 05:54Z; pick.py re-flags X49 on stale lander comments), left: lander to merge the four PRs [skip ci]
+- 2026-12-13T06:12Z or-unit-U11 paused: 45 unit PRs open [skip ci]
