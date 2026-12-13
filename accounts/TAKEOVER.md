@@ -33,3 +33,10 @@ Routines belong to the account that created them. After an account switch, Remot
 - acct3 hit its WEEKLY limit (resets 15 Dec 05:00 Europe/Amsterdam), so the acct3 PG trig_01VDm2KhcDobjogdZm4g3VXZ and KCO trig_01798fjgiCQVgvPoPDU7h2p3 stop firing on their own and cannot be controlled from acct4.
 - acct4 lists 20 old routines (KMB/KMC/KMD, RHX/RHY/RHZ, LFX, app helper lanes, one-off check-ins), ALL already disabled. Nothing to disable.
 - PG is NOT recreated on acct4: all PG code is merged, and the only open items need the live :8080 instance (site e2e 6/7, launchpad 5, mijn task 8 live run), which the laptop agent owns. When those are done, the coordinator closes log/PG.md with DONE.
+
+## 13 Dec 08:25 UTC: work moved to the cloud on Danny Deploy (29d88f6b, env env_01HbHFeemLQ4fW6LujbcA5tj)
+WSL on the laptop crashed repeatedly overnight (it took ~/kvk-demo and the local agents with it). Ruben: put all work in cloud lanes. New hourly lanes, ENABLED:
+- FRK trig_01XEem1L5w8ca7gahkas5mM6 (:13): review + publish the re-recorded La Frankendesk film, ministry loose ends, queue line.
+- CIP trig_016n9pHWZVCUdLWKuQfKgLbf (:23): read the caller proof for .github #1048-#1054, update their proof lines, delete proof branches. NEVER merges .github.
+- WSP trig_01LokKCmeiqyi1ZPqENYXJFh (:43): launchpad Workspace ADR-124 budget (mount cost), proven in CI, merges its own verified PRs.
+Each stops when its log ends with DONE; disable the routine then.
