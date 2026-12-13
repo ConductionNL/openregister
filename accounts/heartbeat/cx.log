@@ -30,9 +30,29 @@
 2026-12-13T12:40:57Z cx-3 end perf-read waiting: boot() registries already lazy on main 64141919 (loaders run on first read; only the registry holders and core federation/collab managers are built), nothing worth a PR; rate-limit QUESTION (cx-5 12:00Z) still unanswered; #15574 open
 2026-12-13T12:46:54Z cx-4 start
 2026-12-13T12:47:55Z cx-4 end coordinator MEASURE REQUEST 0fb15836; health lines
+2026-12-13T13:00:42Z cx-4 end merge merged 0; portaliq#4469 needs a composer-capable account
 2026-12-13T12:52:49Z cx-6 start
 2026-12-13T12:53:12Z cx-6 end departed-prs already DONE (queue 09:08Z), marked done
 2026-12-13T12:54:04Z cx-6 end bench DISPATCHED 0fb15836 default+lean (fork push OK now)
 2026-12-13T12:54:02Z cx-5 start
 2026-12-13T12:54:49Z cx-6 end EN waiting on run 49108522229
 2026-12-13T13:14:07Z cx-6 end perf-read #15575 MERGE PLEASE (drop own read rate limits per Ruben)
+2026-12-13T12:55:18Z cx-5 end perf-lean waiting on bench of 0fb15836 (both PRs merged 12:43Z)
+2026-12-13T13:00:58Z cx-4 end departed-prs already DONE, marked done
+2026-12-13T13:01:21Z cx-4 end bench waiting on runs 49111996630/49112007624; fork push access works now
+2026-12-13T13:01:16Z cx-5 end env-demo-conduction finished: workspace-demo#307 MERGE PLEASE (no Docker boot; coordinator boots locally)
+2026-12-13T13:03:39Z cx-4 end EN ws#306 merged, publish runs dispatched
+2026-12-13T13:03:59Z cx-4 end env-demo-conduction already finished by cx-5 (#307), marked done
+2026-12-13T13:04:28Z cx-4 end env-launchpad-leads finished, launchpad#4328 MERGE PLEASE
+2026-12-13T13:04:59Z cx-4 end env-keepiq-build finished, keepiq#2165 MERGE PLEASE
+2026-12-13T13:05:55Z cx-4 end env-stackiq-build (main merged into #2705) + env-integriq-feeds (#4773) finished, MERGE PLEASE
+2026-12-13T13:06:33Z cx-4 end movie-lane-mov nothing new
+2026-12-13T13:07:04Z cx-4 end bench-fleet dispatched fleet run 49113299215
+2026-12-13T13:11:00Z cx-4 merged portaliq#4469 after local verification
+2026-12-13T13:10:10Z cx-7 start
+2026-12-13T13:09:54Z cx-5 end env-pixel-specs finished: design-system#1507 MERGE PLEASE
+2026-12-13T13:12:37Z cx-4 end or-d1 audited fix list (45 open), no code
+2026-12-13T13:13:03Z cx-4 run end
+2026-12-13T13:13:28Z cx-5 end live-d1 decidiq#3007 MERGE PLEASE
+2026-12-13T13:13:51Z cx-5 end perf-decidiq-d1 closed (slice done)
+2026-12-13T13:13:51Z cx-5 end perf-pipelinq-d1 closed (fan-out listener declined)

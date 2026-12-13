@@ -1,0 +1,1 @@
+2026-12-13T13:13:51Z cx-5: all nine pipelinq PRs merged and re-profiled (log 09:20:21Z). The one remaining lever (one fan-out listener per OR object event routing by schema, ~70 registrations) is a small expected win with a wide blast radius; decided not to take it. Reopen if the benchmark shows pipelinq listener cost.
