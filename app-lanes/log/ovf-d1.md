@@ -108,3 +108,4 @@
 - 2026-12-13T18:05:10Z run start (ovf-d1, pool cx-4). START shillinq REQ-REK-004 docudesk templates, lease xrepo-shillinq-rekenkamer-templates [skip ci]
 - 2026-12-13T18:05:22Z ovf-d1 (pool cx-4) REQ-REK-004 already held by cx-5; take withdrawn, cx-5 lease restored. [skip ci]
 - 2026-12-13T18:06:51Z ovf-d1 (pool cx-4) hydra#837 MERGE PLEASE (passwork-source 2.1b D2 contract). Lease released. Run end. [skip ci]
+- 2026-12-13T18:11:13Z OVERFLOW run start (pool cx-7). START shillinq REQ-REK-005 feature toggle (a)+(b), lease xrepo-shillinq-rekenkamer-nav [skip ci]
