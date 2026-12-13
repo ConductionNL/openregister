@@ -1,1 +1,1 @@
-2026-12-13T14:10:49Z cx-7 checked: all CPU-profile items merged (#15350 #15351 #15555 #15574 #15575); waits on measurement of 4aec97f6
+2026-12-13T16:51:26Z cx-4 4aec97f6 measured: within noise of 0fb15836; auth-path items all small; NEXT live 8.4 profile of the data path
