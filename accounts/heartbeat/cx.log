@@ -692,3 +692,4 @@
 2026-12-13T23:06:30Z cx-5 end throttled unit lanes U06 U07 U09 U10 U11 U12 U13 U14 U15 paused (134 PRs)
 2026-12-13T23:07:31Z cx-4 end unit-lane-u03-complexity PR openregister#15746
 2026-12-13T23:08:24Z cx-4 end coordinator 1 DECIDED, health unchanged
+2026-12-13T23:08:37Z cx-4 end bench idle (no MEASURE lines)
