@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -182,12 +183,12 @@ class AuditTrailMapperBulkTest extends TestCase {
 			old: $this->makeObject('obj-2'),
 			new: null,
 			action: 'referential_integrity.root_delete',
-			cascadeContext: [
+			details: new AuditedChangeDetails(cascadeContext: [
 				'triggerObject' => 'root-uuid',
 				'triggerSchema' => 'my-schema',
 				'action_type' => 'referential_integrity.root_delete',
 				'property' => 'children',
-			]
+			])
 		));
 
 		$changed = $trail->getChanged();
@@ -208,7 +209,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 			old: $this->makeObject('obj-3'),
 			new: null,
 			action: 'delete',
-			cascadeContext: []
+			details: new AuditedChangeDetails(cascadeContext: [])
 		));
 
 		$changed = $trail->getChanged();

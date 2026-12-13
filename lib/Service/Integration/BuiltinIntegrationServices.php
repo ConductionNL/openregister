@@ -190,14 +190,24 @@ final class BuiltinIntegrationServices {
 		],
 		// @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 		\OCA\OpenRegister\Service\Integration\ExternalRegisterLookup::class => [
-			'registers'   => \OCA\OpenRegister\Db\RegisterMapperInterface::class,
-			'schemas'     => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'permissions' => \OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface::class,
-			'http'        => \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class,
-			'degrade'     => \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade::class,
-			'caches'      => \OCP\ICacheFactory::class,
-			'time'        => \OCP\AppFramework\Utility\ITimeFactory::class,
-			'logger'      => \Psr\Log\LoggerInterface::class,
+			'access' => [
+				\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess::class,
+				[
+					'registers'   => \OCA\OpenRegister\Db\RegisterMapperInterface::class,
+					'schemas'     => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
+					'permissions' => \OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface::class,
+					'logger'      => \Psr\Log\LoggerInterface::class,
+				],
+			],
+			'source' => [
+				\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource::class,
+				[
+					'http'    => \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class,
+					'degrade' => \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade::class,
+					'caches'  => \OCP\ICacheFactory::class,
+					'time'    => \OCP\AppFramework\Utility\ITimeFactory::class,
+				],
+			],
 		],
 		// @spec openspec/specs/integration-registry/spec.md
 		\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::class => [

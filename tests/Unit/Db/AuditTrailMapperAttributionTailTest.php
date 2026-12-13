@@ -55,14 +55,15 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Service\Audit\AuditRowAttribution
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class AuditTrailMapperAttributionTailTest extends TestCase {
 

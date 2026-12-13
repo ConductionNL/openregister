@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use OCA\OpenRegister\Service\Authorization\ActingHumanContext;
+use OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices;
+use OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuard;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
 use OCA\OpenRegister\Service\Delegation\DelegationResolver;
@@ -68,6 +70,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
+ * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
  */
 class ActingHumanGuardTest extends TestCase {
 
@@ -329,13 +333,17 @@ class ActingHumanGuardTest extends TestCase {
 
 		return new ActingHumanGuard(
 			appConfig: $appConfig,
-			request: $request,
-			session: $session,
-			tokens: $tokens,
-			accounts: $accounts,
-			resolver: new DelegationResolver(grants: $store, logger: $this->createMock(LoggerInterface::class)),
-			context: $this->context,
-			time: $time
+			caller: new ActingHumanCallerServices(
+				request: $request,
+				session: $session,
+				tokens: $tokens,
+				accounts: $accounts
+			),
+			delegation: new ActingHumanDelegationServices(
+				resolver: new DelegationResolver(grants: $store, logger: $this->createMock(LoggerInterface::class)),
+				context: $this->context,
+				time: $time
+			)
 		);
 	}//end guard()
 

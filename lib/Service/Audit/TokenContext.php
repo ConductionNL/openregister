@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenClaimInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use Throwable;
 
 /**
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
-class TokenContext implements CallingTokenInterface, TokenClaimInterface {
+class TokenContext implements CallingTokenInterface, TokenAttributionContextInterface {
 	/**
 	 * The identity the authorisation layer claimed for this request.
 	 *
@@ -90,6 +90,7 @@ class TokenContext implements CallingTokenInterface, TokenClaimInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function claim(?TokenIdentity $identity): void {
 		$this->claimed = $identity;
 	}//end claim()

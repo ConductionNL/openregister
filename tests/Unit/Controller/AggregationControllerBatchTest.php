@@ -270,6 +270,21 @@ class AggregationControllerBatchTest extends TestCase {
 		$this->assertSame('A batch carries at most 50 reads', $response->getData()['error']);
 	}//end testABatchOverTheCapIsRefused()
 
+	public function testAMalformedReadIsRefusedNamingItsIndexAndTheReadShape(): void {
+		$read = ['kind' => 'value', 'register' => 'r', 'schema' => 's'];
+
+		$response = $this->withReads([$read, $read, ['kind' => 'value', 'register' => 0.5, 'schema' => 's']])->batch();
+
+		$this->assertSame(
+			'Malformed read at index 2: kind is one of value, grouped, timeseries, register and schema are required scalars and query is a string',
+			$response->getData()['error']
+		);
+		$this->assertSame(
+			'reads must be a list of { kind, register, schema, query } entries',
+			(new AggregationBatch($this->request, new AggregationControllerServices($this->runner, $this->validator)))->respond(['a' => $read])->getData()['error']
+		);
+	}//end testAMalformedReadIsRefusedNamingItsIndexAndTheReadShape()
+
 	public function testIntegerReferencesAreAccepted(): void {
 		$this->assertTrue(AggregationBatch::isWellFormed(['kind' => 'timeseries', 'register' => 3, 'schema' => 12]));
 	}//end testIntegerReferencesAreAccepted()

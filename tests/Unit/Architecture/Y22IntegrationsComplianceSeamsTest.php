@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenClaimInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Service\AuthorizationService;
@@ -58,7 +58,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 	public function testEachContractIsBoundToTheClassThatAnsweredBefore(): void {
 		$bindings = ComplianceServiceBindings::BINDINGS;
 
-		$this->assertSame(TokenContext::class, $bindings[TokenClaimInterface::class] ?? null);
+		$this->assertSame(TokenContext::class, $bindings[TokenAttributionContextInterface::class] ?? null);
 		$this->assertSame(IdentityVerifyRegistry::class, $bindings[IdentityVerifyProviderIdsInterface::class] ?? null);
 		$this->assertSame(RegulatorEscalateRegistry::class, $bindings[RegulatorEscalateProviderIdsInterface::class] ?? null);
 		$this->assertSame($bindings[IdentityVerifyRegistryInterface::class], $bindings[IdentityVerifyProviderIdsInterface::class]);
@@ -72,7 +72,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBoundClassesImplementTheContracts(): void {
-		$this->assertTrue(is_subclass_of(TokenContext::class, TokenClaimInterface::class));
+		$this->assertTrue(is_subclass_of(TokenContext::class, TokenAttributionContextInterface::class));
 		$this->assertTrue(is_subclass_of(IdentityVerifyRegistry::class, IdentityVerifyProviderIdsInterface::class));
 		$this->assertTrue(is_subclass_of(RegulatorEscalateRegistry::class, RegulatorEscalateProviderIdsInterface::class));
 
@@ -88,7 +88,7 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCallersTypeAgainstTheContracts(): void {
-		$this->assertSame(TokenClaimInterface::class, $this->parameterType(class: AuthorizationService::class, name: 'tokenContext'));
+		$this->assertSame(TokenAttributionContextInterface::class, $this->parameterType(class: AuthorizationService::class, name: 'tokenContext'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: ActivityFeedService::class, name: 'history'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: AuditTrailProvider::class, name: 'history'));
 
