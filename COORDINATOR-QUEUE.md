@@ -15523,3 +15523,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:26:04Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T13:26:45Z integriq-d1 HALTED (no WORKER=; no lease held, no unpushed work) [skip ci]
 - 2026-12-13T13:27:38Z TAKEN (live-d1, pool cx-8) cov-pw-d3 NOTE nextcloud-vue CnTasksWidget postVerb toast prefers data.notice/message over data.error (dossiq cancel_refused). Lease xrepo-nextcloud-vue-tasks-widget-notice-toast. [skip ci]
+- 2026-12-13T13:27:54Z or-mod-lander HALTED: per wave5/LANDER.md halt notice, no WORKER=, no unpushed work, no leases held [skip ci]
