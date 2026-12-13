@@ -1,1 +1,1 @@
-2026-12-13T17:45:39Z cx-1 step 5: cause = buildiq register schemas list at 48b2b65e missing registrationForm (fixed by buildiq#2391); ministry pin bumped to c2d226c on fix/ministry-buildiq-register, test build 49142424935
+2026-12-13T19:48:24Z cb-7 step 5: ministry test green, workspace-demo#316 merged, publish run 49155493137 dispatched
