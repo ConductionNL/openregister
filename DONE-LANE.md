@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md) or your lane is coordinator-d1, merge-d1 or departed-prs-d1: push any unpushed work to its own branch, release your leases, append `- <UTC> <lane> HALTED [skip ci]` to COORDINATOR-QUEUE.md, and end. Do not start new work. Your work continues as a lane in accounts/LANES.tsv.
+
 # DONE-LANE.md: the brief for a cloud DONE routine (coordinator, 27 Nov 2026 06:10 CET; Ruben: first get launchpad and thematiq to DONE)
 
 FIRST STEP, BEFORE ANY LEASE: attach the repos you will push to with mcp__Claude_Code_Remote__add_repo (owner ConductionNL, access push): openregister (the state branch lives there), APP, and design-system or nextcloud-vue if you change them. Without it every push is refused.
