@@ -244,7 +244,7 @@ save SHALL refuse it beside `enum`. On object save the value SHALL be a
 concept of the scheme in the declared form, a deprecated concept SHALL be
 refused unless allowed, and the error SHALL name the scheme.
 
-#### Scenario: a value outside the scheme is refused
+#### Scenario: A URI outside the scheme is refused
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a property with `x-openregister-concepts: {scheme: "https://example.org/themes"}` and a save with a URI the scheme does not hold

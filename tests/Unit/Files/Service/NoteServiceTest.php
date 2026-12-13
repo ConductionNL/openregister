@@ -62,8 +62,10 @@ class NoteServiceTest extends TestCase {
 				userSession: $this->userSession,
 				userManager: $this->userManager
 			),
-			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\Psr\Container\ContainerInterface::class)),
-			versions: $this->versions
+			versions: $this->versions,
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline($this->visibility, $this->createMock(\Psr\Container\ContainerInterface::class))
+			)
 		);
 	}
 
@@ -495,6 +497,25 @@ class NoteServiceTest extends TestCase {
 		// no id left to delete a history by.
 		$this->versions->expects($this->once())->method('forget')->with([1, 2]);
 		$this->commentsManager->expects($this->once())->method('deleteCommentsAtObject');
+
+		$this->service->deleteNotesForObject('obj-uuid');
+	}
+
+	public function testDeletingAnObjectsNotesWalksEveryFullPage(): void {
+		$full = [];
+		for ($i = 1; $i <= 100; $i++) {
+			$full[] = $this->createComment((string) $i, 'Note', 'admin');
+		}
+
+		$last = $this->createComment('101', 'Last', 'admin');
+		$this->commentsManager->expects($this->exactly(2))
+			->method('getForObject')
+			->willReturnCallback(static fn (string $type, string $id, int $limit, int $offset): array => match ($offset) {
+				0 => $full,
+				100 => [$last],
+			});
+
+		$this->versions->expects($this->once())->method('forget')->with(range(1, 101));
 
 		$this->service->deleteNotesForObject('obj-uuid');
 	}

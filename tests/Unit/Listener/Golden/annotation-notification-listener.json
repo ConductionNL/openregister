@@ -20,7 +20,7 @@
         "dispatch [\"u-1\",\"deleted\",{\"soft\":false}]"
     ],
     "declares / deferred / created": [
-        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"created\"},25,null]"
+        "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"created\",\"data\":{\"id\":\"u-1\",\"status\":\"closed\"}},25,null]"
     ],
     "declares / deferred / updated": [
         "defer [\"OCA\\\\OpenRegister\\\\BackgroundJob\\\\AnnotationNotificationDispatchJob\",{\"uuid\":\"u-1\",\"register\":\"7\",\"schema\":\"with\",\"version\":\"1.2.0\",\"trigger\":\"updated\",\"oldData\":{\"id\":\"u-1\",\"status\":\"open\"},\"changes\":{\"set\":{\"status\":\"closed\"},\"unset\":[]}},25,null]"

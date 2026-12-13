@@ -1024,63 +1024,7 @@ class ImportHandler {
 				return $created;
 			}
 
-			// A SKIPPED REGISTER UPDATE MUST STILL ADOPT THE SCHEMAS THIS
-			// RUN CREATED.
-			//
-			// The version gate below is about the register's OWN fields
-			// (title, description, …): nothing to write when the incoming
-			// definition is not newer. It is NOT about the schema links.
-			// `$data['schemas']` arriving here is the id list the schema
-			// pass just resolved, and that pass creates rows whatever the
-			// register version says — a register.d fragment adds a schema
-			// without ever touching the register's version. Returning on
-			// the version gate without that list therefore leaves those
-			// brand-new schema rows attached to nothing.
-			//
-			// That orphaning is what makes the NEXT import fork a twin.
-			// `computeRegisterScopedSchemaIds()` builds each slug's
-			// candidate set from the register's stored `schemas` list, so
-			// the missing ids are missing from the set too;
-			// `findBySlugInIds()` cannot see the app's own row, and the
-			// register-scoped branch of resolveExistingSchemaForImport()
-			// concludes — correctly, from what it was given — that the
-			// target register does not own this slug yet and creates a new
-			// schema. Every re-import repeats it. That is how one
-			// opencatalogi install reached 92 schemas with 25 slugs
-			// duplicated and page/menu/glossary present three times over
-			// (28 Aug / 3 Sep / 4 Sep), each copy identical but for its
-			// uuid: the slugs that STAYED in the register's list
-			// (publication, document) upserted correctly, and only the
-			// unlinked ones forked. See WOO-563 and
-			// ImportHandlerRegisterSchemaLinkOnVersionSkipTest.
-			//
-			// Union, never replace, for the same reason the update path
-			// below unions (#2935): a link this run can prove gets added,
-			// a link it merely cannot see is left alone.
-			// Compare versions using version_compare for proper semver comparison.
-			if ($options->force === false && $this->registerVersionIsCurrent(register: $existingRegister, data: $data) === true) {
-				$this->logger->debug(
-					message: '[ImportHandler] Skipping register import as existing version is newer or equal.',
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-
-				// Skip the register's own fields, NOT its schema links.
-				// The full-update path below already unions them (#2935);
-				// this path is the one that used to drop them, so it needs
-				// the same union before it returns.
-				return $this->linkImportedSchemas(
-					register: $existingRegister,
-					importedSchemaIds: ($data['schemas'] ?? null)
-				);
-			}
-
-			$data = $this->withUnionedSchemaIds(register: $existingRegister, data: $data);
-			$existingRegister = $this->registerMapper->updateFromArray(id: $existingRegister->getId(), object: $data);
-			$this->stampImportProvenance(register: $existingRegister, options: $options);
-			$updated = $this->registerMapper->update($existingRegister);
-			$this->registerBaseline->record(data: $data, options: $options);
-
-			return $updated;
+			return $this->updateImportedRegister(existingRegister: $existingRegister, data: $data, options: $options);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[ImportHandler] Failed to import register: ' . $e->getMessage(),
@@ -1089,6 +1033,78 @@ class ImportHandler {
 			throw new Exception('Failed to import register: ' . $e->getMessage());
 		}//end try
 	}//end importRegisterDefinition()
+
+	/**
+	 * Update an existing register from an imported definition, or only adopt
+	 * the run's schemas when the definition is not newer.
+	 *
+	 * @param Register            $existingRegister The register the import matched.
+	 * @param array               $data             The register definition, ids removed.
+	 * @param SchemaImportOptions $options          Owner, app id, version and force flag.
+	 *
+	 * @return Register The updated or schema-linked register.
+	 *
+	 * @throws Exception When the update fails.
+	 */
+	private function updateImportedRegister(Register $existingRegister, array $data, SchemaImportOptions $options): Register {
+		// A SKIPPED REGISTER UPDATE MUST STILL ADOPT THE SCHEMAS THIS
+		// RUN CREATED.
+		//
+		// The version gate below is about the register's OWN fields
+		// (title, description, …): nothing to write when the incoming
+		// definition is not newer. It is NOT about the schema links.
+		// `$data['schemas']` arriving here is the id list the schema
+		// pass just resolved, and that pass creates rows whatever the
+		// register version says — a register.d fragment adds a schema
+		// without ever touching the register's version. Returning on
+		// the version gate without that list therefore leaves those
+		// brand-new schema rows attached to nothing.
+		//
+		// That orphaning is what makes the NEXT import fork a twin.
+		// `computeRegisterScopedSchemaIds()` builds each slug's
+		// candidate set from the register's stored `schemas` list, so
+		// the missing ids are missing from the set too;
+		// `findBySlugInIds()` cannot see the app's own row, and the
+		// register-scoped branch of resolveExistingSchemaForImport()
+		// concludes — correctly, from what it was given — that the
+		// target register does not own this slug yet and creates a new
+		// schema. Every re-import repeats it. That is how one
+		// opencatalogi install reached 92 schemas with 25 slugs
+		// duplicated and page/menu/glossary present three times over
+		// (28 Aug / 3 Sep / 4 Sep), each copy identical but for its
+		// uuid: the slugs that STAYED in the register's list
+		// (publication, document) upserted correctly, and only the
+		// unlinked ones forked. See WOO-563 and
+		// ImportHandlerRegisterSchemaLinkOnVersionSkipTest.
+		//
+		// Union, never replace, for the same reason the update path
+		// below unions (#2935): a link this run can prove gets added,
+		// a link it merely cannot see is left alone.
+		// Compare versions using version_compare for proper semver comparison.
+		if ($options->force === false && $this->registerVersionIsCurrent(register: $existingRegister, data: $data) === true) {
+			$this->logger->debug(
+				message: '[ImportHandler] Skipping register import as existing version is newer or equal.',
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+
+			// Skip the register's own fields, NOT its schema links.
+			// The full-update path below already unions them (#2935);
+			// this path is the one that used to drop them, so it needs
+			// the same union before it returns.
+			return $this->linkImportedSchemas(
+				register: $existingRegister,
+				importedSchemaIds: ($data['schemas'] ?? null)
+			);
+		}
+
+		$data = $this->withUnionedSchemaIds(register: $existingRegister, data: $data);
+		$existingRegister = $this->registerMapper->updateFromArray(id: $existingRegister->getId(), object: $data);
+		$this->stampImportProvenance(register: $existingRegister, options: $options);
+		$updated = $this->registerMapper->update($existingRegister);
+		$this->registerBaseline->record(data: $data, options: $options);
+
+		return $updated;
+	}//end updateImportedRegister()
 
 	/**
 	 * Find the stored register an import updates, by slug.
@@ -2846,14 +2862,7 @@ class ImportHandler {
 			]
 		);
 
-		try {
-			$this->firstPass->beginFirstPass();
-			$schemasToResolve = $this->createSchemasWithoutReferences(run: $run);
-			$this->firstPass->beginSecondPass();
-			$this->resolveSchemaReferences(run: $run, schemasToResolve: $schemasToResolve);
-		} finally {
-			$this->firstPass->end();
-		}
+		$this->importSchemasInTwoPasses(run: $run);
 
 		$this->logger->debug(
 			message: '[ImportHandler] Schema import process completed (TWO-PASS)',
@@ -2865,6 +2874,24 @@ class ImportHandler {
 			]
 		);
 	}//end importSchemaComponents()
+
+	/**
+	 * Create every schema without its references, then resolve the references in a second pass.
+	 *
+	 * @param ImportRun $run The import run.
+	 *
+	 * @return void
+	 */
+	private function importSchemasInTwoPasses(ImportRun $run): void {
+		try {
+			$this->firstPass->beginFirstPass();
+			$schemasToResolve = $this->createSchemasWithoutReferences(run: $run);
+			$this->firstPass->beginSecondPass();
+			$this->resolveSchemaReferences(run: $run, schemasToResolve: $schemasToResolve);
+		} finally {
+			$this->firstPass->end();
+		}
+	}//end importSchemasInTwoPasses()
 
 	/**
 	 * The slugs of a list of schemas.
@@ -4113,6 +4140,19 @@ class ImportHandler {
 			return $object;
 		}
 
+		$this->skipShippedContent(seed: $seed, listed: $listed);
+		return null;
+	}//end followShippedContent()
+
+	/**
+	 * Remember the shipped content of a listed object whose update was skipped, and log the skip.
+	 *
+	 * @param ListedSeed           $seed   The listed seed.
+	 * @param array<string, mixed> $listed The listed object's data, existing object and versions.
+	 *
+	 * @return void
+	 */
+	private function skipShippedContent(ListedSeed $seed, array $listed): void {
 		$this->rememberShippedContent(seed: $seed, shipped: $listed['data']);
 		if ($listed['shipped'] === null) {
 			$this->rememberShippedVersion(seed: $seed, version: (string)$listed['importedVersion']);
@@ -4131,8 +4171,7 @@ class ImportHandler {
 				'shippedVersion' => $listed['shipped'],
 			]
 		);
-		return null;
-	}//end followShippedContent()
+	}//end skipShippedContent()
 
 	/**
 	 * The object to write over a stored seed, with the administrator's fields as stored.
@@ -5788,6 +5827,36 @@ class ImportHandler {
 	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
 	 */
 	private function findSuffixedSeed(SeedDataObject $object, Register $register): ?ObjectEntity {
+		$candidate = $this->suffixedSeedCandidate(object: $object);
+		if ($candidate === null) {
+			return null;
+		}
+
+		// `<base>-` of a suffixed variant, the base being cut to fit the column.
+		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
+		$table  = new RegisterSchema(register: $register, schema: $object->schema);
+		foreach ($this->routingMapper->findSlugsByPrefix(table: $table, prefix: $prefix) as $match) {
+			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
+				continue;
+			}
+
+			$found = $this->findLiveSeed(uuid: $match['uuid'], table: $table);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end findSuffixedSeed()
+
+	/**
+	 * The slug a uuid-less seed would have been stored under before its suffix, when its schema suffixes slugs.
+	 *
+	 * @param SeedDataObject $object The seed object, with the schema it is imported into.
+	 *
+	 * @return string|null The candidate slug, or null when the schema does not manage suffixed slugs or the seed has no slug source.
+	 */
+	private function suffixedSeedCandidate(SeedDataObject $object): ?string {
 		$objectData = $object->data;
 		$schema = $object->schema;
 		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
@@ -5796,38 +5865,35 @@ class ImportHandler {
 			return null;
 		}
 
-		$candidate = $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
+		return $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
 			?? $this->slugHandler->candidate(
 				objectData: $this->withoutSeedMetadataKeys(objectData: $objectData, schema: $schema),
 				schema: $schema
 			);
-		if ($candidate === null) {
+	}//end suffixedSeedCandidate()
+
+	/**
+	 * The live object with this uuid in a register's schema table, whatever the caller may see.
+	 *
+	 * @param string         $uuid  The object's uuid.
+	 * @param RegisterSchema $table The register and schema it is stored in.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is gone.
+	 */
+	private function findLiveSeed(string $uuid, RegisterSchema $table): ?ObjectEntity {
+		try {
+			return $this->routingMapper->find(
+				identifier: $uuid,
+				register: $table->register,
+				schema: $table->schema,
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return null;
 		}
-
-		// `<base>-` of a suffixed variant, the base being cut to fit the column.
-		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
-		foreach ($this->routingMapper->findSlugsByPrefix(table: new RegisterSchema(register: $register, schema: $schema), prefix: $prefix) as $match) {
-			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
-				continue;
-			}
-
-			try {
-				return $this->routingMapper->find(
-					identifier: $match['uuid'],
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				continue;
-			}
-		}
-
-		return null;
-	}//end findSuffixedSeed()
+	}//end findLiveSeed()
 
 	/**
 	 * The slug to look a uuid-less seed object up by.
@@ -5963,6 +6029,17 @@ class ImportHandler {
 			$this->importSeedSchemaObjects(seed: $seed);
 		}
 
+		$this->logSeedImportComplete(seed: $seed);
+	}//end importSeedDataObjects()
+
+	/**
+	 * Log the summary line of a seed import, carrying its counts.
+	 *
+	 * @param SeedImport $seed The finished seed import.
+	 *
+	 * @return void
+	 */
+	private function logSeedImportComplete(SeedImport $seed): void {
 		// Info: the summary line, carrying counts. One per import, and the
 		// thing you actually want when asking what an import did.
 		$this->logger->info(
@@ -5977,7 +6054,7 @@ class ImportHandler {
 				'related_tasks' => $seed->result['relatedTasks'] ?? 0,
 			]
 		);
-	}//end importSeedDataObjects()
+	}//end logSeedImportComplete()
 
 	/**
 	 * Note whether a user is logged in and make sure the result's seed counters exist.

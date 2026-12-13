@@ -4317,7 +4317,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "De \"runAs\" vum Ausléiser fir erakommend Webhooks nennt \"%s\", wat kee bestoende Benotzerkont ass.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "De \"runAs\" vum Zäitplang-Ausléiser nennt \"%s\", wat kee bestoende Benotzerkont ass. Eng Ausféierung, déi hir handelnd Identitéit net ermëttele kann, gëtt refuséiert amplaz gestart.",
         "The schema \"%s\" has no property \"%s\".": "De Schema \"%s\" huet keng Eegenschaft \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "De Webhook-Ausléiser \"%s\" deklaréiert eng Äntwert, mee de Flow leeft asynchron, also géif den Opruffer se ni kréien. Setzt den Ausféierungsmodus vum Flow op \"sync\" oder läscht d'Äntwert."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "De Webhook-Ausléiser \"%s\" deklaréiert eng Äntwert, mee de Flow leeft asynchron, also géif den Opruffer se ni kréien. Setzt den Ausféierungsmodus vum Flow op \"sync\" oder läscht d'Äntwert.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "En Objet-Ausléiser muss genee een \"%s\" uginn. En Ausléiser ouni %s passt entweder op näischt a léist ni aus, oder passt op alles — a béides geschitt ouni datt et engem opfält.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "E \"transition\"-Filter ass en Objet aus Lëschten: {\"actions\": [..], \"from\": [..], \"to\": [..]}. En eidelen Objet start de Flow bei all Iwwergang.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "E \"transition\"-Filter huet keng Lëscht \"%s\"; en enthält: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtert nëmmen %s; dësen Ausléiser nennt \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" muss eng net eidel Lëscht vun Nimm sinn. Loosst et ewech, fir all Wäert zouzeloossen.",
+        "\"%s\" holds only non-blank names.": "\"%s\" däerf nëmmen net eidel Nimm enthalen.",
+        "An object trigger must name an \"event\" — one of: %s": "En Objet-Ausléiser muss en \"event\" uginn — eent vun: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Onbekannt Ausléiser-Evenement \"%s\". D'Engine léist aus: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "De Beräich (\"scope\") vun engem Objet-Ausléiser nennt genee eng \"property\" an ee skalaren \"value\", zum Beispill {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ongëlteg \"visibility\" — erwaart gëtt eent vun: %s",
+        "Invalid chartType — expected one of: %s": "Ongëltegen \"chartType\" — erwaart gëtt eent vun: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bliedert no UUID a kann net mat %s kombinéiert ginn"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

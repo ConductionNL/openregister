@@ -449,8 +449,26 @@ class AuditTrailController extends Controller {
 			}
 		}
 
+		$bounds = self::periodBounds(params: $params);
+		if ($bounds !== []) {
+			$filters['created'] = $bounds;
+		}
+
+		return $filters;
+	}//end listScope()
+
+	/**
+	 * The `created` bounds the request's dateFrom/from and dateTo/to name, whole days inclusive.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array{gte?: string, lte?: string} The bounds that were given.
+	 *
+	 * @throws \InvalidArgumentException When a bound is not a date.
+	 */
+	private static function periodBounds(array $params): array {
 		$bounds = [];
-		$from = trim((string) ($params['dateFrom'] ?? $params['from'] ?? ''));
+		$from   = trim((string) ($params['dateFrom'] ?? $params['from'] ?? ''));
 		if ($from !== '') {
 			$bounds['gte'] = self::periodBound(value: $from, endOfDay: false);
 		}
@@ -460,12 +478,8 @@ class AuditTrailController extends Controller {
 			$bounds['lte'] = self::periodBound(value: $till, endOfDay: true);
 		}
 
-		if ($bounds !== []) {
-			$filters['created'] = $bounds;
-		}
-
-		return $filters;
-	}//end listScope()
+		return $bounds;
+	}//end periodBounds()
 
 	/**
 	 * A period bound as a UTC `Y-m-d H:i:s`; a bare date as the end is the end of that day.
@@ -736,26 +750,35 @@ class AuditTrailController extends Controller {
 
 		$params = $this->extractRequestParameters();
 
-		// Only a cursor this list handed out resumes a walk. An offset is not
-		// accepted: where a walk resumes in the raw trail is never the client's
-		// choice, because the raw trail counts rows the client may not read.
-		$cursor = null;
-		$requested = ($this->request->getParam(key: 'cursor') ?? $this->request->getParam(key: '_cursor'));
-		if ($requested !== null && $requested !== '') {
-			$cursor = (string)$requested;
-		}
-
 		$page = $this->readableLister->page(
 			userId: $user->getUID(),
 			options: new TrailPageOptions(
 				limit: (int)$params['limit'],
-				cursor: $cursor,
+				cursor: $this->readableCursor(),
 				query: $this->readableLister->query(filters: $this->readableFilters(filters: ($params['filters'] ?? [])), search: ($params['search'] ?? null))
 			)
 		);
 
 		return new JSONResponse(data: $page);
 	}//end readable()
+
+	/**
+	 * The cursor the request resumes the readable list at, or null to start at the top.
+	 *
+	 * Only a cursor this list handed out resumes a walk. An offset is not
+	 * accepted: where a walk resumes in the raw trail is never the client's
+	 * choice, because the raw trail counts rows the client may not read.
+	 *
+	 * @return string|null The cursor, or null when none (or an empty one) was given.
+	 */
+	private function readableCursor(): ?string {
+		$requested = ($this->request->getParam(key: 'cursor') ?? $this->request->getParam(key: '_cursor'));
+		if ($requested === null || $requested === '') {
+			return null;
+		}
+
+		return (string)$requested;
+	}//end readableCursor()
 
 	/**
 	 * The scoped list's column filters, with `register` when it names a register id.
@@ -980,31 +1003,7 @@ class AuditTrailController extends Controller {
 	 */
 	private function adminObjectLogs(AuditObjectRef $object, array $params): JSONResponse {
 		try {
-			// Get logs from service.
-			$logs = $this->logService->getLogs(
-				register: $object->register,
-				schema: $object->schema,
-				id: $object->id,
-				config: $params
-			);
-
-			// Get total count for pagination — under the SAME parameters the
-			// page above was fetched with, so `total` and `pages` describe the
-			// list the caller is actually paging through.
-			$total = $this->logService->count(
-				register: $object->register,
-				schema: $object->schema,
-				id: $object->id,
-				config: $params
-			);
-
-			// Return paginated results. An administrator always sees read entries,
-			// and explicit-reveal values masked, like every other reader.
-			$results = $this->logService->maskExplicitReveal(entries: $logs);
-
-			return new JSONResponse(
-				data: ['results' => $results] + $this->paging(total: $total, params: $params) + ['readEventsVisible' => true]
-			);
+			return new JSONResponse(data: $this->adminObjectLogsPage(object: $object, params: $params));
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -1013,6 +1012,29 @@ class AuditTrailController extends Controller {
 			return $this->ambiguousIdentifier(id: $object->id);
 		}//end try
 	}//end adminObjectLogs()
+
+	/**
+	 * One page of an object's history for an administrator, with the paging of the same list.
+	 *
+	 * @param AuditObjectRef $object The object the history is of.
+	 * @param array          $params The parsed paging, sort, search and filter parameters.
+	 *
+	 * @return array<string, mixed> The results, the paging and `readEventsVisible`.
+	 */
+	private function adminObjectLogsPage(AuditObjectRef $object, array $params): array {
+		$scope = ['register' => $object->register, 'schema' => $object->schema, 'id' => $object->id, 'config' => $params];
+		$logs  = $this->logService->getLogs(...$scope);
+
+		// The total under the SAME parameters the page above was fetched with, so
+		// `total` and `pages` describe the list the caller is actually paging through.
+		$total = $this->logService->count(...$scope);
+
+		// An administrator always sees read entries, and explicit-reveal values
+		// masked, like every other reader.
+		$results = $this->logService->maskExplicitReveal(entries: $logs);
+
+		return ['results' => $results] + $this->paging(total: $total, params: $params) + ['readEventsVisible' => true];
+	}//end adminObjectLogsPage()
 
 	/**
 	 * The 409 an identifier two objects of the register and schema hold answers.
@@ -1288,23 +1310,33 @@ class AuditTrailController extends Controller {
 		$uri = $this->request->getRequestUri();
 
 		return array_map(
-			static function (int $target) use ($uri): string {
-				$count = 0;
-				$linked = (string)preg_replace('/([?&]_?page=)[^&]*/', '${1}'.$target, $uri, -1, $count);
-				if ($count > 0) {
-					return $linked;
-				}
-
-				$separator = '?';
-				if (str_contains($linked, '?') === true) {
-					$separator = '&';
-				}
-
-				return $linked.$separator.'page='.$target;
-			},
+			static fn (int $target): string => self::linkToPage(uri: $uri, target: $target),
 			$targets
 		);
 	}//end pageLinks()
+
+	/**
+	 * The URI with its `page` (or `_page`) parameter set to the target page, appended when absent.
+	 *
+	 * @param string $uri    The request URI.
+	 * @param int    $target The page to link to.
+	 *
+	 * @return string The link.
+	 */
+	private static function linkToPage(string $uri, int $target): string {
+		$count  = 0;
+		$linked = (string)preg_replace('/([?&]_?page=)[^&]*/', '${1}'.$target, $uri, -1, $count);
+		if ($count > 0) {
+			return $linked;
+		}
+
+		$separator = '?';
+		if (str_contains($linked, '?') === true) {
+			$separator = '&';
+		}
+
+		return $linked.$separator.'page='.$target;
+	}//end linkToPage()
 
 	/**
 	 * One object's history for a non-admin on the object API route, when they may read the object.
@@ -1317,21 +1349,8 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	private function logsForReader(ObjectRef $ref): JSONResponse {
-		$config = $this->listingConfig();
-		$query = $config['query'];
-
 		try {
-			$page = $this->historyForReaders->page(
-				ref: $ref,
-				params: [
-					'limit' => $query->limit,
-					'offset' => $query->offset,
-					'page' => $config['page'],
-					'filters' => $query->filters,
-					'sort' => $query->sort,
-					'search' => $config['search'],
-				]
-			);
+			$page = $this->historyForReaders->page(ref: $ref, params: $this->readerPageParams());
 		} catch (ReadPurposeRefusalInterface $refusal) {
 			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
 		} catch (MultipleObjectsReturnedException $e) {
@@ -1346,6 +1365,25 @@ class AuditTrailController extends Controller {
 
 		return new JSONResponse(data: $page);
 	}//end logsForReader()
+
+	/**
+	 * The paging, filter, sort and search parameters of a reader's history page, from the listing config.
+	 *
+	 * @return array{limit: mixed, offset: mixed, page: mixed, filters: mixed, sort: mixed, search: mixed}
+	 */
+	private function readerPageParams(): array {
+		$config = $this->listingConfig();
+		$query  = $config['query'];
+
+		return [
+			'limit' => $query->limit,
+			'offset' => $query->offset,
+			'page' => $config['page'],
+			'filters' => $query->filters,
+			'sort' => $query->sort,
+			'search' => $config['search'],
+		];
+	}//end readerPageParams()
 
 	/**
 	 * Export audit trail logs in specified format
@@ -1402,24 +1440,7 @@ class AuditTrailController extends Controller {
 			// Export logs using service.
 			$exportResult = $this->logService->exportLogs(format: $format, config: $exportConfig);
 
-			// Return export data.
-			$content = $exportResult['content'];
-			$contentSize = 0;
-			if (is_string($content) === true) {
-				$contentSize = strlen($content);
-			}
-
-			return new JSONResponse(
-				data: [
-					'success' => true,
-					'data' => [
-						'content' => $content,
-						'filename' => $exportResult['filename'],
-						'contentType' => $exportResult['contentType'],
-						'size' => $contentSize,
-					],
-				]
-			);
+			return new JSONResponse(data: ['success' => true, 'data' => self::exportData(exportResult: $exportResult)]);
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(
 				data: [
@@ -1431,6 +1452,28 @@ class AuditTrailController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Export failed');
 		}//end try
 	}//end exportAll()
+
+	/**
+	 * The `data` of an export answer: the content, its file name, content type and size in bytes.
+	 *
+	 * @param array $exportResult The log service's export result.
+	 *
+	 * @return array{content: mixed, filename: mixed, contentType: mixed, size: int}
+	 */
+	private static function exportData(array $exportResult): array {
+		$content     = $exportResult['content'];
+		$contentSize = 0;
+		if (is_string($content) === true) {
+			$contentSize = strlen($content);
+		}
+
+		return [
+			'content' => $content,
+			'filename' => $exportResult['filename'],
+			'contentType' => $exportResult['contentType'],
+			'size' => $contentSize,
+		];
+	}//end exportData()
 
 	/**
 	 * Export the audit page's filtered list, with the chain fields on every row.

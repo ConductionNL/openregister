@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Federation\ShareCreatorCheck;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\Federation\ShareLifetime;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock;
@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(FederationShareService::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ShareLifetime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRuntime::class)]
 class FederationShareServiceTailTest extends TestCase {
 
 	/**
@@ -60,11 +62,9 @@ class FederationShareServiceTailTest extends TestCase {
 
 		$service = new FederationShareService(
 			$mapper,
-			$this->createMock(ShareGrantor::class),
-			$this->createMock(ISecureRandom::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(ShareCreatorCheck::class),
-			(new FixedClock($this))->lifetime()
+			$this->createMock(FederationShareGrantorInterface::class),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(FederationShareCreatorCheckInterface::class), lifetime: (new FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->createMock(ISecureRandom::class), logger: $this->createMock(LoggerInterface::class))
 		);
 
 		self::assertSame([], $service->listShares(direction: $direction));

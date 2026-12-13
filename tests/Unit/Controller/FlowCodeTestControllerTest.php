@@ -108,6 +108,29 @@ final class FlowCodeTestControllerTest extends TestCase {
 		$this->assertSame(['items' => [['postcode' => '1234AB']], 'logs' => ['ran'], 'durationMs' => 7], $response->getData());
 	}
 
+	public function testAnOutputItemWithoutAJsonEnvelopeIsReturnedAsIs(): void {
+		$this->body = ['source' => 'return item;', 'items' => [['a' => 1]]];
+		$this->runner->method('isAvailable')->willReturn(true);
+		$this->runner->method('run')->willReturn(
+			new CodeRunAnswer(items: [['json' => ['a' => 1]], ['bare' => true], ['json' => 'not-an-object']], logs: [], durationMs: 1)
+		);
+
+		$response = $this->controller()->test();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['a' => 1], ['bare' => true], ['json' => 'not-an-object']], $response->getData()['items']);
+	}
+
+	public function testARefusedCallerNeverReachesTheRunner(): void {
+		$this->body = ['source' => 'return item;', 'items' => 'not-a-list'];
+		$this->runner->expects($this->never())->method('isAvailable');
+		$this->runner->expects($this->never())->method('run');
+
+		$response = $this->controller(holdsCode: false)->test();
+
+		$this->assertSame(403, $response->getStatus());
+	}
+
 	public function testACallerWithoutFlowCodeIsRefused(): void {
 		$this->body = ['source' => 'return item;', 'items' => []];
 		$this->runner->expects($this->never())->method('run');

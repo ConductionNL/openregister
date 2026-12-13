@@ -154,61 +154,97 @@ class Application extends App implements IBootstrap {
 			// Old names of classes that moved to a component directory.
 			ClassAliasMap::fromFile()->apply(context: $context);
 
-			FeatureToggleRegistrar::register(context: $context);
-			AppHostRegistrar::register(context: $context);
-			AppHostRegistrar::aliasOwnStoreController(context: $context);
-			ServiceBootstrap::register(context: $context);
-			SearchRegistrar::register(context: $context);
-			FilesRegistrar::register(context: $context);
-			McpRegistrar::register(context: $context);
-			NotificationsRegistrar::register(context: $context);
-			ContextChatRegistrar::register(context: $context);
-			BulkActionRegistrar::register(context: $context);
-
-			FlowRegistrar::register(context: $context);
-			RbacRegistrar::register(context: $context);
-
-			// The contracts other components type-hint, bound to their services.
-			ContractBindingsRegistrar::register(context: $context);
-			PlatformServiceRegistrar::register(context: $context);
-			NotificationsServiceRegistrar::register(context: $context);
-			ComplianceServiceRegistrar::register(context: $context);
-			DbRegistrar::register(context: $context);
-			PlatformMapperRegistrar::register(context: $context);
-			ConfigurationMapperRegistrar::register(context: $context);
-			ComplianceMapperRegistrar::register(context: $context);
-			FilesMapperRegistrar::register(context: $context);
-			IntegrationsMapperRegistrar::register(context: $context);
-			ProcessesMapperRegistrar::register(context: $context);
-
-			MiddlewareRegistrar::register(context: $context);
-			MapperRegistrar::register(context: $context);
-			ConfigurationServiceRegistrar::register(context: $context);
-
-			$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
-			// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
-			$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
-
-			IntegrationRegistrar::register(context: $context);
-			CapabilityRegistrar::register(context: $context);
-			ObjectSourceRegistrar::register(context: $context);
-			ListenerBootstrap::register(context: $context);
-			ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
-
-			// ADR-019 Phase E (Option B): single umbrella widget hosted on
-			// the Nextcloud user-dashboard. Iterates the integration
-			// registry client-side and mounts each leaf's `user-dashboard`
-			// widget — locked in over the 24-tile alternative because per-
-			// integration NC widgets would clutter the global dashboard.
-			$context->registerDashboardWidget(
-				\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class
-			);
+			$this->registerComponents(context: $context);
+			$this->registerBindingsAndMappers(context: $context);
+			$this->registerProvidersAndListeners(context: $context);
 		} finally {
 			DirectServiceAliases::bind(container: null);
 		}
 
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
 	}//end register()
+
+	/**
+	 * Register the components' own registrars: feature toggles, app hosting, search,
+	 * files, MCP, notifications, context chat, bulk actions, flows and RBAC.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerComponents(IRegistrationContext $context): void {
+		FeatureToggleRegistrar::register(context: $context);
+		AppHostRegistrar::register(context: $context);
+		AppHostRegistrar::aliasOwnStoreController(context: $context);
+		ServiceBootstrap::register(context: $context);
+		SearchRegistrar::register(context: $context);
+		FilesRegistrar::register(context: $context);
+		McpRegistrar::register(context: $context);
+		NotificationsRegistrar::register(context: $context);
+		ContextChatRegistrar::register(context: $context);
+		BulkActionRegistrar::register(context: $context);
+		FlowRegistrar::register(context: $context);
+		RbacRegistrar::register(context: $context);
+	}//end registerComponents()
+
+	/**
+	 * Bind the contracts other components type-hint to their services, then the
+	 * components' mappers.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerBindingsAndMappers(IRegistrationContext $context): void {
+		ContractBindingsRegistrar::register(context: $context);
+		PlatformServiceRegistrar::register(context: $context);
+		NotificationsServiceRegistrar::register(context: $context);
+		ComplianceServiceRegistrar::register(context: $context);
+		DbRegistrar::register(context: $context);
+		PlatformMapperRegistrar::register(context: $context);
+		ConfigurationMapperRegistrar::register(context: $context);
+		ComplianceMapperRegistrar::register(context: $context);
+		FilesMapperRegistrar::register(context: $context);
+		IntegrationsMapperRegistrar::register(context: $context);
+		ProcessesMapperRegistrar::register(context: $context);
+	}//end registerBindingsAndMappers()
+
+	/**
+	 * Register the middleware, the remaining mappers and the configuration services, then
+	 * the reference provider, the user migrator, the integrations, capabilities, object
+	 * sources, listeners, observability and the dashboard widget.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerProvidersAndListeners(IRegistrationContext $context): void {
+		MiddlewareRegistrar::register(context: $context);
+		MapperRegistrar::register(context: $context);
+		ConfigurationServiceRegistrar::register(context: $context);
+		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
+		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
+		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
+
+		IntegrationRegistrar::register(context: $context);
+		CapabilityRegistrar::register(context: $context);
+		ObjectSourceRegistrar::register(context: $context);
+		ListenerBootstrap::register(context: $context);
+		ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
+
+		// ADR-019 Phase E (Option B): single umbrella widget hosted on
+		// the Nextcloud user-dashboard. Iterates the integration
+		// registry client-side and mounts each leaf's `user-dashboard`
+		// widget — locked in over the 24-tile alternative because per-
+		// integration NC widgets would clutter the global dashboard.
+		$context->registerDashboardWidget(\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class);
+	}//end registerProvidersAndListeners()
 
 	/**
 	 * This app's container for {@see DirectServiceAliases}, or null when there is none to register on.
@@ -250,10 +286,26 @@ class Application extends App implements IBootstrap {
 		// read, not here: boot() runs on every Nextcloud request.
 		$server = $context->getServerContainer();
 
-		// Install the loaders for the built-in IntegrationProvider
-		// implementations and the leaf providers. Both run on the
-		// registry's first read, so a request that never reads it
-		// constructs none of them.
+		$this->bootRegistries(server: $server);
+		$this->relaxContentSecurityPolicy(server: $server);
+		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.out');
+	}//end boot()
+
+	/**
+	 * Install the loaders for the built-in IntegrationProvider implementations, the leaf
+	 * providers and the object sources, then the collaboration provider, federation and
+	 * the declared RBAC verbs.
+	 *
+	 * Both loaders run on the registry's first read, so a request that never reads it
+	 * constructs none of them.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function bootRegistries($server): void {
 		IntegrationRegistrar::boot(server: $server);
 		IntegrationRegistrar::bootLeafRegistry(server: $server);
 		ObjectSourceRegistrar::boot(server: $server);
@@ -265,27 +317,28 @@ class Application extends App implements IBootstrap {
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		IntegrationRegistrar::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
+	}//end bootRegistries()
 
-		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
-		// component can render submitter faces alongside the issues
-		// surfaced by the github-issue-proxy. The browser refuses
-		// `<img src="https://avatars.githubusercontent.com/...">` under
-		// Nextcloud's default img-src ('self' data: blob:), leaving a
-		// broken-image glyph next to every roadmap card. Allowlisting
-		// the host here lifts the block instance-wide for any app that
-		// proxies GitHub issues through OpenRegister.
+	/**
+	 * Widen Nextcloud's default Content-Security-Policy where the app needs it.
+	 *
+	 * GitHub-hosted avatars in img-src, so the CnRoadmapItem component can render
+	 * submitter faces alongside the issues surfaced by the github-issue-proxy (the
+	 * browser refuses them under Nextcloud's default img-src 'self' data: blob:); the
+	 * PDOK and OpenStreetMap tiles the records map draws (geometry-on-a-map); and
+	 * `worker-src 'self'` for the Web Push Service Worker
+	 * (openregister-web-push-engine), whose script cannot carry the nonce of
+	 * Nextcloud's nonce-based script-src.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 */
+	private function relaxContentSecurityPolicy($server): void {
 		$this->relaxCspForGithubAvatars(server: $server);
-		// The records map draws PDOK and OpenStreetMap tiles (geometry-on-a-map).
 		$this->relaxCspForMapTiles(server: $server);
-
-		// Allow registering the Web Push Service Worker (openregister-web-push-engine).
-		// Nextcloud's default CSP uses a nonce-based script-src, which a Service
-		// Worker script cannot carry, so navigator.serviceWorker.register() is
-		// rejected with "violates the Content Security Policy". Adding
-		// `worker-src 'self'` lets the same-origin SW register.
 		$this->relaxCspForWebPushWorker(server: $server);
-		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.out');
-	}//end boot()
+	}//end relaxContentSecurityPolicy()
 
 	/**
 	 * Push an `img-src https://avatars.githubusercontent.com` allowlist
