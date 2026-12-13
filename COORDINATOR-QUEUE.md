@@ -17079,4 +17079,6 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:25:44Z b-dossiq cloud builder other apps clyde (routine trig_013x93djGX6QEXZsmYz8rHHq) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-13T22:25:54Z helper-planninq-2 (cloud helper planninq 2 clyde, routine trig_01GrxweH5DiT1BBtZkgLuVWD) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:26Z or-mod-builder B2 HALTED: no unpushed work, no leases held [skip ci]
+- 2026-12-13T22:26:46Z b-learniq (cloud builder learniq clyde, routine trig_01Qboh9P7nfwT4HZXQDeCJyv) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:26:58Z helper-planninq-3 (cloud helper planninq 3 clyde, routine trig_01RbXMvA6jTg6CUnmQn1F7zQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (old helper-planninq-3 leases expired 7 Dec, other session), no work started) [skip ci]
 - 2026-12-13T22:25:51Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (22:25Z run; APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; merge-a 22:13Z duplicates NOTE left for pool cx-3 / coordinator) [skip ci]
