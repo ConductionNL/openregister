@@ -16943,3 +16943,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:40:54Z b-filinq HALTED (cloud builder filinq acct5; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-13T21:41:12Z live-d1 HALTED [skip ci]
 - 2026-12-13T21:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-13T21:42:21Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
