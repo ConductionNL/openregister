@@ -57,3 +57,4 @@
 - 2026-12-13T13:25:15Z perf-thematiq-d1 (pool cx-5) CHECK: thematiq#3338 merged 09:14:24Z, so all 16 lane PRs are on main. Remaining item: re-measure the generic GETs (memcache on/off) on main; not done here: composer cannot reach github.com in this pool sandbox, so no local stack. Free for a worker whose sandbox can install. [skip ci]
 - 2026-12-13T13:42:47Z perf-thematiq-d1 HALTED per APP-LANE-START halt (13:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:42:47Z perf-thematiq-d1 HALTED per APP-LANE-START halt (14:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T15:42:43Z perf-thematiq-d1 HALTED per APP-LANE-START halt (15:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]

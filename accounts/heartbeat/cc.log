@@ -25,3 +25,14 @@
 2026-12-13T15:17:43Z cc-7 end perf-humaniq-n1 unchanged, marked done
 2026-12-13T15:18:06Z cc-7 end perf-opencatalogi-n1 unchanged, marked done
 2026-12-13T15:23:46Z cc-8 start
+2026-12-13T15:33:54Z cc-7 end ovf-n1 5 spec PRs MERGE PLEASE, 8 app slices triaged
+2026-12-13T15:35:00Z cc-7 end live-d1 2 BLOCKED-EXTERNAL rows, no stack work
+2026-12-13T15:34:55Z cc-1 start
+2026-12-13T15:37:10Z cc-7 end ovf-d1 two notes closed not real
+2026-12-13T15:39:32Z cc-7 end dossiq-n1 issues triaged, NOTE
+2026-12-13T15:42:05Z cc-2 start
+2026-12-13T15:44:31Z cc-1 end cov-pw-pipelinq PR#5188 open, merge refused
+2026-12-13T15:45:47Z cc-7 end audit-excl-n2 thematiq#3365..#3370 MERGE PLEASE
+2026-12-13T15:46:40Z cc-7 end audit-excl-n2 (2nd) thematiq#3371 MERGE PLEASE
+2026-12-13T15:47:16Z cc-7 end audit-excl-n2 (3rd) thematiq#3372; run ends
+2026-12-13T15:48:54Z cc-3 start

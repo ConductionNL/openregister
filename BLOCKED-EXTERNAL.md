@@ -62,6 +62,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | openregister | (main releases) | an unstable OR release carrying main since 4 Dec (e.g. #13445 for learniq publish-and-sign 5.2, b-learniq 2026-12-07T03:35:52Z) | release.yml publishes -dev only on a push to main that runs CI; every coordinator merge carries [skip ci] and dispatch offers only beta/rc/stable. Ruben or the laptop: one CI-running push to main, or a beta dispatch (cloud coordinator 2026-12-07T04:00:03Z) |
 | openregister | (main merges) or-mod-lander PRs verified green but unmergeable (14461 14472 14479 14481 14483 14485 14490 14498 14506; or-mod-lander 20:03Z and 21:09Z): the main ruleset needs an approving review + required quality checks, and the lander token has no bypass | Ruben (or an org owner) approves them or grants the lander bypass; nextcloud-vue and launchpad coordinator merges still go through (cloud coordinator-a5 2026-12-10T21:15Z) |
 | .github | #1025 (gate-18 notification filter check, or-x4) and #1028 (hydra-gates FileTextReaderInterface contract, or-06), open since 5 Dec, base main; #1034 (b-learniq, RegisterSlugResolution docblock copy; gate-67 contract parity on OR main stays red without it), since 8 Dec 16:17Z | Ruben reviews and merges .github (6 Dec rule: .github fixes are his); the cloud coordinators leave them |
+| shillinq | tax-cbcr-and-pillar2-returns 2.1: bundle the OECD CbC v2.0 and GIR (Jan 2025) XSD packages | a person downloads both zips in their own browser (OECD answers a Cloudflare challenge to every script); the admin schema folder covers it meanwhile (decision 28 Nov) |
 
 ## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
 
@@ -85,6 +86,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | repo | change | task | unblocks it |
 |---|---|---|---|
 | pipelinq | platform-accessibility-statement | 2.1 WCAG-EM audit with NVDA and Orca (16 criteria still 'not evaluated' in docs/compliance/wcag-audit-2026-11-30.md) | a tester running NVDA on Windows and Orca on a Linux desktop; a headless sandbox has neither |
+| opencatalogi | officer-flow-accessibility | 4.3 NVDA and VoiceOver pass on the officer and citizen flows | a person with NVDA (Windows) and VoiceOver (macOS); row 15.5 stays open until their pass is in the report |
 
 ## Demo / release hosts (cloud coordinator, 2026-12-06T11:20Z; from NEEDS-DEMO-HOST lines 10:48:25Z and after)
 
