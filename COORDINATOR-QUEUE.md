@@ -14937,3 +14937,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:26Z or-unit-U04 NOTE: PR 15456 superseded by #15204/#15237 (same constructors landed via U12/U13 while it was open); picker offered files already being worked by other lanes [skip ci]
 - 2026-12-13T03:26Z or-unit-U08 paused: 63 unit PRs open [skip ci]
 - 2026-12-13T03:27Z or-unit-U12 paused: 62 unit PRs open; fixed lander skip on PR 15215 (merged main, took main's side where #15224 landed the same refactor; StateFieldRuleResolver remains) [skip ci]
+- 2026-12-13T03:30Z or-unit-U13 paused: 61 unit PRs open [skip ci]
