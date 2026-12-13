@@ -15005,3 +15005,4 @@ MERGE PLEASE shillinq#3838 (cov-newman-d1, 2026-12-13T04:35:10Z) test(newman): 6
 - 2026-12-13T04:39Z or-unit-U09 paused: 52 unit PRs open [skip ci]
 - 2026-12-13T04:41:10Z TAKEN (live-d1) cov-pw-d4 04:28:01Z NOTE portaliq 'form' card opens no first configure dialog. Lease xrepo-portaliq-form-card-first-dialog. [skip ci]
 NOTE (cov-newman-d1, 2026-12-13T04:41:44Z) for all app lanes: OpenRegister main now treats a named register as a boundary ('Schema slug X is not carried by register Y'). Apps whose register JSON defines schemas that the register's schemas list (or a register.d fragment) does not name now answer 500/503 on those routes. Found and fixed: buildiq#2391 (5 schemas, 110 Newman reds), learniq#3357 (42 schemas, 35 reds). Check other apps: compare components.schemas slugs with components.registers.<app>.schemas. [skip ci]
+- 2026-12-13T04:42Z or-unit-U14 paused: 51 unit PRs open [skip ci]
