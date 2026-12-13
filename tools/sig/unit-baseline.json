@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.021062, 0.0, 0.0], "unit_interfacing": [0.027173, 0.000195, 0.0], "unit_size": [0.014302, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.019331, 0.0, 0.0], "unit_interfacing": [0.025449, 0.000195, 0.0], "unit_size": [0.012497, 0.0, 0.0]},
   "php": {"unit_complexity": [0.055391, 0.000958, 0.0], "unit_interfacing": [0.102746, 0.009568, 0.001018], "unit_size": [0.177127, 0.011108, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.010545, 0.0, 0.0], "unit_interfacing": [0.002556, 0.0, 0.0], "unit_size": [0.027162, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.010046, 0.0, 0.0], "unit_interfacing": [0.002059, 0.0, 0.0], "unit_size": [0.026589, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9269,7 +9269,7 @@
   "src/components/migrationPack/KeyValueRows.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 31, "s": [0, 0, 0], "sha": "e71e0a728419"},
   "src/components/migrationPack/PackPreviewPanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 46, "s": [0, 0, 0], "sha": "ce2557c1b92c"},
   "src/components/migrationPack/YesNoOptions.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "f9e0b5e749ca"},
-  "src/components/object-drafts/DraftsTab.vue": {"c": [14, 0, 0], "i": [14, 0, 0], "lang": "vue", "loc": 120, "s": [16, 0, 0], "sha": "542c5ddf7bb2"},
+  "src/components/object-drafts/DraftsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 126, "s": [0, 0, 0], "sha": "0c5a9d84cf4a"},
   "src/components/object-drafts/PendingChangePanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 38, "s": [0, 0, 0], "sha": "19183b0aaee6"},
   "src/components/object-drafts/draftsApi.js": {"c": [12, 0, 0], "i": [23, 0, 0], "lang": "javascript", "loc": 70, "s": [0, 0, 0], "sha": "855f01b230d6"},
   "src/components/object-relations/ContactsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 12, "s": [0, 0, 0], "sha": "d1461a7198b9"},
@@ -9332,7 +9332,7 @@
   "src/components/userSettings/OAuth2ConnectionsSection.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 130, "s": [18, 0, 0], "sha": "17016a8eefb6"},
   "src/components/workflow/StateFieldRulesPanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 79, "s": [0, 0, 0], "sha": "ca010dc31325"},
   "src/components/workflow/TaskSequencePanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 16, "s": [0, 0, 0], "sha": "80fa5e7404b3"},
-  "src/composables/UseFileSelection.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 122, "s": [28, 0, 0], "sha": "bee3bf508659"},
+  "src/composables/UseFileSelection.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 107, "s": [0, 0, 0], "sha": "7e4769a797a7"},
   "src/composables/headerListControls.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 29, "s": [0, 0, 0], "sha": "773891bc2238"},
   "src/composables/jsonText.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 8, "s": [0, 0, 0], "sha": "cc5df7c4884b"},
   "src/composables/l10nMethods.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 0, "s": [0, 0, 0], "sha": "a828701e026c"},
@@ -9761,10 +9761,10 @@
   "src/views/logs/AuditTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 358, "s": [0, 0, 0], "sha": "e61f524ff5c6"},
   "src/views/logs/SearchTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 346, "s": [0, 0, 0], "sha": "0358f6f3e9cf"},
   "src/views/logs/recountOnChange.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 6, "s": [0, 0, 0], "sha": "d262abf39522"},
-  "src/views/migrationPack/MigrationPackDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 459, "s": [0, 0, 0], "sha": "75581c35d19c"},
+  "src/views/migrationPack/MigrationPackDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 459, "s": [0, 0, 0], "sha": "875234d7b7d3"},
   "src/views/migrationPack/MigrationPacksIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 132, "s": [0, 0, 0], "sha": "fc36ab6223ae"},
   "src/views/migrationPack/l10n.js": {"c": [0, 0, 0], "i": [3, 0, 0], "lang": "javascript", "loc": 3, "s": [0, 0, 0], "sha": "58ed137e6bd8"},
-  "src/views/migrationPack/packDraft.js": {"c": [27, 0, 0], "i": [27, 0, 0], "lang": "javascript", "loc": 596, "s": [0, 0, 0], "sha": "a86d89bba23d"},
+  "src/views/migrationPack/packDraft.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 592, "s": [0, 0, 0], "sha": "7436219c52f4"},
   "src/views/object/MapView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 162, "s": [0, 0, 0], "sha": "2960f6f5cea1"},
   "src/views/object/ObjectDetails.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 672, "s": [16, 0, 0], "sha": "4fa02c650ac2"},
   "src/views/object/ObjectRelationItem.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "8a98758caeb1"},
