@@ -227,3 +227,4 @@
 2026-12-13T23:10:13Z cc-6 start
 2026-12-13T23:11:15Z cc-6 end integriq-d1 nothing own, PRs 4791-4794 awaiting merge; did not start coverage lane (stack build exceeds remaining budget)
 2026-12-13T23:16:54Z cc-7 start
+2026-12-13T23:16:49Z cc-4 end cov-pw-pipelinq-2 pipelinq#5196 opened, merge queued
