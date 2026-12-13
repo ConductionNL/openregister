@@ -119,3 +119,8 @@ departed-prs	2	app-lanes/prompts/departed-prs-d1.md	LANE=departed-prs EVERY=55	o
 WSP2	10	app-lanes/prompts/WSP2.md	LANE=WSP2	opus
 env-conduction-signin-board	12	app-lanes/prompts/env-conduction-signin-board.md	LANE=env-conduction-signin-board
 env-conduction-signin-theme	16	app-lanes/prompts/env-conduction-signin-theme.md	LANE=env-conduction-signin-theme
+env-pixel-fix-launchpad-r1	14	app-lanes/prompts/env-pixel-fix-launchpad-r1.md	LANE=env-pixel-fix-launchpad-r1
+env-pixel-fix-portaliq-r1	14	app-lanes/prompts/env-pixel-fix-portaliq-r1.md	LANE=env-pixel-fix-portaliq-r1
+env-pixel-fix-pipelinq-r1	14	app-lanes/prompts/env-pixel-fix-pipelinq-r1.md	LANE=env-pixel-fix-pipelinq-r1
+env-pixel-fix-specs-r1	14	app-lanes/prompts/env-pixel-fix-specs-r1.md	LANE=env-pixel-fix-specs-r1
+env-pixel-fix-demo-r1	14	app-lanes/prompts/env-pixel-fix-demo-r1.md	LANE=env-pixel-fix-demo-r1
