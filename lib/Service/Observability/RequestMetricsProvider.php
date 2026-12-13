@@ -122,15 +122,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 		$series = [];
 		foreach ($buckets as $row) {
 			$id = $this->seriesId(method: $row['method'], route: $row['route'], series: $series);
-			if ($row['bucket'] === RequestMetricsRecorder::BUCKET_INF) {
-				$series[$id]['overflow'] += $row['count'];
-				continue;
-			}
-
-			$bound = (int) $row['bucket'];
-			if (array_key_exists($bound, $series[$id]['counts']) === true) {
-				$series[$id]['counts'][$bound] += $row['count'];
-			}
+			self::countInto(one: $series[$id], row: $row);
 		}
 
 		foreach ($requests as $row) {
@@ -138,28 +130,78 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$series[$id]['sumMs'] += $row['sumMs'];
 		}
 
-		$points = [];
-		foreach ($series as $one) {
-			$cumulative = [];
-			$running    = 0;
-			foreach ($one['counts'] as $bound => $count) {
-				$running           += $count;
-				$cumulative[$bound] = $running;
-			}
-
-			$points = [
-				...$points,
-				...HistogramPoints::points(labels: $one['labels'], buckets: $cumulative, count: $running + $one['overflow'], sumMs: (float) $one['sumMs']),
-			];
-		}
-
 		return new MetricSample(
 			name: 'request_duration_seconds',
 			type: 'histogram',
 			help: 'API request duration in seconds by method and endpoint',
-			samples: $points
+			samples: self::histogramPoints(series: $series)
 		);
 	}//end durationHistogram()
+
+	/**
+	 * Counts and overflow of a series with no observation yet.
+	 *
+	 * @return array{counts: array<int, int>, overflow: int}
+	 */
+	private static function emptyCounts(): array {
+		return ['counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0), 'overflow' => 0];
+	}//end emptyCounts()
+
+	/**
+	 * Add one non-cumulative bucket row to a series: `+Inf` to the overflow, a known bound to its count.
+	 *
+	 * A bound the recorder no longer uses is dropped rather than published as a bucket nobody declared.
+	 *
+	 * @param array<string, mixed>                $one The series (mutated by reference).
+	 * @param array{bucket: string, count: int} $row The bucket row.
+	 *
+	 * @return void
+	 */
+	private static function countInto(array &$one, array $row): void {
+		if ($row['bucket'] === RequestMetricsRecorder::BUCKET_INF) {
+			$one['overflow'] += $row['count'];
+			return;
+		}
+
+		$bound = (int) $row['bucket'];
+		if (array_key_exists($bound, $one['counts']) === true) {
+			$one['counts'][$bound] += $row['count'];
+		}
+	}//end countInto()
+
+	/**
+	 * The histogram points of every series, in series order.
+	 *
+	 * @param array<array-key, array<string, mixed>> $series Each with labels, counts, overflow and sumMs.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function histogramPoints(array $series): array {
+		$points = [];
+		foreach ($series as $one) {
+			$points = [...$points, ...self::seriesPoints(one: $one)];
+		}
+
+		return $points;
+	}//end histogramPoints()
+
+	/**
+	 * One series as cumulative buckets, `+Inf`, sum and count.
+	 *
+	 * @param array<string, mixed> $one The series: labels, counts, overflow and sumMs.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function seriesPoints(array $one): array {
+		$cumulative = [];
+		$running    = 0;
+		foreach ($one['counts'] as $bound => $count) {
+			$running           += $count;
+			$cumulative[$bound] = $running;
+		}
+
+		return HistogramPoints::points(labels: $one['labels'], buckets: $cumulative, count: $running + $one['overflow'], sumMs: (float) $one['sumMs']);
+	}//end seriesPoints()
 
 	/**
 	 * The id of a method and endpoint series, created empty when new.
@@ -173,12 +215,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 	private function seriesId(string $method, string $route, array &$series): string {
 		$labels = ['method' => $method, 'endpoint' => $this->templates->endpointOf(route: $route)];
 		$id     = implode("\n", $labels);
-		$series[$id] ??= [
-			'labels' => $labels,
-			'counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0),
-			'overflow' => 0,
-			'sumMs' => 0,
-		];
+		$series[$id] ??= ['labels' => $labels, ...self::emptyCounts(), 'sumMs' => 0];
 
 		return $id;
 	}//end seriesId()
@@ -216,50 +253,22 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	private function queryHistogram(array $totals, array $buckets): MetricSample {
-		$series = [];
-		foreach (DatabaseQueryTimer::OPERATIONS as $operation) {
-			$series[$operation] = ['counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0), 'overflow' => 0];
-		}
-
+		$series = array_fill_keys(DatabaseQueryTimer::OPERATIONS, self::emptyCounts());
 		foreach ($buckets as $row) {
-			$operation            = $row['operation'];
-			$series[$operation] ??= ['counts' => array_fill_keys(RequestMetricsRecorder::DURATION_BUCKETS_MS, 0), 'overflow' => 0];
-			if ($row['bucket'] === RequestMetricsRecorder::BUCKET_INF) {
-				$series[$operation]['overflow'] += $row['count'];
-				continue;
-			}
-
-			$bound = (int) $row['bucket'];
-			if (array_key_exists($bound, $series[$operation]['counts']) === true) {
-				$series[$operation]['counts'][$bound] += $row['count'];
-			}
+			$series[$row['operation']] ??= self::emptyCounts();
+			self::countInto(one: $series[$row['operation']], row: $row);
 		}
 
-		$points = [];
-		foreach ($series as $operation => $one) {
-			$cumulative = [];
-			$running    = 0;
-			foreach ($one['counts'] as $bound => $count) {
-				$running           += $count;
-				$cumulative[$bound] = $running;
-			}
-
-			$points = [
-				...$points,
-				...HistogramPoints::points(
-					labels: ['operation' => (string) $operation],
-					buckets: $cumulative,
-					count: $running + $one['overflow'],
-					sumMs: (float) ($totals[$operation]['sumMs'] ?? 0)
-				),
-			];
+		foreach (array_keys($series) as $operation) {
+			$series[$operation]['labels'] = ['operation' => (string) $operation];
+			$series[$operation]['sumMs']  = ($totals[$operation]['sumMs'] ?? 0);
 		}
 
 		return new MetricSample(
 			name: 'db_query_duration_seconds',
 			type: 'histogram',
 			help: 'Database query duration in seconds by operation, timed around the object mapper',
-			samples: $points
+			samples: self::histogramPoints(series: $series)
 		);
 	}//end queryHistogram()
 

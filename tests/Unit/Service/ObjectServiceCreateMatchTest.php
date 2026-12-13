@@ -197,7 +197,7 @@ class ObjectServiceCreateMatchTest extends TestCase {
 	private function checkCreate(array $object): void {
 		$method = new ReflectionMethod(ObjectService::class, 'checkSavePermissions');
 		$method->setAccessible(true);
-		$method->invoke($this->objectService, null, true, $object);
+		$method->invoke($this->objectService, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: $object, uuid: null, options: ['_rbac' => true, '_multitenancy' => true]));
 	}//end checkCreate()
 
 	/**

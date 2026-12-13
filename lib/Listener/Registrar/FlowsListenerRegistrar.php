@@ -200,11 +200,9 @@ final class FlowsListenerRegistrar {
 		$context->registerEventListener(BulkActionRegistrationEvent::class, BulkActionRegistrationListener::class);
 
 		// Tables schema-lifecycle listener — retire the managed virtual schema of
-		// a deleted Tables table. Guarded by class_exists so boot never fatals on
-		// an instance without the (soft-dependency) Tables app installed.
-		if (class_exists('OCA\\Tables\\Event\\TableDeletedEvent') === true) {
-			$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
-		}
+		// a deleted Tables table. Registered by name: without the (soft-dependency)
+		// Tables app the event is never dispatched, and no request loads its class.
+		$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
 
 		// A completed task sequence advances the approval chain it belongs to.
 		$context->registerEventListener(TaskSequenceCompletedEvent::class, ApprovalChainAdvanceListener::class);

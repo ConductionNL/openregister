@@ -43,6 +43,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\ImportPreview
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Import\ImportCommit
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
 class ImportPreviewRunnerGoldenTest extends TestCase {
 
@@ -107,7 +108,7 @@ class ImportPreviewRunnerGoldenTest extends TestCase {
 			}
 		};
 
-		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), $mapper, $service, $logger);
+		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($mapper, $service, $logger));
 		try {
 			(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 		} catch (Throwable $e) {

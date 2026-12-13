@@ -168,6 +168,9 @@ class NotesController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 *
+	 * @no-admin-idor-exempt Guarded downstream, as index(): validateObject() resolves the object through ObjectService (read RBAC +
+	 *   multitenancy), 404 otherwise; the sheet holds only the notes the caller may see (everyVisibleNote).
 	 */
 	public function journal(
 		string $register,

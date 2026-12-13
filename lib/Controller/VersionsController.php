@@ -46,6 +46,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Controller;
@@ -219,7 +220,7 @@ class VersionsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function listDrafts(VersionsTarget $target): JSONResponse {
-		$drafts = $this->services->drafts->visibleDrafts(object: $target->object, schema: $target->schema, caller: $target->caller);
+		$drafts = $this->services->drafts->visibleDrafts(access: $target->access());
 
 		return new JSONResponse(['results' => array_map([self::class, 'summary'], $drafts)]);
 	}//end listDrafts()
@@ -232,18 +233,12 @@ class VersionsController extends Controller {
 	 * @return JSONResponse 201 with the draft; 403 without the right to change the object; 422 for a bad or taken key.
 	 */
 	private function createDraft(VersionsTarget $target): JSONResponse {
-		if ($this->services->drafts->mayCreate(object: $target->object, schema: $target->schema, caller: $target->caller) === false) {
+		if ($this->services->drafts->mayCreate(access: $target->access()) === false) {
 			return self::error(message: 'Creating a draft needs the right to change this object.', status: Http::STATUS_FORBIDDEN);
 		}
 
 		try {
-			$draft = $this->services->drafts->create(
-				object: $target->object,
-				key: (string)$this->request->getParam('key', ''),
-				name: (string)$this->request->getParam('name', ''),
-				changes: $this->changes(),
-				actor: $target->caller
-			);
+			$draft = $this->services->drafts->create(object: $target->object, new: $this->newDraft(actor: $target->caller));
 		} catch (InvalidArgumentException $e) {
 			return self::error(message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
@@ -274,14 +269,7 @@ class VersionsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function updateDraft(DraftTarget $found): JSONResponse {
-		$target = $found->target;
-		$saved  = $this->services->drafts->update(
-			draft: $found->draft,
-			object: $target->object,
-			schema: $target->schema,
-			changes: $this->changes(),
-			caller: $target->caller
-		);
+		$saved = $this->services->drafts->update(draft: $found->draft, access: $found->target->access(), changes: $this->changes());
 
 		return new JSONResponse(self::summary(draft: $saved));
 	}//end updateDraft()
@@ -294,8 +282,7 @@ class VersionsController extends Controller {
 	 * @return JSONResponse 204.
 	 */
 	private function discardDraft(DraftTarget $found): JSONResponse {
-		$target = $found->target;
-		$this->services->drafts->discard(draft: $found->draft, object: $target->object, schema: $target->schema, caller: $target->caller);
+		$this->services->drafts->discard(draft: $found->draft, access: $found->target->access());
 
 		return new JSONResponse(null, Http::STATUS_NO_CONTENT);
 	}//end discardDraft()
@@ -425,7 +412,7 @@ class VersionsController extends Controller {
 		return $this->withObject(
 			route: [$route[0], $route[1], $route[2]],
 			action: function (VersionsTarget $target) use ($route, $action): JSONResponse {
-				$draft = $this->services->drafts->find(object: $target->object, schema: $target->schema, key: $route[3], caller: $target->caller);
+				$draft = $this->services->drafts->find(access: $target->access(), key: $route[3]);
 				if ($draft === null) {
 					return self::error(message: 'This draft does not exist.', status: Http::STATUS_NOT_FOUND);
 				}
@@ -467,6 +454,22 @@ class VersionsController extends Controller {
 
 		return $action(new VersionsTarget(object: $object, schema: $schemaEntity, caller: $user->getUID()));
 	}//end withObject()
+
+	/**
+	 * The draft the request asks to create: its key, name and changed fields.
+	 *
+	 * @param string $actor The user making the draft.
+	 *
+	 * @return NewDraft
+	 */
+	private function newDraft(string $actor): NewDraft {
+		return new NewDraft(
+			key: (string)$this->request->getParam('key', ''),
+			name: (string)$this->request->getParam('name', ''),
+			changes: $this->changes(),
+			actor: $actor
+		);
+	}//end newDraft()
 
 	/**
 	 * The changed fields the request carries in `object`.

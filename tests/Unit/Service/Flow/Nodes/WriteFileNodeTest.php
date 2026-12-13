@@ -294,6 +294,43 @@ class WriteFileNodeTest extends TestCase {
 		$this->node()->execute(new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: ['runAs' => 'vertrokken']));
 	}//end testARunActingAsAnAccountThatIsNotEnabledFailsTheStep()
 
+	public function testTheConfigFormListsItsFieldsInOrderWithTheEncodingChoices(): void {
+		$form = $this->node()->configForm();
+
+		$this->assertSame(['fileName', 'content', 'encoding', 'uuid', 'share'], array_column($form, 'key'));
+		$this->assertSame(['text', 'text', 'select', 'text', 'boolean'], array_column($form, 'type'));
+		$this->assertTrue($form[0]['required']);
+		$this->assertArrayNotHasKey('required', $form[1]);
+		$this->assertSame(['text', 'base64'], array_column($form[2]['options'], 'value'));
+		$this->assertSame('Base64, decoded first', $form[2]['options'][1]['label']);
+		$this->assertSame('Which object gets the file. Leave empty for the object the step receives.', $form[3]['help']);
+		$this->assertArrayNotHasKey('help', $form[4]);
+	}//end testTheConfigFormListsItsFieldsInOrderWithTheEncodingChoices()
+
+	public function testShareIsPassedOnlyWhenTheStepSaysTrue(): void {
+		$this->fire([['uuid' => 'case-1', 'content' => 'x'], ['uuid' => 'case-2', 'content' => 'y']], ['fileName' => 'a.txt', 'share' => true]);
+		$this->fire([['uuid' => 'case-3', 'content' => 'z']], ['fileName' => 'a.txt', 'share' => 'yes']);
+
+		$this->assertSame([true, true, false], array_map(static fn (array $w): bool => $w[1]->share, $this->written));
+	}//end testShareIsPassedOnlyWhenTheStepSaysTrue()
+
+	public function testARunWithoutRunAsActsAsWhoTriggeredIt(): void {
+		$out = $this->node()->execute(
+			new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: ['runAs' => ' ', 'triggeredBy' => 'betalingen'])
+		);
+
+		$this->assertSame(['id' => 41, 'name' => 'a.txt'], $out[0]['json']['writtenFile']);
+	}//end testARunWithoutRunAsActsAsWhoTriggeredIt()
+
+	public function testAnItemWithoutJsonIsWrittenFromTheStepConfigAlone(): void {
+		$out = $this->node()->execute(
+			new FlowNodeCall(items: [['json' => 'raw']], config: ['fileName' => 'a.txt', 'content' => 'fixed', 'uuid' => 'case-5'], context: ['runAs' => 'betalingen'])
+		);
+
+		$this->assertSame(['case-5', 'a.txt', 'fixed'], [$this->written[0][0], $this->written[0][1]->fileName, $this->written[0][1]->content]);
+		$this->assertSame([0 => 'raw', 'writtenFile' => ['id' => 41, 'name' => 'a.txt']], $out[0]['json']);
+	}//end testAnItemWithoutJsonIsWrittenFromTheStepConfigAlone()
+
 	public function testItIsAServiceTaskOnObjects(): void {
 		$this->assertSame('serviceTask', $this->node()->getKind());
 		$this->assertSame('objects', $this->node()->getCategory());

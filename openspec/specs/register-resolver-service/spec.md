@@ -89,13 +89,13 @@ The service MUST expose `resolvePropertyId(string $appId, string $configKey, ?st
 - THEN the service MUST return `'id-9358c742-a631-47b5-80d4-f8e69b3a5d12'`
 - @e2e exclude a PHP service API for consumer apps with no screen; asserted by RegisterResolverServiceTest::testResolvePropertyIdHappyPath
 
-#### Scenario: Fall back to provided default when config is empty
+#### Scenario: Fall back to provided default when property config is empty
 - GIVEN `swc_type_property` is unset for app `openconnector`
 - WHEN `resolvePropertyId('openconnector', 'swc_type_property', 'id-default')` is called
 - THEN the service MUST return `'id-default'`
 - @e2e exclude a PHP service API for consumer apps with no screen; asserted by RegisterResolverServiceTest::testResolvePropertyIdFallsBackToDefault
 
-#### Scenario: Throw MissingConfigException when no value and no default
+#### Scenario: Throw MissingConfigException when no property value and no default
 - GIVEN `swc_type_property` is unset for app `openconnector`
 - WHEN `resolvePropertyId('openconnector', 'swc_type_property')` is called with no default
 - THEN the service MUST throw `MissingConfigException`

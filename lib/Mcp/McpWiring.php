@@ -40,6 +40,7 @@ use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind McpRegistrar.
@@ -96,7 +97,7 @@ final class McpWiring
     public static function register(IRegistrationContext $context): void
     {
         foreach ([...self::BINDINGS, ...self::LISTENER_BINDINGS, ...self::FACTORY_BINDINGS] as $contract => $service) {
-            $context->registerServiceAlias($contract, $service);
+            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
         }
 
         // McpToolsService is registered once, here, so the bootstrap names only

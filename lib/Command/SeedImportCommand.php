@@ -89,30 +89,7 @@ class SeedImportCommand extends Command {
 			return self::FAILURE;
 		}
 
-		$output->writeln($report->summary());
-		foreach ($report->toArray()['files'] as $file) {
-			$counts = $file['counts'];
-			$output->writeln(
-				sprintf(
-					'  %s: %s (registers %d/%d/%d, schemas %d/%d/%d, objects %d/%d/%d imported/skipped/failed)',
-					$file['file'],
-					$file['status'],
-					$counts['registers']['imported'],
-					$counts['registers']['skipped'],
-					$counts['registers']['failed'],
-					$counts['schemas']['imported'],
-					$counts['schemas']['skipped'],
-					$counts['schemas']['failed'],
-					$counts['objects']['imported'],
-					$counts['objects']['skipped'],
-					$counts['objects']['failed']
-				)
-			);
-		}
-
-		foreach ($report->failures() as $failure) {
-			$output->writeln('  failed: ' . $failure['reason']);
-		}
+		$output->writeln(self::reportLines(report: $report));
 
 		return match ($report->status()) {
 			SeedReport::STATUS_SUCCESS => self::SUCCESS,
@@ -120,4 +97,45 @@ class SeedImportCommand extends Command {
 			default => self::FAILURE,
 		};
 	}//end execute()
+
+	/**
+	 * The report as console lines: the summary, one line per file, one per failure.
+	 *
+	 * @param SeedReport $report The run's report.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 */
+	private static function reportLines(SeedReport $report): array {
+		$lines = [$report->summary()];
+		foreach ($report->toArray()['files'] as $file) {
+			$lines[] = self::fileLine(file: $file);
+		}
+
+		foreach ($report->failures() as $failure) {
+			$lines[] = '  failed: ' . $failure['reason'];
+		}
+
+		return $lines;
+	}//end reportLines()
+
+	/**
+	 * One file's line: its status and the imported/skipped/failed counts per kind.
+	 *
+	 * @param array<string, mixed> $file The file entry of the report.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 */
+	private static function fileLine(array $file): string {
+		$counts = [];
+		foreach (SeedReport::KINDS as $kind) {
+			$kindCounts = $file['counts'][$kind];
+			$counts[]   = sprintf('%s %d/%d/%d', $kind, $kindCounts['imported'], $kindCounts['skipped'], $kindCounts['failed']);
+		}
+
+		return sprintf('  %s: %s (%s imported/skipped/failed)', $file['file'], $file['status'], implode(', ', $counts));
+	}//end fileLine()
 }//end class

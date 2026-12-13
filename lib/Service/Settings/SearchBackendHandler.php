@@ -25,12 +25,8 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting;
-use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
-use OCP\IAppConfig;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handler for search backend settings operations.
@@ -53,28 +49,17 @@ use Psr\Log\LoggerInterface;
 class SearchBackendHandler implements SearchBackendSettingsInterface {
 
 	/**
-	 * Whether the database can fold accents; built on first use.
-	 *
-	 * @var MagicUnaccentProbe|null
-	 */
-	private ?MagicUnaccentProbe $probe = null;
-
-	/**
 	 * Build the handler.
 	 *
-	 * Every dependency is optional so the handler still reports the backend
-	 * when built without them; accent folding then reads as unavailable.
+	 * The accent folding state is optional so the handler still reports the
+	 * backend when built without it; accent folding then reads as unavailable.
 	 *
-	 * @param IAppConfig|null      $appConfig The app config holding the accent choice.
-	 * @param IDBConnection|null   $db        The connection the probe asks.
-	 * @param LoggerInterface|null $logger    Receives a failed probe.
+	 * @param AccentFoldingStateInterface|null $accentFolding The choice and the database's ability to fold (Core).
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function __construct(
-		private readonly ?IAppConfig $appConfig = null,
-		private readonly ?IDBConnection $db = null,
-		private readonly ?LoggerInterface $logger = null,
+		private readonly ?AccentFoldingStateInterface $accentFolding = null,
 	) {
 	}//end __construct()
 
@@ -114,8 +99,8 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 		$reason    = $this->unavailableReason();
 		$available = ($reason === '');
 		$enabled   = false;
-		if ($this->appConfig !== null) {
-			$enabled = (new AccentFoldingSetting(appConfig: $this->appConfig))->enabled();
+		if ($this->accentFolding !== null) {
+			$enabled = $this->accentFolding->enabled();
 		}
 
 		return [
@@ -140,7 +125,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function setAccentInsensitive(bool $enabled): array {
-		if ($this->appConfig === null) {
+		if ($this->accentFolding === null) {
 			throw new InvalidArgumentException('The search settings cannot be stored.');
 		}
 
@@ -149,7 +134,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 			throw new InvalidArgumentException('Accent-insensitive search is not available: ' . $reason . '.');
 		}
 
-		(new AccentFoldingSetting(appConfig: $this->appConfig))->store(enabled: $enabled);
+		$this->accentFolding->store(enabled: $enabled);
 
 		return $this->accentInsensitive();
 	}//end setAccentInsensitive()
@@ -160,16 +145,10 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 * @return string
 	 */
 	private function unavailableReason(): string {
-		if ($this->db === null || $this->logger === null) {
-			return MagicUnaccentProbe::REASON_UNSUPPORTED;
+		if ($this->accentFolding === null) {
+			return AccentFoldingStateInterface::REASON_UNSUPPORTED;
 		}
 
-		$this->probe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
-
-		try {
-			return $this->probe->reason();
-		} catch (\Throwable $e) {
-			return MagicUnaccentProbe::REASON_UNSUPPORTED;
-		}
+		return $this->accentFolding->unavailableReason();
 	}//end unavailableReason()
 }//end class

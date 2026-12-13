@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use DateTime;
 use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
 use OCP\IUser;
 
 /**
@@ -38,9 +38,9 @@ final class ViewAlertCheck {
 	/**
 	 * The view's alert, once it is known to be due.
 	 *
-	 * @var ViewAlert|null
+	 * @var ViewAlertInterface|null
 	 */
-	public ?ViewAlert $alert = null;
+	public ?ViewAlertInterface $alert = null;
 
 	/**
 	 * The view's owner, once resolved; the count is taken with their rights.

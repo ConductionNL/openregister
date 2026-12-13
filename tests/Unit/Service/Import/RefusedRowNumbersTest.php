@@ -83,4 +83,17 @@ final class RefusedRowNumbersTest extends TestCase {
 		self::assertNull(actual: $rows->rowOf(refused: ['title' => 'Onbekend']));
 		self::assertNull(actual: (new RefusedRowNumbers(objects: [['title' => 'x']], rows: []))->rowOf(refused: ['title' => 'x']));
 	}//end testIndexWinsAndUnknownAnswersNull()
+
+	/**
+	 * A list or object value is matched as it is, not as a string: only an identical one carries the row.
+	 *
+	 * @return void
+	 */
+	public function testANonScalarValueMatchesOnlyWhenIdentical(): void {
+		$rows = new RefusedRowNumbers(objects: [['tags' => ['a', 'b']], ['tags' => ['a', 'c']]], rows: [2, 3]);
+
+		self::assertSame(expected: 3, actual: $rows->rowOf(refused: ['tags' => ['a', 'c']]));
+		self::assertNull(actual: $rows->rowOf(refused: ['tags' => ['b', 'a']]));
+		self::assertNull(actual: $rows->rowOf(refused: ['tags' => 'a,b']));
+	}//end testANonScalarValueMatchesOnlyWhenIdentical()
 }//end class

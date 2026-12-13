@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateCaller::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
 class ChangeGateListenerTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

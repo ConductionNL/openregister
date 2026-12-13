@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 295;
+	private const LISTENER_COUNT = 296;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -75,11 +75,11 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Files at once; 292 -> 293).
 	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
 	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
-	 * Then the Integrations listeners (webhook delivery, leaf scripts, hand-off queue drain, hand-off and
-	 * MCP declaration checks, Context Chat submission) are registered by their Kernel contract at the same
-	 * positions, and the app-event webhook alias moved to IntegrationRegistrar (X61; count unchanged, 295).
+	 * Then TablesTableDeletedListener on OCA\Tables\Event\TableDeletedEvent is registered by event name
+	 * without a class_exists() check (#15555), so it is in the sequence without the Tables app too
+	 * (295 -> 296); every other registration is unchanged and in the same order.
 	 */
-	private const SEQUENCE_SHA256 = '99b989b873c352aba598053a8b3ec387b22f7183fdf1658b32d97e14ac708e5e';
+	private const SEQUENCE_SHA256 = '471c687de86b1866a121db3fc02c7f83abfe28179f37759d367e16dd7fcad4f3';
 
 	/**
 	 * The registration calls, in call order, with every argument.

@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
+use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCP\IL10N;
 
@@ -203,9 +204,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 		}
 
 		$answer = $this->lookup->read(
-			register: $register,
-			schema: $schema,
-			key: (string)($filters['key'] ?? ''),
+			ref: new ExternalRecordRef(register: $register, schema: $schema, key: (string)($filters['key'] ?? '')),
 			refresh: in_array($filters['_refresh'] ?? false, [true, 'true', '1', 1], true)
 		);
 		if ($answer === null) {

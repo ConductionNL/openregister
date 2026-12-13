@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
@@ -11628,9 +11629,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return new DeferredChangeEvents(
 			deferral: new ObjectEventDeferral(appConfig: $this->appConfig, request: $this->currentRequest()),
 			snapshots: new DeferredEventSnapshots(db: $this->db),
-			jobList: $jobList,
-			userSession: $this->userSession,
-			logger: $this->logger
+			queue: new DeferredEventQueue(jobList: $jobList, userSession: $this->userSession, logger: $this->logger)
 		);
 	}//end deferredChangeEvents()
 

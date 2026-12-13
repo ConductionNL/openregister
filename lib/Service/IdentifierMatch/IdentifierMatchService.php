@@ -27,10 +27,6 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 use OCA\OpenRegister\Contract\IdentifierMatchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -62,22 +58,14 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SemanticProvidersInterface $providers     The schemas that provide each semantic kind.
-	 * @param SchemaCatalogInterface     $catalog       Loads a provider schema.
-	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
-	 * @param LoggerInterface            $logger        Logs a failed read.
-	 * @param DeepLinkResolverInterface|null $deepLinks The owning apps' own pages, for a match's `url`.
-	 * @param ExplicitRevealInterface|null   $explicitReveal Lets the read filter on a reveal-only identifier.
-	 * @param IdentifierMatchAudit|null      $audit          Logs a match on a reveal-only identifier; without it such a property is not searched.
+	 * @param IdentifierMatchReads   $reads   The provider list, the schema catalog and the row reads.
+	 * @param LoggerInterface        $logger  Logs a failed read.
+	 * @param IdentifierMatchOptions $options The page links and the reveal-only search, each optional.
 	 */
 	public function __construct(
-		private readonly SemanticProvidersInterface $providers,
-		private readonly SchemaCatalogInterface $catalog,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly IdentifierMatchReads $reads,
 		private readonly LoggerInterface $logger,
-		private readonly ?DeepLinkResolverInterface $deepLinks=null,
-		private readonly ?ExplicitRevealInterface $explicitReveal=null,
-		private readonly ?IdentifierMatchAudit $audit=null,
+		private readonly IdentifierMatchOptions $options=new IdentifierMatchOptions(),
 	) {
 	}//end __construct()
 
@@ -134,7 +122,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	private function providersOf(array $kindUris): array {
 		$kinds    = array_values(array_filter($kindUris, static fn (mixed $uri): bool => is_string($uri) === true && $uri !== ''));
 		$bySchema = [];
-		foreach ($this->providers->list() as $row) {
+		foreach ($this->reads->providers->list() as $row) {
 			if ($this->isUsableProvider(row: $row, kinds: $kinds) === true) {
 				$bySchema[(string) $row['schema']] = $row;
 			}
@@ -168,10 +156,11 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 */
 	private function matchesIn(array $provider, IdentifierQuery $query): array {
 		try {
-			$schema = $this->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
+			$schema = $this->reads->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
 			$found  = [];
 			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property => $revealOnly) {
-				foreach ($this->rowsOf(provider: $provider, property: $property, query: $query, revealOnly: $revealOnly) as $entity) {
+				$lookup = new IdentifierLookup(provider: $provider, property: (string) $property, revealOnly: $revealOnly);
+				foreach ($this->rowsOf(lookup: $lookup, query: $query) as $entity) {
 					$found[] = $this->matchOf(provider: $provider, entity: $entity);
 				}
 			}
@@ -215,55 +204,65 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * as a reveal (Ruben, 5 Dec 2026). Without the audit, or when the row cannot
 	 * be written, the property answers no match.
 	 *
-	 * @param array<string, mixed> $provider   The provider row.
-	 * @param string               $property   The annotated property.
-	 * @param IdentifierQuery      $query      The identifier, value and calling app.
-	 * @param bool                 $revealOnly Whether the property is shown only on request.
+	 * @param IdentifierLookup $lookup The provider row, the annotated property and whether it is reveal-only.
+	 * @param IdentifierQuery  $query  The identifier, value and calling app.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function rowsOf(array $provider, string $property, IdentifierQuery $query, bool $revealOnly): array {
-		if ($revealOnly === false) {
-			return $this->rowsWith(provider: $provider, property: $property, query: $query);
+	private function rowsOf(IdentifierLookup $lookup, IdentifierQuery $query): array {
+		if ($lookup->revealOnly === false) {
+			return $this->rowsWith(lookup: $lookup, query: $query);
 		}
 
-		if ($this->explicitReveal === null || $this->audit === null) {
+		return $this->revealedRowsOf(lookup: $lookup, query: $query);
+	}//end rowsOf()
+
+	/**
+	 * The matching rows of a reveal-only property, read as trusted server code; none unless the match is logged.
+	 *
+	 * @param IdentifierLookup $lookup The provider row and the reveal-only property.
+	 * @param IdentifierQuery  $query  The identifier, value and calling app.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function revealedRowsOf(IdentifierLookup $lookup, IdentifierQuery $query): array {
+		$explicitReveal = $this->options->explicitReveal;
+		$audit          = $this->options->audit;
+		if ($explicitReveal === null || $audit === null) {
 			return [];
 		}
 
-		$rows = $this->explicitReveal->trustedDuring(
-			operation: fn (): array => $this->rowsWith(provider: $provider, property: $property, query: $query)
+		$rows = $explicitReveal->trustedDuring(
+			operation: fn (): array => $this->rowsWith(lookup: $lookup, query: $query)
 		);
 		$uuids = array_map(static fn (ObjectEntity $entity): string => (string) $entity->getUuid(), $rows);
-		if ($this->audit->record(query: $query, provider: $provider, property: $property, matchedUuids: $uuids) === false) {
+		if ($audit->record(query: $query, provider: $lookup->provider, property: $lookup->property, matchedUuids: $uuids) === false) {
 			return [];
 		}
 
 		return $rows;
-	}//end rowsOf()
+	}//end revealedRowsOf()
 
 	/**
 	 * The rows of the calling account's organisations whose property holds exactly the value.
 	 *
-	 * @param array<string, mixed> $provider The provider row.
-	 * @param string               $property The annotated property.
-	 * @param IdentifierQuery      $query    The identifier and value.
+	 * @param IdentifierLookup $lookup The provider row and the annotated property.
+	 * @param IdentifierQuery  $query  The identifier and value.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function rowsWith(array $provider, string $property, IdentifierQuery $query): array {
-		$config = [
-			'filters' => ['register' => $provider['register'], 'schema' => $provider['schema'], $property => $query->value],
-			'limit'   => self::ROWS_PER_PROPERTY,
-		];
-
-		$rows = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: true);
+	private function rowsWith(IdentifierLookup $lookup, IdentifierQuery $query): array {
+		$rows = $this->reads->objectService->findAll(
+			config: ['filters' => $lookup->filters(value: $query->value), 'limit' => self::ROWS_PER_PROPERTY],
+			_rbac: false,
+			_multitenancy: true
+		);
 
 		return array_values(
 			array_filter(
 				$rows,
 				static fn (mixed $entity): bool => $entity instanceof ObjectEntity
-					&& ($entity->getObject()[$property] ?? null) === $query->value
+					&& ($entity->getObject()[$lookup->property] ?? null) === $query->value
 			)
 		);
 	}//end rowsWith()
@@ -307,14 +306,15 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @return string The URL, or ''.
 	 */
 	private function pageOf(array $provider, string $uuid): string {
-		if ($this->deepLinks === null || $uuid === ''
+		$deepLinks = $this->options->deepLinks;
+		if ($deepLinks === null || $uuid === ''
 			|| is_numeric($provider['register'] ?? null) === false || is_numeric($provider['schema'] ?? null) === false
 		) {
 			return '';
 		}
 
 		try {
-			$url = $this->deepLinks->resolveUrl(
+			$url = $deepLinks->resolveUrl(
 				registerId: (int) $provider['register'],
 				schemaId: (int) $provider['schema'],
 				objectData: ['uuid' => $uuid, 'id' => $uuid, 'register' => (string) $provider['register'], 'schema' => (string) $provider['schema']]

@@ -72,6 +72,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
  * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
  * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\RungPass
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
  * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
@@ -96,7 +97,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
  */
 class FlowTimerRecalendarTest extends TestCase {
 

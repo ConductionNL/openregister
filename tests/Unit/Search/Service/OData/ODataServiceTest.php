@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\Service\OData\ODataReadRules;
 use OCA\OpenRegister\Search\Service\OData\ODataRefusal;
 use OCA\OpenRegister\Search\Service\OData\ODataService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
@@ -120,10 +121,12 @@ final class ODataServiceTest extends TestCase {
 			registers: $this->registers,
 			schemas: $this->schemas,
 			objects: $this->objects,
-			permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
-			propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
-			purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
+			rules: new ODataReadRules(
+				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
+				purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
+			)
 		);
 	}
 

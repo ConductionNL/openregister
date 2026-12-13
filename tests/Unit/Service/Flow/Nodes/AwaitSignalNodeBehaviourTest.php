@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\EveryItemField
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
  */
 class AwaitSignalNodeBehaviourTest extends TestCase {
 
@@ -91,6 +92,18 @@ class AwaitSignalNodeBehaviourTest extends TestCase {
 		self::assertTrue($this->node->isAvailableForScope(IManager::SCOPE_USER));
 		self::assertFalse($this->node->isAvailableForScope(7));
 	}//end testThePaletteEntry()
+
+	public function testTheFormListsItsFieldsInOrderWithOnlyTheQuestionRequired(): void {
+		$form = $this->node->configForm();
+
+		self::assertSame(['question', 'assignee', 'signalKey', 'heartbeatMinutes', 'failOnReject', 'correlationKey'], array_column($form, 'key'));
+		self::assertSame(['text', 'text', 'text', 'number', 'boolean', 'text'], array_column($form, 'type'));
+		self::assertSame(['question' => true], array_column($form, 'required', 'key'));
+		self::assertSame(['key', 'label', 'type', 'help', 'required'], array_keys($form[0]));
+		self::assertSame(['key', 'label', 'type', 'help'], array_keys($form[5]));
+		self::assertSame('What is being asked', $form[0]['label']);
+		self::assertStringStartsWith('Lets the caller answer by key instead of run id', $form[5]['help']);
+	}//end testTheFormListsItsFieldsInOrderWithOnlyTheQuestionRequired()
 
 	public function testTheKeyIsRenderedFromTheFirstArrayEntrySkippingScalars(): void {
 		[, $slot] = $this->suspend(

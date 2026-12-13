@@ -1499,6 +1499,9 @@ function addObjectFields(fields, item) {
 	}
 }
 
+/** The JSON schema type of each `typeof` result that has one of its own. */
+const VALUE_TYPES = { boolean: 'boolean', number: 'number', object: 'object' }
+
 /**
  * The JSON schema type a value looks like; anything else is a string.
  *
@@ -1506,13 +1509,28 @@ function addObjectFields(fields, item) {
  * @return {string} The type
  */
 function valueType(value) {
-	if (typeof value === 'boolean' || typeof value === 'number') {
-		return typeof value
-	}
 	if (Array.isArray(value)) {
 		return 'array'
 	}
-	return typeof value === 'object' && value !== null ? 'object' : 'string'
+	return value === null ? 'string' : (VALUE_TYPES[typeof value] ?? 'string')
+}
+
+/**
+ * The metadata rows read from an object's `@self` block.
+ *
+ * @param {object|undefined} self The object's `@self` block
+ * @return {Array<Array>} The [key, value, hasAction] rows
+ */
+function selfMetadataRows(self) {
+	return [
+		['Version', orNotSet(self?.version), false],
+		['Created', localTimeOrNotSet(self?.created), false],
+		['Updated', localTimeOrNotSet(self?.updated), false],
+		['Validation', validationText(self), false],
+		['Owner', orNotSet(self?.owner), false],
+		['Application', orNotSet(self?.application), false],
+		['Organisation', orNotSet(self?.organisation), false],
+	]
 }
 
 /**
@@ -1921,19 +1939,12 @@ export default {
 			// Use formData instead of objectStore.objectItem to reflect real-time changes
 			const obj = this.formData || objectStore?.objectItem
 			if (!obj) return []
-			const self = obj['@self']
 
 			return [
 				['ID', orNotSet(obj.id), true],
 				['Register', orNotSet(this.registerTitle), false],
 				['Schema', orNotSet(this.schemaTitle), false],
-				['Version', orNotSet(self?.version), false],
-				['Created', localTimeOrNotSet(self?.created), false],
-				['Updated', localTimeOrNotSet(self?.updated), false],
-				['Validation', validationText(self), false],
-				['Owner', orNotSet(self?.owner), false],
-				['Application', orNotSet(self?.application), false],
-				['Organisation', orNotSet(self?.organisation), false],
+				...selfMetadataRows(obj['@self']),
 			]
 		},
 
@@ -1994,15 +2005,7 @@ export default {
 				) {
 					return
 				}
-				if (newSchema && this.isNewObject) {
-					// Re-initialize data when schema becomes available for new objects
-					this.initializeData()
-				}
-				// Force Vue to re-evaluate computed properties. Only legal once the
-				// render effect exists — see the `isMounted` note in data().
-				if (this.isMounted) {
-					this.$forceUpdate()
-				}
+				this.refreshForSchema(newSchema)
 			},
 
 			immediate: true,
@@ -2458,7 +2461,16 @@ export default {
 				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
+			await this.storeAndMarkSaved()
+		},
 
+		/**
+		 * Store the form and mark it saved, or show why it failed.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude modal submit handler delegating to objectStore.saveObject
+		 */
+		async storeAndMarkSaved() {
 			this.isSaving = true
 			this.error = null
 
@@ -2623,11 +2635,10 @@ export default {
 
 		/**
 		 * @param {string} key
-		 * @param {number} index
-		 * @param {unknown} value
+		 * @param {{index: number, value: unknown}} item The position and the new value
 		 * @spec exclude form-state helper updating an array item
 		 */
-		updateArrayItem(key, index, value) {
+		updateArrayItem(key, { index, value }) {
 			if (!this.formData[key]) {
 				this.formData[key] = []
 			}
@@ -2904,16 +2915,16 @@ export default {
 				return 'property-new'
 			}
 			// In both schema and object: valid (green) or invalid (red)
-			return this.isValidPropertyValue(key, value, schemaProperty) ? 'property-valid' : 'property-invalid'
+			return this.isValidPropertyValue(key, value) ? 'property-valid' : 'property-invalid'
 		},
 
 		/**
-		 * @param {string} key
+		 * @param {string} key The property, which the current schema defines
 		 * @param {unknown} value
-		 * @param {object} schemaProperty
 		 * @spec exclude client-side property-value validation helper
 		 */
-		isValidPropertyValue(key, value, schemaProperty) {
+		isValidPropertyValue(key, value) {
+			const schemaProperty = this.currentSchema.properties[key]
 			const isRequired =
 				this.currentSchema?.required?.includes(key)
 				|| schemaProperty.required
@@ -3110,6 +3121,23 @@ export default {
 		},
 
 		/**
+		 * Re-initialize a new object's data once its schema is there, and let Vue
+		 * re-evaluate computed properties. That is only legal once the render
+		 * effect exists — see the `isMounted` note in data().
+		 *
+		 * @param {object|null} newSchema The schema now selected
+		 * @return {void}
+		 */
+		refreshForSchema(newSchema) {
+			if (newSchema && this.isNewObject) {
+				this.initializeData()
+			}
+			if (this.isMounted) {
+				this.$forceUpdate()
+			}
+		},
+
+		/**
 		 * Show a property's pending change notice, and forget it and its timer.
 		 *
 		 * @param {string} key The property
@@ -3118,11 +3146,7 @@ export default {
 		showPendingChange(key) {
 			const notification = this.pendingNotifications[key]
 			if (notification) {
-				this.showPropertyChangeNotification(
-					key,
-					notification.oldValue,
-					notification.newValue,
-				)
+				this.showPropertyChangeNotification(key, notification)
 				delete this.pendingNotifications[key]
 			}
 			delete this.propertyChangeDebounceTimers[key]
@@ -3146,11 +3170,10 @@ export default {
 
 		/**
 		 * @param {string} key
-		 * @param {unknown} oldValue
-		 * @param {unknown} newValue
+		 * @param {{oldValue: unknown, newValue: unknown}} change The value before and after
 		 * @spec exclude toast notification UI helper for property changes
 		 */
-		showPropertyChangeNotification(key, oldValue, newValue) {
+		showPropertyChangeNotification(key, { oldValue, newValue }) {
 			// Clear any existing toasts before showing a new one
 			this.clearAllToasts()
 

@@ -143,6 +143,46 @@ describe('InstanceBackup', () => {
 		expect(wrapper.vm.errorMessage).toContain('This file was changed or the key is wrong.')
 	})
 
+	it('names a refused start and is no longer busy', async () => {
+		const wrapper = await dialog()
+		wrapper.vm.passphrase = 'correct horse battery staple'
+		wrapper.vm.repeat = 'correct horse battery staple'
+		wrapper.vm.understood = true
+		axios.post.mockRejectedValue({ message: 'Network Error', response: { data: { error: 'No space left.' } } })
+
+		await wrapper.vm.start()
+
+		expect(wrapper.vm.errorMessage).toContain('No space left.')
+		expect(wrapper.vm.busy).toBe(false)
+		expect(wrapper.vm.job).toBeNull()
+		expect(wrapper.vm.passphrase).toBe('correct horse battery staple')
+	})
+
+	it('keeps asking while the job runs, through a missed answer, and says a restore is done', async () => {
+		const wrapper = await dialog(true)
+		wrapper.vm.passphrase = 'correct horse battery staple'
+		wrapper.vm.file = new File(['x'], 'backup.orsetenc')
+		axios.post.mockResolvedValue({ data: { id: 7, state: 'queued' } })
+		axios.get.mockRejectedValueOnce(new Error('timeout'))
+			.mockResolvedValueOnce({ data: { id: 7, state: 'running' } })
+			.mockResolvedValueOnce({ data: { id: 7, state: 'completed' } })
+
+		await wrapper.vm.start()
+		await Promise.resolve()
+		expect(wrapper.vm.finished).toBe(false)
+		expect(wrapper.vm.job.state).toBe('queued')
+
+		await jest.advanceTimersByTimeAsync(2000)
+		expect(wrapper.vm.finished).toBe(false)
+		expect(wrapper.vm.job.state).toBe('running')
+
+		await jest.advanceTimersByTimeAsync(2000)
+		expect(wrapper.vm.finished).toBe(true)
+		expect(wrapper.vm.doneMessage).toBe('The backup is restored.')
+		expect(wrapper.vm.downloadUrl).toBe('')
+		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/bulk-jobs/7')
+	})
+
 	it('closes through the navigation store', async () => {
 		const wrapper = await dialog()
 		wrapper.vm.close()

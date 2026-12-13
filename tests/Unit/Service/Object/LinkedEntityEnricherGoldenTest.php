@@ -141,6 +141,35 @@ class LinkedEntityEnricherGoldenTest extends TestCase {
 		$this->assertSame($first['_notes'], $second['_notes']);
 	}//end testTheSameIdsOnAnotherRowAreNotLookedUpAgain()
 
+	/**
+	 * The memo starts over once it holds 256 entries: an id enriched before that is looked up again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md
+	 */
+	public function testTheMemoStartsOverAtItsLimit(): void {
+		$asked    = [];
+		$comments = $this->createMock(ICommentsManager::class);
+		$comments->method('get')->willReturnCallback(
+			static function (string $id) use (&$asked): never {
+				$asked[] = $id;
+				throw new RuntimeException('gone');
+			}
+		);
+		$enricher = new LinkedEntityEnricher($this->createMock(IDBConnection::class), $comments, $this->users(), $this->createMock(LoggerInterface::class));
+		$extend   = ['_notes' => '1'];
+		$full     = array_map(static fn (int $n): string => 'c'.$n, range(0, 255));
+
+		$enricher->enrich(['_notes' => $full], $extend);
+		$enricher->enrich(['_notes' => ['c0']], $extend);
+		$this->assertCount(256, $asked, 'a full memo still answers what it holds');
+
+		$enricher->enrich(['_notes' => ['c256']], $extend);
+		$enricher->enrich(['_notes' => ['c0', 'c256']], $extend);
+		$this->assertSame(['c256', 'c0'], array_slice($asked, 256), 'the 257th entry empties the memo; only it is kept');
+	}//end testTheMemoStartsOverAtItsLimit()
+
 	private function comments(): ICommentsManager {
 		$known = [];
 		foreach (['c1' => 'anna', 'c2' => 'ghost'] as $id => $actor) {

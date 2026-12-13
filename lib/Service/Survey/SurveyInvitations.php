@@ -29,12 +29,9 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
 
@@ -82,19 +79,15 @@ class SurveyInvitations {
 	/**
 	 * Constructor.
 	 *
-	 * @param SurveyRecords              $records   Reads the survey and the respondent's invitations.
-	 * @param SurveyRules                $rules     The fatigue rule.
-	 * @param ObjectOperationsInterface  $objects   Writes the invitation.
-	 * @param ObjectAccessLinksInterface $links     Mints the answering link.
-	 * @param IAppConfig                 $appConfig Holds the fatigue limit.
-	 * @param ITimeFactory               $clock     The moment of sending.
+	 * @param SurveyRecords           $records The survey and the respondent's invitations.
+	 * @param SurveyFatigueConfig     $fatigue The fatigue rule and the app config holding its limit.
+	 * @param SurveyInvitationOutlets $outlets Writes the invitation and mints the answering link.
+	 * @param ITimeFactory            $clock   The moment of sending.
 	 */
 	public function __construct(
 		private readonly SurveyRecords $records,
-		private readonly SurveyRules $rules,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ObjectAccessLinksInterface $links,
-		private readonly IAppConfig $appConfig,
+		private readonly SurveyFatigueConfig $fatigue,
+		private readonly SurveyInvitationOutlets $outlets,
 		private readonly ITimeFactory $clock,
 	) {
 	}//end __construct()
@@ -117,45 +110,79 @@ class SurveyInvitations {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function invite(SurveyInvitationRequest $request): array {
+		$respondent = self::respondentOf(request: $request);
+		$now = $this->clock->now();
+		$expiry = self::expiryOf(expiresAt: $request->expiresAt, now: $now);
+		$within = SurveyPlace::inRegister(register: $request->register);
+		$table = $this->invitationTable(within: $within, surveyUuid: $request->survey);
+		$data = ['survey' => $request->survey, 'subjectObject' => $request->subjectObject, 'respondent' => $respondent];
+
+		$reason = $this->fatigueRefusal(within: $within, respondent: $respondent, now: $now);
+		if ($reason !== null) {
+			return $this->writeBlocked(table: $table, data: $data, reason: $reason);
+		}
+
+		return $this->writeSent(table: $table, data: $data, minter: $request->minter, expiry: $expiry);
+	}//end invite()
+
+	/**
+	 * The respondent's address, trimmed.
+	 *
+	 * @param SurveyInvitationRequest $request The invitation to send.
+	 *
+	 * @return string The address.
+	 *
+	 * @throws InvalidArgumentException When there is none.
+	 */
+	private static function respondentOf(SurveyInvitationRequest $request): string {
 		$respondent = trim($request->respondent);
 		if ($respondent === '') {
 			throw new InvalidArgumentException('A survey invitation needs a respondent address.');
 		}
 
-		$now = $this->clock->now();
-		$expiry = self::expiryOf(expiresAt: $request->expiresAt, now: $now);
-		$within = SurveyPlace::inRegister(register: $request->register);
-		$table = $this->invitationTable(within: $within, surveyUuid: $request->survey);
+		return $respondent;
+	}//end respondentOf()
 
-		$data = [
-			'survey' => $request->survey,
-			'subjectObject' => $request->subjectObject,
-			'respondent' => $respondent,
+	/**
+	 * Write the invitation as blocked, with its reason, and send no link.
+	 *
+	 * @param RegisterSchema       $table  The invitation table.
+	 * @param array<string, mixed> $data   The invitation so far.
+	 * @param string               $reason Why it was blocked.
+	 *
+	 * @return array{invitation: array<string, mixed>, blocked: bool, reason: string, anchor: string|null}
+	 *         The written invitation, blocked.
+	 */
+	private function writeBlocked(RegisterSchema $table, array $data, string $reason): array {
+		$data['state'] = SurveyRules::BLOCKED;
+		$data['blockedReason'] = $reason;
+
+		return [
+			'invitation' => $this->write(table: $table, data: $data, uuid: null),
+			'blocked' => true,
+			'reason' => $reason,
+			'anchor' => null,
 		];
+	}//end writeBlocked()
 
-		$reason = $this->fatigueRefusal(within: $within, respondent: $respondent, now: $now);
-		if ($reason !== null) {
-			$data['state'] = SurveyRules::BLOCKED;
-			$data['blockedReason'] = $reason;
-
-			return [
-				'invitation' => $this->write(table: $table, data: $data, uuid: null),
-				'blocked' => true,
-				'reason' => $reason,
-				'anchor' => null,
-			];
-		}
-
-		// The link is minted first, over the uuid the invitation will get, so the
-		// invitation is written once and never exists without its token. A link
-		// left over by a write that failed opens nothing: its subject never existed.
+	/**
+	 * Mint the answering link and write the invitation as sent, carrying the link's uuid.
+	 *
+	 * The link is minted first, over the uuid the invitation will get, so the
+	 * invitation is written once and never exists without its token. A link
+	 * left over by a write that failed opens nothing: its subject never existed.
+	 *
+	 * @param RegisterSchema       $table  The invitation table.
+	 * @param array<string, mixed> $data   The invitation so far.
+	 * @param string               $minter The user the link is minted for.
+	 * @param DateTimeImmutable    $expiry When the invitation expires.
+	 *
+	 * @return array{invitation: array<string, mixed>, blocked: bool, reason: string, anchor: string|null}
+	 *         The written invitation and the link anchor to send.
+	 */
+	private function writeSent(RegisterSchema $table, array $data, string $minter, DateTimeImmutable $expiry): array {
 		$uuid = Uuid::v4()->toRfc4122();
-		$link = $this->links->mintObjectLink(
-			minter: $request->minter,
-			objectUuid: $uuid,
-			expiresAt: $expiry->add(new DateInterval('P'.self::LINK_GRACE_DAYS.'D'))->format(DateTimeInterface::ATOM),
-			label: 'Survey invitation'
-		);
+		$link = $this->mintLink(minter: $minter, uuid: $uuid, expiry: $expiry);
 
 		$data['state'] = SurveyRules::SENT;
 		$data['expiresAt'] = $expiry->format(DateTimeInterface::ATOM);
@@ -167,7 +194,25 @@ class SurveyInvitations {
 			'reason' => '',
 			'anchor' => $link['anchor'],
 		];
-	}//end invite()
+	}//end writeSent()
+
+	/**
+	 * Mint the answering link over the invitation's uuid; it outlives the invitation by the grace period.
+	 *
+	 * @param string            $minter The user the link is minted for.
+	 * @param string            $uuid   The uuid the invitation will get.
+	 * @param DateTimeImmutable $expiry When the invitation expires.
+	 *
+	 * @return array{uuid: string, anchor: string} The link's uuid and the anchor to hand out.
+	 */
+	private function mintLink(string $minter, string $uuid, DateTimeImmutable $expiry): array {
+		return $this->outlets->links->mintObjectLink(
+			minter: $minter,
+			objectUuid: $uuid,
+			expiresAt: $expiry->add(new DateInterval('P'.self::LINK_GRACE_DAYS.'D'))->format(DateTimeInterface::ATOM),
+			label: 'Survey invitation'
+		);
+	}//end mintLink()
 
 	/**
 	 * The fatigue limit as configured; a maximum of 0 is no limit.
@@ -177,10 +222,10 @@ class SurveyInvitations {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function fatigueLimit(): FatigueLimit {
-		$period = $this->appConfig->getValueInt('openregister', self::FATIGUE_PERIOD_KEY, self::DEFAULT_FATIGUE_PERIOD_DAYS);
+		$period = $this->fatigue->appConfig->getValueInt('openregister', self::FATIGUE_PERIOD_KEY, self::DEFAULT_FATIGUE_PERIOD_DAYS);
 
 		return new FatigueLimit(
-			maximum: max(0, $this->appConfig->getValueInt('openregister', self::FATIGUE_MAXIMUM_KEY, 0)),
+			maximum: max(0, $this->fatigue->appConfig->getValueInt('openregister', self::FATIGUE_MAXIMUM_KEY, 0)),
 			periodDays: max(1, $period)
 		);
 	}//end fatigueLimit()
@@ -231,7 +276,7 @@ class SurveyInvitations {
 			return null;
 		}
 
-		return $this->rules->refuseForFatigue(
+		return $this->fatigue->rules->refuseForFatigue(
 			recentInvitations: $this->recentInvitations(
 				within: $within,
 				respondent: $respondent,
@@ -253,14 +298,7 @@ class SurveyInvitations {
 	 * @throws InvalidArgumentException When the register holds no such survey or no invitation schema.
 	 */
 	private function invitationTable(ObjectEntity $within, string $surveyUuid): RegisterSchema {
-		try {
-			$survey = $this->records->survey(within: $within, surveyUuid: $surveyUuid);
-		} catch (Throwable $missing) {
-			unset($missing);
-			$survey = null;
-		}
-
-		if ($survey === null) {
+		if ($this->surveyExists(within: $within, surveyUuid: $surveyUuid) === false) {
 			throw new InvalidArgumentException(sprintf("'%s' is not a survey in this register.", $surveyUuid));
 		}
 
@@ -273,6 +311,23 @@ class SurveyInvitations {
 	}//end invitationTable()
 
 	/**
+	 * Whether the register holds the survey; a lookup that fails is a survey that is not there.
+	 *
+	 * @param ObjectEntity $within     An object in the survey register.
+	 * @param string       $surveyUuid The survey's uuid.
+	 *
+	 * @return bool Whether it exists.
+	 */
+	private function surveyExists(ObjectEntity $within, string $surveyUuid): bool {
+		try {
+			return $this->records->survey(within: $within, surveyUuid: $surveyUuid) !== null;
+		} catch (Throwable $missing) {
+			unset($missing);
+			return false;
+		}
+	}//end surveyExists()
+
+	/**
 	 * Write the invitation; the survey register's rules decide, not the caller's rights.
 	 *
 	 * @param RegisterSchema       $table The invitation table.
@@ -282,7 +337,7 @@ class SurveyInvitations {
 	 * @return array<string, mixed> The written invitation, with its id.
 	 */
 	private function write(RegisterSchema $table, array $data, ?string $uuid): array {
-		$saved = $this->objects->saveObject(
+		$saved = $this->outlets->objects->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(
@@ -314,17 +369,29 @@ class SurveyInvitations {
 			throw new InvalidArgumentException('A survey invitation needs an expiry.');
 		}
 
-		try {
-			$expiry = new DateTimeImmutable($raw);
-		} catch (Exception $unreadable) {
-			unset($unreadable);
-			throw new InvalidArgumentException(sprintf("'%s' is not a date this instance can read.", $raw));
-		}
-
+		$expiry = self::readDate(raw: $raw);
 		if ($expiry <= $now) {
 			throw new InvalidArgumentException('A survey invitation must expire in the future.');
 		}
 
 		return $expiry;
 	}//end expiryOf()
+
+	/**
+	 * A date as given, read.
+	 *
+	 * @param string $raw The date, trimmed and not empty.
+	 *
+	 * @return DateTimeImmutable The date.
+	 *
+	 * @throws InvalidArgumentException When it is unreadable.
+	 */
+	private static function readDate(string $raw): DateTimeImmutable {
+		try {
+			return new DateTimeImmutable($raw);
+		} catch (Exception $unreadable) {
+			unset($unreadable);
+			throw new InvalidArgumentException(sprintf("'%s' is not a date this instance can read.", $raw));
+		}
+	}//end readDate()
 }//end class

@@ -159,6 +159,17 @@ class FlowTestRunController extends Controller {
 			return new JSONResponse(['error' => 'A test run needs a flowId.'], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->testFlow(flowId: $flowId);
+	}//end test()
+
+	/**
+	 * Test-run a named flow the caller may edit, once it is runnable and resolves.
+	 *
+	 * @param string $flowId The flow id.
+	 *
+	 * @return JSONResponse The run, or a 4xx when the flow is not runnable or unknown.
+	 */
+	private function testFlow(string $flowId): JSONResponse {
 		$refusal = $this->guard->refusalUnlessRunnable(flowId: $flowId);
 		if ($refusal !== null) {
 			return $refusal;
@@ -170,7 +181,7 @@ class FlowTestRunController extends Controller {
 		}
 
 		return $this->runTest(flowId: $flowId, flow: $flow);
-	}//end test()
+	}//end testFlow()
 
 	/**
 	 * Queue and execute the test run of a resolved flow.
@@ -181,40 +192,13 @@ class FlowTestRunController extends Controller {
 	 * @return JSONResponse The run, or 409 when the engine declines to run it.
 	 */
 	private function runTest(string $flowId, array $flow): JSONResponse {
-		$startAt = $this->startAtParam();
-		$pins = (array)$this->request->getParam('pins', []);
-		$seed = $this->seedItemsParam();
-
-		// Attribute the test run to the caller. Without this the run is
-		// ownerless, so `context['triggeredBy']` is null and every
-		// attribution-requiring node refuses — ObjectWriteNode returns "this
-		// flow run has no owner". An interactive test run has a session by
-		// definition, so there is no reason for it to be the one dispatch path
-		// that discards its actor. Same defect class as or#2158 in
-		// FlowMcpToolProvider::runFlow().
 		// 🔴 A REFUSAL MUST NOT LEAVE HERE AS A 500. A dead end, or a flow with
 		// no published version, is the engine DECLINING to run something — an
 		// answer the author can act on. Unwrapped, both reached the editor as
 		// an HTML error page, which reads as "the server is broken" and sends
 		// the author to the wrong place entirely.
 		try {
-			$run = $this->runner->queueRun(
-				flowId: $flowId,
-				options: new FlowRunQueueOptions(
-					subject: [],
-					trigger: 'test',
-					context: ['pins' => $pins],
-					user: $this->userSession->getUser()?->getUID()
-				)
-			);
-
-			$run = $this->runner->executePass(
-				pass: new FlowRunPass(run: $run, flow: $flow, subject: new stdClass()),
-				origin: new FlowRunOrigin(
-					items: $seed,
-					startAt: $startAt
-				)
-			);
+			return $this->executeTestRun(flowId: $flowId, flow: $flow);
 		} catch (FlowLifecycleRefusedInterface $e) {
 			return $this->lifecycleRefusal(refusal: $e);
 		} catch (FlowDeadEndInterface $e) {
@@ -223,6 +207,42 @@ class FlowTestRunController extends Controller {
 				Http::STATUS_CONFLICT
 			);
 		}//end try
+	}//end runTest()
+
+	/**
+	 * Queue the test run, attributed to the caller, and execute it with the
+	 * request's pins, start node and seed items.
+	 *
+	 * @param string $flowId The flow id.
+	 * @param array  $flow   The resolved flow definition.
+	 *
+	 * @return JSONResponse The finished run.
+	 */
+	private function executeTestRun(string $flowId, array $flow): JSONResponse {
+		$pins = (array)$this->request->getParam('pins', []);
+
+		// Attribute the test run to the caller. Without this the run is
+		// ownerless, so `context['triggeredBy']` is null and every
+		// attribution-requiring node refuses — ObjectWriteNode returns "this
+		// flow run has no owner". An interactive test run has a session by
+		// definition, so there is no reason for it to be the one dispatch path
+		// that discards its actor. Same defect class as or#2158 in
+		// FlowMcpToolProvider::runFlow().
+		$origin = new FlowRunOrigin(items: $this->seedItemsParam(), startAt: $this->startAtParam());
+		$run    = $this->runner->queueRun(
+			flowId: $flowId,
+			options: new FlowRunQueueOptions(
+				subject: [],
+				trigger: 'test',
+				context: ['pins' => $pins],
+				user: $this->userSession->getUser()?->getUID()
+			)
+		);
+
+		$run = $this->runner->executePass(
+			pass: new FlowRunPass(run: $run, flow: $flow, subject: new stdClass()),
+			origin: $origin
+		);
 
 		return new JSONResponse($run->jsonSerialize());
 	}//end runTest()

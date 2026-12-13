@@ -185,6 +185,38 @@ class OpenProjectLinkServiceTest extends TestCase {
 		$this->assertSame(['abc-123', 1, 2], [$link->getObjectUuid(), $link->getRegisterId(), $link->getSchemaId()]);
 	}//end testLinkWorkPackagePersistsEvenWhenSourceUnconfigured()
 
+	public function testLinkWorkPackageRefusesAWorkPackageOpenProjectDoesNotKnow(): void {
+		$this->setupUser();
+		$this->connectorInstalledAs('openconnector', true);
+		$this->mapper->method('findByObjectAndWorkPackage')->with('abc-123', 99)->willReturn(null);
+		$this->provider->method('get')->willThrowException(
+			new ProviderUnavailableException('Upstream service answered HTTP 404.', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, null, 404)
+		);
+		$this->mapper->expects($this->never())->method('insert');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(404);
+		$this->expectExceptionMessage('OpenProject work package not found');
+
+		$this->service->linkWorkPackage((new LinkTarget('abc-123', 1))->inSchema(2), 99);
+	}//end testLinkWorkPackageRefusesAWorkPackageOpenProjectDoesNotKnow()
+
+	public function testLinkWorkPackageStillLinksWhenOpenProjectIsDown(): void {
+		$this->setupUser();
+		$this->connectorInstalledAs('openconnector', true);
+		$this->mapper->method('findByObjectAndWorkPackage')->with('abc-123', 99)->willReturn(null);
+		$this->provider->method('get')->willThrowException(
+			new ProviderUnavailableException('Upstream service answered HTTP 502.', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, null, 502)
+		);
+		$this->mapper->expects($this->once())
+			->method('insert')
+			->willReturnCallback(static fn (OpenProjectLink $link): OpenProjectLink => $link);
+
+		$link = $this->service->linkWorkPackage((new LinkTarget('abc-123', 1))->inSchema(2), 99);
+
+		$this->assertSame('#99', $link->getSubject());
+	}//end testLinkWorkPackageStillLinksWhenOpenProjectIsDown()
+
 	public function testCreateAndLinkWorkPackageThrowsWhenNoUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 

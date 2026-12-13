@@ -59,9 +59,7 @@ class ImportPreviewRunnerBehaviourTest extends TestCase {
 	private function runJob(mixed $argument): void {
 		$job = new ImportPreviewRunner(
 			$this->createMock(ITimeFactory::class),
-			$this->finder,
-			$this->service,
-			$this->logger
+			new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($this->finder, $this->service, $this->logger)
 		);
 		$method = new ReflectionMethod(ImportPreviewRunner::class, 'run');
 		$method->invoke($job, $argument);

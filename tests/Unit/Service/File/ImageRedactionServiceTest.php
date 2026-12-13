@@ -57,6 +57,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\OfficeMediaBurner
  * @covers \OCA\OpenRegister\Service\File\PdfImageBurner
  * @covers \OCA\OpenRegister\Service\File\TiffCodec
+ * @covers \OCA\OpenRegister\Service\File\TiffBytes
+ * @covers \OCA\OpenRegister\Service\File\TiffPageRows
+ * @covers \OCA\OpenRegister\Service\File\TiffPageShape
  * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
  * @uses   \OCA\OpenRegister\Service\File\ImageDetection
  * @uses   \OCA\OpenRegister\Service\File\ImageRegion
@@ -75,6 +78,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
  */
 final class ImageRedactionServiceTest extends TestCase {
 

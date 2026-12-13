@@ -183,7 +183,7 @@ class SaveObjectKeyOrderPreserveTest extends TestCase {
 		/** @var ObjectEntity $prepared */
 		$prepared = $method->invokeArgs(
 			$this->handler,
-			[$objectEntity, $schema, new \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload($data, []), new \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags()]
+			[$objectEntity, new \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation(schema: $schema, payload: new \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload($data, []), flags: new \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags())]
 		);
 
 		return $prepared->getObject();

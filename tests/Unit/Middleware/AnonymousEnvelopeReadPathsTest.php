@@ -159,6 +159,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 

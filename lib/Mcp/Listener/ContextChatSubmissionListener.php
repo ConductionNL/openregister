@@ -61,9 +61,11 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
@@ -150,7 +152,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * as those servers do; see the fleet note in ContextChatReindexCommand.
 	 *
 	 * @param ContextChatSubmissionServices $services          Container, schema lookup, user manager and logger.
-	 * @param PermissionHandlerInterface    $permissionHandler RBAC evaluator, used for the publication predicate + audience.
+	 * @param ObjectAccessInterface         $permissionHandler RBAC evaluator (Core's object-access port), used for the publication predicate + audience.
 	 *
 	 * @return void
 	 *
@@ -158,7 +160,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	public function __construct(
 		ContextChatSubmissionServices $services,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 	) {
 		$this->container = $services->container;
 		$this->schemaMapper = $services->schemaMapper;
@@ -276,10 +278,12 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$this->deferral?->defer(
-			jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-			entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()],
-			dedupeKey: $uuid
+		$this->deferral?->deferEntry(
+			deferred: new DeferredEntry(
+				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
+				entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
+			),
+			options: new DeferralOptions(dedupeKey: $uuid)
 		);
 	}//end deferEvent()
 

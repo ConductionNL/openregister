@@ -35,6 +35,9 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(SyncRecordsController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SyncQueueFilter::class)]
 final class SyncRecordsControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheAdministratorCheckReadsTheQueueAsANonAdministrator(): void {
@@ -56,12 +59,12 @@ final class SyncRecordsControllerTailTest extends TestCase {
 
 		$controller = new SyncRecordsController(
 			request: $request,
-			sources: $sources,
-			records: $this->createMock(SyncRecordMapperInterface::class),
-			resolver: $resolver,
-			userSession: $session,
-			groupManager: $groups,
-			logger: new NullLogger()
+			services: new \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices(
+				sources: $sources,
+				records: $this->createMock(SyncRecordMapperInterface::class),
+				resolver: $resolver,
+				session: new \OCA\OpenRegister\Controller\Support\SyncRecordsCaller(userSession: $session, groupManager: $groups, logger: new NullLogger())
+			)
 		);
 
 		$response = $controller->index(2);

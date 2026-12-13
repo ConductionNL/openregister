@@ -1103,15 +1103,27 @@ class ConfigurationController extends Controller {
 		}
 
 		$projectId = $this->gitlabHandler->getProjectByPath(namespace: $namespace, project: $project)['id'];
-		$this->logger->debug(
-			message: '[ConfigurationController] Fetching GitLab configurations',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'namespace' => $namespace, 'project' => $project,
-				'project_id' => $projectId, 'ref' => $ref]
+		$this->logGitLabConfigurationsFetch(
+			context: ['namespace' => $namespace, 'project' => $project, 'project_id' => $projectId, 'ref' => $ref]
 		);
 
 		$files = $this->gitlabHandler->listConfigurationFiles(project: new GitLabProjectRef(projectId: $projectId, ref: $ref));
 		return new JSONResponse(data: ['files' => $files], statusCode: 200);
 	}//end gitLabConfigurations()
+
+	/**
+	 * Log the fetch of the configuration files of a GitLab project.
+	 *
+	 * @param array<string, mixed> $context The namespace, project, project id and ref
+	 *
+	 * @return void
+	 */
+	private function logGitLabConfigurationsFetch(array $context): void {
+		$this->logger->debug(
+			message: '[ConfigurationController] Fetching GitLab configurations',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
+		);
+	}//end logGitLabConfigurationsFetch()
 
 	/**
 	 * Fetch configuration data from GitHub repository.
@@ -1776,8 +1788,25 @@ class ConfigurationController extends Controller {
 		}
 
 		$params['path'] = $this->publishPath(path: $params['path'], configuration: $configuration);
-		$projectId      = $this->gitlabHandler->getProjectByPath(namespace: $params['namespace'], project: $params['project'])['id'];
-		$result         = $this->gitlabHandler->publishFile(
+		$published      = $this->publishGitLabFile(configuration: $configuration, params: $params);
+
+		return $this->gitLabPublishResponse(configuration: $configuration, published: $published);
+	}//end publishGitLab()
+
+	/**
+	 * Write the exported configuration to its GitLab file and record that
+	 * file as the configuration's source URL.
+	 *
+	 * @param Configuration         $configuration The configuration
+	 * @param array<string, string> $params        The namespace, project, path, branch and commit message
+	 *
+	 * @return array<string, mixed> The params plus `file_url` and `is_update`
+	 *
+	 * @throws Exception When the project lookup, export or publish fails
+	 */
+	private function publishGitLabFile(Configuration $configuration, array $params): array {
+		$projectId = $this->gitlabHandler->getProjectByPath(namespace: $params['namespace'], project: $params['project'])['id'];
+		$result    = $this->gitlabHandler->publishFile(
 			project: new GitLabProjectRef(projectId: (int) $projectId, ref: $params['branch']),
 			path: $params['path'],
 			content: $this->prepareConfigurationForGitLab(configuration: $configuration, params: $params),
@@ -1790,19 +1819,31 @@ class ConfigurationController extends Controller {
 		$configuration->setSourceUrl($sourceUrl);
 		$this->configurationMapper->update($configuration);
 
+		return $params + ['file_url' => $sourceUrl, 'is_update' => $result['is_update']];
+	}//end publishGitLabFile()
+
+	/**
+	 * The success response of a GitLab publish.
+	 *
+	 * @param Configuration        $configuration The published configuration
+	 * @param array<string, mixed> $published     The branch, path, file_url and is_update of the publish
+	 *
+	 * @return JSONResponse The 200 response
+	 */
+	private function gitLabPublishResponse(Configuration $configuration, array $published): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'success' => true,
 				'message' => 'Configuration published successfully to GitLab',
 				'configurationId' => $configuration->getId(),
-				'branch' => $params['branch'],
-				'path' => $params['path'],
-				'file_url' => $sourceUrl,
-				'is_update' => $result['is_update'],
+				'branch' => $published['branch'],
+				'path' => $published['path'],
+				'file_url' => $published['file_url'],
+				'is_update' => $published['is_update'],
 			],
 			statusCode: 200
 		);
-	}//end publishGitLab()
+	}//end gitLabPublishResponse()
 
 	/**
 	 * The exported configuration as JSON, with the local source dropped and
@@ -2079,22 +2120,49 @@ class ConfigurationController extends Controller {
 	 * @return JSONResponse JSON response with publish success data
 	 */
 	private function buildPublishSuccessResponse(GitHubPublishRun $run, array $result): JSONResponse {
-		$params        = $run->params;
-		$defaultBranch = $this->getRepositoryDefaultBranch(params: $params);
+		$branches = $this->publishedBranches(params: $run->params);
 
 		return new JSONResponse(
 			data: [
 				'success' => true,
-				'message' => $this->publishMessage(defaultBranch: $defaultBranch, branch: $params['branch']),
+				'message' => $this->publishMessage(defaultBranch: $branches['default_branch'], branch: $branches['branch']),
 				'configurationId' => $run->configuration->getId(),
-				'commit_sha' => $result['commit_sha'], 'commit_url' => $result['commit_url'], 'file_url' => $result['file_url'],
-				'branch' => $params['branch'],
-				'default_branch' => $defaultBranch,
-				'indexing_note' => $this->getIndexingNote(defaultBranch: $defaultBranch, branch: $params['branch']),
-			],
+			] + $this->publishedCommit(result: $result) + $branches,
 			statusCode: 200
 		);
 	}//end buildPublishSuccessResponse()
+
+	/**
+	 * The branch published to, the repository default branch and the indexing note.
+	 *
+	 * @param array<string, mixed> $params The publish parameters (owner, repo, branch)
+	 *
+	 * @return array{branch: string, default_branch: string|null, indexing_note: string}
+	 */
+	private function publishedBranches(array $params): array {
+		$defaultBranch = $this->getRepositoryDefaultBranch(params: $params);
+
+		return [
+			'branch' => $params['branch'],
+			'default_branch' => $defaultBranch,
+			'indexing_note' => $this->getIndexingNote(defaultBranch: $defaultBranch, branch: $params['branch']),
+		];
+	}//end publishedBranches()
+
+	/**
+	 * The commit and file links of a GitHub publish result.
+	 *
+	 * @param array<string, mixed> $result GitHub API result.
+	 *
+	 * @return array<string, mixed> The commit_sha, commit_url and file_url
+	 */
+	private function publishedCommit(array $result): array {
+		return [
+			'commit_sha' => $result['commit_sha'],
+			'commit_url' => $result['commit_url'],
+			'file_url' => $result['file_url'],
+		];
+	}//end publishedCommit()
 
 	/**
 	 * The success message of a publish, with a note on GitHub indexing.

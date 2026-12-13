@@ -255,42 +255,68 @@ final class OfficePartSurgery {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function maskOoxmlCustomProperties(DOMDocument $dom, MetadataMask $mask): int {
-		$properties = iterator_to_array($dom->getElementsByTagNameNS(self::NS_CUSTOM, 'property'));
-		$count      = 0;
-		foreach ($properties as $property) {
+		$count = 0;
+		foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_CUSTOM, 'property')) as $property) {
 			assert($property instanceof DOMElement);
-			$values = array_values(
-				array_filter(
-					iterator_to_array($property->childNodes),
-					static fn (DOMNode $child): bool => $child instanceof DOMElement
-				)
-			);
-			$textValues = array_values(
-				array_filter(
-					$values,
-					static fn (DOMElement $value): bool => $value->namespaceURI === self::NS_VT
-						&& in_array($value->localName, self::TEXT_TYPES, true)
-				)
-			);
-
-			if (count($values) === count($textValues)) {
-				$count += $this->maskNodes(nodes: $textValues, mask: $mask);
-				continue;
-			}
-
-			if ($mask->isActive() === false) {
-				continue;
-			}
-
-			$type = 'vt:' . (string) ($values[0]->localName ?? '');
-			$mask->noteUnmaskable(
-				field: $property->getAttribute('name'),
-				reason: 'not a text value (' . $type . ')'
-			);
-			$property->parentNode?->removeChild($property);
-			$count++;
-		}//end foreach
+			$count += $this->maskCustomProperty(property: $property, mask: $mask);
+		}
 
 		return $count;
 	}//end maskOoxmlCustomProperties()
+
+	/**
+	 * Mask one custom property's text values, or remove it, naming it, when
+	 * one of its values is not text and the run masks.
+	 *
+	 * @param DOMElement   $property The `property` element.
+	 * @param MetadataMask $mask     The run's substitution map.
+	 *
+	 * @return int The number of nodes changed, or 1 when the property was removed.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 */
+	private function maskCustomProperty(DOMElement $property, MetadataMask $mask): int {
+		$values     = self::valueElements(property: $property);
+		$textValues = array_values(array_filter($values, self::isTextValue(...)));
+		if (count($values) === count($textValues)) {
+			return $this->maskNodes(nodes: $textValues, mask: $mask);
+		}
+
+		if ($mask->isActive() === false) {
+			return 0;
+		}
+
+		$type = 'vt:' . (string) ($values[0]->localName ?? '');
+		$mask->noteUnmaskable(field: $property->getAttribute('name'), reason: 'not a text value (' . $type . ')');
+		$property->parentNode?->removeChild($property);
+
+		return 1;
+	}//end maskCustomProperty()
+
+	/**
+	 * The element children of a custom property: its values.
+	 *
+	 * @param DOMElement $property The `property` element.
+	 *
+	 * @return list<DOMElement>
+	 */
+	private static function valueElements(DOMElement $property): array {
+		return array_values(
+			array_filter(
+				iterator_to_array($property->childNodes),
+				static fn (DOMNode $child): bool => $child instanceof DOMElement
+			)
+		);
+	}//end valueElements()
+
+	/**
+	 * Whether a property value is of a variant type that holds text.
+	 *
+	 * @param DOMElement $value The value element.
+	 *
+	 * @return bool
+	 */
+	private static function isTextValue(DOMElement $value): bool {
+		return $value->namespaceURI === self::NS_VT && in_array($value->localName, self::TEXT_TYPES, true);
+	}//end isTextValue()
 }//end class

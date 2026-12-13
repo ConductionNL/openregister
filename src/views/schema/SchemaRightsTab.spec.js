@@ -15,6 +15,7 @@ import {
 	gridFromSchema,
 	rowsFromGrid,
 	schemaWithMatrix,
+	searchUsers,
 } from '../../services/rightsMatrix.js'
 import { schemaStore } from '../../store/store.js'
 
@@ -183,5 +184,157 @@ describe('SchemaRightsTab', () => {
 		const preview = wrapper.find('[data-testid=matrix-preview]')
 		expect(preview.text()).toContain('Own values: VTH')
 		expect(preview.find('li').text()).toContain('{"department":{"$in":["VTH"]}}')
+	})
+})
+
+describe('SchemaRightsTab, branches a refactor must keep', () => {
+	beforeEach(() => {
+		schemaStore.saveSchema.mockReset()
+		fetchMatrixPreview.mockReset()
+		searchUsers.mockReset()
+	})
+
+	/**
+	 * A schema without a matrix yet.
+	 *
+	 * @return {object} The schema.
+	 */
+	function bare() {
+		return { id: 9, properties: { department: { type: 'string' } } }
+	}
+
+	it('withdraws an action from a cell', async () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		const box = wrapper.findAll('table.rightsGrid tbody tr')[0].findAll('input[type=checkbox]')[0]
+		await box.setValue(false)
+		expect(wrapper.vm.grid.cells['["VTH","handlers"]']).toEqual(['handle'])
+		expect(wrapper.vm.isGranted('["VTH","handlers"]', 'read')).toBe(false)
+		expect(wrapper.vm.isGranted('["VTH","handlers"]', 'handle')).toBe(true)
+	})
+
+	it('starts with an empty form state', () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		const { grid, ...state } = wrapper.vm.$data
+		expect(grid.field).toBe('department')
+		expect(state).toEqual({
+			groupPrefix: 'dept:',
+			newValue: '',
+			newGroup: '',
+			saving: false,
+			generalFindings: [],
+			cellFindings: {},
+			previewUser: null,
+			userOptions: [],
+			searching: false,
+			preview: null,
+			previewLoading: false,
+			previewError: '',
+		})
+	})
+
+	it('adds a trimmed value and group once, and clears the inputs', () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: bare() } })
+		wrapper.vm.newValue = ' A '
+		wrapper.vm.addValue()
+		wrapper.vm.newValue = 'A'
+		wrapper.vm.addValue()
+		wrapper.vm.newGroup = ' g '
+		wrapper.vm.addGroup()
+		wrapper.vm.newGroup = '  '
+		wrapper.vm.addGroup()
+		expect(wrapper.vm.grid.values).toEqual(['A'])
+		expect(wrapper.vm.grid.groups).toEqual(['g'])
+		expect(wrapper.vm.newValue).toBe('')
+		expect(wrapper.vm.newGroup).toBe('')
+	})
+
+	it('gives a new matrix the group prefix as its user source', async () => {
+		schemaStore.saveSchema.mockResolvedValue({})
+		const wrapper = mount(SchemaRightsTab, { props: { schema: bare() } })
+		wrapper.vm.grid.field = 'department'
+		wrapper.vm.groupPrefix = ' team: '
+		await wrapper.vm.save()
+		expect(schemaStore.saveSchema.mock.calls[0][0].authorization.matrix.userSource).toEqual({ groupPrefix: 'team:' })
+		expect(wrapper.vm.saving).toBe(false)
+	})
+
+	it('leaves the user source alone when the prefix is empty or the matrix is declared', async () => {
+		schemaStore.saveSchema.mockResolvedValue({})
+		const wrapper = mount(SchemaRightsTab, { props: { schema: bare() } })
+		wrapper.vm.groupPrefix = '  '
+		await wrapper.vm.save()
+		expect(wrapper.vm.grid.userSource).toBeNull()
+
+		const declared = mount(SchemaRightsTab, { props: { schema: schema() } })
+		declared.vm.groupPrefix = 'other:'
+		await declared.vm.save()
+		expect(declared.vm.grid.userSource).toEqual({ groupPrefix: 'dept:' })
+	})
+
+	it('says the rights could not be saved when a refusal has no text', async () => {
+		schemaStore.saveSchema.mockRejectedValue({})
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		await wrapper.vm.save()
+		expect(wrapper.vm.generalFindings).toEqual(['The rights could not be saved.'])
+		expect(wrapper.vm.cellFindings).toEqual({})
+		expect(wrapper.vm.saving).toBe(false)
+	})
+
+	it('clears earlier findings on a successful save', async () => {
+		schemaStore.saveSchema.mockRejectedValueOnce({}).mockResolvedValueOnce({})
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		await wrapper.vm.save()
+		await wrapper.vm.save()
+		expect(wrapper.vm.generalFindings).toEqual([])
+		expect(wrapper.vm.cellFindings).toEqual({})
+	})
+
+	it('finds users, and none when the search fails', async () => {
+		searchUsers.mockResolvedValueOnce([{ id: 'a', label: 'a' }]).mockRejectedValueOnce(new Error('x'))
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		await wrapper.vm.findUsers('a')
+		expect(wrapper.vm.userOptions).toEqual([{ id: 'a', label: 'a' }])
+		await wrapper.vm.findUsers('b')
+		expect(wrapper.vm.userOptions).toEqual([])
+		expect(wrapper.vm.searching).toBe(false)
+	})
+
+	it('loads no preview without a user, and shows a failure', async () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		await wrapper.vm.loadPreview()
+		expect(fetchMatrixPreview).not.toHaveBeenCalled()
+
+		fetchMatrixPreview.mockRejectedValueOnce({})
+		wrapper.vm.previewUser = { id: 'bob' }
+		await wrapper.vm.loadPreview()
+		expect(wrapper.vm.previewError).toBe('The preview could not be loaded.')
+		expect(wrapper.vm.preview).toBeNull()
+		expect(wrapper.vm.previewLoading).toBe(false)
+	})
+
+	it('lists scopes with where conditions, skips non-lists, and says when nothing is granted', async () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		wrapper.vm.preview = { values: [], scopes: { read: [{ where: { a: 1 } }, { group: 'g' }], update: 'nope' } }
+		expect(wrapper.vm.previewScopes).toEqual([
+			{ action: 'read', group: '', condition: '{"a":1}' },
+			{ action: 'read', group: 'g', condition: '{}' },
+		])
+		wrapper.vm.preview = { values: [] }
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.previewScopes).toEqual([])
+		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain('This matrix grants this user nothing.')
+		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain('Own values: -')
+	})
+
+	it('labels known actions and passes unknown ones through', () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		expect(wrapper.vm.actionLabel('handle')).toBe('Handle')
+		expect(wrapper.vm.actionLabel('archive')).toBe('archive')
+	})
+
+	it('rebuilds the grid when the schema changes', async () => {
+		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
+		await wrapper.setProps({ schema: bare() })
+		expect(wrapper.vm.grid.values).toEqual([])
 	})
 })

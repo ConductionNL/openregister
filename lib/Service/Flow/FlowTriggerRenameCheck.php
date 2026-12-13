@@ -87,15 +87,27 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 			array_push($warnings, ...$this->warningsForFlow(flowUuid: $flowUuid, schema: $schema, renames: $renames));
 		}
 
+		$this->logWarnings(warnings: $warnings, schema: $schema);
+
+		return $warnings;
+	}//end warningsFor()
+
+	/**
+	 * Log each warning with its flow, step and schema.
+	 *
+	 * @param list<array{flow: string, step: string, field: string, renamedTo: string, message: string}> $warnings The warnings.
+	 * @param Schema                                                                                     $schema   The renamed schema.
+	 *
+	 * @return void
+	 */
+	private function logWarnings(array $warnings, Schema $schema): void {
 		foreach ($warnings as $warning) {
 			$this->logger->warning(
 				message: '[FlowTriggerRenameCheck] ' . $warning['message'],
 				context: ['flow' => $warning['flow'], 'step' => $warning['step'], 'schema_id' => $schema->getId()]
 			);
 		}
-
-		return $warnings;
-	}//end warningsFor()
+	}//end logWarnings()
 
 	/**
 	 * The declared renames in a change set, old name to new name.
@@ -123,19 +135,12 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	private function flowUuids(): array {
 		$uuids = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			try {
-				$flows = $this->flows->findAllFlows(new FlowSelection(), new ListQuery(limit: self::PAGE, offset: $page * self::PAGE));
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[FlowTriggerRenameCheck] Could not list the flows; the rename was not checked against them',
-					context: ['error' => $e->getMessage()]
-				);
+			$flows = $this->flowPage(page: $page);
+			if ($flows === null) {
 				break;
 			}
 
-			foreach ($flows as $flow) {
-				$uuids[] = (string)$flow->getUuid();
-			}
+			array_push($uuids, ...array_map(static fn ($flow): string => (string)$flow->getUuid(), $flows));
 
 			if (count($flows) < self::PAGE) {
 				break;
@@ -144,6 +149,25 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 
 		return $uuids;
 	}//end flowUuids()
+
+	/**
+	 * One page of flows; null, logged, when it cannot be read.
+	 *
+	 * @param int $page The zero-based page number.
+	 *
+	 * @return array<int, mixed>|null The flows on the page.
+	 */
+	private function flowPage(int $page): ?array {
+		try {
+			return $this->flows->findAllFlows(new FlowSelection(), new ListQuery(limit: self::PAGE, offset: $page * self::PAGE));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[FlowTriggerRenameCheck] Could not list the flows; the rename was not checked against them',
+				context: ['error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end flowPage()
 
 	/**
 	 * The warnings for one flow's published graph.
@@ -155,49 +179,77 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 */
 	private function warningsForFlow(string $flowUuid, Schema $schema, array $renames): array {
+		$warnings = [];
+		foreach ($this->publishedNodes(flowUuid: $flowUuid) as $node) {
+			foreach (self::watchedFields(node: $node, schema: $schema) as $field) {
+				if (isset($renames[$field]) === true) {
+					$step       = (string)($node['id'] ?? '');
+					$warnings[] = self::warning(row: ['flow' => $flowUuid, 'step' => $step, 'field' => $field, 'renamedTo' => $renames[$field]]);
+				}
+			}
+		}
+
+		return $warnings;
+	}//end warningsForFlow()
+
+	/**
+	 * The nodes of a flow's published graph; none when it cannot be read.
+	 *
+	 * @param string $flowUuid The flow.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function publishedNodes(string $flowUuid): array {
 		try {
 			$graph = $this->published->graphOf(flowId: $flowUuid);
 		} catch (Throwable $e) {
 			return [];
 		}
 
-		$warnings = [];
-		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			if (is_array($node) === false || (string)($node['type'] ?? '') !== FlowTriggerDerivation::OBJECT_TRIGGER) {
-				continue;
-			}
+		return (array)($graph['nodes'] ?? []);
+	}//end publishedNodes()
 
-			$config = (array)($node['config'] ?? []);
-			if (is_array($config['changedFields'] ?? null) === false
-				|| self::isSchema(schema: $schema, reference: (string)($config['schema'] ?? '')) === false
-			) {
-				continue;
-			}
-
-			foreach (array_map('strval', $config['changedFields']) as $field) {
-				if (isset($renames[$field]) === false) {
-					continue;
-				}
-
-				$step = (string)($node['id'] ?? '');
-				$warnings[] = [
-					'flow' => $flowUuid,
-					'step' => $step,
-					'field' => $field,
-					'renamedTo' => $renames[$field],
-					'message' => sprintf(
-						'Flow "%s" step "%s" watches "%s", which this change renames to "%s"; the trigger will not start until it watches the new name.',
-						$flowUuid,
-						$step,
-						$field,
-						$renames[$field]
-					),
-				];
-			}
+	/**
+	 * The fields an update trigger on this schema watches; none for any other node.
+	 *
+	 * @param mixed  $node   A node of the published graph.
+	 * @param Schema $schema The renamed schema.
+	 *
+	 * @return list<string>
+	 */
+	private static function watchedFields(mixed $node, Schema $schema): array {
+		if (is_array($node) === false || (string)($node['type'] ?? '') !== FlowTriggerDerivation::OBJECT_TRIGGER) {
+			return [];
 		}
 
-		return $warnings;
-	}//end warningsForFlow()
+		$config = (array)($node['config'] ?? []);
+		if (is_array($config['changedFields'] ?? null) === false
+			|| self::isSchema(schema: $schema, reference: (string)($config['schema'] ?? '')) === false
+		) {
+			return [];
+		}
+
+		return array_values(array_map('strval', $config['changedFields']));
+	}//end watchedFields()
+
+	/**
+	 * A warning row with its message.
+	 *
+	 * @param array{flow: string, step: string, field: string, renamedTo: string} $row The flow, step, watched field and its new name.
+	 *
+	 * @return array{flow: string, step: string, field: string, renamedTo: string, message: string}
+	 */
+	private static function warning(array $row): array {
+		return $row + [
+			'message' => sprintf(
+				'Flow "%s" step "%s" watches "%s", which this change renames to "%s"; the trigger will not start until it watches the new name.',
+				$row['flow'],
+				$row['step'],
+				$row['field'],
+				$row['renamedTo']
+			),
+		];
+	}//end warning()
 
 	/**
 	 * Whether a trigger's schema reference names this schema (slug, id or uuid).

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
@@ -27,6 +28,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalObjectSourceProviderBreakerTest extends TestCase {
 
@@ -52,7 +55,7 @@ final class DbalObjectSourceProviderBreakerTest extends TestCase {
 			sourceMapper: $this->createMock(SourceMapperInterface::class),
 			connectionFactory: $factory,
 			logger: new NullLogger(),
-			breakers: $breakers
+			guards: new DbalReadGuards(breakers: $breakers)
 		);
 
 		try {

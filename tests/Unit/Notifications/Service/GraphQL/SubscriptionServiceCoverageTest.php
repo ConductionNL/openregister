@@ -353,6 +353,14 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			$this->assertSame([], SubscriptionApcu::$store);
 		}//end testWithApcuDisabledNothingIsBuffered()
 
+		public function testASequenceApcuCannotCountBuffersNothing(): void {
+			SubscriptionApcu::$store[self::SEQUENCE] = 'not-a-counter';
+
+			$this->service->pushEvent('create', $this->object());
+
+			$this->assertSame([self::SEQUENCE => 'not-a-counter'], SubscriptionApcu::$store);
+		}//end testASequenceApcuCannotCountBuffersNothing()
+
 		public function testACreateIsBufferedWithTheObjectAndItsData(): void {
 			$before = time();
 			$this->service->pushEvent('create', $this->object());
@@ -361,6 +369,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 			$buffer = $this->bufferContents();
 			$this->assertSame([1], array_keys($buffer));
 			$event = $buffer[1];
+			$this->assertSame(['id', 'action', 'timestamp', 'object'], array_keys($event));
 			$this->assertStringStartsWith('gql_1_', $event['id']);
 			$this->assertSame('create', $event['action']);
 			$this->assertGreaterThanOrEqual($before, $event['timestamp']);

@@ -84,7 +84,7 @@ class OrganisationHaltTest extends TestCase {
 		$audit->method('writeAuditEntries')->willReturnCallback(
 			function (array $entries): void {
 				foreach ($entries as $entry) {
-					$this->rows[] = ['action' => $entry->action, 'user' => $entry->user, 'changed' => $entry->changed];
+					$this->rows[] = ['action' => $entry->change->action, 'user' => $entry->actor->user, 'changed' => $entry->change->changed];
 				}
 			}
 		);

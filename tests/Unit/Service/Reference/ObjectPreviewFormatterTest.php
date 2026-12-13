@@ -541,4 +541,47 @@ class ObjectPreviewFormatterTest extends TestCase {
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('not found'));
 		$this->assertSame('Unknown register', $this->formatter->resolveRegisterName(999));
 	}//end testResolveRegisterNameFallsBackOnException()
+
+	/**
+	 * A failed lookup logs its own message with the id and the exception message, in that order.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupLogsItsContextAndTheException(): void {
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('gone'));
+		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('away'));
+		$logged = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$this->formatter->resolveSchemaName(7);
+		$this->formatter->resolveRegisterName(8);
+		$this->assertNull($this->formatter->resolveSchemaIconName(9));
+
+		$this->assertSame(
+			[
+				['[ObjectPreviewFormatter] Schema name not resolved', ['schemaId' => 7, 'exception' => 'gone']],
+				['[ObjectPreviewFormatter] Register name not resolved', ['registerId' => 8, 'exception' => 'away']],
+				['[ObjectPreviewFormatter] Schema icon not resolved', ['schemaId' => 9, 'exception' => 'gone']],
+			],
+			$logged
+		);
+	}//end testAFailedLookupLogsItsContextAndTheException()
+
+	/**
+	 * An empty title reads as unset and falls back, without logging.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyTitleFallsBackWithoutLogging(): void {
+		$schema = new Schema();
+		$schema->setTitle('');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->logger->expects($this->never())->method('debug');
+
+		$this->assertSame('Unknown schema', $this->formatter->resolveSchemaName(3));
+	}//end testAnEmptyTitleFallsBackWithoutLogging()
 }//end class

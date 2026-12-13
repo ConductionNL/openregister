@@ -67,6 +67,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
+					'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.' => 'Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.',
+					'Nothing may be destroyed now, so no list was drawn up.' => 'Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.',
+					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
 					'Unknown trigger event "%s". The engine fires: %s.' => 'Onbekende triggergebeurtenis "%s". De engine kent: %s.',
@@ -1788,6 +1791,26 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheAuthenticationAndCredentialRefusalsAreInEveryCatalogue()
 
 	/**
+	 * Inside errors, a number stays, a list under another key than `errors` is read
+	 * as a finding, and a 5xx or non-JSON response is never touched.
+	 *
+	 * @return void
+	 */
+	public function testErrorsEntriesThatAreNoSentenceOrFindingStay(): void {
+		$data = ['message' => 'Validation failed', 'errors' => ['count' => 3, 'items' => ['message' => 'Validation failed', 'code' => 'x']]];
+
+		$translated = $this->middleware()->afterController(null, 'x', new JSONResponse($data, 422))->getData();
+		$server = $this->middleware()->afterController(null, 'x', new JSONResponse($data, 500))->getData();
+		$plain = $this->middleware()->afterController(null, 'x', new DataResponse($data, 400))->getData();
+
+		$this->assertSame(
+			['message' => 'Validatie mislukt', 'errors' => ['count' => 3, 'items' => ['message' => 'Validatie mislukt', 'code' => 'x']]],
+			$translated
+		);
+		$this->assertSame([$data, $data], [$server, $plain]);
+	}//end testErrorsEntriesThatAreNoSentenceOrFindingStay()
+
+	/**
 	 * The relation decision, BPMN import, provider decision, correction, archive, task form,
 	 * MCP tool, idempotency, graph transfer, survey, redaction, scheduled message, object
 	 * folder and chunked upload refusals services throw are keys in every backend locale,
@@ -2598,6 +2621,88 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The administrator refusal ApiCallersController returns as 403 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnApiCallersRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Reading who calls this instance, and editing the version declaration, are administrator actions.'], 403)
+		);
+		$this->assertSame('Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.', $out->getData()['error']);
+	}//end testAnApiCallersRefusalIsTranslated()
+
+	/**
+	 * The API caller, version declaration and vocabulary query refusals (4xx) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheApiCallersAndVocabularyRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Send a "versions" list of version declarations.',
+			'This declaration cannot be served, so it was not stored.',
+			'Reading who calls this instance, and editing the version declaration, are administrator actions.',
+			'Either "schema" and "property", or "scheme", must be given.',
+			'Query parameter "scheme" is required.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheApiCallersAndVocabularyRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 409 SchemaImportController returns for unresolved conflicts reads Dutch and keeps its conflicts (#1904).
+	 *
+	 * @return void
+	 */
+	public function testASchemaImportConflictRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.', 'conflicts' => ['c']], 409)
+		);
+		$this->assertSame('Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.', $out->getData()['error']);
+		$this->assertSame(['c'], $out->getData()['conflicts']);
+	}//end testASchemaImportConflictRefusalIsTranslated()
+
+	/**
+	 * The schema import and object action refusals (4xx) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaImportAndObjectActionRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "reference" (type IRI / bare name / objecttype id) is required.',
+			'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.',
+			'Send the inputs as an object "inputs".',
+			'Send the selection as a non-empty list "ids" and the inputs as an object "inputs".',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSchemaImportAndObjectActionRefusalsAreInEveryCatalogue()
+
+	/**
 	 * A series visibility/chartType or cursor-conflict refusal reads Dutch, with the value it carries (#1904).
 	 *
 	 * @return void
@@ -2636,4 +2741,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 		}
 	}//end testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 422 ArchivalOverviewController returns when nothing may be destroyed reads Dutch and keeps its refusals (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnArchivalOverviewRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => ['r']], 422)
+		);
+		$this->assertSame('Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.', $out->getData()['error']);
+		$this->assertSame(['r'], $out->getData()['refused']);
+	}//end testAnArchivalOverviewRefusalIsTranslated()
+
+	/**
+	 * The access-link, bulk, forms, DMN import and archival overview refusals (4xx) are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The answers must be an object of field values.',
+			'Every object of a mixed-schema bulk write must name its schema in @self.schema.',
+			'One or more objects contain a UUID or unique field that conflicts with an existing record.',
+			'The destination schema does not exist.',
+			'Please sign in to send this form.',
+			'The DMN file was not imported.',
+			'Nothing may be destroyed now, so no list was drawn up.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
 }//end class

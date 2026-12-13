@@ -543,13 +543,22 @@ class MagicStatisticsHandler {
 	 * @return string The SQL.
 	 */
 	private function magicTablesSql(?int $schemaId=null): string {
-		// `\_` is a literal underscore in LIKE on PostgreSQL and MySQL/MariaDB alike.
+		// `\_` is a literal underscore in LIKE on PostgreSQL and MySQL/MariaDB (SQLite: with ESCAPE).
 		$pattern = '*PREFIX*openregister_table_%';
 		if ($schemaId !== null) {
 			$pattern .= '\\_' . $schemaId;
 		}
 
 		$platform = $this->sql->db->getDatabasePlatform();
+		if (stripos($platform::class, 'Sqlite') !== false) {
+			// SQLite has no information_schema; it lists its tables in sqlite_master and
+			// needs the escape character named. Without this branch every caller on SQLite
+			// (the scheduled-notification sweep among them) saw no magic table at all.
+			return "SELECT name AS table_name FROM sqlite_master
+                        WHERE type = 'table'
+                        AND name LIKE '" . $pattern . "' ESCAPE '\\'";
+		}
+
 		if (stripos($platform::class, 'PostgreSQL') !== false) {
 			return "SELECT table_name FROM information_schema.tables
                         WHERE table_schema = current_schema()

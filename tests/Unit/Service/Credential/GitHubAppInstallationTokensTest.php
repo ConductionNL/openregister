@@ -259,6 +259,24 @@ class GitHubAppInstallationTokensTest extends TestCase {
 	}//end testATokenAboutToExpireIsMintedAgain()
 
 	/**
+	 * A cached token that has slid inside the reuse margin since it was stored is not handed out.
+	 *
+	 * @return void
+	 */
+	public function testACachedTokenInsideTheReuseMarginIsMintedAgain(): void {
+		$document = $this->document();
+		$key      = 'gh-app-' . hash('sha256', "cred-1\0" . $document);
+		$this->cached[$key] = ['token' => 'ghs_stale', 'expires' => self::NOW + 300];
+
+		$this->assertSame(self::TOKEN, $this->minter()->tokenFor(document: $document, credentialId: 'cred-1'));
+		$this->assertCount(1, $this->posts);
+
+		$this->cached[$key] = ['token' => 'ghs_fresh', 'expires' => self::NOW + 301];
+		$this->assertSame('ghs_fresh', $this->minter()->tokenFor(document: $document, credentialId: 'cred-1'));
+		$this->assertCount(1, $this->posts);
+	}//end testACachedTokenInsideTheReuseMarginIsMintedAgain()
+
+	/**
 	 * Documents that would mint an un-narrowed or unsafe token.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
@@ -277,6 +295,9 @@ class GitHubAppInstallationTokensTest extends TestCase {
 			'installation not a number' => [['installationId' => '../users']],
 			'no private key'        => [['privateKey' => 'not a key']],
 			'unreadable key'        => [['privateKey' => "-----BEGIN PRIVATE KEY-----\nbroken\n-----END PRIVATE KEY-----"]],
+			'app id with a slash'   => [['appId' => '12/34']],
+			'repository not a string' => [['repositories' => [42]]],
+			'permission name casing' => [['permissions' => ['Contents' => 'read']]],
 		];
 	}//end refusedDocuments()
 
@@ -296,6 +317,23 @@ class GitHubAppInstallationTokensTest extends TestCase {
 			$this->assertSame([], $this->posts);
 		}
 	}//end testAnUnsafeDocumentIsRefusedWithoutCallingGitHub()
+
+	/**
+	 * The parsed document trims the ids and keeps each repository once, in order.
+	 *
+	 * @return void
+	 */
+	public function testParseTrimsIdsAndKeepsEachRepositoryOnce(): void {
+		$parsed = $this->minter()->parse(
+			document: $this->document(['appId' => ' 123456 ', 'repositories' => ['hydra', 'nc', 'hydra'], 'permissions' => ['contents' => 'read', 'issues' => 'write']]),
+			credentialId: 'cred-1'
+		);
+
+		$this->assertSame('123456', $parsed['appId']);
+		$this->assertSame('7890', $parsed['installationId']);
+		$this->assertSame(['hydra', 'nc'], $parsed['repositories']);
+		$this->assertSame(['contents' => 'read', 'issues' => 'write'], $parsed['permissions']);
+	}//end testParseTrimsIdsAndKeepsEachRepositoryOnce()
 
 	/**
 	 * A document that is not JSON is refused.

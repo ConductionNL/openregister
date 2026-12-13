@@ -149,4 +149,18 @@ final class PdfReachableSerialiserEdgesTest extends TestCase {
 		$this->assertStringNotContainsString("\n9 0 obj", $out);
 		$this->assertStringContainsString('/Size 4 /Root 1 0 R', $out);
 	}//end testADanglingReferenceIsSkipped()
+
+	/**
+	 * An /Info that is one reference is followed, written and named in the trailer.
+	 *
+	 * @return void
+	 */
+	public function testASingleInfoReferenceIsKept(): void {
+		$doc = self::document(self::tree(), "  /Info 4 0 R\n");
+
+		$out = (new PdfReachableSerialiser())->serialise($doc);
+
+		$this->assertStringContainsString('/Orphan', $out);
+		$this->assertStringContainsString('/Size 5 /Root 1 0 R /Info 4 0 R >>', $out);
+	}//end testASingleInfoReferenceIsKept()
 }//end class

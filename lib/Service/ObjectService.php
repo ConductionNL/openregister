@@ -46,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Contract\ObjectFindTarget as PublishedObjectFindTarget;
 use OCA\OpenRegister\Contract\BulkSaveOptions as PublishedBulkSaveOptions;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
@@ -2694,12 +2693,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function bindSaveToCheckedRow(ObjectSaveRun $run): void
     {
-        $checked = $this->checkSavePermissions(
-            uuid: $run->uuid,
-            _rbac: $run->options['_rbac'],
-            object: $run->object,
-            _multitenancy: $run->options['_multitenancy']
-        );
+        $checked = $this->checkSavePermissions(run: $run);
         if ($checked !== null) {
             $run->uuid = $checked;
         } else if ($run->uuid !== null && $run->options['_rbac'] === true && $this->currentSchema !== null) {
@@ -2872,7 +2866,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $failIfExists;
         }
 
-        $this->rejectIfTransferred(uuid: $uuid);
+        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true));
         if ($this->currentSchema === null || $this->currentSchema->isAppendOnly() === false) {
             return $failIfExists;
         }
@@ -3061,33 +3055,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistObject(array $object, array $options): ObjectEntity
     {
-        $policy = new SavePolicy(
-            silent: $options['silent'],
-            validation: $options['_validation'],
-            failIfExists: $options['failIfExists'],
-            dedupOverride: $options['_dedupOverride']
-        );
-        $actor  = new SaveActor(
-            currentUser: $options['currentUser'],
-            owner: $options['_owner'],
-            unowned: $options['_unowned'],
-            organisation: ($options['_organisation'] ?? null)
-        );
-        $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
-
         return $this->saveHandler->saveObject(
             data: $object,
             options: new ObjectSaveOptions(
-                target: $target,
+                target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
                 uuid: $options['uuid'],
                 uploadedFiles: $options['uploadedFiles'],
-                policy: $policy,
-                actor: $actor
+                policy: self::savePolicyOf(options: $options),
+                actor: self::saveActorOf(options: $options)
             ),
             _rbac: $options['_rbac'],
             _multitenancy: $options['_multitenancy']
         );
     }//end persistObject()
+
+    /**
+     * The save policy carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SavePolicy The policy.
+     */
+    private static function savePolicyOf(array $options): SavePolicy
+    {
+        return new SavePolicy(
+            silent: $options['silent'],
+            validation: $options['_validation'],
+            failIfExists: $options['failIfExists'],
+            dedupOverride: $options['_dedupOverride']
+        );
+    }//end savePolicyOf()
+
+    /**
+     * The acting user, owner and organisation carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SaveActor The actor.
+     */
+    private static function saveActorOf(array $options): SaveActor
+    {
+        return new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
+    }//end saveActorOf()
 
     /**
      * The cache invalidator of this service.
@@ -3237,17 +3251,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Check permissions for save operation (CREATE or UPDATE).
      *
-     * @param string|null $uuid          Object UUID (null for CREATE, set for UPDATE)
-     * @param bool        $_rbac         Whether to apply RBAC checks
-     * @param array       $object        The incoming object data, which a create rule's match reads
-     * @param bool        $_multitenancy Whether the write keeps to the caller's organisations
+     * @param ObjectSaveRun $run The save: its uuid (null for CREATE, set for UPDATE), the incoming
+     *                           object data a create rule's match reads, and its `_rbac` and
+     *                           `_multitenancy` options.
      *
      * @return string|null The uuid of the stored row the update check ran on, or null for a create
      *                     check or when there is no schema to check against.
      *
      * @throws Exception If permission check fails
      */
-    private function checkSavePermissions(?string $uuid, bool $_rbac, array $object=[], bool $_multitenancy=true): ?string
+    private function checkSavePermissions(ObjectSaveRun $run): ?string
     {
         if ($this->currentSchema === null) {
             return null;
@@ -3257,10 +3270,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // create question is asked about the incoming data (openregister#4094).
         return $this->authoriseSave(
             request: new SaveAccessRequest(
-                uuid: $uuid,
-                rbac: $_rbac,
-                incoming: $this->buildIncomingObjectForCreateCheck(object: $object),
-                multitenancy: $_multitenancy
+                uuid: $run->uuid,
+                rbac: $run->options['_rbac'],
+                incoming: $this->buildIncomingObjectForCreateCheck(object: $run->object),
+                multitenancy: $run->options['_multitenancy']
             )
         );
     }//end checkSavePermissions()
@@ -4014,7 +4027,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(candidate: $candidate, existingData: $existingData, uuid: $uuid);
+        $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if ($readOnly === [] && $immutable === []) {
             return;
@@ -4059,9 +4072,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * A field an engine stamps on this object inside a {@see ReadOnlyStamp} is
      * not a violation; every other readOnly field still is.
      *
-     * @param array       $candidate    The incoming business properties.
-     * @param array       $existingData The stored business properties.
-     * @param string|null $uuid         The object being updated.
+     * @param WriteConstraintCheck $check The incoming and the stored business properties.
+     * @param string|null          $uuid  The object being updated.
      *
      * @return array The violations.
      *
@@ -4071,7 +4083,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp is a request-wide frame stack of stamped fields, shared by design.
      * SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by design.
      */
-    private function readOnlyViolations(array $candidate, array $existingData, ?string $uuid=null): array
+    private function readOnlyViolations(WriteConstraintCheck $check, ?string $uuid=null): array
     {
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
@@ -4081,7 +4093,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $violations = $this->validateHandler->validateReadOnlyConstraints(
-            check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
+            check: $check,
             schema: $this->currentSchema
         );
 
@@ -4529,13 +4541,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_retentionSweep=false
     ): bool {
         $request = new ObjectDeleteRequest(
-            uuid: $deletion->uuid,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            retentionSweep: $_retentionSweep,
-            currentUser: $deletion->currentUser,
-            scoped: $deletion->isScoped(),
-            reach: $deletion->reach
+            deletion: $deletion,
+            access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
+            retentionSweep: $_retentionSweep
         );
         return $this->preservingScope(operation: function () use ($request, $deletion): bool {
             $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
@@ -4745,7 +4753,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         if ($sourced === false) {
-            $this->rejectIfTransferred(uuid: $request->uuid, _rbac: $request->rbac, _multitenancy: $request->multitenancy);
+            $this->rejectIfTransferred(uuid: $request->uuid, access: new AccessFlags(rbac: $request->rbac, multitenancy: $request->multitenancy));
         }
 
         \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.transferred');
@@ -4781,12 +4789,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw $this->appendOnlyDeleteRefusal(schema: $schema);
         }
 
-        $draft = $this->isDeletableDraft(
-            uuid: $request->uuid,
-            retentionSweep: $request->retentionSweep,
-            _rbac: $request->rbac,
-            _multitenancy: $request->multitenancy
-        );
+        $draft = $this->isDeletableDraft(request: $request);
         if ($draft === false) {
             $this->rejectIfArchivalImmutable(schema: $schema, retentionSweep: $request->retentionSweep);
         }
@@ -5178,20 +5181,17 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * context, like the transferred-object guard: an object the caller cannot
      * reach is not their draft, and the gate refuses as before.
      *
-     * @param string $uuid           The object being deleted.
-     * @param bool   $retentionSweep True for the archival retention sweep, which the gate lets through anyway.
-     * @param bool   $_rbac          Apply RBAC to the lookup.
-     * @param bool   $_multitenancy  Apply the tenant scope to the lookup.
+     * @param ObjectDeleteRequest $request The delete call: the object, whether it is the archival
+     *                                     retention sweep (which the gate lets through anyway), and the
+     *                                     RBAC and tenant flags of the lookup.
      *
      * @return bool True when the object is stored in status `draft`.
      *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors deleteObject()'s own flags.
-     *
      * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-deletable-on-every-schema-and-its-delete-must-be-permanent
      */
-    private function isDeletableDraft(string $uuid, bool $retentionSweep, bool $_rbac, bool $_multitenancy): bool
+    private function isDeletableDraft(ObjectDeleteRequest $request): bool
     {
-        if ($retentionSweep === true || $this->currentSchema === null
+        if ($request->retentionSweep === true || $this->currentSchema === null
             || $this->schemaHasArchivalAnnotation(schema: $this->currentSchema) === false
         ) {
             return false;
@@ -5199,12 +5199,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         try {
             return $this->objectMapper->find(
-                identifier: $uuid,
+                identifier: $request->uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
                 includeDeleted: true,
-                _rbac: $_rbac,
-                _multitenancy: $_multitenancy
+                _rbac: $request->rbac,
+                _multitenancy: $request->multitenancy
             )->isDraft();
         } catch (\Throwable) {
             return false;
@@ -5315,9 +5315,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Objects with archiefstatus 'overgebracht' are read-only. The authoritative
      * copy resides in the e-Depot and this system copy MUST NOT be modified.
      *
-     * @param string $uuid          The object UUID to check.
-     * @param bool   $_rbac         Apply RBAC to the lookup (default: true, today's behaviour).
-     * @param bool   $_multitenancy Apply the tenant scope to the lookup (default: true).
+     * @param string      $uuid   The object UUID to check.
+     * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
      *
      * @return void
      *
@@ -5326,7 +5325,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function rejectIfTransferred(string $uuid, bool $_rbac=true, bool $_multitenancy=true): void
+    private function rejectIfTransferred(string $uuid, AccessFlags $access): void
     {
         try {
             // Scoped to the register and schema currently in context: the only
@@ -5338,8 +5337,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
                 includeDeleted: true,
-                _rbac: $_rbac,
-                _multitenancy: $_multitenancy
+                _rbac: $access->rbac,
+                _multitenancy: $access->multitenancy
             );
 
             if ($this->isTransferred(object: $object) === true) {
@@ -6890,9 +6889,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function saveObjectsStreaming(StreamingSave $save): BatchOperationStatus
     {
-        $target = new ObjectFindTarget(register: $save->register, schema: $save->schema);
         return $this->preservingScope(
-            operation: fn (): BatchOperationStatus => $this->streamIntoTarget(objects: $save->rows, target: $target, dryRun: $save->dryRun)
+            operation: fn (): BatchOperationStatus => $this->streamIntoTarget(save: $save)
         );
     }//end saveObjectsStreaming()
 
@@ -6902,21 +6900,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * A STREAMING SAVE SCOPES ITSELF; IT DOES NOT SCOPE THE NEXT CALLER. saveObjectsStreaming()
      * runs this inside preservingScope(), the same contract as saveObject(); see restoreScopeContext().
      *
-     * @param iterable         $objects The rows to stream.
-     * @param ObjectFindTarget $target  The register and schema the caller named.
-     * @param bool             $dryRun  Whether the rows are only checked and classified, not written.
+     * @param StreamingSave $save The rows to stream, the register and schema the caller named, and
+     *                            whether the rows are only checked and classified, not written.
      *
      * @return BatchOperationStatus The status of the streamed batch.
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Carries the streaming save's dry-run mode through.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
      */
-    private function streamIntoTarget(iterable $objects, ObjectFindTarget $target, bool $dryRun=false): BatchOperationStatus
+    private function streamIntoTarget(StreamingSave $save): BatchOperationStatus
     {
-        $this->applyScope(register: $target->register, schema: $target->schema);
-        return $this->streamIntoContext(objects: $objects, dryRun: $dryRun);
+        $this->applyScope(register: $save->register, schema: $save->schema);
+        return $this->streamIntoContext(objects: $save->rows, dryRun: $save->dryRun);
     }//end streamIntoTarget()
 
     /**
@@ -7171,6 +7166,77 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function migrate(ObjectMigration $migration): array
     {
+        $source    = $this->authoriseMigration(migration: $migration);
+        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
+        $report    = $this->removal->migrationHandler->migrateObjects(
+            migration: self::narrowedMigration(migration: $migration, objectIds: $permitted)
+        );
+
+        return $this->reportUnmigratedAsNotFound(
+            report: $report,
+            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
+        );
+    }//end migrate()
+
+    /**
+     * The same migration, moving only the given objects.
+     *
+     * @param ObjectMigration   $migration The requested migration.
+     * @param array<int,string> $objectIds The objects that may move.
+     *
+     * @return ObjectMigration The narrowed migration.
+     */
+    private static function narrowedMigration(ObjectMigration $migration, array $objectIds): ObjectMigration
+    {
+        return new ObjectMigration(
+            source: $migration->source,
+            target: $migration->target,
+            objectIds: $objectIds,
+            mapping: $migration->mapping
+        );
+    }//end narrowedMigration()
+
+    /**
+     * Resolve a migration's source table and refuse it unless the caller may move objects there.
+     *
+     * The caller needs create permission on the target schema, and neither end may be
+     * shared master data the caller's organisation only consumes: a move removes rows
+     * from the source and writes rows into the target.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return RegisterSchema The source register and schema.
+     *
+     * @throws OcpDoesNotExistException If register or schema not found.
+     * @throws NotAuthorizedException If the caller may not create objects in the target schema.
+     * @throws SharedMasterDataWriteException If the caller's organisation only consumes the source or target.
+     */
+    private function authoriseMigration(ObjectMigration $migration): RegisterSchema
+    {
+        [$source, $targetSchema] = $this->migrationEnds(migration: $migration);
+
+        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
+
+        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
+        $this->rejectSharedMasterDataDelete(
+            registerId: $this->migrationTargetRegisterId(migration: $migration),
+            schemaId: $targetSchema->getId()
+        );
+
+        return $source;
+    }//end authoriseMigration()
+
+    /**
+     * A migration's source table and target schema.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return array{0: RegisterSchema, 1: Schema} The source and the target schema.
+     *
+     * @throws OcpDoesNotExistException If either does not resolve.
+     */
+    private function migrationEnds(ObjectMigration $migration): array
+    {
         $source       = $this->migrationSource(ref: $migration->source);
         $targetSchema = $this->utilityHandler->normalizeEntity(
             entity: $migration->target->schema,
@@ -7181,30 +7247,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new OcpDoesNotExistException('One or more registers/schemas not found');
         }
 
-        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
-
-        // A move removes rows from the source and writes rows into the target.
-        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
-        $this->rejectSharedMasterDataDelete(
-            registerId: $this->migrationTargetRegisterId(migration: $migration),
-            schemaId: $targetSchema->getId()
-        );
-
-        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
-        $report    = $this->removal->migrationHandler->migrateObjects(
-            migration: new ObjectMigration(
-                source: $migration->source,
-                target: $migration->target,
-                objectIds: $permitted,
-                mapping: $migration->mapping
-            )
-        );
-
-        return $this->reportUnmigratedAsNotFound(
-            report: $report,
-            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
-        );
-    }//end migrate()
+        return [$source, $targetSchema];
+    }//end migrationEnds()
 
     /**
      * The id of a migration's target register; null when it does not resolve.
@@ -8356,7 +8400,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // lookup below and the save that follows both see the same one.
         $this->setContextFromParameters(register: $patch->target->register, schema: $patch->target->schema);
 
-        $existing = $this->findPatchTarget(objectId: $patch->objectId, target: $patch->target, access: $access);
+        $existing = $this->findPatchTarget(patch: $patch, access: $access);
 
         // Address the save at the object we actually resolved, not at whatever
         // form of the identifier the caller happened to hold.
@@ -8383,25 +8427,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * the save gets: a system caller (`_rbac: false`) must find a row its acting user
      * may not read, or the patch 404s before the save is ever asked.
      *
-     * @param string                    $objectId The identifier the caller holds.
-     * @param PublishedObjectFindTarget $target   The register and schema the call names.
-     * @param AccessFlags               $access   The caller's RBAC and multitenancy flags.
+     * @param PublishedObjectPatch $patch  The identifier the caller holds and the register and schema the call names.
+     * @param AccessFlags          $access The caller's RBAC and multitenancy flags.
      *
      * @return ObjectEntity The stored object.
      *
      * @spec exclude Private step of patchObject(); the rights are checked by the saveObject() it ends in.
      */
-    private function findPatchTarget(string $objectId, PublishedObjectFindTarget $target, AccessFlags $access): ObjectEntity
+    private function findPatchTarget(PublishedObjectPatch $patch, AccessFlags $access): ObjectEntity
     {
         $scopedRegister = null;
         $scopedSchema   = null;
-        if ($target->register !== null && $target->schema !== null) {
+        if ($patch->target->register !== null && $patch->target->schema !== null) {
             $scopedRegister = $this->currentRegister;
             $scopedSchema   = $this->currentSchema;
         }
 
         return $this->objectMapper->find(
-            identifier: $objectId,
+            identifier: $patch->objectId,
             register: $scopedRegister,
             schema: $scopedSchema,
             _rbac: $access->rbac,

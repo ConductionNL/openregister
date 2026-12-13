@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
 
 /**
@@ -38,6 +39,7 @@ final class ObjectRelationsGuards {
 	 * @param ObjectReadAccessInterface  $access       Resolves an object under the caller's own RBAC.
 	 * @param ObjectTreeServiceInterface $trees        The bounded walk along a schema's parent property.
 	 * @param ReadPurposeGuardInterface      $purposeGuard The doelbinding guard the object read runs, asked before a tree or a graph is answered.
+	 * @param PermissionCheckInterface   $permissions  Asks the object's update right before a relation row is written onto it or withdrawn from it.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
@@ -45,6 +47,7 @@ final class ObjectRelationsGuards {
 		public readonly ObjectReadAccessInterface $access,
 		public readonly ObjectTreeServiceInterface $trees,
 		public readonly ReadPurposeGuardInterface $purposeGuard,
+		public readonly PermissionCheckInterface $permissions,
 	) {
 	}//end __construct()
 }//end class

@@ -283,4 +283,20 @@ class SchemaMigrationServiceTest extends TestCase {
 		$this->assertSame(SchemaRun::STATE_COMPLETED, $run->getState());
 		$this->assertSame(6, $run->getCursor());
 	}
+
+	public function testASlugRenamePlanIsValidatedByItsOwnRulesNotThePlanners(): void {
+		$this->assertSame([], $this->service->validatePlan([['op' => 'renameSchema', 'from' => 'zaak', 'to' => 'zaken']]));
+		$this->assertSame(
+			['renameSchema transform #0 renames a slug to itself.'],
+			$this->service->validatePlan([['op' => 'renameSchema', 'from' => 'zaak', 'to' => 'zaak']])
+		);
+	}
+
+	public function testAnyOtherPlanIsValidatedByThePlanner(): void {
+		$plan     = [['op' => 'compute', 'field' => 'x']];
+		$problems = (new SchemaMigrationPlanner())->validatePlan($plan);
+
+		$this->assertNotSame([], $problems);
+		$this->assertSame($problems, $this->service->validatePlan($plan));
+	}
 }

@@ -22,17 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Controller\Support;
 
-use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
-use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
-use OCA\OpenRegister\Service\File\PublishedDigestReader;
-use OCA\OpenRegister\Service\File\PublishedDownloadGuard;
-use OCA\OpenRegister\Service\File\UploadMalwareCheck;
-use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
-
 /**
- * Access, write and restriction checks plus the file audit; each is null when absent.
+ * Access, write, restriction, move, seal and malware checks plus the file audit, in two bundles.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -40,26 +31,14 @@ final class FileGuards {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ?ObjectFileAccess     $objectFileAccess The object file access check.
-	 * @param ?FileWriteGuardInterface       $fileWriteGuard   The file write guard.
-	 * @param ?FileRestrictionGuard $fileRestrictions The file restriction guard.
-	 * @param ?FileAuditHandler     $fileAuditHandler The file audit handler.
-	 * @param ?DocumentStoreMoveGuard $moveGuard      Holds uploads off a register being moved.
-	 * @param ?PublishedDigestReader $publishedDigests The seal of a published file, for its verify endpoint.
-	 * @param ?PublishedDownloadGuard $publishedDownloads Checks a published file against its seal before it is served.
-	 * @param ?UploadMalwareCheck     $malwareCheck   Scans every upload before it is written; an upload is refused without it.
+	 * @param FileAccessGuards   $access   Who may read or change an object's files, plus the file audit.
+	 * @param FileTransferGuards $transfer The move hold, the published seal and the upload malware scan.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public readonly ?ObjectFileAccess $objectFileAccess = null,
-		public readonly ?FileWriteGuardInterface $fileWriteGuard = null,
-		public readonly ?FileRestrictionGuard $fileRestrictions = null,
-		public readonly ?FileAuditHandler $fileAuditHandler = null,
-		public readonly ?DocumentStoreMoveGuard $moveGuard = null,
-		public readonly ?PublishedDigestReader $publishedDigests = null,
-		public readonly ?PublishedDownloadGuard $publishedDownloads = null,
-		public readonly ?UploadMalwareCheck $malwareCheck = null,
+		public readonly FileAccessGuards $access = new FileAccessGuards(),
+		public readonly FileTransferGuards $transfer = new FileTransferGuards(),
 	) {
 	}//end __construct()
 }//end class

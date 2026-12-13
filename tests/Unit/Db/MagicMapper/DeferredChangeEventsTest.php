@@ -26,6 +26,7 @@ use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -42,6 +43,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
+ * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChange
+ * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
  * @uses \OCA\OpenRegister\Db\ObjectEntity
@@ -68,7 +71,8 @@ class DeferredChangeEventsTest extends TestCase {
 		string $header = '',
 		bool $tableThere = true,
 		bool $addFails = false,
-		bool $keepFails = false
+		bool $keepFails = false,
+		bool $withJobList = true
 	): DeferredChangeEvents {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
@@ -111,9 +115,7 @@ class DeferredChangeEventsTest extends TestCase {
 		return new DeferredChangeEvents(
 			deferral: new ObjectEventDeferral(appConfig: $config, request: $request),
 			snapshots: $snapshots,
-			jobList: $jobs,
-			userSession: $session,
-			logger: new NullLogger()
+			queue: new DeferredEventQueue(jobList: $withJobList === true ? $jobs : null, userSession: $session, logger: new NullLogger())
 		);
 	}//end events()
 
@@ -212,4 +214,28 @@ class DeferredChangeEventsTest extends TestCase {
 
 		self::assertSame([['keep', 'u-5'], ['inline']], $this->trail);
 	}//end testAQueueFailureAfterTheCommitDispatchesInline()
+
+	public function testWithoutAJobListNothingIsKeptAndTheEventStaysInline(): void {
+		$events = $this->events(withJobList: false);
+		self::assertFalse($events->updated(new: $this->object('u-6'), old: $this->object('u-6'), table: $this->table(), inline: $this->inline()));
+		self::assertFalse($events->deleted(object: $this->object('u-6'), table: $this->table(), inline: $this->inline()));
+
+		self::assertSame([], $this->trail);
+	}//end testWithoutAJobListNothingIsKeptAndTheEventStaysInline()
+
+	public function testAnObjectWithoutUuidStaysInline(): void {
+		self::assertFalse($this->events()->deleted(object: new ObjectEntity(), table: $this->table(), inline: $this->inline()));
+
+		self::assertSame([], $this->trail);
+	}//end testAnObjectWithoutUuidStaysInline()
+
+	public function testAQueueWithoutAJobListDispatchesInline(): void {
+		$session = $this->createMock(IUserSession::class);
+		$queue   = new DeferredEventQueue(jobList: null, userSession: $session, logger: new NullLogger());
+
+		self::assertFalse($queue->available());
+		$queue->afterCommit(argument: ['uuid' => 'u-7'], inline: $this->inline());
+
+		self::assertSame([['inline']], $this->trail);
+	}//end testAQueueWithoutAJobListDispatchesInline()
 }//end class

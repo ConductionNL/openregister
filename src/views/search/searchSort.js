@@ -38,16 +38,8 @@ export function orderParams(key, order) {
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  */
 export function headerSortOf(params) {
-	let order = params?._order
-	if (typeof order === 'string') {
-		try {
-			order = JSON.parse(order)
-		} catch {
-			order = null
-		}
-	}
-
-	if (!order || typeof order !== 'object' || Array.isArray(order)) {
+	const order = orderObjectOf(params?._order)
+	if (!order) {
 		return { sortKey: null, sortOrder: 'asc' }
 	}
 
@@ -55,5 +47,36 @@ export function headerSortOf(params) {
 	return {
 		sortKey: key,
 		sortOrder: String(direction).toLowerCase() === 'desc' ? 'desc' : 'asc',
+	}
+}
+
+/**
+ * The `_order` the search holds as an object: JSON text is parsed, anything
+ * that is not a plain object afterwards counts as no order.
+ *
+ * @param {object|string|null} order The `_order` search param.
+ * @return {object|null} The order object, or null.
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+ */
+function orderObjectOf(order) {
+	const parsed = typeof order === 'string' ? parsedJson(order) : order
+	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+		return null
+	}
+	return parsed
+}
+
+/**
+ * JSON text parsed, or null when it is not JSON.
+ *
+ * @param {string} text The text.
+ * @return {object|string|number|boolean|null} The parsed value, or null.
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+ */
+function parsedJson(text) {
+	try {
+		return JSON.parse(text)
+	} catch {
+		return null
 	}
 }

@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
+use OCA\OpenRegister\Service\Export\PublicExportResult;
 use OCA\OpenRegister\Service\Export\PublicExportService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -158,10 +159,7 @@ class ObjectExportController extends Controller {
 		$objectService->setRegister(register: $register);
 		$objectService->setSchema(schema: $schema);
 
-		// Get filters and type from request.
-		$filters = $this->exportFilters();
-		$type = $this->exportFormat();
-
+		// The filters and the format are read from the request where they are used.
 		// Get register and schema entities.
 		//
 		// Reuse what setRegister()/setSchema() already resolved instead of
@@ -171,9 +169,8 @@ class ObjectExportController extends Controller {
 		// schema while its rows came from this register's. A filename is exactly
 		// where that goes unnoticed: the file downloads, opens, and lies about its
 		// own provenance.
-		$registerEntity = $objectService->getCurrentRegisterEntity();
-		$schemaEntity = $objectService->getCurrentSchemaEntity();
-		if ($registerEntity === null || $schemaEntity === null) {
+		$export = $this->resolvedExport(objectService: $objectService);
+		if ($export === null) {
 			// Unreachable in practice — setRegister()/setSchema() above either
 			// resolve or throw. Refusing here rather than re-resolving keeps the
 			// register a boundary: a fallback lookup would be a second, unscoped
@@ -183,44 +180,89 @@ class ObjectExportController extends Controller {
 
 		// DOELBINDING, before any row is read (#3976): an export answers the
 		// schema's objects in bulk, so it needs the purpose show() needs.
-		$purposeRefusal = $this->purposeRefusal(register: $registerEntity, schema: $schemaEntity);
+		$purposeRefusal = $this->purposeRefusal(register: $export->register, schema: $export->schema);
 		if ($purposeRefusal !== null) {
 			return $purposeRefusal;
 		}
 
+		return $this->exportForCaller(export: $export);
+	}//end export()
+
+	/**
+	 * The export on the path of this caller: the public one without a session, else the signed-in one.
+	 *
+	 * @param ObjectExport $export What to export.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The file, or the refusal.
+	 */
+	private function exportForCaller(ObjectExport $export): DataDownloadResponse|JSONResponse {
 		// WITHOUT A SESSION the public principal exports, through its own path:
 		// the schema's grant must name `public`, only open formats are written,
 		// and one bounded page leaves per response (design D-2 to D-4).
 		if ($this->exportsAsThePublic() === true) {
-			return $this->publicExport(
-				export: new ObjectExport(
-					register: $registerEntity,
-					schema: $schemaEntity,
-					filters: $filters,
-					filenameBase: self::exportFilenameBase(register: $registerEntity, schema: $schemaEntity)
-				),
-				format: (string)$type
-			);
+			return $this->publicExport(export: $export, format: (string)$this->exportFormat());
 		}
+
+		return $this->signedInExport(export: $export);
+	}//end exportForCaller()
+
+	/**
+	 * Export for a signed-in caller: their export right, then the file in the requested format.
+	 *
+	 * @param ObjectExport $export What to export.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The file, or the refusal.
+	 */
+	private function signedInExport(ObjectExport $export): DataDownloadResponse|JSONResponse {
 
 		// THE EXPORT VERB, before a single row is read. Hiding the menu item is
 		// not a control: this endpoint is what an integration calls, so this is
 		// where the right has to hold (design D-1). The refusal names the verb
 		// rather than the register, because "forbidden" leaves an operator
 		// guessing which of the two grants they are missing.
-		$refusal = $this->exportRefusalFor(schema: $schemaEntity, register: $registerEntity);
+		$refusal = $this->exportRefusalFor(schema: $export->schema, register: $export->register);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$export = new ObjectExport(
+		return $this->writtenExport(export: $export, type: $this->exportFormat());
+	}//end signedInExport()
+
+	/**
+	 * The export of the register and schema the object service resolved, or null when either is missing.
+	 *
+	 * The filters are the request's.
+	 *
+	 * @param ObjectOperationsInterface $objectService The object service, after setRegister()/setSchema().
+	 *
+	 * @return ObjectExport|null The export.
+	 */
+	private function resolvedExport(ObjectOperationsInterface $objectService): ?ObjectExport {
+		$registerEntity = $objectService->getCurrentRegisterEntity();
+		$schemaEntity = $objectService->getCurrentSchemaEntity();
+		if ($registerEntity === null || $schemaEntity === null) {
+			return null;
+		}
+
+		return new ObjectExport(
 			register: $registerEntity,
 			schema: $schemaEntity,
-			filters: $filters,
+			filters: $this->exportFilters(),
 			filenameBase: self::exportFilenameBase(register: $registerEntity, schema: $schemaEntity)
 		);
+	}//end resolvedExport()
 
-		// Call ExportService directly (bypassing ObjectService which has circular dependency issues).
+	/**
+	 * The export written in the requested format, for a caller whose right held.
+	 *
+	 * Calls ExportService directly (bypassing ObjectService which has circular dependency issues).
+	 *
+	 * @param ObjectExport $export What to export.
+	 * @param mixed        $type   The requested format; anything unknown is Excel.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The file, or a failure.
+	 */
+	private function writtenExport(ObjectExport $export, mixed $type): DataDownloadResponse|JSONResponse {
 		return match ($type) {
 			'csv' => $this->csvExport(export: $export),
 			'tsv' => $this->tsvExport(export: $export),
@@ -230,7 +272,7 @@ class ObjectExportController extends Controller {
 			'ods' => $this->odsExport(export: $export),
 			default => $this->excelExport(export: $export),
 		};
-	}//end export()
+	}//end writtenExport()
 
 	/**
 	 * Whether this export runs as the public principal.
@@ -258,38 +300,91 @@ class ObjectExportController extends Controller {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function publicExport(ObjectExport $export, string $format): DataDownloadResponse|JSONResponse {
-		$service = null;
-		try {
-			$service = $this->container->get(PublicExportService::class);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectExportController] Public export service unresolvable, refusing the export',
-				context: ['error' => $e->getMessage()]
-			);
-		}
+		$service = $this->refusingService(
+			class: PublicExportService::class,
+			failure: '[ObjectExportController] Public export service unresolvable, refusing the export'
+		);
 
 		// No service, no export: the grant check lives there.
-		if (($service instanceof PublicExportService) === false) {
-			return new JSONResponse(
-				data: ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightService::ACTION, 'rule' => 'right-service-unavailable'],
-				statusCode: 503
-			);
+		if ($service === null) {
+			return self::publicServiceUnavailable();
 		}
 
-		$request = (new ExportRequest(register: $export->register, schema: $export->schema, filters: $export->filters))
-			->withPage(page: ExportPage::publicFrom(requested: ($export->filters['_page'] ?? null)));
-		$result  = $service->export(request: $request, format: $format);
+		$result = $service->export(request: self::publicExportRequest(export: $export), format: $format);
 		if ($result->content === null) {
 			return new JSONResponse(data: $result->refusalBody(), statusCode: $result->statusCode());
 		}
 
-		$response = $export->download(format: $format, content: $result->content);
+		return $this->withPagingHeaders(response: $export->download(format: $format, content: $result->content), result: $result);
+	}//end publicExport()
+
+	/**
+	 * The refusal when the public export service cannot be resolved.
+	 *
+	 * @return JSONResponse The 503 refusal.
+	 */
+	private static function publicServiceUnavailable(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightService::ACTION, 'rule' => 'right-service-unavailable'],
+			statusCode: 503
+		);
+	}//end publicServiceUnavailable()
+
+	/**
+	 * The export-service request for a public export: one bounded page.
+	 *
+	 * @param ObjectExport $export What to export.
+	 *
+	 * @return ExportRequest The request.
+	 */
+	private static function publicExportRequest(ObjectExport $export): ExportRequest {
+		return (new ExportRequest(register: $export->register, schema: $export->schema, filters: $export->filters))
+			->withPage(page: ExportPage::publicFrom(requested: ($export->filters['_page'] ?? null)));
+	}//end publicExportRequest()
+
+	/**
+	 * A public export page with the paging headers of its result.
+	 *
+	 * @param DataDownloadResponse $response The page.
+	 * @param PublicExportResult   $result   The result, for its headers.
+	 *
+	 * @return DataDownloadResponse The page.
+	 */
+	private function withPagingHeaders(DataDownloadResponse $response, PublicExportResult $result): DataDownloadResponse {
 		foreach ($result->headers(requestUri: $this->request->getRequestUri()) as $name => $value) {
 			$response->addHeader($name, $value);
 		}
 
 		return $response;
-	}//end publicExport()
+	}//end withPagingHeaders()
+
+	/**
+	 * A service from the container, or null (logged as an error) when it cannot be resolved.
+	 *
+	 * For services whose absence refuses the export: a container that throws and
+	 * one that answers with something other than the service end the same way.
+	 *
+	 * @template T of object
+	 *
+	 * @param class-string<T> $class   The service class.
+	 * @param string          $failure The log message when it cannot be resolved.
+	 *
+	 * @return T|null The service.
+	 */
+	private function refusingService(string $class, string $failure): ?object {
+		try {
+			$service = $this->container->get($class);
+		} catch (\Throwable $e) {
+			$this->logger->error(message: $failure, context: ['error' => $e->getMessage()]);
+			return null;
+		}
+
+		if (($service instanceof $class) === false) {
+			return null;
+		}
+
+		return $service;
+	}//end refusingService()
 
 	/**
 	 * The request parameters an export filters on.
@@ -561,30 +656,17 @@ class ObjectExportController extends Controller {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	private function exportRefusalFor(Schema $schema, Register $register): ?JSONResponse {
-		$rightService = null;
-		try {
-			$rightService = $this->container->get(ExportRightService::class);
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ObjectExportController] Export right service unresolvable, refusing the export',
-				context: ['error' => $e->getMessage()]
-			);
-		}
+		$rightService = $this->refusingService(
+			class: ExportRightService::class,
+			failure: '[ObjectExportController] Export right service unresolvable, refusing the export'
+		);
 
 		// A container that answers with something other than the service is the
 		// same situation as one that throws, and it must end the same way. The
 		// alternative is an export that runs with no verb check and nothing to
 		// say one was missing, which is the hole this whole change closes.
-		if (($rightService instanceof ExportRightService) === false) {
-			return new JSONResponse(
-				data: [
-					'error' => 'EXPORT_REFUSED',
-					'verb' => ExportRightService::ACTION,
-					'rule' => 'right-service-unavailable',
-					'message' => 'The export right cannot be evaluated right now, so nothing was exported.',
-				],
-				statusCode: 503
-			);
+		if ($rightService === null) {
+			return self::rightServiceUnavailable();
 		}
 
 		// The rows are read as the caller with RBAC (ExportService), so a
@@ -598,6 +680,23 @@ class ObjectExportController extends Controller {
 
 		return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
 	}//end exportRefusalFor()
+
+	/**
+	 * The refusal when the export right cannot be evaluated.
+	 *
+	 * @return JSONResponse The 503 refusal.
+	 */
+	private static function rightServiceUnavailable(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'error' => 'EXPORT_REFUSED',
+				'verb' => ExportRightService::ACTION,
+				'rule' => 'right-service-unavailable',
+				'message' => 'The export right cannot be evaluated right now, so nothing was exported.',
+			],
+			statusCode: 503
+		);
+	}//end rightServiceUnavailable()
 
 	/**
 	 * Record a refused export on the audit trail.
@@ -669,26 +768,10 @@ class ObjectExportController extends Controller {
 	 */
 	private function recordExportRun(ObjectExport $export, ServedExport $served): void {
 		try {
-			$runs = $this->container->get(ExportRunRecorder::class);
-			if ($runs instanceof ExportRunRecorder === false) {
-				return;
-			}
-
-			$runs->record(
-				origin: new ExportRunOrigin(
-					source: 'api',
-					actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
-					profile: 'ad-hoc'
-				),
-				content: new ExportRunContent(
-					format: $served->format,
-					rowCount: $served->rowCount,
-					registerName: (string)($export->register->getSlug() ?? $export->register->getId()),
-					schemaName: (string)($export->schema->getSlug() ?? $export->schema->getId())
-				),
-				file: new ExportRunFile(
-					downloadCount: 1
-				),
+			$this->exportRunRecorder()?->record(
+				origin: $this->apiRunOrigin(),
+				content: self::runContent(export: $export, served: $served),
+				file: new ExportRunFile(downloadCount: 1),
 				retentionSeconds: null
 			);
 		} catch (\Throwable $e) {
@@ -698,6 +781,50 @@ class ObjectExportController extends Controller {
 			);
 		}//end try
 	}//end recordExportRun()
+
+	/**
+	 * The run recorder, or null when the container answers with something else.
+	 *
+	 * @return ExportRunRecorder|null The recorder.
+	 */
+	private function exportRunRecorder(): ?ExportRunRecorder {
+		$runs = $this->container->get(ExportRunRecorder::class);
+		if ($runs instanceof ExportRunRecorder) {
+			return $runs;
+		}
+
+		return null;
+	}//end exportRunRecorder()
+
+	/**
+	 * Where an ad-hoc API export run came from: this caller, through the API.
+	 *
+	 * @return ExportRunOrigin The origin.
+	 */
+	private function apiRunOrigin(): ExportRunOrigin {
+		return new ExportRunOrigin(
+			source: 'api',
+			actor: (string)($this->userSession->getUser()?->getUID() ?? ''),
+			profile: 'ad-hoc'
+		);
+	}//end apiRunOrigin()
+
+	/**
+	 * What an ad-hoc API export run served.
+	 *
+	 * @param ObjectExport $export The export, for its register and schema.
+	 * @param ServedExport $served The format and the rows served.
+	 *
+	 * @return ExportRunContent The content.
+	 */
+	private static function runContent(ObjectExport $export, ServedExport $served): ExportRunContent {
+		return new ExportRunContent(
+			format: $served->format,
+			rowCount: $served->rowCount,
+			registerName: (string)($export->register->getSlug() ?? $export->register->getId()),
+			schemaName: (string)($export->schema->getSlug() ?? $export->schema->getId())
+		);
+	}//end runContent()
 
 	/**
 	 * The audit recorder, or null when it cannot be resolved.
@@ -775,12 +902,7 @@ class ObjectExportController extends Controller {
 		$reader = new XMLReader();
 		$count = 0;
 		if ($reader->XML($xml) === true) {
-			while ($reader->read() === true) {
-				if ($reader->nodeType === \XMLReader::ELEMENT && $reader->depth === 1 && $reader->name === 'object') {
-					$count++;
-				}
-			}
-
+			$count = self::countRootObjects(reader: $reader);
 			$reader->close();
 		}
 
@@ -789,6 +911,24 @@ class ObjectExportController extends Controller {
 
 		return $count;
 	}//end countXmlExportRows()
+
+	/**
+	 * Read an opened document to its end, counting the `<object>` elements directly under its root.
+	 *
+	 * @param XMLReader $reader The opened reader.
+	 *
+	 * @return int The record count.
+	 */
+	private static function countRootObjects(XMLReader $reader): int {
+		$count = 0;
+		while ($reader->read() === true) {
+			if ($reader->nodeType === \XMLReader::ELEMENT && $reader->depth === 1 && $reader->name === 'object') {
+				$count++;
+			}
+		}
+
+		return $count;
+	}//end countRootObjects()
 
 	/**
 	 * Sum the data rows across every sheet of an exported spreadsheet.

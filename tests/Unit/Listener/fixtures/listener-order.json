@@ -360,6 +360,9 @@
 	"OCA\\OpenRegister\\Service\\Flow\\RegisterFlowOversightEvent": [
 		"OCA\\OpenRegister\\Listener\\FlowOversightRegistrationListener"
 	],
+	"OCA\\Tables\\Event\\TableDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\TablesTableDeletedListener"
+	],
 	"OCP\\AppFramework\\Http\\Events\\BeforeTemplateRenderedEvent": [
 		"OCA\\OpenRegister\\Listener\\MailAppScriptListener",
 		"OCA\\OpenRegister\\Listener\\TalkAppScriptListener",

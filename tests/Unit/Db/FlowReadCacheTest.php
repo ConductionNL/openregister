@@ -204,4 +204,25 @@ final class FlowReadCacheTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $this->reads(), message: 'read again after a flow write');
 		$this->assertCount(expectedCount: 2, haystack: $third);
 	}//end testTheNodeTypeLookupIsSharedUntilAFlowWrite()
+
+	/**
+	 * A factory that cannot build the distributed cache leaves no cache: every question is read.
+	 *
+	 * @return void
+	 */
+	public function testAFactoryThatCannotBuildTheCacheReadsEveryQuestion(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willThrowException(new RuntimeException('no backend'));
+		$cache = new FlowReadCache(cacheFactory: $factory);
+		$calls = 0;
+		$read  = function () use (&$calls): array {
+			$calls++;
+			return ['f-1'];
+		};
+
+		$this->assertSame(expected: ['f-1'], actual: $cache->remember(question: 'q', read: $read));
+		$this->assertSame(expected: ['f-1'], actual: $cache->remember(question: 'q', read: $read));
+		$this->assertSame(expected: 2, actual: $calls);
+	}//end testAFactoryThatCannotBuildTheCacheReadsEveryQuestion()
 }//end class

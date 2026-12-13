@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Exception\FlowRunRefused;
+use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
@@ -278,46 +279,74 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		// Through FlowService, never FlowMapper: the service is where the
 		// organisation scoping, the owner stamping and the per-flow guard live,
 		// and an MCP call is exactly the caller that must not bypass them.
+		$flow = $this->flows->save(
+			data: ['name' => $name] + self::flowFields(arguments: $arguments),
+			uuid: self::targetUuid(arguments: $arguments)
+		);
+
+		return $this->savedFlowSummary(flow: $flow);
+	}//end saveFlow()
+
+	/**
+	 * The flow fields of a saveFlow call besides its name, with their defaults.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return array<string, mixed> The description, app, enabled flag, nodes and edges.
+	 */
+	private static function flowFields(array $arguments): array {
+		return [
+			'description' => (string)($arguments['description'] ?? ''),
+			'app' => (string)($arguments['app'] ?? 'openregister'),
+			'enabled' => (bool)($arguments['enabled'] ?? false),
+			'nodes' => (array)($arguments['nodes'] ?? []),
+			'edges' => (array)($arguments['edges'] ?? []),
+		];
+	}//end flowFields()
+
+	/**
+	 * The uuid of the flow a saveFlow call updates, or null to create one.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return string|null The trimmed uuid, or null when none was given.
+	 */
+	private static function targetUuid(array $arguments): ?string {
 		$uuid = trim((string)($arguments['uuid'] ?? ''));
-		$target = null;
-		if ($uuid !== '') {
-			$target = $uuid;
+		if ($uuid === '') {
+			return null;
 		}
 
-		$flow = $this->flows->save(
-			data: [
-				'name' => $name,
-				'description' => (string)($arguments['description'] ?? ''),
-				'app' => (string)($arguments['app'] ?? 'openregister'),
-				'enabled' => (bool)($arguments['enabled'] ?? false),
-				'nodes' => (array)($arguments['nodes'] ?? []),
-				'edges' => (array)($arguments['edges'] ?? []),
-			],
-			uuid: $target
-		);
+		return $uuid;
+	}//end targetUuid()
 
-		// The preflight's findings come back with the flow. An agent that saved
-		// a half-wired document otherwise learns nothing until the run silently
-		// completes having done nothing — which is the failure this engine's
-		// dead-end check exists to make visible.
-		$report = $this->preflight->inspect(
-			flow: [
-				'nodes' => ($flow->getNodes() ?? []),
-				'edges' => ($flow->getEdges() ?? []),
-			]
-		);
+	/**
+	 * The saved flow's identity and size, with the preflight's findings.
+	 *
+	 * The preflight's findings come back with the flow. An agent that saved
+	 * a half-wired document otherwise learns nothing until the run silently
+	 * completes having done nothing — which is the failure this engine's
+	 * dead-end check exists to make visible.
+	 *
+	 * @param Flow $flow The saved flow.
+	 *
+	 * @return array<string, mixed> Its uuid, name, enabled flag, node and edge counts, blocking findings and warnings.
+	 */
+	private function savedFlowSummary(Flow $flow): array {
+		$nodes  = ($flow->getNodes() ?? []);
+		$edges  = ($flow->getEdges() ?? []);
+		$report = $this->preflight->inspect(flow: ['nodes' => $nodes, 'edges' => $edges]);
 
 		return [
 			'uuid' => $flow->getUuid(),
 			'name' => $flow->getName(),
 			'enabled' => $flow->getEnabled(),
-			'nodes' => count($flow->getNodes() ?? []),
-			'edges' => count($flow->getEdges() ?? []),
+			'nodes' => count($nodes),
+			'edges' => count($edges),
 			'blocking' => $report['blocking'],
 			'warnings' => $report['warnings'],
 		];
-
-	}//end saveFlow()
+	}//end savedFlowSummary()
 
 	/**
 	 * Queue a run of a flow the caller may run.
@@ -344,19 +373,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		// action, rather than by widening the RBAC vocabulary.
 		$this->assertRunnable(flowId: $flowId);
 
-		$run = $this->runner->queueRun(
-			flowId: $flowId,
-			options: new FlowRunQueueOptions(
-				subject: [
-					'uuid' => (string)($arguments['uuid'] ?? ''),
-					'register' => (string)($arguments['register'] ?? ''),
-					'schema' => (string)($arguments['schema'] ?? ''),
-				],
-				trigger: 'mcp',
-				context: $this->runContext(arguments: $arguments),
-				user: $this->actingUser()
-			)
-		);
+		$run = $this->runner->queueRun(flowId: $flowId, options: $this->queueOptions(arguments: $arguments));
 
 		return [
 			'runUuid' => $run->getUuid(),
@@ -365,6 +382,28 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 		];
 
 	}//end runFlow()
+
+	/**
+	 * The queue options of an MCP run: its subject, its parameters and the acting user.
+	 *
+	 * @param array<string, mixed> $arguments The tool arguments.
+	 *
+	 * @return FlowRunQueueOptions The options to queue the run with.
+	 *
+	 * @throws UnexpectedValueException When `parameters` is not an object of named values.
+	 */
+	private function queueOptions(array $arguments): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: [
+				'uuid' => (string)($arguments['uuid'] ?? ''),
+				'register' => (string)($arguments['register'] ?? ''),
+				'schema' => (string)($arguments['schema'] ?? ''),
+			],
+			trigger: 'mcp',
+			context: $this->runContext(arguments: $arguments),
+			user: $this->actingUser()
+		);
+	}//end queueOptions()
 
 	/**
 	 * The run context carrying the call's command parameters.
@@ -393,14 +432,27 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 			throw new UnexpectedValueException('runFlow parameters must be an object of named values.');
 		}
 
-		foreach (array_keys($parameters) as $name) {
+		self::assertPlainIdentifiers(names: array_keys($parameters));
+
+		return ['inputs' => $parameters];
+	}//end runContext()
+
+	/**
+	 * Refuse a parameter name that is not a plain identifier.
+	 *
+	 * @param array<int|string> $names The parameter names.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException On the first name that is not a plain identifier.
+	 */
+	private static function assertPlainIdentifiers(array $names): void {
+		foreach ($names as $name) {
 			if (is_string($name) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
 				throw new UnexpectedValueException(sprintf("runFlow parameter name '%s' is not a plain identifier.", (string)$name));
 			}
 		}
-
-		return ['inputs' => $parameters];
-	}//end runContext()
+	}//end assertPlainIdentifiers()
 
 	/**
 	 * Refuse unless the acting user may run this flow.

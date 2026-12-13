@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -186,10 +187,12 @@ class ConfigurationBundleController extends Controller {
 		try {
 			$copied = $this->bundles->copyMatrix(
 				setUuid: $id,
-				prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
-				fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
-				toRef: (string)($this->request->getParam(key: 'to') ?? ''),
-				layer: $this->optional(key: 'layer')
+				copy: new ConfigurationMatrixCopy(
+					prefix: (string)($this->request->getParam(key: 'prefix') ?? ''),
+					fromRef: (string)($this->request->getParam(key: 'from') ?? ''),
+					toRef: (string)($this->request->getParam(key: 'to') ?? ''),
+					layer: $this->optional(key: 'layer')
+				)
 			);
 		} catch (DeploymentRefusedException $exception) {
 			return new JSONResponse(

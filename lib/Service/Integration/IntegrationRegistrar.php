@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Listener\IntegrationsListenerBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -76,7 +77,7 @@ final class IntegrationRegistrar {
 		IntegrationWiring::register(context: $context);
 		IntegrationWiring::registerOutboundClient(context: $context);
 		foreach (self::LISTENER_BINDINGS as $contract => $listener) {
-			$context->registerServiceAlias($contract, $listener);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
 		}
 	}//end register()
 

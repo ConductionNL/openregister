@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake
  *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewsControllerRouteIdTest extends TestCase {
 
@@ -155,7 +156,8 @@ class ViewsControllerRouteIdTest extends TestCase {
 				$service,
 				$this->createMock(ViewPresentationService::class),
 				$this->createMock(LoggerInterface::class),
-				$viewers
+				$viewers,
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controller()

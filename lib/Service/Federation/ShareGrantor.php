@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUserSession;
@@ -39,7 +40,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class ShareGrantor implements ShareGrantorInterface {
+class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInterface {
 
 	/**
 	 * Constructor.

@@ -176,6 +176,23 @@ class RelativeTimeSweepTest extends TestCase {
 	}//end testTheDueObjectsAreSelectedByOneIndexedComparison()
 
 	/**
+	 * A search that answers a count instead of rows selects nothing.
+	 *
+	 * @return void
+	 */
+	public function testACountAnswerSelectsNothing(): void {
+		$this->calendars->method('resolve')->willReturn(self::national());
+		$this->objects->expects($this->once())->method('searchObjects')->willReturn(2);
+
+		$due = $this->sweep->dueObjects(
+			target: new RelativeTimeSweepTarget(register: 4, schema: 9, organisation: 'org-1', filters: ['status' => 'open']),
+			node: self::threeWorkingHoursOld()
+		);
+
+		$this->assertSame([], $due);
+	}//end testACountAnswerSelectsNothing()
+
+	/**
 	 * The query and the PHP verdict agree on both sides of the threshold.
 	 *
 	 * @return void

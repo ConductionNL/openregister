@@ -26,6 +26,19 @@ describe('drawShapes', () => {
 	it('offers every shape for any geometry or an unknown format', () => {
 		expect(drawShapes('geo:geometry')).toEqual({ marker: true, polyline: true, polygon: true })
 		expect(drawShapes(null)).toEqual({ marker: true, polyline: true, polygon: true })
+		expect(drawShapes('constructor')).toEqual({ marker: true, polyline: true, polygon: true })
+		expect(drawShapes('__proto__')).toEqual({ marker: true, polyline: true, polygon: true })
+	})
+})
+
+describe('drawShapes copies', () => {
+	it('answers a fresh object each time, so a caller may change it', () => {
+		const first = drawShapes('geo:point')
+		first.polygon = true
+		expect(drawShapes('geo:point')).toEqual({ marker: true, polyline: false, polygon: false })
+		const any = drawShapes(undefined)
+		any.marker = false
+		expect(drawShapes(undefined).marker).toBe(true)
 	})
 })
 
@@ -43,6 +56,10 @@ describe('drawnGeometry', () => {
 		expect(drawnGeometry(marker, 'geo:point')).toEqual({ type: 'Point', coordinates: [5.12, 52.09] })
 		expect(drawnGeometry({}, 'geo:point')).toBeNull()
 		expect(drawnGeometry({ toGeoJSON: () => ({ type: 'Point' }) }, 'geo:point')).toBeNull()
+		expect(drawnGeometry({ toGeoJSON: () => ({ type: 'Point', coordinates: [1, 2] }) }, null)).toEqual({ type: 'Point', coordinates: [1, 2] })
+		expect(drawnGeometry({ toGeoJSON: () => ({ type: 'Feature', geometry: null }) }, 'geo:point')).toBeNull()
+		expect(drawnGeometry(null, 'geo:point')).toBeNull()
+		expect(drawnGeometry({ toGeoJSON: () => null }, 'geo:point')).toBeNull()
 	})
 })
 
