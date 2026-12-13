@@ -29,14 +29,31 @@ use Psr\Log\LoggerInterface;
 class DashboardControllerFailureTest extends TestCase {
 
 	/**
+	 * A request carrying these query parameters, like IRequest::getParam(): the carried value, else the default.
+	 *
+	 * @param array<string, mixed> $params The query parameters.
+	 *
+	 * @return IRequest The request.
+	 */
+	private function requestWith(array $params): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default = null): mixed => array_key_exists($name, $params) ? $params[$name] : $default
+		);
+
+		return $request;
+	}//end requestWith()
+
+	/**
 	 * A controller for a signed-in administrator.
 	 *
-	 * @param DashboardAuditReads $reads  The audit reads.
-	 * @param LoggerInterface     $logger The logger.
+	 * @param DashboardAuditReads  $reads  The audit reads.
+	 * @param LoggerInterface      $logger The logger.
+	 * @param array<string, mixed> $params The query parameters of the request.
 	 *
 	 * @return DashboardController
 	 */
-	private function controller(DashboardAuditReads $reads, LoggerInterface $logger): DashboardController {
+	private function controller(DashboardAuditReads $reads, LoggerInterface $logger, array $params = []): DashboardController {
 		$admin = $this->createMock(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
 		$session = $this->createMock(IUserSession::class);
@@ -47,7 +64,7 @@ class DashboardControllerFailureTest extends TestCase {
 		$service->method('auditReads')->willReturn($reads);
 
 		return new DashboardController(
-			$this->createMock(IRequest::class),
+			$this->requestWith($params),
 			new DashboardControllerServices($service, new ControllerSession($session, $groups, $logger))
 		);
 	}//end controller()
@@ -56,7 +73,7 @@ class DashboardControllerFailureTest extends TestCase {
 		$reads = $this->createMock(DashboardAuditReads::class);
 		$reads->expects($this->never())->method('getAuditTrailActionChartData');
 
-		$response = $this->controller($reads, $this->createMock(LoggerInterface::class))->getAuditTrailActionChart('not a date');
+		$response = $this->controller($reads, $this->createMock(LoggerInterface::class), ['from' => 'not a date'])->getAuditTrailActionChart();
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertStringContainsString('not a date', $response->getData()['error']);
@@ -73,7 +90,8 @@ class DashboardControllerFailureTest extends TestCase {
 			}
 		);
 
-		$response = $this->controller($reads, $logger)->getMostActiveObjects(3, 4, 5, 6);
+		$response = $this->controller($reads, $logger, ['registerId' => '3', 'schemaId' => '4', 'limit' => '5', 'hours' => '6'])
+			->getMostActiveObjects();
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'Failed to retrieve most active objects: boom'], $response->getData());
@@ -124,12 +142,12 @@ class DashboardControllerFailureTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('error')->willThrowException(new \RuntimeException('log sink full'));
 		$controller = new DashboardController(
-			$this->createMock(IRequest::class),
+			$this->requestWith(['panels' => 'mostActiveObjects']),
 			new DashboardControllerServices($service, new ControllerSession($session, $groups, $logger))
 		);
 		$reads->method('getMostActiveObjects')->willThrowException(new \RuntimeException('boom'));
 
-		$data = $controller->getPanels(panels: 'mostActiveObjects')->getData();
+		$data = $controller->getPanels()->getData();
 
 		$this->assertSame(['mostActiveObjects'], array_keys($data));
 		// The endpoint's own catch cannot log, so the failure leaves it and the panel read answers it.

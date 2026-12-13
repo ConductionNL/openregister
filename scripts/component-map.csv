@@ -5572,7 +5572,9 @@ Service/EmailLinkReconciler.php,,Service,,,,,Integrations
 Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
+Db/ObjectIndexEntry.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
+Db/ObjectIndexProbe.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
 Exception/WriteRuleRefusedException.php,,Exception,,,,,Kernel
 Listener/StateDeleteGuardListener.php,,Listener,,,,,Core
@@ -5832,6 +5834,7 @@ Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
 Controller/Support/VersionsTarget.php,,Controller,,,,,Core
 Search/Controller/Support/DashboardPanelRequest.php,,Search,,,,,Search
+Search/Controller/Support/DashboardQuery.php,,Search,,,,,Search
 Service/Sync/ConflictCase.php,,Service,,,,,Integrations
 Service/Sync/ResolutionAsk.php,,Service,,,,,Integrations
 Service/Sync/ResolutionStep.php,,Service,,,,,Integrations
