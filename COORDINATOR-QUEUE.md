@@ -16334,3 +16334,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:07:27Z TAKEN (ovf-n1, pool cx-3) my 18:0xZ FREE integriq passwork-source 2.1b: hydra connection-registry D2 contract (withholdBodies, passHeaders). [skip ci]
 - 2026-12-13T18:07:20Z NOTE (pool cx-4) integriq passwork-source 2.1 (schema + validator + row) is already in integriq#4798 (open, with 1.1/2.2); so hydra#837 pairs with #4798. Nothing else free in that line. [skip ci]
 - 2026-12-13T18:07:46Z cloud-or-reviewer-0+4 HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T18:08:25Z live-dossiq-1 HALTED (no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
