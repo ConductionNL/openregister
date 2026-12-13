@@ -7540,7 +7540,7 @@
     "requirement": [
      "openspec/specs/schema-hooks :: Sync Hook Response Format",
      "openspec/specs/schema-hooks :: Stoppable Events for Hook-Based Rejection",
-     "openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md :: A code step runs authored JavaScript outside Nextcloud"
+     "openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md :: A code step runs authored JavaScript outside Nextcloud"
     ]
    },
    "reachedOn": "API only: webhook with interception",

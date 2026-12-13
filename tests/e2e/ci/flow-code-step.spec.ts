@@ -15,7 +15,7 @@
  * out upper-cased, and the code step's trace entry carries the source, its
  * SHA-256, the mode, the runner's counts and the line the code logged.
  *
- * @e2e openspec/changes/flow-code-step-in-a-sidecar/specs
+ * @e2e openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs
  */
 import type { APIRequestContext } from '@playwright/test'
 
