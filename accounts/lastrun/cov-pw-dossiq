@@ -1,0 +1,1 @@
+2026-12-13T15:04:02Z cc-4 blocked: dockerd can start (nohup dockerd works) but no NC stack/pcov; composer install --prefer-source stalls >7 min (vendor half-built, no vendor/bin); nothing built
