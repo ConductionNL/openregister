@@ -56,6 +56,21 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private const ENABLING_APPS = ['dav', 'tasks', 'calendar'];
 
 	/**
+	 * Page size when the query names none.
+	 *
+	 * @var int
+	 */
+	private const DEFAULT_PAGE_SIZE = 200;
+
+	/**
+	 * How many tasks a filtered or sorted list reads before narrowing in PHP
+	 * (the same ceiling as a single-task lookup).
+	 *
+	 * @var int
+	 */
+	private const NARROWED_READ_LIMIT = 1000;
+
+	/**
 	 * The core object fields: field => [VTODO key, default when absent].
 	 *
 	 * @var array<string, array{0: string, 1: string|null}>
@@ -169,15 +184,44 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity[] The matching tasks.
 	 */
 	private function listTasks(VtodoSelection $selection, array $query): array {
+		// The status filter goes to the CalDAV read itself; every other
+		// property filter, the ids, the search and the sort are applied
+		// here, over the whole readable set, before the page is cut.
+		$narrowing = new TablesObjectQuery(query: $this->withoutStatusFilter(query: $query));
+		$readQuery = $query;
+		if ($narrowing->isNarrowing() === true) {
+			$readQuery = ['filters' => ['status' => $this->statusFilter(query: $query)], 'limit' => self::NARROWED_READ_LIMIT];
+		}
+
 		$objects = [];
-		foreach ($this->readTasks(query: $query) as $task) {
+		foreach ($this->readTasks(query: $readQuery) as $task) {
 			if ($selection->scope->admits(task: $task) === true) {
 				$objects[] = $this->toObjectEntity(binding: $selection->binding, task: $task);
 			}
 		}
 
-		return $objects;
+		if ($narrowing->isNarrowing() === false) {
+			return $objects;
+		}
+
+		return $narrowing->page(objects: $narrowing->matching(objects: $objects), defaultLimit: self::DEFAULT_PAGE_SIZE);
 	}//end listTasks()
+
+	/**
+	 * The query without its status filter, which the CalDAV read already applies
+	 * (in its own vocabulary, so it is not matched again against the data).
+	 *
+	 * @param array<string, mixed> $query The findAll() query.
+	 *
+	 * @return array<string, mixed> The query for the in-PHP narrowing.
+	 */
+	private function withoutStatusFilter(array $query): array {
+		if (is_array($query['filters'] ?? null) === true) {
+			unset($query['filters']['status']);
+		}
+
+		return $query;
+	}//end withoutStatusFilter()
 
 	/**
 	 * Whether a VTODO answers to an id: its calendar-object uri or its uid.
@@ -202,7 +246,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	private function readTasks(array $query): array {
 		$status = $this->statusFilter(query: $query);
-		$limit  = (int)($query['limit'] ?? 200);
+		$limit  = (int)($query['limit'] ?? self::DEFAULT_PAGE_SIZE);
 		$offset = (int)($query['offset'] ?? 0);
 		try {
 			$result = $this->taskService->listUserTasks(status: $status, query: new ListQuery(limit: $limit, offset: $offset));
