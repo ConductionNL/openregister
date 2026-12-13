@@ -177,14 +177,14 @@ Due actions are executed via `ActionExecutor::executeActions()` with a synthetic
 **Dependency**: `dragonmantank/cron-expression` is an optional runtime dependency. If the class is not available, `ActionScheduleJob` will throw an `UndefinedClass` error. The code currently does not guard against this case — `@psalm-suppress UndefinedClass` is used but no runtime check exists.
 
 #### Scenario: Action due on first run
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ActionScheduleJob background job decides when an action is due; no page triggers or shows that decision
 
 - **GIVEN** an active action with `schedule='0 9 * * *'` and `lastExecutedAt=null`
 - **WHEN** `ActionScheduleJob` runs
 - **THEN** the action is executed immediately
 
 #### Scenario: Action not yet due
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ActionScheduleJob background job decides when an action is due; no page triggers or shows that decision
 
 - **GIVEN** an active action with `schedule='0 9 * * *'` and `lastExecutedAt=today 09:00`
 - **WHEN** `ActionScheduleJob` runs before 09:00 tomorrow

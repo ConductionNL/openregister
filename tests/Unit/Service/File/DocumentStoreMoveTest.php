@@ -64,6 +64,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -348,6 +351,24 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame(['/openregister/files/Open Registers'], $this->deleted);
 		$this->assertArrayNotHasKey(DocumentStoreMove::MOVED_FROM_KEY, $this->config);
 	}//end testPurgeDeletesAFullyMappedTree()
+
+	/**
+	 * A moved-from path that names a file, not a folder, has nothing unmapped
+	 * under it: the file is deleted and the key dropped.
+	 */
+	public function testPurgeDeletesAMovedFromPathThatIsAFile(): void {
+		$old = $this->fakeFile(id: 170, path: '/openregister/files/Old.txt', bytes: 'old');
+		$this->state[1]['children'] = array_merge($this->state[1]['children'], [$old]);
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old.txt';
+
+		$result = $this->move()->purge();
+
+		$this->assertTrue($result['deleted']);
+		$this->assertSame('Old.txt', $result['path']);
+		$this->assertSame([], $result['unmapped']);
+		$this->assertSame(['/openregister/files/Old.txt'], $this->deleted);
+		$this->assertArrayNotHasKey(DocumentStoreMove::MOVED_FROM_KEY, $this->config);
+	}//end testPurgeDeletesAMovedFromPathThatIsAFile()
 
 	public function testAFolderTheMoveDidNotMakeInTheTargetIsRefused(): void {
 		$this->state[3]['children'] = [$this->fakeFolder(id: 400, path: '/openregister/files/New store/Woo', storageId: 'local::/mnt/store/')];

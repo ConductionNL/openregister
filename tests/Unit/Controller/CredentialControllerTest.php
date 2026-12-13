@@ -847,6 +847,40 @@ class CredentialControllerTest extends TestCase {
 	}//end testForceDeletesAReferencedCredential()
 
 	/**
+	 * The force flag counts as boolean true, 'true' or '1'; any other value keeps the 409.
+	 *
+	 * @return array<string, array{0: mixed, 1: int}>
+	 */
+	public static function forceSpellings(): array {
+		return [
+			'bool true' => [true, Http::STATUS_OK],
+			'string one' => ['1', Http::STATUS_OK],
+			'string false' => ['false', Http::STATUS_CONFLICT],
+			'int one' => [1, Http::STATUS_CONFLICT],
+		];
+	}//end forceSpellings()
+
+	/**
+	 * Only the documented force spellings delete a referenced credential.
+	 *
+	 * @param mixed $force    The force parameter as sent.
+	 * @param int   $expected The expected status.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('forceSpellings')]
+	public function testOnlyTheDocumentedForceSpellingsDelete(mixed $force, int $expected): void {
+		$controller = $this->makeUpdateController(
+			ownerUid: 'alice',
+			credData: ['name' => 'Claude', 'provider' => 'anthropic'],
+			params: ['force' => $force],
+			store: $this->createMock(CredentialStore::class),
+			storedUuid: 'cred-uuid',
+			references: $this->referencedByHermiq()
+		);
+
+		$this->assertSame($expected, $controller->destroy('cred-slug')->getStatus());
+	}//end testOnlyTheDocumentedForceSpellingsDelete()
+
+	/**
 	 * A delete the object store refuses is a 500, and the secret stays in the vault.
 	 */
 	public function testAFailedDeleteKeepsTheSecret(): void {

@@ -241,7 +241,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	public function findEnabled(): array {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->tableExists() === false) {
+		if ($this->noneEnabledAnywhere() === true || $this->tableExists() === false) {
 			return [];
 		}
 
@@ -256,8 +256,8 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		$this->applyOrganisationFilter(qb: $qb);
 
 		$key  = $qb->getSQL() . '|' . json_encode($qb->getParameters());
-		$held = ($this->enabledHeld[$key] ?? null);
-		if ($held !== null && $held['until'] >= time()) {
+		$held = ($this->enabledHeld[$key] ?? ['until' => 0, 'webhooks' => []]);
+		if ($held['until'] >= time()) {
 			return $held['webhooks'];
 		}
 
@@ -266,6 +266,42 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		return $webhooks;
 	}//end findEnabled()
+
+	/**
+	 * Whether no enabled webhook exists in any organisation, answered across requests.
+	 *
+	 * Every object event asks for the enabled webhooks, and most installations
+	 * have none: the shared flag answers that without the table probe and the
+	 * read. Every insert, update and delete through this mapper clears it, and
+	 * it expires on its own. Without a distributed cache it is never answered.
+	 *
+	 * @return bool True only when it is known that no enabled webhook exists.
+	 */
+	private function noneEnabledAnywhere(): bool {
+		return $this->interceptionCache?->anyEnabled(read: fn (): bool => $this->anyEnabledRow()) === false;
+	}//end noneEnabledAnywhere()
+
+	/**
+	 * Whether one enabled webhook exists in any organisation; a missing table reads as "maybe".
+	 *
+	 * @return bool False only when the table exists and holds no enabled webhook.
+	 */
+	private function anyEnabledRow(): bool {
+		if ($this->tableExists() === false) {
+			return true;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		return $row !== false;
+	}//end anyEnabledRow()
 
 	/**
 	 * The webhooks one user owns, in the active organisation.
@@ -322,6 +358,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)))
 			->andWhere($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 		$this->enabledHeld = [];
+		$this->interceptionCache?->invalidate();
 
 		return $qb->executeStatement();
 	}//end disableOwnedBy()

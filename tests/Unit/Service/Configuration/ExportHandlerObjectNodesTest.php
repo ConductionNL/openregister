@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Configuration\ExportHandler
  * @covers \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
@@ -80,6 +82,7 @@ class ExportHandlerObjectNodesTest extends TestCase {
 				configurations: $this->createMock(ConfigurationMapper::class)
 			),
 			mappingMapper: $this->createMock(MappingMapper::class),
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 

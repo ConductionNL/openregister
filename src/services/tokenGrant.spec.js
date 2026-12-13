@@ -58,4 +58,21 @@ describe('tokenGrant', () => {
 	it('refuses a fractional rate limit', () => {
 		expect(grantFromForm({ verbs: ['read'], expiresAt: '2027-01-01', rateLimit: '1.5' }).errors).toEqual(['rateLimit'])
 	})
+
+	it('refuses a row condition that is JSON but not an object', () => {
+		for (const match of ['[1]', 'null', '42', '"x"']) {
+			expect(grantFromForm({ verbs: ['read'], expiresAt: '2027-01-01', match }).errors).toEqual(['match'])
+		}
+	})
+
+	it('treats a whitespace-only row condition and rate limit as empty', () => {
+		expect(grantFromForm({ verbs: ['read'], expiresAt: '2027-01-01', match: '  ', rateLimit: ' ' }))
+			.toEqual({ grant: { verbs: ['read'], expiresAt: '2027-01-01T23:59:59+00:00' }, errors: [] })
+	})
+
+	it('reads a grant that is not an object, or has malformed fields, as an empty form', () => {
+		const empty = { verbs: ['read'], registers: '', schemas: '', match: '', expiresAt: '', rateLimit: '' }
+		expect(formFromGrant('grant')).toEqual(empty)
+		expect(formFromGrant({ registers: 'a', schemas: 3, match: 'x', expiresAt: 20270101, rateLimit: 1.5 })).toEqual(empty)
+	})
 })
