@@ -363,7 +363,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				false
 			);
 
-		$result = $this->invokePrivateMethod('checkSavePermissions', [null, false]);
+		$result = $this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => false, '_multitenancy' => true])]);
 
 		$this->assertNull($result, 'A create lands on no stored row.');
 	}
@@ -385,7 +385,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				true
 			);
 
-		$result = $this->invokePrivateMethod('checkSavePermissions', [null, true]);
+		$result = $this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 
 		$this->assertNull($result, 'A create lands on no stored row.');
 	}
@@ -407,7 +407,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 				}
 			);
 
-		$this->invokePrivateMethod('checkSavePermissions', ['existing-uuid', true]);
+		$this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'existing-uuid', options: ['_rbac' => true, '_multitenancy' => true])]);
 
 		$this->assertSame(['update'], $actions);
 	}
@@ -426,7 +426,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('not allowed to create');
 
-		$this->invokePrivateMethod('checkSavePermissions', [null, true]);
+		$this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	/**
@@ -438,7 +438,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	public function testCheckSavePermissionsWithoutASchemaAsksNothing(): void {
 		$this->permissionHandler->expects($this->never())->method('checkPermission');
 
-		$this->assertNull($this->invokePrivateMethod('checkSavePermissions', ['some-uuid', true]));
+		$this->assertNull($this->invokePrivateMethod('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'some-uuid', options: ['_rbac' => true, '_multitenancy' => true])]));
 	}
 
 	// ==================== validateObjectIfRequired() Tests ====================

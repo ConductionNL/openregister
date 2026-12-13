@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskVerbList;
 use OCP\IGroupManager;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -68,6 +69,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 final class TaskInboxServiceCanTest extends TestCase {
 
@@ -120,7 +123,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	private function canThroughTheInbox(Task $task, string $reader): mixed {
 		$this->tasks->method('findInbox')->willReturn([$task]);
 		$this->tasks->method('countInbox')->willReturn(1);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 
 		$page = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: $reader)));
 
@@ -192,7 +195,7 @@ final class TaskInboxServiceCanTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARowReadForSomeoneCarriesCan(): void {
-		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), verbs: $this->verbs);
+		$withVerbs = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), flags: new TaskInboxRowFlags(verbs: $this->verbs));
 		$this->assertArrayNotHasKey('can', $withVerbs->enrich(task: self::task(assignee: 'ann')));
 		$this->assertSame(['unclaim', 'delegate', 'resolve', 'complete'], $withVerbs->enrich(task: self::task(assignee: 'ann'), caller: 'ann')['can']);
 
