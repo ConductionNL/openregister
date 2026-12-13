@@ -1,0 +1,1 @@
+2026-12-13T17:35:08Z learniq stable release: the one open task (publish-and-sign-as-object-actions 5.2) is removing the two deprecated routes one release after the deprecation; only v0.3.x-unstable pre-releases exist (latest 11 Dec), nothing in src/ calls them

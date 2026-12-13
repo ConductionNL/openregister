@@ -347,3 +347,11 @@
 2026-12-13T17:31:46Z cx-7 end audit-excl-n2 filinq#2855 portaliq#4485
 2026-12-13T17:32:48Z cx-2 start
 2026-12-13T17:33:03Z cx-7 end audit-excl-n2 decidiq#3017 hermiq#2370
+2026-12-13T17:34:18Z cx-7 end audit-excl-n2 remaining apps clean
+2026-12-13T17:34:44Z cx-7 end build-buildiq done (+filinq/larpinq/planninq/versioniq done: no open changes)
+2026-12-13T17:35:08Z cx-7 end build-learniq waiting on a stable release
+2026-12-13T17:35:25Z cx-7 build-decidiq waiting (tag build)
+2026-12-13T17:36:14Z cx-7 end build-thematiq #3380 MERGE PLEASE
+2026-12-13T17:37:13Z cx-7 end build-stackiq sized, no PR
+2026-12-13T17:39:28Z cx-1 end ovf-d1 shillinq#3871 MERGE PLEASE
+2026-12-13T17:39:53Z cx-3 start
