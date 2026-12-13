@@ -15433,3 +15433,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:53Z or-unit-U15 frontend: HALTED (lane halt 13 Dec; no WORKER=, no unpushed work, no leases) [skip ci]
 - 2026-12-13T11:55:56Z cov-pw-d5 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T11:58Z or-mod-lander HALTED per LANDER.md halt; no unpushed work, no leases held [skip ci]
+- 2026-12-13T11:58:46Z cov-newman-d1 HALTED (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
