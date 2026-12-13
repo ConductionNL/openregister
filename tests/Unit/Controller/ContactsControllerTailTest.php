@@ -76,4 +76,35 @@ final class ContactsControllerTailTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['matches' => [], 'total' => 0], $response->getData());
 	}
+	/**
+	 * Without a current schema no update right can be asked, so a contacts write answers 403.
+	 *
+	 * @return void
+	 */
+	public function testAContactWriteWithoutASchemaIsRefused(): void {
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('abc-123');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('getObject')->willReturn($object);
+		$objects->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+		$links = $this->createMock(PersonLinkService::class);
+		$links->expects($this->never())->method('linkPerson');
+
+		$controller = ContactsControllerFactory::create(
+			'openregister',
+			$this->createMock(IRequest::class),
+			$this->createMock(ContactService::class),
+			$objects,
+			$this->createMock(ContactMatchingService::class),
+			$this->createMock(DeepLinkRegistryService::class),
+			$this->createMock(IL10N::class),
+			$this->createMock(LoggerInterface::class),
+			$links,
+			$permissions
+		);
+
+		$this->assertSame(403, $controller->create('reg', 'sch', 'oid')->getStatus());
+	}
 }

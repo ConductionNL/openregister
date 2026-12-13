@@ -51,11 +51,12 @@ final class CreateMissingMagicTableIndexesTest extends TestCase {
 	/**
 	 * A step over two tables; the table named in $failing throws.
 	 *
-	 * @param string|null $failing The table whose indexing throws.
+	 * @param string|null $failing  The table whose indexing throws.
+	 * @param bool        $unlisted Whether listing the tables throws.
 	 *
 	 * @return CreateMissingMagicTableIndexes
 	 */
-	private function step(?string $failing = null): CreateMissingMagicTableIndexes {
+	private function step(?string $failing = null, bool $unlisted = false): CreateMissingMagicTableIndexes {
 		$targets = [];
 		foreach (['openregister_table_1_2', 'openregister_table_1_3'] as $table) {
 			$schema = new Schema();
@@ -66,7 +67,11 @@ final class CreateMissingMagicTableIndexesTest extends TestCase {
 		$selection = $this->createMock(MagicTableSelection::class);
 		$selection->method('registers')->willReturn([]);
 		$selection->method('schemas')->willReturn([]);
-		$selection->method('tables')->willReturn($targets);
+		if ($unlisted === true) {
+			$selection->method('tables')->willThrowException(new RuntimeException('registers table missing'));
+		} else {
+			$selection->method('tables')->willReturn($targets);
+		}
 
 		$tables = $this->createMock(ObjectTablesInterface::class);
 		$tables->method('createMissingIndexes')->willReturnCallback(
@@ -127,4 +132,29 @@ final class CreateMissingMagicTableIndexesTest extends TestCase {
 		$this->assertSame(['openregister_table_1_3'], $this->indexed);
 		$this->assertArrayNotHasKey(CreateMissingMagicTableIndexes::DONE_KEY, $this->config);
 	}//end testATableThatFailsLeavesTheWalkToRunAgain()
+
+	/**
+	 * When the object tables cannot be listed, the step warns, indexes nothing and leaves the walk to the
+	 * next upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlistableSetOfTablesIsReportedAndRetried(): void {
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Could not list the object tables: registers table missing');
+
+		$this->step(unlisted: true)->run(output: $output);
+
+		$this->assertSame([], $this->indexed);
+		$this->assertArrayNotHasKey(CreateMissingMagicTableIndexes::DONE_KEY, $this->config);
+	}//end testAnUnlistableSetOfTablesIsReportedAndRetried()
+
+	/**
+	 * The step's name as occ and the admin UI show it.
+	 *
+	 * @return void
+	 */
+	public function testNameDescribesTheStep(): void {
+		$this->assertSame('Create the indexes existing object tables are missing', $this->step()->getName());
+	}//end testNameDescribesTheStep()
 }//end class
