@@ -1,0 +1,59 @@
+# lane	priority	prompt	args	(lower priority number = picked first; a lane is DONE when accounts/done/<lane> exists)
+perf-read	10	app-lanes/prompts/perf-read-d1.md	LANE=perf-read
+perf-create	10	app-lanes/prompts/perf-create-d1.md	LANE=perf-create
+perf-lean	10	app-lanes/prompts/perf-lean-d1.md	LANE=perf-lean
+bench	10	app-lanes/prompts/moved/bench.md	LANE=bench
+measure	15	app-lanes/prompts/measure-d1.md	LANE=measure ONCE-PER-DAY after 06:00Z
+env-launchpad-leads	20	app-lanes/prompts/moved/env-launchpad-leads.md	LANE=env-launchpad-leads
+env-keepiq-build	20	app-lanes/prompts/moved/env-keepiq-build.md	LANE=env-keepiq-build
+env-integriq-feeds	20	app-lanes/prompts/moved/env-integriq-feeds.md	LANE=env-integriq-feeds
+env-stackiq-build	20	app-lanes/prompts/moved/env-stackiq-build.md	LANE=env-stackiq-build
+WSP	20	app-lanes/prompts/moved/WSP.md	LANE=WSP
+FRK	20	app-lanes/prompts/moved/FRK.md	LANE=FRK
+EN	20	app-lanes/prompts/moved/EN.md	LANE=EN
+cov-pw-openregister	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister
+cov-pw-dossiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq
+cov-pw-pipelinq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq
+cov-pw-shillinq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq
+cov-pw-integriq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq
+cov-pw-learniq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq
+cov-pw-portaliq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=portaliq
+cov-pw-humaniq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=humaniq
+cov-pw-thematiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=thematiq
+cov-pw-filinq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=filinq
+cov-pw-decidiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=decidiq
+cov-pw-keepiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=keepiq
+cov-pw-opencatalogi	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=opencatalogi
+cov-pw-buildiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=buildiq
+cov-pw-hermiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=hermiq
+cov-pw-stackiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=stackiq
+cov-pw-launchpad	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=launchpad
+cov-pw-larpinq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=larpinq
+cov-pw-planninq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=planninq
+cov-pw-versioniq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=versioniq
+cov-pw-openregister-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister
+cov-pw-openregister-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister
+cov-pw-dossiq-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq
+cov-pw-dossiq-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq
+cov-pw-pipelinq-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq
+cov-pw-pipelinq-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq
+cov-pw-shillinq-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq
+cov-pw-shillinq-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq
+cov-pw-integriq-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq
+cov-pw-integriq-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq
+cov-pw-learniq-2	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq
+cov-pw-learniq-3	40	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq
+cov-unit-shillinq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=shillinq
+cov-unit-portaliq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=portaliq
+cov-unit-openregister	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=openregister
+cov-unit-dossiq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=dossiq
+cov-unit-pipelinq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=pipelinq
+cov-unit-integriq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=integriq
+cov-unit-learniq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=learniq
+cov-unit-humaniq	50	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=humaniq
+cov-newman-1	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=openregister,decidiq,larpinq
+cov-newman-2	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=dossiq,keepiq,planninq
+cov-newman-3	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=pipelinq,buildiq,versioniq
+cov-newman-4	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=shillinq,hermiq,thematiq
+cov-newman-5	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=integriq,learniq,stackiq
+cov-newman-6	60	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=portaliq,humaniq,filinq,opencatalogi,launchpad

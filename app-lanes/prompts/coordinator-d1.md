@@ -10,3 +10,7 @@ LAPTOP DUTIES NOW IN THE CLOUD (Ruben, 13 Dec 2026: all work runs in cloud lanes
 3. **Measurement requests.** For every 'MEASURE PLEASE <ref>' from a perf-* lane, write '- <UTC> coordinator MEASURE REQUEST <full sha> <apps> [skip ci]'. The checker coordinator session reads the queue.
 4. **Health.** Once per run, flag lanes with no log line for 3 h and no DONE line in one HEALTH line, but only when the set changed.
 Never write benchmark figures on this branch.
+
+## Account health (since 13 Dec 2026, pool model: accounts/ROSTER.md, accounts/WORKER.md)
+5. Once per run, read the last line of every `accounts/heartbeat/<short>.log`. An active account whose last heartbeat is older than 2 hours is OUT: set its ROSTER status to `OUT since <UTC>, back <its weekly reset>` and append one queue line `- <UTC> coordinator ACCOUNT OUT <short> (back <reset>) [skip ci]`. Its lanes need nothing: their pool leases expire and other accounts take them over (only delete `leases/pool-*` files more than 2 h past expiry). When heartbeats resume, set it back to `active` with an `ACCOUNT BACK <short>` line. If fewer than 3 accounts are active, add `NEEDS RUBEN: only <n> worker accounts have tokens`.
+6. Lanes no worker has picked for 3 hours while accounts are active point to a broken lane prompt: name them in one HEALTH line.

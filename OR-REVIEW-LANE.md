@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md) or your lane is coordinator-d1, merge-d1 or departed-prs-d1: push any unpushed work to its own branch, release your leases, append `- <UTC> <lane> HALTED [skip ci]` to COORDINATOR-QUEUE.md, and end. Do not start new work. Your work continues as a lane in accounts/LANES.tsv.
+
 CLOUD ON OTHER APPS (Ruben, 29 Nov 2026 ~17:30 CET; replaces the WIND DOWN note): never take launchpad or thematiq work (local agents finish those). Work the current app of the Order in FINISH-ORDER.md (dossiq first), one app at a time; see FINISH-ORDER.md CLOUD ON OTHER APPS.
 
 # K is the lane number given in your routine prompt; substitute it everywhere below.

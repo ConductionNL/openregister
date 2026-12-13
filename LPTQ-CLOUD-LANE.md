@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md) or your lane is coordinator-d1, merge-d1 or departed-prs-d1: push any unpushed work to its own branch, release your leases, append `- <UTC> <lane> HALTED [skip ci]` to COORDINATOR-QUEUE.md, and end. Do not start new work. Your work continues as a lane in accounts/LANES.tsv.
+
 # LPTQ-CLOUD-LANE.md: cloud lanes that help finish launchpad and thematiq (Ruben, 30 Nov 2026 ~07:00 CET)
 
 Ruben lifted "launchpad and thematiq are local only" for THESE lanes only (account acct2, Ruben prive): a few cloud lanes take the tasks below, so the local agents can finish the rest sooner. Every other cloud lane still never takes launchpad or thematiq work.
