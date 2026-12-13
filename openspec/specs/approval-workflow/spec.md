@@ -39,20 +39,20 @@ converge on one template, and SHALL NOT create a second template, a second
 position, or a new template version.
 
 #### Scenario: The declared key survives a save round-trip
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (x-openregister-approval-chains survives a schema save and re-read byte-identical) with no screen of its own
 - **GIVEN** a schema whose `configuration` declares `x-openregister-approval-chains`
 - **WHEN** the schema is saved and re-read
 - **THEN** the configuration MUST still contain the `x-openregister-approval-chains` key, byte-identical to what was submitted
 
 #### Scenario: Declaring a chain provisions a task template without manual CRUD
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a provisioning rule (a SchemaCreatedEvent / SchemaUpdatedEvent listener upserts a task template with one position per declared approver role); no screen exists yet for task templates
 - **GIVEN** a schema declares `x-openregister-approval-chains` with one chain entry naming two approver roles
 - **WHEN** the schema is saved (create or update)
 - **THEN** a task template MUST exist named by the chain key and bound to the schema
 - **AND** it MUST carry two ordered positions whose candidate groups are the two declared roles, in declaration order
 
 #### Scenario: Re-saving an unchanged schema provisions nothing new
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a provisioning rule (re-saving an unchanged schema creates no second task template or template version); no screen exists yet for task templates
 - **GIVEN** a schema whose declared chain has already been provisioned
 - **WHEN** the schema is saved again with the same declaration
 - **THEN** exactly one template MUST exist for that chain key
@@ -99,7 +99,7 @@ SHALL be unchanged, because leaf apps and UIs match on them.
 - @e2e exclude idempotency of the gate — covered by gate-listener unit tests
 
 #### Scenario: A rejected cycle is closed, preserved, and reopened on the next attempt
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (a rejected task sequence is closed and kept, and the next gated transition opens a new one refused with approval-chain-pending) with no screen of its own
 - **GIVEN** an object whose approval sequence was terminated by a rejection
 - **WHEN** the gated transition is attempted again
 - **THEN** a NEW sequence MUST be provisioned and the attempt MUST be refused with `approval-chain-pending`
@@ -127,19 +127,19 @@ amount SHALL NOT silently re-route a running sequence to a different approver
 a new attempt, not a live re-route.
 
 #### Scenario: Low-amount object routes to the lower tier
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a computation (amountField tier routing provisions one position for finance-clerks at amount 5000) with no screen of its own
 - **GIVEN** a chain spec with tiers `{role: finance-clerks, minAmount: 0}` and `{role: finance-directors, minAmount: 100000}`
 - **WHEN** a gated transition is attempted on an object with `amount = 5000`
 - **THEN** the provisioned sequence MUST have exactly one position, with candidate group `finance-clerks`
 
 #### Scenario: High-amount object routes to the higher tier
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a computation (amountField tier routing provisions one position for finance-directors at amount 250000) with no screen of its own
 - **GIVEN** the same chain spec
 - **WHEN** a gated transition is attempted on an object with `amount = 250000`
 - **THEN** the provisioned sequence MUST have exactly one position, with candidate group `finance-directors`
 
 #### Scenario: The resolved tier is frozen onto the sequence
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (the tier resolved at provisioning is frozen onto the running sequence when the amount changes) with no screen of its own
 - **GIVEN** a running sequence opened under the `finance-clerks` tier
 - **WHEN** the object's amount is changed to a value that would resolve to `finance-directors`
 - **THEN** the running sequence MUST keep its `finance-clerks` position
@@ -168,7 +168,6 @@ still refused, and the reason SHALL say which of the two applied.
 A sequence with no recorded requester SHALL NOT be refused on these grounds.
 
 #### Scenario: Requester cannot decide their own sequence
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a sequence whose requester is `alice`, under a schema declaring the default `separationOfDuties`
 - **AND** `alice` is a member of the position's candidate group
 - **WHEN** `alice` attempts to complete the enabled task with an approving outcome
@@ -176,13 +175,12 @@ A sequence with no recorded requester SHALL NOT be refused on these grounds.
 - **AND** the task MUST remain non-terminal
 
 #### Scenario: A delegate cannot decide on the requester's behalf
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an authorisation rule (a decision with on_behalf_of resolving to the requester is refused on separation-of-duties grounds); no screen exists yet for acting on another user's behalf
 - **GIVEN** the same sequence, and a delegate acting with `on_behalf_of` set to `alice`
 - **WHEN** the delegate attempts to complete the enabled task
 - **THEN** the decision MUST be refused on separation-of-duties grounds
 
 #### Scenario: An opted-out chain permits the requester to decide
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema declaring `separationOfDuties: false` for the chain
 - **WHEN** the requester, who is in the candidate group, completes the enabled task
 - **THEN** the decision MUST be accepted
@@ -263,7 +261,7 @@ change and answered with 202 and the pending change key, and the stored record M
 remain unchanged until approval.
 
 #### Scenario: A clerk changes a supplier's bank account
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (202 with a pending change key on PATCH /api/objects/{register}/{schema}/{id} of a gated iban, old value still served) with no screen of its own
 
 - **GIVEN** the schema `leverancier` with a change gate on `iban` and an approval chain for the group `financieel-beheer`
 - **WHEN** a clerk sends `PATCH /api/objects/crediteuren/leverancier/{id}` with a new `iban`
@@ -271,7 +269,7 @@ remain unchanged until approval.
 - **AND** `GET` on the supplier still returns the old `iban`
 
 #### Scenario: A change to an ungated field goes through
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (200 and the value stored on PATCH /api/objects/{register}/{schema}/{id} of a field outside the change gate) with no screen of its own
 
 - **GIVEN** the same gate on `iban` only
 - **WHEN** the clerk changes the supplier's phone number
@@ -297,7 +295,6 @@ separation of duties, and the system MUST refuse an approval by the submitter or
 anyone acting on the submitter's behalf.
 
 #### Scenario: A clerk tries to approve their own bank account change
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pending `iban` change submitted by a clerk who is also in `financieel-beheer`
 - **WHEN** the clerk approves the task in their inbox
@@ -312,7 +309,6 @@ comment on the audit trail. A second gated write to a record with an open pendin
 change for the same gate MUST be refused with 409.
 
 #### Scenario: A second person approves and the change takes effect
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pending `iban` change submitted by a clerk
 - **WHEN** a colleague in `financieel-beheer` approves it
