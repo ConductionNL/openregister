@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class KernelValueObjectsTest extends TestCase {
 

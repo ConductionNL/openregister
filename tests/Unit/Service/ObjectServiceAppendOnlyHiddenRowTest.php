@@ -167,6 +167,10 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Service\Object\ReadScope
  * @uses \OCA\OpenRegister\Service\SearchPeriod
+ * @uses \OCA\OpenRegister\Service\Object\AccessFlags
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
 class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 

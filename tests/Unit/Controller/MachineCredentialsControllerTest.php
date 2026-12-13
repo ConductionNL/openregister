@@ -62,6 +62,8 @@ use ReflectionMethod;
 #[UsesClass(AuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 class MachineCredentialsControllerTest extends TestCase {
 
 	/** @var array<string, string> User config, keyed "uid/key". */
