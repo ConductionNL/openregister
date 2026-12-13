@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DocumentCopyRun::class)]
 #[UsesClass(DocumentMoveOutcome::class)]
 #[UsesClass(DocumentStoreMoveRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\DocumentMove::class)]
 class DocumentMoveLedgerTest extends TestCase {
 
 	/**
