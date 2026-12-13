@@ -16695,3 +16695,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:22:56Z TAKEN (integriq-n1 overflow, pool cc-7) keepiq translation pass, locales bs sr mk. Lease xrepo-keepiq-l10n-bs-sr-mk. [skip ci]
 - 2026-12-13T20:22:45Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:23:51Z or-unit-U03 complexity (pool cx-7): PR 15658 files SchemaRowCache.php SearchSnippetAttacher.php SearchResultDeclaration.php complexity>5 lines 46/45/45 -> 0/0/0, php share 5.137% -> 5.109% [skip ci]
+- 2026-12-13T20:24Z or-unit-U12 interfacing: HALTED (no WORKER=, lane halted 13 Dec; no unpushed work, no leases held) [skip ci]
