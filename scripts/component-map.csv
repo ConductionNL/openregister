@@ -5834,6 +5834,7 @@ Kernel/Contracts/Core/AuditActor.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditChange.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditFlowHop.php,,Kernel,,,,,Core
 Db/FlowReadCache.php,,Db,,,,,Processes
+Service/Lifecycle/LifecycleEdgeQuestion.php,,Service,,,,,Processes
 Service/Query/ReferencedField.php,,Service,,,,,Core
 Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
 Search/Service/Reporting/WooReportRequest.php,,Search,,,,,Search

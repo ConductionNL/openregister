@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.045151, 0.000589, 0.0], "unit_interfacing": [0.034747, 0.002552, 0.0], "unit_size": [0.034158, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.062835, 0.001075, 0.0], "unit_interfacing": [0.104953, 0.010671, 0.0014], "unit_size": [0.192509, 0.015641, 0.000142]},
+  "php": {"unit_complexity": [0.062831, 0.001075, 0.0], "unit_interfacing": [0.104819, 0.010631, 0.0014], "unit_size": [0.192436, 0.01564, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.018366, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.041929, 0.0, 0.0]}
  },
@@ -6934,8 +6934,9 @@
   "lib/Service/Lifecycle/LifecycleConditionReporting.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "66e1a4593ea6"},
   "lib/Service/Lifecycle/LifecycleDeclarationForms.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 54, "s": [0, 0, 0], "sha": "ccd2f65a5d48"},
   "lib/Service/Lifecycle/LifecycleEdgeList.php": {"c": [47, 0, 0], "i": [31, 0, 0], "lang": "php", "loc": 86, "s": [41, 0, 0], "sha": "3b3af50f0645"},
+  "lib/Service/Lifecycle/LifecycleEdgeQuestion.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 21, "s": [0, 0, 0], "sha": "428607c1fd13"},
   "lib/Service/Lifecycle/LifecycleEdgeResolver.php": {"c": [0, 0, 0], "i": [70, 0, 0], "lang": "php", "loc": 153, "s": [23, 0, 0], "sha": "34cb202df140"},
-  "lib/Service/Lifecycle/LifecycleEdgeVerdicts.php": {"c": [23, 0, 0], "i": [55, 18, 0], "lang": "php", "loc": 101, "s": [89, 0, 0], "sha": "cc0d79287930"},
+  "lib/Service/Lifecycle/LifecycleEdgeVerdicts.php": {"c": [23, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 105, "s": [62, 0, 0], "sha": "8d0634264ddf"},
   "lib/Service/Lifecycle/LifecycleEdgesOptionsCheck.php": {"c": [17, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 48, "s": [17, 0, 0], "sha": "dc7304c51cf5"},
   "lib/Service/Lifecycle/LifecycleEdgesValidator.php": {"c": [42, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 100, "s": [54, 0, 0], "sha": "1e1f3d24c066"},
   "lib/Service/Lifecycle/LifecycleErrorBuilding.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 3, "s": [0, 0, 0], "sha": "f2617ba3b3d4"},
@@ -6985,7 +6986,7 @@
   "lib/Service/Lifecycle/TransitionAttempt.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "3d93dd264293"},
   "lib/Service/Lifecycle/TransitionCommand.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "67bcc5301222"},
   "lib/Service/Lifecycle/TransitionDispatch.php": {"c": [0, 0, 0], "i": [8, 8, 0], "lang": "php", "loc": 8, "s": [0, 0, 0], "sha": "2e4a89bb1413"},
-  "lib/Service/Lifecycle/TransitionEngine.php": {"c": [115, 44, 0], "i": [219, 32, 0], "lang": "php", "loc": 900, "s": [582, 300, 0], "sha": "931d7e35850e"},
+  "lib/Service/Lifecycle/TransitionEngine.php": {"c": [115, 44, 0], "i": [217, 32, 0], "lang": "php", "loc": 905, "s": [582, 300, 0], "sha": "ce4f3b3ee6c3"},
   "lib/Service/Lifecycle/TransitionEventScope.php": {"c": [0, 0, 0], "i": [25, 0, 0], "lang": "php", "loc": 36, "s": [18, 0, 0], "sha": "2f24569179cb"},
   "lib/Service/Lifecycle/TransitionInputPaths.php": {"c": [20, 0, 0], "i": [49, 0, 0], "lang": "php", "loc": 104, "s": [36, 0, 0], "sha": "808814734363"},
   "lib/Service/Lifecycle/TransitionMove.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "c8ea6b143320"},
