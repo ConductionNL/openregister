@@ -52,3 +52,4 @@
 - 2026-12-13T17:53:55Z OVERFLOW integriq/passwork-source (pool cx-3): 1.1 checked, OR broker has no in-place write for a non-OAuth2 secret -> openregister#15609 (spec-only change broker-rewrites-an-injectable-secret-in-place, MERGE PLEASE after review). 2.1 withholdBodies/passHeaders built on app-lane/integriq-n1/passwork-source (4dff3b2), tests running. [skip ci]
 - 2026-12-13T17:59:15Z OVERFLOW integriq/passwork-source (pool cx-3) done for now: openregister#15609 (spec) + integriq#4798 (2.1, 2.2) MERGE PLEASE; rest blocked or FREE (queue NOTE). Lease released. [skip ci]
 - 2026-12-13T18:34:04Z OVERFLOW (integriq-n1, pool cx-7) keepiq portal-handover 3.3 hourly -> keepiq#2180 MERGE PLEASE after #2179. Lease released. [skip ci]
+- 2026-12-13T18:47:49Z OVERFLOW run start (integriq-n1, pool cx-4). Own list empty. START keepiq handover audit-event labels (after #2181), lease xrepo-keepiq-handover-audit-labels, branch app-lane/integriq-n1/handover-audit-labels [skip ci]
