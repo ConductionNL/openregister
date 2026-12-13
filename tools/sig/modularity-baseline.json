@@ -545,6 +545,7 @@
   "lib/Kernel/Contracts/Core/RegisterSchemaCatalogInterface.php",
   "lib/Kernel/Contracts/Core/RegisterSchemaLabelsInterface.php",
   "lib/Kernel/Contracts/Core/RequestSecurityInterface.php",
+  "lib/Kernel/Contracts/Core/ReservedPermissionNames.php",
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityResolverInterface.php",
   "lib/Kernel/Contracts/Core/RetentionSettingsInterface.php",
@@ -1182,7 +1183,6 @@
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
   "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
-  "lib/Service/Rbac/PermissionCatalogue.php",
   "lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/Rbac/RbacChecks.php",
   "lib/Service/Rbac/RbacRegistrar.php",
@@ -1292,7 +1292,7 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 534,
-  "Core": 21560,
+  "Core": 21403,
   "Files": 279,
   "Integrations": 3140,
   "Kernel": 11971,
@@ -1931,6 +1931,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14092,
- "total_loc": 561252,
+ "total_loc": 561426,
  "violation_degree": 0.0039
 }
