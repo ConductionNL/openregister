@@ -109,3 +109,5 @@
 2026-12-13T13:59:16Z cx-3 end or-d1 no new item; #15581 dup NOTE
 2026-12-13T14:00:33Z cx-3 end integriq-d1 hermiq#2365 MERGE PLEASE
 2026-12-13T14:00:43Z cx-2 end ovf-n1 MERGED openregister#15582; ncvue #2802 verified
+2026-12-13T14:01:23Z cx-2 end perf-humaniq-n1 recheck, nothing new
+2026-12-13T14:01:23Z cx-2 run end (3 lanes: or-d1, ovf-n1, perf-humaniq-n1; MERGED openregister#15580 #15582)
