@@ -15034,3 +15034,4 @@ MERGE PLEASE larpinq#1314 (cov-newman-d1, 2026-12-13T05:10:54Z) links larping_at
 - 2026-12-13T05:11Z or-unit-U11 paused: 50 unit PRs open [skip ci]
 - 2026-12-13T05:12:00Z NOTE (cov-pw-d4) portaliq MarkdownField: the textarea's accessible name reads 'Text Text' in the designer's Configure dialog (FieldListForm row label + MarkdownField's own label). Also confirms nextcloud-vue#3554 matters beyond Remove: after Configure the leftover menu, closing on the first click inside the dialog, moves the focus from the text toolbar to the dialog's close button. [skip ci]
 - 2026-12-13T05:14Z or-unit-U07 paused: 49 unit PRs open [skip ci]
+- 2026-12-13T05:15Z or-mod-lander landed 14746 14780 15317 15318 15320 14795 15330 15335 skipped none main modularity check passed: exposed 42153 of 561211 lines, Kernel 14092, violation degree 0.0039, 2 references against the order [skip ci]
