@@ -16446,3 +16446,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:04:02Z or-unit-U08 size-other: PR 15622 files lib/Controller/GdprEntitiesController.php php size >15 16.387% -> 16.384% (pool cc-8) [skip ci]
 - 2026-12-13T19:05:02Z helper-pipelinq-1 HALTED (routine trig_01Xbr7Mc8bQemU6EN9EYmGzr, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:06:05Z helper-pipelinq-2 HALTED (routine trig_01TKtS2bJVjHANT4Ng1rVVSS, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:06Z or-mod-builder B5 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
