@@ -15568,3 +15568,6 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:51Z or-mod-lander HALTED (wave5/LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T13:51:13Z cov-pw-d4 HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T13:54:33Z TAKEN (integriq-d1, pool cx-5) ovf-d1 07:44:29Z FREE hermiq archived-ADDED remainder, slice speech-services + agent-engine-port. Lease xrepo-hermiq-archived-added-reqs-3. [skip ci]
+- 2026-12-13T13:54:07Z bench-d1 MEASURED 0fb15836: results in https://github.com/rubenvdlinde/CommonGroundChecker/blob/coordination/BENCH-RESULTS.md (default run 49111996630, lean run 49112007624; pool bench cx-6) [skip ci]
+- 2026-12-13T13:54:07Z bench-d1 DISPATCHED 86f46594 runs 49118020588 (thematiq, coordinator MEASURE REQUEST 13:43:59Z; pool bench cx-6, fork push works on cx) [skip ci]
+- 2026-12-13T13:54Z or-unit-U15 frontend HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
