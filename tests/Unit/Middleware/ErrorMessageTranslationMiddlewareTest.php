@@ -67,6 +67,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
+					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
 					'Unknown trigger event "%s". The engine fires: %s.' => 'Onbekende triggergebeurtenis "%s". De engine kent: %s.',
@@ -2616,6 +2617,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The administrator refusal ApiCallersController returns as 403 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnApiCallersRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Reading who calls this instance, and editing the version declaration, are administrator actions.'], 403)
+		);
+		$this->assertSame('Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.', $out->getData()['error']);
+	}//end testAnApiCallersRefusalIsTranslated()
+
+	/**
+	 * The API caller, version declaration and vocabulary query refusals (4xx) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheApiCallersAndVocabularyRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Send a "versions" list of version declarations.',
+			'This declaration cannot be served, so it was not stored.',
+			'Reading who calls this instance, and editing the version declaration, are administrator actions.',
+			'Either "schema" and "property", or "scheme", must be given.',
+			'Query parameter "scheme" is required.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheApiCallersAndVocabularyRefusalsAreInEveryCatalogue()
 
 	/**
 	 * A series visibility/chartType or cursor-conflict refusal reads Dutch, with the value it carries (#1904).
