@@ -15432,3 +15432,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:21:15Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; no lease held, no unpushed work [skip ci]
 - 2026-12-13T11:23Z or-unit-U12 HALTED: per UNIT-LANE halt (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:25:41Z integriq-d1 HALTED (no WORKER=; no lease held, no unpushed work) [skip ci]
+- 2026-12-13T11:25Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt (no WORKER=), no leases held, no unpushed work [skip ci]
