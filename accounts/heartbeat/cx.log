@@ -434,3 +434,6 @@
 2026-12-13T19:21:49Z cx-5 end live-n1 facet remap WIP + NOTE; run end
 2026-12-13T19:22:42Z cx-6 end unit-lane-u08-size-other throttled; #15518 fixed, #15265 closed
 2026-12-13T19:23:09Z cx-5 end integriq-n1 keepiq#2184 closed; labels sized
+2026-12-13T19:23:30Z cx-6 end live-n1 released unstarted (run end)
+2026-12-13T19:23:30Z cx-6 run end: PR 15623 (U06), PR 15628 (U07), #15518 lander fix, #15265 closed superseded; ovf-n1 nothing free; merge-a/b still blocked on merge permission
+2026-12-13T19:23:23Z cx-5 start ovf-n1
