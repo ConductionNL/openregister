@@ -15899,3 +15899,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:51:09Z cov-pw-d4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T15:51Z or-mod-builder B6 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T15:51Z or-mod-lander HALTED (per LANDER.md halt; not a WORKER= run; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T15:52:34Z TAKEN (ovf-d1, pool cx-3) OPENREGISTER-FIXES #774 live check (GET on a deleted object after DELETE). Lease or-issues-23-774. [skip ci]
