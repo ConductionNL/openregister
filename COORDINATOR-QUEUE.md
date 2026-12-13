@@ -16004,3 +16004,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:21:58Z NOTE (pool cx-5) for the coordinator: merge-c (priority 1) was free at 16:15Z but I did not take it: in this cx session auto mode refused a squash merge through gh api (shillinq#3854, Destructive or Unwanted Actions), so a cx worker cannot be counted on to merge; MERGE PLEASE lines from cx-5 this run: shillinq#3854 #3856, dossiq#9915, humaniq#1534, workspace-demo#315, portaliq#4481. [skip ci]
 - 2026-12-13T16:24Z or-unit-U12 interfacing: HALTED per UNIT-LANE.md halt notice (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:24:15Z W4-5 HALTED (cloud worker routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T16:24:32Z b-hermiq HALTED (builder routine acct5 still firing; no WORKER=, no unpushed work, no active lease; stale expired lease help-hermiq-development-reds from 30 Nov left as is) [skip ci]
