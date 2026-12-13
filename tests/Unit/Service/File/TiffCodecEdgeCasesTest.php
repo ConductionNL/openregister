@@ -32,6 +32,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TiffCodec::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\TiffLzwDecoder::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffBytes::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageRows::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
 final class TiffCodecEdgeCasesTest extends TestCase {
 
 	/**

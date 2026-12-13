@@ -26,6 +26,7 @@ use RuntimeException;
 
 #[CoversClass(FederatedConfigService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigTransport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigInstallPrepareTest extends TestCase {
 
 	/**

@@ -229,22 +229,42 @@ class ChangeGateListener implements IEventListener {
 	 * @return GatedWrite|null The write to judge.
 	 */
 	private static function gatedWriteOf(Event $event): ?GatedWrite {
-		if ($event instanceof ObjectCreatingEvent && $event->isPropagationStopped() === false) {
+		if ($event->isPropagationStopped() === true) {
+			return null;
+		}
+
+		if ($event instanceof ObjectCreatingEvent) {
 			return new GatedWrite(event: $event, operation: ChangeGateDeclaration::ON_CREATE, written: $event->getObject(), stored: null);
 		}
 
-		if ($event instanceof ObjectUpdatingEvent && $event->isPropagationStopped() === false && $event->getOldObject() !== null) {
-			return new GatedWrite(
-				event: $event,
-				operation: ChangeGateDeclaration::ON_UPDATE,
-				written: $event->getNewObject(),
-				stored: $event->getOldObject()
-			);
+		if ($event instanceof ObjectUpdatingEvent) {
+			return self::updatingWriteOf(event: $event);
 		}
 
 		return null;
 
 	}//end gatedWriteOf()
+
+	/**
+	 * The write a live update event carries, or null when it has no stored object to compare with.
+	 *
+	 * @param ObjectUpdatingEvent $event The update event.
+	 *
+	 * @return GatedWrite|null The write to judge.
+	 */
+	private static function updatingWriteOf(ObjectUpdatingEvent $event): ?GatedWrite {
+		if ($event->getOldObject() === null) {
+			return null;
+		}
+
+		return new GatedWrite(
+			event: $event,
+			operation: ChangeGateDeclaration::ON_UPDATE,
+			written: $event->getNewObject(),
+			stored: $event->getOldObject()
+		);
+
+	}//end updatingWriteOf()
 
 	/**
 	 * Judge the write against each change gate of its schema, in declared order; the first that holds it wins.
@@ -256,19 +276,14 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function gateWrite(GatedWrite $write): void {
-		// The approved change being applied is not held again by its own gate.
-		if (isset(self::$releasing[(string)($write->stored ?? $write->written)->getUuid()]) === true) {
-			return;
-		}
-
-		$changes = self::changedFields(written: $write->written, stored: $write->stored);
+		$changes = self::changesToJudge(write: $write);
 		if ($changes === []) {
 			return;
 		}
 
 		foreach ($this->changeGatesOf(object: $write->written) as $chainKey => $spec) {
 			$gate = ChangeGateDeclaration::fromChain(chain: $spec);
-			if ($gate === null || (string)($spec['transition'] ?? '') !== '') {
+			if (self::isMisconfigured(gate: $gate, spec: $spec) === true) {
 				$this->refuseMisconfigured(event: $write->event, chainKey: $chainKey);
 				return;
 			}
@@ -280,6 +295,35 @@ class ChangeGateListener implements IEventListener {
 		}
 
 	}//end gateWrite()
+
+	/**
+	 * The fields a write changes, or none when it is the approved change being applied.
+	 *
+	 * The approved change being applied is not held again by its own gate.
+	 *
+	 * @param GatedWrite $write The write.
+	 *
+	 * @return array<string, mixed> The changed fields and their new values.
+	 */
+	private static function changesToJudge(GatedWrite $write): array {
+		if (isset(self::$releasing[(string)($write->stored ?? $write->written)->getUuid()]) === true) {
+			return [];
+		}
+
+		return self::changedFields(written: $write->written, stored: $write->stored);
+	}//end changesToJudge()
+
+	/**
+	 * Whether a chain entry declares a change gate it cannot run: no valid gate, or a transition as well.
+	 *
+	 * @param ChangeGateDeclaration|null $gate The gate read from the entry.
+	 * @param array<string, mixed>       $spec The chain entry.
+	 *
+	 * @return bool True when the write must be refused as misconfigured.
+	 */
+	private static function isMisconfigured(?ChangeGateDeclaration $gate, array $spec): bool {
+		return $gate === null || (string)($spec['transition'] ?? '') !== '';
+	}//end isMisconfigured()
 
 	/**
 	 * Whether a gate holds this write: the operation is gated, a gated property changes, and the caller is not exempt.
@@ -506,6 +550,24 @@ class ChangeGateListener implements IEventListener {
 	 * @return array<string, array<string, mixed>> The entries.
 	 */
 	private function changeGatesOf(ObjectEntity $object): array {
+		$gated = [];
+		foreach ($this->approvalChainsOf(object: $object) as $chainKey => $spec) {
+			if (self::isChangeGate(chainKey: $chainKey, spec: $spec) === true) {
+				$gated[$chainKey] = $spec;
+			}
+		}
+
+		return $gated;
+	}//end changeGatesOf()
+
+	/**
+	 * The approval chains the object's schema declares, or none.
+	 *
+	 * @param ObjectEntity $object The written object.
+	 *
+	 * @return array<mixed, mixed> The `x-openregister-approval-chains` entries.
+	 */
+	private function approvalChainsOf(ObjectEntity $object): array {
 		$schema = $this->schemaOf(object: $object);
 		if ($schema === null) {
 			return [];
@@ -516,15 +578,23 @@ class ChangeGateListener implements IEventListener {
 			return [];
 		}
 
-		$gated = [];
-		foreach ($chains as $chainKey => $spec) {
-			if (is_string($chainKey) === true && is_array($spec) === true && ChangeGateDeclaration::declaredIn(chain: $spec) === true) {
-				$gated[$chainKey] = $spec;
-			}
-		}
+		return $chains;
+	}//end approvalChainsOf()
 
-		return $gated;
-	}//end changeGatesOf()
+	/**
+	 * Whether an approval chain entry declares a change gate.
+	 *
+	 * @param mixed $chainKey The chain key.
+	 * @param mixed $spec     The chain entry.
+	 *
+	 * @return bool True for a named entry that declares a change gate.
+	 *
+	 * @phpstan-assert-if-true string $chainKey
+	 * @phpstan-assert-if-true array<string, mixed> $spec
+	 */
+	private static function isChangeGate(mixed $chainKey, mixed $spec): bool {
+		return is_string($chainKey) === true && is_array($spec) === true && ChangeGateDeclaration::declaredIn(chain: $spec) === true;
+	}//end isChangeGate()
 
 	/**
 	 * Apply or discard the pending change a decided approval sequence held.
@@ -573,15 +643,15 @@ class ChangeGateListener implements IEventListener {
 	 * @return array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion}|null
 	 */
 	private function heldChangeOf(TaskSequence $sequence): ?array {
-		$anchor   = (string)$sequence->getAnchorObjectUuid();
-		$chainKey = (string)$sequence->getChainKey();
-		if ($anchor === '' || $chainKey === '' || $sequence->getSchemaId() === null) {
+		if (self::isAnchored(sequence: $sequence) === false) {
 			return null;
 		}
 
-		$schema = $this->sequenceSchema(sequence: $sequence);
-		$spec   = self::changeGateChain(schema: $schema, chainKey: $chainKey);
-		if ($schema === null || $spec === null) {
+		$anchor   = (string)$sequence->getAnchorObjectUuid();
+		$chainKey = (string)$sequence->getChainKey();
+
+		$gate = $this->gateChainOf(sequence: $sequence, chainKey: $chainKey);
+		if ($gate === null) {
 			return null;
 		}
 
@@ -590,8 +660,41 @@ class ChangeGateListener implements IEventListener {
 			return null;
 		}
 
-		return ['schema' => $schema, 'spec' => $spec, 'anchor' => $anchor, 'draft' => $draft];
+		return ['schema' => $gate['schema'], 'spec' => $gate['spec'], 'anchor' => $anchor, 'draft' => $draft];
 	}//end heldChangeOf()
+
+	/**
+	 * The schema a sequence was started for and its change-gate chain entry; null when either is gone.
+	 *
+	 * @param TaskSequence $sequence The closed sequence.
+	 * @param string       $chainKey The sequence's chain.
+	 *
+	 * @return array{schema: Schema, spec: array<string, mixed>}|null
+	 */
+	private function gateChainOf(TaskSequence $sequence, string $chainKey): ?array {
+		$schema = $this->sequenceSchema(sequence: $sequence);
+		if ($schema === null) {
+			return null;
+		}
+
+		$spec = self::changeGateChain(schema: $schema, chainKey: $chainKey);
+		if ($spec === null) {
+			return null;
+		}
+
+		return ['schema' => $schema, 'spec' => $spec];
+	}//end gateChainOf()
+
+	/**
+	 * Whether a sequence names the record, the chain and the schema it decides on.
+	 *
+	 * @param TaskSequence $sequence The closed sequence.
+	 *
+	 * @return bool True when all three are set.
+	 */
+	private static function isAnchored(TaskSequence $sequence): bool {
+		return (string)$sequence->getAnchorObjectUuid() !== '' && (string)$sequence->getChainKey() !== '' && $sequence->getSchemaId() !== null;
+	}//end isAnchored()
 
 	/**
 	 * The schema a sequence was started for, or null when it no longer resolves.
@@ -611,16 +714,12 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * The schema's chain entry under this key when it declares a change gate, else null.
 	 *
-	 * @param Schema|null $schema   The schema.
-	 * @param string      $chainKey The chain.
+	 * @param Schema $schema   The schema.
+	 * @param string $chainKey The chain.
 	 *
 	 * @return array<string, mixed>|null The chain entry.
 	 */
-	private static function changeGateChain(?Schema $schema, string $chainKey): ?array {
-		if ($schema === null) {
-			return null;
-		}
-
+	private static function changeGateChain(Schema $schema, string $chainKey): ?array {
 		$spec = ((($schema->getConfiguration() ?? [])['x-openregister-approval-chains'] ?? [])[$chainKey] ?? null);
 		if (is_array($spec) === false || ChangeGateDeclaration::declaredIn(chain: $spec) === false) {
 			return null;
@@ -797,12 +896,33 @@ class ChangeGateListener implements IEventListener {
 	 * @return array<string, mixed> The changed fields and their new values.
 	 */
 	private static function changedFields(ObjectEntity $written, ?ObjectEntity $stored): array {
-		$new = self::dataOf(object: $written);
-		$old = [];
-		if ($stored !== null) {
-			$old = self::dataOf(object: $stored);
+		return self::fieldDiff(new: self::dataOf(object: $written), old: self::storedDataOf(stored: $stored));
+	}//end changedFields()
+
+	/**
+	 * The stored object's data, or none for a create.
+	 *
+	 * @param ObjectEntity|null $stored The stored object.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private static function storedDataOf(?ObjectEntity $stored): array {
+		if ($stored === null) {
+			return [];
 		}
 
+		return self::dataOf(object: $stored);
+	}//end storedDataOf()
+
+	/**
+	 * The fields that differ between two data sets; a removed field changes to null.
+	 *
+	 * @param array<string, mixed> $new The data as written.
+	 * @param array<string, mixed> $old The data as stored.
+	 *
+	 * @return array<string, mixed> The changed fields and their new values.
+	 */
+	private static function fieldDiff(array $new, array $old): array {
 		$changes = [];
 		foreach ($new as $field => $value) {
 			if (array_key_exists($field, $old) === false || $old[$field] !== $value) {
@@ -815,7 +935,7 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		return $changes;
-	}//end changedFields()
+	}//end fieldDiff()
 
 	/**
 	 * An object's own data, without metadata and identifiers.
