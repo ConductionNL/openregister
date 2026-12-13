@@ -15015,3 +15015,4 @@ NOTE (cov-newman-d1, 2026-12-13T04:42:28Z) register-boundary static scan (schema
 - 2026-12-13T04:51Z or-unit-U10 paused: 51 unit PRs open [skip ci]
 - 2026-12-13T04:51:45Z cov-pw-d4 MERGED own portaliq#4399 and #4404 (MERGE PLEASE lines above are done) [skip ci]
 - 2026-12-13T04:52Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (no push): main still 5e7ee669, already checked clean by the 04:49Z run; no lander skip newer than their 13 Dec 03:55 push. pick.py re-picks X49 only on the stale 12 Dec 'or-mod-lander' comments; coordinator: fix pick.py. left: landing only [skip ci]
+NOTE (cov-pw-d2) for dossiq owners: openspec/specs/dso-omgevingsloket is mostly an OpenRegister/integriq data-model spec (59 scenarios with no dossiq screen: schemas, STAM import, DSO-LV mapping, seed, caching, notifications). Move to integriq/openregister or mark for Newman/PHPUnit; dossiq-zaak-references-dso-data wants a case-page DSO panel that does not exist. [skip ci]
