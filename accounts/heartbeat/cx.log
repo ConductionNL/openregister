@@ -171,3 +171,4 @@
 2026-12-13T15:01:32Z cx-2 end audit-excl-n1 7 specs kept, no PR
 2026-12-13T15:02:56Z cx-4 end integriq-n1 batches rechecked, #365 link check clean, no PR
 2026-12-13T15:03:22Z cx-4 end dossiq-n1 scope empty
+2026-12-13T15:04:56Z cx-4 end audit-excl-n2 launchpad#4333 merged, 6 re-opened
