@@ -87,7 +87,7 @@ on its own. An object without TMLO metadata SHALL be skipped rather than
 failing the batch.
 
 #### Scenario: Batch envelope carries whole MDTO documents
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the content of an exported XML file checked against the vendored MDTO XSD; the browser only sees the download, the envelope and namespaces are not observable in a page
 - **WHEN** two objects with TMLO metadata are exported as a batch
 - **THEN** the envelope element MUST be in openregister's namespace, not MDTO's
 - **AND** it MUST contain one `mdto:MDTO` document per object, each valid against the vendored XSD
