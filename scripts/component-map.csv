@@ -5794,6 +5794,9 @@ Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+BackgroundJob/Support/ImportPreviewJobServices.php,,BackgroundJob,,,,,Configuration
+BackgroundJob/Support/BaseImportJobServices.php,,BackgroundJob,,,,,Configuration
+Service/Import/BaseHistoryWrite.php,,Service,,,,,Configuration
 Kernel/Contracts/Core/AuditActor.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditChange.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditFlowHop.php,,Kernel,,,,,Core
