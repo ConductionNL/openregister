@@ -649,3 +649,4 @@
 2026-12-13T22:18:08Z cx-3 run end: u03 PR 15716, EN DONE, u02 PR 15723, merge-b 3 PRs re-mergeable, merge-c 7 PRs re-mergeable, live-d1/dossiq-n1 waiting, u08 paused
 2026-12-13T22:20:04Z cx-4 end unit-lane-u03-complexity PR 15728 (125 -> 0 lines ccn>5)
 2026-12-13T22:20:15Z cx-7 end unit-lane-u05-frontend pick NONE
+2026-12-13T22:21:49Z cx-5 end or-phpunit-memory PR openregister#15729 (recording builders as stubs: golden test 368 -> 106 MB, trait subset 427 -> 161 MB); waiting on merge + CI

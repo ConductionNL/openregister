@@ -17064,3 +17064,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:20:04Z or-unit-U03 complexity: PR 15728 files lib/Notifications/BackgroundJob/ScheduledNotificationJob.php lib/AppHost/Service/LocalStoreRegistry.php lib/Service/Integration/McpToolClient.php php complexity share above 5 down (unit lines ccn>5: 42 -> 0, 42 -> 0, 41 -> 0) (pool cx-4) [skip ci]
 - 2026-12-13T22:20:45Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-13T22:21:29Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T22:21:49Z cx-5 MERGE PLEASE openregister#15729 (or-phpunit-memory: test-only, recording builder doubles no longer kept per test) [skip ci]
