@@ -1,1 +1,1 @@
-2026-12-13T20:37:10Z cb-1 stack part-built (NC34 installed, openregister composer done, webpack build slow ~15min, learniq built); dashboard spec picked: guardian/coordinator/learner nav scenarios (dashboard.spec lines 135-160); tag format '@e2e dashboard::<slug>'; no tests written yet; use ~/gate/check_e2e_coverage.py --mode report (fetch from ConductionNL/.github hydra-gates/scripts/lib)
+2026-12-13T22:54:20Z cb-8 stack up, no PR: coordinator engagement items are not nav groups (behind Progress landing?); notes in app-lanes/log/cov-pw-learniq-2.md
