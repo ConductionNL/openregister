@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
@@ -52,6 +53,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeVerdict
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -143,12 +147,14 @@ final class CascadeRestoreServiceTest extends TestCase {
 		);
 
 		$this->service = new CascadeRestoreService(
-			auditTrails: $this->auditTrails,
-			objects: $this->objects,
+			store: new CascadeRestoreStore(
+				auditTrails: $this->auditTrails,
+				objects: $this->objects,
+				operations: $this->operations,
+				db: $this->db
+			),
 			authorizer: $this->authorizer,
-			windows: $this->windows,
-			operations: $this->operations,
-			db: $this->db
+			windows: $this->windows
 		);
 	}//end setUp()
 
@@ -418,12 +424,14 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$authorizer->method('resolveSchema')->willReturn(null);
 		$this->authorizer = $authorizer;
 		$this->service = new CascadeRestoreService(
-			auditTrails: $this->auditTrails,
-			objects: $this->objects,
+			store: new CascadeRestoreStore(
+				auditTrails: $this->auditTrails,
+				objects: $this->objects,
+				operations: $this->operations,
+				db: $this->db
+			),
 			authorizer: $authorizer,
-			windows: $this->windows,
-			operations: $this->operations,
-			db: $this->db
+			windows: $this->windows
 		);
 		$this->given(rows: [self::cascadeRow(uuid: 'act-1', schema: 4)], objects: [self::object(uuid: 'act-1', schema: 4, deletedAt: self::DELETED_AT)]);
 

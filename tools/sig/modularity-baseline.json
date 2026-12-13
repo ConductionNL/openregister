@@ -582,6 +582,7 @@
   "lib/Kernel/Contracts/Core/StoredViewQueriesInterface.php",
   "lib/Kernel/Contracts/Core/TablesSchemaRetirementInterface.php",
   "lib/Kernel/Contracts/Core/TenancyInterface.php",
+  "lib/Kernel/Contracts/Core/TextSignatureStoreInterface.php",
   "lib/Kernel/Contracts/Core/ToolCallAuditInterface.php",
   "lib/Kernel/Contracts/Core/ToolInvocation.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
@@ -1173,7 +1174,6 @@
   "lib/Service/Quality/QualityScorerInterface.php",
   "lib/Service/Quality/QualityStatisticsServiceInterface.php",
   "lib/Service/Quality/TextSignature.php",
-  "lib/Service/Quality/TextSignatureStore.php",
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
   "lib/Service/Rbac/AnonymousEnvelope.php",
   "lib/Service/Rbac/AppDeclaredVerbs.php",
@@ -1300,10 +1300,10 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 534,
-  "Core": 21506,
+  "Core": 21469,
   "Files": 283,
-  "Integrations": 3143,
-  "Kernel": 12010,
+  "Integrations": 3148,
+  "Kernel": 12047,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 693,
@@ -1940,7 +1940,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14131,
- "total_loc": 562717,
+ "kernel_loc": 14168,
+ "total_loc": 563800,
  "violation_degree": 0.0039
 }

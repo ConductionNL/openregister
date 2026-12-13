@@ -36,6 +36,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SurveyInvitations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyPlace::class)]
 #[CoversClass(SurveyRecords::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
