@@ -59,7 +59,7 @@ openregister_email_links
 - **AND** the response MUST return HTTP 200 with `{"success": true}`
 
 #### Scenario: Link email that does not exist
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the 404 answer of the link API for a mail id that does not exist; no page offers a non-existent message
 - **GIVEN** a POST request with `mailMessageId: 99999` that does not exist in Nextcloud Mail
 - **WHEN** the system verifies the email
 - **THEN** the API MUST return HTTP 404 with `{"error": "Mail message not found"}`
@@ -234,7 +234,7 @@ openregister_contact_links
 - **AND** this enables the "case history for this person" view in consuming apps
 
 #### Scenario: Contact with multiple object links
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude X-OPENREGISTER-OBJECT vCard properties and the link table; the Contacts app does not show X- properties
 - **GIVEN** contact `jan-de-vries` is already linked to object `abc-123` as applicant
 - **WHEN** the same contact is linked to object `def-456` as co-applicant
 - **THEN** the vCard MUST contain multiple `X-OPENREGISTER-OBJECT` properties
@@ -372,7 +372,7 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the VEVENTs MUST remain in the calendar
 
 #### Scenario: Delete object with contact links
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude cleanup of X-OPENREGISTER-* vCard properties and link rows; the Contacts app does not show X- properties
 - **GIVEN** object `abc-123` has 3 linked contacts
 - **WHEN** the object is deleted
 - **THEN** all 3 records in `openregister_contact_links` MUST be deleted
@@ -380,7 +380,6 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the vCards MUST NOT be deleted
 
 #### Scenario: Delete object with Deck card links
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `abc-123` has 1 linked Deck card
 - **WHEN** the object is deleted
 - **THEN** the record in `openregister_deck_links` MUST be deleted
@@ -388,7 +387,7 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the Deck card MUST NOT be deleted
 
 #### Scenario: Partial cleanup failure does not block deletion
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs one entity-type cleanup to fail (e.g. the Deck API down; fault injection) and checks a log warning
 - **GIVEN** an object with relations across all entity types
 - **WHEN** the cleanup of one entity type fails (e.g., Deck API unavailable)
 - **THEN** cleanup of other entity types MUST still proceed
