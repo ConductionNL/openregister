@@ -35,6 +35,9 @@ use RuntimeException;
  * Which strategy a collision follows: a deleted object, no table, a table hit, a miss and an error.
  */
 #[CoversClass(SyncConflictResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflict::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SyncConflictResolverStrategyForTest extends TestCase {
 
 	/**

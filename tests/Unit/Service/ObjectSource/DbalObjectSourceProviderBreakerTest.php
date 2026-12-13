@@ -28,6 +28,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope
  * @uses   \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalObjectSourceProviderBreakerTest extends TestCase {
 

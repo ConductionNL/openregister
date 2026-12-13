@@ -39,6 +39,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
  * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BrpPersonProviderFamilyMockTest extends TestCase {
 
