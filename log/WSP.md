@@ -1,2 +1,3 @@
 - 2026-12-13T08:24Z coordinator: lane created (WSL on the laptop keeps crashing; this work moved to the cloud). [skip ci]
 - RUNNING 2026-12-13T08:41:44Z
+- 08:45Z progress: CI run 49003979449 read (Workspace usable 1469 vs floor 781; first-paint total 1244 vs 931). Local build: launchpad-main.js 3.08 MB min; biggest nc-vue parts boardLookSheet 316 KB (CSS text), l10n 306 KB (all 37 locales, nl 270 KB), CnAppRoot 190 KB. Archive branches hold only merged dev snapshots (no extra notes). [skip ci]
