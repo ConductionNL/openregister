@@ -169,6 +169,45 @@ class MdtoElementCatalogue {
 	 * @throws RuntimeException When the XSD is missing, unreadable or yields no elements.
 	 */
 	private function parse(): array {
+		$path  = self::xsdPath();
+		$elements = $this->elementsOf(document: self::loadDocument(path: $path));
+		if ($elements === []) {
+			throw new RuntimeException(
+				'The vendored MDTO schema at ' . $path . ' yielded no element declarations. '
+				. 'An empty catalogue would make every mapping valid, so this refuses instead.'
+			);
+		}
+
+		return $elements;
+	}//end parse()
+
+	/**
+	 * The element declarations of every catalogued type in the document.
+	 *
+	 * @param DOMDocument $document The parsed XSD.
+	 *
+	 * @return array<string, bool> Element name mapped to whether it is mandatory.
+	 */
+	private function elementsOf(DOMDocument $document): array {
+		$xpath = new DOMXPath($document);
+		$xpath->registerNamespace('xsd', self::XSD_NS);
+
+		$elements = [];
+		foreach (self::TYPES as $type) {
+			$elements = array_merge($elements, $this->elementsOfType(xpath: $xpath, type: $type));
+		}
+
+		return $elements;
+	}//end elementsOf()
+
+	/**
+	 * The real path of the vendored XSD.
+	 *
+	 * @return string The path.
+	 *
+	 * @throws RuntimeException When the XSD is missing or unreadable.
+	 */
+	private static function xsdPath(): string {
 		$path = realpath(self::XSD_PATH);
 		if ($path === false || is_readable($path) === false) {
 			throw new RuntimeException(
@@ -177,17 +216,31 @@ class MdtoElementCatalogue {
 			);
 		}
 
-		// Read the bytes first, then parse the string.
-		//
-		// `DOMDocument::load()` goes through libxml's external entity loader,
-		// and Nextcloud's `lib/base.php` replaces that loader with one that
-		// returns null. The replacement does not distinguish the primary
-		// document from an entity it references, so `load()` returns false for
-		// a perfectly readable local file the moment the Nextcloud bootstrap is
-		// in the process, reporting "Failed to load external entity because the
-		// resolver function returned null". `loadXML()` on a string never asks
-		// the resolver. Same reason `MdtoXmlGenerator` uses
-		// `schemaValidateSource()` rather than `schemaValidate()`.
+		return $path;
+	}//end xsdPath()
+
+	/**
+	 * The vendored XSD as a parsed document.
+	 *
+	 * Read the bytes first, then parse the string.
+	 *
+	 * `DOMDocument::load()` goes through libxml's external entity loader,
+	 * and Nextcloud's `lib/base.php` replaces that loader with one that
+	 * returns null. The replacement does not distinguish the primary
+	 * document from an entity it references, so `load()` returns false for
+	 * a perfectly readable local file the moment the Nextcloud bootstrap is
+	 * in the process, reporting "Failed to load external entity because the
+	 * resolver function returned null". `loadXML()` on a string never asks
+	 * the resolver. Same reason `MdtoXmlGenerator` uses
+	 * `schemaValidateSource()` rather than `schemaValidate()`.
+	 *
+	 * @param string $path The XSD's real path.
+	 *
+	 * @return DOMDocument The document.
+	 *
+	 * @throws RuntimeException When the XSD cannot be read or parsed.
+	 */
+	private static function loadDocument(string $path): DOMDocument {
 		$source = file_get_contents($path);
 		if ($source === false) {
 			throw new RuntimeException('The vendored MDTO schema at ' . $path . ' could not be read');
@@ -203,21 +256,6 @@ class MdtoElementCatalogue {
 			throw new RuntimeException('The vendored MDTO schema at ' . $path . ' could not be parsed');
 		}
 
-		$xpath = new DOMXPath($document);
-		$xpath->registerNamespace('xsd', self::XSD_NS);
-
-		$elements = [];
-		foreach (self::TYPES as $type) {
-			$elements = array_merge($elements, $this->elementsOfType(xpath: $xpath, type: $type));
-		}
-
-		if ($elements === []) {
-			throw new RuntimeException(
-				'The vendored MDTO schema at ' . $path . ' yielded no element declarations. '
-				. 'An empty catalogue would make every mapping valid, so this refuses instead.'
-			);
-		}
-
-		return $elements;
-	}//end parse()
+		return $document;
+	}//end loadDocument()
 }//end class
