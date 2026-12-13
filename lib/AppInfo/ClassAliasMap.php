@@ -380,17 +380,6 @@ final class ClassAliasMap {
 	}//end isDeclared()
 
 	/**
-	 * Autoload a class, interface or trait of this name, and say whether it is declared now.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return boolean
-	 */
-	private static function load(string $name): bool {
-		return class_exists($name) === true || interface_exists($name) === true || trait_exists($name) === true;
-	}//end load()
-
-	/**
 	 * Alias one class, unless the old name is already taken.
 	 *
 	 * @param string $old The old name.
@@ -403,8 +392,10 @@ final class ClassAliasMap {
 			return;
 		}
 
-		// Loading the new class may alias the old name already (an eager entry waiting for it).
-		if (self::load(name: $new) === true && self::isDeclared(name: $old) === true) {
+		// Loading the new class (class_exists() autoloads interfaces and traits too) may alias the
+		// old name already: an eager entry waiting for it.
+		class_exists($new);
+		if (self::isDeclared(name: $old) === true) {
 			return;
 		}
 
