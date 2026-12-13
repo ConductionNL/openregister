@@ -13,3 +13,4 @@
 2026-12-13T11:39:49Z cx-8 end perf-read PR openregister#15574 (listener pins after #15555), MERGE PLEASE queued
 2026-12-13T11:40:38Z cx-3 end bench idle: no requests; fork push refused on cx
 2026-12-13T11:47:02Z cx-4 start
+2026-12-13T11:50:12Z cx-4 end WSP waiting: profile read (no single launchpad lever >35 ms; core chunk 7883 ~118 ms at DCL); initiator-logging run launchpad 49105913412 dispatched, next run reads it
