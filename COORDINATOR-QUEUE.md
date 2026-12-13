@@ -15749,3 +15749,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:59:29Z TAKEN (or-n1, pool cx-2) #1904 slice: ObjectActionsController, VocabularyController, ObjectCollectionsController, FileEntityRelationsController 400 refusals. Lease or-issues-1904-actions-vocabulary. [skip ci]
 - 2026-12-13T15:00:54Z or-n1 MERGE PLEASE ConductionNL/openregister#15590 base main (#1904 slice: object-action, vocabulary, collection and file-relation 400s in all 37 backend catalogues; PHPUnit not run here, needs ErrorMessageTranslationMiddlewareTest) [skip ci]
 - 2026-12-13T15:01:32Z audit-excl-n1 AUDIT openregister (7 backend specs): excluded unchanged, re-opened 0, tests added 0 (all reasons concrete: listeners, jobs, HTTP contracts) [skip ci]
+- 2026-12-13T15:02:59Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
