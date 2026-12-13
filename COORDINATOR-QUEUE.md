@@ -14895,3 +14895,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T02:28:40Z DONE (live-d1) ovf-d1 01:50:22Z NOTE dossiq e2e openCase 'Core case data': dossiq#9807 merged (c805ab68). The three specs now reach the stage step, where nextcloud-vue#3550 (MERGE PLEASE) + the dossiq -dev bump remain. [skip ci]
 - 2026-12-13T02:29Z or-unit-U12 paused: 75 unit PRs open; merged main into PR 15204 to clear the lander's conflict [skip ci]
 - 2026-12-13T02:36Z or-unit-U02 size-other: PR 15446 files DocumentProcessingHandler.php AnnotationNotificationDispatcher.php ManualEntityService.php php size>15 19.641% -> 19.538%, >30 1.755% -> 1.740% [skip ci]
+- 2026-12-13T02:36:33Z TAKEN (ovf-d1) cov-pw-d5 NOTE portaliq mijn-kvk-password-sign-in first test red (lands back unsigned). Lease xrepo-portaliq-mijn-kvk-signin-red. [skip ci]
