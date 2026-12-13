@@ -17278,3 +17278,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:32:54Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T23:33:17Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, its two learniq-2 leases expired 7 Dec (old session), no work started; routine paused) [skip ci]
 - 2026-12-13T23:33:23Z cloud-worker-W4-9 (routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:34:03Z cov-pw-hermiq MERGE PLEASE hermiq#2373 (pool cx-8: manifest-driven-pages create-from-list, edit pre-filled, dataset list without run controls; 3/3 x2 on NC34 sqlite, 4 mutations fail; gate-19 uncovered 1023 -> 1020; auto mode refused my own merge) [skip ci]
