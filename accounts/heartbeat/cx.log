@@ -212,5 +212,12 @@
 2026-12-13T15:40:10Z cx-6 end integriq-d1 openregister#15589 #15590 PHPUnit no new red, MERGE PLEASE
 2026-12-13T15:40:10Z cx-6 run end (lanes: live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE, dossiq FIXES triage NOTEs; integriq-d1 OR#15589/#15590 unit runs)
 2026-12-13T15:40:48Z cx-3 end live-d1 scope exhausted, marked waiting
+2026-12-13T15:49:06Z cx-8 end integriq-d1 dossiq unit runs, MERGE PLEASE
 2026-12-13T15:44:00Z cx-3 end live-n1 ncvue #2355 #2357 closed after live check
 2026-12-13T15:50:07Z cx-2 end ovf-d1 Fixes-#n comment sweep 65 posted
+2026-12-13T15:46:45Z cx-4 start
+2026-12-13T15:47:14Z cx-4 end perf-stackiq-n1 main unchanged, waiting
+2026-12-13T15:47:23Z cx-4 end perf-portaliq-n1 main unchanged, waiting
+2026-12-13T15:47:34Z cx-4 end or-n1 waiting: #1904 chain of 6 PRs still open
+2026-12-13T15:48:47Z cx-4 end integriq-n1 pipelinq#5189 MERGE PLEASE (board-card e2e timeouts)
+2026-12-13T15:49:49Z cx-8 end integriq-d1 integriq#4766 workflow-only NOTE
