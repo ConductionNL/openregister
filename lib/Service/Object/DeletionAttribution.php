@@ -67,25 +67,7 @@ final class DeletionAttribution {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function deletedMetadata(DeletionTarget $target): array {
-		$user = $this->userSession->getUser();
-		$userId = 'system';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		// The active organisation of the deleting user. Error is caught too, so a missing
-		// database never aborts the delete.
-		$activeOrganisation = null;
-		if ($user !== null) {
-			try {
-				$activeOrganisation = $this->organisationMapper->getActiveOrganisationWithFallback($user->getUID());
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[DeleteObject] Failed to get active organisation during delete',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-			}
-		}
+		[$userId, $activeOrganisation] = $this->deletingUser();
 
 		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.org');
 
@@ -97,6 +79,61 @@ final class DeletionAttribution {
 			'organisation' => $activeOrganisation,
 		];
 
+		return $this->withRecoveryWindow(deletionData: $deletionData, target: $target, deletedAt: $deletedAt);
+	}//end deletedMetadata()
+
+	/**
+	 * The deleting user's id ('system' without a session user) and active organisation.
+	 *
+	 * @return array{0: string, 1: mixed} [userId, activeOrganisation]
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function deletingUser(): array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return ['system', null];
+		}
+
+		$userId = $user->getUID();
+		return [$userId, $this->loggedActiveOrganisation(userId: $userId)];
+	}//end deletingUser()
+
+	/**
+	 * The active organisation of the deleting user, or null when the lookup fails.
+	 *
+	 * Error is caught too, so a missing database never aborts the delete; the failure is logged.
+	 *
+	 * @param string $userId The deleting user's id.
+	 *
+	 * @return mixed The active organisation, or null.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function loggedActiveOrganisation(string $userId): mixed {
+		try {
+			return $this->organisationMapper->getActiveOrganisationWithFallback($userId);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[DeleteObject] Failed to get active organisation during delete',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end loggedActiveOrganisation()
+
+	/**
+	 * The deleted metadata with the stated recovery window added, when a window service is wired.
+	 *
+	 * @param array<string, mixed> $deletionData The deleted metadata so far.
+	 * @param DeletionTarget       $target       The object being deleted.
+	 * @param DateTime             $deletedAt    The moment of the delete.
+	 *
+	 * @return array<string, mixed> The deleted metadata.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function withRecoveryWindow(array $deletionData, DeletionTarget $target, DateTime $deletedAt): array {
 		if ($this->windowService === null) {
 			return $deletionData;
 		}
@@ -108,7 +145,7 @@ final class DeletionAttribution {
 				deletedAt: DateTimeImmutable::createFromMutable($deletedAt)
 			)
 		);
-	}//end deletedMetadata()
+	}//end withRecoveryWindow()
 
 	/**
 	 * When the recovery window of an object of this schema, deleted now, ends.
