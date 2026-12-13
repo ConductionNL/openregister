@@ -213,12 +213,16 @@
 2026-12-13T22:16:54Z cc-7 start
 2026-12-13T22:24:09Z cc-8 start
 2026-12-13T22:35:01Z cc-1 start
+2026-12-13T23:00:21Z cc-1 end cov-pw-dossiq-2 stack built, rig red on existing spec (sandbox), nothing pushed
 2026-12-13T22:38:10Z cc-8 end cov-newman-4 shillinq#3880-#3883 MERGE PLEASE (37 routes success paths)
 2026-12-13T22:42:27Z cc-2 start
 2026-12-13T22:44:37Z cc-2 end or-d1 merged main into 3 dirty #1904 PRs
 2026-12-13T22:48:38Z cc-7 end cov-newman-2 keepiq#2225 + planninq#1612 opened, merges queued
 2026-12-13T22:49:03Z cc-3 start
 2026-12-13T22:49:09Z cc-7 run end after cov-newman-2: next free were or-d1 (ran 22:46, list thin), bench (ran 22:36), merge-a/b (self-merge refused by this sandbox's permission guard, so not taken)
+2026-12-13T23:04:37Z cc-3 end cov-pw-openregister-2 4 scenarios merged #15743
 2026-12-13T22:55:50Z cc-4 start
 2026-12-13T23:03:04Z cc-5 start
 2026-12-13T23:03:51Z cc-5 end ovf-d1 nothing free
+2026-12-13T23:10:13Z cc-6 start
+2026-12-13T23:11:15Z cc-6 end integriq-d1 nothing own, PRs 4791-4794 awaiting merge; did not start coverage lane (stack build exceeds remaining budget)

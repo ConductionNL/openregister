@@ -103,6 +103,7 @@
 2026-12-13T22:47:37Z cb-8 start merge-a
 2026-12-13T22:48:00Z cb-3 end env-conduction-signin-theme waiting (board PR open)
 2026-12-13T22:48:13Z cb-3 start cov-pw-filinq
+2026-12-13T23:04:49Z cb-3 end cov-pw-filinq stack proven, no test written
 2026-12-13T22:48:40Z cb-8 lost race merge-a to cx-4
 2026-12-13T22:49:11Z cb-8 start cov-pw-learniq-2
 2026-12-13T22:54:20Z cb-8 end cov-pw-learniq-2 no PR (nav structure differs from manifest groups)
@@ -110,3 +111,10 @@
 2026-12-13T22:52:50Z cb-4 start
 2026-12-13T22:53:48Z cb-4 end cov-unit-pipelinq only logic-free DTOs left, no change
 2026-12-13T22:59:48Z cb-5 start
+2026-12-13T23:04:04Z cb-1 end cov-pw-launchpad launchpad#4339 4 scenarios
+2026-12-13T23:05:09Z cb-3 start cov-unit-pipelinq
+2026-12-13T23:05:54Z cb-3 end cov-unit-pipelinq done (ceiling, baseline 99.19)
+2026-12-13T23:06:08Z cb-3 start cov-pw-integriq-3
+2026-12-13T23:14:32Z cb-3 end cov-pw-integriq-3 no PR, finding logged
+2026-12-13T23:07:11Z cb-6 start
+2026-12-13T23:14:11Z cb-7 start

@@ -1,1 +1,1 @@
-2026-12-13T22:53:48Z cb-4 checked: every lib file with no test reference is a logic-free readonly DTO/trait/interface (SlaInstant, SlaPause, FieldMatch, PreferenceChoice, NoticeRecipient...); a test could not fail under mutation, baseline 99.19, no pcov; no change
+2026-12-13T23:05:54Z cb-3 finished, pipelinq phpunit at ceiling

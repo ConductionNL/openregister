@@ -1,1 +1,1 @@
-2026-12-13T20:12:55Z cb-4 launchpad#4338 open (merge refused by sandbox, MERGE PLEASE queued); gate-19 covered 2900->2902; stack recipe: see accounts/WORKER.md + ports 8095, PLAYWRIGHT_BROWSERS_PATH symlinks chromium-1243 as 1255, ffmpeg-1011 as 1013
+2026-12-13T23:04:04Z cb-1 launchpad#4339 open (merge denied, MERGE PLEASE queued): 4 announcement card scenarios, mutation-checked, gate-19 covered 2902->2906; stack recipe: npm ci --legacy-peer-deps, port 8095, PLAYWRIGHT_BROWSERS_PATH symlinks 1243 as 1255

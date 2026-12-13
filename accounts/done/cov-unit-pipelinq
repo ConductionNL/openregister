@@ -1,0 +1,1 @@
+2026-12-13T23:05:54Z finished: pipelinq phpunit at baseline 99.19; every lib file with no test reference is a Kernel contract interface (tested once in openregister), a trait covered through its users, or a logic-free setting/DTO class; verified by cb-4 22:53Z and cb-3 2026-12-13T23:05:54Z
