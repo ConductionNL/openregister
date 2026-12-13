@@ -531,3 +531,4 @@
 2026-12-13T20:32:51Z cx-2 start
 2026-12-13T20:34:45Z cx-7 end unit-lane-u01-size-service PR 15668
 2026-12-13T20:34:45Z cx-7 run end: PRs 15656 15658 15663 (U03), 15668 (U01); bench idle; build-thematiq and env-conduction-shell-chrome-theme still waiting; no leases held
+2026-12-13T20:36:14Z cx-8 end unit-lane-u03-complexity PR 15669
