@@ -16280,3 +16280,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:42:54Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T17:41:55Z b-stackiq HALTED (routine 'cloud builder stackiq (acct5)' still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T17:42Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:45:08Z TAKEN (dossiq-n1, pool cx-2) ovf-n1 16:42:28Z FREE dossiq case-type-authoring-extras.spec.ts 'Duplicate lands you on the copy': assert title 'Copy of <type>' + anchor (live). Lease xrepo-dossiq-duplicate-e2e-anchor. [skip ci]
