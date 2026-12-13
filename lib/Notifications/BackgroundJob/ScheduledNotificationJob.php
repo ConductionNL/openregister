@@ -368,7 +368,14 @@ final class ScheduledNotificationJob extends TimedJob {
 	 */
 	private function loadObjects(ScheduledFire $fire): ?array {
 		try {
-			return $this->objectFinder()->findBySchema($fire->schemaId);
+			// A system sweep over every object, so no caller scoping. Under system
+			// cron (CLI) none applies anyway; under webcron or AJAX cron the job runs
+			// inside an anonymous web request, and RBAC/multitenancy hid every row,
+			// so no scheduled notification ever fired there.
+			return $this->objectFinder()->findBySchema(
+				schemaId: $fire->schemaId,
+				filter: ['_rbac' => false, '_multitenancy' => false]
+			);
 		} catch (\Throwable $e) {
 			$message = '[ScheduledNotificationJob] findBySchema(%d, "%s") failed: %s';
 			$this->delivery->logger->warning(sprintf($message, $fire->schema->getId(), $fire->name, $e->getMessage()));

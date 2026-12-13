@@ -192,8 +192,8 @@ final class TermRuleFromObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppliesTo(): void {
-		$organisation = new TermRule('r', TermRule::LIST_ALWAYS, null, []);
-		$request      = new TermRule('r', TermRule::LIST_ALWAYS, null, [], [], 'woo-12');
+		$organisation = new TermRule(['uuid' => 'r', 'list' => TermRule::LIST_ALWAYS]);
+		$request      = new TermRule(['uuid' => 'r', 'list' => TermRule::LIST_ALWAYS, 'requestRef' => 'woo-12']);
 
 		$this->assertTrue($organisation->appliesTo(null));
 		$this->assertTrue($organisation->appliesTo('woo-1'));
@@ -208,8 +208,8 @@ final class TermRuleFromObjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testCovers(): void {
-		$this->assertTrue((new TermRule('r', TermRule::LIST_ALWAYS, null, []))->covers('ORGANISATION'));
-		$person = new TermRule('r', TermRule::LIST_ALWAYS, 'PERSON', []);
+		$this->assertTrue((new TermRule(['uuid' => 'r', 'list' => TermRule::LIST_ALWAYS]))->covers('ORGANISATION'));
+		$person = new TermRule(['uuid' => 'r', 'list' => TermRule::LIST_ALWAYS, 'entityType' => 'PERSON']);
 		$this->assertTrue($person->covers('person'));
 		$this->assertFalse($person->covers('ORGANISATION'));
 	}//end testCovers()

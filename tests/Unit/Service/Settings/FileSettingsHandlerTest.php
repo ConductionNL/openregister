@@ -355,6 +355,23 @@ class FileSettingsHandlerTest extends TestCase {
 	}
 
 	/**
+	 * A handler built without the container cannot check a review default:
+	 * the save is refused and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAReviewDefaultWithoutTheReviewPolicyIsRefused(): void {
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('A review default cannot be checked without the review policy.');
+		$this->handler->updateFileSettingsOnly(['anonymisationReview' => ['ownership' => 'decider']]);
+	}
+
+	/**
 	 * The instance review default is kept, normalised, and an unsound one is refused.
 	 *
 	 * @return void

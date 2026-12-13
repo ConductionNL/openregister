@@ -69,6 +69,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TableDeletionRun
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Exception\LockedException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
 final class WholeTableDeleteHoldsRowsTest extends TestCase {
 

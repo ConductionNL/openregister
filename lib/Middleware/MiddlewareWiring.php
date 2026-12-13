@@ -100,6 +100,10 @@ final class MiddlewareWiring {
 	 * @return void
 	 */
 	private static function registerErrorMappers(IRegistrationContext $context): void {
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class);
+
 		// Register the RateLimitMiddleware to wire SecurityService brute-force
 		// protection into the inbound API auth path (issue #1834). Records
 		// failed Basic/Bearer/session auth on protected endpoints (keyed on
@@ -180,6 +184,11 @@ final class MiddlewareWiring {
 		// instance can be closed without locking out the administrator who
 		// closed it and has to open it again.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\MaintenanceModeMiddleware::class);
+
+		// Register the LeanListenerManifestMiddleware (ADR-015): while the lean
+		// entry point is on, a full-stack request records the object write
+		// listeners so the lean path can tell whether it would miss one.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class);
 
 		// Register the ApiVersionMiddleware (api-as-a-versioned-surface): names
 		// the contract version that answered on every API response, carries the

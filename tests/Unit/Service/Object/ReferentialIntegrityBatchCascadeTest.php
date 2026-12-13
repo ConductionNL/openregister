@@ -237,7 +237,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 						'uuid' => $change->old?->getUuid(),
 						'new' => $change->new,
 						'action' => $change->action,
-						'cascadeContext' => $change->cascadeContext,
+						'cascadeContext' => $change->details->cascadeContext,
 					];
 					$trail = new AuditTrail();
 					$trail->setUuid('audit-' . count($builtRows));
@@ -323,7 +323,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		$this->auditTrailMapper->method('buildEntry')
 			->willReturnCallback(
 				function (AuditedChange $change) use (&$properties) {
-					$properties[] = $change->cascadeContext['property'];
+					$properties[] = $change->details->cascadeContext['property'];
 					$trail = new AuditTrail();
 					$trail->setUuid('audit-' . count($properties));
 					return $trail;
