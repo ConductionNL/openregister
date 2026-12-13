@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "1fd3d88a6942",
+ "generated_on": "bfed36fb592f",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1407,7 +1407,6 @@
   "lib/Service/Task/WriteBack/WriteBackRefusalNotice.php -> lib/Notifications/Service/Notification/TransitionNotice.php",
   "lib/Service/TenantKeyService.php -> lib/Service/TenantKeyRotationInterface.php",
   "lib/Service/TextExtraction/EntityRecognitionBackends.php -> lib/Service/Anonymisation/AnonymiserRequestInterface.php",
-  "lib/Service/TextExtraction/EntityRecognitionBackends.php -> lib/Service/SettingsServiceInterface.php",
   "lib/Service/TmloService.php -> lib/Service/TmloServiceInterface.php",
   "lib/Service/TranslationStores.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Service/UserMigration/PersonalStateMigrator.php -> lib/Search/Db/View.php",

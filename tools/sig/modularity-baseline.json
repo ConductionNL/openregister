@@ -1296,7 +1296,7 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 534,
-  "Core": 21395,
+  "Core": 21396,
   "Files": 279,
   "Integrations": 3143,
   "Kernel": 11981,
@@ -1936,6 +1936,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14102,
- "total_loc": 561710,
+ "total_loc": 561711,
  "violation_degree": 0.0039
 }
