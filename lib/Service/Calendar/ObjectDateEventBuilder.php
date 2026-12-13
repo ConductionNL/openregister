@@ -42,6 +42,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\IURLGenerator;
 use Throwable;
 
 /**
@@ -77,10 +78,12 @@ class ObjectDateEventBuilder {
 	 *
 	 * @param DeadlineDateResolver $deadlines The term-engine date resolver.
 	 * @param AppointmentAttendeeService $attendees The attendee-response store.
+	 * @param IURLGenerator|null $urlGenerator Makes the deep link absolute (RFC 5545 URL is a URI).
 	 */
 	public function __construct(
 		private readonly DeadlineDateResolver $deadlines,
 		private readonly AppointmentAttendeeService $attendees,
+		private readonly ?IURLGenerator $urlGenerator=null,
 	) {
 		$this->writer = new IcalendarWriter();
 	}//end __construct()
@@ -498,12 +501,28 @@ class ObjectDateEventBuilder {
 	/**
 	 * The deep link back to the object in OpenRegister.
 	 *
+	 * Absolute through the URL generator, so a calendar client can open it and
+	 * it carries the instance's public address (overwrite.cli.url, overwritehost
+	 * and overwriteprotocol behind a reverse proxy) and index.php when pretty
+	 * URLs are off. Without a generator (unit tests) the bare path.
+	 *
 	 * @param ObjectEntity $object The object.
 	 * @param int|string $schemaId The schema.
 	 *
-	 * @return string The URL path.
+	 * @return string The URL.
 	 */
 	private function objectUrl(ObjectEntity $object, int|string $schemaId): string {
+		if ($this->urlGenerator !== null) {
+			return $this->urlGenerator->linkToRouteAbsolute(
+				'openregister.ui.objectDetail',
+				[
+					'register' => (string)$object->getRegister(),
+					'schema'   => (string)$schemaId,
+					'id'       => (string)$object->getUuid(),
+				]
+			);
+		}
+
 		return sprintf(
 			'/apps/openregister/objects/%s/%s/%s',
 			(string)$object->getRegister(),
