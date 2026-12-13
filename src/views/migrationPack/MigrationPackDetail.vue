@@ -1202,18 +1202,40 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
 		 */
 		definitionToSave() {
-			if (this.view === 'json') {
-				// The server validates a hand-written definition; send it as
-				// written, with the version raised when the user left it.
-				if (!this.applyJson()) {
-					return null
-				}
-				const definition = JSON.parse(this.jsonText)
-				if (this.versionWillBump) {
-					definition.version = nextVersion(definition.version)
-				}
-				return definition
+			return this.view === 'json'
+				? this.jsonDefinitionToSave()
+				: this.formDefinitionToSave()
+		},
+
+		/**
+		 * The JSON view's definition to save, or null when it does not apply.
+		 * The server validates a hand-written definition; it is sent as
+		 * written, with the version raised when the user left it.
+		 *
+		 * @return {object|null} The definition.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+		 */
+		jsonDefinitionToSave() {
+			if (!this.applyJson()) {
+				return null
 			}
+			const definition = JSON.parse(this.jsonText)
+			if (this.versionWillBump) {
+				definition.version = nextVersion(definition.version)
+			}
+			return definition
+		},
+
+		/**
+		 * The form's definition to save, or null with the draft's problems
+		 * shown. A version the user left is raised.
+		 *
+		 * @return {object|null} The definition.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+		 */
+		formDefinitionToSave() {
 			const problems = validateDraft(this.draft)
 			if (problems.length > 0) {
 				this.saveProblem = {
