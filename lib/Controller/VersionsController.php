@@ -299,9 +299,7 @@ class VersionsController extends Controller {
 		try {
 			$saved = $this->services->promoter->promote(
 				draft: $found->draft,
-				object: $target->object,
-				schema: $target->schema,
-				caller: $target->caller,
+				access: $target->access(),
 				force: filter_var($this->request->getParam('force', false), FILTER_VALIDATE_BOOLEAN)
 			);
 		} catch (NotAuthorizedException $e) {

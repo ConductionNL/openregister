@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -134,7 +135,7 @@ class ManualEntityServiceTest extends TestCase {
 				rootFolder: $this->rootFolder,
 				db: $this->db
 			),
-			logger: $this->logger
+			context: new ManualEntityContext(logger: $this->logger)
 		);
 
 	}//end setUp()
@@ -309,8 +310,7 @@ class ManualEntityServiceTest extends TestCase {
 				matcher: new ChunkTextMatcher()
 			),
 			recording: new ManualEntityRecording(auditTrailMapper: $this->auditMapper, rootFolder: $this->rootFolder, db: $this->db),
-			logger: $this->logger,
-			personCapacity: new PersonCapacity()
+			context: new ManualEntityContext(logger: $this->logger, personCapacity: new PersonCapacity())
 		);
 		$service->addManualEntity(request: new ManualEntityRequest(fileId: 42, value: $value, type: $type, actor: $actor));
 

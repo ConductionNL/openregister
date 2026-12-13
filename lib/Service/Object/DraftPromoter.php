@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -75,9 +74,7 @@ class DraftPromoter {
 	 * Make the draft the published version and delete it.
 	 *
 	 * @param DraftVersion $draft  The draft.
-	 * @param ObjectEntity $object The published object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess  $access The published object, its schema and the calling user.
 	 * @param bool         $force  Promote over conflicts (administrators only).
 	 *
 	 * @return ObjectEntity The saved object.
@@ -90,8 +87,10 @@ class DraftPromoter {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
-	public function promote(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller, bool $force=false): ObjectEntity {
-		$this->requireMayPromote(access: new DraftAccess(object: $object, schema: $schema, caller: $caller), force: $force);
+	public function promote(DraftVersion $draft, DraftAccess $access, bool $force=false): ObjectEntity {
+		$this->requireMayPromote(access: $access, force: $force);
+		$object = $access->object;
+		$schema = $access->schema;
 
 		$live      = self::dataOf(object: $object);
 		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
