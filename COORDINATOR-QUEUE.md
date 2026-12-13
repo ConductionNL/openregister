@@ -15897,3 +15897,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:50:42Z b-decidiq HALTED (routine trig_01KqSwZyeURsSN5RHpbxugWn, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T15:51:09Z cov-pw-d4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T15:51Z or-mod-builder B6 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T15:51Z or-mod-lander HALTED (per LANDER.md halt; not a WORKER= run; no unpushed work, no lease held) [skip ci]
