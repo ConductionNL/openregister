@@ -1,0 +1,1 @@
+2026-12-13T14:42:36Z composer install stalls (>7 min) and no running docker daemon in cc container; phpunit/playwright/newman cannot run
