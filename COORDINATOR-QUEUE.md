@@ -15426,3 +15426,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:12Z or-mod-lander HALTED (LANDER.md halt notice; not a WORKER= run; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T11:13:17Z perf-learniq-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=; no unpushed work, no lease held; open item prewrite-router left unleased) [skip ci]
+- 2026-12-13T11:39:49Z pool perf-read (cx-8) openregister#15574 MERGE PLEASE (main red in tests/Unit/Listener since #15555: listener pins re-recorded for the Tables listener now registered by name, 295 -> 296; old pin checked to hold with only that registration left out; test-only; local checks: php -l, phpcs on the changed test, tests/Unit/Listener 1660 green) [skip ci]
