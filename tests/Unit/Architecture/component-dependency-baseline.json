@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "605bf2e2a289",
+ "generated_on": "bdffb0a1b200",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -816,7 +816,6 @@
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Middleware/ScheduleRefusalMiddleware.php -> lib/AppHost/Scheduling/ScheduleRefusalReportInterface.php",
   "lib/Middleware/SchemaChangeHeaderMiddleware.php -> lib/Db/SchemaChangelog.php",
-  "lib/Notifications/BackgroundJob/ScheduledObjectSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Notifications/Controller/NotificationBroadcastController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Notifications/Controller/NotificationTemplatesController.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Notifications/Controller/ObjectWatchersController.php -> lib/Notifications/Controller/Support/ReadableObject.php",
@@ -1298,7 +1297,6 @@
   "lib/Service/McpDiscoveryService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/MigrationService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Notification/ReferenceLookupServices.php -> lib/Service/Object/SaveObject/RelationCascadeHandler.php",
-  "lib/Service/Notification/ReferencedAddressNotifier.php -> lib/Service/Object/SaveObject/RelationCascadeHandler.php",
   "lib/Service/NotificationsServiceRegistrar.php -> lib/Db/DbRegistrar.php",
   "lib/Service/Object/Correction.php -> lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/CorrectionAuditing.php -> lib/Db/AuditTrailMapperInterface.php",
