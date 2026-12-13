@@ -117,3 +117,5 @@ coordinator	1	app-lanes/prompts/coordinator-d1.md	LANE=coordinator EVERY=55	opus
 merge	1	app-lanes/prompts/merge-d1.md	LANE=merge EVERY=55	opus
 departed-prs	2	app-lanes/prompts/departed-prs-d1.md	LANE=departed-prs EVERY=55	opus
 WSP2	10	app-lanes/prompts/WSP2.md	LANE=WSP2	opus
+env-conduction-signin-board	12	app-lanes/prompts/env-conduction-signin-board.md	LANE=env-conduction-signin-board
+env-conduction-signin-theme	16	app-lanes/prompts/env-conduction-signin-theme.md	LANE=env-conduction-signin-theme

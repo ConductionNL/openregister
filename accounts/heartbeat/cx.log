@@ -115,3 +115,17 @@
 2026-12-13T14:02:36Z cx-3 end live-d1 decidiq#3011 updated
 2026-12-13T14:02:46Z cx-3 run end (5 lane passes: ovf-d1, live-d1 x3, or-d1, integriq-d1; PRs hermiq#2362 #2365, decidiq#3011 all MERGE PLEASE)
 2026-12-13T14:05:59Z cx-4 openregister#15583 MERGE PLEASE (or-n1)
+2026-12-13T14:10:12Z cx-7 start
+2026-12-13T14:10:49Z cx-7 end perf-read waiting on measurement of main 4aec97f6 (no work left until measured)
+2026-12-13T14:12:10Z cx-5 end perf-dossiq-n1 dossiq#9910 MERGE PLEASE
+2026-12-13T14:13:21Z cx-5 end or-d1 sized decidiq tally guard, NOTE
+2026-12-13T14:13:49Z cx-5 end perf-opencatalogi-n1 recheck, nothing new
+2026-12-13T14:14:52Z cx-8 start
+2026-12-13T14:14:57Z cx-7 end ovf-d1 archives pipelinq#5184 thematiq#3362 MERGE PLEASE
+2026-12-13T14:14:38Z cx-5 end perf-stackiq-n1 check, nothing to fix
+2026-12-13T14:15:01Z cx-5 end perf-portaliq-n1 recheck, nothing new
+2026-12-13T14:16:38Z cx-4 end or-n1 openregister#15583 #15585 MERGE PLEASE
+2026-12-13T14:16:53Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
+2026-12-13T14:18:15Z cx-5 end audit-excl-n1 openregister#15584 extended
+2026-12-13T14:19:37Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
+2026-12-13T14:19:37Z cx-5 end run: integriq-d1 (hermiq#2363), ovf-d1 (hermiq#2364), perf-dossiq-n1 (dossiq#9910), or-d1 (decidiq tally guard sized), perf-opencatalogi/stackiq/portaliq rechecks (nothing), audit-excl-n1 (openregister#15584); all MERGE PLEASE, no leases held
