@@ -4323,7 +4323,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Pole \"runAs\" wyzwalacza przychodzącego webhooka wskazuje \"%s\", które nie jest istniejącym kontem użytkownika.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Pole \"runAs\" wyzwalacza harmonogramu wskazuje \"%s\", które nie jest istniejącym kontem użytkownika. Uruchomienie, które nie może ustalić tożsamości, w imieniu której działa, jest odrzucane zamiast rozpoczynane.",
         "The schema \"%s\" has no property \"%s\".": "Schemat \"%s\" nie ma właściwości \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Wyzwalacz webhooka \"%s\" deklaruje odpowiedź, ale przepływ działa asynchronicznie, więc wywołujący nigdy by jej nie otrzymał. Należy ustawić tryb wykonywania przepływu na \"sync\" lub usunąć odpowiedź."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Wyzwalacz webhooka \"%s\" deklaruje odpowiedź, ale przepływ działa asynchronicznie, więc wywołujący nigdy by jej nie otrzymał. Należy ustawić tryb wykonywania przepływu na \"sync\" lub usunąć odpowiedź.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Wyzwalacz obiektu musi wskazywać dokładnie jeden \"%s\". Wyzwalacz bez %s albo nie pasuje do niczego i nigdy się nie uruchamia, albo pasuje do wszystkiego — i oba przypadki pozostają niezauważone.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Filtr \"transition\" to obiekt list: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Pusty obiekt uruchamia przepływ przy każdym przejściu.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Filtr \"transition\" nie ma listy \"%s\"; zawiera: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtruje tylko %s; ten wyzwalacz wskazuje \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" musi być niepustą listą nazw. Pomiń go, aby dopasować każdą wartość.",
+        "\"%s\" holds only non-blank names.": "\"%s\" może zawierać tylko niepuste nazwy.",
+        "An object trigger must name an \"event\" — one of: %s": "Wyzwalacz obiektu musi wskazywać \"event\" — jedno z: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Nieznane zdarzenie wyzwalacza \"%s\". Silnik emituje: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Zakres wyzwalacza obiektu wskazuje jedną \"property\" i jedną skalarną \"value\", na przykład {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Nieprawidłowa wartość \"visibility\" — oczekiwano jednej z: %s",
+        "Invalid chartType — expected one of: %s": "Nieprawidłowa wartość \"chartType\" — oczekiwano jednej z: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor stronicuje według UUID i nie można go łączyć z %s"
     },
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);",
     "plurals": {

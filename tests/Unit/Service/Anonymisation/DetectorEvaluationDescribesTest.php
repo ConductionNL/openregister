@@ -15,12 +15,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
+use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
  */
 final class DetectorEvaluationDescribesTest extends TestCase {
@@ -43,7 +45,7 @@ final class DetectorEvaluationDescribesTest extends TestCase {
 	 * @return DetectorEvaluation
 	 */
 	private static function evaluation(array $detector): DetectorEvaluation {
-		return new DetectorEvaluation('presidio', 'gold-nl', '1', $detector, '2026-10-02T00:00:00+00:00', []);
+		return new DetectorEvaluation(new DetectorMeasurement('presidio', $detector, '2026-10-02T00:00:00+00:00'), 'gold-nl', '1', []);
 	}
 
 	/**

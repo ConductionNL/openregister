@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -108,14 +110,18 @@ class ActiveOrganisationCachingTest extends TestCase {
 
 		// Create service instance with mocked dependencies.
 		$this->organisationService = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$appConfig,
-			$this->groupManager,
-			$userManager,
-			$this->logger
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $appConfig,
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -206,7 +212,8 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->method('get')
 			->willReturnMap([
 				['openregister_active_organisation_bob', null, null],
-				['openregister_active_organisation_timestamp_bob', null, null]
+				['openregister_active_organisation_timestamp_bob', null, null],
+				['user_id', 'bob'],
 			]);
 
 		// Mock: Active organisation UUID from config.
@@ -270,7 +277,8 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->method('get')
 			->willReturnMap([
 				['openregister_active_organisation_charlie', null, $expiredCacheData],
-				['openregister_active_organisation_timestamp_charlie', null, $expiredTime]
+				['openregister_active_organisation_timestamp_charlie', null, $expiredTime],
+				['user_id', 'charlie'],
 			]);
 
 		// Mock: Fresh organisation from config and database.
@@ -478,6 +486,9 @@ class ActiveOrganisationCachingTest extends TestCase {
 			->expects($this->once())
 			->method('setUserValue');
 
+		// Mock: Diana's own login session.
+		$this->session->method('get')->willReturnMap([['user_id', 'diana']]);
+
 		// Mock: Cache invalidation and new cache storage.
 		$this->session
 			->expects($this->atLeastOnce())
@@ -544,5 +555,53 @@ class ActiveOrganisationCachingTest extends TestCase {
 		$this->assertSame(expected: 'org-1', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
 		$this->organisationService->clearCache();
 		$this->assertSame(expected: 'org-2', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+	}
+	/**
+	 * A request acting for a user without their login (an API token) writes nothing to the session.
+	 *
+	 * @return void
+	 */
+	public function testATokenRequestWritesNothingToTheSession(): void {
+		$this->mockUser->method('getUID')->willReturn('erin');
+		$this->userSession->method('getUser')->willReturn($this->mockUser);
+
+		$organisation = new Organisation();
+		$organisation->setUuid('token-org');
+		$organisation->setUsers(['erin']);
+		$this->config->method('getUserValue')->willReturn('token-org');
+		$this->organisationMapper->expects($this->once())->method('findByUuid')->willReturn($organisation);
+		$this->session->method('get')->willReturn(null);
+		$this->session->expects($this->never())->method('set');
+
+		$this->assertSame(expected: 'token-org', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+		$this->assertSame(expected: 'token-org', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
+	}
+
+	/**
+	 * A session that fails when asked whose login it is counts as no login: nothing is written to it.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatCannotTellItsUserGetsNoCopy(): void {
+		$this->mockUser->method('getUID')->willReturn('frank');
+		$this->userSession->method('getUser')->willReturn($this->mockUser);
+
+		$organisation = new Organisation();
+		$organisation->setUuid('closed-session-org');
+		$organisation->setUsers(['frank']);
+		$this->config->method('getUserValue')->willReturn('closed-session-org');
+		$this->organisationMapper->expects($this->once())->method('findByUuid')->willReturn($organisation);
+		$this->session->method('get')->willReturnCallback(
+			static function (string $key): mixed {
+				if ($key === 'user_id') {
+					throw new \RuntimeException('session already closed');
+				}
+
+				return null;
+			}
+		);
+		$this->session->expects($this->never())->method('set');
+
+		$this->assertSame(expected: 'closed-session-org', actual: $this->organisationService->getActiveOrganisation()?->getUuid());
 	}
 }

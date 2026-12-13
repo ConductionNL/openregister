@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class AuditTrailClientSuppliedCauseTest extends TestCase {
 

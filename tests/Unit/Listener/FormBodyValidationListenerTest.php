@@ -201,4 +201,50 @@ class FormBodyValidationListenerTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());
 	}//end testASchemaThatNoLongerExistsIsNotAForm()
+
+	/**
+	 * An unreadable register on a form schema refuses the save.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterRefusesTheSave(): void {
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['fields' => []]]));
+		$this->listener(schemaSlug: 'form', registerSlug: null)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(FormBodyValidationListener::ERROR_CODE, $event->getErrors()['code']);
+		$this->assertSame([], $event->getErrors()['findings']);
+	}//end testAnUnreadableRegisterRefusesTheSave()
+
+	/**
+	 * An unreadable schema in a register that is not `forms` is not a form, so nothing is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaInAnotherRegisterIsLeftAlone(): void {
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['fields' => []]]));
+		$this->listener(schemaSlug: null, registerSlug: 'crm')->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAnUnreadableSchemaInAnotherRegisterIsLeftAlone()
+
+	/**
+	 * A schema that is readable and not `form` settles it: the register is never read.
+	 *
+	 * @return void
+	 */
+	public function testAnotherSchemaDoesNotReadTheRegister(): void {
+		$schema = new Schema();
+		$schema->setSlug('journey');
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->never())->method('find');
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]));
+
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAnotherSchemaDoesNotReadTheRegister()
 }//end class

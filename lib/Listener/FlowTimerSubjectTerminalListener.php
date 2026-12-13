@@ -80,32 +80,12 @@ class FlowTimerSubjectTerminalListener implements IEventListener {
 	public function handle(Event $event): void {
 		try {
 			if ($event instanceof TaskTerminalEvent === true) {
-				$task = $event->getTask();
-				$uuid = (string)$task->getUuid();
-				$reason = sprintf(
-					"Task '%s' reached terminal state '%s' (outcome '%s').",
-					$uuid,
-					(string)$task->getState(),
-					(string)$task->getOutcome()
-				);
-				$cancelled = $this->timers->cancelForSubject(
-					subject: new TimerSubjectRef(type: 'task', uuid: $uuid),
-					change: new TimerChange(reason: $reason, actor: sprintf('task:%s', $uuid))
-				);
-				$this->report(count: $cancelled, subject: 'task ' . $uuid);
+				$this->cancelForTask(event: $event);
 				return;
 			}
 
 			if ($event instanceof FlowRunTerminalEvent === true) {
-				$runUuid = $event->getRunUuid();
-				$cancelled = $this->timers->cancelForRun(
-					runUuid: $runUuid,
-					change: new TimerChange(
-						reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $event->getStatus()),
-						actor: sprintf('flow-run:%s', $runUuid)
-					)
-				);
-				$this->report(count: $cancelled, subject: 'run ' . $event->getRunUuid());
+				$this->cancelForRun(event: $event);
 			}
 		} catch (Throwable $failure) {
 			$this->logger->error(
@@ -114,6 +94,48 @@ class FlowTimerSubjectTerminalListener implements IEventListener {
 			);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Cancel the open timers bound to a task that reached a terminal state.
+	 *
+	 * @param TaskTerminalEvent $event The task's terminal event.
+	 *
+	 * @return void
+	 */
+	private function cancelForTask(TaskTerminalEvent $event): void {
+		$task = $event->getTask();
+		$uuid = (string)$task->getUuid();
+		$reason = sprintf(
+			"Task '%s' reached terminal state '%s' (outcome '%s').",
+			$uuid,
+			(string)$task->getState(),
+			(string)$task->getOutcome()
+		);
+		$cancelled = $this->timers->cancelForSubject(
+			subject: new TimerSubjectRef(type: 'task', uuid: $uuid),
+			change: new TimerChange(reason: $reason, actor: sprintf('task:%s', $uuid))
+		);
+		$this->report(count: $cancelled, subject: 'task ' . $uuid);
+	}//end cancelForTask()
+
+	/**
+	 * Cancel the open timers bound to a flow run that reached a terminal status.
+	 *
+	 * @param FlowRunTerminalEvent $event The run's terminal event.
+	 *
+	 * @return void
+	 */
+	private function cancelForRun(FlowRunTerminalEvent $event): void {
+		$runUuid = $event->getRunUuid();
+		$cancelled = $this->timers->cancelForRun(
+			runUuid: $runUuid,
+			change: new TimerChange(
+				reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $event->getStatus()),
+				actor: sprintf('flow-run:%s', $runUuid)
+			)
+		);
+		$this->report(count: $cancelled, subject: 'run ' . $event->getRunUuid());
+	}//end cancelForRun()
 
 	/**
 	 * Log a non-zero cancellation count.
