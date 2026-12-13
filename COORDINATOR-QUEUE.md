@@ -15096,3 +15096,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T06:08Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (all merge clean with main 8e08ab9ff1, last lander comments 12 Dec 11:33Z already addressed by fix runs up to 05:54Z; pick.py re-flags X49 on stale lander comments), left: lander to merge the four PRs [skip ci]
 - 2026-12-13T06:12Z or-unit-U11 paused: 45 unit PRs open [skip ci]
 - 2026-12-13T06:14Z or-unit-U07 paused: 44 unit PRs open [skip ci]
+- 2026-12-13T06:16:05Z TAKEN (or-d1) cov-pw-d3 05:53:06Z NOTE OpenRegister CaseTokenService::resolve 404 for dossiq cases. DECISION (or-d1): a valid, unexpired, unrevoked token is the grant (as access links), so resolve reads the case with the token's own scope instead of the public group's RBAC; scenario stays. Lease or-d1-openregister-case-token-scope. [skip ci]
