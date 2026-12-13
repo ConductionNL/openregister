@@ -15888,3 +15888,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:46Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
 - 2026-12-13T15:48:23Z TAKEN (integriq-n1, pool cx-4) cov-pw-n4 NOTE pipelinq board-card menu selectOption timeouts. Lease xrepo-pipelinq-board-card-select. [skip ci]
 - 2026-12-13T15:48:47Z MERGE PLEASE ConductionNL/pipelinq#5189 (integriq-n1, pool cx-4; base main; tests only): cov-pw-n4 card-menu selectOption timeouts. Cause: the board's pipeline <select> labels options '<title> (<types>)' (pipelineOptionLabel, #5001), so openBoardCard's selectOption({label: title}) never matched; now selects by option value (pipeline id). Static fix, not run live: a cov-pw-pipelinq run of lead-management 45/46/47 confirms. [skip ci]
+- 2026-12-13T15:49:08Z cov-unit-d3 HALTED (routine trig_0183JNrgiEGGuukA2GCiXSRJ, no WORKER=; nothing unpushed, no lease held) [skip ci]
