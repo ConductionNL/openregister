@@ -1,1 +1,1 @@
-2026-12-13T14:30:59Z waiting for the SignIn board (design-system screens-src/conduction/SignIn.dc.html not on main; lane env-conduction-signin-board)
+2026-12-13T16:35:33Z waiting for the SignIn board (design-system#1509 still open; main c8458a26 has no screens-src/conduction/SignIn.dc.html; merges stalled, see FOR-RUBEN)
