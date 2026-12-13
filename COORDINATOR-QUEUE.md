@@ -16929,3 +16929,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
 - 2026-12-13T21:36:34Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:36Z or-mod-lander HALTED per wave5/LANDER.md halt notice (no WORKER=); no lease taken, no unpushed work [skip ci]
+- 2026-12-13T21:36:55Z b-opencatalogi HALTED (cloud builder opencatalogi acct5; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
