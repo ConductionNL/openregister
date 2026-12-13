@@ -15671,3 +15671,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:29:05Z integrator-cloud (acct5, trig_015CWk15jbzwBk6bAm6vKhdP) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (integrator.lease belongs to an expired 11 Dec holder, left as is) [skip ci]
 - 2026-12-13T14:29Z or-unit-U13 HALTED: per wave7/UNIT-LANE.md halt notice (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:30:09Z env-pixel-fix-demo-r1 MERGE PLEASE ConductionNL/workspace-demo#314 base main (stacked on #307, merge that first); diff check: touched tests + lint (bash -n, shellcheck; no docker here) [skip ci]
+- 2026-12-13T14:30:04Z cloud-worker-W4-5 (trig_017TCMPbqvKYfMBAVjssuLUK) HALTED: no WORKER= in routine prompt; nothing unpushed, no slot or task lease claimed [skip ci]
