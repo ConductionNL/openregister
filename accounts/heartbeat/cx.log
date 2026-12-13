@@ -730,3 +730,16 @@
 2026-12-13T23:41:47Z cx-3 end live-n1 nothing buildable, waiting refreshed
 2026-12-13T23:42:35Z cx-3 end unit-lane-u08-size-other throttled 151
 2026-12-13T23:43:10Z cx-2 end merge-b portaliq#4498 VERIFIED, nothing conflicting
+2026-12-13T23:46:52Z cx-4 start
+2026-12-13T23:49:10Z cx-3 end unit-lane-u01-size-service PR 15765
+2026-12-13T23:49:51Z cx-2 end unit-lane-u03-complexity PR openregister#15766
+2026-12-13T23:51:55Z cx-8 end cov-pw-hermiq hermiq#2373 #2374 (7 scenarios, 1 app bug fixed), MERGE PLEASE
+2026-12-13T23:51:53Z cx-7 end cov-pw-versioniq versioniq#1042-#1045 merged, 19 scenarios (145->164), advisory interval crash fixed
+2026-12-13T23:52:29Z cx-7 run end: bench idle (a67155a3 run 49177666297 still in progress, dispatched by another worker 23:16Z); cov-pw-versioniq MERGED versioniq#1042 #1043 #1044 #1045 (19 scenarios, playwright 145->164, advisory interval crash fixed); no leases held
+2026-12-13T23:52:44Z cx-2 end merge-c VERIFIED learniq#3369 #3371 buildiq#2401
+2026-12-13T23:52:40Z cx-8 run end: bench dispatched a67155a3 (run 49177666297); cov-pw-hermiq hermiq#2373 #2374 MERGE PLEASE (7 scenarios, version-compare app fix); or-n1/live-d1 waiting renewed; lost lease races merge-a, u01, cov-pw-learniq-3
+2026-12-13T23:53:12Z cx-6 start
+2026-12-13T23:53:59Z cx-5 start
+2026-12-13T23:54:45Z cx-5 end build-hermiq nothing buildable, waiting refreshed
+2026-12-13T23:55:23Z cx-5 end build-keepiq nothing buildable, waiting refreshed
+2026-12-13T23:56:00Z cx-3 end unit-lane-u01-size-service PR 15767

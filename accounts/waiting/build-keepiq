@@ -1,1 +1,1 @@
-2026-12-13T21:54:08Z keepiq remainder still blocked on integriq/portaliq/pipelinq changes (cc-7 rechecked: no keepiq openspec/changes commit since 19:40Z)
+2026-12-13T23:55:23Z keepiq remainder blocked: passwork 3.3/3.1 wait on integriq header passthrough (ConnectionCallRequestedEvent still has no headers on integriq main cb53703; passHeaders not on main), 3.2/3.4 in #2187/#2194, handover 2.x on portaliq/pipelinq, rest live/external (cx-5 rechecked)
