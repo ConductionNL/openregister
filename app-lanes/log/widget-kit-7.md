@@ -15,3 +15,4 @@
 - 2026-12-12T22:48:53Z run start (dany, lease app-widget-kit-7). nextcloud-vue#3546 still open (MERGE PLEASE). WIDGET-KIT still DONE; NCVUE/LAUNCHPAD issue batches all landed. OVERFLOW run start
 - 2026-12-12T22:48:53Z START OVERFLOW dossiq procedures-are-configuration-dossiq T10 C13 wording (dossiq-c1 FREE 16:35Z; its t10-tick lease stale since 18:49Z) branch app-lane/widget-kit-7/procedures-t10-c13, lease xrepo-dossiq-procedures-t10-c13
 - 2026-12-12T22:49:52Z MERGED dossiq#9783 (9c05f9c6, main, [skip ci], docs): procedures-are-configuration-dossiq T10 ticked: C13 recorded as the decidiq fallback (REQ-MCD-003) in the five committee class docblocks; bezwaar-lifecycle requirement names RecordLifecycleObserver. php -l only (docblocks). Change still open: T04, T06, T07
+- 2026-12-13T00:46:39Z run start (dany, lease app-widget-kit-7). Previous run (22:48Z) had no END line: its one START (dossiq#9783) merged. WIDGET-KIT still DONE. OVERFLOW run start
