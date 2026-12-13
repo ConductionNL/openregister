@@ -434,11 +434,15 @@
 2026-12-13T19:21:49Z cx-5 end live-n1 facet remap WIP + NOTE; run end
 2026-12-13T19:22:42Z cx-6 end unit-lane-u08-size-other throttled; #15518 fixed, #15265 closed
 2026-12-13T19:23:09Z cx-5 end integriq-n1 keepiq#2184 closed; labels sized
+2026-12-13T19:23:40Z cx-7 end ovf-n1 nothing free, waiting
 2026-12-13T19:23:30Z cx-6 end live-n1 released unstarted (run end)
 2026-12-13T19:23:30Z cx-6 run end: PR 15623 (U06), PR 15628 (U07), #15518 lander fix, #15265 closed superseded; ovf-n1 nothing free; merge-a/b still blocked on merge permission
 2026-12-13T19:23:23Z cx-5 start ovf-n1
 2026-12-13T19:23:44Z cx-5 lost ovf-n1 race to cx-7; start live-n1 (keepiq labels)
+2026-12-13T19:25:47Z cx-1 start
 2026-12-13T19:25:23Z cx-5 end live-n1 keepiq#2186 merged; run end
 2026-12-13T19:25:57Z cx-4 end unit-lane-u03-complexity openregister#15629
 2026-12-13T19:25:57Z cx-4 run end: keepiq#2184 (MERGE PLEASE after #2181; keepiq#2165 duplicate flagged to Ruben), openregister#15618 #15621 #15625 #15629 (unit lanes U04 U05 U01 U03); U06-U15 marked waiting (40 unit PRs open)
 2026-12-13T19:25:49Z cx-5 start live-n1 (facet narrow)
+2026-12-13T19:26:31Z cx-1 end bench idle
+2026-12-13T19:26:14Z cx-5 end live-n1 facet NOTE; run end (dossiq#9923 MERGE PLEASE, keepiq#2186 merged, keepiq#2184 closed)
