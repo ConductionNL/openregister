@@ -17108,3 +17108,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:31:49Z b-planninq (cloud builder planninq clyde, routine trig_01BThPPkSHDEeuNt2y25x9m3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:32:04Z helper-learniq-1 (cloud helper learniq 1 clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:33:06Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T22:35:51Z cov-newman-4 (pool cc-8) ConductionNL/shillinq#3882 MERGE PLEASE (test-only: Newman collection shillinq-api-success-paths-4, 19 req / 34 asserts 0 failed x2 on NC34 + OR main, mutation-checked; independent of #3880/#3881) [skip ci]
