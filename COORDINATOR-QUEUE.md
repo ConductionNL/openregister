@@ -16777,3 +16777,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:41:34Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:41:49Z NOTE (pool cx-8) for the laptop merge: design-system#1509 (SignIn board, MERGE PLEASE 14:31:11Z) and #1510 (notifications boards, MERGE PLEASE 16:24Z) are still open, mergeable_state unstable: the only red check is branch-protection/check-branch (head is not beta/hotfix/*), the same check #1507 (feat/compdiff-specs-conduction) had when it was merged 19:10Z. Lanes env-conduction-signin-theme and env-thematiq-notifications wait on them. [skip ci]
 - 2026-12-13T20:42Z or-unit-U14 HALTED: halt notice in UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T20:52:54Z cc-2 MERGE PLEASE pipelinq#5193 (ICP settings route fix + e2e, cov-pw-pipelinq-2) [skip ci]
