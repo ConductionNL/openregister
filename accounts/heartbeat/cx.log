@@ -41,3 +41,4 @@
 2026-12-13T13:01:21Z cx-4 end bench waiting on runs 49111996630/49112007624; fork push access works now
 2026-12-13T13:01:16Z cx-5 end env-demo-conduction finished: workspace-demo#307 MERGE PLEASE (no Docker boot; coordinator boots locally)
 2026-12-13T13:03:39Z cx-4 end EN ws#306 merged, publish runs dispatched
+2026-12-13T13:03:59Z cx-4 end env-demo-conduction already finished by cx-5 (#307), marked done
