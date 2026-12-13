@@ -135,3 +135,4 @@
 2026-12-13T14:25:31Z cx-6 end dossiq-d1 #9909 merged, waits on nc-vue dev release; widget-kit-7 done
 2026-12-13T14:25:50Z cx-6 run end (4 lanes: bench, perf-lean, merge, dossiq-d1 + widget-kit-7 closed; 12 PRs merged)
 2026-12-13T14:28:07Z cx-7 end env-pixel-fix-launchpad-r1 diagnosis notes only, released for a full run
+2026-12-13T14:30:22Z cx-7 end env-pixel-fix-specs-r1 design-system#1508 MERGE PLEASE (finished)
