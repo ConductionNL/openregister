@@ -94,3 +94,4 @@
 - 2026-12-13T14:13:21Z or-d1 (pool cx-5): own list unchanged (#959 #305 wait on reporters). Sized decidiq proposal tally guard (NOTE queued, FREE; needs a trusted-write scope + live check). No PR. Lease released. [skip ci]
 - 2026-12-13T14:15:55Z or-d1 HALTED (lane halt 13 Dec); routine paused. [skip ci]
 - 2026-12-13T14:24:07Z or-d1 (pool cx-4): own list unchanged; took OPENREGISTER-FIXES batch 16 #1904 (draft/version refusals): openregister#15586 MERGE PLEASE. NEXT #1904: LockHandler owner id, FileRestrictionService, Vocabulary import — trace controllers first. No leases held. [skip ci]
+- 2026-12-13T14:41:56Z or-d1 (pool cx-7): #1904 lock slice -> openregister#15587 MERGE PLEASE. NEXT #1904: FileRestrictionService, Vocabulary import - trace controllers first. No leases held. [skip ci]
