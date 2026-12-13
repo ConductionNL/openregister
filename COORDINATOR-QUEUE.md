@@ -17288,3 +17288,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:36:05Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:36Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing landed, no leases held [skip ci]
 - 2026-12-13T23:36:23Z or-mod-builder B3 (:35, routine trig_01P8vBhjRjWYeq9kF22E6gjb) HALTED (wave5 BUILDER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:41:43Z perf-learniq-d1 learniq#3369 check:strict once: failures outside the diff only (phpcs warnings on untouched lines, phpmd elsewhere, psalm MissingOverrideAttribute on untouched methods); MERGE PLEASE stands [skip ci]
