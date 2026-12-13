@@ -259,6 +259,18 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			$query = new ListQuery(limit: $limit, offset: $offset);
 		}
 
+		return $this->findPage(selection: $selection, query: $query);
+	}//end findAllFlows()
+
+	/**
+	 * One page of the selected flows, newest first.
+	 *
+	 * @param FlowSelection $selection Which flows.
+	 * @param ListQuery     $query     The page size and offset.
+	 *
+	 * @return array<int, Flow> The flows.
+	 */
+	private function findPage(FlowSelection $selection, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
@@ -269,7 +281,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		$this->applySelection(qb: $qb, selection: $selection);
 
 		return $this->findEntities(query: $qb);
-	}//end findAllFlows()
+	}//end findPage()
 
 	/**
 	 * Restrict a query to the selected flows: app, slug and organisation, then enabled.
@@ -319,18 +331,40 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			return;
 		}
 
-		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
 		if ($selection->sharedOnly === true) {
-			if ($admits === []) {
-				$qb->andWhere('1 = 0');
-				return;
-			}
-
-			$qb->andWhere($qb->expr()->orX(...$admits));
-			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
+			$this->applySharedOnly(qb: $qb, viewer: $viewer);
 			return;
 		}
 
+		self::whereAny(qb: $qb, admits: $this->viewerAdmits(qb: $qb, viewer: $viewer));
+	}//end applyViewer()
+
+	/**
+	 * Restrict a query to the flows shared with the caller, leaving out the caller's own.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param FlowViewer    $viewer The caller.
+	 *
+	 * @return void
+	 */
+	private function applySharedOnly(IQueryBuilder $qb, FlowViewer $viewer): void {
+		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
+		self::whereAny(qb: $qb, admits: $admits);
+		if ($admits !== []) {
+			$qb->andWhere($qb->expr()->neq('owner', $qb->createNamedParameter($viewer->uid)));
+		}
+	}//end applySharedOnly()
+
+	/**
+	 * The conditions that admit a flow the caller may see: shared with them, their own, and unowned when they may adopt.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param FlowViewer    $viewer The caller.
+	 *
+	 * @return array<int, mixed> The conditions.
+	 */
+	private function viewerAdmits(IQueryBuilder $qb, FlowViewer $viewer): array {
+		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
 		if ($viewer->uid !== '') {
 			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter($viewer->uid));
 		}
@@ -340,13 +374,25 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			$admits[] = $qb->expr()->eq('owner', $qb->createNamedParameter(''));
 		}
 
+		return $admits;
+	}//end viewerAdmits()
+
+	/**
+	 * Admit the rows any of the conditions admit; no condition admits no row.
+	 *
+	 * @param IQueryBuilder     $qb     The query.
+	 * @param array<int, mixed> $admits The conditions.
+	 *
+	 * @return void
+	 */
+	private static function whereAny(IQueryBuilder $qb, array $admits): void {
 		if ($admits === []) {
 			$qb->andWhere('1 = 0');
 			return;
 		}
 
 		$qb->andWhere($qb->expr()->orX(...$admits));
-	}//end applyViewer()
+	}//end whereAny()
 
 	/**
 	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
@@ -408,16 +454,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	public function findByTrigger(TriggerLookup $lookup): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('trigger', $qb->createNamedParameter($lookup->trigger)))
-			->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
-				)
-			);
+		$qb = $this->enabledWithTrigger(trigger: $lookup->trigger);
 
 		// An empty trigger_register/trigger_schema means "any", so a row matches
 		// when its restriction is null/empty OR equals the subject's. Writing
@@ -447,17 +484,8 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	public function findScheduled(?string $organisation = null): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('trigger', $qb->createNamedParameter(Flow::TRIGGER_SCHEDULE)))
-			->andWhere(
-				$qb->expr()->eq(
-					'enabled',
-					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
-				)
-			)
-			->andWhere($qb->expr()->isNotNull('cron'))
+		$qb = $this->enabledWithTrigger(trigger: Flow::TRIGGER_SCHEDULE);
+		$qb->andWhere($qb->expr()->isNotNull('cron'))
 			->andWhere($qb->expr()->neq('cron', $qb->createNamedParameter('')));
 
 		if ($organisation !== null && $organisation !== '') {
@@ -466,6 +494,28 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		return $this->findEntities(query: $qb);
 	}//end findScheduled()
+
+	/**
+	 * A select of the enabled flows wired to one trigger.
+	 *
+	 * @param string $trigger The catalog trigger id.
+	 *
+	 * @return IQueryBuilder The select, to narrow further.
+	 */
+	private function enabledWithTrigger(string $trigger): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('trigger', $qb->createNamedParameter($trigger)))
+			->andWhere(
+				$qb->expr()->eq(
+					'enabled',
+					$qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)
+				)
+			);
+
+		return $qb;
+	}//end enabledWithTrigger()
 
 	/**
 	 * The flows, enabled or not, whose graph holds a node of one type.
@@ -528,6 +578,17 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)));
 
+		return self::uuidsOf(qb: $qb);
+	}//end findIdsOwnedBy()
+
+	/**
+	 * The uuids a select of the `uuid` column answers.
+	 *
+	 * @param IQueryBuilder $qb The select.
+	 *
+	 * @return array<int, string> The uuids.
+	 */
+	private static function uuidsOf(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$ids = [];
 		while (($row = $result->fetch()) !== false) {
@@ -537,7 +598,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		$result->closeCursor();
 
 		return $ids;
-	}//end findIdsOwnedBy()
+	}//end uuidsOf()
 
 	/**
 	 * Every flow that declares its own retention override.

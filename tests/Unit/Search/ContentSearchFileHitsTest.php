@@ -260,8 +260,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $formatter, $logger),
-			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
-			$fileArm
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new SearchScopeCatalog(catalog: $catalog, logger: $logger), fileHits: $fileArm)
 		);
 	}//end provider()
 
