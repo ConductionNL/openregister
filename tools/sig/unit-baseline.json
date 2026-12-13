@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.045151, 0.000589, 0.0], "unit_interfacing": [0.034747, 0.002552, 0.0], "unit_size": [0.034158, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.043507, 0.000589, 0.0], "unit_interfacing": [0.03474, 0.002552, 0.0], "unit_size": [0.032516, 0.0, 0.0]},
   "php": {"unit_complexity": [0.062381, 0.001075, 0.0], "unit_interfacing": [0.104404, 0.010583, 0.001377], "unit_size": [0.192196, 0.015638, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.018366, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.041929, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.016258, 0.0, 0.0], "unit_interfacing": [0.003451, 0.0, 0.0], "unit_size": [0.040556, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9270,7 +9270,7 @@
   "src/composables/headerListControls.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 29, "s": [0, 0, 0], "sha": "773891bc2238"},
   "src/composables/jsonText.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 8, "s": [0, 0, 0], "sha": "cc5df7c4884b"},
   "src/composables/l10nMethods.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 0, "s": [0, 0, 0], "sha": "a828701e026c"},
-  "src/composables/liveCollectionSubscription.js": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 109, "s": [25, 0, 0], "sha": "28c1194393d5"},
+  "src/composables/liveCollectionSubscription.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 112, "s": [0, 0, 0], "sha": "c300994fc68b"},
   "src/composables/managedConfiguration.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 21, "s": [0, 0, 0], "sha": "d64ab707411d"},
   "src/composables/nextcloudFiles.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 22, "s": [0, 0, 0], "sha": "3108e4e74a8b"},
   "src/composables/objectUsageGuard.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 35, "s": [0, 0, 0], "sha": "5bbf2e729d24"},
@@ -9427,7 +9427,7 @@
   "src/modals/object/MassValidateObjects.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 65, "s": [16, 0, 0], "sha": "6aa67c09c236"},
   "src/modals/object/MergeObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 344, "s": [0, 0, 0], "sha": "b27c92eaf24e"},
   "src/modals/object/MigrationObject.vue": {"c": [7, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 216, "s": [16, 0, 0], "sha": "e31ddaa2dbba"},
-  "src/modals/object/SaveRecordTemplate.vue": {"c": [26, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 75, "s": [22, 0, 0], "sha": "7696d187b3cb"},
+  "src/modals/object/SaveRecordTemplate.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 84, "s": [0, 0, 0], "sha": "b9ba31d5062c"},
   "src/modals/object/SelectedObjectsDialogFrame.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "b57ae9b4ad65"},
   "src/modals/object/TransferMessages.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "86f8778ef58c"},
   "src/modals/object/UploadObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 141, "s": [0, 0, 0], "sha": "6eecd65e9306"},
@@ -9777,7 +9777,7 @@
   "src/views/settings/sections/EdepotHostKeyConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 37, "s": [0, 0, 0], "sha": "b911f32e1807"},
   "src/views/settings/sections/ExportKeysConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 72, "s": [17, 0, 0], "sha": "ba825128839c"},
   "src/views/settings/sections/FederatedTrustConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 96, "s": [0, 0, 0], "sha": "4bf0bd571302"},
-  "src/views/settings/sections/FileConfiguration.vue": {"c": [33, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 212, "s": [16, 0, 0], "sha": "862e0f2bbe92"},
+  "src/views/settings/sections/FileConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 217, "s": [0, 0, 0], "sha": "e8f20c7cf644"},
   "src/views/settings/sections/FlowConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 25, "s": [0, 0, 0], "sha": "df3844fcea7e"},
   "src/views/settings/sections/IntegrationRegistry.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 32, "s": [0, 0, 0], "sha": "7d451bac68ed"},
   "src/views/settings/sections/LabeledSelect.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "ba6375485711"},
