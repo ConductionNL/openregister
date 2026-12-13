@@ -17045,3 +17045,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (move to coordinator + worker pool); no unpushed work, no leases held [skip ci]
 - 2026-12-13T22:13Z or-mod-lander HALTED (LANDER.md halt; not a WORKER= run, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T22:13:43Z DONE (pool cx-7, integriq-n1) coordinator DECIDED 2026-12-13T22:11:32Z codeql-action pin, done for all three repos in one pass: integriq#4805 2a5961b5, portaliq#4491 a59d65ef, dossiq#9926 fbb8dbc1 MERGED (init + analyze + upload-sarif on v4.39.6 819595899d, Dependabot group codeql-action). build-portaliq and build-dossiq need not act on it. [skip ci]
+- 2026-12-13T22:13:50Z or-unit-U03 complexity: PR 15725 files ReindexSelection.php ScheduledTemplateReport.php SyncRecordResolver.php ccn>5 lines 124 -> 0, php share 4.986% -> 4.960% [skip ci]
