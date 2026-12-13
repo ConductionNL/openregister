@@ -13,6 +13,7 @@ use DateTime;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
+use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeState;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
@@ -30,8 +31,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 
 /**
  * Golden test for ScheduledNotificationJob::run().
@@ -52,11 +51,11 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
  * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFire
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery
  * @uses \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources
+ * @uses \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledScanTables
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
@@ -135,7 +134,7 @@ class ScheduledNotificationJobGoldenTest extends TestCase
 
         $job = new ScheduledNotificationJob(
             $this->createMock(ITimeFactory::class),
-            new ScheduledObjectSources(new SchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->schemas($case), tables: $this->objects($case)), new ScheduledFilterEvaluator()),
+            new ScheduledObjectSources(new ScheduledScanTables($this->schemas($case), $this->objects($case)), new ScheduledFilterEvaluator()),
             new ScheduledNotificationDelivery($this->dispatcher(), $this->dedupe(), $this->appConfig($case), $this->logger()),
             $factory
         );

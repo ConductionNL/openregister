@@ -3055,33 +3055,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistObject(array $object, array $options): ObjectEntity
     {
-        $policy = new SavePolicy(
-            silent: $options['silent'],
-            validation: $options['_validation'],
-            failIfExists: $options['failIfExists'],
-            dedupOverride: $options['_dedupOverride']
-        );
-        $actor  = new SaveActor(
-            currentUser: $options['currentUser'],
-            owner: $options['_owner'],
-            unowned: $options['_unowned'],
-            organisation: ($options['_organisation'] ?? null)
-        );
-        $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
-
         return $this->saveHandler->saveObject(
             data: $object,
             options: new ObjectSaveOptions(
-                target: $target,
+                target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
                 uuid: $options['uuid'],
                 uploadedFiles: $options['uploadedFiles'],
-                policy: $policy,
-                actor: $actor
+                policy: self::savePolicyOf(options: $options),
+                actor: self::saveActorOf(options: $options)
             ),
             _rbac: $options['_rbac'],
             _multitenancy: $options['_multitenancy']
         );
     }//end persistObject()
+
+    /**
+     * The save policy carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SavePolicy The policy.
+     */
+    private static function savePolicyOf(array $options): SavePolicy
+    {
+        return new SavePolicy(
+            silent: $options['silent'],
+            validation: $options['_validation'],
+            failIfExists: $options['failIfExists'],
+            dedupOverride: $options['_dedupOverride']
+        );
+    }//end savePolicyOf()
+
+    /**
+     * The acting user, owner and organisation carried in a resolved save-options array.
+     *
+     * @param array<string, mixed> $options The resolved save options.
+     *
+     * @return SaveActor The actor.
+     */
+    private static function saveActorOf(array $options): SaveActor
+    {
+        return new SaveActor(
+            currentUser: $options['currentUser'],
+            owner: $options['_owner'],
+            unowned: $options['_unowned'],
+            organisation: ($options['_organisation'] ?? null)
+        );
+    }//end saveActorOf()
 
     /**
      * The cache invalidator of this service.
@@ -7146,6 +7166,77 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function migrate(ObjectMigration $migration): array
     {
+        $source    = $this->authoriseMigration(migration: $migration);
+        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
+        $report    = $this->removal->migrationHandler->migrateObjects(
+            migration: self::narrowedMigration(migration: $migration, objectIds: $permitted)
+        );
+
+        return $this->reportUnmigratedAsNotFound(
+            report: $report,
+            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
+        );
+    }//end migrate()
+
+    /**
+     * The same migration, moving only the given objects.
+     *
+     * @param ObjectMigration   $migration The requested migration.
+     * @param array<int,string> $objectIds The objects that may move.
+     *
+     * @return ObjectMigration The narrowed migration.
+     */
+    private static function narrowedMigration(ObjectMigration $migration, array $objectIds): ObjectMigration
+    {
+        return new ObjectMigration(
+            source: $migration->source,
+            target: $migration->target,
+            objectIds: $objectIds,
+            mapping: $migration->mapping
+        );
+    }//end narrowedMigration()
+
+    /**
+     * Resolve a migration's source table and refuse it unless the caller may move objects there.
+     *
+     * The caller needs create permission on the target schema, and neither end may be
+     * shared master data the caller's organisation only consumes: a move removes rows
+     * from the source and writes rows into the target.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return RegisterSchema The source register and schema.
+     *
+     * @throws OcpDoesNotExistException If register or schema not found.
+     * @throws NotAuthorizedException If the caller may not create objects in the target schema.
+     * @throws SharedMasterDataWriteException If the caller's organisation only consumes the source or target.
+     */
+    private function authoriseMigration(ObjectMigration $migration): RegisterSchema
+    {
+        [$source, $targetSchema] = $this->migrationEnds(migration: $migration);
+
+        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
+
+        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
+        $this->rejectSharedMasterDataDelete(
+            registerId: $this->migrationTargetRegisterId(migration: $migration),
+            schemaId: $targetSchema->getId()
+        );
+
+        return $source;
+    }//end authoriseMigration()
+
+    /**
+     * A migration's source table and target schema.
+     *
+     * @param ObjectMigration $migration The migration.
+     *
+     * @return array{0: RegisterSchema, 1: Schema} The source and the target schema.
+     *
+     * @throws OcpDoesNotExistException If either does not resolve.
+     */
+    private function migrationEnds(ObjectMigration $migration): array
+    {
         $source       = $this->migrationSource(ref: $migration->source);
         $targetSchema = $this->utilityHandler->normalizeEntity(
             entity: $migration->target->schema,
@@ -7156,30 +7247,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new OcpDoesNotExistException('One or more registers/schemas not found');
         }
 
-        $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
-
-        // A move removes rows from the source and writes rows into the target.
-        $this->rejectSharedMasterDataDelete(registerId: $source->register->getId(), schemaId: $source->schema->getId());
-        $this->rejectSharedMasterDataDelete(
-            registerId: $this->migrationTargetRegisterId(migration: $migration),
-            schemaId: $targetSchema->getId()
-        );
-
-        $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
-        $report    = $this->removal->migrationHandler->migrateObjects(
-            migration: new ObjectMigration(
-                source: $migration->source,
-                target: $migration->target,
-                objectIds: $permitted,
-                mapping: $migration->mapping
-            )
-        );
-
-        return $this->reportUnmigratedAsNotFound(
-            report: $report,
-            objectIds: array_values(array_diff(array_map('strval', $migration->objectIds), $permitted))
-        );
-    }//end migrate()
+        return [$source, $targetSchema];
+    }//end migrationEnds()
 
     /**
      * The id of a migration's target register; null when it does not resolve.
