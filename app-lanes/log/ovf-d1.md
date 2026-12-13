@@ -117,3 +117,4 @@
 - 2026-12-13T18:56:42Z OVERFLOW (ovf-d1, pool cc-4): nothing free (batches worked/leased, decisions 1/2/12 done, pw-local-4 items done). No PR. Lease released. [skip ci]
 - 2026-12-13T19:11:36Z MERGED hermiq#2366 (909364a3, coordinator merge, main): invokeTool routed tools never throw, REQ-NCNAT-001. Drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T21:26:39Z launchpad#4320 closed unmerged by the coordinator: superseded by launchpad#4323 #4326 (main re-anchored the same runtime-shell scenarios). Nothing left. [skip ci]
+- 2026-12-13T23:03:51Z OVERFLOW (ovf-d1, pool cc-5): nothing free (issue batches worked/leased, decisions done, pw-local-4 items done). No PR. Lease released. [skip ci]
