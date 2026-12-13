@@ -15711,3 +15711,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:45:42Z audit-excl-n2 AUDIT learniq (pass 9, pool cx-3): excluded 776 -> 756, re-opened 20, tests added 0 (learniq#3359 #3360 #3361 merged) [skip ci]
 - 2026-12-13T14:45:27Z env-pixel-fix-pipelinq-r1 MERGE PLEASE ConductionNL/pipelinq#5185 base main; diff check: touched tests + lint (phpunit/vitest/eslint/phpcs/check:manifest green; sidebar-button finding not fixed: belongs in nextcloud-vue CnAppNav) [skip ci]
 - 2026-12-13T14:46:13Z live-dossiq-1 HALTED [skip ci] (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; no leases or unpushed work held)
+- 2026-12-13T14:43:43Z live-thematiq-1 (acct5, trig_018jq7Lc8MzqU9NQ2RY4XXyN) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held; own routine paused (enabled:false) per accounts/HALT-2026-12-13.md [skip ci]
