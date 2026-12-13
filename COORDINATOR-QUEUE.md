@@ -16666,3 +16666,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:12:08Z helper-pipelinq-3 HALTED (HELPER-LANE.md halt notice; routine trig_011AU5PR74W1fjnZKuTcYDsv has no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T20:13Z or-mod-lander HALTED per LANDER.md halt (no WORKER=); no unpushed work, no lease held [skip ci]
 - 2026-12-13T20:13:11Z helper-portaliq-3 (cloud helper portaliq 3 clyde, routine trig_01UD7rieHngak3JrS5UpwufQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:14:55Z or-unit-U08 paused: 66 unit PRs open [skip ci]
