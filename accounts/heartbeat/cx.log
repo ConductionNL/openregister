@@ -698,3 +698,4 @@
 2026-12-13T23:10:50Z cx-7 end bench idle (no MEASURE lines)
 2026-12-13T23:10:27Z cx-2 end cov-newman-5 integriq#4816 #4817, openregister#15741, learniq#3368 (all MERGE PLEASE, own merge refused)
 2026-12-13T23:11:22Z cx-2 run end (~40 min): modularity-builder-b3 X94 nothing to fix; cov-newman-5 integriq#4816 #4817, openregister#15741, learniq#3368 (all MERGE PLEASE, own merges refused by auto mode); no leases held
+2026-12-13T23:12:57Z cx-4 end unit-lane-u03-complexity PR openregister#15748
