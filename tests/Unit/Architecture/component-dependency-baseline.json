@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "803eac43e999",
+ "generated_on": "51e1e173c1ba",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1218,9 +1218,6 @@
   "lib/Service/ExportService.php -> lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/ExportService.php -> lib/Service/Rbac/RevealingProcess.php",
   "lib/Service/ExportService.php -> lib/Service/SchemaProperty.php",
-  "lib/Service/FederationShareService.php -> lib/Service/Federation/ShareCreatorCheck.php",
-  "lib/Service/FederationShareService.php -> lib/Service/Federation/ShareGrantor.php",
-  "lib/Service/FederationShareService.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Service/File/CreateFileHandler.php -> lib/Service/File/FolderManagementHandler.php",
   "lib/Service/File/CreateFileSources.php -> lib/Service/File/FolderManagementHandler.php",
   "lib/Service/File/FileFolderHandlers.php -> lib/Service/File/FolderManagementHandler.php",
