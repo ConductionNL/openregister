@@ -2710,6 +2710,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/BreakGlassHistory[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/BreakGlassPeople[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassPolicy[.]php$'
