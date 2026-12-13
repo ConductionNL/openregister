@@ -189,7 +189,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private function sweepTargets(DateTimeImmutable $now): \Generator {
-		foreach ($this->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registers->findAll(_multitenancy: false) as $register) {
 			if (($register instanceof Register) === false) {
 				continue;
 			}

@@ -25,6 +25,11 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 /**
  * What RegisterMapper::findListed() is asked: which page of which registers, under which filter.
  *
+ * The parameter of {@see RegisterMapperInterface::findListed()}, so callers in any area
+ * build it: a plain value object over {@see ListQuery}, counted to Kernel with the port.
+ * A read that needs a page, raw search conditions or search parameters asks through it;
+ * {@see RegisterMapperInterface::findAll()} takes only column filters and the organisation flag.
+ *
  * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
  */
 final readonly class RegisterListing {

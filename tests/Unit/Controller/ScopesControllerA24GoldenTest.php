@@ -223,7 +223,7 @@ class ScopesControllerA24GoldenTest extends TestCase {
 
 	public function testEmptyFiltersListEverythingWithRbacOff(): void {
 		$this->signIn(['admin']);
-		$this->registers->expects($this->once())->method('findAll')->with(null, null, [], [], [], false)->willReturn([]);
+		$this->registers->expects($this->once())->method('findAll')->with([], true)->willReturn([]);
 		$this->schemas->expects($this->once())->method('findAll')->willReturn([]);
 
 		$this->assertSame([], $this->controller->index('', '')->getData()['scopes']);

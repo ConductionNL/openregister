@@ -4607,6 +4607,7 @@ Controller/OperationsQueryController.php,,Controller,,,,,Core
 Search/Service/GraphQL/BoundedRun.php,,Search,,,,,Search
 Service/GraphQL/AdminQueryRunner.php,,Service,,,,,Search
 Service/GraphQL/AdminQueryAudit.php,,Service,,,,,Core
+Service/GraphQL/AdminQueryRequest.php,,Service,,,,,Core
 Service/GraphQL/AdminQueryExport.php,,Service,,,,,Core
 Exception/ReadOnlyQueryException.php,,Exception,,,,,Kernel
 Exception/NoTabularResultException.php,,Exception,,,,,Kernel
@@ -5883,7 +5884,7 @@ Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
-Db/RegisterListing.php,,Db,,,,,Core
+Db/RegisterListing.php,,Db,,,,,Kernel
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Service/File/PdfImageDecoder.php,,Service,,,,,Core
 Service/File/PdfImageUnreadableException.php,,Service,,,,,Core

@@ -917,39 +917,24 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	}//end registersOfChunk()
 
 	/**
-	 * Find all registers, files: with optional extension for statistics
+	 * Find all registers, optionally narrowed by column filters.
 	 *
-	 * @param int|null $limit The limit of the results
-	 * @param int|null $offset The offset of the results
-	 * @param array|null $filters The filters to apply
-	 * @param array|null $searchConditions Array of search conditions
-	 * @param array|null $searchParams Array of search parameters
-	 * @param bool $_rbac Whether to apply RBAC permission checks (default: true)
-	 * @param bool $_multitenancy Whether to apply multi-tenancy filtering (default: true)
+	 * A page, raw search conditions or search parameters go through {@see self::findListed()}.
+	 *
+	 * @param array|null $filters       The column filters to apply.
+	 * @param bool       $_multitenancy Whether to apply multi-tenancy filtering (default: true).
 	 *
 	 * @return Register[]
 	 *
 	 * @psalm-return                                list<\OCA\OpenRegister\Db\Register>
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_rbac is kept for the interface; it never narrowed the list.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag controls the organisation filter.
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	public function findAll(
-		int|null $limit = null,
-		int|null $offset = null,
-		array|null $filters = [],
-		array|null $searchConditions = [],
-		array|null $searchParams = [],
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
-		// $_rbac does not narrow a register list: registers are filtered by organisation only.
+	public function findAll(array|null $filters=[], bool $_multitenancy=true): array {
 		return $this->findListed(
 			listing: new RegisterListing(
-				query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: ($offset ?? 0), filters: ($filters ?? [])),
-				searchConditions: ($searchConditions ?? []),
-				searchParams: ($searchParams ?? []),
+				query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0, filters: ($filters ?? [])),
 				multitenancy: $_multitenancy
 			)
 		);

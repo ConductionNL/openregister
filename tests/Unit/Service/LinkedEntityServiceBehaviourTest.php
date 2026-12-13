@@ -249,7 +249,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 		$register = new Register();
 		$register->setNotes(['n-1']);
 		$this->registerMapper->method('findAll')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, ?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
+			fn (?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
 		);
 		$this->registerMapper->expects($this->once())->method('update')->with($this->identicalTo($register));
 		$service = $this->service();

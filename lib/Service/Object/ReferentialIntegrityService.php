@@ -876,7 +876,7 @@ class ReferentialIntegrityService {
 	 */
 	private function registersById(): array {
 		$registers = [];
-		foreach ($this->index->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->index->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(string)$register->getId()] = $register;
 		}
 

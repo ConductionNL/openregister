@@ -158,7 +158,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 * @return int|null The register id, or null when none lists it.
 	 */
 	private function registerHolding(int $schemaId): ?int {
-		foreach ($this->catalog->registers()->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
 			$schemas = array_map('strval', ($register->getSchemas() ?? []));
 			if (in_array((string)$schemaId, $schemas, true) === true) {
 				return (int)$register->getId();

@@ -114,7 +114,7 @@ final class PromotionPackageReaderTest extends TestCase {
 	public function testRegistersAndSchemasComeFromTheExportWithTheirSourceUuidBySlug(): void {
 		$cases = $this->register('reg-cases', 'cases');
 		$this->registers->expects($this->once())->method('findAll')
-			->with(null, null, ['organisation' => self::ORG], [], [], false, false)
+			->with(['organisation' => self::ORG], false)
 			->willReturn([$cases]);
 		$this->schemas->expects($this->once())->method('findAll')
 			->with(null, null, ['organisation' => self::ORG], [], [], [], false, false)

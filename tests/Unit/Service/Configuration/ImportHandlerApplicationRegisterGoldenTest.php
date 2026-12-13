@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -192,9 +193,19 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 		[$data, $existingKind, $withMagic, $resultKind, $configRegisterIds] = $case;
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('findAll')->willReturnCallback(
-			function (...$args) use ($existingKind): array {
-				$this->calls[] = ['register.findAll', $args];
+		$registerMapper->method('findListed')->willReturnCallback(
+			function (RegisterListing $listing) use ($existingKind): array {
+				$this->calls[] = [
+					'register.findListed',
+					[
+						$listing->query->limit,
+						$listing->query->offset,
+						$listing->query->filters,
+						$listing->searchConditions,
+						$listing->searchParams,
+						$listing->multitenancy,
+					],
+				];
 				if ($existingKind === 'none') {
 					return [];
 				}

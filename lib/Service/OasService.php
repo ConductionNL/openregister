@@ -571,7 +571,7 @@ class OasService implements OasServiceInterface {
 			return [$this->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
 		}
 
-		return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		return $this->registerMapper->findAll(_multitenancy: false);
 	}//end registersFor()
 
 	/**

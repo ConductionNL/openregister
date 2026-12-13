@@ -425,7 +425,7 @@ class RetentionRowScanner {
 	 */
 	private function registers(): array {
 		try {
-			return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+			return $this->registerMapper->findAll(_multitenancy: false);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'[RetentionRowScanner] Could not enumerate registers for the retention scan: ' . $e->getMessage(),
