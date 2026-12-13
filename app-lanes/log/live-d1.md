@@ -122,3 +122,4 @@
 - 2026-12-13T15:38:25Z live-d1 (pool cx-8) checked the 12 unchecked DOSSIQ-FIXES issues; #6031 half met on main, the rest sized in a NOTE. No PR. Lease released. [skip ci]
 - 2026-12-13T15:39:42Z live-d1 (pool cx-2) scope re-checked after cc-7/cx-8: nothing left that a stack can do; opencatalogi publications-work-with-tilburg-woo-ui 1.1 needs a person (BLOCKED-EXTERNAL). No PR. Lease released. [skip ci]
 - 2026-12-13T19:56:39Z decidiq#3011 MERGED (coordinator); drop its MERGE PLEASE. Owner-bypass tally item stays FREE. [skip ci]
+- 2026-12-13T21:41:12Z live-d1 (cloud :40 routine trig_01BGs2K2VFQ6N36MC3NR36of) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held by this run, no unpushed work, no new work started. [skip ci]
