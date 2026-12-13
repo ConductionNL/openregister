@@ -15868,3 +15868,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:42:43Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T15:42:30Z b-stackiq HALTED (routine 'cloud builder stackiq (acct5)'; no WORKER=, no unpushed work, no lease held by this run; existing stackiq leases belong to other runs, left untouched) [skip ci]
 - 2026-12-13T15:43Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T15:43:38Z MERGE PLEASE ConductionNL/thematiq#3368 (audit-excl-n2, pool cc-7; base main; squash title 'test(spec): audit the token-set-converter e2e exclusions: 4 re-opened, 18 rewritten (#3368) [skip ci]'): spec text only, token-set-converter 24 -> 20 excluded. [skip ci]
+- 2026-12-13T15:43:38Z audit-excl-n2 AUDIT thematiq (cont., pool cc-7, + token-set-converter): excluded 772 -> 720 over four specs, re-opened 52, tests added 0; rewritten 33. PRs thematiq#3365 #3366 #3367 #3368 (MERGE PLEASE). Next in thematiq: token-sets (54), workplace-layout (40), custom-token-sets (29), icon-packs (18), css-architecture (18). [skip ci]
