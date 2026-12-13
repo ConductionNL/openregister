@@ -3404,6 +3404,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Sharing/AccessLinkViewReaders[.]php$'
         - type: directory
+          value: 'lib/Service/Sharing/CredentialGrantPass[.]php$'
+        - type: directory
           value: 'lib/Service/Sharing/CredentialShareGrantMigration[.]php$'
         - type: directory
           value: 'lib/Service/Sharing/LinkAct[.]php$'

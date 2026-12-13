@@ -1708,6 +1708,7 @@ components:
       - ".*/lib/Service/Sharing/AccessLinkUse[.]php"
       - ".*/lib/Service/Sharing/AccessLinkUseLog[.]php"
       - ".*/lib/Service/Sharing/AccessLinkViewReaders[.]php"
+      - ".*/lib/Service/Sharing/CredentialGrantPass[.]php"
       - ".*/lib/Service/Sharing/CredentialShareGrantMigration[.]php"
       - ".*/lib/Service/Sharing/LinkAct[.]php"
       - ".*/lib/Service/Sharing/LinkFile[.]php"
