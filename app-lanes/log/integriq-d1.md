@@ -44,3 +44,4 @@
 - 2026-12-13T13:30:13Z OVERFLOW MERGED decidiq#3008 myself (91da469a, main): cov-pw-d4 NOTE upcoming meetings agenda-item count. [skip ci]
 - 2026-12-13T13:42:51Z OVERFLOW keepiq#2166 opened (cov-pw-d2 NOTE search drops list filters); own merge refused by auto mode, MERGE PLEASE queued. [skip ci]
 - 2026-12-13T13:43:29Z run end (integriq-d1, pool cx-1). Opened nextcloud-vue#3559 (MERGE PLEASE), keepiq#2166 (MERGE PLEASE); MERGED myself decidiq#3008. Sized only: decidiq health 'Not enough data' (needs REQ-QSC-3 spec change, NOTE queued). No leases held. NEXT RUN: OVERFLOW (unowned NOTE lines, e.g. OR caldav-vtodo source ignores property filters). [skip ci]
+- 2026-12-13T13:54:33Z OVERFLOW run start (integriq-d1, pool cx-5). Own lists: leftovers unchanged (#2728 item 4 feature, #1510, #1485 deferred, #2727). START hermiq archived-ADDED remainder speech-services + agent-engine-port, lease xrepo-hermiq-archived-added-reqs-3 [skip ci]
