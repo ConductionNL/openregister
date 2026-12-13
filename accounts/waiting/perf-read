@@ -1,1 +1,1 @@
-2026-12-13T19:11:07Z waits on Ruben (FOR-RUBEN 17:30:45Z, lean entry as default); coordinator 17:30:45Z: perf-read takes no further OR-side cut until then (checked by cx-7)
+2026-12-13T21:13:38Z waits on Ruben (FOR-RUBEN 17:30:45Z, lean entry as default); no further OR-side cut until then (checked by cx-3)
