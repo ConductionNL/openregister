@@ -8,15 +8,44 @@ It is off by default and needs two things: a web-server rule and a switch.
 
 ## 1. Route the lean URLs to `lean.php`
 
-Only paths below `/apps/openregister/api/v2/objects/` go to the lean entry point. Everything else stays as it
-is. Adjust the path if your apps live in another apps directory (for example `custom_apps`).
+Only paths below `/apps/openregister/api/v2/objects/` (also when the client writes them as
+`/index.php/apps/...`) go to the lean entry point. Everything else stays as it is.
 
-Apache, in the Nextcloud `<VirtualHost>` or the root `.htaccess`, before Nextcloud's own rewrite rules:
+Use the apps directory OpenRegister is installed in. In the official `nextcloud` Docker image an app from the
+app store lives in `custom_apps`, not `apps`; check with `ls apps/openregister custom_apps/openregister`.
+
+Apache, in Nextcloud's root `.htaccess`, **above** the line `#### DO NOT CHANGE ANYTHING ABOVE THIS LINE ####`
+(Nextcloud rewrites everything below that line on `occ maintenance:update:htaccess`) and below Nextcloud's own
+`RewriteEngine on`:
 
 ```apache
-RewriteEngine On
-RewriteRule ^/?(?:index\.php/)?apps/openregister/api/v2/objects/ /apps/openregister/lean.php [QSA,L]
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  # OpenRegister lean entry (ADR-015). END, not L: see below.
+  RewriteRule ^(?:index\.php/)?apps/openregister/api/v2/objects/ custom_apps/openregister/lean.php [QSA,END,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>
 ```
+
+Replace `custom_apps` by `apps` when the app lives in `apps`. Three details matter, each found on the official
+`nextcloud:34-apache` image:
+
+- **`END`, not `L`.** With `L`, Apache runs the root `.htaccess` again for the rewritten `lean.php` URL; with
+  pretty URLs on (`htaccess.RewriteBase`), Nextcloud's front-controller rule then sends it to `index.php` and
+  every v2 path answers 404. `END` stops rewriting for the request, and `REQUEST_URI` stays as the client sent
+  it, which `lean.php` needs.
+- **The `.htaccess`, not the server config.** In that image, rewrite rules in the server or `<VirtualHost>`
+  config are not inherited by the document root, and rules in a `<Directory>` block are replaced by the
+  `.htaccess` ones. The root `.htaccess` is the placement that works there. Outside that image a
+  `<VirtualHost>` rule works too; there the pattern starts with `^/` and the target is the file path:
+  `RewriteRule ^/(?:index\.php/)?apps/openregister/api/v2/objects/ /var/www/html/custom_apps/openregister/lean.php [QSA,END,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]`.
+- **The `Authorization` header.** `END` also skips the rest of Nextcloud's `.htaccess`, including its own
+  `HTTP_AUTHORIZATION` line. The `E=` flag hands the Bearer token on (PHP sees it as
+  `HTTP_AUTHORIZATION` or `REDIRECT_HTTP_AUTHORIZATION`); `lean.php` also reads it from `apache_request_headers()` under mod_php.
+  Without the token a request falls back and is answered as an anonymous caller would be.
+
+The image copies a fresh `.htaccess` over the old one when it upgrades Nextcloud: add the rule again after an
+upgrade. Check that it took effect: a lean answer carries `X-OpenRegister-Entry: lean` or `lean-minimal`, and
+`GET .../api/v2/objects/{register}/{schema}` with a consumer JWT returns the same objects as the `v1` URL.
 
 nginx, inside the Nextcloud `server` block, before the generic `location ~ \.php(?:$|/)` block:
 
@@ -42,28 +71,35 @@ php occ config:app:set openregister lean_api_enabled --value=1
 php occ config:app:set openregister lean_api_create --value=1
 ```
 
-## 3. Optional: boot reads without the rest of Nextcloud
+## 3. Optional: boot without the rest of Nextcloud and without a session
 
 With the switch above, a lean request still runs Nextcloud's full `OC::init()` (every app's registration,
-a PHP session, the server checks). Reads can skip that as well. In `config/config.php`:
+a PHP session, the server checks). It can skip that as well. In `config/config.php`:
 
 ```php
 'openregister.lean_boot' => true,
 ```
 
-A read (list, search, show) then registers only core, OpenRegister and the authentication apps, uses no PHP
-session and sends no cookies. It answers `X-OpenRegister-Entry: lean-minimal`. It needs:
+A read (list, search, show) then registers only core, OpenRegister, the authentication apps and the apps that
+listen to an OpenRegister event. A create (with `lean_api_create` on) registers every app and hook as usual
+but skips the session and the browser checks. Neither starts a PHP session or sends a cookie. Both answer
+`X-OpenRegister-Entry: lean-minimal`. It needs:
 
 - Nextcloud 34, installed, not in maintenance, no upgrade pending;
 - the requested host written out in `trusted_domains` (no wildcard; not behind `overwritehost` or
   `trusted_proxies`);
 - a writable data directory: OpenRegister keeps a copy of Nextcloud's `lib/base.php` without its last line in
-  `<datadirectory>/openregister_lean/`;
-- one normal request to OpenRegister after every app change, which records that no other app listens to an
-  OpenRegister event.
+  `<datadirectory>/openregister_lean/` (on the official Docker image also a copy of `config/apps.config.php` with
+  `OC::$SERVERROOT` written out, because that file cannot be read before Nextcloud is loaded);
+- one normal request to OpenRegister after every app change, which records which apps listen to OpenRegister
+  events and how many listeners each event has.
 
-When any of these does not hold, or the read asks for `_extend`, the request boots Nextcloud completely and is
-answered as before. Creates always boot completely. Why each skipped part is safe is in ADR-015, Rule 2a.
+When any of these does not hold, the listener counts differ from the recorded ones, or a read asks for
+`_extend`, the request boots Nextcloud completely and is answered as before. Why each skipped part is safe is in
+ADR-015, Rules 2a and 2b.
+
+A JWT create is accepted by Nextcloud's CSRF check only as an OCS request, on both entry points: send
+`OCS-APIRequest: true` with it.
 
 ## What it serves
 

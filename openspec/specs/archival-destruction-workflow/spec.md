@@ -569,7 +569,6 @@ OpenRegister SHALL declare a page `Archival` at `/archival`, in the Administrati
 - **THEN** a list is drawn up holding the other record, and the page reads again
 
 #### Scenario: nothing is eligible
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no record past its disposal date
 - **WHEN** an archivist presses "Create destruction list"
