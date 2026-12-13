@@ -603,3 +603,4 @@
 2026-12-13T21:36:58Z cx-2 end live-n1 nothing buildable
 2026-12-13T21:36:34Z cx-7 end unit-lane-u04-interfacing PR openregister#15705
 2026-12-13T21:37:33Z cx-7 end dossiq-n1 scope empty (#3291 re-cut done via ncvue#3569)
+2026-12-13T21:39:37Z cx-8 end unit-lane-u03-complexity PR 15708 (126 -> 0 lines ccn>5)
