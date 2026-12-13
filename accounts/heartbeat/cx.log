@@ -449,3 +449,4 @@
 2026-12-13T19:27:56Z cx-7 end unit-lane-u08-size-other throttled 45 open
 2026-12-13T19:27:40Z cx-4 start unit-lane-u04-interfacing (2nd)
 2026-12-13T19:28:20Z cx-4 restored cb-7's u04 lease (overwrote it by mistake at 19:29Z); run end
+2026-12-13T19:32:56Z cx-2 start
