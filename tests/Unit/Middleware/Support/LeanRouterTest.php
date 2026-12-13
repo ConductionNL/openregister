@@ -39,6 +39,8 @@ class LeanRouterTest extends TestCase {
 			'show'             => ['GET', '/apps/openregister/api/v2/objects/perf/item/9aac0c58-f674-42dc-b2c0-5b697386b6e6', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => '9aac0c58-f674-42dc-b2c0-5b697386b6e6']],
 			'create'           => ['POST', '/apps/openregister/api/v2/objects/perf/item', 'create', ['register' => 'perf', 'schema' => 'item']],
 			'encoded id'       => ['GET', '/apps/openregister/api/v2/objects/perf/item/a%20b', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => 'a b']],
+			'v1 list'          => ['GET', '/apps/openregister/api/v1/objects/perf/item', 'index', ['register' => 'perf', 'schema' => 'item']],
+			'v1 show'          => ['GET', '/index.php/apps/openregister/api/v1/objects/perf/item/1', 'show', ['register' => 'perf', 'schema' => 'item', 'id' => '1']],
 		];
 	}//end served()
 
@@ -49,7 +51,8 @@ class LeanRouterTest extends TestCase {
 	 */
 	public static function notServed(): array {
 		return [
-			'v1 path'          => ['GET', '/apps/openregister/api/v1/objects/perf/item'],
+			'v1 create'        => ['POST', '/apps/openregister/api/v1/objects/perf/item'],
+			'v1 sub-route'     => ['GET', '/apps/openregister/api/v1/objects/perf/item/1/uses'],
 			'other api'        => ['GET', '/apps/openregister/api/v2/audit'],
 			'register only'    => ['GET', '/apps/openregister/api/v2/objects/perf'],
 			'update'           => ['PUT', '/apps/openregister/api/v2/objects/perf/item/1'],
@@ -113,4 +116,16 @@ class LeanRouterTest extends TestCase {
 			$this->assertContains($literal, LeanRouter::RESERVED_IDS, $literal . ' must be reserved');
 		}
 	}//end testEveryLiteralSubRouteIsReserved()
+
+	/**
+	 * Only the normal v1 objects path counts as the default path (lean_api_default).
+	 *
+	 * @return void
+	 */
+	public function testDefaultPathIsTheV1ObjectsPath(): void {
+		$this->assertTrue(LeanRouter::isDefaultPath(requestUri: '/apps/openregister/api/v1/objects/perf/item?_limit=5'));
+		$this->assertTrue(LeanRouter::isDefaultPath(requestUri: '/index.php/apps/openregister/api/v1/objects/perf/item/1'));
+		$this->assertFalse(LeanRouter::isDefaultPath(requestUri: '/apps/openregister/api/v2/objects/perf/item'));
+		$this->assertFalse(LeanRouter::isDefaultPath(requestUri: '/apps/openregister/api/v1/audit'));
+	}//end testDefaultPathIsTheV1ObjectsPath()
 }//end class
