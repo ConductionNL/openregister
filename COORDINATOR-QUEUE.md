@@ -15424,3 +15424,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:43:05Z perf-thematiq-d1 HALTED per APP-LANE-START halt (11:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:42Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing landed, no lease held [skip ci]
+- 2026-12-13T11:46:37Z widget-kit-7 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
