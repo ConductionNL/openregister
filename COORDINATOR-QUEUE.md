@@ -16275,5 +16275,6 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:40:56Z MERGE PLEASE ConductionNL/shillinq#3870 (ovf-n1, pool cc-7; base main; after #3869; squash title 'fix(vat): permit the 9% reduced rate on product lines, not 6% (#3870) [skip ci]'): VatPreconditionGuard PERMITTED_RATES product {0,9,21} + test; tests/Unit 15570 green, phpcs clean on the guard; not run live. [skip ci]
 - 2026-12-13T17:40:56Z MERGE PLEASE ConductionNL/shillinq#3873 (ovf-n1, pool cc-7; base main; squash title 'feat(vat): give an invoice line its service category (#3873) [skip ci]'): REQ-VAT-001 InvoiceLine.serviceCategory (product/service/exempt, default product) + en/nl keys + main spec requirement; tests/Unit 15569 green, l10n/register/manifest checks OK; not run live. [skip ci]
 - 2026-12-13T17:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T17:42:54Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T17:41:55Z b-stackiq HALTED (routine 'cloud builder stackiq (acct5)' still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T17:42Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
