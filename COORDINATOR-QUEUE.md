@@ -17269,3 +17269,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:30:22Z helper-shillinq-3 (cloud helper shillinq 3 clyde, routine trig_01HrhZGjnfNqyFiDasZUGXwp) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:30:33Z worker-W4-8 (cloud worker, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:30:48Z cx-2 NOTE portaliq stack #4486 #4487 #4488 #4489 all merged; build-portaliq waiting file removed, lane free again (next: back-ups/apps/storage/domain blocks, own-area environment page) [skip ci]
+- 2026-12-13T23:30Z or-unit-U13 interfacing: HALTED (lane halt 13 Dec; no unpushed work, no leases) [skip ci]
