@@ -41,7 +41,7 @@ Every related OpenRegister object returned by the relation-objects endpoints —
 - **THEN** the object's `url` field is the `openregister.objects.show` route URL built from the object's register, schema, and id (e.g. for the nil object `00000000-0000-0000-0000-000000000000`)
 
 #### Scenario: URL resolution never alters which records are returned
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs a leaf service that throws while resolving a URL (fault injection); not reachable from a page
 - **WHEN** URL resolution fails or throws for a related object
 - **THEN** the endpoint still returns that object with all its existing fields unchanged, and `url` is omitted for that record rather than the request failing
 
@@ -79,7 +79,7 @@ Leaf URL construction MUST be defensive: if a required identifier or URI cannot 
 - **THEN** the note record has no `url` field set, so the consumer renders it non-navigating
 
 #### Scenario: Unresolvable leaf identifier omits the URL without failing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs an addressbook/calendar/task URI that cannot be resolved (fault injection); not reachable from a page
 - **WHEN** a leaf service cannot resolve the addressbook/calendar/task URI required to build a record's `url`
 - **THEN** the record is returned with its existing fields and `url` omitted, and the relation group does not error
 
@@ -88,11 +88,9 @@ Leaf URL construction MUST be defensive: if a required identifier or URI cannot 
 The `url` field stamped on relation records SHALL be the contract consumed by the nc-vue `CnRelatedObjectsWidget`, whose `resolveItemHref` already prefers `raw.url || raw.link || raw.accessUrl`. The widget SHALL require no change to deep-link related items once OpenRegister stamps `url`; its prior per-app URL guessing SHALL act only as a fallback for records that omit `url`. This requirement documents the contract only; the widget is NOT modified by this change.
 
 #### Scenario: Widget deep-links from the stamped URL with no frontend change
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** OpenRegister returns a related record carrying a `url` field
 - **THEN** `CnRelatedObjectsWidget.resolveItemHref` uses that `url` to deep-link the item, without any change to the widget
 
 #### Scenario: Widget falls back when `url` is absent
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** OpenRegister returns a related record with no `url` field (e.g. a note)
 - **THEN** the widget renders the item non-navigating or uses its existing per-app fallback, and no error occurs

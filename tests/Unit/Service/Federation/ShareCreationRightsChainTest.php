@@ -73,6 +73,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Federation\ShareCrosses
  * @uses \OCA\OpenRegister\Service\Federation\ShareLifetime
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Federation\FederationShareRules
+ * @uses \OCA\OpenRegister\Service\Federation\FederationShareRuntime
  */
 class ShareCreationRightsChainTest extends TestCase {
 

@@ -255,27 +255,32 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	public function getOrganisationSettingsOnly(): array {
 		try {
 			$organisationConfig = $this->platform->appConfig->getValueString('openregister', 'organisation', '');
-
-			$organisationData = [];
-			$organisationData = [
-				'default_organisation' => null,
-				'auto_create_default_organisation' => true,
-			];
-			if (empty($organisationConfig) === false) {
-				$storedData = json_decode($organisationConfig, true);
-				$organisationData = [
-					'default_organisation' => $storedData['default_organisation'] ?? null,
-					'auto_create_default_organisation' => $storedData['auto_create_default_organisation'] ?? true,
-				];
-			}
-
 			return [
-				'organisation' => $organisationData,
+				'organisation' => self::organisationSettings(organisationConfig: $organisationConfig),
 			];
 		} catch (Exception $e) {
 			throw new RuntimeException('Failed to retrieve Organisation settings: ' . $e->getMessage());
 		}//end try
 	}//end getOrganisationSettingsOnly()
+
+	/**
+	 * The default organisation and auto-create switch from the stored JSON, with their defaults.
+	 *
+	 * @param string $organisationConfig The stored JSON, or empty.
+	 *
+	 * @return array{default_organisation: mixed, auto_create_default_organisation: mixed}
+	 */
+	private static function organisationSettings(string $organisationConfig): array {
+		if (empty($organisationConfig) === true) {
+			return ['default_organisation' => null, 'auto_create_default_organisation' => true];
+		}
+
+		$storedData = json_decode($organisationConfig, true);
+		return [
+			'default_organisation' => $storedData['default_organisation'] ?? null,
+			'auto_create_default_organisation' => $storedData['auto_create_default_organisation'] ?? true,
+		];
+	}//end organisationSettings()
 
 	/**
 	 * Get default organisation UUID from settings
@@ -672,17 +677,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		}
 
 		$userId = $user->getUID();
-
-		// Verify user belongs to this organisation.
-		try {
-			$organisation = $this->organisationMapper->findByUuid($organisationUuid);
-		} catch (DoesNotExistException $e) {
-			throw new Exception('Organisation not found');
-		}
-
-		if ($organisation->hasUser($userId) === false) {
-			throw new Exception('User does not belong to this organisation');
-		}
+		$organisation = $this->memberOrganisation(organisationUuid: $organisationUuid, userId: $userId);
 
 		// Set in user configuration (persistent across sessions).
 		$this->platform->config->setUserValue(
@@ -713,6 +708,30 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return true;
 	}//end setActiveOrganisation()
+
+	/**
+	 * The organisation with that UUID, verified to have the user as a member.
+	 *
+	 * @param string $organisationUuid The organisation UUID.
+	 * @param string $userId           The user ID.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws Exception When the organisation does not exist or the user is not a member.
+	 */
+	private function memberOrganisation(string $organisationUuid, string $userId): Organisation {
+		try {
+			$organisation = $this->organisationMapper->findByUuid($organisationUuid);
+		} catch (DoesNotExistException $e) {
+			throw new Exception('Organisation not found');
+		}
+
+		if ($organisation->hasUser($userId) === false) {
+			throw new Exception('User does not belong to this organisation');
+		}
+
+		return $organisation;
+	}//end memberOrganisation()
 
 	/**
 	 * Add a user to an organisation
@@ -959,26 +978,14 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		$organisation = $this->draftOrganisation(details: $details, forCaller: $addCurrentUser);
 
 		$userId = $user?->getUID();
-		if ($addCurrentUser === true && $userId !== null) {
-			$organisation->setOwner($userId);
-			$organisation->setUsers([$userId]);
+		$creatorId = null;
+		if ($addCurrentUser === true) {
+			$creatorId = $userId;
 		}
 
-		// Add all admin group users to the organisation.
-		$organisation = $this->addAdminUsersToOrganisation(organisation: $organisation);
-
-		// Add admin group to RBAC authorization with full permissions.
-		$organisation = $this->addAdminGroupToAuthorization(organisation: $organisation);
-
-		$saved = $this->organisationMapper->save($organisation);
-
+		$saved = $this->saveWithMembers(organisation: $organisation, creatorId: $creatorId);
 		$this->claimDefaultWhenUnset(created: $saved, creatorId: $userId);
-
-		// Clear cached organisations and active organisation cache to force refresh.
-		if ($addCurrentUser === true && $userId !== null) {
-			$this->users->session->remove(self::SESSION_USER_ORGANISATIONS . '_' . $userId);
-			$this->clearActiveOrganisationCache(userId: $userId);
-		}
+		$this->forgetCachedOrganisations(userId: $creatorId);
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Created new organisation',
@@ -995,6 +1002,45 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return $saved;
 	}//end createOrganisation()
+
+	/**
+	 * Make the creator owner and member, add the admin users and the admin group's permissions, and save.
+	 *
+	 * @param Organisation $organisation The unsaved organisation.
+	 * @param string|null  $creatorId    The creating user to add as owner and member, or null for none.
+	 *
+	 * @return Organisation The saved organisation.
+	 */
+	private function saveWithMembers(Organisation $organisation, ?string $creatorId): Organisation {
+		if ($creatorId !== null) {
+			$organisation->setOwner($creatorId);
+			$organisation->setUsers([$creatorId]);
+		}
+
+		// Add all admin group users to the organisation.
+		$organisation = $this->addAdminUsersToOrganisation(organisation: $organisation);
+
+		// Add admin group to RBAC authorization with full permissions.
+		$organisation = $this->addAdminGroupToAuthorization(organisation: $organisation);
+
+		return $this->organisationMapper->save($organisation);
+	}//end saveWithMembers()
+
+	/**
+	 * Clear a user's cached organisations and active organisation, to force a refresh.
+	 *
+	 * @param string|null $userId The user, or null for nobody.
+	 *
+	 * @return void
+	 */
+	private function forgetCachedOrganisations(?string $userId): void {
+		if ($userId === null) {
+			return;
+		}
+
+		$this->users->session->remove(self::SESSION_USER_ORGANISATIONS . '_' . $userId);
+		$this->clearActiveOrganisationCache(userId: $userId);
+	}//end forgetCachedOrganisations()
 
 	/**
 	 * An unsaved organisation holding the name, description, slug and UUID of the details
@@ -1443,11 +1489,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin users to organisation',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'organisationUuid' => $organisation->getUuid(),
-				'organisationName' => $organisation->getName(),
+			context: ['file' => __FILE__, 'line' => __LINE__] + self::organisationFields(organisation: $organisation) + [
 				'adminUsersAdded' => $adminUsers,
 				'isDefault' => $isDefaultOrg,
 				'clearedCache' => $isDefaultOrg,
@@ -1482,13 +1524,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin group to organisation RBAC authorization',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'organisationUuid' => $organisation->getUuid(),
-				'organisationName' => $organisation->getName(),
-				'adminGroupId' => $adminGroupId,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__] + self::organisationFields(organisation: $organisation) + ['adminGroupId' => $adminGroupId]
 		);
 
 		return $organisation;
@@ -1613,18 +1649,30 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		} catch (Exception $e) {
 			// An unresolvable survivor is a data defect, not a reason to hand
 			// the caller nothing: the row we already have is real.
-			$this->platform->logger->warning(
-				message: '[OrganisationService] Could not resolve merge target; keeping the organisation as stored',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'organisationUuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logUnresolvedMerge(uuid: $uuid, error: $e);
 			return $organisation;
 		}
 	}//end followMerge()
+
+	/**
+	 * Log a merged-away organisation whose survivor could not be loaded.
+	 *
+	 * @param string    $uuid  The merged-away organisation's UUID.
+	 * @param Exception $error Why the survivor could not be loaded.
+	 *
+	 * @return void
+	 */
+	private function logUnresolvedMerge(string $uuid, Exception $error): void {
+		$this->platform->logger->warning(
+			message: '[OrganisationService] Could not resolve merge target; keeping the organisation as stored',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'organisationUuid' => $uuid,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logUnresolvedMerge()
 
 	/**
 	 * Write a followed merge back into the user's stored active organisation
@@ -1713,23 +1761,9 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return null;
 		}
 
-		try {
-			// Follow the merge chain BEFORE the UUID is used as a scope. A
-			// merged-away organisation no longer owns its data, so using the
-			// stored UUID literally would run every scoped query for this
-			// user under a tenant boundary that no longer applies.
-			$organisation = $this->followMerge(organisation: $this->organisationMapper->findByUuid($activeUuid));
-
-			// Membership of the SURVIVOR: a user the merge did not carry over
-			// falls through to their own organisation list, which fails closed.
-			if ($organisation->hasUser($userId) === true) {
-				$this->persistFollowedMerge(userId: $userId, storedUuid: $activeUuid, organisation: $organisation);
-				return $organisation;
-			}
-
-			$reason = 'invalid';
-		} catch (DoesNotExistException $e) {
-			$reason = 'non-existent';
+		$reason = $this->storedMembershipOrReason(userId: $userId, activeUuid: $activeUuid);
+		if ($reason instanceof Organisation === true) {
+			return $reason;
 		}
 
 		$this->platform->config->deleteUserValue($userId, self::APP_NAME, self::CONFIG_ACTIVE_ORGANISATION);
@@ -1741,6 +1775,35 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		return null;
 	}//end findStoredActiveOrganisation()
+
+	/**
+	 * The stored organisation, followed through merges, when the user is a member of it; otherwise why not.
+	 *
+	 * @param string $userId     The user ID.
+	 * @param string $activeUuid The UUID stored in user config.
+	 *
+	 * @return Organisation|string The organisation, or 'invalid' (not a member) or 'non-existent'.
+	 */
+	private function storedMembershipOrReason(string $userId, string $activeUuid): Organisation|string {
+		try {
+			// Follow the merge chain BEFORE the UUID is used as a scope. A
+			// merged-away organisation no longer owns its data, so using the
+			// stored UUID literally would run every scoped query for this
+			// user under a tenant boundary that no longer applies.
+			$organisation = $this->followMerge(organisation: $this->organisationMapper->findByUuid($activeUuid));
+		} catch (DoesNotExistException $e) {
+			return 'non-existent';
+		}
+
+		// Membership of the SURVIVOR: a user the merge did not carry over
+		// falls through to their own organisation list, which fails closed.
+		if ($organisation->hasUser($userId) === false) {
+			return 'invalid';
+		}
+
+		$this->persistFollowedMerge(userId: $userId, storedUuid: $activeUuid, organisation: $organisation);
+		return $organisation;
+	}//end storedMembershipOrReason()
 
 	/**
 	 * Make the oldest of the user's organisations active and store it in user config.
@@ -1766,13 +1829,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Auto-set active organisation to oldest',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'userId' => $userId,
-				'organisationUuid' => $oldestOrg->getUuid(),
-				'organisationName' => $oldestOrg->getName(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId] + self::organisationFields(organisation: $oldestOrg)
 		);
 
 		return $oldestOrg;
@@ -1790,31 +1847,11 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	private function activateDefaultOrganisation(string $userId): ?Organisation {
 		try {
 			$defaultOrg = $this->ensureDefaultOrganisation();
-			if ($defaultOrg->hasUser($userId) === false) {
-				$defaultOrg->setUsers(array_merge($defaultOrg->getUsers() ?? [], [$userId]));
-				$this->organisationMapper->update($defaultOrg);
-				$this->platform->logger->info(
-					message: '[OrganisationService] Added user to default organisation',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'userId' => $userId,
-						'organisationUuid' => $defaultOrg->getUuid(),
-						'organisationName' => $defaultOrg->getName(),
-					]
-				);
-			}
-
+			$this->joinDefaultOrganisation(defaultOrg: $defaultOrg, userId: $userId);
 			$this->platform->config->setUserValue($userId, self::APP_NAME, self::CONFIG_ACTIVE_ORGANISATION, $defaultOrg->getUuid());
 			$this->platform->logger->info(
 				message: '[OrganisationService] Auto-set active organisation to default',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'organisationUuid' => $defaultOrg->getUuid(),
-					'organisationName' => $defaultOrg->getName(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId] + self::organisationFields(organisation: $defaultOrg)
 			);
 
 			return $defaultOrg;
@@ -1826,6 +1863,38 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return null;
 		}//end try
 	}//end activateDefaultOrganisation()
+
+	/**
+	 * Add the user to the default organisation when not yet a member.
+	 *
+	 * @param Organisation $defaultOrg The default organisation.
+	 * @param string       $userId     The user ID.
+	 *
+	 * @return void
+	 */
+	private function joinDefaultOrganisation(Organisation $defaultOrg, string $userId): void {
+		if ($defaultOrg->hasUser($userId) === true) {
+			return;
+		}
+
+		$defaultOrg->setUsers(array_merge($defaultOrg->getUsers() ?? [], [$userId]));
+		$this->organisationMapper->update($defaultOrg);
+		$this->platform->logger->info(
+			message: '[OrganisationService] Added user to default organisation',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId] + self::organisationFields(organisation: $defaultOrg)
+		);
+	}//end joinDefaultOrganisation()
+
+	/**
+	 * The organisation's UUID and name, as log context.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return array{organisationUuid: string|null, organisationName: string|null}
+	 */
+	private static function organisationFields(Organisation $organisation): array {
+		return ['organisationUuid' => $organisation->getUuid(), 'organisationName' => $organisation->getName()];
+	}//end organisationFields()
 
 	/**
 	 * Cache active organisation in session for performance
@@ -1853,13 +1922,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 
 		$this->platform->logger->debug(
 			message: '[OrganisationService] Cached active organisation in session',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'userId' => $userId,
-				'organisationUuid' => $organisation->getUuid(),
-				'organisationName' => $organisation->getName(),
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId] + self::organisationFields(organisation: $organisation)
 		);
 	}//end cacheActiveOrganisation()
 
@@ -2181,14 +2244,22 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return [];
 		}
 
-		// Start with the active organisation UUID.
-		$orgUuids = [$activeOrg->getUuid()];
+		return $this->withParentChain(activeOrg: $activeOrg);
+	}//end getUserActiveOrganisations()
 
+	/**
+	 * The active organisation's UUID followed by every parent's, nearest first.
+	 *
+	 * @param Organisation $activeOrg The active organisation.
+	 *
+	 * @return list<string|null>
+	 */
+	private function withParentChain(Organisation $activeOrg): array {
 		// Get all parent organisations recursively.
 		$parents = $this->organisationMapper->findParentChain($activeOrg->getUuid());
 
-		// Merge active UUID with parent UUIDs.
-		$orgUuids = array_merge($orgUuids, $parents);
+		// Start with the active organisation UUID, then the parent UUIDs.
+		$orgUuids = array_merge([$activeOrg->getUuid()], $parents);
 
 		$this->platform->logger->debug(
 			message: '[OrganisationService] Retrieved active organisations (including parents)',
@@ -2204,5 +2275,5 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		);
 
 		return $orgUuids;
-	}//end getUserActiveOrganisations()
+	}//end withParentChain()
 }//end class

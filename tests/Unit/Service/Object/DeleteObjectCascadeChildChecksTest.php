@@ -169,16 +169,19 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
 
 		return new DeleteObject(
-			$this->objectMapper,
-			$this->createMock(CacheHandler::class),
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-			$settings,
-			new DeletionIntegrity($this->integrity, $this->db),
-			new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class)),
-			null,
-			null,
-			null,
-			new DeleteRowRules($this->permissions, $this->container)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
+				settingsService: $settings,
+				attribution: new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->integrity, $this->db),
+				rowRules: new DeleteRowRules($this->permissions, $this->container)
+			)
 		);
 	}//end handler()
 
