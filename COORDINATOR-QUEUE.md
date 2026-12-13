@@ -14838,3 +14838,4 @@ MERGE PLEASE pipelinq#5145 (cov-pw-d1, 2026-12-13T01:25:39Z) fix: a quote sent t
 - 2026-12-13T01:30Z or-unit-U13 paused: 94 unit PRs open [skip ci]
 MERGE PLEASE pipelinq#5148 (cov-pw-d1, 2026-12-13T01:30:16Z) feat: an accepted quote sets its lead's value to the quote subtotal (QuoteAcceptedLeadValueListener, 4 unit tests) + e2e quote-accept-lead-value accept-quote-updates-lead; 8/8 x2 NC34+PG16, red with listener off. Independent of #5145. Merge call refused in this session. [skip ci]
 - 2026-12-13T01:31:16Z TAKEN (or-d1) live-n1 14:53:26Z NOTE deferred 'created' entry carries no data. Lease or-d1-openregister-created-entry-data. [skip ci]
+- 2026-12-13T01:31Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main ac27e028, green; still carry the lander's 'new in Kernel' reclassification skip: ShippedRegister, GrantRequest, GrantTerms), left: landing the stack [skip ci]
