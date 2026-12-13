@@ -14936,3 +14936,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:26Z or-unit-U04 interfacing: PR 15456 files lib/Controller/RedactionReviewMarkController.php lib/Service/Flow/FlowDefinitions.php lib/Service/AvgRetentionService.php php interfacing 5+ 1.121%->1.115% 7+ 0.160%->0.153% (3+ +11 lines); also merged main into PR 15224 (lander conflict fixed); PR 15045 superseded by #15034/#15011 [skip ci]
 - 2026-12-13T03:26Z or-unit-U04 NOTE: PR 15456 superseded by #15204/#15237 (same constructors landed via U12/U13 while it was open); picker offered files already being worked by other lanes [skip ci]
 - 2026-12-13T03:26Z or-unit-U08 paused: 63 unit PRs open [skip ci]
+- 2026-12-13T03:27Z or-unit-U12 paused: 62 unit PRs open; fixed lander skip on PR 15215 (merged main, took main's side where #15224 landed the same refactor; StateFieldRuleResolver remains) [skip ci]
