@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
@@ -82,11 +84,8 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 			entries: [
 				new AuditEntry(
 					uuid: Uuid::v4()->toRfc4122(),
-					action: $action,
-					user: 'system',
-					userName: $userName,
-					changed: $changed,
-					created: new DateTimeImmutable(),
+					change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+					actor: new AuditActor(user: 'system', userName: $userName),
 				),
 			]
 		);
@@ -138,23 +137,23 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 
 		$row = new AuditTrail();
 		$row->setUuid($entry->uuid);
-		$row->setAction($entry->action);
-		$row->setUser($entry->user);
-		$row->setUserName($entry->userName);
-		$row->setChanged($entry->changed);
-		$row->setCreated(DateTime::createFromInterface($entry->created));
-		if ($entry->objectUuid !== null) {
-			$row->setObjectUuid($entry->objectUuid);
+		$row->setAction($entry->change->action);
+		$row->setUser($entry->actor->user);
+		$row->setUserName($entry->actor->userName);
+		$row->setChanged($entry->change->changed);
+		$row->setCreated(DateTime::createFromInterface($entry->change->created));
+		if ($entry->change->objectUuid !== null) {
+			$row->setObjectUuid($entry->change->objectUuid);
 		}
 
-		if ($entry->organisationId !== null) {
-			$row->setOrganisationId($entry->organisationId);
+		if ($entry->actor->organisationId !== null) {
+			$row->setOrganisationId($entry->actor->organisationId);
 		}
 
 		// A flow hop is filed under its run, node and step; the row is inserted as built.
-		$row->setFlowRun($entry->flowRun ?? $row->getFlowRun());
-		$row->setFlowNode($entry->flowNode ?? $row->getFlowNode());
-		$row->setFlowStep($entry->flowStep ?? $row->getFlowStep());
+		$row->setFlowRun($entry->flowHop->run ?? $row->getFlowRun());
+		$row->setFlowNode($entry->flowHop->node ?? $row->getFlowNode());
+		$row->setFlowStep($entry->flowHop->step ?? $row->getFlowStep());
 
 		return $row;
 	}//end rowFor()

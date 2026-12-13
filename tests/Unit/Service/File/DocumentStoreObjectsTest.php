@@ -163,4 +163,57 @@ class DocumentStoreObjectsTest extends TestCase {
 		$this->assertSame([[500, 0, $filters], [500, 500, $filters]], $reads, 'A full page asks for the next one; a short page ends the read.');
 		$this->assertSame('911', $last->getFolder());
 	}//end testEveryRowIsReadPageByPageIncludingDeletedOnes()
+	public function testOnlyFileTypedPropertiesAndNumericMovedFoldersAreRewritten(): void {
+		$register = new Register();
+		$register->setId(5);
+		$register->setSchemas([8]);
+		$schema = new Schema();
+		$schema->setId(8);
+		$schema->setProperties([
+			'besluit' => ['type' => 'file'],
+			'losse' => 'file',
+			'lijst' => ['type' => 'array', 'items' => ['type' => 'string']],
+			'tekst' => ['type' => 'array', 'items' => 'file'],
+			'zonder' => ['format' => 'file'],
+		]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+
+		$notFiles = self::object(uuid: 'x', folder: null, data: ['losse' => 101, 'lijst' => [101], 'tekst' => [101], 'zonder' => 101]);
+		$named = self::object(uuid: 'y', folder: 'abc', data: ['besluit' => 101]);
+		$notMoved = self::object(uuid: 'z', folder: '13', data: ['besluit' => 555]);
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->method('findAllInRegisterSchemaTable')->willReturn([$notFiles, $named, $notMoved]);
+		$updated = [];
+		$mapper->method('update')->willReturnCallback(function (ObjectEntity $entity) use (&$updated): ObjectEntity {
+			$updated[] = $entity->getUuid();
+			return $entity;
+		});
+		$audits = $this->createMock(AuditTrailMapperInterface::class);
+		$contexts = [];
+		$audits->method('createAuditTrail')->willReturnCallback(function ($old, $new, $action, $context) use (&$contexts): AuditTrail {
+			$contexts[] = $context;
+			return new AuditTrail();
+		});
+
+		$objects = new DocumentStoreObjects(
+			schemaMapper: $schemas,
+			objects: $mapper,
+			auditTrails: $audits,
+			map: new DocumentReferenceMap(),
+		);
+
+		$this->assertSame(2, $objects->rewrite(register: $register, moved: [13 => 913, 101 => 9101], withoutVersions: [555 => 555]));
+		$this->assertSame(['y', 'z'], $updated);
+		$this->assertSame(
+			[null, ['documentStoreMove' => ['withoutEarlierVersions' => [555]]]],
+			$contexts,
+			'Only an object holding a file copied without its versions records it.'
+		);
+		$this->assertNull($notFiles->getFolder());
+		$this->assertSame(['id' => 'x', 'losse' => 101, 'lijst' => [101], 'tekst' => [101], 'zonder' => 101], $notFiles->getObject());
+		$this->assertSame('abc', $named->getFolder());
+		$this->assertSame(['id' => 'y', 'besluit' => 9101], $named->getObject());
+		$this->assertSame('913', $notMoved->getFolder());
+	}//end testOnlyFileTypedPropertiesAndNumericMovedFoldersAreRewritten()
 }//end class
