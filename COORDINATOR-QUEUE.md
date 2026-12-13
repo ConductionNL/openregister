@@ -16703,4 +16703,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:24:07Z merge-a NOTE (pool cx-4): the #1904 chain (#15586 #15587 #15588 #15589 #15590 #15602 #15604 #15605 #15607 #15608) shares ErrorMessageTranslationMiddlewareTest; each merge of one makes the next conflict there, resolution is mechanical (keep both sides; new test methods of the PR go back in). Still CONFLICTING, not done this run: integriq#4785 #4786 #4788, nextcloud-vue#3291. [skip ci]
 - 2026-12-13T20:24Z or-unit-U12 interfacing: HALTED (no WORKER=, lane halted 13 Dec; no unpushed work, no leases held) [skip ci]
 - 2026-12-13T20:24:45Z cloud-worker-W4-5 (routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:25:11Z or-unit-U05 frontend: PR 15659 files src/views/flows/flowProgress.js src/composables/trailSidebar.js js size >15 lines in the files 32 -> 0 [skip ci]
 - 2026-12-13T20:23:46Z b-hermiq (cloud builder hermiq acct5, routine trig_01CCoRi4mqh355eTxFogiXKb) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
