@@ -129,7 +129,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	/**
 	 * Mirror the inline AnnotationNotificationListener dispatch semantics.
 	 *
-	 * - `created`    → dispatch('created').
+	 * - `created`    → dispatch('created') on the data as the create left it.
 	 * - `transition` → dispatch('transition', {action, from, to}).
 	 * - `noteAdded`  → dispatch('noteAdded', {noteId, actorType, actorId, visibility}).
 	 * - `updated`    → dispatch('updated', old/new context when a snapshot
@@ -145,7 +145,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		$trigger = (string)($entry['trigger'] ?? '');
 
 		if ($trigger === 'created') {
-			$this->dispatcher->dispatch(object: $object, trigger: 'created');
+			$this->dispatcher->dispatch(object: self::atCreate(entry: $entry, object: $object), trigger: 'created');
 			return;
 		}
 
@@ -163,6 +163,29 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 			$this->dispatchNoteAdded(entry: $entry, object: $object);
 		}
 	}//end dispatchEntry()
+
+	/**
+	 * The object as its create left it: a copy of the live row carrying the entry's data.
+	 *
+	 * An update queued before this job ran must not decide the recipients,
+	 * subject or filter of the create. An entry without data (queued before
+	 * entries carried it) falls back to the live row.
+	 *
+	 * @param array<string, mixed> $entry  The deferred entry.
+	 * @param ObjectEntity         $object The live object.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
+	 */
+	private static function atCreate(array $entry, ObjectEntity $object): ObjectEntity {
+		$data = ($entry['data'] ?? null);
+		if (is_array($data) === false) {
+			return $object;
+		}
+
+		return self::withData(object: $object, data: $data);
+	}//end atCreate()
 
 	/**
 	 * Dispatch a note added to the object, with the note's id, author and visibility.

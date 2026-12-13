@@ -40,6 +40,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
  * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
+ * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
  */
 class ArchiveMemberEnumeratorTempTest extends TestCase {
 

@@ -171,16 +171,29 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 */
 	private function base(string $filePath): array {
 		foreach ($this->documents->read(filePath: $filePath, product: 'NocoDB') as $document) {
-			$tables = ($document['tables'] ?? null);
-			if (is_array($tables) === true && $tables !== [] && array_is_list($tables) === true
-				&& is_array($tables[0]) === true && isset($tables[0]['columns']) === true
-			) {
+			if (self::isBase(document: $document) === true) {
 				return $document;
 			}
 		}
 
 		throw new InvalidArgumentException('The file is not a NocoDB base export: no tables with columns were found in it.');
 	}//end base()
+
+	/**
+	 * Whether a document is a base: a non-empty `tables` list whose first table carries columns.
+	 *
+	 * @param array<mixed> $document One JSON document of the export.
+	 *
+	 * @return bool
+	 */
+	private static function isBase(array $document): bool {
+		$tables = ($document['tables'] ?? null);
+		if (is_array($tables) === false || $tables === [] || array_is_list($tables) === false) {
+			return false;
+		}
+
+		return is_array($tables[0]) === true && isset($tables[0]['columns']) === true;
+	}//end isBase()
 
 	/**
 	 * One NocoDB table as a BaseTable.
@@ -191,38 +204,57 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @return BaseTable
 	 */
 	private function table(array $table, array $namesById): BaseTable {
+		$layout  = self::layout(columns: (array) ($table['columns'] ?? []));
 		$columns = [];
-		$stored  = [];
-		$pk      = 'Id';
-		foreach ((array) ($table['columns'] ?? []) as $column) {
-			if (is_array($column) === false) {
-				continue;
-			}
-
-			if (($column['pk'] ?? false) === true) {
-				$pk = self::title(item: $column);
-				continue;
-			}
-
-			if (self::stored(column: $column) === false) {
-				continue;
-			}
-
+		foreach ($layout['stored'] as $column) {
 			$columns[] = $this->column(column: $column, namesById: $namesById);
-			$stored[]  = $column;
 		}
 
-		$rows = [];
-		foreach ((array) ($table['records'] ?? []) as $record) {
-			if (is_array($record) === true) {
-				$rows[(string) ($record[$pk] ?? count($rows))] = $this->row(record: $record, columns: $stored);
-			}
-		}
-
+		$rows  = $this->rows(records: (array) ($table['records'] ?? []), layout: $layout);
 		$views = BaseViewNames::of(views: self::views(raw: ($table['views'] ?? [])));
 
 		return new BaseTable(name: self::title(item: $table), columns: $columns, rows: $rows, views: $views);
 	}//end table()
+
+	/**
+	 * A table's primary key column title and the columns that hold a value of their own.
+	 *
+	 * @param array<mixed> $columns The table's columns as the meta API lists them.
+	 *
+	 * @return array{pk: string, stored: list<array<string, mixed>>}
+	 */
+	private static function layout(array $columns): array {
+		$layout = ['pk' => 'Id', 'stored' => []];
+		foreach (array_filter($columns, 'is_array') as $column) {
+			if (($column['pk'] ?? false) === true) {
+				$layout['pk'] = self::title(item: $column);
+				continue;
+			}
+
+			if (self::stored(column: $column) === true) {
+				$layout['stored'][] = $column;
+			}
+		}
+
+		return $layout;
+	}//end layout()
+
+	/**
+	 * A table's records by row id: the primary key's value, else the record's position.
+	 *
+	 * @param array<mixed>                                          $records The records as the records API lists them.
+	 * @param array{pk: string, stored: list<array<string, mixed>>} $layout  The table's layout.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function rows(array $records, array $layout): array {
+		$rows = [];
+		foreach (array_filter($records, 'is_array') as $record) {
+			$rows[(string) ($record[$layout['pk']] ?? count($rows))] = $this->row(record: $record, columns: $layout['stored']);
+		}
+
+		return $rows;
+	}//end rows()
 
 	/**
 	 * NocoDB's views with the numeric view type 1 (form) named as `form`, so a form is not taken for a record view.
@@ -353,18 +385,34 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 
 		$ids = [];
 		foreach ($raw as $link) {
-			$id = $link;
-			if (is_array($link) === true) {
-				$id = ($link['Id'] ?? $link['id'] ?? null);
-			}
-
-			if (is_scalar($id) === true) {
-				$ids[] = (string) $id;
+			$id = self::linkId(link: $link);
+			if ($id !== null) {
+				$ids[] = $id;
 			}
 		}
 
 		return $ids;
 	}//end linkIds()
+
+	/**
+	 * The row id one link names: the linked record's `Id` (or `id`), or a bare id.
+	 *
+	 * @param mixed $link One linked record, or its id.
+	 *
+	 * @return string|null The row id, or null when the link names none.
+	 */
+	private static function linkId(mixed $link): ?string {
+		$id = $link;
+		if (is_array($link) === true) {
+			$id = ($link['Id'] ?? $link['id'] ?? null);
+		}
+
+		if (is_scalar($id) === false) {
+			return null;
+		}
+
+		return (string) $id;
+	}//end linkId()
 
 	/**
 	 * The labels of a multi-select cell, which NocoDB gives comma separated.
