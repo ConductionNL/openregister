@@ -1,1 +1,1 @@
-2026-12-13T16:15:56Z merge permission: PRs show mergeable_state=blocked (repository ruleset, e.g. keepiq#2169) and auto mode refuses admin/bypass merges (cx-2 integriq#4777); needs a merge-capable session or Ruben
+2026-12-13T16:45:10Z ruleset-blocked: only dossiq PRs left (#9910-#9918), dossiq main ruleset bypass refused by auto mode; needs a session allowed to merge past the ruleset, or Ruben
