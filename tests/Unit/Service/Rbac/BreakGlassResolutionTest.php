@@ -40,6 +40,8 @@ use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassPeople;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
@@ -80,6 +82,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
  * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
@@ -103,6 +107,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
  */
 class BreakGlassResolutionTest extends TestCase {
 
@@ -226,12 +232,8 @@ class BreakGlassResolutionTest extends TestCase {
 
 		return new BreakGlassService(
 			trail: $trail,
-			userSession: $userSession,
-			groupManager: $groupManager,
-			notifications: $this->createMock(INotificationManager::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			clock: $clock,
-			logger: new NullLogger()
+			people: new BreakGlassPeople(userSession: $userSession, groupManager: $groupManager, notifications: $this->createMock(INotificationManager::class)),
+			runtime: new BreakGlassRuntime(appConfig: $this->createMock(IAppConfig::class), clock: $clock, logger: new NullLogger())
 		);
 	}//end service()
 
