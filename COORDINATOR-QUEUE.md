@@ -16994,4 +16994,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:57:17Z or-unit-U05 frontend: PR 15721 files EditableCell.vue MdmConflictResolutionModal.vue SearchSideBar.vue McCabe>5 lines 24 -> 0 [skip ci]
 - 2026-12-13T21:57:59Z helper-humaniq-1 (cloud helper humaniq 1 clyde, routine trig_01JN2iMXBZMBnjPqhApceUV6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine paused) [skip ci]
 - 2026-12-13T21:58:18Z or-mod-lander (routine trig_018oFWZoK889yVcDTar3gXDQ 'cloud modularity lander R4 :57') HALTED (wave5/LANDER.md halt notice; no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
+- 2026-12-13T21:58:55Z cov-newman-d1 HALTED (routine trig_016DBc7ZPLdb5z34LSmwGDar, APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; 6th hourly halt, routine still firing) [skip ci]
 - 2026-12-13T21:58:40Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
