@@ -9,7 +9,7 @@ for f in sys.argv[2:]:
         try: j=json.loads(b)
         except Exception: j=None
         rec.setdefault(e['item']['name'],[]).append((e['response']['code'],j))
-names=[l.strip() for l in open('os.environ.get("TARGETS","targets.txt")')]
+names=[l.strip() for l in open(os.environ.get("TARGETS","targets.txt"))]
 def walk(items):
     for it in items:
         if 'item' in it: yield from walk(it['item'])
