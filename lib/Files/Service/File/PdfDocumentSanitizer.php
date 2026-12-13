@@ -170,7 +170,7 @@ class PdfDocumentSanitizer {
 			throw new SanitizationException(reason: SanitizationException::REASON_INTERNAL, message: 'PDF sanitisation failed', previous: $e);
 		}
 
-		return [$clean, self::report(metadata: $metadata, stripped: $stripped)];
+		return [$clean, new PdfSanitizationReport(metadata: $metadata, payload: $stripped)];
 
 	}//end sanitizeBytes()
 
@@ -222,26 +222,4 @@ class PdfDocumentSanitizer {
 		}
 
 	}//end assertPlainPdf()
-
-	/**
-	 * The report of one pass.
-	 *
-	 * @param array<string, mixed> $metadata The metadata sanitiser's summary.
-	 * @param array<string, mixed> $stripped The payload stripper's counts.
-	 *
-	 * @return PdfSanitizationReport The report.
-	 */
-	private static function report(array $metadata, array $stripped): PdfSanitizationReport {
-		return new PdfSanitizationReport(
-			metadataFieldsScrubbed: (int) $metadata['info_fields_stripped'],
-			xmpScrubbed: (bool) $metadata['xmp_stripped'],
-			annotationsRemoved: $stripped['annotationsRemoved'],
-			embeddedFilesRemoved: $stripped['embeddedFilesRemoved'],
-			javascriptRemoved: $stripped['javascriptRemoved'],
-			openActionsRemoved: $stripped['openActionsRemoved'],
-			additionalActionsRemoved: $stripped['additionalActionsRemoved'],
-			preservedAttachments: $stripped['preservedAttachments'],
-		);
-
-	}//end report()
 }//end class
