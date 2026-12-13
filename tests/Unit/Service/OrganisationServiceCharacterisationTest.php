@@ -59,6 +59,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Organisation\NewOrganisation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
 class OrganisationServiceCharacterisationTest extends TestCase {
 
