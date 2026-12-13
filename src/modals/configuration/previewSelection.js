@@ -20,12 +20,29 @@ const KINDS = ['registers', 'schemas', 'objects']
  * @spec openspec/specs/data-import-export/spec.md#scenario-a-remote-object-can-be-selected-from-its-row
  */
 export function rowKey(kind, row) {
-	if (!row || typeof row.slug !== 'string' || row.slug === '') {
+	if (!hasSlug(row)) {
 		return null
 	}
-	if (kind !== 'objects') {
-		return row.slug
-	}
+	return kind === 'objects' ? objectKey(row) : row.slug
+}
+
+/**
+ * Whether a preview row carries a non-empty slug.
+ *
+ * @param {object} row The preview row
+ * @return {boolean} True when it has one
+ */
+function hasSlug(row) {
+	return Boolean(row) && typeof row.slug === 'string' && row.slug !== ''
+}
+
+/**
+ * The key of an object row, `register:schema:slug`; null without a register or schema.
+ *
+ * @param {object} row The preview row, with a slug
+ * @return {string|null} The key
+ */
+function objectKey(row) {
 	if (!row.register || !row.schema) {
 		return null
 	}

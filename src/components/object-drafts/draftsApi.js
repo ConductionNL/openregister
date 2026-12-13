@@ -18,18 +18,26 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The URL.
  */
 export function versionsUrl(target, key = '', action = '') {
-	let path = '/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions'
 	const params = { register: target.register, schema: target.schema, id: target.id }
 	if (key) {
-		path += '/{key}'
 		params.key = key
 	}
+	return generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions' + draftPath(key, action), params)
+}
 
-	if (key && action) {
-		path += '/' + action
+/**
+ * The part of a versions route after `/versions`: the draft and the action on it,
+ * nothing without a draft.
+ *
+ * @param {string} key A draft key, or empty.
+ * @param {string} action An action, or empty.
+ * @return {string} The path suffix.
+ */
+function draftPath(key, action) {
+	if (!key) {
+		return ''
 	}
-
-	return generateUrl(path, params)
+	return action ? '/{key}/' + action : '/{key}'
 }
 
 /**

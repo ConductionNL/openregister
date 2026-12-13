@@ -181,3 +181,16 @@ describe('audit trail value formatting', () => {
 		).toMatchSnapshot()
 	})
 })
+
+describe('AuditTrailChanges change type', () => {
+	const changeType = AuditTrailChanges.methods.getChangeType
+
+	it('names a change by which sides it has and whether they differ', () => {
+		expect(changeType({ new: 'a' })).toBe('added')
+		expect(changeType({ new: undefined })).toBe('added')
+		expect(changeType({ old: 'a' })).toBe('removed')
+		expect(changeType({ old: 'a', new: 'b' })).toBe('modified')
+		expect(changeType({ old: 'a', new: 'a' })).toBe('unchanged')
+		expect(changeType({})).toBe('unchanged')
+	})
+})
