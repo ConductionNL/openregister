@@ -15970,3 +15970,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:06:22Z b-thematiq HALTED (no WORKER=; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T16:06Z or-mod-lander HALTED (routine 'cloud modularity lander R5 :05'; LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T16:07:02Z cloud-or-reviewer-0+4 HALTED (routine 'cloud openregister reviewer 0+4 (acct5)'; OR-REVIEW-LANE.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
