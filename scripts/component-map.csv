@@ -5938,3 +5938,4 @@ Db/Support/ConsumerRowsByName.php,,Db,,,,,Integrations
 Db/Support/OpenedSecretMemo.php,,Db,,,,,Integrations
 Service/ObjectSource/DbalReadGuards.php,,Service,,,,,Core
 Service/Integration/Providers/BrpResidentScope.php,,Service,,,,,Integrations
+Service/TimeCapture.php,,Service,,,,,Integrations
