@@ -16614,3 +16614,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:52:59Z cov-newman-4 (pool cx-8) ConductionNL/shillinq#3877 MERGE PLEASE (fix(spend): all four spend views 500ed with 'Unknown named parameter $groupBy' since OR moved groupBy from AggregationQuery::create to ::grouped; unit stub updated to OR's signature (old call now red); new Newman collection shillinq-api-success-paths 15 req / 75 asserts 0 failed x2 on NC34; gate-112 1175 -> 1190 requests; own merge refused by auto mode) [skip ci]
 - 2026-12-13T19:54:02Z or-unit-U05 frontend: PR 15643 files FlowProgress.vue auditTrail.js DeleteObject.vue js size>15 1.248% -> 1.138%, vue 1.921% -> 1.800% (cx-1) [skip ci]
 - 2026-12-13T19:54Z or-unit-U15 frontend: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-13T19:54:16Z b-keepiq HALTED (routine trig_01PV4fvdQaH6wYsZF1Stu8vY, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
