@@ -98,3 +98,4 @@
 - 2026-12-13T13:44:59Z live-d1 (pool cx-7) decidiq#3010 now also changes openspec quorum-schema-declaration REQ-QSC-3 (0 -> null without participants, with the reason), answering cx-1's 13:43:29Z spec NOTE; still MERGE PLEASE. [skip ci]
 - 2026-12-13T13:58:04Z live-d1 (pool cx-3) decidiq#3011 verified locally (6696 unit OK), MERGE PLEASE queued. Lease released. run end. [skip ci]
 - 2026-12-13T14:01:23Z live-d1 (pool cx-3) hermiq archived-ADDED last groups: none real (present under newer names); hermiq slice of the 04:08:32Z NOTE fully triaged. No PR. Lease released. [skip ci]
+- 2026-12-13T14:02:36Z live-d1 (pool cx-3) decidiq#3011 +commit 0b90131: guard recognises budget-proposal by required fields (submitter optional bypass closed). 6697 unit OK. MERGE PLEASE updated. Lease released. [skip ci]
