@@ -317,6 +317,26 @@ class ShellBootReadsTest extends TestCase {
 		$this->assertArrayNotHasKey('features_roadmap_features', $this->provided);
 	}
 
+	/**
+	 * A well-formed manifest under the given app root is carried as the features list.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAWellFormedManifestUnderTheGivenRootIsCarried(): void {
+		$root = sys_get_temp_dir().'/or-features-'.bin2hex(random_bytes(4));
+		mkdir($root.'/docs', 0777, true);
+		file_put_contents($root.'/'.ShellBootReads::FEATURES_MANIFEST, '[{"id":"tabs"},{"id":"search"}]');
+
+		$this->reads()->provideFeaturesManifest($root);
+		unlink($root.'/'.ShellBootReads::FEATURES_MANIFEST);
+		rmdir($root.'/docs');
+		rmdir($root);
+
+		$this->assertSame([['id' => 'tabs'], ['id' => 'search']], $this->provided['features_roadmap_features']);
+	}
+
 	public function testAGuestPageDoesNotReadTheRoadmapFlag(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->config->expects($this->never())->method('getAppValue');
