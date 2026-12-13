@@ -16878,3 +16878,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:17:48Z b-portaliq (cloud builder portaliq, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:18:35Z or-unit-unit-lane-u03-complexity complexity: PR 15695 files lib/Files/Service/FileSidebarService.php php complexity>5 5.046% -> 5.036% (cx-3; MagicMetadataColumnHealer and GeneratedIdentifierDeclaration released untouched) [skip ci]
 - 2026-12-13T21:19:02Z live-launchpad-1 HALTED (no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T21:20:00Z or-unit-U05 frontend: PR 15697 files DocumentStoreStatus.vue schemaTitles.js objectRow.js McCabe>5 lines 42 -> 0; js complexity>5 1.761% -> 1.579% (15696 closed: opened by mistake on a stale same-named branch) [skip ci]
