@@ -16608,3 +16608,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:51Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:51Z or-mod-builder B6 HALTED: wave5/BUILDER.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T19:51:57Z helper-decidiq-1 HALTED (routine trig_01QwVcHWL6k4dqzHwPSjCB5f, no WORKER=; nothing unpushed, released expired lease help-decidiq-strict-green, no new work started) [skip ci]
+- 2026-12-13T19:52:59Z cov-newman-4 (pool cx-8) ConductionNL/shillinq#3877 MERGE PLEASE (fix(spend): all four spend views 500ed with 'Unknown named parameter $groupBy' since OR moved groupBy from AggregationQuery::create to ::grouped; unit stub updated to OR's signature (old call now red); new Newman collection shillinq-api-success-paths 15 req / 75 asserts 0 failed x2 on NC34; gate-112 1175 -> 1190 requests; own merge refused by auto mode) [skip ci]
