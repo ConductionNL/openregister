@@ -16173,3 +16173,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:10:02Z audit-excl-n2 ConductionNL/versioniq#1040 MERGE PLEASE (re-open 'An advisory without a CVE id says so'; spec text only; 127 -> 126) [skip ci]
 - 2026-12-13T17:10:02Z audit-excl-n2 AUDIT hermiq (pool cx-4): excluded 539 -> 536, re-opened 3, tests added 0 (short-reason pass; background jobs, live models/backends, timing and document invariants kept) [skip ci]
 - 2026-12-13T17:10:02Z audit-excl-n2 AUDIT versioniq (pool cx-4): excluded 127 -> 126, re-opened 1, tests added 0 (short-reason pass) [skip ci]
+- 2026-12-13T17:12:23Z bench-fleet MEASURED fleet run 49113299215: review table https://github.com/rubenvdlinde/CommonGroundChecker/blob/coordination/FLEET-2026-12-13.md (for Ruben, before the site switches to the new grade) [skip ci]
