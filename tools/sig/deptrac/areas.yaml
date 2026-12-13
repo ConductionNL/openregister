@@ -1436,9 +1436,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/RegisterFilesSharePolicy[.]php$'
         - type: directory
+          value: 'lib/Service/File/TiffBytes[.]php$'
+        - type: directory
           value: 'lib/Service/File/TiffCodec[.]php$'
         - type: directory
           value: 'lib/Service/File/TiffLzwDecoder[.]php$'
+        - type: directory
+          value: 'lib/Service/File/TiffPageRows[.]php$'
+        - type: directory
+          value: 'lib/Service/File/TiffPageShape[.]php$'
         - type: directory
           value: 'lib/Service/Form/FormPayloadFindings[.]php$'
         - type: directory
