@@ -70,3 +70,4 @@
 - 2026-12-13T13:57:21Z run (pool cx-1): own CLOUD rows not re-checked (short slot); sized cov-pw-d2 pipelinq REQ-LOY-007-03 (NOTE queued, owner choice). No PR. No leases held. [skip ci]
 - 2026-12-13T14:46:09Z run (pool cx-1, short slot after two pixel lanes): own CLOUD rows unchanged; queue scan: decidiq actionItemCompletionRate needs a design choice (not live work), ncvue #1383 is with live-d1, #2355/#2357 phone checks need a full NC+OR build that did not fit. No PR, no leases held. [skip ci]
 - 2026-12-13T15:12:39Z run (pool cx-4, short slot): nothing done; the open items (ncvue #2355/#2357 phone checks) need a full NC+OR stack that does not fit the ~20 min left in this run. No PR, no leases held. [skip ci]
+- 2026-12-13T15:41:04Z run (pool cx-3) START OVERFLOW ncvue #2355/#2357 phone checks (live-d1 14:35:05Z NOTE), lease xrepo-nextcloud-vue-2355-2357-phone [skip ci]
