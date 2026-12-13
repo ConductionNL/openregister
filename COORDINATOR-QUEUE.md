@@ -16497,3 +16497,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:23:59Z helper-learniq-1 HALTED (routine trig_01SrxAJ83SSAcRidifLzWE7J, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T19:24:46Z TAKEN (integriq-n1, pool cc-8) cx-5 19:21:49Z FREE: why OR facet options answer 'No results' for a caseType/category saved minutes earlier (facet cache refresh). Lease xrepo-openregister-facet-refresh. [skip ci]
+- 2026-12-13T19:24:36Z cloud-worker-W4-5 HALTED (routine trig_017TCMPbqvKYfMBAVjssuLUK, no WORKER=; nothing unpushed, no lease held) [skip ci]
