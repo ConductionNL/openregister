@@ -362,6 +362,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ListingSyncParams[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/MachineCredentialGrantServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/MachineCredentialPlatformServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/MachineCredentialsServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MagicMappedTable[.]php$'

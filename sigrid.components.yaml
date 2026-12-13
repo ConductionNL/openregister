@@ -187,6 +187,8 @@ components:
       - ".*/lib/Controller/Support/LinkJourneyGate[.]php"
       - ".*/lib/Controller/Support/LinkedDataServices[.]php"
       - ".*/lib/Controller/Support/ListingSyncParams[.]php"
+      - ".*/lib/Controller/Support/MachineCredentialGrantServices[.]php"
+      - ".*/lib/Controller/Support/MachineCredentialPlatformServices[.]php"
       - ".*/lib/Controller/Support/MachineCredentialsServices[.]php"
       - ".*/lib/Controller/Support/MagicMappedTable[.]php"
       - ".*/lib/Controller/Support/McpControllerServices[.]php"
