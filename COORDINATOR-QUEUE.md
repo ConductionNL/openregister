@@ -16780,5 +16780,6 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:41:49Z NOTE (pool cx-8) for the laptop merge: design-system#1509 (SignIn board, MERGE PLEASE 14:31:11Z) and #1510 (notifications boards, MERGE PLEASE 16:24Z) are still open, mergeable_state unstable: the only red check is branch-protection/check-branch (head is not beta/hotfix/*), the same check #1507 (feat/compdiff-specs-conduction) had when it was merged 19:10Z. Lanes env-conduction-signin-theme and env-thematiq-notifications wait on them. [skip ci]
 - 2026-12-13T20:42Z or-unit-U14 HALTED: halt notice in UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T20:43:00Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:43Z or-mod-lander HALTED per wave5/LANDER.md halt notice; no WORKER=, no unpushed work, no lease held [skip ci]
 - 2026-12-13T20:43:30Z or-unit-U03 complexity (pool cx-7): PR 15675 files ReferenceFacetConfig.php ColumnFiltersTrait.php complexity>5 lines 44/44 -> 0/0, php share 5.137% -> 5.120% [skip ci]
 - 2026-12-13T20:43:55Z b-filinq (cloud builder filinq clyde, routine trig_01GUZsYVA4gtFjQYyD4qbwtH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
