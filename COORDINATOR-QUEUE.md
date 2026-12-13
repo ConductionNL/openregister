@@ -17070,3 +17070,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:22:44Z b-shillinq HALTED (BUILDER-LANE.md halt; not a WORKER= run, no unpushed work, no leases held) [skip ci]
 - 2026-12-13T22:22:06Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-learniq-2 lease expired 7 Dec, other holder), no new work started) [skip ci]
 - 2026-12-13T22:23:43Z helper-learniq-3 (cloud helper learniq 3 clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T22:23:57Z or-unit-U04 interfacing: PR 15730 files lib/Files/Service/TextExtraction/ArchiveTextExtractor.php (+ new ArchiveReading value) php interfacing share above 2 down (unit lines with 3+ params 59 -> 35); other picks are cross-app public signatures (pool cx-4) [skip ci]
