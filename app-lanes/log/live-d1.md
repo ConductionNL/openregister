@@ -46,3 +46,4 @@
 - 2026-12-13T03:51:18Z MERGED openregister#15460 (c76734ae, main, spec only + 1 test comment): 31 same-slug groups (object-interactions verbatim copy removed, 30 twins renamed, admin-list-views card anchor names both); 0 dup slugs. [skip ci]
 - 2026-12-13T03:52:28Z MERGED portaliq#4397 (8ff5b4ba, main, spec + test comments): 23 same-slug groups named; anchors follow (ministry case page, greeting keys, content page); 0 dup slugs, unresolved anchors 14 unchanged. [skip ci]
 - 2026-12-13T03:53:29Z MERGED pipelinq#5161 (a498dd5f, main, spec only): 38 same-slug groups (51 boilerplate retrofit scenarios + 15 groups) named; 0 dup slugs. [skip ci]
+- 2026-12-13T03:55:25Z MERGED launchpad#4314 (f0f1cdfa, main, spec + test comments): 11 verbatim REQ restatements removed, 45 twin groups named, anchors follow; 0 dup slugs, unresolved 112 unchanged. [skip ci]
