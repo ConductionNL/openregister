@@ -71,6 +71,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
 					'Unknown trigger event "%s". The engine fires: %s.' => 'Onbekende triggergebeurtenis "%s". De engine kent: %s.',
 					'An object trigger must name an "event" — one of: %s' => 'Een objecttrigger moet een "event" opgeven — een van: %s',
+					'Query parameter "scheme" is required.' => 'De queryparameter "scheme" is verplicht.',
 					'A webhook response "status" must be a whole number from 200 to 599.' => 'Een webhookantwoord "status" moet een geheel getal van 200 tot en met 599 zijn.',
 					'postcode must be four digits and two letters, such as 2611AB' => 'postcode moet vier cijfers en twee letters zijn, zoals 2611AB',
 					'An administrator cannot bar their own account.' => 'Een beheerder kan het eigen account niet blokkeren.',
@@ -2565,6 +2566,44 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheFlowTriggerSaveRefusalsAreInEveryCatalogue()
+
+	/**
+	 * An object-action, vocabulary, collection or file-relation refusal reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnActionOrVocabularyRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['message' => 'Query parameter "scheme" is required.'], 400));
+		$this->assertSame('De queryparameter "scheme" is verplicht.', $out->getData()['message']);
+	}//end testAnActionOrVocabularyRefusalIsTranslated()
+
+	/**
+	 * The object-action, vocabulary, collection and file-relation refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheActionAndVocabularyRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Send the inputs as an object "inputs".',
+			'Send the selection as a non-empty list "ids" and the inputs as an object "inputs".',
+			'Either "schema" and "property", or "scheme", must be given.',
+			'Query parameter "scheme" is required.',
+			'A collectionId is required',
+			'The query parameter fileId is required',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheActionAndVocabularyRefusalsAreInEveryCatalogue()
 
 	/**
 	 * An object trigger save refusal FlowController returns as 400 reads Dutch, with the values it carries (#1904).
