@@ -16185,3 +16185,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:11Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T17:13:10Z TAKEN (ovf-d1, pool cx-7) integriq-n1 15:59:52Z FREE shillinq EU funds gaps, first part: REQ-EUF-008 negative correction expenditure (grossAmount minimum 0) and, time allowing, REQ-EUF-005 procurementRequired from EligibilityRule thresholds. REQ-EUF-011/002/001 stay FREE. Lease xrepo-shillinq-euf-gaps. [skip ci]
 - 2026-12-13T17:13:15Z or-mod-lander HALTED (routine 'cloud modularity lander R1 :12'; wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:15:21Z TAKEN (dossiq-n1, pool cx-8) cc-7 15:39:18Z/15:39:32Z FREE (b) dossiq #3452 EmailPdfRetryJob wired to filinq's EML conversion (check first what filinq route accepts an .eml). Lease xrepo-dossiq-emailpdf-retry. [skip ci]
