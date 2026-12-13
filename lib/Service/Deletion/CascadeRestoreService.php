@@ -26,14 +26,10 @@ namespace OCA\OpenRegister\Service\Deletion;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
-use OCP\IDBConnection;
 use Throwable;
 
 /**
@@ -107,20 +103,15 @@ class CascadeRestoreService {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface        $auditTrails The trail the delete wrote to.
-	 * @param MagicMapperInterface             $objects     The object store, for the lookup and the restore.
-	 * @param DeletedObjectAuthorizerInterface $authorizer  The caller's rights on each object.
-	 * @param DeletionWindowService            $windows     The recovery window of each dependant.
-	 * @param ObjectOperationsInterface        $operations  The patch path a relink writes through.
-	 * @param IDBConnection                    $db          The transaction the act runs in.
+	 * @param CascadeRestoreStore              $store      The trail the delete wrote to, the object store, the patch
+	 *                                                     path a relink writes through and the transaction.
+	 * @param DeletedObjectAuthorizerInterface $authorizer The caller's rights on each object.
+	 * @param DeletionWindowService            $windows    The recovery window of each dependant.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrails,
-		private readonly MagicMapperInterface $objects,
+		private readonly CascadeRestoreStore $store,
 		private readonly DeletedObjectAuthorizerInterface $authorizer,
 		private readonly DeletionWindowService $windows,
-		private readonly ObjectOperationsInterface $operations,
-		private readonly IDBConnection $db,
 	) {
 	}//end __construct()
 
@@ -139,11 +130,14 @@ class CascadeRestoreService {
 	public function preview(ObjectEntity $root, ?DateTimeImmutable $now=null): CascadeRestorePlan {
 		$rootUuid = (string)$root->getUuid();
 		$rows     = $this->cascadeEvidence(rootUuid: $rootUuid);
-		$found    = $this->foundObjects(rows: $rows, rootUuid: $rootUuid);
+		$context  = new CascadeRestoreContext(
+			root: $root,
+			now: ($now ?? new DateTimeImmutable()),
+			found: $this->foundObjects(rows: $rows, rootUuid: $rootUuid)
+		);
 		$items    = [];
 		foreach (self::distinctRows(rows: $rows, rootUuid: $rootUuid) as $row) {
-			$uuid    = (string)$row->getObjectUuid();
-			$items[] = $this->classify(row: $row, object: ($found[$uuid] ?? null), root: $root, now: ($now ?? new DateTimeImmutable()));
+			$items[] = $this->classify(row: $row, context: $context);
 		}
 
 		return new CascadeRestorePlan(root: $rootUuid, cascadeKnown: $rows !== [], items: $items);
@@ -159,7 +153,7 @@ class CascadeRestoreService {
 	 * @throws CascadeRestoreRefusedException 409 when the cascade is over {@see self::MAX_ROWS}.
 	 */
 	private function cascadeEvidence(string $rootUuid): array {
-		$rows = $this->auditTrails->findTriggeredActions(
+		$rows = $this->store->auditTrails->findTriggeredActions(
 			triggerObject: $rootUuid,
 			options: new ActionLookupOptions(
 				actions: [self::ACTION_CASCADE_DELETE, self::ACTION_SET_NULL, self::ACTION_SET_DEFAULT],
@@ -216,7 +210,7 @@ class CascadeRestoreService {
 	 */
 	public function restore(ObjectEntity $root, bool $cascade): CascadeRestoreResult {
 		if ($cascade === false) {
-			$this->objects->restoreObject(uuid: (string)$root->getUuid());
+			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
 
 			return new CascadeRestoreResult(dependants: [], relinked: 0);
 		}
@@ -226,14 +220,14 @@ class CascadeRestoreService {
 			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
 		}
 
-		$this->db->beginTransaction();
+		$this->store->db->beginTransaction();
 		try {
-			$this->objects->restoreObject(uuid: (string)$root->getUuid());
+			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
 			$dependants = $this->restoreDependants(plan: $plan);
 			$relinked   = $this->relinkAll(plan: $plan);
-			$this->db->commit();
+			$this->store->db->commit();
 		} catch (Throwable $failure) {
-			$this->db->rollBack();
+			$this->store->db->rollBack();
 			throw $failure;
 		}
 
@@ -250,7 +244,7 @@ class CascadeRestoreService {
 	private function restoreDependants(CascadeRestorePlan $plan): array {
 		$dependants = [];
 		foreach ($plan->ofClass(class: self::CLASS_RESTORE) as $item) {
-			$dependants[] = $this->objects->restoreObject(uuid: $item->subject->uuid);
+			$dependants[] = $this->store->objects->restoreObject(uuid: $item->subject->uuid);
 		}
 
 		return $dependants;
@@ -280,7 +274,7 @@ class CascadeRestoreService {
 	 * @return void
 	 */
 	private function relink(CascadeRestoreItem $item): void {
-		$this->operations->patchObject(
+		$this->store->operations->patchObject(
 			patch: new ObjectPatch(
 				objectId: $item->subject->uuid,
 				data: [(string)$item->relink->property => $item->relink->relinkTo],
@@ -308,7 +302,7 @@ class CascadeRestoreService {
 		}
 
 		$found = [];
-		foreach ($this->objects->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: true) as $object) {
+		foreach ($this->store->objects->findStoredAcrossAllMagicTables(uuids: $uuids, includeDeleted: true) as $object) {
 			$found[(string)$object->getUuid()] = $object;
 		}
 
@@ -338,15 +332,15 @@ class CascadeRestoreService {
 	/**
 	 * The class of one object the delete acted on.
 	 *
-	 * @param AuditRecordInterface        $row    The audit entry the delete wrote for it.
-	 * @param ObjectEntity|null $object The object as it is now, null when destroyed.
-	 * @param ObjectEntity      $root   The object being restored.
-	 * @param DateTimeImmutable $now    The moment windows are judged at.
+	 * @param AuditRecordInterface  $row     The audit entry the delete wrote for it.
+	 * @param CascadeRestoreContext $context The object being restored, the moment windows are judged at and the
+	 *                                       objects as they are now.
 	 *
 	 * @return CascadeRestoreItem The classified item.
 	 */
-	private function classify(AuditRecordInterface $row, ?ObjectEntity $object, ObjectEntity $root, DateTimeImmutable $now): CascadeRestoreItem {
-		$uuid = (string)$row->getObjectUuid();
+	private function classify(AuditRecordInterface $row, CascadeRestoreContext $context): CascadeRestoreItem {
+		$uuid   = (string)$row->getObjectUuid();
+		$object = $context->objectOf(uuid: $uuid);
 		if ($object === null) {
 			return new CascadeRestoreItem(
 				class: self::CLASS_GONE,
@@ -356,7 +350,7 @@ class CascadeRestoreService {
 		}
 
 		if ($row->getAction() === self::ACTION_CASCADE_DELETE) {
-			return $this->classifyDependant(object: $object, root: $root, now: $now);
+			return $this->classifyDependant(object: $object, context: $context);
 		}
 
 		return $this->classifySurvivor(row: $row, object: $object);
@@ -365,29 +359,31 @@ class CascadeRestoreService {
 	/**
 	 * The class of an object the delete soft-deleted with the root.
 	 *
-	 * @param ObjectEntity      $object The dependant as it is now.
-	 * @param ObjectEntity      $root   The object being restored.
-	 * @param DateTimeImmutable $now    The moment its window is judged at.
+	 * @param ObjectEntity          $object  The dependant as it is now.
+	 * @param CascadeRestoreContext $context The object being restored and the moment its window is judged at.
 	 *
 	 * @return CascadeRestoreItem Restore, or why not.
 	 */
-	private function classifyDependant(ObjectEntity $object, ObjectEntity $root, DateTimeImmutable $now): CascadeRestoreItem {
+	private function classifyDependant(ObjectEntity $object, CascadeRestoreContext $context): CascadeRestoreItem {
+		$now = $context->now;
 		if ($object->isSoftDeleted() === false) {
-			return $this->item(object: $object, class: self::CLASS_ALREADY, reason: 'restored or recreated since');
+			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_ALREADY, reason: 'restored or recreated since'));
 		}
 
-		if (self::deletedWith(object: $object, root: $root) === false) {
-			return $this->item(object: $object, class: self::CLASS_ALREADY, reason: 'deleted again later, by another act');
+		if (self::deletedWith(object: $object, root: $context->root) === false) {
+			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_ALREADY, reason: 'deleted again later, by another act'));
 		}
 
 		$window = $this->windows->windowOf(
 			query: new DeletionWindowQuery(object: $object, schema: $this->authorizer->resolveSchema(object: $object), now: $now)
 		);
 		if ($window !== null && $window->destroyableFrom() <= $now) {
-			return $this->item(object: $object, class: self::CLASS_GONE, reason: 'its recovery window has passed');
+			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_GONE, reason: 'its recovery window has passed'));
 		}
 
-		return $this->writable(item: $this->item(object: $object, class: self::CLASS_RESTORE, reason: 'deleted with this object'), object: $object);
+		$item = $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_RESTORE, reason: 'deleted with this object'));
+
+		return $this->writable(item: $item, object: $object);
 	}//end classifyDependant()
 
 	/**
@@ -407,27 +403,31 @@ class CascadeRestoreService {
 		$property = (string)($changed['property'] ?? '');
 		$previous = ($changed['previousValue'] ?? null);
 		if ($property === '' || $previous === null) {
-			return $this->item(object: $object, class: self::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
+			$verdict = new CascadeVerdict(class: self::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
+
+			return $this->item(object: $object, verdict: $verdict);
 		}
 
 		if ($object->isSoftDeleted() === true) {
-			return $this->item(object: $object, class: self::CLASS_CHANGED, reason: 'deleted since', property: $property);
+			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_CHANGED, reason: 'deleted since', property: $property));
 		}
 
-		$current = ($object->getObject()[$property] ?? null);
-		$relinkTo = self::relinkValue(action: (string)$row->getAction(), changed: $changed, current: $current);
+		$current  = ($object->getObject()[$property] ?? null);
+		$relinkTo = self::relinkValue(row: $row, current: $current);
 		if ($relinkTo === self::NOT_RELINKABLE) {
 			[$class, $reason] = self::notRelinked(current: $current, previous: $previous);
 
-			return $this->item(object: $object, class: $class, reason: $reason, property: $property);
+			return $this->item(object: $object, verdict: new CascadeVerdict(class: $class, reason: $reason, property: $property));
 		}
 
 		$item = $this->item(
 			object: $object,
-			class: self::CLASS_RELINK,
-			reason: 'the field still holds what the delete wrote',
-			property: $property,
-			relinkTo: $relinkTo
+			verdict: new CascadeVerdict(
+				class: self::CLASS_RELINK,
+				reason: 'the field still holds what the delete wrote',
+				property: $property,
+				relinkTo: $relinkTo
+			)
 		);
 
 		return $this->writable(item: $item, object: $object);
@@ -452,13 +452,13 @@ class CascadeRestoreService {
 	/**
 	 * The value a relink writes, or {@see self::NOT_RELINKABLE}.
 	 *
-	 * @param string               $action  set_null or set_default.
-	 * @param array<string, mixed> $changed The entry's recorded change.
+	 * @param AuditRecordInterface $row     The set_null or set_default entry; it records the previous value.
 	 * @param mixed                $current The field's value now.
 	 *
 	 * @return mixed The value to write.
 	 */
-	private static function relinkValue(string $action, array $changed, mixed $current): mixed {
+	private static function relinkValue(AuditRecordInterface $row, mixed $current): mixed {
+		$changed  = ($row->getChanged() ?? []);
 		$previous = $changed['previousValue'];
 		if (is_array($current) === true) {
 			if (in_array($previous, $current, true) === true) {
@@ -469,7 +469,7 @@ class CascadeRestoreService {
 		}
 
 		$written = null;
-		if ($action === self::ACTION_SET_DEFAULT) {
+		if ((string)$row->getAction() === self::ACTION_SET_DEFAULT) {
 			$written = ($changed['defaultValue'] ?? null);
 		}
 
@@ -547,22 +547,19 @@ class CascadeRestoreService {
 	/**
 	 * An item for an object that exists, named the way the caller may see it.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $class    The class.
-	 * @param string       $reason   Why.
-	 * @param string|null  $property The reference property, for a survivor.
-	 * @param mixed        $relinkTo The value a relink writes.
+	 * @param ObjectEntity   $object  The object.
+	 * @param CascadeVerdict $verdict Its class and why, and for a survivor the reference and the value a relink writes.
 	 *
 	 * @return CascadeRestoreItem The item.
 	 */
-	private function item(ObjectEntity $object, string $class, string $reason, ?string $property=null, mixed $relinkTo=null): CascadeRestoreItem {
+	private function item(ObjectEntity $object, CascadeVerdict $verdict): CascadeRestoreItem {
 		return new CascadeRestoreItem(
-			class: $class,
-			reason: $reason,
+			class: $verdict->class,
+			reason: $verdict->reason,
 			subject: $this->subjectOf(object: $object),
 			relink: new CascadeRelink(
-				property: $property,
-				relinkTo: $relinkTo,
+				property: $verdict->property,
+				relinkTo: $verdict->relinkTo,
 				register: $object->getRegister(),
 				schemaRef: $object->getSchema()
 			)
