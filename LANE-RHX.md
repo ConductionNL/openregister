@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane RHX: Rijkshuisstijl boards for a policy official (design-system main; DESIGN work, Fable)
 Ruben, 2 Dec 2026 ~11:10: "Design screens (with Fable) for the rijkshuisstijl for a policy official." There are no
 rijkshuisstijl boards yet (design-system has only screens-src/rijkshuisstijl/logos/ and thematiq has a rijkshuisstijl

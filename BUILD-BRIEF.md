@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # KvK gap build lanes: shared brief
 
 Read this whole file, then your lane file LANE-<id>.md and its handoff (if any) in this branch, then feasibility.md

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane PQ: Pipelinq fixes from the board comparison (pipelinq development; nextcloud-vue main if needed)
 Read BUILD-BRIEF and compare-report.json entries PqContactMoment, PqCompany. Boards: screens-src/kvk/PqContactMoment, PqCompany.
 1. Contact-moment screen (KCC): live-call header with caller and company, actions Doorverbinden / Terugbelverzoek / Contactmoment

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane PX: pixel measurement in CI for KvK and Zuiddrecht (kvk-demo, zuiddrecht, design-system)
 Goal: an objective pixel/component measure the other lanes can use in the cloud (BUILD-BRIEF "Pixel-perfect rule").
 1. In ConductionNL/kvk-demo `.github/workflows/image.yml` (after the smoke test, same running stack): a job/step that checks out

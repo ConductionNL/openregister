@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane G6: KCC call screen (pipelinq + nextcloud-vue)
 Gap #6 in feasibility.md. Board: kvk/PqContact (English name after ADR-007: check board-aliases.json in design-system),
 design-system branch feat/kvk-screens.

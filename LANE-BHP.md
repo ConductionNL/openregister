@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane BHP: the municipality demo in the Baarn style to the Baarn boards (Ruben, 4 Dec 2026)
 
 Ruben: "the Gemeente Baarn style in the movie also didn't match the boards we made". Goal: the live zuiddrecht demo in thematiq's `baarn` token set looks like the 9 boards on identity.conduction.nl/screens with `&ds=baarn`: NcLogin, DqHeader, DqSidebar, AppMenu, LpStart, LpToday, LpDepartment, LpManagement1440, LpIntranet1440 (spec workspace-demo `.github/compdiff/zuiddrecht-baarn.tsv`). Baarn wears its own logo with the arms (design-system #1341) and "Gemeente Baarn" / "Baarn" in every text (design-system #1342); the live demo must too (thematiq baarn set, theming name, login copy).

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane PG: portal pages on the shared widget gallery (build, Opus; Ruben approved 7 Dec 2026)
 
 Read first: the specs (merged on development) and the boards (design-system main):

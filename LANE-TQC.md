@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane TQC: kvk App menu and Sidebar to the board (thematiq development; split from TQB 1 Dec 2026 17:35)
 Ruben: maximise the cloud. TQB keeps SignIn and Header; TQC owns kvk/AppMenu and kvk/Sidebar (thematiq CSS/options,
 config in KH's seed). Read LANE-TQB.md item 10 and log/TQB.md for history, the last report reports/kvk/20261201-1239/

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane LFX: a new La Frankendesk style and boards (design-system main; DESIGN work, Fable)
 Ruben, 2 Dec 2026 ~11:10: "Let Fable design a new style and screens; it should be based on the current designs and
 styles of La Suite and lean on the colours of the French flag." The previous La Frankendesk set (FX, 1 Dec) is the

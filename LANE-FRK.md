@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane FRK: publish the re-recorded La Frankendesk film (NL + EN), and the ministry loose ends
 
 Ruben (12-13 Dec 2026): continue through the night, decide everything yourself. The laptop's WSL keeps crashing, so this runs in the cloud.

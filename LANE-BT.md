@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane BT: Gemeente Baarn theme, build and land (thematiq + design-system)
 Not KvK, same rules (BUILD-BRIEF.md applies, except: no case types or gaps; this is a token set). Ruben (30 Nov) wants
 very good-looking Baarn designs as a thematiq token set so Gemeente Baarn can style its own Nextcloud; no docker stack.

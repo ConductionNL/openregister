@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane CT: Conduction 2026 theme, build and land (thematiq)
 Not KvK; BUILD-BRIEF.md rules apply where relevant (token set, not a gap). Ruben (30 Nov) wants an extremely good-looking
 Conduction theme from conduction.nl + identity.conduction.nl. A Fable design agent redesigned thematiq's `conduction-new`.

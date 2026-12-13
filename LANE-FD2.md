@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane FD2: La Frankendesk chrome = the new boards (thematiq development, frankendesk set; split from FD 1 Dec 17:35)
 FX redesigned the La Frankendesk boards after La Suite (design-system main: screens-src/frankendesk, #1300/#1302; FX's
 La Suite study is in log/FX.md). FD2 builds the CHROME of those boards into thematiq's frankendesk set: Header (FH's

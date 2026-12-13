@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KPD: redesign the Mijn KVK portal start page (design, Fable; Ruben 5 Dec 2026)
 
 Ruben, on the KvK movie's Mijn KVK portal ("Inloggen bij Mijn KVK"): "the margins are way off in the Mijn KVK portal, and Mijn KVK after the logo does not look good; give it back to Fable design."

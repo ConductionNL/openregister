@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane FD: La Frankendesk pixel comparison (ConductionNL/frankendesk main; write "La Frankendesk" in prose)
 Ruben, 1 Dec 2026 10:55: the same board-versus-live comparison as KvK and Zuiddrecht, for La Frankendesk.
 1. Wire compdiff into frankendesk's Image workflow exactly as zuiddrecht does (read zuiddrecht's .github/workflows and

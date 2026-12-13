@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KD3: kvk/LpTeamLead pixel-perfect (launchpad development; nextcloud-vue main for widget options)
 Split from lane KD (read LANE-KD.md fully: conditions from the launchpad coordinator, the extension, the split note). You build
 the team lead start page (ruud.hofstede, teamleider template from launchpad #2852 and G9's widgets nextcloud-vue #2587-#2589), matching kvk/LpTeamLead (design-system main, screens-src/kvk/, ds=kvk) pixel for pixel, as launchpad configuration for the kvk

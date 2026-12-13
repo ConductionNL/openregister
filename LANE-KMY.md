@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KMY: the best NL Design "Mijn" environment ever, for Mijn KVK (research + design, Fable; Ruben 5 Dec 2026)
 
 Ruben: "In the Mijn KVK environment I also miss tiles and good NL designs for the Mijn environment. Let Fable do research and see whether it can find screenshots of the current KvK Mijn environment. And make the Mijn environment truly fantastic: the very best NL Design Mijn environment Fable has ever made."

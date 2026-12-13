@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane G9: team leader start page (launchpad + nextcloud-vue)
 Gap #9 in feasibility.md. Board: kvk/LpTeamleider (English name after ADR-007), design-system branch feat/kvk-screens.
 Missing today: lead time per case type against a norm, a next action per row in "Termijnen in gevaar", and team

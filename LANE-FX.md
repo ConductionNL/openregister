@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane FX: La Frankendesk, the best design we ever made (design-system main + thematiq development; design work, Fable)
 Ruben, 1 Dec 2026 13:00: "we need to do better on the La Frankendesk designs, and for that we can use Fable. They need to
 closely follow the La Suite designs, but let's make it the best design we ever made. The EDIC programme has a very cute

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane G3: thematiq KvK layout and header (thematiq, base development)
 Gap #3 in feasibility.md. Taken over from a local agent stopped for machine standby (30 Nov ~13:05 UTC).
 Ruben: "kvk.nl doesn't have a petrol header, investigate." The thematiq kvk set (development, #2081) pinned the Nextcloud

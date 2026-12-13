@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KRX: fix the dossiq regression that hides a case's header actions (build, Opus; 7 Dec 2026)
 
 **Found by the movie session, 7 Dec.** In the KvK demo, the registration case HR-2026-0412 (Bakkerij De Gouden Korst, stage Beoordeling, with the "Wat nu? Besluiten" panel) no longer shows its header actions "Aanvulling vragen", "Weigeren" and "Inschrijving bevestigen". The header holds only the layers button and "Meer".

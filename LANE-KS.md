@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KS: the KvK demo stack (ConductionNL/kvk-demo)
 Goal (Ruben, 30 Nov): a separate local docker demo for KVK, one `docker compose up`, with excellent KVK styling and the
 full KvK demo data. The repo ConductionNL/kvk-demo exists (public, only a README, default branch main).

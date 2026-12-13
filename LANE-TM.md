@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane TM: thematiq menu policy, the admin decides what users may change (thematiq development; generic)
 Ruben, 1 Dec 2026 10:30 UTC. Today thematiq has admin defaults (`menu.<key>` app values) and per-user overrides, but the
 overridable keys are hard-coded (lib/Service/AppMenuSettings.php `PERSONAL` = order, pinned, hidden, externalApps,

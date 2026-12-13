@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane CB: build and record the Nextcloud x OpenProject "what could be" film (build, Opus; Ruben 7 Dec 2026)
 
 Ruben approved the design on 7 Dec (design-system #1408, merged as c5ef651d). The design is the canon:

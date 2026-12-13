@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane FH: the KvK header changes into the La Frankendesk boards (design-system main; design work)
 Ruben, 1 Dec 2026 12:50: "we made some changes to the kvk designs in the header that still need to go to the la
 frankendesk designs". Compare screens-src/kvk/Header.dc.html with screens-src/frankendesk/Header.dc.html on

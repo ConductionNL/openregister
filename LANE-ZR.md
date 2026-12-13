@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane ZR: demo registers (BRP, KVK) in the Zuiddrecht stack (ConductionNL/zuiddrecht)
 Ruben (30 Nov 14:45 UTC): "We also need demo registers: for KvK that is KVK and BRP, for Zuiddrecht also."
 Finding (coordinator, measured on the local zuiddrecht stack built from main 9126b6c): OpenRegister has NO `brp` and NO

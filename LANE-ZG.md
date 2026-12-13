@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane ZG: Zuiddrecht must not get worse (zuiddrecht pixel guard RED since 09:41 UTC, 1 Dec 2026). TOP PRIORITY.
 Ruben's rule: KvK pixel work must not harm Zuiddrecht. zuiddrecht main Image runs 46619037143 and 46618995076 FAIL the
 pixel guard (step "Pixel measure (compdiff) of the Zuiddrecht boards, against the baseline") since zuiddrecht #16

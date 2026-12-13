@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KC: square corners everywhere in the KvK style (Ruben, 5 Dec 2026)
 
 Ruben saw rounded corners in the published KvK movie (https://identity.conduction.nl/movies/media/demo-kvk.mp4) on the Dossiq case page: the "Wat nu? Besluiten" card, the tab panel (Overzicht / Bestanden) and the card "Adres in de BAG". His decision: **everything square in KvK**. Every card, panel, container and tab panel in every app (Dossiq, Launchpad, OpenRegister, Decidiq) gets radius 0 in thematiq's `kvk` set. Buttons, fields and selects keep the set's 4px control radius, and dialogs keep 8px.

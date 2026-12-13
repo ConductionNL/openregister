@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane KPS: the Mijn KVK case status page to its board (build, Opus; Ruben 6 Dec 2026, evening)
 
 Board: `kvk-PtStatus` (KMY's Mijn board; see LANE-KMY.md, log/KMY.md and research/kvk-mijn/). Last measure: 13 high / 2 medium (reports/kvk/20261206-1657, run 47673951760, portaliq 9ebd6ca7, thematiq fe1c0e69, dossiq 30dbc5db). The cause analysis is KPB's BACKLOG line of 17:21 in log/KPB.md. Read it first.

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane G12: organisation model + shared organisation page (openregister, nextcloud-vue, dossiq, pipelinq)
 Gaps 1 and 2. Continue from the hand-off below (written by the local agent before the move to the cloud). Local paths map to your own clones under ~/w/; "STATE.md" means log/G12.md on this branch. Bases: openregister main, nextcloud-vue main, dossiq and pipelinq development. The cast PR openregister #11528 may still be open: do the cast data step only after it merged (check each run).
 

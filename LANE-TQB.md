@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane TQB: thematiq sidebar, headings and login for KvK (thematiq development)
 Split from lane TQ (read LANE-TQ.md fully for context, items 6, 7 and 8 and the corner section). TQ owns all corner radii
 (do not change radius tokens; merge development in after TQ's corner PR lands). You own:

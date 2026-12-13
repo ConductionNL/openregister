@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane WSP: launchpad Workspace meets its ADR-124 budget (mount cost)
 
 Ruben (12-13 Dec 2026): decide everything yourself. launchpad (ConductionNL/launchpad) develops on `main`.

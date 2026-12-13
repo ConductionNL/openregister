@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane TQ: thematiq fixes for the KvK demo (thematiq, base development)
 Ruben (30 Nov 17:00 UTC) on the local KvK demo (thematiq development incl. #2384/#2396/#2398):
 1. URGENT, generic: thematiq + Mail cannot run together. Enabling Mail fatals:

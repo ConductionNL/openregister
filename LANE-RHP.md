@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane RHP: the ministry demo to the Rijkshuisstijl boards (Ruben, 4 Dec 2026)
 
 Goal: the live ministry demo (workspace-demo setup `ministry`, thematiq token set `rijkshuisstijl`) looks like the 17 `rijkshuisstijl-*` boards on identity.conduction.nl/screens (open with `&ds=rijkshuisstijl`; spec workspace-demo `.github/compdiff/frankendesk-rijkshuisstijl.tsv`). It is a mock-up house style; boards and demo say so.

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Lane DQ: Dossiq fixes from the board comparison (dossiq development; nextcloud-vue main if a widget needs an option)
 Read BUILD-BRIEF (incl. "Pixel-perfect rule") and compare-report.json entries DqWorkQueue, DqCaseSoleProprietorship,
 DqCaseAnnualAccounts, DqCaseTypes, DqCompany. Boards: design-system main screens-src/kvk/ (ds=kvk). Generic, configured per case
