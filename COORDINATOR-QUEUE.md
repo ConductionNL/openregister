@@ -16616,5 +16616,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:54Z or-unit-U15 frontend: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T19:54:43Z or-unit-U01 size-service: PR 15645 files BaseImportHistory.php SaveObjects.php php size >15 16.387% -> 16.365% [skip ci]
 - 2026-12-13T19:54:16Z b-keepiq HALTED (routine trig_01PV4fvdQaH6wYsZF1Stu8vY, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:55:26Z or-unit-U08 paused: 57 unit PRs open [skip ci]
 - 2026-12-13T19:54:38Z b-buildiq (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
+- 2026-12-13T19:55:44Z or-unit-U02 size-other: PR 15646 files lib/Dashboard/OperationsDashboardWidget.php lib/Controller/GitHubIssuesController.php lib/Mcp/Service/Chat/ResponseGenerationHandler.php php size>15 16.38% -> 16.32% (pool cc-8) [skip ci]
 - 2026-12-13T19:55:54Z cov-pw-d5 HALTED (routine trig_018ccFPE4pFBL78Xn5JNgZxu, no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
