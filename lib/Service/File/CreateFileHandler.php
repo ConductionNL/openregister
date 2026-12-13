@@ -29,6 +29,7 @@ use OCP\Files\Folder;
 use OCP\Files\NotPermittedException;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
@@ -78,9 +79,9 @@ class CreateFileHandler {
 	/**
 	 * Folder management handler.
 	 *
-	 * @var FolderManagementHandler
+	 * @var ManagedFoldersInterface
 	 */
-	private readonly FolderManagementHandler $folderMgmtHandler;
+	private readonly ManagedFoldersInterface $folderMgmtHandler;
 
 	/**
 	 * Object entity mapper.
