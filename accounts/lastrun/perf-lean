@@ -1,1 +1,1 @@
-2026-12-13T15:55:35Z cx-1 released untouched (short slot); next full-slot run takes the fresh CPU profile itself
+2026-12-13T16:00:22Z cx-3 fresh default-path profile logged (APCu route cache, PHP 8.3 eager DI, 8.4 shares); QUESTION PHP version; no PR
