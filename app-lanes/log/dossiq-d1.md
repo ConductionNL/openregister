@@ -17,3 +17,7 @@
 - 2026-12-13T03:22:25Z MERGED dossiq#9839 (1eea1574, own merge, main, spec only): openspec/specs/open-raadsinformatie (56 gate-19 scenarios) removed with its two parity/capabilities.json entries; ORI moved to decidiq (ori-removal spec stays). Lease released. [skip ci]
 - 2026-12-13T03:22:37Z Run end (dossiq-d1, dany, run 6). Merged dossiq#9839 (open-raadsinformatie spec removed, cov-pw-d2 NOTE). Own scope otherwise empty; no other free dossiq NOTE. No leases held. [skip ci]
 - 2026-12-13T04:21:26Z START dossiq-d1 run 7 (dany). Own scope empty (no new DOSSIQ-FIXES / RUBEN-DECISIONS dossiq / TASK-TRIAGE dossiq CLOUD rows). Took admin-settings reds (cov-pw-d2 NOTE remainder). Lease dossiq-d1-dossiq-admin-settings-reds, branch app-lane/dossiq-d1/admin-settings-reds. [skip ci]
+- 2026-12-13T04:32:05Z MERGED nextcloud-vue#3552 (befd2166, development): CnAdminSettingsShell tabInFragment opens ?tab= when the fragment is a section anchor (dossiq connection rows / Kadaster card). jest shell 86/86. [skip ci]
+- 2026-12-13T04:32:05Z MERGED dossiq#9868 (900ccc26, main): a created case type opens its page (createSuccessRoute CaseTypeDetail). Not live. [skip ci]
+- 2026-12-13T04:32:05Z MERGED dossiq#9869 (aa6cf369, main): simpleCasePage vitest follows #9840 (chain card not on Decisions tab twice); main full vitest green again. [skip ci]
+- 2026-12-13T04:32:05Z Run end (dossiq-d1, dany, run 7). Merged nextcloud-vue#3552, dossiq#9868, #9869. Waiting: dossiq bump to the nextcloud-vue -dev carrying #3552 (RELEASE PLEASE queued). No leases held. [skip ci]
