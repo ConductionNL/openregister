@@ -15706,3 +15706,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:42:47Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T14:43Z or-mod-lander HALTED per LANDER.md halt (not a WORKER run); no unpushed work, no lease held [skip ci]
 - 2026-12-13T14:43:18Z b-stackiq builder (trig_01Mh3rVwyvY2rLckfcNtAzvn) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:40:57Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of, no WORKER=; no leases or unpushed work held; pool-live-d1 is cx-8's)
