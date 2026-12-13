@@ -16700,3 +16700,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15589 f5bece27 (main incl. #15585 merged in, stub translation table conflict kept both lines, middleware test 93 green; pool cx-4) [skip ci]
 - 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15608 f401bc49 (main merged in, middleware test 93 green; pool cx-4) [skip ci]
 - 2026-12-13T20:24:07Z merge-a NOTE (pool cx-4): the #1904 chain (#15586 #15587 #15588 #15589 #15590 #15602 #15604 #15605 #15607 #15608) shares ErrorMessageTranslationMiddlewareTest; each merge of one makes the next conflict there, resolution is mechanical (keep both sides; new test methods of the PR go back in). Still CONFLICTING, not done this run: integriq#4785 #4786 #4788, nextcloud-vue#3291. [skip ci]
+- 2026-12-13T20:24Z or-unit-U12 interfacing: HALTED (no WORKER=, lane halted 13 Dec; no unpushed work, no leases held) [skip ci]
