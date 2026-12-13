@@ -145,7 +145,7 @@ final class PersonRegisterSource {
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public static function boost(mixed $value): float {
-		if (is_int($value) === false && is_float($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
+		if (self::isNumber(value: $value) === false) {
 			return self::DEFAULT_BOOST;
 		}
 
@@ -156,6 +156,17 @@ final class PersonRegisterSource {
 
 		return $boost;
 	}//end boost()
+
+	/**
+	 * Whether a stored value is a number: an int, a float or a numeric string.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return bool
+	 */
+	private static function isNumber(mixed $value): bool {
+		return is_int($value) === true || is_float($value) === true || (is_string($value) === true && is_numeric($value) === true);
+	}//end isNumber()
 
 	/**
 	 * A label naming a source, as recorded on a matched relation: no record id or value.
@@ -187,31 +198,75 @@ final class PersonRegisterSource {
 			return null;
 		}
 
-		$type = $value['type'] ?? null;
-		if ($type === self::CONTACTS && $contacts === true) {
-			$addressBook = trim((string) ($value['addressBook'] ?? ''));
-			if ($addressBook === '') {
-				return null;
-			}
-
-			return ['type' => self::CONTACTS, 'addressBook' => $addressBook];
+		if (($value['type'] ?? null) === self::CONTACTS && $contacts === true) {
+			return self::addressBookSource(value: $value);
 		}
 
-		if ($type !== self::SCHEMA) {
+		return self::schemaSource(value: $value);
+	}//end source()
+
+	/**
+	 * An address book source, or null when it names no address book.
+	 *
+	 * @param array<array-key, mixed> $value The value.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private static function addressBookSource(array $value): array|null {
+		$addressBook = self::text(value: $value, key: 'addressBook');
+		if ($addressBook === '') {
 			return null;
 		}
 
-		$register = trim((string) ($value['register'] ?? ''));
-		$schema = trim((string) ($value['schema'] ?? ''));
-		$nameProperty = trim((string) ($value['nameProperty'] ?? ''));
+		return ['type' => self::CONTACTS, 'addressBook' => $addressBook];
+	}//end addressBookSource()
+
+	/**
+	 * A schema source, or null when the value is not one or lacks its register or schema.
+	 *
+	 * @param array<array-key, mixed> $value The value.
+	 *
+	 * @return array<string, string>|null
+	 */
+	private static function schemaSource(array $value): array|null {
+		if (($value['type'] ?? null) !== self::SCHEMA) {
+			return null;
+		}
+
+		$register = self::text(value: $value, key: 'register');
+		$schema   = self::text(value: $value, key: 'schema');
 		if ($register === '' || $schema === '') {
 			return null;
 		}
 
+		return ['type' => self::SCHEMA, 'register' => $register, 'schema' => $schema, 'nameProperty' => self::nameProperty(value: $value)];
+	}//end schemaSource()
+
+	/**
+	 * The declared name property, `name` when none is declared.
+	 *
+	 * @param array<array-key, mixed> $value The value.
+	 *
+	 * @return string
+	 */
+	private static function nameProperty(array $value): string {
+		$nameProperty = self::text(value: $value, key: 'nameProperty');
 		if ($nameProperty === '') {
-			$nameProperty = 'name';
+			return 'name';
 		}
 
-		return ['type' => self::SCHEMA, 'register' => $register, 'schema' => $schema, 'nameProperty' => $nameProperty];
-	}//end source()
+		return $nameProperty;
+	}//end nameProperty()
+
+	/**
+	 * One key of the value as trimmed text, empty when absent.
+	 *
+	 * @param array<array-key, mixed> $value The value.
+	 * @param string                  $key   The key.
+	 *
+	 * @return string
+	 */
+	private static function text(array $value, string $key): string {
+		return trim((string) ($value[$key] ?? ''));
+	}//end text()
 }//end class

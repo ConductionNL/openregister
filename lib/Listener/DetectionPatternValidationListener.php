@@ -130,15 +130,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 		}
 
 		$isPattern = $this->isDetectionPattern(schemaSlug: $schemaSlug, register: (string)$object->getRegister());
-		if ($isPattern === false) {
-			return;
-		}
-
-		$problems = ['its schema or register could not be read, so it could not be checked'];
-		if ($isPattern === true) {
-			$problems = (new DetectionPatternValidator())->problemsOf(pattern: (array)($object->getObject()));
-		}
-
+		$problems  = self::patternProblems(isPattern: $isPattern, object: $object);
 		if ($problems === []) {
 			return;
 		}
@@ -146,6 +138,27 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 		$event->setErrors(['code' => self::ERROR_CODE, 'message' => 'The detection pattern cannot be saved: '.implode('; ', $problems).'.']);
 		$event->stopPropagation();
 	}//end validate()
+
+	/**
+	 * What is wrong with the object as a detection pattern: nothing when it is none,
+	 * one problem when that could not be read, else the validator's problems.
+	 *
+	 * @param bool|null    $isPattern Whether it is a pattern; null when that could not be read.
+	 * @param ObjectEntity $object    The object about to be written.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function patternProblems(bool|null $isPattern, ObjectEntity $object): array {
+		if ($isPattern === false) {
+			return [];
+		}
+
+		if ($isPattern === null) {
+			return ['its schema or register could not be read, so it could not be checked'];
+		}
+
+		return (new DetectionPatternValidator())->problemsOf(pattern: (array)($object->getObject()));
+	}//end patternProblems()
 
 	/**
 	 * Refuse a profile that binds a document type another active profile already binds.
@@ -204,7 +217,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return bool|null True or false, or null when a reference that might be one cannot be read.
 	 */
-	private function isDetectionPattern(?string $schemaSlug, string $register): ?bool {
+	private function isDetectionPattern(string|null $schemaSlug, string $register): bool|null {
 		if ($schemaSlug === null) {
 			return null;
 		}
