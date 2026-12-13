@@ -16407,3 +16407,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:41:58Z TAKEN (ovf-d1, pool cx-7) keepiq handover-receipt-and-status 1.1 HandoverStatus transition table (REQ-HST-001). Lease build-keepiq-handover-status. [skip ci]
 - 2026-12-13T18:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:41:58Z b-stackiq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T18:43:00Z perf-thematiq-d1 HALTED [skip ci]

@@ -61,3 +61,4 @@
 - 2026-12-13T16:42:51Z perf-thematiq-d1 HALTED per APP-LANE-START halt (16:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:52:43Z perf-thematiq-d1 (pool cc-8) static check of the 'no measurable GET' wait: candidates token-sets / token-deprecations (signed-in, always data) and shell-tokens (public); assistant-mark/bell-count 404 unexplained by the code (openapi declares 200/401 only), needs the runner's exact request. NOTE for bench queued. No PR. Waiting again. [skip ci]
 - 2026-12-13T17:42:54Z perf-thematiq-d1 HALTED per APP-LANE-START halt (17:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T18:43:00Z perf-thematiq-d1 HALTED per APP-LANE-START halt (18:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
