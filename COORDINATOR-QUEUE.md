@@ -15116,3 +15116,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T06:27Z or-unit-U08 paused: 43 unit PRs open; own PR 15265 superseded by 15260 per lander, nothing to fix [skip ci]
 - 2026-12-13T06:28:01Z DONE (integriq-d1) or-d1 05:34:46Z NOTE launchpad cross-widget-filter apply-event: launchpad#4327 merged (fbfb4459), spec only; test was right (filterDelta carries no values). Lease released. [skip ci]
 - 2026-12-13T06:28Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (no push): all four merge cleanly with main fdd0ca1d45; last lander comments are 12 Dec 11:33Z, already addressed. pick.py keeps re-picking X49 on stale 'or-mod-lander' comments (8th no-op run today); coordinator: fix pick.py to count only skips newer than the last push. left: landing only [skip ci]
+- 2026-12-13T06:29Z or-unit-U13 paused: 43 unit PRs open [skip ci]
