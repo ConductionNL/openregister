@@ -386,13 +386,11 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 Each item the open mail is connected to SHALL offer three actions under its status: Add note, Add task and Add card. Each SHALL open a dialog that writes through the object's own endpoints (`notes`, `tasks`, `deck/new`) and SHALL carry the mail it came from: its subject and the absolute address that opens it in Mail. A note SHALL take the text with the subject and address under it; a task SHALL take a title (the mail's subject by default), an optional due date, and the subject and address as its description; a card SHALL take a title, a Deck board and list the person can use (the board and list last used for that kind of item picked), an optional due date, and the mail as a link in its description. A successful write SHALL say "Added to {title}"; a failed one SHALL say "Could not add to {title}" and keep the dialog open.
 
 #### Scenario: a task with a due date from a mail
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
 - **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
 - **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
 
 #### Scenario: a Deck card from a mail
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
 - **WHEN** the person picks Add card and confirms with that board and list
 - **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
@@ -407,7 +405,6 @@ The panel SHALL learn which schemas it offers by asking the schema list for `lin
 - **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
 
 #### Scenario: no schema linked to mail
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** no schema lists `mail` among its linked types
 - **WHEN** the panel loads
 - **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
@@ -581,14 +578,12 @@ The original spec described "Linked Objects" + "Related Cases" sections flowing 
 The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPackage on identity.conduction.nl/screens: one column, no tabs. From top to bottom: a 48px head with a small uppercase caption ("Connections") and a close button over a hairline; the subject of the open mail; a "Connected to" group with one card per connected item (its kind, its name as a link, a remove button), each card a drop target for Mail attachments; per kind of item a label, a search field ("Number or words") with its matches as rows under it, and a "+ New {name} from this mail" row; and a "Found in this mail" row that folds out the found names, addresses and numbers (REQ-004). The panel docks at the right edge under the header, 400px wide, and Mail's content ends where it starts. There is no panel, and no reopen tab, while no email is open.
 
 #### Scenario: Panel for an open mail with one connection
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an open mail connected to one case
 - **WHEN** the panel renders
 - **THEN** it MUST show the caption head, the mail's subject, a "Connected to" card for the case, the search field and "+ New ... from this mail" row per kind, and the folded "Found in this mail" row
 - **AND** dropping an attachment on the case card MUST add it to the case
 
 #### Scenario: Panel for a mail without connections
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an open mail connected to nothing
 - **WHEN** the panel renders
 - **THEN** the "Connected to" group MUST NOT render, and the search fields MUST follow the subject directly
@@ -599,7 +594,6 @@ The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPack
 - **THEN** the panel root MUST carry `or-mail-sidebar-root--idle` and neither the panel nor its reopen tab MUST show
 
 #### Scenario: Subject unavailable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** Mail does not answer `GET /apps/mail/api/messages/{id}`
 - **WHEN** the panel renders
 - **THEN** the subject MUST be left out and the rest of the panel MUST render

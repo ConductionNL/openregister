@@ -26,10 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use PHPUnit\Framework\TestCase;
 
@@ -38,8 +43,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
  * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class KernelValueObjectsTest extends TestCase {
 
@@ -58,7 +68,7 @@ class KernelValueObjectsTest extends TestCase {
 	}
 
 	public function testAPlacedAuditEntryDefaultsToNoRegisterOrSchema(): void {
-		$entry = new AuditEntry('a-1', 'update', 'lars', 'Lars de Koning', ['title' => ['old' => 'a', 'new' => 'b']], new DateTimeImmutable('2026-12-01'));
+		$entry = new AuditEntry('a-1', new AuditChange('update', ['title' => ['old' => 'a', 'new' => 'b']], new DateTimeImmutable('2026-12-01')), new AuditActor('lars', 'Lars de Koning'));
 
 		$unplaced = new PlacedAuditEntry($entry);
 		$placed   = new PlacedAuditEntry($entry, 3, 12);
@@ -69,11 +79,22 @@ class KernelValueObjectsTest extends TestCase {
 
 	public function testANotificationRunRecordsItsOutcome(): void {
 		$object = new ObjectEntity();
-		$run = new NotificationRun('rule-1', 'Termijn verstreken', $object, 'evt-9', 'skipped', 'no recipient', null, 'mail,app');
+		$run = new NotificationRun(
+			new NotificationRunSubject('rule-1', 'Termijn verstreken', $object, 'evt-9'),
+			new NotificationRunResult('skipped', 'no recipient', null, 'mail,app')
+		);
 
 		$this->assertSame(
 			['rule-1', 'Termijn verstreken', $object, 'evt-9', 'skipped', 'no recipient', null, 'mail,app'],
-			[$run->key, $run->name, $run->object, $run->eventId, $run->outcome, $run->reason, $run->message, $run->channels]
+			[$run->subject->key, $run->subject->name, $run->subject->object, $run->subject->eventId, $run->result->outcome, $run->result->reason, $run->result->message, $run->result->channels]
 		);
+	}
+
+	public function testAFlowHopNamesItsRunNodeAndStepAndMayNameNone(): void {
+		$hop  = new AuditFlowHop('run-7', 'node-approve', 4);
+		$none = new AuditFlowHop(null, null, null);
+
+		$this->assertSame(['run-7', 'node-approve', 4], [$hop->run, $hop->node, $hop->step]);
+		$this->assertSame([null, null, null], [$none->run, $none->node, $none->step]);
 	}
 }

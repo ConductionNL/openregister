@@ -756,7 +756,8 @@
                     [
                         {
                             "actorType": "users",
-                            "actorId": "alice"
+                            "actorId": "alice",
+                            "participantType": 1
                         }
                     ]
                 ]
@@ -1084,7 +1085,8 @@
                     [
                         {
                             "actorType": "users",
-                            "actorId": "alice"
+                            "actorId": "alice",
+                            "participantType": 1
                         }
                     ]
                 ]
@@ -1384,7 +1386,8 @@
                     [
                         {
                             "actorType": "users",
-                            "actorId": "alice"
+                            "actorId": "alice",
+                            "participantType": 1
                         }
                     ]
                 ]
@@ -1428,7 +1431,8 @@
                     [
                         {
                             "actorType": "users",
-                            "actorId": "alice"
+                            "actorId": "alice",
+                            "participantType": 1
                         }
                     ]
                 ]

@@ -1959,7 +1959,6 @@ once. The broadcast SHALL be recorded with its sender, its content and its
 period.
 
 #### Scenario: a storingsmelding reaches the desk
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administrator sending a broadcast for today
 - **WHEN** users open the application
