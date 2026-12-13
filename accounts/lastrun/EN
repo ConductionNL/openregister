@@ -1,1 +1,1 @@
-2026-12-13T15:34:29Z cx-5 step 5: test build 49115513312 green but registrationForm still not created; buildiq register list ruled out (lists it after fragment merge); next: portaliq example-set importer lookup (log/EN.md on kvk-demo/state)
+2026-12-13T15:38:03Z cx-7 step 5: refusal is OR register-scoped lookup; diagnostics build 49128856248 (dedupe/relink dry runs)
