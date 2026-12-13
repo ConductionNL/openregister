@@ -124,3 +124,4 @@ env-pixel-fix-portaliq-r1	14	app-lanes/prompts/env-pixel-fix-portaliq-r1.md	LANE
 env-pixel-fix-pipelinq-r1	14	app-lanes/prompts/env-pixel-fix-pipelinq-r1.md	LANE=env-pixel-fix-pipelinq-r1
 env-pixel-fix-specs-r1	14	app-lanes/prompts/env-pixel-fix-specs-r1.md	LANE=env-pixel-fix-specs-r1
 env-pixel-fix-demo-r1	14	app-lanes/prompts/env-pixel-fix-demo-r1.md	LANE=env-pixel-fix-demo-r1
+env-conduction-focus-ring	11	app-lanes/prompts/env-conduction-focus-ring.md	LANE=env-conduction-focus-ring
