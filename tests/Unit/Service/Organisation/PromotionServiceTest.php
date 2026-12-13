@@ -309,14 +309,14 @@ final class PromotionServiceTest extends TestCase {
 
 		$this->assertCount(1, $this->audited);
 		$entries = $this->audited[0];
-		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->objectUuid, $entries));
-		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->organisationId, $entries));
+		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->change->objectUuid, $entries));
+		$this->assertSame([self::SOURCE, self::TARGET], array_map(static fn (AuditEntry $entry): ?string => $entry->actor->organisationId, $entries));
 		foreach ($entries as $entry) {
-			$this->assertSame(PromotionService::ACTION_PROMOTED, $entry->action);
-			$this->assertSame('admin', $entry->user);
+			$this->assertSame(PromotionService::ACTION_PROMOTED, $entry->change->action);
+			$this->assertSame('admin', $entry->actor->user);
 			$this->assertSame(
 				['source' => self::SOURCE, 'target' => self::TARGET, 'set' => 'set-1', 'components' => ['register' => 1, 'schema' => 1, 'webhook' => 1]],
-				$entry->changed['promotion']['new']
+				$entry->change->changed['promotion']['new']
 			);
 		}
 
