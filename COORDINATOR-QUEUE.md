@@ -15609,3 +15609,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:09:43Z cov-unit-d1 HALTED again (no WORKER=, no unpushed work, no lease held); paused own routine trig_01KEFYEHbtrGq5gNvLWwCv6K (enabled:false, per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-13T14:10:15Z perf-1 (acct5, trig_01RDTsKR8j3Xv2gojFJmWYW7) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (perf-1.lease is a stale one from another session, expired 2026-12-11); paused own routine per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-13T14:11:16Z cov-pw-d2 HALTED (no WORKER=, no unpushed work, no lease held); paused own routine trig_012F6r4zFe4EYNWiUg5FLTAo (enabled:false, per accounts/HALT-2026-12-13.md) [skip ci]
+- 2026-12-13T14:11Z or-unit-U11 HALTED: lane halt (13 Dec 2026), no WORKER=, no unpushed work, no leases held [skip ci]
