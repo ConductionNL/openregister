@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend PII/risk classifier — covered by PHPUnit
 TBD - created by archiving change retrofit-2026-05-25-bw2-svc-flat-3. Update Purpose after archive.
 ## Requirements
 ### Requirement: RiskLevelService MUST classify a file's PII risk from its detected entities
@@ -16,24 +15,28 @@ TBD - created by archiving change retrofit-2026-05-25-bw2-svc-flat-3. Update Pur
 When the total number of detected entities exceeds `ESCALATION_THRESHOLD` (50) and the base tier is not already `very_high`, the result MUST be escalated by exactly one tier. The risk tier MUST never exceed `very_high`.
 
 #### Scenario: The highest-risk entity type determines the base tier
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file with entities of types `LOCATION`, `PERSON`, and `EMAIL`
 - **WHEN** `computeRiskLevel($fileId)` is called
 - **THEN** the result MUST be `high` (the `EMAIL` tier, which outranks `PERSON` and `LOCATION`)
 
 #### Scenario: A file with no entities is classified as none
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file for which `EntityRelationMapper::findEntitiesForFile()` returns an empty array
 - **WHEN** `computeRiskLevel($fileId)` is called
 - **THEN** the result MUST be `none`
 
 #### Scenario: High entity volume escalates the tier by one
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file with 60 detected entities whose highest tier is `medium`
 - **WHEN** `computeRiskLevel($fileId)` is called
 - **THEN** the result MUST be escalated to `high`
 
 #### Scenario: Escalation never exceeds very_high
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file with 60 detected entities whose highest tier is already `very_high`
 - **WHEN** `computeRiskLevel($fileId)` is called
@@ -44,6 +47,7 @@ When the total number of detected entities exceeds `ESCALATION_THRESHOLD` (50) a
 The computed risk level MUST be stored on the file using Nextcloud's `IFilesMetadata` API under the `METADATA_KEY` (`openregister-risk-level`). `RiskLevelService::updateRiskLevel(int $fileId)` MUST compute the level via `computeRiskLevel()`, write it as an indexed string metadata value, and return the computed level; a metadata write failure MUST be caught and logged at `warning` level WITHOUT propagating (the computed level is still returned). `RiskLevelService::getRiskLevel(int $fileId)` MUST return the stored level when the metadata key is present and MUST fall back to `RISK_NONE` ('none') when the key is absent or the metadata read throws. `RiskLevelService::initMetadataKey()` MUST register the metadata key with the files-metadata system as an indexed, edit-forbidden string type, and MUST be invoked from a repair step rather than during app boot.
 
 #### Scenario: updateRiskLevel returns the level even when persistence fails
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `IFilesMetadataManager::saveMetadata()` throws for a file
 - **WHEN** `updateRiskLevel($fileId)` is called
@@ -52,6 +56,7 @@ The computed risk level MUST be stored on the file using Nextcloud's `IFilesMeta
 - **AND** no exception MUST propagate
 
 #### Scenario: getRiskLevel falls back to none when no level is stored
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file whose metadata does not contain the `openregister-risk-level` key
 - **WHEN** `getRiskLevel($fileId)` is called

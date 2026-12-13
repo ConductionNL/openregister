@@ -111,6 +111,39 @@ const MIN_PASSPHRASE = 12
 const POLL_MS = 2000
 
 /**
+ * What the reader chooses: the key or passphrase, the warning and the file.
+ *
+ * @return {object} The empty choices
+ */
+function secretState() {
+	return {
+		useKey: false,
+		keyId: null,
+		keys: [],
+		passphrase: '',
+		repeat: '',
+		understood: false,
+		file: null,
+	}
+}
+
+/**
+ * The job this dialog started and what it said about it.
+ *
+ * @return {object} The state before anything started
+ */
+function jobState() {
+	return {
+		busy: false,
+		job: null,
+		finished: false,
+		errorMessage: '',
+		doneMessage: '',
+		timer: null,
+	}
+}
+
+/**
  * Make an encrypted backup of this instance, or restore one (OrConfigurations board:
  * "Back-up maken (versleuteld)", "Back-up terugzetten").
  *
@@ -139,21 +172,7 @@ export default {
 	},
 
 	data() {
-		return {
-			useKey: false,
-			keyId: null,
-			keys: [],
-			passphrase: '',
-			repeat: '',
-			understood: false,
-			file: null,
-			busy: false,
-			job: null,
-			finished: false,
-			errorMessage: '',
-			doneMessage: '',
-			timer: null,
-		}
+		return { ...secretState(), ...jobState() }
 	},
 
 	computed: {
@@ -227,20 +246,8 @@ export default {
 			this.busy = true
 			this.errorMessage = ''
 			try {
-				let response
-				if (this.restore) {
-					const form = new FormData()
-					form.append('file', this.file)
-					form.append('encryption', JSON.stringify(this.encryption))
-					response = await axios.post(generateUrl('/apps/openregister/api/instance-sets/load'), form)
-				} else {
-					response = await axios.post(generateUrl('/apps/openregister/api/instance-sets'), { encryption: this.encryption })
-				}
-
-				this.passphrase = ''
-				this.repeat = ''
-				this.job = response.data
-				this.poll()
+				const response = await this.sendStart()
+				this.follow(response.data)
 			} catch (error) {
 				this.fail(error.response?.data?.error || error.message)
 			} finally {
@@ -255,26 +262,80 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async poll() {
+			await this.refreshJob()
+			if (this.settle()) {
+				return
+			}
+
+			this.timer = setTimeout(() => this.poll(), POLL_MS)
+		},
+
+		/**
+		 * Send the start request: the file to restore, or a new backup.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+		 * @return {Promise<object>} The response naming the queued job
+		 */
+		sendStart() {
+			if (!this.restore) {
+				return axios.post(generateUrl('/apps/openregister/api/instance-sets'), { encryption: this.encryption })
+			}
+
+			const form = new FormData()
+			form.append('file', this.file)
+			form.append('encryption', JSON.stringify(this.encryption))
+			return axios.post(generateUrl('/apps/openregister/api/instance-sets/load'), form)
+		},
+
+		/**
+		 * Drop the passphrase now the job is queued, then follow the job.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+		 * @param {object} job The queued job
+		 * @return {void}
+		 */
+		follow(job) {
+			this.passphrase = ''
+			this.repeat = ''
+			this.job = job
+			this.poll()
+		},
+
+		/**
+		 * Ask the server for the job's state once.
+		 *
+		 * @spec exclude UI plumbing — polling a bulk job's state.
+		 * @return {Promise<void>}
+		 */
+		async refreshJob() {
 			try {
 				const response = await axios.get(generateUrl(`/apps/openregister/api/bulk-jobs/${this.job.id}`))
 				this.job = response.data
 			} catch {
 				// A missed answer is asked again on the next tick.
 			}
+		},
 
+		/**
+		 * Finish the dialog when the job completed or failed.
+		 *
+		 * @spec exclude UI plumbing — polling a bulk job's state.
+		 * @return {boolean} True when the job is over and polling stops
+		 */
+		settle() {
 			if (this.job.state === 'completed') {
 				this.finished = true
 				this.doneMessage = this.restore ? t('openregister', 'The backup is restored.') : ''
-				return
+				return true
 			}
 
 			if (this.job.state === 'failed') {
 				this.finished = true
 				this.fail(this.job.report?.error || '')
-				return
+				return true
 			}
 
-			this.timer = setTimeout(() => this.poll(), POLL_MS)
+			return false
 		},
 
 		fail(reason) {

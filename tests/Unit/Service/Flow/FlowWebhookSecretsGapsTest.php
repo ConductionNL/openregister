@@ -69,4 +69,52 @@ class FlowWebhookSecretsGapsTest extends TestCase {
 
 		$this->assertNull((new FlowWebhookSecrets($config, $crypto, $this->createMock(ISecureRandom::class)))->find($token));
 	}//end testAnUndecryptableSecretIsNoRecord()
+
+	/**
+	 * A trigger whose own stored secret no longer decrypts gets a new one on
+	 * save, stored under the same address and handed back once.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnUndecryptableSecretIsReplacedOnSave(): void {
+		$token  = str_repeat('b', 32);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn((string) json_encode(['flow' => 'flow-1', 'node' => 'hook', 'secret' => 'garbled']));
+		$config->expects($this->once())->method('setValueString')
+			->with('openregister', 'flow_hook_' . $token, (string) json_encode(['flow' => 'flow-1', 'node' => 'hook', 'secret' => 'sealed']), $this->anything(), true);
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('decrypt')->willThrowException(new RuntimeException('HMAC does not match'));
+		$crypto->method('encrypt')->willReturn('sealed');
+		$random = $this->createMock(ISecureRandom::class);
+		$random->method('generate')->willReturn('new-secret');
+
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setNodes([['id' => 'hook', 'type' => TriggerWebhookNode::TYPE, 'config' => ['token' => $token]]]);
+
+		$issued = (new FlowWebhookSecrets($config, $crypto, $random))->provision($flow);
+
+		$this->assertSame(['hook' => ['address' => FlowWebhookSecrets::address($token), 'secret' => 'new-secret']], $issued);
+	}//end testAnOwnUndecryptableSecretIsReplacedOnSave()
+
+	/**
+	 * A rotation ask on a token another trigger holds issues nothing: that
+	 * trigger's record stays its own.
+	 *
+	 * @return void
+	 */
+	public function testARotationAskNeverTakesOverAnotherTriggersRecord(): void {
+		$token  = str_repeat('c', 32);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn((string) json_encode(['flow' => 'flow-2', 'node' => 'hook', 'secret' => 'x']));
+		$config->expects($this->never())->method('setValueString');
+
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setNodes([['id' => 'hook', 'type' => TriggerWebhookNode::TYPE, 'config' => ['token' => $token]]]);
+
+		$secrets = new FlowWebhookSecrets($config, $this->createMock(ICrypto::class), $this->createMock(ISecureRandom::class));
+
+		$this->assertSame([], $secrets->provision($flow, ['hook']));
+	}//end testARotationAskNeverTakesOverAnotherTriggersRecord()
 }//end class
