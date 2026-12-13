@@ -15330,3 +15330,6 @@ MERGE PLEASE decidiq#3000 (cov-newman-d1, 2026-12-13T09:04:44Z) new CI-run tests
 - 2026-12-13T09:06Z or-unit-U04 interfacing: PR 15553 files lib/Service/Object/SaveObject.php (CredentialBrokerService, RegisterService left: cross-app public signatures) php interfacing >4 0.932% -> 0.924% [skip ci]
 - 2026-12-13T09:07:01Z departed-prs-d1 opencatalogi#1991 MERGED 686d6ed297 (Attachments widget on CatalogObjectDetail; branch-only CatalogPublicationsIndex edits dropped) [skip ci]
 - 2026-12-13T09:07:03Z departed-prs-d1 opencatalogi#2368 CLOSED problem gone on main (download ZIP always holds the metadata PDF; matched message no longer exists) [skip ci]
+- 2026-12-13T09:07:28Z departed-prs-d1 .github#958 CLOSED superseded by main's FLEET_DISPATCH_TOKEN bump push (#1038/#1041); release machinery not taken over [skip ci]
+- 2026-12-13T09:08:00Z departed-prs-d1 .github#936 MERGED 55480d8e8b (retargeted from closed #934 branch to main; comment-only, actionlint not run: binary download blocked) [skip ci]
+- 2026-12-13T09:08:07Z departed-prs-d1 DONE merged 3, closed 26 (+1 retargeted remko48 opencatalogi#3680; 7 left open in archived read-only repos: plugin-openwoo#1 skeleton-app#23 pwa-pip-nijmegen#7 commonground-gateway-ui#1 agendaservice#126 productenendienstencatalogus#167 kiss-frontend-dit#6) [skip ci]
