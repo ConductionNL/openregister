@@ -273,6 +273,8 @@ final class ClassAliasMap {
 	 * @param string $class The class PHP is looking for.
 	 *
 	 * @return void
+	 *
+	 * @spec exclude Autoloader plumbing for moved class names; no behaviour of its own.
 	 */
 	public static function autoloadMovedClass(string $class): void {
 		if (isset(self::$onLoad[$class]) === false) {
@@ -301,16 +303,28 @@ final class ClassAliasMap {
 	}//end autoloadMovedClass()
 
 	/**
-	 * Whether a class, interface or trait of this name exists.
+	 * Whether a class, interface or trait of this name is declared, without autoloading it.
 	 *
-	 * @param string  $name     The name.
-	 * @param boolean $autoload Whether to autoload it.
+	 * @param string $name The name.
+	 *
+	 * @return boolean
+	 *
+	 * @phpstan-impure The answer changes as classes load.
+	 */
+	private static function isDeclared(string $name): bool {
+		return class_exists($name, false) === true || interface_exists($name, false) === true || trait_exists($name, false) === true;
+	}//end isDeclared()
+
+	/**
+	 * Autoload a class, interface or trait of this name, and say whether it is declared now.
+	 *
+	 * @param string $name The name.
 	 *
 	 * @return boolean
 	 */
-	private static function isDeclared(string $name, bool $autoload=false): bool {
-		return class_exists($name, $autoload) === true || interface_exists($name, $autoload) === true || trait_exists($name, $autoload) === true;
-	}//end isDeclared()
+	private static function load(string $name): bool {
+		return class_exists($name) === true || interface_exists($name) === true || trait_exists($name) === true;
+	}//end load()
 
 	/**
 	 * Alias one class, unless the old name is already taken.
@@ -326,7 +340,7 @@ final class ClassAliasMap {
 		}
 
 		// Loading the new class may alias the old name already (an eager entry waiting for it).
-		if (self::isDeclared(name: $new, autoload: true) === true && self::isDeclared(name: $old) === true) {
+		if (self::load(name: $new) === true && self::isDeclared(name: $old) === true) {
 			return;
 		}
 
