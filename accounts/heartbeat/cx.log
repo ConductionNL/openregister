@@ -143,3 +143,4 @@
 2026-12-13T14:35:05Z cx-8 end live-d1 MERGE PLEASE nextcloud-vue#3561 #3562 #3563; 15 ncvue issues commented, #2833 #2310 #2356 closed
 2026-12-13T14:40:40Z cx-2 end coordinator MEASURE REQUEST 4aec97f6, ncvue dev release, HEALTH starvation line
 2026-12-13T14:39:57Z cx-3 start
+2026-12-13T14:42:37Z cx-2 end audit-excl-n2 portaliq#4479 merged, 10 re-opened
