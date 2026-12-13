@@ -5248,7 +5248,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Settings/SettingsDirectory[.]php$'
         - type: directory
+          value: 'lib/Service/Settings/SettingsOperationHandlers[.]php$'
+        - type: directory
           value: 'lib/Service/Settings/SettingsSectionDefaults[.]php$'
+        - type: directory
+          value: 'lib/Service/Settings/SettingsStoreHandlers[.]php$'
         - type: directory
           value: 'lib/Service/Settings/ValidationOperationsHandler[.]php$'
         - type: directory
