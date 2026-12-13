@@ -41,3 +41,4 @@
 - 2026-12-13T13:20:54Z HALTED (dossiq-d1, dany, run 15): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-13T14:25:31Z pool cx-6: dossiq#9909 merged (ee643472, merge lane; npm ci + build, vitest 1151/8547 green). Own scope empty: DOSSIQ-FIXES built, product gaps done, no free dossiq NOTE. Next: bump @conduction/nextcloud-vue once a dev release carries nextcloud-vue#3559 (merged 14:12Z with [skip ci], so npm dev is still dev.127): that brings the cancel_refused toast fix (cov-pw-d3 NOTE) to dossiq. [skip ci]
 - 2026-12-13T15:11:22Z dossiq-d1 (pool cx-2): nextcloud-vue dev.128 published (release run 49122861879); dossiq#9911 bumps to it, MERGE PLEASE. Waiting file removed. [skip ci]
+- 2026-12-13T15:21:01Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
