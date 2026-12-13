@@ -61,3 +61,4 @@
 - 2026-12-13T15:40:10Z integriq-d1 (pool cx-6) OVERFLOW: PHPUnit runs openregister#15589 #15590 done, no new red, MERGE PLEASE queued; main's own reds listed. run end. [skip ci]
 - 2026-12-13T15:49:06Z integriq-d1 (pool cx-8) OVERFLOW: PHPUnit runs dossiq#9911 #9912 #9913, no new red, MERGE PLEASE queued; main's 17 reds listed. run end. [skip ci]
 - 2026-12-13T15:52:59Z integriq-d1 (pool cx-2) PR integriq#4777 (gate 1 copyright tag), MERGE PLEASE; batch 9 read-once checks NOTE (main not green). Leases released. [skip ci]
+- 2026-12-13T15:54:13Z integriq-d1 (pool cx-2) PR integriq#4779 (gate 46 spec anchor), MERGE PLEASE. [skip ci]
