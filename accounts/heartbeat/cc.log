@@ -154,6 +154,7 @@
 2026-12-13T19:51:19Z cc-7 end unit-lane-u05-frontend openregister#15641
 2026-12-13T19:55:44Z cc-8 end unit-lane-u02-size-other openregister#15646; run end
 2026-12-13T19:55:44Z cc-4 start
+2026-12-13T20:29:37Z cc-4 end cov-pw-buildiq 10 playwright scenarios covered, buildiq PRs 2397-2399 merged
 2026-12-13T19:56:57Z cc-8 end run: integriq-n1 openregister#15636 MERGE PLEASE; unit-lane-u02 openregister#15646; perf-stackiq-n1/perf-portaliq-n1 still waiting
 2026-12-13T20:02:58Z cc-5 start
 2026-12-13T20:17:19Z cc-5 end cov-unit-integriq done, 99.79% (pcov: apt-get install php8.3-pcov; run with -dpcov.enabled=1)
@@ -169,3 +170,6 @@
 2026-12-13T20:37:00Z cc-7 end integriq-n1 keepiq l10n sq/is #2217 #2218 MERGE PLEASE
 2026-12-13T20:44:41Z cc-7 end integriq-n1 keepiq l10n be/ga/lb/mt/rm #2219-#2223 MERGE PLEASE
 2026-12-13T20:42:05Z cc-2 start
+2026-12-13T20:46:37Z cc-7 end merge-a superseded integriq#4785/4786/4788; nv#3291 too conflicted
+2026-12-13T20:47:46Z cc-7 end run: keepiq l10n 13 PRs #2211-#2223 MERGE PLEASE; merge-a superseded note; no leases held
+2026-12-13T20:48:48Z cc-3 start
