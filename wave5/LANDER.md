@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # The wave 5 lander (hourly cloud routine, from 10 Dec 2026)
 
 Ruben authorised (10 Dec 2026, extended to wave 6 on 11 Dec) this lander to squash-merge openregister wave 5 and wave 6 PRs (branches `cloud/mod-X*`, `cloud/mod-Y*` and, from 12 Dec, the unit-quality lanes `cloud/mod-U*`) into `main` once `wave5/lander/land.sh` has verified them. It merges nothing else.

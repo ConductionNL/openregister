@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # Building a wave 5 package on main (from 10 Dec 2026)
 
 Every base package (X13, X17, X18, X19, X20, X23) is on main, so there is no stack any more: branch from `origin/main`.

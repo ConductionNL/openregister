@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # A unit-quality lane (hourly cloud routine, from 12 Dec 2026)
 
 Goal (Ruben, 12 Dec 2026): bring unit size, unit complexity and unit interfacing back to at least 4.5 on the external scale, and keep going. `python3 tools/sig/calibrate_rating.py` prints the calibrated value; today unit size is about 4.2, complexity 4.5, interfacing 4.2. Background: `tools/sig/unit-quality-drop-2026-12-11.md`.

@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+
 # A wave 5 builder (hourly cloud routine, from 10 Dec 2026)
 
 Several builder routines run every hour, staggered. Each run takes ONE package, by lease, so no two builders work on the same one.
