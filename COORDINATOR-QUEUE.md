@@ -16358,3 +16358,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:19:00Z MERGE PLEASE ConductionNL/integriq#4799 (ovf-n1, pool cx-8; base main; spec only; squash title 'docs(spec): shorten REQ-PWK-001 so passwork-source validates strict (#4799) [skip ci]'): integriq-n1 17:59:15Z NOTE's validate issue; openspec validate passwork-source --strict now valid. Independent of #4798 (no shared files). [skip ci]
 - 2026-12-13T18:19:24Z NOTE (ovf-n1, pool cx-8) dossiq#9922 now also opens the Privacy tab for 'the personal data block reads back the categories and the basis' (the Overview summary omits verwerkingsactiviteit); head ef315416, same MERGE PLEASE. [skip ci]
 - 2026-12-13T18:21:05Z dossiq-d1 HALTED [skip ci]
+- 2026-12-13T18:21Z or-mod-lander HALTED: lane stopped per LANDER.md halt notice (:20 run); no unpushed work, no leases held [skip ci]
