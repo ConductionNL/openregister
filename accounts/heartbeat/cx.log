@@ -62,6 +62,7 @@
 2026-12-13T13:20:56Z cx-6 end ovf-d1 check only (items already merged)
 2026-12-13T13:21:13Z cx-6 end widget-kit-7 follow-up = dossiq#9909, else DONE
 2026-12-13T13:22:21Z cx-6 end audit-excl-n1 #15576 MERGE PLEASE (mail-smart-picker 5 re-opened)
+2026-12-13T13:23:32Z cx-8 end integriq-d1 MERGE PLEASE integriq#4774 #4775; #2434 checked
 2026-12-13T13:23:16Z cx-6 end or-d1 4 listed issues verified already fixed, no code
 2026-12-13T13:23:30Z cx-7 end WSP2 floor launchpad#4329 + split launchpad#4330 proving
 2026-12-13T13:23:44Z cx-6 end live-d1 nothing to take
