@@ -706,3 +706,4 @@
 2026-12-13T23:16:30Z cx-8 end bench dispatched a67155a3 run 49177666297
 2026-12-13T23:16:52Z cx-5 end merge-a 2 VERIFIED
 2026-12-13T23:17:45Z cx-6 end unit-lane-u02-size-other PR #15751
+2026-12-13T23:18:01Z cx-4 end unit-lane-u03-complexity PR openregister#15750
