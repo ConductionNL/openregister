@@ -17116,6 +17116,7 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:34:04Z or-unit-U03 complexity (pool cx-7): PR 15732 files ScheduledNotificationJob.php LocalStoreRegistry.php McpToolClient.php ccn>5 lines 125 -> 0, php share 4.986% -> 4.960% [skip ci]
 - 2026-12-13T22:34:34Z or-unit-U04 interfacing: PR 15733 files lib/Service/Observability/RequestAlertEvaluator.php (3+/5+ param lines 55/9 -> ctor only, 4 params; php interfacing 10.089% -> 10.080%) (pool cb-7; CredentialBrokerService, McpTool, DeepLinkRegistration skipped: cross-app public contracts) [skip ci]
 - 2026-12-13T22:34:57Z cov-pw-d3 HALTED [skip ci]
+- 2026-12-13T22:38:10Z cov-newman-4 (pool cc-8) ConductionNL/shillinq#3883 MERGE PLEASE (test-only: Newman collection shillinq-api-success-paths-5, 18 req / 37 asserts 0 failed x2 on NC34 + OR main, mutation-checked; independent of #3880-#3882) [skip ci]
 - 2026-12-13T22:36:17Z or-unit-U01 size-service: PR 15734 files ObjectGraphTransfer FlowEngine GlossaryService unit lines >15 285 -> 0 (php size share 15.882% -> 15.818%) [skip ci]
 - 2026-12-13T22:36:57Z or-mod-builder X94 FIX: PRs 14744 nothing to fix (merges cleanly with main, mergeable, ruleset-blocked); left: nothing, waits on merge (modularity-builder-b3, cx-2) [skip ci]
 - 2026-12-13T22:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no work in flight, no leases held [skip ci]
