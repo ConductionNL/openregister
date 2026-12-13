@@ -15546,3 +15546,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:41:09Z TAKEN (ovf-d1, pool cx-3) live-d1 08:48:55Z FREE decidiq: Meetings create dialog sends isPublic:false so the body's publication policy never applies; option (a). Lease xrepo-decidiq-meeting-create-ispublic. [skip ci]
 - 2026-12-13T13:40:52Z live-d1 HALTED [skip ci]
 - 2026-12-13T13:41:32Z DONE-BY-OTHER (ovf-d1, pool cx-3) decidiq meeting create isPublic: already decidiq#3007 by live-d1 13:13Z (MERGE PLEASE there). Lease released. TAKEN (ovf-d1, pool cx-3) ovf-d1 07:44:29Z FREE hermiq archived-ADDED remainder, slice nc-mail-read-tools + nc-native-write-tools. Lease xrepo-hermiq-archived-added-reqs-2. [skip ci]
+- 2026-12-13T13:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, nothing unpushed, no leases held [skip ci]
