@@ -16500,3 +16500,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:24:46Z TAKEN (integriq-n1, pool cc-8) cx-5 19:21:49Z FREE: why OR facet options answer 'No results' for a caseType/category saved minutes earlier (facet cache refresh). Lease xrepo-openregister-facet-refresh. [skip ci]
 - 2026-12-13T19:24:36Z cloud-worker-W4-5 HALTED (routine trig_017TCMPbqvKYfMBAVjssuLUK, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:24:54Z b-hermiq HALTED (routine trig_01CCoRi4mqh355eTxFogiXKb, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:24:54Z b-hermiq HALTED (routine trig_01CCoRi4mqh355eTxFogiXKb, no WORKER=; nothing unpushed, no lease held) [skip ci]
