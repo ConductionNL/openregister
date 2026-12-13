@@ -33,6 +33,63 @@ def problem(code, j):
     ) + t('names what is missing', 'const b = pm.response.json();', f'pm.expect(b.detail).to.eql({json.dumps(j["detail"])});')
 
 
+def bad(detail):
+    return status(400) + t('names the field and the rule', 'const b = pm.response.json();', 'pm.expect(b.status).to.eql(400);',
+                           f'pm.expect(b.detail).to.eql({json.dumps(detail)});')
+
+
+def runs(weekdays, hhmm, offset):
+    return status(200) + t(
+        'five future run times, ascending, on the asked weekdays and time',
+        'const r = pm.response.json().runs;',
+        "pm.expect(r).to.be.an('array').with.lengthOf(5);",
+        'const ms = r.map(x => Date.parse(x));',
+        'ms.forEach((m, i) => { pm.expect(m).to.be.above(Date.now()); if (i > 0) { pm.expect(m).to.be.above(ms[i - 1]); } });',
+        f"r.forEach(x => pm.expect(x).to.match(/T{hhmm}:00{offset.replace('+', '[+]')}$/));",
+        f'const days = {json.dumps(weekdays)};',
+        "r.forEach(x => { const d = new Date(x.slice(0, 10) + 'T12:00:00Z').getUTCDay() || 7; pm.expect(days).to.include(d); });",
+    )
+
+
+POLICY = '/api/ownership/validate-policy'
+ACCEPTED = ['delete', 'markEnded', 'keepAndFlag', 'purge']
+
+
+def policy_ok(value):
+    return status(200) + t('valid, and the policy echoed', 'const b = pm.response.json();', 'pm.expect(b.valid).to.eql(true);',
+                           f'pm.expect(b.policy).to.eql({json.dumps(value)});')
+
+
+def policy_bad(value):
+    msg = ('sourceConfig.disappearancePolicy must be one of delete, markEnded, keepAndFlag, purge. "%s" is not a policy '
+           'this engine knows, and it is not treated as the default.' % value)
+    return bad(msg) + t('invalid, with the key and the accepted values', 'const b = pm.response.json();',
+                        'pm.expect(b.valid).to.eql(false);', "pm.expect(b.key).to.eql('disappearancePolicy');",
+                        f'pm.expect(b.accepted).to.eql({json.dumps(ACCEPTED)});')
+
+
+def depth():
+    sp = A + '/api/jobs/schedule-preview'
+    cal = lambda **kw: {'schedule': dict({'type': 'calendar', 'weekdays': [1], 'times': ['07:00'], 'timeZone': 'Europe/Amsterdam'}, **kw)}  # noqa: E731
+    jobs = [
+        req('weekdays 07:00 Amsterdam -> five runs Mon-Fri at 07:00 local', 'POST', sp, runs([1, 2, 3, 4, 5], '07:00', '+01:00'),
+            who=ADMIN_PW, body=cal(weekdays=[1, 2, 3, 4, 5])),
+        req('the `calendar` alias, Saturday 23:30 UTC -> five Saturdays', 'POST', sp, runs([6], '23:30', '+00:00'),
+            who=ADMIN_PW, body={'calendar': {'type': 'calendar', 'weekdays': [6], 'times': ['23:30'], 'timeZone': 'UTC'}}),
+        req('a string instead of a calendar -> 400', 'POST', sp, bad('A calendar schedule is required.'), who=ADMIN_PW, body={'schedule': 'daily'}),
+        req('weekday 9 -> 400', 'POST', sp, bad('weekdays: each weekday is a number from 1 (Monday) to 7 (Sunday).'), who=ADMIN_PW, body=cal(weekdays=[9])),
+        req('time 25:00 -> 400', 'POST', sp, bad('times: each time of day is written as HH:MM, from 00:00 to 23:59.'), who=ADMIN_PW, body=cal(times=['25:00'])),
+        req('unknown time zone -> 400', 'POST', sp, bad('timeZone: use an IANA time zone such as Europe/Amsterdam.'), who=ADMIN_PW, body=cal(timeZone='Mars/Olympus')),
+        req('unknown dayOfMonth -> 400', 'POST', sp, bad('dayOfMonth: use first, last, firstWorkingDay, lastWorkingDay or a day number from 1 to 31.'),
+            who=ADMIN_PW, body=cal(dayOfMonth='secondTuesday')),
+    ]
+    pol = [req(f'{v} -> valid', 'POST', A + POLICY, policy_ok(v), who=ADMIN_PW, body={'sourceConfig': {'disappearancePolicy': v}}) for v in ACCEPTED]
+    pol += [req('no policy -> the default, delete', 'POST', A + POLICY, policy_ok('delete'), who=ADMIN_PW, body={'sourceConfig': {}})]
+    pol += [req(f'{v} -> 400, not read as the default', 'POST', A + POLICY, policy_bad(v), who=ADMIN_PW, body={'sourceConfig': {'disappearancePolicy': v}})
+            for v in ('mark-ended', 'keep_and_flag', 'bogus')]
+    return [{'name': 'job schedule preview', 'item': jobs}, {'name': 'disappearance policy validation', 'item': pol}]
+
+
 def main(repo, probe):
     items = []
     for p in json.load(open(probe)):
@@ -50,13 +107,13 @@ def main(repo, probe):
                             '(cov tools on the state branch) from a probe of a clean NC34 + openregister main.'),
             'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
         },
-        'item': items,
+        'item': [{'name': '01 empty body as admin', 'item': items}, {'name': '02 field rules and success shape', 'item': depth()}],
     }
     out = os.path.join(repo, 'tests/postman/integriq-api-create-validation.postman_collection.json')
     with open(out, 'w') as f:
         json.dump(col, f, indent=2, ensure_ascii=False)
         f.write('\n')
-    print(out, len(items), 'requests')
+    print(out, len(items), 'empty-body requests + depth')
 
 
 if __name__ == '__main__':
