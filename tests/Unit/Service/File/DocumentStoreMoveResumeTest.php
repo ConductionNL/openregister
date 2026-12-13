@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
  * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
  * @uses   \OCA\OpenRegister\Service\File\DocumentMoveTarget
+ * @uses   \OCA\OpenRegister\Service\File\DocumentCopyInto
  * @uses   \OCA\OpenRegister\Db\DocumentMove
  * @uses   \OCA\OpenRegister\Db\Register
  */
