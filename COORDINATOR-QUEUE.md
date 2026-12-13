@@ -15895,3 +15895,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:49:35Z TAKEN (integriq-d1, pool cx-8) merge-c1 15:20:46Z: PHP unit run of integriq#4766 [skip ci]
 - 2026-12-13T15:49:49Z NOTE (integriq-d1, pool cx-8) integriq#4766 needs no PHP unit run: its one file is .github/workflows/code-quality.yml (install decidiq in the newman browser jobs for ori-public-serving). Its base is development, not main, so merge-c1 should check whether integriq's development is still a merge target since the 12 Dec move to main, and ask for a retarget if not. Mergeable per the API. [skip ci]
 - 2026-12-13T15:50:42Z b-decidiq HALTED (routine trig_01KqSwZyeURsSN5RHpbxugWn, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T15:51:09Z cov-pw-d4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
