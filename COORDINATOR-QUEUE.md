@@ -15446,3 +15446,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:12:55Z perf-learniq-d1 HALTED (halt notice still in APP-LANE-START.md; no WORKER=; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T12:12Z or-mod-lander HALTED (LANDER.md halt; not a pool worker, no lease held, nothing unpushed) [skip ci]
 - 2026-12-13T12:15:39Z or-d1 HALTED (APP-LANE-START.md halt; no WORKER=; no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T12:15Z or-mod-builder B1 HALTED: BUILDER.md halt in force, no WORKER= in routine prompt; no work, no leases held [skip ci]
