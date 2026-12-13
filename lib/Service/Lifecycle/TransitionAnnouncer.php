@@ -89,36 +89,71 @@ final class TransitionAnnouncer {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function announce(ObjectEntity $object, TransitionMove $move): void {
-		$scope = $this->scope->of(object: $object);
-		$applying = $this->writeBoundary->applyingAction();
+		$event = $this->transitionedEvent(object: $object, move: $move);
 
 		try {
-			$this->eventDispatcher->dispatchTyped(
-				new ObjectTransitionedEvent(
-					object: $object,
-					move: $move,
-					scope: $scope,
-					actor: new TransitionActor(
-						userId: $this->userSession->getUser()?->getUID(),
-						automatic: ($applying !== null && $applying === $move->action)
-					)
-				)
-			);
+			$this->eventDispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				'[TransitionEngine] A listener threw on ObjectTransitionedEvent. '
-				. 'The transition itself is COMMITTED; the listener\'s side effect did not run.',
-				[
-					'app' => 'openregister',
-					'uuid' => $object->getUuid(),
-					'register' => $scope->register,
-					'schema' => $scope->schema,
-					'action' => $move->action,
-					'from' => $move->from,
-					'to' => $move->to,
-					'exception' => $e,
-				]
-			);
-		}//end try
+			$this->reportListenerFailure(event: $event, error: $e);
+		}
 	}//end announce()
+
+	/**
+	 * The event of a committed move: its scope, and the actor read from the session and the pass's ambient frame.
+	 *
+	 * @param ObjectEntity   $object The saved object, in its post-transition state.
+	 * @param TransitionMove $move   The action applied and the states it moved between.
+	 *
+	 * @return ObjectTransitionedEvent The event to dispatch.
+	 */
+	private function transitionedEvent(ObjectEntity $object, TransitionMove $move): ObjectTransitionedEvent {
+		$applying = $this->writeBoundary->applyingAction();
+
+		return new ObjectTransitionedEvent(
+			object: $object,
+			move: $move,
+			scope: $this->scope->of(object: $object),
+			actor: new TransitionActor(
+				userId: $this->userSession->getUser()?->getUID(),
+				automatic: ($applying !== null && $applying === $move->action)
+			)
+		);
+	}//end transitionedEvent()
+
+	/**
+	 * Log a listener that threw on a committed move at ERROR, with the exception attached; never rethrow.
+	 *
+	 * @param ObjectTransitionedEvent $event The event the listener threw on.
+	 * @param Throwable               $error What it threw.
+	 *
+	 * @return void
+	 */
+	private function reportListenerFailure(ObjectTransitionedEvent $event, Throwable $error): void {
+		$this->logger->error(
+			'[TransitionEngine] A listener threw on ObjectTransitionedEvent. '
+			. 'The transition itself is COMMITTED; the listener\'s side effect did not run.',
+			self::failureContext(event: $event, error: $error)
+		);
+	}//end reportListenerFailure()
+
+	/**
+	 * The log context of a listener failure: the object, its scope, the move and the exception.
+	 *
+	 * @param ObjectTransitionedEvent $event The event the listener threw on.
+	 * @param Throwable               $error What it threw.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function failureContext(ObjectTransitionedEvent $event, Throwable $error): array {
+		return [
+			'app' => 'openregister',
+			'uuid' => $event->getObject()->getUuid(),
+			'register' => $event->getRegister(),
+			'schema' => $event->getSchema(),
+			'action' => $event->getAction(),
+			'from' => $event->getFrom(),
+			'to' => $event->getTo(),
+			'exception' => $error,
+		];
+	}//end failureContext()
 }//end class
