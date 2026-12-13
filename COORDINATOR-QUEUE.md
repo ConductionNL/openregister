@@ -17184,3 +17184,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:55:38Z cov-newman-5 MERGE PLEASE openregister#15741 (fix: _offset=-1 on /api/objects/{register}/{schema} and every app list passing offset through answered HTML 500 (Doctrine negative OFFSET); pageOffset clamps to 0; 12 unit cases, 5 red on old; MagicMapper 3074 green; live 500 -> 200) [skip ci]
 - 2026-12-13T22:56:07Z cov-pw-d5 HALTED [skip ci]
 - 2026-12-13T22:57:13Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:58:08Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
