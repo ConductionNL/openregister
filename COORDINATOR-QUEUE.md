@@ -16225,3 +16225,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:28:02Z audit-excl-n2 AUDIT humaniq (pool cx-7, 'server-side/covered by' reasons on page-action scenarios): excluded 529 -> 528, re-opened 1, tests added 0 (humaniq#1536) [skip ci]
 - 2026-12-13T17:28:02Z audit-excl-n2 AUDIT learniq (pool cx-7, same sweep): excluded 752 -> 752, re-opened 0, 1 vague reason made concrete, tests added 0 (learniq#3365) [skip ci]
 - 2026-12-13T17:28Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER=, no lease held, nothing unpushed, nothing landed) [skip ci]
+- 2026-12-13T17:28:25Z cloud-worker-W4-7 HALTED [skip ci]
