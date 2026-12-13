@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * SurveyInvitations against a frozen clock, a configurable fatigue limit and a recording write path.
  */
 #[CoversClass(SurveyInvitations::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
