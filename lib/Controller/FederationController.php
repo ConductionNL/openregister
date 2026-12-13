@@ -873,6 +873,18 @@ class FederationController extends Controller {
 
 		$this->setServeContext(share: $share);
 
+		return $this->findsObject(config: $config, uuid: $uuid);
+	}//end queryCoversObject()
+
+	/**
+	 * Whether the share's narrowed search returns the object with this uuid.
+	 *
+	 * @param array<string, mixed> $config The search, narrowed to the uuid.
+	 * @param string               $uuid   The object's uuid.
+	 *
+	 * @return bool True when it is among the hits.
+	 */
+	private function findsObject(array $config, string $uuid): bool {
 		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $hit) {
 			if ($uuid !== '' && $hit instanceof ObjectEntity === true && $hit->getUuid() === $uuid) {
 				return true;
@@ -880,7 +892,7 @@ class FederationController extends Controller {
 		}
 
 		return false;
-	}//end queryCoversObject()
+	}//end findsObject()
 
 	/**
 	 * Whether a query's own `_ids` condition lists the record, by uuid or slug as the search does.
@@ -1071,12 +1083,7 @@ class FederationController extends Controller {
 		 * The organisation + confidentiality guards run in PHP (applyShareVisibility).
 		 */
 
-		$filters = [];
-
-		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
-			// The objectUri stores the object uuid for an object-scope share.
-			$filters['uuid'] = $this->uuidFromUri(uri: $share->getObjectUri());
-		}
+		$filters = $this->objectScopeFilters(share: $share);
 
 		if ($share->getScope() === 'query' && is_array($share->getQueryFilter()) === true) {
 			$filters = array_merge($filters, $share->getQueryFilter());
@@ -1086,6 +1093,22 @@ class FederationController extends Controller {
 
 		return ['filters' => $filters];
 	}//end buildScopeConfig()
+
+	/**
+	 * The uuid filter of an object-scope share; none for any other scope or without an object URI.
+	 *
+	 * @param FederatedShare $share The share.
+	 *
+	 * @return array<string, string> The filters.
+	 */
+	private function objectScopeFilters(FederatedShare $share): array {
+		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
+			// The objectUri stores the object uuid for an object-scope share.
+			return ['uuid' => $this->uuidFromUri(uri: $share->getObjectUri())];
+		}
+
+		return [];
+	}//end objectScopeFilters()
 
 	/**
 	 * Set the register/schema context on ObjectService for a share.
