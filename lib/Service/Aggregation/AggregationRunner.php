@@ -60,6 +60,9 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\PreservedListing;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
@@ -1109,7 +1112,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		// Multi-metric requests aren't supported by the DBAL provider's
-		// single-metric aggregate() signature. Fall through to the
+		// single-metric aggregateMetric() signature. Fall through to the
 		// magic-table native / PHP paths below, which do support it.
 		$query = $run->resolvedQuery;
 		if ($query->isMultiMetric() === true) {
@@ -1153,15 +1156,14 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function dbalProviderAggregate(AdhocAggregationRun $run, array $config): ?array {
 		$query = $run->resolvedQuery;
-		return $this->dbalSourceProvider->aggregate(
-			register: $run->register,
-			schema: $run->schema,
-			metric: $query->metric,
-			field: $query->field,
-			filter: $query->filter,
-			groupBy: $query->groupBy,
-			dateBucket: $query->dateBucket,
-			config: $config
+		return $this->dbalSourceProvider->aggregateMetric(
+			ref: new DbalObjectRef(register: $run->register, schema: $run->schema, config: $config),
+			request: new DbalMetricRequest(
+				metric: $query->metric,
+				field: $query->field,
+				filter: $query->filter,
+				shape: new DbalAggregationShape(groupBy: $query->groupBy, dateBucket: $query->dateBucket)
+			)
 		);
 	}//end dbalProviderAggregate()
 

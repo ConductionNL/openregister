@@ -200,7 +200,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 		$sourceId = self::sourceId(config: $config);
 		$path     = self::findPath(config: $config, key: $key);
 		if ($sourceId === '' || $path === null) {
-			return self::flags(key: $key, configured: false, answered: false);
+			return self::flags(key: $key, changed: ['configured' => false, 'answered' => false]);
 		}
 
 		try {
@@ -213,7 +213,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 			return self::failed(key: $key, cause: $e->getCause());
 		} catch (Throwable $e) {
 			$this->logger->warning('[ObjectSource:openconnector-http] lookup failed: ' . $e->getMessage(), ['source' => $sourceId]);
-			return self::flags(key: $key, answered: false);
+			return self::flags(key: $key, changed: ['answered' => false]);
 		}
 
 		return $this->answered(config: $config, key: $key, body: $body);
@@ -235,10 +235,10 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 
 		$record = $this->mapped(config: $config, raw: $body);
 		if ($record === null) {
-			return self::flags(key: $key, configured: false);
+			return self::flags(key: $key, changed: ['configured' => false]);
 		}
 
-		return self::flags(key: $key, record: $record);
+		return self::flags(key: $key, changed: ['record' => $record]);
 	}//end answered()
 
 	/**
@@ -253,44 +253,37 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 */
 	public static function failed(string $key, string $cause): array {
 		return match ($cause) {
-			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN => self::flags(key: $key, installed: false, answered: false),
-			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING => self::flags(key: $key, configured: false, answered: false),
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN => self::flags(key: $key, changed: ['appInstalled' => false, 'answered' => false]),
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING => self::flags(key: $key, changed: ['configured' => false, 'answered' => false]),
 			// The register answered and said no to us: not an outage.
-			ProviderUnavailableException::CAUSE_PROVIDER_AUTH => self::flags(key: $key, refused: true),
-			default => self::flags(key: $key, answered: false),
+			ProviderUnavailableException::CAUSE_PROVIDER_AUTH => self::flags(key: $key, changed: ['refused' => true]),
+			default => self::flags(key: $key, changed: ['answered' => false]),
 		};
 	}//end failed()
 
 	/**
 	 * A lookup: by default a configured source that answered without a record.
 	 *
-	 * @param string                    $key        The key.
-	 * @param bool                      $installed  Whether the connector app is there.
-	 * @param bool                      $configured Whether the source and its mapping can be used.
-	 * @param bool                      $answered   Whether the register answered.
-	 * @param bool                      $refused    Whether it answered no.
-	 * @param array<string, mixed>|null $record     The mapped record.
+	 * @param string               $key     The key.
+	 * @param array<string, mixed> $changed The fields that differ from that default: `appInstalled`
+	 *                                      (the connector app is there), `configured` (the source and
+	 *                                      its mapping can be used), `answered` (the register answered),
+	 *                                      `refused` (it answered no) and `record` (the mapped record).
 	 *
 	 * @return array{key:string,appInstalled:bool,configured:bool,answered:bool,refused:bool,record:array<string,mixed>|null}
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the outcome row's fields, not behaviour switches.
 	 */
-	private static function flags(
-		string $key,
-		bool $installed=true,
-		bool $configured=true,
-		bool $answered=true,
-		bool $refused=false,
-		?array $record=null,
-	): array {
-		return [
-			'key' => $key,
-			'appInstalled' => $installed,
-			'configured' => $configured,
-			'answered' => $answered,
-			'refused' => $refused,
-			'record' => $record,
-		];
+	private static function flags(string $key, array $changed=[]): array {
+		return array_merge(
+			[
+				'key' => $key,
+				'appInstalled' => true,
+				'configured' => true,
+				'answered' => true,
+				'refused' => false,
+				'record' => null,
+			],
+			$changed
+		);
 	}//end flags()
 
 	/**

@@ -32,7 +32,7 @@ The app MUST register a PHP class extending `ADiscoverableReferenceProvider` and
 - **AND** the Smart Picker SHALL use the `ObjectsProvider` search to power the object search within the picker
 
 #### Scenario: Provider registration in Application
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an app-boot registration call; its visible effect is the provider-list scenario above
 - **GIVEN** the `Application::register()` method in `lib/AppInfo/Application.php`
 - **WHEN** the app boots
 - **THEN** `$context->registerReferenceProvider(ObjectReferenceProvider::class)` SHALL be called
@@ -125,21 +125,19 @@ A Vue component SHALL be registered as a widget to render `openregister-object` 
   - The entire card SHALL be clickable, navigating to the object URL
 
 #### Scenario: Widget renders in Nextcloud Text
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user has pasted an OpenRegister object URL in a Text document
 - **WHEN** the document is viewed by any user with access
 - **THEN** the URL SHALL be replaced with the same card-style widget
 - **AND** the widget SHALL respect the current Nextcloud theme (including NL Design System tokens if nldesign is enabled)
 
 #### Scenario: Widget registration in main.js
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a client-side registration call; its visible effect is the card scenarios of this requirement
 - **GIVEN** the OpenRegister app's frontend entry point
 - **WHEN** the app initializes
 - **THEN** `OCA.OpenRegister.registerWidget('openregister-object', ObjectReferenceWidget)` SHALL be called (or the equivalent `registerWidget` from `@nextcloud/vue-richtext`)
 - **AND** the widget component SHALL be lazy-loaded to minimize bundle size impact
 
 #### Scenario: Widget fallback for plain text contexts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a context that does not support rich widgets (e.g., plain text email view)
 - **WHEN** the reference is rendered
 - **THEN** Nextcloud SHALL fall back to displaying the reference title and URL as a simple link
@@ -180,7 +178,6 @@ For objects in schemas/registers that allow public (unauthenticated) access, the
 - **AND** the provider SHALL check `IPublicReferenceProvider` capability (NC 30+) or fall back to showing a basic preview
 
 #### Scenario: Private object shows no preview for anonymous viewer
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema without public read access
 - **WHEN** an unauthenticated viewer encounters the reference
 - **THEN** `resolveReference()` SHALL return `null`
@@ -191,7 +188,6 @@ For objects in schemas/registers that allow public (unauthenticated) access, the
 When resolving references, the provider MUST use `DeepLinkRegistryService::resolveUrl()` to determine the best URL for the object, preferring consuming app deep links over the raw OpenRegister admin URL. The icon MUST also be resolved via `DeepLinkRegistryService::resolveIcon()`.
 
 #### Scenario: Deep link to OpenCatalogi
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a deep link mapping schema ID 12 to OpenCatalogi's route pattern
 - **WHEN** an object from schema 12 is resolved as a reference
 - **THEN** the `url` in the rich object data SHALL point to OpenCatalogi's URL (e.g., `/apps/opencatalogi/#/catalogi/{uuid}`)
@@ -199,7 +195,6 @@ When resolving references, the provider MUST use `DeepLinkRegistryService::resol
 - **AND** the card title context SHALL mention the consuming app name if available
 
 #### Scenario: No deep link falls back to OpenRegister URL
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** no deep link is registered for schema ID 20
 - **WHEN** an object from schema 20 is resolved as a reference
 - **THEN** the `url` SHALL point to `openregister.objects.show` route

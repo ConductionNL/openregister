@@ -1978,6 +1978,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/OwnDraftSearch[.]php$'
         - type: directory
+          value: 'lib/Service/Object/OwnFolderFiles[.]php$'
+        - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
           value: 'lib/Service/Object/PaginationLinks[.]php$'
@@ -2555,6 +2557,8 @@ deptrac:
           value: 'lib/Service/ObjectSource/DbalObjectSourceException[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/DbalObjectSourceProvider[.]php$'
+        - type: directory
+          value: 'lib/Service/ObjectSource/DbalReadGuards[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/DbalStatement[.]php$'
         - type: directory
@@ -4236,6 +4240,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyStepCommit[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyStepContext[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyStepInput[.]php$'
         - type: directory
           value: 'lib/Service/Form/MappedField[.]php$'
@@ -5106,7 +5112,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/BaseSetReaderInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Import/BaseStagedImport[.]php$'
+        - type: directory
           value: 'lib/Service/Import/BaseTable[.]php$'
+        - type: directory
+          value: 'lib/Service/Import/BaseTableStep[.]php$'
         - type: directory
           value: 'lib/Service/Import/BaseViewNames[.]php$'
         - type: directory
@@ -5736,6 +5746,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Retention/ExpiredObjectSweeper[.]php$'
         - type: directory
+          value: 'lib/Service/Retention/ExpiredTableSweep[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/ArchivalDeclarationValidators[.]php$'
         - type: directory
           value: 'lib/Service/Settings/ArchivalSettingsReaderInterface[.]php$'
@@ -5995,6 +6007,10 @@ deptrac:
           value: 'lib/Db/SchemaMapper/McpDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/Source/[^/]*$'
+        - type: directory
+          value: 'lib/Db/Support/ConsumerRowsByName[.]php$'
+        - type: directory
+          value: 'lib/Db/Support/OpenedSecretMemo[.]php$'
         - type: directory
           value: 'lib/Db/Support/SealedSecret[.]php$'
         - type: directory
