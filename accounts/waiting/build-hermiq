@@ -1,0 +1,1 @@
+2026-12-13T17:45:34Z waiting on live/external items only: hermiq's 8 open changes have just live checks (Anthropic/OpenAI accounts, Claude Max token, forge credential, egress host, Windows test machine; BLOCKED-EXTERNAL rows 13-21) plus hydra-console-agent-leaves' unrun Playwright specs needing a live leaf render
