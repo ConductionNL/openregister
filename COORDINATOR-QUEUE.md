@@ -16604,3 +16604,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:50:38Z b-decidiq (cloud builder decidiq acct5, routine trig_01KqSwZyeURsSN5RHpbxugWn) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:51Z apps-extra-27: nextcloud-vue 2.312.0-dev.129 is out, gitHead exactly #3568's merge 89988408 (WSP3 RELEASE PLEASE handled); WSP3 waiting file cleared. [skip ci]
 - 2026-12-13T19:51:43Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:51:47Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
