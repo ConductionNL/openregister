@@ -1,4 +1,4 @@
-> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
 
 # Lane ZR: demo registers (BRP, KVK) in the Zuiddrecht stack (ConductionNL/zuiddrecht)
 Ruben (30 Nov 14:45 UTC): "We also need demo registers: for KvK that is KVK and BRP, for Zuiddrecht also."

@@ -1,4 +1,4 @@
-> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
 
 # Lane KH: the kvk-demo seed and demo data match the boards (kvk-demo main; config, not code)
 Opened 1 Dec 2026 11:25 UTC by the coordinator after the comparison https://claude.ai/artifact/JQLoFyJSNWuu5bMasfgDKf

@@ -1,4 +1,4 @@
-> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Push any unpushed work to its own branch, release your leases, log one HALTED line, and end. Do not start new work.
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
 
 # Lane G7: step progress (nextcloud-vue + dossiq)
 Gap #7 in feasibility.md. Continue from the hand-off below. A nextcloud-vue release only publishes from main/beta: if no release contains #2583 when you are ready, merge #2583, leave #7580 as a draft with a note "waits for nextcloud-vue release containing #2583", log it, and end; a later run picks it up once the release exists (check `npm view @conduction/nextcloud-vue versions --json | tail`).
