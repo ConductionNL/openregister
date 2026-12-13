@@ -98,3 +98,4 @@
 - 2026-12-13T17:13:10Z OVERFLOW run start (pool cx-7). START shillinq EU funds gaps (REQ-EUF-008, -005), lease xrepo-shillinq-euf-gaps [skip ci]
 - 2026-12-13T17:24:39Z PR shillinq#3864 (branch app-lane/ovf-d1/shillinq-euf-procurement-threshold, main): REQ-EUF-005 procurement threshold derivation + test + spec. MERGE PLEASE queued (own merge refused by auto mode). Lease xrepo-shillinq-euf-gaps RELEASED. OVERFLOW run end (pool cx-7). [skip ci]
 - 2026-12-13T17:26:46Z OVERFLOW run start (pool cx-1). START shillinq REQ-REK-001 NIVRA export, lease xrepo-shillinq-rekenkamer-nivra [skip ci]
+- 2026-12-13T17:37:54Z ovf-d1 (pool cx-1) branch app-lane/ovf-d1/shillinq-xaf-booked-only pushed: REQ-REK-001 NIVRA-bestand = the existing XAF 3.2 export (REQ-MA-011); gap fixed: drafts left out of the auditfile. Tests pending (composer). [skip ci]
