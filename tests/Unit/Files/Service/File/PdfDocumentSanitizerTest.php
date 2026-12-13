@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationResult
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
  * @uses   \OCA\OpenRegister\Exception\SanitizationException
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
 class PdfDocumentSanitizerTest extends TestCase {
 
