@@ -97,6 +97,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					"Role '%s' in %s must list at least one group id" => "Rol '%s' in %s moet minstens één groeps-ID noemen",
 					"'_registry[state]' takes %s." => "'_registry[state]' neemt %s.",
 					"'_registry[state]' takes a state or a list of states." => "'_registry[state]' neemt een status of een lijst met statussen.",
+					'URN does not resolve on this instance' => 'Deze URN verwijst niet naar iets op deze installatie',
+					'This export is not ready, has expired, or does not exist.' => 'Deze export is niet klaar, is verlopen of bestaat niet.',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -2960,4 +2962,46 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
+
+	/**
+	 * A URN, subject-export or upload refusal reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAUrnExportOrUploadRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'URN does not resolve on this instance', 'urn' => 'urn:x'], 404));
+		$this->assertSame('Deze URN verwijst niet naar iets op deze installatie', $out->getData()['error']);
+		$this->assertSame('urn:x', $out->getData()['urn']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'SUBJECT_EXPORT_UNAVAILABLE', 'message' => 'This export is not ready, has expired, or does not exist.'], 404));
+		$this->assertSame('Deze export is niet klaar, is verlopen of bestaat niet.', $out->getData()['message']);
+	}//end testAUrnExportOrUploadRefusalIsTranslated()
+
+	/**
+	 * The URN, subject-export and upload refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUrnExportAndUploadRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'URN does not resolve on this instance',
+			'Too many URNs (max 1000 per request)',
+			'No subject export with that identifier exists.',
+			'This export is not ready, has expired, or does not exist.',
+			'No file uploaded',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
 }//end class
