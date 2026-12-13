@@ -15327,3 +15327,4 @@ MERGE PLEASE decidiq#3000 (cov-newman-d1, 2026-12-13T09:04:44Z) new CI-run tests
 - 2026-12-13T09:04:12Z departed-prs-d1 integriq#2718 CLOSED superseded by 864d4ad32 (#4482) on main [skip ci]
 - 2026-12-13T09:04:46Z departed-prs-d1 integriq#2720 CLOSED cannot be merged with reasonable effort: 14-file conflict with main's rewritten InitializeRegister; install-behaviour change [skip ci]
 - 2026-12-13T09:06Z or-mod-lander landed 15431 15501 15502 15504 15505 15507 15508 skipped 14891: code conflict lib/Service/CoreServiceBindings.php main exposed 41719 of 564400 lines, Kernel 14179, violation degree 0.0039, 2 references against the order [skip ci]
+- 2026-12-13T09:06Z or-unit-U04 interfacing: PR 15553 files lib/Service/Object/SaveObject.php (CredentialBrokerService, RegisterService left: cross-app public signatures) php interfacing >4 0.932% -> 0.924% [skip ci]
