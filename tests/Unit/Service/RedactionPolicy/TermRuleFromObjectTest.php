@@ -129,6 +129,7 @@ final class TermRuleFromObjectTest extends TestCase {
 			'not yet valid'          => [self::rule(['validFrom' => '2026-07-01'])],
 			'expired'                => [self::rule(['validUntil' => '2026-06-01'])],
 			'unreadable date'        => [self::rule(['validFrom' => 'next blue moon'])],
+			'unreadable end date'    => [self::rule(['validUntil' => 'next blue moon'])],
 			'request scope, no ref'  => [self::rule(['scope' => 'request'])],
 			'request scope, blank'   => [self::rule(['scope' => 'request', 'requestRef' => ''])],
 		];
