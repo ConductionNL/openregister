@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend aggregation service — covered by PHPUnit
 TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid3. Update Purpose after archive.
 
 ## Requirements
@@ -18,22 +17,26 @@ TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid3. Update Purpos
 `WidgetAnnotationValidator::validate(array $schema): array` MUST validate the `x-openregister-widgets` schema annotation and return a list of `{code, message}` error descriptors (empty list = valid). When the annotation is absent it MUST return `[]`. When present but empty or non-array it MUST return a single `widgets-empty` error. For each widget it MUST require a `type` from the supported set (`kpi`, `chart`, `table`, `stats`, `sparkline`, `tile`), a non-empty `title`, and a `dataSource` object whose `mode` is one of `aggregation`, `graphql`, `statistics`. Each violated rule MUST emit its own coded error so the caller can surface field-level feedback.
 
 #### Scenario: Timeseries validator rejects an undeclared field
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema declaring properties `status` and `created`
 - **WHEN** `TimeseriesRequestValidator::validate(['field' => 'nope'], $schema)` runs
 - **THEN** an `InvalidArgumentException` MUST be thrown noting `field "nope" is not a declared property of the schema`
 
 #### Scenario: Sub-day interval requires a date-time field
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `field = 'createdDate'` whose schema `format` is `date` (not `date-time`)
 - **WHEN** `validate(['field' => 'createdDate', 'interval' => 'HOUR', 'from' => '2026-01-01', 'to' => '2026-02-01'], $schema)` runs
 - **THEN** an `InvalidArgumentException` MUST be thrown stating the sub-day interval requires a `date-time` field
 
 #### Scenario: Interval request produces a dateBucket, no-interval produces a groupBy
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `field = 'created'` (a declared `date-time` property)
 - **WHEN** `validate` is called with a valid `interval` + `from`/`to`
 - **THEN** the returned `AggregationQuery` MUST carry a `dateBucket` and a null `groupBy`
 - **AND** when `interval` is omitted the returned query MUST carry a categorical `groupBy` on `field` and a null `dateBucket`
 
 #### Scenario: Widget validator flags bad type, missing title, and bad dataSource mode
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with `x-openregister-widgets: [{type: 'gauge', dataSource: {mode: 'rest'}}]`
 - **WHEN** `WidgetAnnotationValidator::validate($schema)` runs
 - **THEN** the returned list MUST include a `widget-bad-type` error (`gauge` not in the supported set)
@@ -41,6 +44,7 @@ TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid3. Update Purpos
 - **AND** a `widget-datasource-bad-mode` error (`rest` not in `aggregation`/`graphql`/`statistics`)
 
 #### Scenario: Absent widget annotation is valid
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with no `x-openregister-widgets` key
 - **WHEN** `WidgetAnnotationValidator::validate($schema)` runs
 - **THEN** the result MUST be `[]`
@@ -52,14 +56,17 @@ TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid3. Update Purpos
 `PlaceholderResolver::resolveArray(array $values): array` MUST recurse into nested arrays and apply `resolve()` to every leaf value, preserving keys. `AggregationRunner` MUST call `resolveArray()` on the filter map before the cache-key derivation and the native/PHP dispatch, so placeholder-bearing filters resolve to concrete values exactly once per request.
 
 #### Scenario: Date placeholder with default-unit offset
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **WHEN** `PlaceholderResolver::resolve('$startOfMonth-1')` runs
 - **THEN** the result MUST be a `DateTimeImmutable` at the first day of the month one month before the current month (the `m` unit is defaulted from the placeholder)
 
 #### Scenario: Explicit-suffix offset overrides the default unit
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **WHEN** `PlaceholderResolver::resolve('$now-7d')` runs
 - **THEN** the result MUST be a `DateTimeImmutable` seven days before now
 
 #### Scenario: currentUser resolves to the session UID, unknown placeholder passes through
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a logged-in user `alice`
 - **WHEN** `resolve('$currentUser')` runs
 - **THEN** the result MUST be `'alice'`
@@ -67,6 +74,7 @@ TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid3. Update Purpos
 - **AND** `resolve(42)` MUST return `42` unchanged
 
 #### Scenario: resolveArray recurses and preserves keys
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `['status' => 'open', 'createdAfter' => '$startOfWeek', 'nested' => ['by' => '$currentUser']]`
 - **WHEN** `resolveArray(...)` runs
 - **THEN** `status` MUST remain `'open'`
@@ -90,6 +98,7 @@ Ad-hoc queries reuse the same scheme via
 ones in cache dumps but reuses the same RBAC + filter-hash scoping.
 
 #### Scenario: Two users sharing the same query do not share cached values
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** user `alice` calls `byStatus` on `(decidesk, action-item)`
   with `filter: {status: "open"}` and the result is cached
@@ -100,6 +109,7 @@ ones in cache dumps but reuses the same RBAC + filter-hash scoping.
   than `alice`'s
 
 #### Scenario: Filter ordering does not break cache hits
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a first request with `filter: {status: "open", owner: "x"}`
   populates the cache
@@ -109,6 +119,7 @@ ones in cache dumps but reuses the same RBAC + filter-hash scoping.
 - **AND** the response MUST carry `cached: true`
 
 #### Scenario: Cache backend unavailable fails closed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** `ICacheFactory::createDistributed()` throws at construction
 - **WHEN** the runner calls `AggregationCache::get()` / `set()` /
@@ -138,6 +149,7 @@ so a caller cannot leak counts from a schema it cannot list by
 piggy-backing on a parent schema it can.
 
 #### Scenario: Caller without list permission gets 403
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** user `eve` lacks the `list` action on schema `secret`
 - **WHEN** `AggregationController::aggregate()` invokes the runner
@@ -147,6 +159,7 @@ piggy-backing on a parent schema it can.
 - **AND** no backend MUST be invoked
 
 #### Scenario: Threshold listener passes bypassRbac and still aggregates
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an `ObjectCreatedEvent` fires on `(reg, schema)` and the
   threshold listener evaluates the relevant aggregation
@@ -157,6 +170,7 @@ piggy-backing on a parent schema it can.
   determine threshold-state transitions
 
 #### Scenario: Cross-schema aggregation gates on target schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** user `bob` has list permission on schema `parent` but NOT
   on cross-schema target `child`
@@ -191,6 +205,7 @@ emit:
    PHP fallback covers the request.
 
 #### Scenario: Active organisation is null → fails closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `OrganisationService::getActiveOrganisation()` returns `null`
 - **WHEN** the native path emits the WHERE clause
@@ -199,6 +214,7 @@ emit:
 - **AND** the query MUST match no rows
 
 #### Scenario: Unsupported filter shape falls back to PHP
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a filter map `{status: {regex: "open.*"}}`
 - **WHEN** `tryNativeAggregation()` validates the operator vocabulary
@@ -208,6 +224,7 @@ emit:
 - **AND** the response MUST carry `backend: "php-fallback"`
 
 #### Scenario: Empty `in` list short-circuits
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a filter `{status: {in: []}}`
 - **WHEN** the native path translates the operator
@@ -216,6 +233,7 @@ emit:
 - **AND** the result MUST be `{value: 0}` (count) or empty `groups: []`
 
 #### Scenario: Native DB error → null → PHP fallback
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the magic table for `(register, schema)` does not exist
 - **WHEN** `tryNativeAggregation()` prepares + executes the SQL
@@ -249,6 +267,7 @@ For each such notification:
    subsequent notifications on the same schema.
 
 #### Scenario: First breach fires; second write while still above does not
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an `openTickets > 100` threshold notification with prior
   state `below`
@@ -263,6 +282,7 @@ For each such notification:
 - **AND** the state cache MUST remain `above`
 
 #### Scenario: Non-numeric aggregation value short-circuits
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an aggregation returns `{value: null}` (no rows matched)
 - **WHEN** the listener evaluates the threshold
@@ -271,6 +291,7 @@ For each such notification:
 - **AND** the state cache MUST NOT be written
 
 #### Scenario: Evaluator throws on one notification, others still run
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** two threshold notifications `A` and `B` on the same schema
 - **AND** the aggregation for `A` raises during execution
@@ -289,11 +310,11 @@ A reference that is already a slug SHALL be used as it is. Aggregations of
 other schemas SHALL keep their entries.
 
 #### Scenario: a new line item shows in the next count
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** pipelinq's `leadProduct` count was cached as 8
 - **WHEN** a person adds a line item (an object in register 20, schema 34)
 - **THEN** the next count reads 9 and is not served from the cache
-- @e2e exclude {cache eviction; covered by tests/Unit/Listener/AggregationCacheEvictionBySlugTest.php and a live check on :8099}
 
 ### Requirement: REQ-ABN-002 AggregationRunner MUST dispatch Postgres-native then PHP fallback
 
@@ -312,6 +333,7 @@ MUST carry a `backend` field with one of `"postgres"` /
 `"php-fallback"`.
 
 #### Scenario: Native path returns a result and attributes postgres
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `byStatus` aggregation whose filter shape the native path can translate
 - **WHEN** the runner executes it
@@ -320,6 +342,7 @@ MUST carry a `backend` field with one of `"postgres"` /
 - **AND** no external search backend MUST be consulted
 
 #### Scenario: PHP fallback over the row cap surfaces truncated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the native path returns `null` (e.g. a filter shape it can't
   translate) and the matching row set exceeds 10 000 rows
@@ -329,6 +352,7 @@ MUST carry a `backend` field with one of `"postgres"` /
 - **AND** the response MUST carry `backend: "php-fallback"`
 
 #### Scenario: Backend attribution always populated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** any aggregation request that reaches a backend
 - **WHEN** the response is rendered

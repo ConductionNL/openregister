@@ -105,6 +105,7 @@ use OCP\Federation\ICloudFederationProviderManager;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\FlowLinkPlatform;
 use OCA\OpenRegister\Service\FlowLinkService;
+use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 
 /**
  * The wiring behind IntegrationRegistrar.
@@ -163,6 +164,7 @@ final class IntegrationWiring {
 		ExternalRegisterLookupInterface::class => ExternalRegisterLookup::class,
 		KvkLookupInterface::class => KvkProvider::class,
 		LeafRegistryInterface::class => LeafRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\PersonLinkEventsInterface::class => \OCA\OpenRegister\Service\PersonLinkEvents::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface::class => LeafRegistry::class,
 		MessageDispatcherInterface::class => MessageDispatchProvider::class,
 		OpenCorporatesSearchInterface::class => OpenCorporatesProvider::class,

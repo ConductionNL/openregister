@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Service\UserMigration\ImportReport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -43,6 +44,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportReport
+ * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
+ * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
@@ -97,10 +100,12 @@ final class PersonalStateMigratorTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new PersonalStateMigrator(
-			reader: $this->reader,
-			references: $this->references,
+			stores: new PersonalStateStores(
+				reader: $this->reader,
+				references: $this->references,
+				follows: $this->watchers
+			),
 			views: $this->views,
-			follows: $this->watchers,
 			l10n: $l10n,
 			config: $config
 		);
@@ -722,4 +727,16 @@ final class PersonalStateMigratorTest extends TestCase {
 		$this->assertStringContainsString('stay with your organisation', $migrator->getDescription());
 		$this->assertSame(1, $migrator->getVersion());
 	}//end testItsIdentity()
+
+	/**
+	 * The manifest lists every kind in a fixed order, a kind left out as zero, and ignores a kind it does not know.
+	 */
+	public function testTheManifestCountsEveryKindInOrder(): void {
+		$manifest = PersonalStateMigrator::manifest(counts: ['notes' => 2, 'views' => 1, 'unknown' => 9]);
+
+		$this->assertSame(
+			['views' => 1, 'watches' => 0, 'feedTokens' => 0, 'notes' => 2, 'timelineEntries' => 0, 'recents' => 0, 'notificationPreferences' => 0],
+			$manifest['contains']
+		);
+	}//end testTheManifestCountsEveryKindInOrder()
 }//end class

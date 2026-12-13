@@ -150,6 +150,26 @@ final class BaseImportFilesTest extends TestCase {
 		$this->assertSame([], $this->written);
 	}
 
+	public function testAnArchiveEntryThatCannotBeReadFallsBackToItsAddress(): void {
+		$path = (string) tempnam(sys_get_temp_dir(), 'base-files');
+		$zip  = new ZipArchive();
+		$zip->open($path, ZipArchive::OVERWRITE);
+		$zip->addFromString('export/files/plan.pdf', '%PDF-1.7 versleuteld');
+		if ($zip->setEncryptionName('export/files/plan.pdf', ZipArchive::EM_AES_256, 'geheim') === false) {
+			$this->markTestSkipped('libzip without AES encryption support.');
+		}
+
+		$zip->close();
+		$this->temp[] = $path;
+		$table = $this->table([['name' => 'plan.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/plan.pdf', 'entry' => 'plan.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $path);
+
+		$this->assertSame(1, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/plan.pdf'], $this->fetched);
+		$this->assertSame('bytes of https://dl.example.org/plan.pdf', $this->written[0]['content']);
+	}
+
 	public function testAFileMissingFromTheArchiveWithoutAnAddressIsSkipped(): void {
 		$archive = $this->archive(['export/files/other.pdf' => 'x']);
 		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => 'weg.pdf']]);
@@ -253,5 +273,36 @@ final class BaseImportFilesTest extends TestCase {
 		$zip->close();
 		$this->temp[] = $path;
 		return $path;
+	}
+
+	public function testAFileTheArchiveDoesNotHoldIsFetchedFromItsAddress(): void {
+		$archive = $this->archive(['export/files/other.pdf' => 'x', 'export/weg.pdf/' => '']);
+		$table   = $this->table([['name' => 'weg.pdf', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/weg.pdf', 'entry' => 'weg.pdf']]);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['1' => 'uuid-1'], exportPath: $archive);
+
+		$this->assertSame(1, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/weg.pdf'], $this->fetched);
+	}
+
+	public function testFilesOfSeveralRowsAndColumnsAreTalliedInRowOrder(): void {
+		$table = new BaseTable(
+			name: 'Projecten',
+			columns: [
+				new BaseColumn(name: 'A', type: BaseColumn::TYPE_FILE),
+				new BaseColumn(name: 'B', type: BaseColumn::TYPE_FILE),
+			],
+			rows: [
+				'1' => ['A' => [['name' => 'a1', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/a1', 'entry' => '']], 'B' => [['name' => 'b1', 'size' => 0, 'mime' => '', 'url' => 'https://dl.example.org/b1', 'entry' => '']]],
+				'2' => ['A' => [['name' => 'a2', 'size' => 0, 'mime' => '', 'url' => '', 'entry' => '']]],
+			]
+		);
+
+		$outcome = $this->files()->attach(table: $table, uuids: ['2' => 'uuid-2', '1' => 'uuid-1', '3' => 'uuid-3'], exportPath: '');
+
+		$this->assertSame(2, $outcome['files']);
+		$this->assertSame(['https://dl.example.org/a1', 'https://dl.example.org/b1'], $this->fetched);
+		$this->assertSame(['uuid-1', 'uuid-1'], array_column($this->written, 'uuid'));
+		$this->assertSame([['row' => '2', 'file' => 'a2']], array_map(static fn (array $skip): array => ['row' => $skip['row'], 'file' => $skip['file']], $outcome['skipped']));
 	}
 }
