@@ -11,9 +11,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ActionRights, {
 	areaOf,
+	chosenGroups,
 	chosenOptions,
 	EVERYONE,
 	groupByArea,
+	saveError,
 } from './ActionRights.vue'
 import { loadNextcloudGroupsInto } from '../../../services/groupSearch.js'
 
@@ -202,6 +204,19 @@ describe('ActionRights', () => {
 })
 
 describe('ActionRights helpers', () => {
+	it('lists the chosen group ids per right, empty when nothing is chosen', () => {
+		const actions = [{ action: 'flow.run' }, { action: 'flow.edit' }]
+		expect(chosenGroups(actions, { 'flow.run': [{ id: 'a' }, { id: EVERYONE }] })).toEqual({
+			'flow.run': ['a', EVERYONE],
+			'flow.edit': [],
+		})
+	})
+
+	it("names the server's refusal, or a general failure", () => {
+		expect(saveError({ response: { data: { error: 'No' } } })).toBe('No')
+		expect(saveError(new Error('x'))).toBe('The action rights could not be saved.')
+	})
+
 	it('puts a right under its area', () => {
 		expect(areaOf('flow.node.send-email').id).toBe('flow.node')
 		expect(areaOf('flow.create').id).toBe('flow')

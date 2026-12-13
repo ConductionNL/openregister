@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Vectorization;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 /**
  * Every public method of VectorEmbeddings. Callers depend on this interface, not on the class.

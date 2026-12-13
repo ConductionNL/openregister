@@ -434,4 +434,18 @@ final class RenderObjectSoftFailuresDirectTest extends TestCase {
 		$this->assertNull($entity->getCan());
 		$this->assertSame([], $this->logged['debug']);
 	}//end testNoRightsMarkerWithoutContainerOrAsk()
+
+	/**
+	 * A manage right that cannot be judged is false, logged at debug with the object's UUID.
+	 *
+	 * @return void
+	 */
+	public function testAManageRightThatCannotBeJudgedIsFalse(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('no session'));
+		$renderer = $this->renderer(container: $container);
+
+		$this->assertFalse($this->call($renderer, 'mayManage', entity: $this->entity(), owner: 'alice'));
+		$this->assertSame(['[RenderObject] manage right marker false for u-1: no session'], $this->logged['debug']);
+	}//end testAManageRightThatCannotBeJudgedIsFalse()
 }//end class

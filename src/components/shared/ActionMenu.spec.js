@@ -103,6 +103,18 @@ describe('ActionMenu on demand', () => {
 		wrapper.unmount()
 	})
 
+	it('mounts the menu when asked without an event, and only once', async () => {
+		const wrapper = mountMenu()
+		const menu = wrapper.findComponent(ActionMenu)
+		await menu.vm.mountMenu(undefined, 'open')
+		await flush()
+		expect(wrapper.findComponent({ name: 'NcActions' }).exists()).toBe(true)
+		expect(wrapper.find('ul.menu').exists()).toBe(false)
+		await menu.vm.mountMenu({ currentTarget: null }, 'open')
+		expect(wrapper.find('ul.menu').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
 	it('mounts primary, inline and opted-out menus at once', () => {
 		for (const props of [{ primary: true }, { inline: true }, { eager: true }]) {
 			const wrapper = mountMenu(props)

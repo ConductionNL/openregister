@@ -7620,7 +7620,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ReferencedByServiceInterface $referencedByService The reverse view.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7635,7 +7634,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		ReferencedByServiceInterface $referencedByService,
 	): JSONResponse {
 		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
 		if ($purposeRefusal !== null) {
@@ -7656,7 +7654,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		unset($query['id'], $query['register'], $query['schema'], $query['_route']);
 
 		return new JSONResponse(
-			data: $referencedByService->getReferencingGroups(
+			data: $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 				object: $objectEntity,
 				query: $query,
 				_rbac: $rbac
@@ -7676,7 +7674,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param InheritedGeoCollectorInterface $collector The feature collector.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7691,7 +7688,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		InheritedGeoCollectorInterface $collector,
 	): JSONResponse {
 		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
 		if ($purposeRefusal !== null) {
@@ -7722,7 +7718,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		}
 
 		return new JSONResponse(
-			data: $collector->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
+			data: $this->container->get(InheritedGeoCollectorInterface::class)->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
 		);
 	}//end geoFeatures()
 

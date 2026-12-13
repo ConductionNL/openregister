@@ -23,8 +23,8 @@ namespace OCA\OpenRegister\Files\Service\File;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -47,13 +47,13 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	/**
 	 * Constructor for FileAuditHandler.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit trail mapper for persisting entries.
+	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port: retention expiry and insert.
 	 * @param IUserSession $userSession User session for current user context.
 	 * @param IRequest $request Request object for IP and user-agent.
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly RetainedAuditRowInterface $auditTrailMapper,
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly LoggerInterface $logger,

@@ -50,7 +50,7 @@ class SchemasToolProviderTest extends TestCase {
 		parent::setUp();
 		$this->audit = $this->createMock(SchemaAccessChangeLogInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->provider = new SchemasToolProvider($this->schemaMapper, $this->rightsFor(uid: 'root'), $this->audit, new \Psr\Log\NullLogger());
+		$this->provider = new SchemasToolProvider($this->schemaMapper, $this->rightsFor(uid: 'root'), $this->audit, new \Psr\Log\NullLogger(), new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules());
 
 	}//end setUp()
 
@@ -89,7 +89,7 @@ class SchemasToolProviderTest extends TestCase {
 	 * @return SchemasToolProvider
 	 */
 	private function providerFor(array $groups = []): SchemasToolProvider {
-		return new SchemasToolProvider($this->schemaMapper, $this->rightsFor(uid: 'mallory', groups: $groups), $this->audit, new \Psr\Log\NullLogger());
+		return new SchemasToolProvider($this->schemaMapper, $this->rightsFor(uid: 'mallory', groups: $groups), $this->audit, new \Psr\Log\NullLogger(), new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules());
 	}//end providerFor()
 
 	/**
