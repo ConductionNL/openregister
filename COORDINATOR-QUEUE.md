@@ -16453,3 +16453,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:07:04Z b-thematiq HALTED (routine trig_01AiKPR2ovNP5vFSjVjSfYz8, no WORKER=; nothing unpushed, no lease held) [skip ci]
 2026-12-13T19:07:52Z cloud-or-reviewer-0 HALTED (routine trig_01DAzTbxG4LjXAupVHg5KvWa, no WORKER=; nothing unpushed, no lease held) [skip ci]
 2026-12-13T19:07:52Z cloud-or-reviewer-4 HALTED (routine trig_01DAzTbxG4LjXAupVHg5KvWa, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:08:11Z or-unit-U06 size-service: PR 15623 files lib/Service/Configuration/SeedReport.php lib/Service/Flow/Nodes/PortalTaskNode.php lib/Service/ScheduledReportService.php php size >30 0.904% -> 0.889%, unit lines >15 in these files 226 -> 67 (pool cx-6) [skip ci]
