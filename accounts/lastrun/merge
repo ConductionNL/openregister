@@ -1,1 +1,1 @@
-2026-12-13T13:00:42Z cx-4 merged 0: portaliq#4469 needs phpunit, composer cannot reach github dists on cx; queue otherwise clear
+2026-12-13T14:24:17Z cx-6 merged 12 (OR 5, portaliq 2, hermiq 2, nc-vue 1, decidiq 1, dossiq 1); PHP-test PRs left open (no composer/phpunit on cx)
