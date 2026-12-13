@@ -171,6 +171,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 final class SaveObjectTailW12Test extends TestCase {
 
