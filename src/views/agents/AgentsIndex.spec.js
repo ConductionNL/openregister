@@ -191,6 +191,14 @@ describe('the agents screen', () => {
 		).toContain('labels(agent.views, viewOptions)')
 	})
 
+	it('lists a structured grant by its apps, nothing as a dash, and an unknown id as itself', () => {
+		const labels = (ids) => AgentsIndex.methods.labels.call({}, ids, [{ id: 'a', label: 'Alpha' }])
+		expect(labels({ openregister: ['x'], dossiq: [] })).toBe('openregister, dossiq')
+		expect(labels(null)).toBe('-')
+		expect(labels([])).toBe('-')
+		expect(labels(['a', 'gone'])).toBe('Alpha, gone')
+	})
+
 	it('keeps a stored tool id the catalogue no longer lists', () => {
 		expect(toSelected(['gone'], [])).toEqual([{ id: 'gone', label: 'gone' }])
 	})
