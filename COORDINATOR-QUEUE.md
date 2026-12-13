@@ -16532,4 +16532,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:32:41Z or-unit-U04 interfacing: PR 15631 files lib/Listener/ChangeGateListener.php (+ new Support/HeldChange.php) php interfacing >2 10.162->10.152% (pool cb-7). Skipped as published cross-app signatures: CredentialBrokerService::request, HandoffService::execute/executeAsApp, McpTool::__construct [skip ci]
 - 2026-12-13T19:33:00Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T19:33:04Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T19:33:34Z coordinator RELEASE PLEASE nextcloud-vue (19:10:38Z, WSP3) handled: release.yml dispatched on development (run 49153949451, carries #3568) [skip ci]
 - 2026-12-13T19:33:17Z cloud-worker-W4-9 HALTED (routine trig_01KnMuEjkDD4S9VDhEMrhsf4, no WORKER=; nothing unpushed, no lease held) [skip ci]
