@@ -233,6 +233,8 @@ class SubjectDeclaredFieldIndexTest extends TestCase {
 					$this->object('longer', ['learners' => self::LEARNER . '-aaaa']),
 					$this->object('upper', ['learners' => strtoupper(self::LEARNER)]),
 					$this->object('list', ['learners' => ['someone-else', self::LEARNER]]),
+					$this->object('other-list', ['learners' => ['someone-else', 'another']]),
+					$this->object('nested-list', ['learners' => [[self::LEARNER]]]),
 					$this->object('exact', ['learners' => self::LEARNER]),
 					$this->object('absent', []),
 				],
