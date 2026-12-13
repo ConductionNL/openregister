@@ -44,6 +44,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 				$nl = [
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
+					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
@@ -2422,6 +2423,41 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheImportOrAddressRefusalsAreInEveryCatalogue()
+	/**
+	 * An identifier scheme migration or object merge refusal a controller returns as 400 reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnIdentifierSchemeOrMergeRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Objects must be in the same register'], 400));
+		$this->assertSame('Objecten moeten in hetzelfde register staan', $out->getData()['error']);
+	}//end testAnIdentifierSchemeOrMergeRefusalIsTranslated()
+
+	/**
+	 * The identifier scheme migration and object merge refusals are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheIdentifierSchemeAndMergeRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'Give the previous format of the identifier; it must differ from the current one.',
+			'A scheme change rewrites counter identifiers; a random code has no number to carry over.',
+			'Objects must be in the same register',
+			'Objects must conform to the same schema',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheIdentifierSchemeAndMergeRefusalsAreInEveryCatalogue()
 	/**
 	 * A provided-text, federation share, delegation consent, delivery window or calendar feed refusal a controller returns as 400 reads Dutch (#1904).
 	 *
