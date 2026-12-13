@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Settings\SearchBackendHandler
  * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState
  */
 class SearchBackendHandlerTest extends TestCase {
 	/** @var SearchBackendHandler */
