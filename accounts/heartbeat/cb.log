@@ -57,3 +57,4 @@
 2026-12-13T21:06:49Z cb-6 start
 2026-12-13T21:13:07Z cb-5 end cov-pw-dossiq stack up, 0 tests added (3 case-management scenarios not matching build)
 2026-12-13T21:13:50Z cb-7 start
+2026-12-13T21:15:14Z cb-2 end cov-pw-openregister PR 15684 opened (3 scenarios)
