@@ -8915,6 +8915,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		foreach ($completed as $item) {
 			if ($suppress === false) {
 				(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $item['entity'], old: $item['old']);
+			} else {
+				$this->freshenFacetsAfterCommit(object: $item['entity']);
 			}
 
 			$result[] = $item['entity'];
@@ -11359,6 +11361,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$replaced = $this->replacedByLastInsert;
 		$this->replacedByLastInsert = null;
 		if ($this->suppressLifecycleEvents() === true) {
+			$this->freshenFacetsAfterCommit(object: $inserted);
 			return;
 		}
 
@@ -11389,6 +11392,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * side effect the caller may wait for: it is bumped once the write commits,
 	 * in this request. The job's own dispatch bumps it again, which only costs
 	 * one extra recomputation.
+	 *
+	 * A write inside SystemOperationContext dispatches no lifecycle event at all
+	 * (suppressLifecycleEvents), so the listener never runs for it. Its facet
+	 * freshness is not a listener's side effect either: the counter is bumped
+	 * here too, or a seeded or repaired object stays out of the facet buckets
+	 * for up to an hour.
 	 *
 	 * @param ObjectEntity $object The object written.
 	 *
@@ -11649,6 +11658,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			} else {
 				$this->freshenFacetsAfterCommit(object: $updatedEntity);
 			}
+		} else {
+			$this->freshenFacetsAfterCommit(object: $updatedEntity);
 		}
 
 		return $updatedEntity;
