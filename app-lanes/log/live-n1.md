@@ -81,3 +81,4 @@
 - 2026-12-13T17:43:56Z RUN END live-n1 (pool cx-2). Merged shillinq#3872 (schema-l10n back under baseline, 12005). MERGE PLEASE opencatalogi#3722. Own-scope CLOUD rows not re-checked. No leases held. [skip ci]
 - 2026-12-13T17:46:48Z live-n1 (pool cc-7) overflow path-drift portaliq/thematiq: thematiq#3381 MERGE PLEASE, portaliq none real. Leases released. [skip ci]
 - 2026-12-13T17:50:16Z run start (live-n1, pool cx-4). START openregister GenericDashboardController features initial state, branch app-lane/live-n1/dashboard-features-state [skip ci]
+- 2026-12-13T18:04:50Z live-n1 (pool cx-4) openregister#15610 MERGE PLEASE (GenericDashboardController initial state features). Lease released. Run end. [skip ci]
