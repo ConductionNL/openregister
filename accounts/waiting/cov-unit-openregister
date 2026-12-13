@@ -1,1 +1,1 @@
-2026-12-13T14:42:36Z composer install stalls (>7 min) and no running docker daemon in cc container; phpunit/playwright/newman cannot run
+2026-12-13T15:04:02Z composer --prefer-source stalls and no pcov in cc container; dockerd does start
