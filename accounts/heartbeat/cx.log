@@ -234,3 +234,4 @@
 2026-12-13T15:55:25Z cx-4 end ovf-n1 vat-btw-filing archived reqs superseded, no PR
 2026-12-13T15:55:25Z cx-4 run end (perf-stackiq/perf-portaliq unchanged -> waiting; or-n1 waiting on #1904 chain; integriq-n1 pipelinq#5189; ovf-n1 shillinq#3851 ZZP deduction fix + #3852 spec sync; dossiq-n1 overflow shillinq#3853; all MERGE PLEASE)
 2026-12-13T15:56:59Z cx-3 end audit-excl-n2 thematiq#3373 #3374 MERGE PLEASE
+2026-12-13T15:57:47Z cx-5 end live-n1 shillinq#3854 MERGE PLEASE
