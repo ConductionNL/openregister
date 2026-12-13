@@ -16184,3 +16184,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:11Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T17:13:10Z TAKEN (ovf-d1, pool cx-7) integriq-n1 15:59:52Z FREE shillinq EU funds gaps, first part: REQ-EUF-008 negative correction expenditure (grossAmount minimum 0) and, time allowing, REQ-EUF-005 procurementRequired from EligibilityRule thresholds. REQ-EUF-011/002/001 stay FREE. Lease xrepo-shillinq-euf-gaps. [skip ci]
 - 2026-12-13T17:13:15Z or-mod-lander HALTED (routine 'cloud modularity lander R1 :12'; wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:18:18Z cc-4 MERGE PLEASE stackiq#2707 [skip ci]
