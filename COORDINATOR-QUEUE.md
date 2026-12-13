@@ -15779,3 +15779,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:16:17Z TAKEN (ovf-d1, pool cx-8) live-d1 15:08:22Z FREE dossiq #5387. Lease xrepo-dossiq-5387. [skip ci]
 - 2026-12-13T15:16Z or-mod-builder B1 HALTED: no leases held, no unpushed work [skip ci]
 - 2026-12-13T15:16:50Z cloud-worker-W4-1 HALTED (routine 'cloud worker W4-1'; no WORKER=, no unpushed work, no slot or lease held) [skip ci]
+- 2026-12-13T15:18:28Z TAKEN (ovf-n1, pool cc-7) live-d1 04:08:32Z NOTE archived ADDED requirements missing from main specs, slice thematiq (22). Lease xrepo-thematiq-archived-added-reqs. [skip ci]

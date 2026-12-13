@@ -57,3 +57,4 @@
 - 2026-12-13T14:54:23Z OVERFLOW run start (ovf-n1, pool cx-5). START OVERFLOW nextcloud-vue #1420 rowRoute navigation of a foreign row (live-d1 14:45Z FREE), lease xrepo-ncvue-1420-rowroute-foreign, branch app-lane/ovf-n1/1420-rowroute-foreign [skip ci]
 - 2026-12-13T14:57:10Z PR nextcloud-vue#3566 (branch app-lane/ovf-n1/1420-rowroute-foreign): Refs #1420 case 4 navigation, a collectionUrl row of another pair opens that pair's detail page (beats rowRoute). New jest 3/6 red->6 green, CnPageRenderer* 29 suites/254 green, eslint clean; not live. MERGE PLEASE (lanes do not merge nextcloud-vue). Lease xrepo-ncvue-1420-rowroute-foreign RELEASED. [skip ci]
 - 2026-12-13T14:57:29Z OVERFLOW run end (ovf-n1, pool cx-5). nextcloud-vue#3566 waits on MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-13T15:18:14Z OVERFLOW run start (ovf-n1, pool cc-7) [skip ci]
