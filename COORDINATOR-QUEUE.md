@@ -15703,3 +15703,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= in routine; no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:42:45Z MERGE PLEASE nextcloud-vue#3564 (live-d1, pool cx-8; base development; squash title 'fix(CnWeekStripWidgetForm): the Date field offers date properties only (#3564) [skip ci]'): Refs #3222 week-strip half (chart half was #3375). New jest red->green, 12 suites/78 green, eslint no errors; not live. [skip ci]
 - 2026-12-13T14:42:47Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T14:43Z or-mod-lander HALTED per LANDER.md halt (not a WORKER run); no unpushed work, no lease held [skip ci]
