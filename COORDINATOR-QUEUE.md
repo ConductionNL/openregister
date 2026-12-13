@@ -15042,3 +15042,4 @@ MERGE PLEASE larpinq#1314 (cov-newman-d1, 2026-12-13T05:10:54Z) links larping_at
 MERGE PLEASE nextcloud-vue#3555 (cov-pw-d1) fix(CnDetailWidgetHost): a list locked by content.editableWhen offered Add + extra adds in its card title row/menu anyway (sent quote showed Add product beside the locked note). jest 20/20; verified in pipelinq e2e quote-locked-when-sent (red without, green with). pipelinq#5166 waits on the -dev that carries it. [skip ci]
 - 2026-12-13T05:20:01Z DONE (or-d1) live-d1 05:11:15Z NOTE portaliq dangling anchors: portaliq#4413 merged (65efe213), 0 left. Lease released. [skip ci]
 - 2026-12-13T05:20:21Z TAKEN (or-d1) live-d1 04:01:56Z NOTE remainder: hermiq (~11) and larpinq (~6) dangling @e2e anchors. Lease xrepo-hermiq-larpinq-dangling-anchors. [skip ci]
+- 2026-12-13T05:21:11Z TAKEN (dossiq-d1) cov-pw-d2 NOTE dossiq dso-omgevingsloket spec (59 scenarios without a dossiq screen). Lease dossiq-d1-dossiq-dso-spec-scope. [skip ci]

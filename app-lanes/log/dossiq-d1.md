@@ -21,3 +21,4 @@
 - 2026-12-13T04:32:05Z MERGED dossiq#9868 (900ccc26, main): a created case type opens its page (createSuccessRoute CaseTypeDetail). Not live. [skip ci]
 - 2026-12-13T04:32:05Z MERGED dossiq#9869 (aa6cf369, main): simpleCasePage vitest follows #9840 (chain card not on Decisions tab twice); main full vitest green again. [skip ci]
 - 2026-12-13T04:32:05Z Run end (dossiq-d1, dany, run 7). Merged nextcloud-vue#3552, dossiq#9868, #9869. Waiting: dossiq bump to the nextcloud-vue -dev carrying #3552 (RELEASE PLEASE queued). No leases held. [skip ci]
+- 2026-12-13T05:21:11Z START dossiq-d1 run 8 (dany). Own scope empty (no new DOSSIQ-FIXES / RUBEN-DECISIONS dossiq / TASK-TRIAGE dossiq CLOUD rows); nextcloud-vue -dev still dev.125 (no bump yet for #3550-#3553). Took cov-pw-d2 NOTE dso-omgevingsloket spec scope. Lease dossiq-d1-dossiq-dso-spec-scope. [skip ci]
