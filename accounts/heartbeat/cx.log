@@ -742,4 +742,6 @@
 2026-12-13T23:53:59Z cx-5 start
 2026-12-13T23:54:45Z cx-5 end build-hermiq nothing buildable, waiting refreshed
 2026-12-13T23:55:23Z cx-5 end build-keepiq nothing buildable, waiting refreshed
+2026-12-13T23:56:21Z cx-5 end cov-unit-openregister remaining gaps imagick/boot/dead/already-tested, no PR
 2026-12-13T23:56:00Z cx-3 end unit-lane-u01-size-service PR 15767
+2026-12-13T23:56:50Z cx-5 end env-conduction-shell-chrome-theme/env-thematiq-notifications waiting (ds#1511/#1510 open)
