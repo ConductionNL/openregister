@@ -16849,3 +16849,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:05:36Z or-unit-U07 paused: 95 unit PRs open [skip ci]
 - 2026-12-13T21:05:57Z WSP3 DONE (pool cx-3): run 49157206825 read; after-numbers and gap breakdown in log/WSP3.md on kvk-demo/state; FOR-RUBEN line added. launchpad#4337 (nextcloud-vue dev.129 pin) NOT merged: 4 e2e reds beyond main's own (manifest-cached-per-user, widgets-nc-widget horizontal, container-tile-sorting forget-usage, spend-analytics REQ-SAW-005); needs a re-run or a look before MERGE PLEASE [skip ci]
 - 2026-12-13T21:06:13Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:06:38Z or-mod-lander (cloud lander R5 :05, routine trig_01CFtedqg5mtjUZMUifJ9RaQ) HALTED (LANDER.md halt notice; no WORKER=; nothing unpushed, no lease acquired, nothing landed) [skip ci]
