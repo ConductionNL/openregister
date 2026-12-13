@@ -466,3 +466,4 @@
 2026-12-13T19:47:01Z cx-4 start
 2026-12-13T19:48:16Z cx-4 end live-d1 scope still exhausted, waiting renewed
 2026-12-13T19:48:16Z cx-2 end unit-lane-u05-frontend openregister#15639
+2026-12-13T19:49:46Z cx-4 end bench idle (nothing to dispatch or read)
