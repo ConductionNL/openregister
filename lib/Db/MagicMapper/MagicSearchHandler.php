@@ -512,27 +512,47 @@ class MagicSearchHandler {
 		}
 
 		try {
-			$wanted = true;
-			if ($this->appConfig !== null) {
-				$wanted = (new AccentFoldingSetting(appConfig: $this->appConfig))->enabled();
-			}
-
-			if ($wanted === false) {
-				return null;
-			}
-
-			$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
-			$folding = $this->unaccentProbe->folding(wanted: true);
+			return $this->configuredFolding();
 		} catch (\Throwable $e) {
 			return null;
 		}
+	}//end searchFolding()
 
+	/**
+	 * The accent folding the administrator wants and the database can do, if any.
+	 *
+	 * @return SearchFolding|null The folding, or null for the exact comparison.
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md
+	 */
+	private function configuredFolding(): ?SearchFolding {
+		if ($this->foldingWanted() === false) {
+			return null;
+		}
+
+		$this->unaccentProbe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger, cache: $this->probeCache);
+		$folding = $this->unaccentProbe->folding(wanted: true);
 		if ($folding->isFolded() === false) {
 			return null;
 		}
 
 		return $folding;
-	}//end searchFolding()
+	}//end configuredFolding()
+
+	/**
+	 * Whether the administrator wants accent folding; on without an app config.
+	 *
+	 * @return bool True when folding is wanted.
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	private function foldingWanted(): bool {
+		if ($this->appConfig === null) {
+			return true;
+		}
+
+		return (new AccentFoldingSetting(appConfig: $this->appConfig))->enabled();
+	}//end foldingWanted()
 
 	/**
 	 * Get the list of filter properties that were ignored during the last search.
@@ -820,16 +840,35 @@ class MagicSearchHandler {
 		}
 
 		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
+		$hidden = $this->rootScopeHiddenParents(column: $column, query: $query, tableSearch: $tableSearch);
+		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+
+		return $hidden;
+	}//end applyRootScope()
+
+	/**
+	 * The parent uuids hidden from this caller, memoised for the page and its total count.
+	 *
+	 * The page and its total count ask the same question back to back; the
+	 * answer depends on the table, the access context and the caller. A failed
+	 * read is not memoised and hides nothing.
+	 *
+	 * @param string               $column      The quoted parent column.
+	 * @param array<string, mixed> $query       The page's query.
+	 * @param TableSearch          $tableSearch The table read.
+	 *
+	 * @return array<int, string> The hidden parent uuids.
+	 *
+	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
+	 */
+	private function rootScopeHiddenParents(string $column, array $query, TableSearch $tableSearch): array {
 		$context = array_intersect_key($query, array_flip(self::CHILD_COUNT_CONTEXT));
 		$keyed   = $context;
 		ksort($keyed);
-		// The page and its total count ask the same question back to back; the
-		// answer depends on the table, the access context and the caller.
 		$memoKey = json_encode([$tableSearch->tableName, $column, $keyed, $this->rbacHandler->getCurrentUserId()]);
-		if ($memoKey !== false && $this->hiddenParentsMemo !== null && $this->hiddenParentsMemo['key'] === $memoKey) {
-			$hidden = $this->hiddenParentsMemo['hidden'];
-			$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
-			return $hidden;
+		$memoised = $this->memoisedHiddenParents(memoKey: $memoKey);
+		if ($memoised !== null) {
+			return $memoised;
 		}
 
 		$hidden = $this->readHiddenParents(column: $column, context: $context, tableSearch: $tableSearch);
@@ -837,11 +876,23 @@ class MagicSearchHandler {
 			$this->hiddenParentsMemo = ['key' => $memoKey, 'hidden' => $hidden];
 		}
 
-		$hidden = ($hidden ?? []);
-		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
+		return ($hidden ?? []);
+	}//end rootScopeHiddenParents()
 
-		return $hidden;
-	}//end applyRootScope()
+	/**
+	 * The hidden parents memoised under this key, if any.
+	 *
+	 * @param string|false $memoKey The memo key; false when it could not be encoded.
+	 *
+	 * @return array<int, string>|null The memoised uuids, or null on a miss.
+	 */
+	private function memoisedHiddenParents(string|false $memoKey): ?array {
+		if ($memoKey === false || $this->hiddenParentsMemo === null || $this->hiddenParentsMemo['key'] !== $memoKey) {
+			return null;
+		}
+
+		return $this->hiddenParentsMemo['hidden'];
+	}//end memoisedHiddenParents()
 
 	/**
 	 * The readable records whose parent the caller may not read; null when they could not be read.
@@ -3035,26 +3086,10 @@ class MagicSearchHandler {
 	 */
 	private function conditionLeafExpression(ObjectFilterRun $fields, ConditionLeaf $leaf): string|\Stringable|ICompositeExpression {
 		[$flat, $nested] = $this->nestedPaths->split(filters: $leaf->asFlatFilter(), properties: $fields->properties);
-		$conditions      = [];
-		foreach ($nested as $filter) {
-			$target = $this->readableNestedPathTarget(paths: $fields, filter: $filter);
-			if ($target === null) {
-				$conditions[] = '1 = 0';
-				continue;
-			}
-
-			array_push($conditions, ...$this->nestedPathCriterionConditions(target: $target, value: $filter['value']));
-		}
-
-		foreach ($flat as $field => $value) {
-			$filter = $fields->fieldFilter(field: $field);
-			if ($filter === null) {
-				$conditions[] = '1 = 0';
-				continue;
-			}
-
-			array_push($conditions, ...$this->objectFieldFilterConditions(filter: $filter, value: $value));
-		}
+		$conditions      = array_merge(
+			$this->leafNestedPathConditions(fields: $fields, nested: $nested),
+			$this->leafFlatFieldConditions(fields: $fields, flat: $flat)
+		);
 
 		if ($conditions === []) {
 			return '1 = 1';
@@ -3066,6 +3101,52 @@ class MagicSearchHandler {
 
 		return $fields->table->qb->expr()->andX(...$conditions);
 	}//end conditionLeafExpression()
+
+	/**
+	 * The conditions of a leaf's nested-path filters; a path the caller may not read matches nothing.
+	 *
+	 * @param ObjectFilterRun                   $fields The object-filter pass.
+	 * @param array<int, array<string, mixed>> $nested The nested-path filters.
+	 *
+	 * @return array<int, mixed> The conditions.
+	 */
+	private function leafNestedPathConditions(ObjectFilterRun $fields, array $nested): array {
+		$conditions = [];
+		foreach ($nested as $filter) {
+			$target = $this->readableNestedPathTarget(paths: $fields, filter: $filter);
+			if ($target === null) {
+				$conditions[] = '1 = 0';
+				continue;
+			}
+
+			array_push($conditions, ...$this->nestedPathCriterionConditions(target: $target, value: $filter['value']));
+		}
+
+		return $conditions;
+	}//end leafNestedPathConditions()
+
+	/**
+	 * The conditions of a leaf's flat field filters; a field the caller may not read matches nothing.
+	 *
+	 * @param ObjectFilterRun      $fields The object-filter pass.
+	 * @param array<string, mixed> $flat   The flat filters, by field.
+	 *
+	 * @return array<int, mixed> The conditions.
+	 */
+	private function leafFlatFieldConditions(ObjectFilterRun $fields, array $flat): array {
+		$conditions = [];
+		foreach ($flat as $field => $value) {
+			$filter = $fields->fieldFilter(field: $field);
+			if ($filter === null) {
+				$conditions[] = '1 = 0';
+				continue;
+			}
+
+			array_push($conditions, ...$this->objectFieldFilterConditions(filter: $filter, value: $value));
+		}
+
+		return $conditions;
+	}//end leafFlatFieldConditions()
 
 	/**
 	 * The conditions of one filter on a path inside an object property, on the raw UNION path
@@ -4368,31 +4449,42 @@ class MagicSearchHandler {
 		}
 
 		foreach ($filters as $field => $value) {
-			$columnName = $this->resolveMetadataColumn(field: (string)$field);
-			$columnRef = "t.{$columnName}";
-
-			// A null check is terminal: without the `continue` the sentinel string
-			// ALSO reached the equality below, so `IS NOT NULL` emitted
-			// `_owner IS NOT NULL AND _owner = 'IS NOT NULL'` — zero rows on a text
-			// column and a cast error on a timestamp one.
-			if ($value === 'IS NOT NULL') {
-				$qb->andWhere($qb->expr()->isNotNull($columnRef));
-				continue;
-			}
-
-			if ($value === 'IS NULL') {
-				$qb->andWhere($qb->expr()->isNull($columnRef));
-				continue;
-			}
-
-			if (is_array($value) === true) {
-				$this->applyMetadataOperators(column: new BoundQueryColumn(qb: $qb, ref: $columnRef), value: $value);
-				continue;
-			}
-
-			$qb->andWhere($qb->expr()->eq($columnRef, $qb->createNamedParameter($value)));
-		}//end foreach
+			$this->applyMetadataFilter(column: new BoundQueryColumn(qb: $qb, ref: 't.' . $this->resolveMetadataColumn(field: (string)$field)), value: $value);
+		}
 	}//end applyMetadataFilters()
+
+	/**
+	 * Apply one `@self` filter on its metadata column: a null check, operators, or equality.
+	 *
+	 * @param BoundQueryColumn $column The aliased metadata column and the query builder to modify.
+	 * @param mixed            $value  The filter value.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
+	 */
+	private function applyMetadataFilter(BoundQueryColumn $column, mixed $value): void {
+		// A null check is terminal: without the early return the sentinel string
+		// ALSO reached the equality below, so `IS NOT NULL` emitted
+		// `_owner IS NOT NULL AND _owner = 'IS NOT NULL'` — zero rows on a text
+		// column and a cast error on a timestamp one.
+		if ($value === 'IS NOT NULL') {
+			$column->qb->andWhere($column->qb->expr()->isNotNull($column->ref));
+			return;
+		}
+
+		if ($value === 'IS NULL') {
+			$column->qb->andWhere($column->qb->expr()->isNull($column->ref));
+			return;
+		}
+
+		if (is_array($value) === true) {
+			$this->applyMetadataOperators(column: $column, value: $value);
+			return;
+		}
+
+		$column->qb->andWhere($column->qb->expr()->eq($column->ref, $column->qb->createNamedParameter($value)));
+	}//end applyMetadataFilter()
 
 	/**
 	 * Apply an operator bag (or a bare IN list) to one metadata column
@@ -6162,26 +6254,52 @@ class MagicSearchHandler {
 	private function leafPropertyConditionsQbSql(SearchLeafRun $run): array {
 		$conditions = [];
 		foreach ($this->searchableProperties(scope: $run->leaf->scope) as $field => $propertyConfig) {
-			$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
-			$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
-			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
-			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $run->leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
-				$conditions[] = $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
-				continue;
-			}
-
-			$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
-			$column = "t.{$quotedCol}";
-			// A json column has no '' value for COALESCE, so PostgreSQL compares its text.
-			if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $propertyConfig) === true) {
-				$column .= '::text';
-			}
-
-			$conditions[] = $this->leafMatchQbSql(run: $run, column: $column, pattern: $columnPattern);
+			$conditions[] = $this->leafPropertyConditionQbSql(run: $run, field: $field, propertyConfig: $propertyConfig);
 		}
 
 		return $conditions;
 	}//end leafPropertyConditionsQbSql()
+
+	/**
+	 * The condition of one literal term on one searchable property.
+	 *
+	 * @param SearchLeafRun $run            The leaf: query builder, term and its bound pattern.
+	 * @param int|string    $field          The property name.
+	 * @param mixed         $propertyConfig The property's schema definition.
+	 *
+	 * @return string The condition.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @SuppressWarnings(PHPMD.StaticAccess) Same pure reader as buildSearchLeafSql().
+	 */
+	private function leafPropertyConditionQbSql(SearchLeafRun $run, int|string $field, mixed $propertyConfig): string {
+		$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
+		$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
+		// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+		if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $this->canMatchFuzzily(isPostgres: $run->leaf->scope->isPostgres) === true) {
+			return $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
+		}
+
+		$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
+		$column        = "t.{$quotedCol}";
+		// A json column has no '' value for COALESCE, so PostgreSQL compares its text.
+		if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $propertyConfig) === true) {
+			$column .= '::text';
+		}
+
+		return $this->leafMatchQbSql(run: $run, column: $column, pattern: $columnPattern);
+	}//end leafPropertyConditionQbSql()
+
+	/**
+	 * Whether the database can match fuzzily: PostgreSQL with pg_trgm.
+	 *
+	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 *
+	 * @return bool True when similarity() is available.
+	 */
+	private function canMatchFuzzily(bool $isPostgres): bool {
+		return $isPostgres === true && $this->hasPgTrgmExtension() === true;
+	}//end canMatchFuzzily()
 
 	/**
 	 * The similarity condition of a fuzzy property on PostgreSQL
@@ -6927,12 +7045,7 @@ class MagicSearchHandler {
 			return $qb->createFunction($this->lowerSql(expression: $qb->getColumnName($columnName, 't')));
 		}
 
-		if ($dateTimeColumns === null
-			|| in_array(strtolower($columnName), $dateTimeColumns, true) === false
-			|| is_array($propertyConfig) === false
-			|| ($propertyConfig['type'] ?? 'string') !== 'string'
-			|| in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === false
-		) {
+		if ($this->isDateTimeSortColumn(columnName: $columnName, propertyConfig: $propertyConfig, dateTimeColumns: $dateTimeColumns) === false) {
 			return "t.{$columnName}";
 		}
 
@@ -6941,6 +7054,34 @@ class MagicSearchHandler {
 
 		return $qb->createFunction("COALESCE({$propertyColumn}, {$createdColumn})");
 	}//end buildPropertySortExpression()
+
+	/**
+	 * Whether a sort column is a date or date-time string property stored in a real date column.
+	 *
+	 * @param string                  $columnName      The sanitised property column name.
+	 * @param mixed                   $propertyConfig  The property's schema definition.
+	 * @param array<int, string>|null $dateTimeColumns Columns whose real type is a date or timestamp; null when unknown.
+	 *
+	 * @return bool True when the column falls back to `_created` for nulls.
+	 */
+	private function isDateTimeSortColumn(string $columnName, mixed $propertyConfig, ?array $dateTimeColumns): bool {
+		return $dateTimeColumns !== null
+			&& in_array(strtolower($columnName), $dateTimeColumns, true) === true
+			&& self::isDateFormattedString(propertyConfig: $propertyConfig) === true;
+	}//end isDateTimeSortColumn()
+
+	/**
+	 * Whether a property definition is a string formatted as a date or date-time.
+	 *
+	 * @param mixed $propertyConfig The property's schema definition.
+	 *
+	 * @return bool True for a date or date-time string.
+	 */
+	private static function isDateFormattedString(mixed $propertyConfig): bool {
+		return is_array($propertyConfig) === true
+			&& ($propertyConfig['type'] ?? 'string') === 'string'
+			&& in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === true;
+	}//end isDateFormattedString()
 
 	/**
 	 * Execute search query and convert results to ObjectEntity objects
