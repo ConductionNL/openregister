@@ -14913,3 +14913,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:00Z or-unit-U05 frontend: PR 15451 files src/mail-sidebar/displayNames.js src/dialogs/register/NlGovConformanceDialog.vue src/components/tabs/AppTabs.vue js size>15 3.42%->3.31% cx>5 4.52%->4.41%, vue size>15 4.19%->4.08% cx>5 1.84%->1.72% [skip ci]
 - 2026-12-13T03:00Z or-mod-lander landed 15179 15204 15237 15240 15241 15246 15248 skipped 15238: code conflict (ChunkedUploadController, AuditTrailMapper, DeleteObject) main exposed 44871 of 559946 lines, Kernel 13941, violation degree 0.0039 [skip ci]
 - 2026-12-13T03:01Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack re-merged with main a0cc8610, waiting on the lander) [skip ci]
+- 2026-12-13T03:03Z or-unit-U06 paused: 70 unit PRs open [skip ci]
