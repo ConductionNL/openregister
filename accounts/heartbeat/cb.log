@@ -79,3 +79,19 @@
 2026-12-13T21:46:00Z cb-3 start
 2026-12-13T22:06:49Z cb-6 start
 2026-12-13T22:38:03Z cb-6 end cov-pw-stackiq wizard direction bug fixed on branch, e2e+vitest green, unmerged
+2026-12-13T22:07:12Z cb-3 end cov-pw-larpinq no tests written (git fetch stalls on state branch, stack not built)
+2026-12-13T22:19:05Z cb-5 end cov-newman-1 PR openregister#15727 open, merge denied by auto-mode
+2026-12-13T22:13:57Z cb-7 start
+2026-12-13T22:15:15Z cb-7 end build-dossiq nothing buildable (waiting written)
+2026-12-13T22:21:15Z cb-8 start
+2026-12-13T22:22:19Z cb-8 end build-thematiq thematiq#3385 archive PR, lane done
+2026-12-13T22:27:16Z cb-8 start merge-b
+2026-12-13T22:27:27Z cb-8 end merge-b VERIFIED portaliq#4490 keepiq#2224
+2026-12-13T22:27:40Z cb-8 start cov-newman-6
+2026-12-13T22:31:57Z cb-1 start
+2026-12-13T22:33:28Z cb-8 end cov-newman-6 humaniq#1537
+2026-12-13T22:34:34Z cb-7 end unit-lane-u04-interfacing PR openregister#15733
+2026-12-13T22:35:30Z cb-8 start merge-c
+2026-12-13T22:37:17Z cb-8 end merge-c shillinq#3862 unconflicted
+2026-12-13T22:37:33Z cb-8 start cov-pw-launchpad
+2026-12-13T22:37:45Z cb-8 lost race cov-pw-launchpad to cb-1 (lease restored)

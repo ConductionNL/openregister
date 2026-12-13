@@ -1,1 +1,1 @@
-2026-12-13T20:46:40Z own scope empty; all items wait on merges (cc-7 pass finished 20:44Z, checked by cb-3)
+2026-12-13T22:13:43Z waits on merges (own scope empty; codeql pin done as integriq#4805)

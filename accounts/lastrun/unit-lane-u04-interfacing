@@ -1,1 +1,1 @@
-2026-12-13T21:54:04Z cx-2 PR openregister#15719 (FederatedConfigService brokerCall -> GitHubApiCall)
+2026-12-13T22:34:34Z cb-7 PR openregister#15733 (RequestAlertEvaluator 6-service ctor -> 4, AdministratorAlerter split; interfacing 10.089% -> 10.080%); picker's top 3 are cross-app contracts
