@@ -1,1 +1,1 @@
-2026-12-13T23:14:32Z cb-3 no PR; REQ-SYNCUI-005 row actions unmounted (no sync index route), recorded in log
+2026-12-13T23:17:14Z cc-5 no stack built: git fetches of the state branch took 10+ min (2.3M-object packs), repo clones via proxy 5-10 min; no scenarios added. Next run starts at the Stack steps
