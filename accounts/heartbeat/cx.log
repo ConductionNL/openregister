@@ -596,6 +596,8 @@
 2026-12-13T21:31:45Z cx-4 end cov-pw-shillinq 0 scenarios, WIP branch, finding: override detail hides overrides.stages
 2026-12-13T21:31:45Z cx-4 run end: lander r1 landed 12 openregister unit PRs (4 skipped, commented); u05 lease race lost to cx-5; cov-pw-shillinq WIP
 2026-12-13T21:33:10Z cx-2 start
+2026-12-13T21:33:08Z cx-6 end merge-a checked 10 OR PRs, none conflicting; run end (PRs openregister#15687 #15690)
+2026-12-13T21:33:49Z cx-8 end unit-lane-u02-size-other PR 15704 (548 -> 286 lines >15)
 2026-12-13T21:34:37Z cx-2 end build-stackiq PR stackiq#2715 archive maintenance-windows; lane done
 2026-12-13T21:33:08Z cx-6 end merge-a checked 10 OR PRs, none conflicting; run end (PRs openregister#15687 #15690)
 2026-12-13T21:33:49Z cx-8 end unit-lane-u02-size-other PR 15704 (548 -> 286 lines >15)
@@ -608,3 +610,17 @@
 2026-12-13T21:40:19Z cx-7 end merge-b 55 PRs mergeable, nothing to fix
 2026-12-13T21:42:53Z cx-7 end build-openregister PR openregister#15710 (archive)
 2026-12-13T21:42:54Z cx-8 end unit-lane-u04-interfacing no PR (picks are public interface/attribute constructors)
+2026-12-13T21:46:33Z cx-2 end unit-lane-u02-size-other PRs 15711 15713
+2026-12-13T21:47:08Z cx-4 start
+2026-12-13T21:46:48Z cx-8 end unit-lane-u01-size-service PR 15714 (108 -> 28 lines >15)
+2026-12-13T21:48:18Z cx-4 end bench idle, no requests
+2026-12-13T21:49:23Z cx-3 end unit-lane-u03-complexity PR 15716 (126 -> 0 lines ccn>5)
+2026-12-13T21:50:38Z cx-8 end unit-lane-u02-size-other PR 15717 (84 -> 26 lines >15)
+2026-12-13T21:51:25Z cx-3 end live-d1 scope unchanged, waiting
+2026-12-13T21:51:57Z cx-7 end cov-pw-learniq stack reached, no tests (late start)
+2026-12-13T21:51:57Z cx-7 run end: coordinator 3 DECIDED; u04 openregister#15701 #15705; build-openregister #15710 (archive) MERGE PLEASE; merge-b 55 PRs mergeable; bench/dossiq-n1 empty; cov-pw-learniq stack recipe logged; no leases held
+2026-12-13T21:53:46Z cx-3 end EN finished (ws#317 ws#318 merged, EN DONE)
+2026-12-13T21:53:07Z cx-6 start
+2026-12-13T21:53:57Z cx-5 start
+2026-12-13T21:54:04Z cx-2 end unit-lane-u04-interfacing PR 15719
+2026-12-13T21:54:49Z cx-2 end build-opencatalogi nothing buildable; lane done
