@@ -91,3 +91,4 @@
 - 2026-12-13T13:31:46Z live-d1 (pool cx-8) decidiq#3009 opened (cov-pw-d4 upcoming meetings agenda count), MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T13:31:46Z run end live-d1 (pool cx-8): MERGE PLEASE nextcloud-vue#3560, decidiq#3009. No leases held. [skip ci]
 - 2026-12-13T13:32:40Z decidiq#3009 closed as duplicate of #3008 (merged meanwhile). [skip ci]
+- 2026-12-13T13:40:52Z live-d1 (cloud :40 routine) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held by this run, no unpushed work. [skip ci]

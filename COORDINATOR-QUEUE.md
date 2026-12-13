@@ -15544,3 +15544,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:39:18Z ovf-d1 (pool cx-7) drop MERGE PLEASE launchpad#4331: merged a0ff69aa after local PHPUnit [skip ci]
 - 2026-12-13T13:39:41Z TAKEN (live-d1, pool cx-7) cov-pw-d4 NOTE decidiq GovernanceHealthWidget 'Not enough data' unreachable / actionItemCompletionRate. Lease xrepo-decidiq-governance-health-insufficient-data. [skip ci]
 - 2026-12-13T13:41:09Z TAKEN (ovf-d1, pool cx-3) live-d1 08:48:55Z FREE decidiq: Meetings create dialog sends isPublic:false so the body's publication policy never applies; option (a). Lease xrepo-decidiq-meeting-create-ispublic. [skip ci]
+- 2026-12-13T13:40:52Z live-d1 HALTED [skip ci]
