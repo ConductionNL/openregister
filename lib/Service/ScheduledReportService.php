@@ -1059,6 +1059,32 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			throw new InvalidArgumentException('Only a stored ScheduledReport row can run.');
 		}
 
+		$owner = $this->ownerOrFail(report: $report);
+		if ($owner === null) {
+			return;
+		}
+
+		$previousUser = $this->ownerServices->userSession->getUser();
+		$this->ownerServices->userSession->setUser($owner);
+
+		try {
+			$this->produceAndDeliver(run: new ScheduledReportRun(report: $report, owner: $owner));
+		} catch (\Throwable $e) {
+			$this->failRun(report: $report, error: $e);
+		} finally {
+			$this->ownerServices->userSession->setUser($previousUser);
+		}
+	}//end runOne()
+
+	/**
+	 * The report owner's account, or null when it no longer exists: the run is then
+	 * logged and marked failed.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return IUser|null The owner, or null.
+	 */
+	private function ownerOrFail(ScheduledReport $report): ?IUser {
 		$ownerUid = $report->getOwner();
 		$owner = null;
 		if ($ownerUid !== null) {
@@ -1071,65 +1097,69 @@ class ScheduledReportService implements ScheduledReportsInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'owner' => $ownerUid]
 			);
 			$this->markFailed(report: $report, error: 'Owner account no longer exists.');
+		}
+
+		return $owner;
+	}//end ownerOrFail()
+
+	/**
+	 * Produce the export and deliver it to Files and/or e-mail, as the owner.
+	 *
+	 * @param ScheduledReportRun $run The run of the report for its owner.
+	 *
+	 * @return void
+	 */
+	private function produceAndDeliver(ScheduledReportRun $run): void {
+		$report = $run->report;
+		$run->export = $this->runExport(report: $report, owner: $run->owner);
+		if (($run->export['quiet'] ?? false) === true) {
+			// A quiet day under onlyWhenAttention: a success with no mail.
+			$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
 			return;
 		}
 
-		$previousUser = $this->ownerServices->userSession->getUser();
-		$this->ownerServices->userSession->setUser($owner);
+		$run->filename = $this->buildFilename(report: $report);
+		$mode = ($report->getDeliveryMode() ?? 'files');
 
-		try {
-			$run = new ScheduledReportRun(report: $report, owner: $owner);
-			$run->export = $this->runExport(report: $report, owner: $owner);
-			if (($run->export['quiet'] ?? false) === true) {
-				// A quiet day under onlyWhenAttention: a success with no mail.
-				$this->markSucceeded(report: $report, note: ConnectionReportKind::QUIET_DAY);
-				return;
-			}
+		if (in_array($mode, ['files', 'both'], true) === true) {
+			$run->file = $this->deliverToFiles(run: $run);
+			$run->delivered = true;
+		}
 
-			$run->filename = $this->buildFilename(report: $report);
-			$mode = ($report->getDeliveryMode() ?? 'files');
+		// Record the run. Until this existed, a scheduled report wrote a
+		// copy of the register into somebody's Files and this platform
+		// then knew nothing about it: not who held it, not how many rows
+		// it carried, and not when it should stop existing. The file is
+		// what the sweep deletes; the row is what an administrator is
+		// asked about, and it outlives the file.
+		$this->recordRun(run: $run);
 
-			if (in_array($mode, ['files', 'both'], true) === true) {
-				$run->file = $this->deliverToFiles(run: $run);
-				$run->delivered = true;
-			}
+		if (in_array($mode, ['email', 'both'], true) === true) {
+			$run->emailFailureReason = $this->deliverToEmail(run: $run);
+		}
 
-			// Record the run. Until this existed, a scheduled report wrote a
-			// copy of the register into somebody's Files and this platform
-			// then knew nothing about it: not who held it, not how many rows
-			// it carried, and not when it should stop existing. The file is
-			// what the sweep deletes; the row is what an administrator is
-			// asked about, and it outlives the file.
-			$this->recordRun(run: $run);
+		$this->finalizeOutcome(run: $run);
+	}//end produceAndDeliver()
 
-			if (in_array($mode, ['email', 'both'], true) === true) {
-				$run->emailFailureReason = $this->deliverToEmail(run: $run);
-			}
+	/**
+	 * Log a failed run, mark the report failed and tell its owner.
+	 *
+	 * @param ScheduledReport $report The report.
+	 * @param \Throwable      $error  Why it failed; a too-large export is a warning, anything else an error.
+	 *
+	 * @return void
+	 */
+	private function failRun(ScheduledReport $report, \Throwable $error): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $error->getMessage()];
+		if ($error instanceof ExportTooLargeException) {
+			$this->logger->warning(message: '[ScheduledReportService] Export too large', context: $context);
+		} else {
+			$this->logger->error(message: '[ScheduledReportService] Scheduled report run failed', context: $context);
+		}
 
-			$this->finalizeOutcome(run: $run);
-		} catch (ExportTooLargeException $e) {
-			$this->logger->warning(
-				message: '[ScheduledReportService] Export too large',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
-			);
-			$this->markFailed(report: $report, error: $e->getMessage());
-			$this->notifyFailed(report: $report, reason: $e->getMessage());
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				message: '[ScheduledReportService] Scheduled report run failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'reportId' => $report->getId(),
-					'error' => $e->getMessage(),
-				]
-			);
-			$this->markFailed(report: $report, error: $e->getMessage());
-			$this->notifyFailed(report: $report, reason: $e->getMessage());
-		} finally {
-			$this->ownerServices->userSession->setUser($previousUser);
-		}//end try
-	}//end runOne()
+		$this->markFailed(report: $report, error: $error->getMessage());
+		$this->notifyFailed(report: $report, reason: $error->getMessage());
+	}//end failRun()
 
 	/**
 	 * Determine and persist a run's final outcome from its two independent
@@ -1209,6 +1239,18 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return $this->runProfileExport(report: $report, owner: $owner);
 		}
 
+		return $this->runRegisterExport(report: $report, owner: $owner);
+	}//end runExport()
+
+	/**
+	 * Export the report's register (and schema) with its filters, in its format.
+	 *
+	 * @param ScheduledReport $report The report.
+	 * @param \OCP\IUser      $owner  The owner the export runs as.
+	 *
+	 * @return array{bytes: string, rowCount: int} The exported bytes and their row count.
+	 */
+	private function runRegisterExport(ScheduledReport $report, \OCP\IUser $owner): array {
 		$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
 		$schema = null;
 		if ($report->getSchemaId() !== null) {
@@ -1230,7 +1272,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 					'rowCount' => $this->countSpreadsheetRows(spreadsheet: $spreadsheet),
 				];
 		}//end switch
-	}//end runExport()
+	}//end runRegisterExport()
 
 	/**
 	 * Build the connection report, as the owner already in the session.
@@ -1397,6 +1439,21 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'connection-report-' . (new DateTime())->format('Y-m-d') . '.csv';
 		}
 
+		$slug = $this->slugify(value: (string)$report->getName());
+		$date = (new DateTime())->format('Y-m-d');
+
+		return sprintf('%s_%s.%s', $slug, $date, $this->fileExtension(report: $report));
+	}//end buildFilename()
+
+	/**
+	 * The extension of a report's delivered file: the profile's format when it
+	 * runs one, else the template's format, else the report's own format.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string
+	 */
+	private function fileExtension(ScheduledReport $report): string {
 		$extension = match ($report->getFormat()) {
 			'csv' => 'csv',
 			'pdf' => 'pdf',
@@ -1408,25 +1465,36 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			$extension = $this->templateReports->validOptions(options: $report->getOptionsArray())['format'];
 		}
 
-		// A profile writes its own format, and the name has to say so: a file
-		// called .xlsx holding csv bytes is the kind of thing a receiving system
-		// opens once and never trusts again.
-		if ($report->getProfileId() !== null && $this->profileService !== null) {
-			try {
-				$extension = ($this->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[ScheduledReportService] Could not read the profile format for the filename',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
-				);
-			}
+		return $this->profileExtension(report: $report) ?? $extension;
+	}//end fileExtension()
+
+	/**
+	 * The format of the profile a report runs, or null when it runs none or the
+	 * profile cannot be read.
+	 *
+	 * A profile writes its own format, and the name has to say so: a file
+	 * called .xlsx holding csv bytes is the kind of thing a receiving system
+	 * opens once and never trusts again.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string|null
+	 */
+	private function profileExtension(ScheduledReport $report): ?string {
+		if ($report->getProfileId() === null || $this->profileService === null) {
+			return null;
 		}
 
-		$slug = $this->slugify(value: (string)$report->getName());
-		$date = (new DateTime())->format('Y-m-d');
-
-		return sprintf('%s_%s.%s', $slug, $date, $extension);
-	}//end buildFilename()
+		try {
+			return ($this->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[ScheduledReportService] Could not read the profile format for the filename',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end profileExtension()
 
 	/**
 	 * Slugify a value for use in a filename.
@@ -1460,30 +1528,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function deliverToFiles(ScheduledReportRun $run): File {
 		$filename = $run->filename;
-		try {
-			$userFolder = $this->ownerServices->rootFolder->getUserFolder(userId: $run->owner->getUID());
-		} catch (NotFoundException $e) {
-			throw new RuntimeException('Owner Nextcloud Files folder unavailable: ' . $e->getMessage());
-		}
-
-		$folderPath = trim((string)($run->report->getDeliveryFolder() ?? 'Reports/'), '/');
-		if ($folderPath === '') {
-			$folderPath = 'Reports';
-		}
-
-		if (str_contains($folderPath, '..') === true) {
-			throw new RuntimeException('Delivery folder contains a path-traversal segment and was rejected.');
-		}
-
-		if ($userFolder->nodeExists(path: $folderPath) === false) {
-			$userFolder->newFolder(path: $folderPath);
-		}
-
-		$folder = $userFolder->get(path: $folderPath);
-		if ($folder instanceof Folder === false) {
-			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
-		}
-
+		$folder = $this->deliveryFolder(run: $run);
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
 			if ($existing instanceof File === false) {
@@ -1500,6 +1545,57 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		return $folder->newFile(path: $filename, content: $run->bytes());
 	}//end deliverToFiles()
+
+	/**
+	 * The owner's delivery folder (default `Reports`), created when missing.
+	 *
+	 * @param ScheduledReportRun $run The run, with its report and owner.
+	 *
+	 * @return Folder The folder the report file goes in.
+	 *
+	 * @throws RuntimeException When the owner has no Files folder, the path traverses, or it names a file.
+	 */
+	private function deliveryFolder(ScheduledReportRun $run): Folder {
+		try {
+			$userFolder = $this->ownerServices->rootFolder->getUserFolder(userId: $run->owner->getUID());
+		} catch (NotFoundException $e) {
+			throw new RuntimeException('Owner Nextcloud Files folder unavailable: ' . $e->getMessage());
+		}
+
+		$folderPath = self::deliveryFolderPath(report: $run->report);
+		if ($userFolder->nodeExists(path: $folderPath) === false) {
+			$userFolder->newFolder(path: $folderPath);
+		}
+
+		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
+		return $folder;
+	}//end deliveryFolder()
+
+	/**
+	 * The report's delivery folder path, trimmed of slashes; `Reports` when none is set.
+	 *
+	 * @param ScheduledReport $report The report.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the path traverses.
+	 */
+	private static function deliveryFolderPath(ScheduledReport $report): string {
+		$folderPath = trim((string)($report->getDeliveryFolder() ?? 'Reports/'), '/');
+		if ($folderPath === '') {
+			$folderPath = 'Reports';
+		}
+
+		if (str_contains($folderPath, '..') === true) {
+			throw new RuntimeException('Delivery folder contains a path-traversal segment and was rejected.');
+		}
+
+		return $folderPath;
+	}//end deliveryFolderPath()
 
 	/**
 	 * Record what this run produced.
@@ -1521,13 +1617,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$report = $run->report;
-		$fileId = null;
-		$filePath = null;
-		if ($run->file !== null) {
-			$fileId = $run->file->getId();
-			$filePath = $run->file->getPath();
-		}
-
 		try {
 			$this->exportRuns->record(
 				origin: new ExportRunOrigin(
@@ -1541,11 +1630,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 					registerName: $this->nullableString(value: $report->getRegisterId()),
 					schemaName: $this->nullableString(value: $report->getSchemaId())
 				),
-				file: new ExportRunFile(
-					filename: $run->filename,
-					fileId: $fileId,
-					filePath: $filePath
-				),
+				file: $this->exportRunFile(run: $run),
 				retentionSeconds: $this->retentionFor(report: $report)
 			);
 		} catch (\Throwable $e) {
@@ -1555,6 +1640,21 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			);
 		}
 	}//end recordRun()
+
+	/**
+	 * The file a run wrote, as the export run records it (no id or path when it wrote none).
+	 *
+	 * @param ScheduledReportRun $run The run.
+	 *
+	 * @return ExportRunFile The recorded file.
+	 */
+	private function exportRunFile(ScheduledReportRun $run): ExportRunFile {
+		return new ExportRunFile(
+			filename: $run->filename,
+			fileId: $run->file?->getId(),
+			filePath: $run->file?->getPath()
+		);
+	}//end exportRunFile()
 
 	/**
 	 * The retention a run of this report is produced under.
@@ -1624,14 +1724,40 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'No valid recipient email address available (no recipients configured and the owner has no email on file).';
 		}
 
-		if ($this->isOversize(run: $run) === true && $run->delivered === false) {
-			try {
-				$this->deliverToFiles(run: $run);
-			} catch (\Throwable $e) {
-				return 'Export exceeds the email attachment size limit and the Files fallback failed: ' . $e->getMessage();
-			}
+		return $this->oversizeFallbackFailure(run: $run) ?? $this->sendEmail(run: $run, recipients: $recipients);
+	}//end deliverToEmail()
+
+	/**
+	 * Write an export too large to attach to Files, when the Files leg has not
+	 * already, so the data is never silently lost.
+	 *
+	 * @param ScheduledReportRun $run The run.
+	 *
+	 * @return string|null The failure reason, or null when nothing failed.
+	 */
+	private function oversizeFallbackFailure(ScheduledReportRun $run): ?string {
+		if ($this->isOversize(run: $run) === false || $run->delivered === true) {
+			return null;
 		}
 
+		try {
+			$this->deliverToFiles(run: $run);
+		} catch (\Throwable $e) {
+			return 'Export exceeds the email attachment size limit and the Files fallback failed: ' . $e->getMessage();
+		}
+
+		return null;
+	}//end oversizeFallbackFailure()
+
+	/**
+	 * Send the report email.
+	 *
+	 * @param ScheduledReportRun $run        The run.
+	 * @param array<string,string> $recipients Email address => display name.
+	 *
+	 * @return string|null The failure reason, or null on success.
+	 */
+	private function sendEmail(ScheduledReportRun $run, array $recipients): ?string {
 		try {
 			// Nextcloud's mailer does not throw when the mail server refuses or
 			// cannot be reached: it logs and returns the recipients it failed.
@@ -1645,7 +1771,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		return null;
-	}//end deliverToEmail()
+	}//end sendEmail()
 
 	/**
 	 * Whether the export is too large to attach to an email.

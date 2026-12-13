@@ -142,6 +142,36 @@ const JSON_GET = {
 	},
 }
 
+/** The GitHub lookups of the configurations API. */
+const GITHUB_API = '/index.php/apps/openregister/api/v1/configurations/github'
+
+/**
+ * The repositories the configured GitHub account can publish to.
+ *
+ * @return {Promise<Array<object>>} The repositories
+ */
+async function fetchRepositories() {
+	const response = await fetch(`${GITHUB_API}/repositories`, JSON_GET)
+	const data = await jsonOrThrow(response, 'Failed to load repositories')
+	return data.repositories || []
+}
+
+/**
+ * The branches of one repository.
+ *
+ * @param {string} owner The repository owner
+ * @param {string} repo The repository name
+ * @return {Promise<Array<object>>} The branches
+ */
+async function fetchBranches(owner, repo) {
+	const response = await fetch(
+		`${GITHUB_API}/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
+		JSON_GET,
+	)
+	const data = await jsonOrThrow(response, 'Failed to load branches')
+	return data.branches || []
+}
+
 export default {
 	name: 'PublishToGithub',
 	components: {
@@ -364,28 +394,32 @@ export default {
 			this.error = null
 
 			try {
-				const response = await fetch(
-					'/index.php/apps/openregister/api/v1/configurations/github/repositories',
-					JSON_GET,
-				)
-
-				const data = await jsonOrThrow(
-					response,
-					'Failed to load repositories',
-				)
-				this.repositories = data.repositories || []
-				const publishedRepo = this.publishedRepository()
-				if (publishedRepo) {
-					this.selectedRepository = publishedRepo.full_name
-					await this.loadBranches(publishedRepo.owner, publishedRepo.name)
-					this.restorePublishedPlace()
-				}
+				this.repositories = await fetchRepositories()
+				await this.restorePublishedTarget()
 			} catch (e) {
 				this.error = e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
 			}
+		},
+
+		/**
+		 * Select the repository, branch and path the entity was already
+		 * published to, when the form preselects the published target and the
+		 * repository is among the loaded ones.
+		 *
+		 * @spec exclude Modal data-load plumbing — restores the GitHub target the entity was published to.
+		 * @return {Promise<void>}
+		 */
+		async restorePublishedTarget() {
+			const publishedRepo = this.publishedRepository()
+			if (!publishedRepo) {
+				return
+			}
+			this.selectedRepository = publishedRepo.full_name
+			await this.loadBranches(publishedRepo.owner, publishedRepo.name)
+			this.restorePublishedPlace()
 		},
 
 		/**
@@ -447,14 +481,7 @@ export default {
 			this.error = null
 
 			try {
-				const response = await fetch(
-					`/index.php/apps/openregister/api/v1/configurations/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`,
-					JSON_GET,
-				)
-
-				const data = await jsonOrThrow(response, 'Failed to load branches')
-				this.branches = data.branches || []
-
+				this.branches = await fetchBranches(owner, repo)
 				this.selectDefaultBranch()
 			} catch (e) {
 				this.error = e.message || t('openregister', 'Failed to load branches')
@@ -500,15 +527,34 @@ export default {
 			this.success = false
 
 			try {
-				const response = await this.postPublish()
-				const data = await jsonOrThrow(response, this.copy.failureMessage)
-				await this.showPublished(data)
+				await this.showPublished(await this.requestPublish())
 			} catch (e) {
-				this.error = e.message || this.copy.failureMessage
-				console.error(`${this.copy.failureMessage}:`, e)
+				this.failPublish(e)
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Publish the entity and return the server's answer.
+		 *
+		 * @return {Promise<object>} The publish answer
+		 * @throws {Error} The server's message when the publish was refused
+		 */
+		async requestPublish() {
+			const response = await this.postPublish()
+			return jsonOrThrow(response, this.copy.failureMessage)
+		},
+
+		/**
+		 * Show and log why the publish failed.
+		 *
+		 * @param {Error} e The failure
+		 * @return {void}
+		 */
+		failPublish(e) {
+			this.error = e.message || this.copy.failureMessage
+			console.error(`${this.copy.failureMessage}:`, e)
 		},
 
 		/**

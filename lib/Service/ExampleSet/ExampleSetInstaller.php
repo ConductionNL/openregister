@@ -1022,17 +1022,54 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	private function resolve(array $object, ExampleSetResolveScope $scope): array {
-		if (($object['optional'] ?? false) === true
-			&& $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) === false
-		) {
-			return [
-				'data'      => [],
-				'sent'      => [],
-				'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
-				'skippable' => true,
-			];
+		$unoffered = $this->unofferedRefusal(object: $object);
+		if ($unoffered !== null) {
+			return $unoffered;
 		}
 
+		$lookups = $this->withLookups(object: $object, scope: $scope);
+		if ($lookups['refused'] !== null) {
+			return $lookups['refused'];
+		}
+
+		return $this->filled(object: $object, context: $lookups['context']);
+	}//end resolve()
+
+	/**
+	 * The skippable refusal of an optional object whose register and schema this instance does not offer.
+	 *
+	 * @param array<string, mixed> $object The declared object.
+	 *
+	 * @return array{data: array, sent: array, refusal: string, skippable: true}|null Null when the object can be resolved.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function unofferedRefusal(array $object): ?array {
+		if (($object['optional'] ?? false) !== true
+			|| $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) !== false
+		) {
+			return null;
+		}
+
+		return [
+			'data'      => [],
+			'sent'      => [],
+			'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
+			'skippable' => true,
+		];
+	}//end unofferedRefusal()
+
+	/**
+	 * The context with every lookup of the object found, or the refusal of the first lookup that finds no one row.
+	 *
+	 * @param array<string, mixed>   $object The declared object.
+	 * @param ExampleSetResolveScope $scope  The context and the objects a check declared earlier.
+	 *
+	 * @return array{context: array<string, mixed>, refused: array<string, mixed>|null} The context, or why not.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function withLookups(array $object, ExampleSetResolveScope $scope): array {
 		$context = $scope->context;
 		$context['lookups'] = [];
 		foreach ((array) ($object['lookups'] ?? []) as $name => $lookup) {
@@ -1040,17 +1077,33 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$lookup['register'] ??= (string) $object['register'];
 			$found  = $this->lookedUp(scope: new ExampleSetResolveScope(context: $context, planned: $scope->planned), lookup: $lookup);
 			if ($found['id'] === '') {
-				return [
+				$refused = [
 					'data'      => [],
 					'sent'      => [],
 					'refusal'   => 'lookup "'.$name.'" found '.$found['reason'],
 					'skippable' => (($object['optional'] ?? false) === true && $found['missing'] === true),
 				];
+				return ['context' => $context, 'refused' => $refused];
 			}
 
 			$context['lookups'][(string) $name] = $found['id'];
 		}
 
+		return ['context' => $context, 'refused' => null];
+	}//end withLookups()
+
+	/**
+	 * Fill an object's data from a context whose lookups are found, with what to send and the declared owner.
+	 *
+	 * @param array<string, mixed> $object  The declared object.
+	 * @param array<string, mixed> $context The context, with `lookups`.
+	 *
+	 * @return array{data: array<string, mixed>, sent: array<string, mixed>, refusal: string, owner?: string|null}
+	 *         The filled data, or why it cannot be filled.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function filled(array $object, array $context): array {
 		$gaps = [];
 		$data = $this->objects->values->fillObject(object: $object, scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
 		if ($gaps !== []) {
@@ -1061,7 +1114,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$sent  = $this->writers->changes->asSent(row: $data, fields: (array) ($object['jsonFields'] ?? []));
 
 		return ['data' => $data, 'sent' => $sent, 'refusal' => $owner['refusal'], 'owner' => $owner['owner']];
-	}//end resolve()
+	}//end filled()
 
 	/**
 	 * The id of the one row a lookup by business key describes.
@@ -1093,6 +1146,19 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return ['id' => '', 'reason' => 'nothing: a lookup needs a schema and a where', 'missing' => false];
 		}
 
+		return $this->matchedRow(planned: $scope->planned, query: ['register' => $from, 'schema' => $schema, 'where' => $where]);
+	}//end lookedUp()
+
+	/**
+	 * The id of the one stored row a filled lookup matches, else of the one object a check declared earlier.
+	 *
+	 * @param array<int, array<string, mixed>>                                  $planned The objects a check declared earlier.
+	 * @param array{register: string, schema: string, where: array<string, mixed>} $query   The table and the asked values.
+	 *
+	 * @return array{id: string, reason: string, missing: bool} `missing` is true only when nothing matched.
+	 */
+	private function matchedRow(array $planned, array $query): array {
+		['register' => $from, 'schema' => $schema, 'where' => $where] = $query;
 		$rows = $this->objects->store->rowsMatching(table: new RegisterSchemaRef(register: $from, schema: $schema), where: $where);
 		if (count($rows) > 1) {
 			return [
@@ -1106,14 +1172,27 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return ['id' => $this->objects->store->idOf(row: $rows[0]), 'reason' => '', 'missing' => false];
 		}
 
-		$planned = array_filter($scope->planned, static fn (array $object): bool => $object['register'] === $from && $object['schema'] === $schema);
+		return $this->plannedOrMissing(planned: $planned, query: $query);
+	}//end matchedRow()
+
+	/**
+	 * The id of the object a check declared earlier that a lookup matches, or the refusal naming what is missing.
+	 *
+	 * @param array<int, array<string, mixed>>                                  $planned The objects a check declared earlier.
+	 * @param array{register: string, schema: string, where: array<string, mixed>} $query   The table and the asked values.
+	 *
+	 * @return array{id: string, reason: string, missing: bool} `missing` is true only when nothing matched.
+	 */
+	private function plannedOrMissing(array $planned, array $query): array {
+		['register' => $from, 'schema' => $schema, 'where' => $where] = $query;
+		$planned = array_filter($planned, static fn (array $object): bool => $object['register'] === $from && $object['schema'] === $schema);
 		$id      = $this->plannedMatch(planned: $planned, where: $where);
 		if ($id !== '') {
 			return ['id' => $id, 'reason' => '', 'missing' => false];
 		}
 
 		return ['id' => '', 'reason' => 'no '.$from.' '.$schema.' with '.$this->asWords(where: $where), 'missing' => true];
-	}//end lookedUp()
+	}//end plannedOrMissing()
 
 	/**
 	 * The asked values as words for a refusal.
@@ -1253,13 +1332,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$read   = $this->objects->store->readRow(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
 			$stored = $read['row'];
 			if ($stored === null) {
-				// A read that failed is not "not there": name why, so the cause can be found.
-				$missing = $type.' '.$name;
-				if ($read['error'] !== '') {
-					$missing .= ' (the read failed: '.$read['error'].')';
-				}
-
-				$report['missing'][] = $missing;
+				$report['missing'][] = self::missingObject(label: $type.' '.$name, error: $read['error']);
 				continue;
 			}
 
@@ -1274,11 +1347,39 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$report            = $this->provenParts(report: $report, record: $run->record);
 		$report['missing'] = array_merge($report['missing'], $this->setup->people->missing(record: $run->record));
-		$report['ok']      = ($report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []
-			&& ($report['refusedFiles'] ?? []) === []);
+		$report['ok']      = self::nothingWentWrong(report: $report);
 
 		return $report;
 	}//end proven()
+
+	/**
+	 * How a missing object is reported: a read that failed is not "not there", so it names why,
+	 * and the cause can be found.
+	 *
+	 * @param string $label The object's register, schema and name.
+	 * @param string $error The read's error, empty when the read found nothing.
+	 *
+	 * @return string The missing line.
+	 */
+	private static function missingObject(string $label, string $error): string {
+		if ($error === '') {
+			return $label;
+		}
+
+		return $label.' (the read failed: '.$error.')';
+	}//end missingObject()
+
+	/**
+	 * Whether the finished report has nothing dropped, missing, lost or refused.
+	 *
+	 * @param array<string, mixed> $report The finished report.
+	 *
+	 * @return bool True when the install is proven whole.
+	 */
+	private static function nothingWentWrong(array $report): bool {
+		return $report['dropped'] === [] && $report['missing'] === [] && $report['lost'] === []
+			&& ($report['refusedFiles'] ?? []) === [];
+	}//end nothingWentWrong()
 
 	/**
 	 * Read back the changes, files and app config the record holds.
@@ -1289,34 +1390,72 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array<string, mixed> The report with what is missing or not kept.
 	 */
 	private function provenParts(array $report, array $record): array {
+		$report['lost']    = array_merge($report['lost'], $this->lostChanges(record: $record));
+		$report['missing'] = array_merge($report['missing'], $this->missingFiles(record: $record));
+		$report['lost']    = array_merge($report['lost'], $this->lostSettings(record: $record));
+
+		return ($this->writers->engineRows ?? new ExampleSetEngineKinds())->prove(report: $report, record: $record);
+	}//end provenParts()
+
+	/**
+	 * The paths of the recorded changes that were not kept.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 *
+	 * @return array<int, string> One line per lost path.
+	 */
+	private function lostChanges(array $record): array {
+		$lost = [];
 		foreach ($record['changes'] as $name => $entry) {
 			foreach ($this->writers->changes->lost(entry: $entry) as $path) {
-				$report['lost'][] = 'change '.$name.': '.$path;
+				$lost[] = 'change '.$name.': '.$path;
 			}
 		}
 
+		return $lost;
+	}//end lostChanges()
+
+	/**
+	 * The recorded files no longer on their object.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 *
+	 * @return array<int, string> One line per missing file.
+	 */
+	private function missingFiles(array $record): array {
+		$missing = [];
 		foreach ($record['files'] as $name => $files) {
 			$present = $this->writers->files->names(objectId: (string) ($record['objects'][$name]['id'] ?? ''));
-			foreach ($files as $file) {
-				if ($this->writers->files->present(file: $file, names: $present) === false) {
-					$report['missing'][] = 'file '.$file['name'].' on '.$name;
-				}
+			$gone    = array_filter($files, fn (array $file): bool => $this->writers->files->present(file: $file, names: $present) === false);
+			foreach ($gone as $file) {
+				$missing[] = 'file '.$file['name'].' on '.$name;
 			}
 		}
 
-		foreach ($record['appConfig'] as $name => $entry) {
-			if ($this->setup->appConfig->lost(entry: $entry) === true) {
-				$report['lost'][] = 'app config '.$entry['app'].' '.$entry['key'].' ('.$name.')';
-			}
+		return $missing;
+	}//end missingFiles()
+
+	/**
+	 * The recorded app config and user preferences that were not kept.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 *
+	 * @return array<int, string> One line per lost setting.
+	 */
+	private function lostSettings(array $record): array {
+		$appConfig = $this->setup->appConfig;
+		$lost      = [];
+		foreach (array_filter($record['appConfig'], fn (array $entry): bool => $appConfig->lost(entry: $entry) === true) as $name => $entry) {
+			$lost[] = 'app config '.$entry['app'].' '.$entry['key'].' ('.$name.')';
 		}
 
 		$preferences = $this->setup->userPreferences;
 		foreach (array_keys(array_filter($record['userPreferences'], fn (array $entry): bool => $preferences->lost(entry: $entry))) as $name) {
-			$report['lost'][] = 'user preference '.$name;
+			$lost[] = 'user preference '.$name;
 		}
 
-		return ($this->writers->engineRows ?? new ExampleSetEngineKinds())->prove(report: $report, record: $record);
-	}//end provenParts()
+		return $lost;
+	}//end lostSettings()
 	/**
 	 * Check the app config of one fragment: each key may be written and each value resolves.
 	 *
@@ -1485,39 +1624,79 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-preferences-for-the-sets-own-accounts-req-exs-024
 	 */
 	private function installPreference(ExampleSetInstallRun $run, array $entry): void {
-		$app   = $run->fragment['app'];
-		$gaps  = [];
-		$uid   = (string) $this->objects->values->fill(value: $entry['user'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
-		$value = (string) $this->objects->values->fill(value: $entry['value'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
-		$name  = $app.'/'.$uid.'/'.$entry['key'];
-		$run->report['userPreferences'][$name] = 'kept';
-		if (isset($run->record['userPreferences'][$name]) === true) {
-			$held = $run->record['userPreferences'][$name];
-			$made = $this->setup->userPreferences->kept(entry: $held);
-			if ($run->refresh() === true && $gaps === []) {
-				$made = $this->setup->userPreferences->follow(entry: $held, value: $value);
-			}
-
-			$this->hold(run: $run, followed: new ExampleSetFollowedEntry(part: 'userPreferences', name: $name, made: $made));
+		$preference = $this->declaredPreference(run: $run, entry: $entry);
+		$run->report['userPreferences'][$preference->name()] = 'kept';
+		if (isset($run->record['userPreferences'][$preference->name()]) === true) {
+			$this->followPreference(run: $run, preference: $preference);
 			return;
 		}
 
-		// Checked again against the record: only an account this set created or adopted.
-		$preference = new UserPreferenceKey(entry: ['user' => $uid, 'app' => $app, 'key' => $entry['key']]);
-		$why        = $this->setup->userPreferences->refusal(preference: $preference, users: array_keys($run->record['users']));
-		if ($why === '' && $gaps !== []) {
-			$why = 'cannot resolve '.implode(', ', $gaps);
+		$this->writePreference(run: $run, preference: $preference);
+	}//end installPreference()
+
+	/**
+	 * The preference an entry declares for the fragment's app, its account and value filled in.
+	 *
+	 * @param ExampleSetInstallRun $run   The install: the fragment and the context lookups resolve in.
+	 * @param array<string, mixed> $entry The declared preference.
+	 *
+	 * @return ExampleSetDeclaredPreference The preference, with what did not resolve.
+	 */
+	private function declaredPreference(ExampleSetInstallRun $run, array $entry): ExampleSetDeclaredPreference {
+		$gaps  = [];
+		$uid   = (string) $this->objects->values->fill(value: $entry['user'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
+		$value = (string) $this->objects->values->fill(value: $entry['value'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
+
+		return new ExampleSetDeclaredPreference(
+			key: new UserPreferenceKey(entry: ['user' => $uid, 'app' => $run->fragment['app'], 'key' => $entry['key']]),
+			value: $value,
+			gaps: $gaps
+		);
+	}//end declaredPreference()
+
+	/**
+	 * Keep the preference the record holds, or, on a refresh that resolves, follow its declaration.
+	 *
+	 * @param ExampleSetInstallRun         $run        The install; its report and record grow.
+	 * @param ExampleSetDeclaredPreference $preference The declared preference the record holds.
+	 *
+	 * @return void
+	 */
+	private function followPreference(ExampleSetInstallRun $run, ExampleSetDeclaredPreference $preference): void {
+		$held = $run->record['userPreferences'][$preference->name()];
+		$made = $this->setup->userPreferences->kept(entry: $held);
+		if ($run->refresh() === true && $preference->resolved() === true) {
+			$made = $this->setup->userPreferences->follow(entry: $held, value: $preference->value);
+		}
+
+		$this->hold(run: $run, followed: new ExampleSetFollowedEntry(part: 'userPreferences', name: $preference->name(), made: $made));
+	}//end followPreference()
+
+	/**
+	 * Write a preference the record does not hold, or report why it was dropped.
+	 *
+	 * Checked again against the record: only an account this set created or adopted.
+	 *
+	 * @param ExampleSetInstallRun         $run        The install; its report and record grow.
+	 * @param ExampleSetDeclaredPreference $preference The declared preference.
+	 *
+	 * @return void
+	 */
+	private function writePreference(ExampleSetInstallRun $run, ExampleSetDeclaredPreference $preference): void {
+		$why = $this->setup->userPreferences->refusal(preference: $preference->key, users: array_keys($run->record['users']));
+		if ($why === '' && $preference->resolved() === false) {
+			$why = 'cannot resolve '.implode(', ', $preference->gaps);
 		}
 
 		$made = ['error' => $why, 'entry' => null];
 		if ($why === '') {
-			$made = $this->setup->userPreferences->apply(preference: $preference, value: $value);
+			$made = $this->setup->userPreferences->apply(preference: $preference->key, value: $preference->value);
 		}
 
-		if ($this->recordMade(run: $run, made: new ExampleSetMadeEntry(part: 'userPreferences', name: $name, made: $made)) === false) {
-			$run->report['dropped'][] = $run->fragment['file'].': user preference "'.$entry['key'].'" for '.$uid.': '.$made['error'];
+		if ($this->recordMade(run: $run, made: new ExampleSetMadeEntry(part: 'userPreferences', name: $preference->name(), made: $made)) === false) {
+			$run->report['dropped'][] = $run->fragment['file'].': user preference "'.$preference->key->key.'" for '.$preference->key->uid.': '.$made['error'];
 		}
-	}//end installPreference()
+	}//end writePreference()
 
 	/**
 	 * Attach the files of a just-written object and record them. A kept object gets the files declared after it was
