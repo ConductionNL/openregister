@@ -16156,3 +16156,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:06:18Z audit-excl-n2 AUDIT thematiq (pool cx-4): excluded 621 -> 618, re-opened 3, tests added 0 (short-reason pass after #3376's small-spec audit; custom-fonts 'No fonts configured means no injection' also re-openable but its reason spans five lines, left for a line-by-line pass) [skip ci]
 - 2026-12-13T17:06Z cov-pw-d1 HALTED: per APP-LANE-START.md halt notice (13 Dec); no lease held, no unpushed work [skip ci]
 - 2026-12-13T17:06:36Z b-thematiq HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:07:03Z cloud-or-reviewer-0+4 HALTED (per OR-REVIEW-LANE.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
