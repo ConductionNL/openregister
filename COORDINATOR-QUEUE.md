@@ -17065,4 +17065,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:20:45Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-13T22:21:29Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:21:49Z cx-5 MERGE PLEASE openregister#15729 (or-phpunit-memory: test-only, recording builder doubles no longer kept per test) [skip ci]
+- 2026-12-13T22:22:19Z cb-8 MERGE PLEASE thematiq#3385 (build-thematiq: docs-only archive of guest-pages-footer-and-icon, last open change; after it openspec/changes holds only archive/) [skip ci]
+- 2026-12-13T22:21:01Z b-pipelinq (cloud builder pipelinq acct5, routine trig_012pWUDKabuyBbD963amS5P3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:22:44Z b-shillinq HALTED (BUILDER-LANE.md halt; not a WORKER= run, no unpushed work, no leases held) [skip ci]
 - 2026-12-13T22:22:06Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-learniq-2 lease expired 7 Dec, other holder), no new work started) [skip ci]
