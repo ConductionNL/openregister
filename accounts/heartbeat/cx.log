@@ -478,3 +478,4 @@
 2026-12-13T19:54:58Z cx-2 end unit-lane-u01-size-service openregister#15645
 2026-12-13T19:55:26Z cx-1 end unit-lane-u08-size-other throttled (57 open)
 2026-12-13T19:55:16Z cx-2 start build-pipelinq
+2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
