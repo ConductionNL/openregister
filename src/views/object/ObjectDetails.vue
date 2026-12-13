@@ -1573,6 +1573,18 @@ export default {
 			if (!ctx || getCurrentUser()?.isAdmin !== true) {
 				return
 			}
+			await this.readTranslationFacts(key, ctx)
+		},
+
+		/**
+		 * Read the translation facts of a record and keep them while the page
+		 * still shows that record; a failed read leaves the action hidden.
+		 *
+		 * @param {string} key The translation key the read is for
+		 * @param {object} ctx The record's register, schema and id
+		 * @return {Promise<void>}
+		 */
+		async readTranslationFacts(key, ctx) {
 			try {
 				const facts = await translationFacts(ctx)
 				if (this.translationKey === key) {
