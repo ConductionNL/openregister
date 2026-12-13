@@ -700,34 +700,55 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// Skipped relations are never redacted, whatever the caller passes
 		// (entity-relation-grondslagen). The file's entity rows give stable
 		// `[<TYPE>: <entity_id>]` placeholders, so a re-run is idempotent.
-		$skippedValues = [];
-		$entityRows = [];
-		$grounds = [];
-		if ($fileId > 0) {
-			$skippedValues = $this->redaction->entityRelationMapper->findSkippedEntityValuesForFile($fileId);
-			$entityRows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFile($fileId);
-			$grounds = $this->groundsByValue(fileId: $fileId);
-		}
-
-		// Scope-local placeholder numbering (Decision 1 + 3): per document by
-		// first appearance, or per dossier from the whole folder's stored rows,
-		// so the same person is the same number across the dossier.
-		$translator = PlaceholderIdTranslator::perDocument();
-		if ($request->options->scope === 'dossier') {
-			$translator = $this->recomputeFileTranslator(node: $request->node, fileKey: $request->options->fileKey);
-		}
+		[$skippedValues, $entityRows, $grounds] = $this->storedRowsFor(fileId: $fileId);
 
 		return $this->replacementsFor(
 			entities: $request->entities,
 			lookup: new PlaceholderLookup(
 				skippedValues: $skippedValues,
 				entityRows: $entityRows,
-				translator: $translator,
+				translator: $this->translatorFor(request: $request),
 				grounds: $grounds,
 				maskForms: $this->maskFormsFor(options: $request->options)
 			)
 		);
 	}//end replacementsForRequest()
+
+	/**
+	 * The file's skipped values, entity rows by value and grounds by value; none for a file without id.
+	 *
+	 * @param int $fileId The source file's id.
+	 *
+	 * @return array{0: array, 1: array, 2: array}
+	 */
+	private function storedRowsFor(int $fileId): array {
+		if ($fileId <= 0) {
+			return [[], [], []];
+		}
+
+		return [
+			$this->redaction->entityRelationMapper->findSkippedEntityValuesForFile($fileId),
+			$this->redaction->entityRelationMapper->findEntityIdsByValueForFile($fileId),
+			$this->groundsByValue(fileId: $fileId),
+		];
+	}//end storedRowsFor()
+
+	/**
+	 * Scope-local placeholder numbering (Decision 1 + 3): per document by
+	 * first appearance, or per dossier from the whole folder's stored rows,
+	 * so the same person is the same number across the dossier.
+	 *
+	 * @param DocumentAnonymisationRequest $request The anonymisation request.
+	 *
+	 * @return PlaceholderIdTranslator
+	 */
+	private function translatorFor(DocumentAnonymisationRequest $request): PlaceholderIdTranslator {
+		if ($request->options->scope === 'dossier') {
+			return $this->recomputeFileTranslator(node: $request->node, fileKey: $request->options->fileKey);
+		}
+
+		return PlaceholderIdTranslator::perDocument();
+	}//end translatorFor()
 
 	/**
 	 * Verify the written copy against every redacted value and keep the verdict.
@@ -1727,24 +1748,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function anonymizeSanitizableDocument(DocumentReplacement $job): File {
-		try {
-			$result = $this->redaction->sanitizer->sanitize($job->node->getId(), $job->metadataMask());
-		} catch (SanitizationException $e) {
-			if ($e->getReason() === SanitizationException::REASON_ENCRYPTED) {
-				// Caller-correctable: cannot anonymise an encrypted document.
-				throw new Exception('Cannot anonymise an encrypted document', 0, $e);
-			}
-
-			$this->logger->error(
-				message: '[DocumentProcessingHandler] Office document sanitisation failed: ' . $e->getReason(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'reason' => $e->getReason(),
-				]
-			);
-			throw new Exception('Document sanitisation failed', 0, $e);
-		}//end try
+		$result = $this->sanitized(job: $job);
 
 		$this->lastSanitization = $result->report;
 		$this->markStepRan(step: $this->sanitiserStep(node: $job->node));
@@ -1759,6 +1763,47 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $this->replaceWordsInOfficeContainer(job: $job->withSanitizedSource(path: $result->path));
 	}//end anonymizeSanitizableDocument()
+
+	/**
+	 * The job's document sanitised to a temp file.
+	 *
+	 * @param DocumentReplacement $job The replacement job.
+	 *
+	 * @return SanitizationResult
+	 *
+	 * @throws Exception When the document is encrypted or sanitisation fails.
+	 */
+	private function sanitized(DocumentReplacement $job): SanitizationResult {
+		try {
+			return $this->redaction->sanitizer->sanitize($job->node->getId(), $job->metadataMask());
+		} catch (SanitizationException $e) {
+			throw $this->sanitisationFailure(exception: $e);
+		}
+	}//end sanitized()
+
+	/**
+	 * The exception to throw for a failed sanitisation; a failure the caller cannot correct is logged.
+	 *
+	 * @param SanitizationException $exception The sanitiser's exception.
+	 *
+	 * @return Exception
+	 */
+	private function sanitisationFailure(SanitizationException $exception): Exception {
+		if ($exception->getReason() === SanitizationException::REASON_ENCRYPTED) {
+			// Caller-correctable: cannot anonymise an encrypted document.
+			return new Exception('Cannot anonymise an encrypted document', 0, $exception);
+		}
+
+		$this->logger->error(
+			message: '[DocumentProcessingHandler] Office document sanitisation failed: ' . $exception->getReason(),
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'reason' => $exception->getReason(),
+			]
+		);
+		return new Exception('Document sanitisation failed', 0, $exception);
+	}//end sanitisationFailure()
 
 	/**
 	 * The sanitiser step of an Office document: DOCX by its MIME type, else ODT.
@@ -1816,27 +1861,11 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function replaceWordsInOfficeContainer(DocumentReplacement $job): File {
-		$sanitizedSourcePath = (string)$job->sanitizedSourcePath();
-		$zip = new ZipArchive();
-		if ($zip->open($sanitizedSourcePath) !== true) {
-			throw new Exception('Failed to open sanitised Office container');
-		}
-
-		// ODT text content lives in content.xml; styles/headers may also carry
-		// visible text. A spreadsheet's text is in its shared strings and, as
-		// inline strings, in its sheets; a presentation's is in its slides.
-		// Apply replacements to the text-bearing parts.
-		self::replaceInContainerParts(zip: $zip, replacements: $job->replacements);
-		$zip->close();
+		self::rewriteContainer(job: $job);
 
 		$this->removeExistingOutput(job: $job);
 
-		$outputStream = fopen($sanitizedSourcePath, 'r');
-		if ($outputStream === false) {
-			throw new Exception('Failed to read sanitised Office container');
-		}
-
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: $outputStream);
+		$newFile = self::writeContainerCopy(job: $job);
 
 		$this->logger->info(
 			message: '[DocumentProcessingHandler] Office container anonymised',
@@ -1850,6 +1879,48 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $newFile;
 	}//end replaceWordsInOfficeContainer()
+
+	/**
+	 * Apply the replacements to the sanitised container in place.
+	 *
+	 * ODT text content lives in content.xml; styles/headers may also carry
+	 * visible text. A spreadsheet's text is in its shared strings and, as
+	 * inline strings, in its sheets; a presentation's is in its slides.
+	 * Apply replacements to the text-bearing parts.
+	 *
+	 * @param DocumentReplacement $job The replacement job, with its sanitised source.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the container cannot be opened.
+	 */
+	private static function rewriteContainer(DocumentReplacement $job): void {
+		$zip = new ZipArchive();
+		if ($zip->open((string)$job->sanitizedSourcePath()) !== true) {
+			throw new Exception('Failed to open sanitised Office container');
+		}
+
+		self::replaceInContainerParts(zip: $zip, replacements: $job->replacements);
+		$zip->close();
+	}//end rewriteContainer()
+
+	/**
+	 * Write the rewritten container next to the source, as the job's output.
+	 *
+	 * @param DocumentReplacement $job The replacement job, with its rewritten sanitised source.
+	 *
+	 * @return File The new file.
+	 *
+	 * @throws Exception When the container cannot be read.
+	 */
+	private static function writeContainerCopy(DocumentReplacement $job): File {
+		$outputStream = fopen((string)$job->sanitizedSourcePath(), 'r');
+		if ($outputStream === false) {
+			throw new Exception('Failed to read sanitised Office container');
+		}
+
+		return $job->node->getParent()->newFile(path: $job->outputName, content: $outputStream);
+	}//end writeContainerCopy()
 
 	/**
 	 * Apply a substitution map, case-insensitively, to every text-bearing part of an open container.

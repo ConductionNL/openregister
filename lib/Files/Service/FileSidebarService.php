@@ -228,19 +228,33 @@ class FileSidebarService {
 
 		$results = [];
 		foreach ($this->findSchemas(schemaIds: $schemaIds) as $schema) {
-			// Only a schema with a file property can reference the file: the others are
-			// not read at all (each table cost a probe and a query over every column).
-			$fileColumns = self::fileColumns(schema: $schema);
-			if ($fileColumns === []) {
-				continue;
-			}
-
-			$table = new FileSidebarTable(register: $register, schema: $schema);
-			array_push($results, ...$this->objectsInTable(table: $table, fileId: $fileId, fileColumns: $fileColumns));
+			array_push($results, ...$this->objectsInSchema(register: $register, schema: $schema, fileId: $fileId));
 		}
 
 		return $results;
 	}//end objectsInRegister()
+
+	/**
+	 * The objects in one schema's magic table that reference the file.
+	 *
+	 * Only a schema with a file property can reference the file: the others are
+	 * not read at all (each table cost a probe and a query over every column).
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 * @param int      $fileId   The file ID to search for.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function objectsInSchema(Register $register, Schema $schema, int $fileId): array {
+		$fileColumns = self::fileColumns(schema: $schema);
+		if ($fileColumns === []) {
+			return [];
+		}
+
+		$table = new FileSidebarTable(register: $register, schema: $schema);
+		return $this->objectsInTable(table: $table, fileId: $fileId, fileColumns: $fileColumns);
+	}//end objectsInSchema()
 
 	/**
 	 * The register's schemas in one read, falling back to one read per id when that fails.
@@ -269,22 +283,43 @@ class FileSidebarService {
 	private static function fileColumns(Schema $schema): array {
 		$columns = [];
 		foreach (($schema->getProperties() ?? []) as $name => $config) {
-			if (is_array($config) === false) {
-				continue;
-			}
-
-			$type = ($config['type'] ?? '');
-			if ($type === 'file' || ($type === 'array' && (($config['items']['type'] ?? '') === 'file'))) {
-				// The magic mapper's column name for a property: camelCase to snake_case.
-				$column = strtolower((string)preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', (string)$name));
-				$column = (string)preg_replace('/[^a-z0-9_]/', '_', $column);
-				$columns[] = rtrim((string)preg_replace('/_+/', '_', $column), '_');
+			if (self::isFileProperty(config: $config) === true) {
+				$columns[] = self::columnName(property: (string)$name);
 				$columns[] = (string)$name;
 			}
 		}
 
 		return array_values(array_unique($columns));
 	}//end fileColumns()
+
+	/**
+	 * Whether a property config is a file property: `file`, or an array of `file`.
+	 *
+	 * @param mixed $config The property config.
+	 *
+	 * @return bool
+	 */
+	private static function isFileProperty(mixed $config): bool {
+		if (is_array($config) === false) {
+			return false;
+		}
+
+		$type = ($config['type'] ?? '');
+		return $type === 'file' || ($type === 'array' && (($config['items']['type'] ?? '') === 'file'));
+	}//end isFileProperty()
+
+	/**
+	 * The magic mapper's column name for a property: camelCase to snake_case.
+	 *
+	 * @param string $property The property name.
+	 *
+	 * @return string
+	 */
+	private static function columnName(string $property): string {
+		$column = strtolower((string)preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $property));
+		$column = (string)preg_replace('/[^a-z0-9_]/', '_', $column);
+		return rtrim((string)preg_replace('/_+/', '_', $column), '_');
+	}//end columnName()
 
 	/**
 	 * The schema with the given id, or null when it cannot be found.
@@ -398,11 +433,8 @@ class FileSidebarService {
 		// table prefix. A schema manager reached through getInner() (not OCP API) was asked for
 		// the unprefixed name, found no such table and answered no columns, so no table was
 		// ever searched. An empty table cannot reference the file, so it needs no columns.
-		$qb = $this->db->getQueryBuilder();
-		$result = $qb->select('*')->from($tableName)->setMaxResults(1)->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-		if (is_array($row) === false) {
+		$row = $this->firstRow(tableName: $tableName);
+		if ($row === null) {
 			return [];
 		}
 
@@ -415,6 +447,25 @@ class FileSidebarService {
 
 		return $searchColumns;
 	}//end searchableColumns()
+
+	/**
+	 * The first row of a table, or null when the table is empty.
+	 *
+	 * @param string $tableName The magic table name (without prefix).
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function firstRow(string $tableName): ?array {
+		$qb = $this->db->getQueryBuilder();
+		$result = $qb->select('*')->from($tableName)->setMaxResults(1)->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		return $row;
+	}//end firstRow()
 
 	/**
 	 * A query that searches for the file ID as a string value in any of the data columns.
@@ -513,19 +564,44 @@ class FileSidebarService {
 			return ['fileId' => $fileId] + self::NOT_EXTRACTED;
 		}
 
-		// Extraction timestamp from the chunk mapper, then the file's entity relations.
+		$status = $this->completedStatus(fileId: $fileId, chunkCount: $chunkCount);
+
+		return $this->withArchive(status: self::withCeiling(status: $status, chunks: $chunks), chunks: $chunks);
+	}//end getExtractionStatus()
+
+	/**
+	 * The status of an extracted file: the extraction timestamp from the chunk mapper, then the
+	 * file's entity relations, their types, the risk level and whether any is anonymized.
+	 *
+	 * @param int $fileId     The Nextcloud file ID.
+	 * @param int $chunkCount The number of the file's chunks.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function completedStatus(int $fileId, int $chunkCount): array {
 		$extractedAt     = $this->extractedAt(fileId: $fileId);
 		$entityRelations = $this->entityRelationMapper->findByFileId($fileId);
 		$entities        = $this->entitiesByType(entityRelations: $entityRelations);
 
-		$status = [
+		return [
 			'fileId' => $fileId, 'extractionStatus' => 'completed', 'chunkCount' => $chunkCount, 'entityCount' => count($entityRelations),
 			'riskLevel' => $this->riskLevelService->getRiskLevel($fileId), 'extractedAt' => $extractedAt, 'entities' => $entities,
 			'anonymized' => $this->anyAnonymized(entityRelations: $entityRelations), 'anonymizedAt' => null, 'anonymizedFileId' => null,
 		];
+	}//end completedStatus()
 
-		// A file above the extraction ceiling has its metadata chunk only: found
-		// by name and metadata, its content never read (REQ-LFH-001).
+	/**
+	 * The status with textSearched set: a file above the extraction ceiling has its metadata
+	 * chunk only, found by name and metadata, its content never read (REQ-LFH-001).
+	 *
+	 * @param array<string, mixed> $status The extraction status so far.
+	 * @param array<int, mixed>    $chunks The file's chunks.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
+	 */
+	private static function withCeiling(array $status, array $chunks): array {
 		$status['textSearched'] = true;
 		$ceiling = TextSearchedMarker::skippedCeiling(chunks: $chunks);
 		if ($ceiling !== null) {
@@ -534,17 +610,31 @@ class FileSidebarService {
 			$status['ceilingBytes'] = $ceiling;
 		}
 
+		return $status;
+	}//end withCeiling()
+
+	/**
+	 * The status with the archive report, if the file is an archive: an archive any member
+	 * of which was not read is only partly indexed (REQ-AMS-003).
+	 *
+	 * @param array<string, mixed> $status The extraction status so far.
+	 * @param array<int, mixed>    $chunks The file's chunks.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withArchive(array $status, array $chunks): array {
 		$archive = $this->archiveReport(chunks: $chunks);
-		if ($archive !== null) {
-			// An archive any member of which was not read is only partly indexed (REQ-AMS-003).
-			$status['archive'] = $archive;
-			if (($archive['status'] ?? 'complete') !== 'complete') {
-				$status['extractionStatus'] = 'partial';
-			}
+		if ($archive === null) {
+			return $status;
+		}
+
+		$status['archive'] = $archive;
+		if (($archive['status'] ?? 'complete') !== 'complete') {
+			$status['extractionStatus'] = 'partial';
 		}
 
 		return $status;
-	}//end getExtractionStatus()
+	}//end withArchive()
 
 	/**
 	 * The archive report an archive's metadata chunk keeps, if the file is one.
@@ -594,6 +684,22 @@ class FileSidebarService {
 	 * @return array<int, array{type: string, count: int}>
 	 */
 	private function entitiesByType(array $entityRelations): array {
+		$entities = [];
+		foreach ($this->entityTypeCounts(entityRelations: $entityRelations) as $type => $count) {
+			$entities[] = ['type' => $type, 'count' => $count];
+		}
+
+		return $entities;
+	}//end entitiesByType()
+
+	/**
+	 * The number of the file's entities per GDPR entity type; a relation whose entity is gone is skipped.
+	 *
+	 * @param array $entityRelations The file's entity relations.
+	 *
+	 * @return array<string, int>
+	 */
+	private function entityTypeCounts(array $entityRelations): array {
 		$entityTypeCounts = [];
 		foreach ($entityRelations as $relation) {
 			// Look up entity type from GdprEntity.
@@ -606,13 +712,8 @@ class FileSidebarService {
 			}
 		}
 
-		$entities = [];
-		foreach ($entityTypeCounts as $type => $count) {
-			$entities[] = ['type' => $type, 'count' => $count];
-		}
-
-		return $entities;
-	}//end entitiesByType()
+		return $entityTypeCounts;
+	}//end entityTypeCounts()
 
 	/**
 	 * Whether any of the file's entity relations is anonymized.
