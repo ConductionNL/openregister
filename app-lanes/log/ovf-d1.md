@@ -47,3 +47,4 @@
 - 2026-12-13T09:35:49Z ovf-d1 HALTED (Ruben 13 Dec halt: no unpushed work, no leases held) [skip ci]
 - 2026-12-13T11:35:53Z ovf-d1 HALTED (run fired again under halt: no unpushed work, no leases held) [skip ci]
 - 2026-12-13T13:20:56Z ovf-d1 (pool cx-6) CHECK: pw-local-4 pipelinq quote items all merged earlier (#5069, #5126, #5127); portaliq already on nextcloud-vue ^2.312.0-dev.126 (carries #3554), so its bump note is settled. No new item this slot. [skip ci]
+- 2026-12-13T13:36:07Z ovf-d1 HALTED (dany routine fired under halt: no unpushed work; leases pool-ovf-d1 and lp-issues-1 belong to pool worker cx-7, left untouched) [skip ci]
