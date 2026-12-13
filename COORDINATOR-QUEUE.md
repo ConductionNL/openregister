@@ -16853,3 +16853,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:06:36Z b-thematiq (cloud builder thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:07:33Z or-unit-U05 frontend: PR 15690 files src/modals/organisation/organisationRights.js src/dialogs/recordImport/RecordImportDialog.vue src/components/object-relations/RelationsTab.vue javascript complexity>5 1.801% -> 1.702%, vue 0.787% -> 0.681% (pool cx-6) [skip ci]
+- 2026-12-13T21:06:53Z cloud-or-reviewer-0+4 (cloud openregister reviewer lanes 0 and 4, acct5, routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
