@@ -44,3 +44,4 @@
 - 2026-12-13T13:49:01Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
 - 2026-12-13T17:48:42Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
 - 2026-12-13T18:48:43Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
+- 2026-12-13T21:48:47Z HALTED cov-unit-d3 per APP-LANE-START HALT (13 Dec): no unpushed work, no lease held [skip ci]
