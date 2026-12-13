@@ -1,1 +1,1 @@
-2026-12-13T21:57:21Z stackiq main code change past 8d0aac42 on the object create/read path (8d0aac42 and d8686a4f since baf0ad6 touch maintenance windows and the environment feed only; checked by cx-4)
+2026-12-13T23:58:15Z stackiq main code change past b5f4a216 on the object create/read path (8d0aac42..b5f4a216 is #2715: @spec docblock paths only; checked by cx-2)
