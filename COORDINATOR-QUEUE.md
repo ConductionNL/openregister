@@ -16541,3 +16541,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:35:07Z or-unit-unit-lane-u02-size-other size-other: PR 15633 files NotificationContentValidator, PdfTextReplacer, WooComplianceReport; lines in units >15 358 -> 0 (pool cx-7) [skip ci]
 - 2026-12-13T19:36:07Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:36Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T19:36:35Z CORRECTION (pool cx-7) WITHDRAW MERGE PLEASE keepiq#2179 #2180 #2181 #2182: superseded by keepiq#2165 (rubenvdlinde, merged 19:11Z), which built portal-handover 1.1/3.3/3.5 and handover-receipt-and-status 1.1 on main (same NOT_BACKED_UP decision). All four closed as duplicates. shillinq#3876 MERGE PLEASE stands (mergeable, CI clean). [skip ci]
