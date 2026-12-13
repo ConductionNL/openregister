@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,6 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Archival\ObjectTrailRedaction
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Archival\AnonymisationAuthority
  * @uses \OCA\OpenRegister\Service\Archival\AnonymisationPlan
@@ -95,10 +97,12 @@ class ObjectTrailRedactionTest extends TestCase {
 
 		(new ObjectTrailRedaction($store, $chain, $this->createMock(LoggerInterface::class)))->redactTrail(
 			object: self::report(),
-			profile: 'expiry.anonymised',
-			keep: ['reference', 'id'],
-			after: ['id' => 'u-7', 'reference' => 'M-2026-001', 'naam' => null, 'bsn' => null],
-			job: 'expiry-sweep'
+			redaction: new TrailRedactionRequest(
+				profile: 'expiry.anonymised',
+				keep: ['reference', 'id'],
+				after: ['id' => 'u-7', 'reference' => 'M-2026-001', 'naam' => null, 'bsn' => null],
+				job: 'expiry-sweep'
+			)
 		);
 
 		$marker = AuditDiffRedactionTarget::REDACTED;
@@ -132,10 +136,12 @@ class ObjectTrailRedactionTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		(new ObjectTrailRedaction($store, $chain, $this->createMock(LoggerInterface::class)))->redactTrail(
 			object: self::report(),
-			profile: 'expiry.anonymised',
-			keep: ['reference', 'id'],
-			after: ['id' => 'u-7', 'reference' => 'M-2026-001'],
-			job: 'expiry-sweep'
+			redaction: new TrailRedactionRequest(
+				profile: 'expiry.anonymised',
+				keep: ['reference', 'id'],
+				after: ['id' => 'u-7', 'reference' => 'M-2026-001'],
+				job: 'expiry-sweep'
+			)
 		);
 	}//end testARemovedValueUnderAKeptPropertyRefusesAndRewritesNothing()
 
@@ -151,8 +157,7 @@ class ObjectTrailRedactionTest extends TestCase {
 
 		(new ObjectTrailRedaction($store, $this->createMock(AuditResealInterface::class), $this->createMock(LoggerInterface::class)))->redactTrail(
 			object: self::report(),
-			profile: 'expiry.anonymised',
-			keep: ['reference', 'id']
+			redaction: new TrailRedactionRequest(profile: 'expiry.anonymised', keep: ['reference', 'id'])
 		);
 		$this->addToAssertionCount(1);
 	}//end testNothingToRedactRecordsNoAct()

@@ -67,6 +67,35 @@ class LeanEntryComparisonTest extends TestCase {
 	}//end testListAndSearchAnswerTheSame()
 
 	/**
+	 * The consumer sees the same objects on every route, and the lean route really serves them.
+	 *
+	 * An entry point that loses the consumer's credential falls back to the normal stack as anonymous and
+	 * answers a 200 with no results: same status and keys, wrong data. So the schema must hold objects the
+	 * consumer can read, the counts and totals must match the unversioned and the v1 route, and the lean
+	 * route must name itself in `X-OpenRegister-Entry`.
+	 *
+	 * @return void
+	 */
+	public function testConsumerSeesTheSameObjectsOnTheLeanPath(): void {
+		$unversioned = $this->send(
+			method: 'GET',
+			url: $this->base() . '/index.php/apps/openregister/api/objects' . $this->collection() . '?_limit=5'
+		);
+		$v1          = $this->send(method: 'GET', url: $this->v1Url(tail: $this->collection() . '?_limit=5'));
+		$v2          = $this->send(method: 'GET', url: $this->v2Url(tail: $this->collection() . '?_limit=5'));
+
+		$expected = json_decode($v1['body'], true);
+		$this->assertNotEmpty($expected['results'] ?? [], 'seed objects the consumer can read');
+		foreach (['unversioned' => $unversioned, 'v2' => $v2] as $route => $answer) {
+			$data = json_decode($answer['body'], true);
+			$this->assertSame(count($expected['results']), count($data['results'] ?? []), $route . ': result count');
+			$this->assertSame($expected['total'] ?? null, $data['total'] ?? null, $route . ': total');
+		}
+
+		$this->assertStringStartsWith('lean', $v2['headers']['x-openregister-entry'] ?? '', 'v2 is served by lean.php');
+	}//end testConsumerSeesTheSameObjectsOnTheLeanPath()
+
+	/**
 	 * Show of an existing and of a missing object answers the same on both entry points.
 	 *
 	 * @return void
@@ -149,6 +178,8 @@ class LeanEntryComparisonTest extends TestCase {
 
 		if ($body !== null) {
 			$headers[] = 'Content-Type: application/json';
+			// A JWT write passes Nextcloud's CSRF check only as an OCS request, on both entry points.
+			$headers[] = 'OCS-APIRequest: true';
 		}
 
 		$received = [];

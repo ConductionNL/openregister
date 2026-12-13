@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
 use OCA\OpenRegister\Service\Flow\FlowProgressService;
+use OCA\OpenRegister\Service\Flow\FlowProgressSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowProgressService
  * @covers \OCA\OpenRegister\Service\Flow\FlowProgressTaskReads
+ * @covers \OCA\OpenRegister\Service\Flow\FlowProgressSources
+ * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
  * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
@@ -48,7 +51,6 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TaskInboxFilter
  * @uses \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
@@ -68,7 +70,10 @@ class FlowProgressServiceTest extends TestCase {
 	}
 
 	private function service(): FlowProgressService {
-		return new FlowProgressService(runs: $this->runs, steps: $this->steps, tasks: $this->tasks, temporal: new TaskTemporalProjection());
+		return new FlowProgressService(
+			sources: new FlowProgressSources(runs: $this->runs, steps: $this->steps, tasks: $this->tasks),
+			temporal: new TaskTemporalProjection()
+		);
 	}
 
 	private function permitFlow(string $uuid = 'flow-1', string $name = 'Permit'): Flow {
@@ -87,7 +92,11 @@ class FlowProgressServiceTest extends TestCase {
 	}
 
 	private static function period(): FlowProgressPeriod {
-		return new FlowProgressPeriod(from: '2026-08-01T00:00:00+00:00', to: '2026-10-30T00:00:00+00:00', now: new DateTime('2026-10-30T00:00:00+00:00'));
+		return new FlowProgressPeriod(
+			from: '2026-08-01T00:00:00+00:00',
+			to: '2026-10-30T00:00:00+00:00',
+			now: new DateTime('2026-10-30T00:00:00+00:00')
+		);
 	}
 
 	/**
@@ -115,11 +124,11 @@ class FlowProgressServiceTest extends TestCase {
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&overdue=true&isTerminal=false', $legal['tasksHref']);
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=false', $legal['openTasksHref']);
 		$this->assertSame('/api/flow-tasks?scope=all&flow=flow-1&node=legal-review&isTerminal=true', $legal['doneTasksHref']);
+		$this->assertSame([3, 3600.0], [$intake['done'], $intake['averageTaskSeconds']]);
 		$this->assertSame(
 			['nodeId', 'name', 'type', 'kind', 'open', 'done', 'overdue', 'averageTaskSeconds', 'executions', 'failed', 'averageDurationMs', 'tasksHref', 'openTasksHref', 'doneTasksHref'],
-			array_keys($legal)
+			array_keys($intake)
 		);
-		$this->assertSame([3, 3600.0], [$intake['done'], $intake['averageTaskSeconds']]);
 		$this->assertSame(['Notify applicant', 'automatic', 1, 0, 120.0], [$notify['name'], $notify['kind'], $notify['executions'], $notify['failed'], $notify['averageDurationMs']]);
 	}
 

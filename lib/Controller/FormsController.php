@@ -177,6 +177,9 @@ class FormsController extends Controller {
 	 * @return JSONResponse 200 with the findings, 404 when the schema does not exist.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: the destination schema is found with _rbac and _multitenancy on (404 otherwise); the answer is
+	 *   mapping findings against that schema's definition, no object data.
 	 */
 	#[NoAdminRequired]
 	public function validate(): JSONResponse {

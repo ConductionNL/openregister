@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(UploadScanUnavailable::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UploadCaller::class)]
 final class ChunkedUploadControllerTailTest extends TestCase {
 
 	private ChunkedUploadService&MockObject $uploads;

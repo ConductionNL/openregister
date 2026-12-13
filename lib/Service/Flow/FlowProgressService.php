@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
-use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 
 /**
@@ -60,28 +57,30 @@ class FlowProgressService {
 	private const TASKS_ROUTE = '/api/flow-tasks';
 
 	/**
+	 * The inbox reads task counts use.
+	 *
+	 * @var FlowProgressTaskReads
+	 */
+	private readonly FlowProgressTaskReads $taskReads;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface $runs     Run counts by status and completed run starts.
-	 * @param FlowRunStepMapperInterface $steps    Node executions and last finishes.
-	 * @param TaskMapper             $tasks    Open, overdue and finished tasks.
-	 * @param TaskTemporalProjection $temporal  The one clock overdue is read against.
-	 * @param FlowProgressTaskReads  $taskReads The inbox reads task counts use.
+	 * @param FlowProgressSources    $sources  The run, step and task mappers.
+	 * @param TaskTemporalProjection $temporal The one clock overdue is read against.
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $runs,
-		private readonly FlowRunStepMapperInterface $steps,
-		private readonly TaskMapper $tasks,
+		private readonly FlowProgressSources $sources,
 		private readonly TaskTemporalProjection $temporal,
-		private readonly FlowProgressTaskReads $taskReads = new FlowProgressTaskReads(),
 	) {
+		$this->taskReads = new FlowProgressTaskReads();
 	}//end __construct()
 
 	/**
 	 * The progress of one flow over a window.
 	 *
 	 * @param Flow               $flow   The flow, already read with the caller's access.
-	 * @param FlowProgressPeriod $period Count from its first up to its last moment.
+	 * @param FlowProgressPeriod $period The window counted over.
 	 *
 	 * @return array<string, mixed> The runs, the run duration and one row per step.
 	 *
@@ -91,18 +90,20 @@ class FlowProgressService {
 		$flowId = (string)$flow->getUuid();
 		$organisation = (string)$flow->getOrganisation();
 		$now = $this->temporal->now();
+		[$from, $to] = [$period->from, $period->to];
+		$tasks = $this->sources->tasks;
 
-		$byStatus = ($this->runs->countByStatusInWindow(flowIds: [$flowId], organisation: $organisation, from: $period->from, to: $period->to)[$flowId] ?? []);
+		$byStatus = ($this->sources->runs->countByStatusInWindow(flowIds: [$flowId], organisation: $organisation, from: $from, to: $to)[$flowId] ?? []);
 		$counts = [
-			'open' => $this->tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: null), organisation: $organisation),
-			'overdue' => $this->tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: $now), organisation: $organisation),
-			'finished' => $this->tasks->finishedByNodeInWindow(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to),
-			'executions' => $this->steps->aggregatesByNode(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to),
+			'open' => $tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: null), organisation: $organisation),
+			'overdue' => $tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: $now), organisation: $organisation),
+			'finished' => $tasks->finishedByNodeInWindow(flowId: $flowId, organisation: $organisation, from: $from, to: $to),
+			'executions' => $this->sources->steps->aggregatesByNode(flowId: $flowId, organisation: $organisation, from: $from, to: $to),
 		];
 
 		return [
 			'flow' => $flowId,
-			'window' => ['from' => $period->from->format(DateTime::ATOM), 'to' => $period->to->format(DateTime::ATOM)],
+			'window' => ['from' => $from->format(DateTime::ATOM), 'to' => $to->format(DateTime::ATOM)],
 			'runs' => ['total' => array_sum($byStatus), 'byStatus' => $byStatus],
 			'duration' => $this->runDuration(flow: $flow, period: $period),
 			'steps' => $this->stepRows(flow: $flow, counts: $counts),
@@ -113,7 +114,7 @@ class FlowProgressService {
 	 * Per-flow totals for a page of flows: runs by status, open and overdue tasks.
 	 *
 	 * @param array<int, Flow>   $flows  The flows, already listed with the caller's access.
-	 * @param FlowProgressPeriod $period Count from its first up to its last moment.
+	 * @param FlowProgressPeriod $period The window counted over.
 	 *
 	 * @return array<int, array<string, mixed>> One entry per flow, in the given order.
 	 *
@@ -126,13 +127,13 @@ class FlowProgressService {
 
 		$flowIds = array_map(static fn (Flow $flow): string => (string)$flow->getUuid(), $flows);
 		$organisation = (string)$flows[0]->getOrganisation();
-		$byStatus = $this->runs->countByStatusInWindow(flowIds: $flowIds, organisation: $organisation, from: $period->from, to: $period->to);
-		$open = $this->tasks->countInboxByFlow(
+		$byStatus = $this->sources->runs->countByStatusInWindow(flowIds: $flowIds, organisation: $organisation, from: $period->from, to: $period->to);
+		$open = $this->sources->tasks->countInboxByFlow(
 			criteria: $this->taskReads->openTasks(flowId: null, overdueAt: null),
 			flowIds: $flowIds,
 			organisation: $organisation
 		);
-		$overdue = $this->tasks->countInboxByFlow(
+		$overdue = $this->sources->tasks->countInboxByFlow(
 			criteria: $this->taskReads->openTasks(flowId: null, overdueAt: $this->temporal->now()),
 			flowIds: $flowIds,
 			organisation: $organisation
@@ -158,14 +159,16 @@ class FlowProgressService {
 	 * the last step's finish. A completed run without step rows (pruned by
 	 * retention) is counted as unknown, never averaged as zero.
 	 *
-	 * @param Flow               $flow   The flow, in its organisation.
-	 * @param FlowProgressPeriod $period The window's first and last moment.
+	 * @param Flow               $flow   The flow.
+	 * @param FlowProgressPeriod $period The window counted over.
 	 *
 	 * @return array{averageSeconds: float|null, measured: int, durationUnknown: int}
 	 */
 	private function runDuration(Flow $flow, FlowProgressPeriod $period): array {
-		$starts = $this->runs->completedRunStartsInWindow(flowId: (string)$flow->getUuid(), organisation: (string)$flow->getOrganisation(), from: $period->from, to: $period->to);
-		$finishes = $this->steps->lastFinishedByRun(flowId: (string)$flow->getUuid(), organisation: (string)$flow->getOrganisation(), from: $period->from, to: $period->to);
+		$flowId = (string)$flow->getUuid();
+		$organisation = (string)$flow->getOrganisation();
+		$starts = $this->sources->runs->completedRunStartsInWindow(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to);
+		$finishes = $this->sources->steps->lastFinishedByRun(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to);
 
 		$seconds = 0;
 		$measured = 0;
@@ -210,7 +213,8 @@ class FlowProgressService {
 
 		$rows = [];
 		foreach ($nodes as $nodeId => $node) {
-			$rows[] = $this->stepRow(node: (['id' => (string)$nodeId, 'flow' => (string)$flow->getUuid()] + $node), counts: $counts);
+			$node['id'] = (string)$nodeId;
+			$rows[] = $this->stepRow(node: $node, counts: $counts) + $this->stepLinks(flowId: (string)$flow->getUuid(), nodeId: $node['id']);
 		}
 
 		return $rows;
@@ -248,10 +252,10 @@ class FlowProgressService {
 	}//end definedNodes()
 
 	/**
-	 * One step's numbers and the inbox links behind its task counts.
+	 * One step's numbers; {@see stepLinks()} adds the inbox links behind its task counts.
 	 *
-	 * @param array{id: string, flow: string, name: string, type: ?string} $node   The node, its flow, display name and type.
-	 * @param array<string, array<string, mixed>>                         $counts The aggregates.
+	 * @param array{id: string, name: string, type: ?string} $node   The node's id, display name and type.
+	 * @param array<string, array<string, mixed>>            $counts The aggregates.
 	 *
 	 * @return array<string, mixed> The row.
 	 */
@@ -279,35 +283,35 @@ class FlowProgressService {
 			'executions' => (int)$executions['executions'],
 			'failed' => (int)$executions['failed'],
 			'averageDurationMs' => $executions['averageMs'],
-		] + self::taskLinks(flowId: $node['flow'], nodeId: $nodeId);
+		];
 	}//end stepRow()
 
 	/**
-	 * The inbox links behind one step's overdue, open and done task counts.
+	 * The task inbox links behind one step's overdue, open and done counts.
 	 *
 	 * @param string $flowId The flow.
 	 * @param string $nodeId The node.
 	 *
-	 * @return array{tasksHref: string, openTasksHref: string, doneTasksHref: string}
+	 * @return array{tasksHref: string, openTasksHref: string, doneTasksHref: string} The links.
 	 */
-	private static function taskLinks(string $flowId, string $nodeId): array {
+	private function stepLinks(string $flowId, string $nodeId): array {
 		$step = ['scope' => TaskInboxCriteria::SCOPE_ALL, 'flow' => $flowId, 'node' => $nodeId];
 
 		return [
-			'tasksHref' => self::tasksHref(query: array_merge($step, ['overdue' => 'true', 'isTerminal' => 'false'])),
-			'openTasksHref' => self::tasksHref(query: array_merge($step, ['isTerminal' => 'false'])),
-			'doneTasksHref' => self::tasksHref(query: array_merge($step, ['isTerminal' => 'true'])),
+			'tasksHref' => $this->tasksHref(query: array_merge($step, ['overdue' => 'true', 'isTerminal' => 'false'])),
+			'openTasksHref' => $this->tasksHref(query: array_merge($step, ['isTerminal' => 'false'])),
+			'doneTasksHref' => $this->tasksHref(query: array_merge($step, ['isTerminal' => 'true'])),
 		];
-	}//end taskLinks()
+	}//end stepLinks()
 
 	/**
 	 * The task inbox link for one step's tasks.
 	 *
-	 * @param array<string, string> $query The step and the inbox filters.
+	 * @param array<string, string> $query The inbox scope, flow, node and filters.
 	 *
 	 * @return string The link, relative to the app's base.
 	 */
-	private static function tasksHref(array $query): string {
+	private function tasksHref(array $query): string {
 		return self::TASKS_ROUTE . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 	}//end tasksHref()
 }//end class

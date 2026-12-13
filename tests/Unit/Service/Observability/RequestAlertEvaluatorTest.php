@@ -286,6 +286,28 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		$this->assertSame(['minutes' => 1, 'requests' => 0, 'errors' => 0, 'averageMs' => null], $this->evaluator()->lastWindow());
 	}//end testAWindowWithoutTimedRequestsHasNoAverage()
 
+	public function testAnUnreadableSnapshotIsTreatedAsTheFirstRun(): void {
+		$this->config = ['error_rate_alert_percent' => '5', 'request_alert_snapshot' => 'not json'];
+		$this->traffic(requests: 100, errors: 50);
+		$this->assertNull($this->evaluator()->lastWindow());
+		$this->assertSame(['errorRateExceeded' => false, 'responseTimeExceeded' => false], $this->evaluator()->evaluate());
+		$this->assertSame([], $this->sent);
+
+		$this->config['request_alert_snapshot'] = (string) json_encode(
+			[
+				'at' => $this->now, 'requests' => 100, 'errors' => 50, 'sumMs' => 1000,
+				'buckets' => 'gone', 'errorRateExceeded' => 'yes', 'lastWindow' => ['averageMs' => '7'],
+			]
+		);
+		$this->assertSame(['minutes' => 0, 'requests' => 0, 'errors' => 0, 'averageMs' => null], $this->evaluator()->lastWindow());
+		$this->assertSame(['errorRateExceeded' => false, 'responseTimeExceeded' => false], $this->evaluator()->outcomes());
+		$this->now += 60;
+		$this->traffic(requests: 110, errors: 60);
+		$this->assertSame(['errorRateExceeded' => true, 'responseTimeExceeded' => false], $this->evaluator()->evaluate());
+		// The unreadable buckets counted as zero, so every timed request now is in the window.
+		$this->assertSame(['minutes' => 1, 'requests' => 10, 'errors' => 10, 'averageMs' => 1], $this->evaluator()->lastWindow());
+	}//end testAnUnreadableSnapshotIsTreatedAsTheFirstRun()
+
 	public function testPercentileMs(): void {
 		$this->assertNull(RequestAlertEvaluator::percentileMs(buckets: []));
 		$this->assertSame(9.5, RequestAlertEvaluator::percentileMs(buckets: ['10' => 10]));
