@@ -190,11 +190,7 @@ export default {
 		async load() {
 			this.loading = true
 			this.error = false
-			const id = encodeURIComponent(String(this.registerId))
-			const [model, layout] = await Promise.allSettled([
-				axios.get(generateUrl(`/apps/openregister/api/v1/registers/${id}/model`)),
-				axios.get(generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`)),
-			])
+			const [model, layout] = await this.fetchModelAndLayout()
 
 			if (model.status === 'fulfilled') {
 				this.model = model.value.data
@@ -204,6 +200,20 @@ export default {
 
 			this.positions = layout.status === 'fulfilled' ? parsePositions(layout.value.data?.value) : {}
 			this.loading = false
+		},
+
+		/**
+		 * Ask for the register's model and its saved layout at the same time; either may fail.
+		 *
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @return {Promise<Array<object>>} The settled model and layout requests.
+		 */
+		fetchModelAndLayout() {
+			const id = encodeURIComponent(String(this.registerId))
+			return Promise.allSettled([
+				axios.get(generateUrl(`/apps/openregister/api/v1/registers/${id}/model`)),
+				axios.get(generateUrl(`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`)),
+			])
 		},
 
 		/**
