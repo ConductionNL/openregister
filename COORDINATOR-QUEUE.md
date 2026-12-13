@@ -14899,3 +14899,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T02:38Z or-unit-U08 paused: 75 unit PRs open; merged main into PRs 15145 15148 15201 after U02 landed the same files, now test-only [skip ci]
 - 2026-12-13T02:39Z or-unit-U09 paused: 75 unit PRs open [skip ci]
 - 2026-12-13T02:41Z or-unit-U13 paused: 74 unit PRs open; merged main into #15158 and #15163 to clear lander code-conflict skips [skip ci]
+- 2026-12-13T02:41:30Z TAKEN (live-d1) cov-pw-n2 NOTE opencatalogi inventarislijst header + earlier versions (woo-transparency). Lease xrepo-opencatalogi-inventarislijst-header. [skip ci]
