@@ -27,6 +27,8 @@ use ReflectionMethod;
  * SQL is compared with whitespace collapsed and comments removed.
  *
  * @covers \OCA\OpenRegister\Service\SettingsService
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
 class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 
