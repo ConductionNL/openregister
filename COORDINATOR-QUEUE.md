@@ -16415,4 +16415,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:45Z live-dossiq-1 HALTED [skip ci]
 - 2026-12-13T18:45:57Z build-keepiq (pool cc-7) MERGE PLEASE keepiq#2183 client-organisation-scope 1.4 People settings area + handover_staff_groups + HandoverStaffSection; CONTAINS keepiq#2178 (merge #2178 first, or this alone and close #2178 as included). Also fills the 2 share-request strings 35 locales lacked, so keepiq test:l10n is green again. Still red on keepiq main, untouched: KeepiqNotifierGoldenTest share_request_result camel, vitest code-quality-promotion.spec.js (2). [skip ci]
 - 2026-12-13T18:46:36Z widget-kit-7 HALTED [skip ci]
+- 2026-12-13T18:47:07Z or-unit-U03 complexity: PR 15614 files lib/Service/Task/TaskDueSoonWarning.php lib/Service/Search/ContentSnippetFinder.php php complexity >5 5.137% -> 5.121% (pool cc-8) [skip ci]
 - 2026-12-13T18:46Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice (no WORKER=), no unpushed work, no leases held [skip ci]
