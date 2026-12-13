@@ -555,3 +555,4 @@
 2026-12-13T20:51:12Z cx-7 end unit-lane-u04-interfacing no PR (picks need cross-caller parameter objects; out of run time)
 2026-12-13T20:50:43Z cx-3 end unit-lane-u02-size-other PR openregister#15683 units >15 lines 320 -> 0
 2026-12-13T20:52:48Z cx-6 start
+2026-12-13T20:53:33Z cx-6 end bench idle: nothing to dispatch or read
