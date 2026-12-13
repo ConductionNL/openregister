@@ -15427,3 +15427,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:46:37Z widget-kit-7 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T11:46Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no package leased, no unpushed work [skip ci]
 - 2026-12-13T11:48:58Z cov-unit-d3 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T11:51Z or-mod-builder B6 HALTED: no unpushed work, no leases held (wave5/BUILDER.md halt) [skip ci]
