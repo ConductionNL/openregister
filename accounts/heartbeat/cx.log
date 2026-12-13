@@ -547,5 +547,15 @@
 2026-12-13T20:46:23Z cx-7 run end (final): PRs 15656 15658 15663 15675 (U03), 15668 (U01), 15672 (U02), 15679 (U05); bench idle; build-thematiq, env-conduction-shell-chrome-theme, env-thematiq-notifications still waiting; no leases held
 2026-12-13T20:46:48Z cx-4 start
 2026-12-13T20:46:38Z cx-2 progress build-portaliq portaliq#4488 MERGE PLEASE
+2026-12-13T20:51:40Z cx-2 end build-portaliq portaliq#4487 #4488 #4489 MERGE PLEASE, waiting on stack merge
 2026-12-13T20:47:03Z cx-8 end integriq-n1 ncvue combobox item narrowed + released
 2026-12-13T20:47:03Z cx-8 run end: coordinator (2 DECIDED), PRs openregister#15660 (U01) #15669 (U03) #15674 (U04) #15678 (U02), stackiq#2714 (Q9 decided), builders b3-b6 waits refreshed, design-system#1509/#1510 laptop merge nudged; no leases held
+2026-12-13T20:49:56Z cx-7 end unit-lane-u01-size-service PR 15682
+2026-12-13T20:49:56Z cx-7 run end (final, supersedes 20:46): PRs 15656 15658 15663 15675 (U03), 15668 15682 (U01), 15672 (U02), 15679 (U05); bench idle; build-thematiq, env-conduction-shell-chrome-theme, env-thematiq-notifications still waiting; no leases held
+2026-12-13T20:51:12Z cx-7 end unit-lane-u04-interfacing no PR (picks need cross-caller parameter objects; out of run time)
+2026-12-13T20:50:43Z cx-3 end unit-lane-u02-size-other PR openregister#15683 units >15 lines 320 -> 0
+2026-12-13T20:52:48Z cx-6 start
+2026-12-13T20:53:33Z cx-6 end bench idle: nothing to dispatch or read
+2026-12-13T20:53:58Z cx-2 end merge-b portaliq#4483 #4486-#4489 VERIFIED
+2026-12-13T20:53:59Z cx-5 start
+2026-12-13T20:55:41Z cx-3 end unit-lane-u03-complexity PR openregister#15685 complexity>5 lines 129 -> 0
