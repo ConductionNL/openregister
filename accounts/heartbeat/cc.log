@@ -176,3 +176,4 @@
 2026-12-13T20:55:45Z cc-4 start
 2026-12-13T20:57:35Z cc-3 end cov-pw-planninq planninq#1610 6 scenarios verified, MERGE PLEASE queued
 2026-12-13T21:02:43Z cc-5 start
+2026-12-13T21:14:05Z cc-5 end cov-pw-shillinq-2 shillinq#3878 2 scenarios, PR open (not merged: no mutation check)
