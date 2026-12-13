@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -108,14 +110,18 @@ class ActiveOrganisationCachingTest extends TestCase {
 
 		// Create service instance with mocked dependencies.
 		$this->organisationService = new OrganisationService(
-			$this->organisationMapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$appConfig,
-			$this->groupManager,
-			$userManager,
-			$this->logger
+			organisationMapper: $this->organisationMapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $appConfig,
+				logger: $this->logger
+			)
 		);
 	}
 

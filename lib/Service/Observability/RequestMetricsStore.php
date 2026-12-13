@@ -99,27 +99,27 @@ class RequestMetricsStore {
 	/**
 	 * Add observations to the row of one label set, inserting the row when it does not exist.
 	 *
-	 * @param string $metricType One of the METRIC_ constants.
-	 * @param string $entityType The method or error type (at most 32 characters are kept).
-	 * @param string $entityId   The route, empty for errors (at most 64 characters are kept).
-	 * @param string $status     The status or bucket, empty for errors (at most 20 characters are kept).
-	 * @param int    $count      The number of observations.
-	 * @param int    $sumMs      Their summed duration in milliseconds.
+	 * Of the labels at most 32 characters of the entity type, 64 of the entity id
+	 * and 20 of the status are kept.
+	 *
+	 * @param MetricLabels $labels The label set of the row.
+	 * @param MetricTally  $tally  The number of observations and their summed duration in milliseconds.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function add(string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs): void {
-		$entityType = substr($entityType, 0, 32);
-		$entityId   = substr($entityId, 0, 64);
-		$status     = substr($status, 0, 20);
+	public function add(MetricLabels $labels, MetricTally $tally): void {
+		$metricType = $labels->metricType;
+		$entityType = substr($labels->entityType, 0, 32);
+		$entityId   = substr($labels->entityId, 0, 64);
+		$status     = substr($labels->status, 0, 20);
 		$now        = $this->time->getTime();
 
 		$update = $this->db->getQueryBuilder();
 		$update->update(self::TABLE)
-			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($count, IQueryBuilder::PARAM_INT)))
-			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT)))
+			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT)))
+			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT)))
 			->set('created_at', $update->createNamedParameter($now, IQueryBuilder::PARAM_INT))
 			->where($update->expr()->eq('metric_type', $update->createNamedParameter($metricType)))
 			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($entityType)))
@@ -138,8 +138,8 @@ class RequestMetricsStore {
 					'entity_type' => $insert->createNamedParameter($entityType),
 					'entity_id' => $insert->createNamedParameter($entityId),
 					'status' => $insert->createNamedParameter($status),
-					'sample_count' => $insert->createNamedParameter($count, IQueryBuilder::PARAM_INT),
-					'sample_sum_ms' => $insert->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT),
+					'sample_count' => $insert->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT),
+					'sample_sum_ms' => $insert->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT),
 					'created_at' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_INT),
 				]
 			);
