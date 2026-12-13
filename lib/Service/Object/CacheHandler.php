@@ -855,10 +855,24 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return;
 		}
 
+		$readable = $this->readableUuids(source: $source, uuids: $unknown);
+		foreach ($unknown as $uuid) {
+			$run->memo[$uuid] = in_array($uuid, $readable, true);
+		}
+	}//end memoiseReadability()
+
+	/**
+	 * The UUIDs of one name source the caller may read; none when that cannot be established.
+	 *
+	 * @param string   $source The name source ("<registerId>:<schemaId>")
+	 * @param string[] $uuids  The UUIDs to check.
+	 *
+	 * @return string[] The readable UUIDs.
+	 */
+	private function readableUuids(string $source, array $uuids): array {
 		[$registerId, $schemaId] = array_map('intval', explode(':', $source, 2) + [1 => '0']);
-		$readable = [];
 		try {
-			$readable = $this->getObjectMapper()->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $unknown);
+			return $this->getObjectMapper()->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $uuids);
 		} catch (\Throwable $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Read access for names could not be established; disclosing none',
@@ -866,10 +880,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			);
 		}
 
-		foreach ($unknown as $uuid) {
-			$run->memo[$uuid] = in_array($uuid, $readable, true);
-		}
-	}//end memoiseReadability()
+		return [];
+	}//end readableUuids()
 
 	/**
 	 * Bulk preload objects to warm the cache
@@ -1347,15 +1359,23 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		unset($this->nameOrganisations[$object->getUuid()]);
 		unset($this->nameOrganisations[(string)$object->getId()]);
 
+		$this->forgetDistributedName(object: $object);
+	}//end forgetChangedObject()
+
+	/**
+	 * Drop a deleted object's name from the distributed cache, by uuid and id; a failure is logged.
+	 *
+	 * @param ObjectEntity $object The deleted object.
+	 *
+	 * @return void
+	 */
+	private function forgetDistributedName(ObjectEntity $object): void {
 		if ($this->nameDistributedCache === null) {
 			return;
 		}
 
 		try {
-			$this->nameDistributedCache->remove('name_' . $object->getUuid());
-			if ($object->getId() !== null) {
-				$this->nameDistributedCache->remove('name_' . $object->getId());
-			}
+			$this->removeDistributedNameKeys(object: $object);
 		} catch (\Exception $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Failed to remove object name from distributed cache',
@@ -1367,7 +1387,21 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				]
 			);
 		}
-	}//end forgetChangedObject()
+	}//end forgetDistributedName()
+
+	/**
+	 * Remove the object's name entries, keyed by uuid and by id, from the distributed cache.
+	 *
+	 * @param ObjectEntity $object The deleted object.
+	 *
+	 * @return void
+	 */
+	private function removeDistributedNameKeys(ObjectEntity $object): void {
+		$this->nameDistributedCache?->remove('name_' . $object->getUuid());
+		if ($object->getId() !== null) {
+			$this->nameDistributedCache?->remove('name_' . $object->getId());
+		}
+	}//end removeDistributedNameKeys()
 
 	/**
 	 * Cache a created or updated object's fresh name under its UUID and id, with its tenancy and table.
@@ -1504,10 +1538,19 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		unset($this->nameOrganisations[$key]);
 		unset($this->nameSources[$key]);
 
-		if ($this->nameDistributedCache === null) {
-			return;
+		if ($this->nameDistributedCache !== null) {
+			$this->removeDistributedName(key: $key);
 		}
+	}//end forgetCachedName()
 
+	/**
+	 * Drop one cached name from the distributed cache (a failure is logged, never thrown).
+	 *
+	 * @param string $key The name-cache key (object id or uuid)
+	 *
+	 * @return void
+	 */
+	private function removeDistributedName(string $key): void {
 		try {
 			$this->nameDistributedCache->remove('name_' . $key);
 		} catch (\Exception $e) {
@@ -1521,7 +1564,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				]
 			);
 		}
-	}//end forgetCachedName()
+	}//end removeDistributedName()
+
 
 	/**
 	 * Clear all caches (Administrative Operation)
@@ -1782,10 +1826,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return null;
 			}
 
-			$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
-			$this->stats['name_hits']++;
-			$this->countLookups(cache: 'name', hit: true);
-			return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
+			return $this->takeDistributedName(key: $key, envelope: $envelope);
 		} catch (\Exception $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Failed to get object name from distributed cache',
@@ -1800,6 +1841,21 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return null;
 	}//end distributedSingleName()
+
+	/**
+	 * Take a distributed-cache hit into memory, count it, and decide whether the caller sees it.
+	 *
+	 * @param string                                      $key      The UUID.
+	 * @param array{n: string, o: string|null, s: string} $envelope The cached entry.
+	 *
+	 * @return array{name: string|null} The hit.
+	 */
+	private function takeDistributedName(string $key, array $envelope): array {
+		$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+		$this->stats['name_hits']++;
+		$this->countLookups(cache: 'name', hit: true);
+		return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
+	}//end takeDistributedName()
 
 	/**
 	 * The name of the organisation with this UUID, which takes priority over objects.
@@ -1936,14 +1992,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		// the object read path for an object, the organisation scope for an
 		// organisation. An entry whose source is unknown is a MISS, so the
 		// database can establish it.
-		$run = $this->collectCachedNames(identifiers: $identifiers);
-		$this->collectDistributedNames(run: $run);
-		$this->countLookups(cache: 'name', hit: true, count: (count($identifiers) - count($run->missing)));
-		$this->countLookups(cache: 'name', hit: false, count: count($run->missing));
-
-		if (empty($run->missing) === false) {
-			$this->loadNamesFromDatabase(run: $run);
-		}
+		$run = $this->collectNameCandidates(identifiers: $identifiers);
 
 		// Only UUID -> name mappings are returned (database ids are excluded),
 		// and only those this caller may see.
@@ -1954,20 +2003,52 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		);
 		$uuidResults = $this->visibleNames(candidates: $uuidCandidates);
 
+		$this->logBulkNameLookup(run: $run, totals: ['requested' => count($identifiers), 'returned' => count($uuidResults)]);
+
+		return $uuidResults;
+	}//end getMultipleObjectNames()
+
+	/**
+	 * The name candidates for the identifiers: from memory, the distributed cache, then the database.
+	 *
+	 * @param array<string|int> $identifiers The object or organisation ids/UUIDs.
+	 *
+	 * @return NameLookupRun The candidates found and the identifiers the caches missed.
+	 */
+	private function collectNameCandidates(array $identifiers): NameLookupRun {
+		$run = $this->collectCachedNames(identifiers: $identifiers);
+		$this->collectDistributedNames(run: $run);
+		$this->countLookups(cache: 'name', hit: true, count: (count($identifiers) - count($run->missing)));
+		$this->countLookups(cache: 'name', hit: false, count: count($run->missing));
+
+		if (empty($run->missing) === false) {
+			$this->loadNamesFromDatabase(run: $run);
+		}
+
+		return $run;
+	}//end collectNameCandidates()
+
+	/**
+	 * Log the totals of a bulk name lookup.
+	 *
+	 * @param NameLookupRun                        $run    The lookup's candidates and misses.
+	 * @param array{requested: int, returned: int} $totals How many identifiers were asked for, and how many names the caller got.
+	 *
+	 * @return void
+	 */
+	private function logBulkNameLookup(NameLookupRun $run, array $totals): void {
 		$this->runtime->logger->debug(
 			message: '[CacheHandler] 📦 BULK NAME LOOKUP COMPLETED',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'requested' => count($identifiers),
+				'requested' => $totals['requested'],
 				'total_found' => count($run->candidates),
-				'uuid_results_returned' => count($uuidResults),
+				'uuid_results_returned' => $totals['returned'],
 				'db_loads' => count($run->missing),
 			]
 		);
-
-		return $uuidResults;
-	}//end getMultipleObjectNames()
+	}//end logBulkNameLookup()
 
 	/**
 	 * Start a name lookup with the names the in-memory cache already holds with a known source.
@@ -2060,15 +2141,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$this->stats['name_misses'] += count($run->missing);
 
 		try {
-			$this->loadOrganisationNames(run: $run);
-
-			if (empty($run->missing) === false) {
-				$this->loadObjectNames(run: $run);
-			}
-
-			if (empty($run->missing) === false) {
-				$this->loadMagicTableNames(run: $run);
-			}
+			$this->loadNamesBySource(run: $run);
 		} catch (\Exception $e) {
 			$this->runtime->logger->error(
 				message: '[CacheHandler] Failed to bulk load names from database',
@@ -2081,6 +2154,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			);
 		}//end try
 	}//end loadNamesFromDatabase()
+
+	/**
+	 * Load the missing names from organisations, then objects, then magic tables, stopping when none is missing.
+	 *
+	 * @param NameLookupRun $run The lookup.
+	 *
+	 * @return void
+	 */
+	private function loadNamesBySource(NameLookupRun $run): void {
+		$this->loadOrganisationNames(run: $run);
+
+		if (empty($run->missing) === false) {
+			$this->loadObjectNames(run: $run);
+		}
+
+		if (empty($run->missing) === false) {
+			$this->loadMagicTableNames(run: $run);
+		}
+	}//end loadNamesBySource()
 
 	/**
 	 * Load missing identifiers that are organisations; they take priority. An organisation's own tenancy is itself.
@@ -2578,17 +2670,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		}
 
 		$run = new MagicNameLoadRun(uuidList: $uuidList);
+		$this->batchLoadNamesOrWarn(run: $run, uuidCount: count($uuids));
+
+		return $run->results;
+	}//end batchLoadNamesFromMagicTables()
+
+	/**
+	 * Walk the magic tables for a run's UUIDs; a failure is logged and keeps the names found so far.
+	 *
+	 * @param MagicNameLoadRun $run       The UUID-like identifiers to look up; the names found are added to its results.
+	 * @param int              $uuidCount How many identifiers the caller asked for (logged on failure).
+	 *
+	 * @return void
+	 */
+	private function batchLoadNamesOrWarn(MagicNameLoadRun $run, int $uuidCount): void {
 		try {
 			$this->batchLoadNamesFromRegisters(run: $run);
 		} catch (\Exception $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Failed to batch load names from magic tables',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage(), 'uuid_count' => count($uuids)]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage(), 'uuid_count' => $uuidCount]
 			);
 		}//end try
-
-		return $run->results;
-	}//end batchLoadNamesFromMagicTables()
+	}//end batchLoadNamesOrWarn()
 
 	/**
 	 * Whether the optional magic-table collaborators were all injected.
@@ -2650,18 +2754,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$tableResults = $this->queryTableForNames(
-				query: new NameTableQuery(
-					tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
-					uuids: array_values($remainingUuids),
-					source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
-				)
-			);
+			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(register: $register, schemaId: $schemaId, uuids: $remainingUuids));
 			$run->results = array_merge($run->results, $tableResults);
 		}//end foreach
 
 		return false;
 	}//end batchLoadNamesFromRegister()
+
+	/**
+	 * The name query on one schema's magic table in a register.
+	 *
+	 * @param Register   $register The register.
+	 * @param int|string $schemaId The schema id, as the register lists it.
+	 * @param string[]   $uuids    The UUIDs not resolved yet.
+	 *
+	 * @return NameTableQuery The query.
+	 */
+	private function nameTableQuery(Register $register, int|string $schemaId, array $uuids): NameTableQuery {
+		return new NameTableQuery(
+			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
+			uuids: array_values($uuids),
+			source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
+		);
+	}//end nameTableQuery()
 
 	/**
 	 * Load every schema the registers list in one query, keyed by schema id.

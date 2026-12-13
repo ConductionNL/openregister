@@ -125,6 +125,7 @@ class MagicMetadataColumnHealer {
 	 * @param MagicTableSql        $sql         The connection the ALTER statements run on, the table prefix and the logger.
 	 * @param MagicMapperInterface $magicMapper Column definitions, column introspection and DDL rendering.
 	 * @param ICache|null          $cache       Distributed cache shared across requests, null for none.
+	 * @param MagicCatalogueCache|null $catalogue The cross-request catalogue answers a column add makes stale.
 	 *
 	 * @return void
 	 */
@@ -132,6 +133,7 @@ class MagicMetadataColumnHealer {
 		private readonly MagicTableSql $sql,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?ICache $cache = null,
+		private readonly ?MagicCatalogueCache $catalogue = null,
 	) {
 	}//end __construct()
 
@@ -456,6 +458,7 @@ class MagicMetadataColumnHealer {
 
 		try {
 			$this->sql->db->executeStatement($this->magicMapper->buildAddColumnSql(tableName: $tableName, definition: $definition));
+			$this->catalogue?->bump();
 			return null;
 		} catch (\Throwable $e) {
 			// Another request may have added it between our read and our

@@ -264,6 +264,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
 	private function refuseSequenceFields(array $data): void {
+		$given = self::givenSequenceFields(data: $data);
+		if ($given !== []) {
+			throw new TaskValidationException(
+				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
+			);
+		}
+	}//end refuseSequenceFields()
+
+	/**
+	 * The sequence fields the create data carries a value for, in SEQUENCE_FIELDS order,
+	 * then the snapshot's approving outcomes.
+	 *
+	 * @param array<string, mixed> $data The task fields.
+	 *
+	 * @return list<string> The given sequence fields.
+	 */
+	private static function givenSequenceFields(array $data): array {
 		$given = [];
 		foreach (self::SEQUENCE_FIELDS as $field) {
 			if (($data[$field] ?? null) !== null) {
@@ -276,12 +293,8 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			$given[] = 'templateSnapshot.approvingOutcomes';
 		}
 
-		if ($given !== []) {
-			throw new TaskValidationException(
-				message: sprintf("Field '%s' is set by the task sequence only and cannot be given when creating a task.", $given[0])
-			);
-		}
-	}//end refuseSequenceFields()
+		return $given;
+	}//end givenSequenceFields()
 
 	/**
 	 * Create a task on the TRUSTED path: migrations and in-process callers
@@ -948,45 +961,77 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		}
 
 		$open = $this->services->tables->tasks->findOpenByRunUuid(runUuid: $runUuid);
-		$act = new TaskAct(
-			verb: 'terminate',
-			actor: sprintf('flow-run:%s', $runUuid),
-			reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $runStatus),
-			state: Task::STATE_TERMINATED
-		);
+		$act = $this->runTerminationAct(runUuid: $runUuid, runStatus: $runStatus);
 		$terminated = 0;
 		$failed = [];
 		foreach ($open as $task) {
 			// One task's failure must not orphan the rest of the run's
 			// tasks: each is its own transaction, and a failure is logged
-			// and counted, then the loop continues. A task closed
-			// concurrently (conflict) is already where propagation wanted it.
+			// and counted, then the loop continues.
 			try {
-				$this->transactional(
-					mutation: function () use ($task, $act): Task {
-						$task->setOutcome('terminated');
-						$task->setBlockedReason(null);
-
-						return $this->settle(task: $task, act: $act);
-					}
-				);
-				$terminated++;
-			} catch (TaskConflictException) {
-				// Closed by somebody else in the meantime: not our failure.
-				continue;
+				if ($this->terminateRunTask(task: $task, act: $act) === true) {
+					$terminated++;
+				}
 			} catch (Throwable $failure) {
 				$failed[] = (string)$task->getUuid();
 				$this->services->commit->logger->error(
 					'[TaskService] Propagation could not terminate a task: ' . $failure->getMessage(),
 					['task' => $task->getUuid(), 'run' => $runUuid, 'exception' => $failure]
 				);
-			}//end try
-		}//end foreach
+			}
+		}
 
 		$this->warnUntouched(runUuid: $runUuid, failed: $failed);
 
 		return $terminated;
 	}//end terminateForRun()
+
+	/**
+	 * The act that terminates a run's open tasks, with the propagation source as actor.
+	 *
+	 * @param string $runUuid   The terminal run's uuid.
+	 * @param string $runStatus Its terminal status.
+	 *
+	 * @return TaskAct The terminate act.
+	 */
+	private function runTerminationAct(string $runUuid, string $runStatus): TaskAct {
+		return new TaskAct(
+			verb: 'terminate',
+			actor: sprintf('flow-run:%s', $runUuid),
+			reason: sprintf("Run '%s' reached terminal status '%s'.", $runUuid, $runStatus),
+			state: Task::STATE_TERMINATED
+		);
+	}//end runTerminationAct()
+
+	/**
+	 * Terminate one of a run's open tasks in its own transaction.
+	 *
+	 * A task closed concurrently (conflict) is already where propagation
+	 * wanted it: not a failure, and not counted.
+	 *
+	 * @param Task    $task The open task.
+	 * @param TaskAct $act  The terminate act.
+	 *
+	 * @throws Throwable Any other failure, for the caller to log and count.
+	 *
+	 * @return bool True when this call terminated it, false when somebody else closed it first.
+	 */
+	private function terminateRunTask(Task $task, TaskAct $act): bool {
+		try {
+			$this->transactional(
+				mutation: function () use ($task, $act): Task {
+					$task->setOutcome('terminated');
+					$task->setBlockedReason(null);
+
+					return $this->settle(task: $task, act: $act);
+				}
+			);
+		} catch (TaskConflictException) {
+			return false;
+		}
+
+		return true;
+	}//end terminateRunTask()
 
 	/**
 	 * Warn about the tasks a run's propagation could not terminate.
@@ -1628,13 +1673,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	public function substituteForAbsence(string $uuid): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
-		if ($task->isInTerminalState() === true || $task->getOnBehalfOf() !== null) {
-			// Closed, or already handled for somebody: a delegated task is not
-			// the absent person's to hand on.
-			return null;
-		}
-
-		$substitution = $this->substituted(task: $task);
+		$substitution = $this->substitutionFor(task: $task);
 		if ($substitution === null) {
 			return null;
 		}
@@ -1645,6 +1684,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $substitution));
 	}//end substituteForAbsence()
+
+	/**
+	 * The substitution an open, not yet handed-on task gets, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return TaskAct|null The decided substitution (or refusal), or null when nothing happens.
+	 */
+	private function substitutionFor(Task $task): ?TaskAct {
+		if ($task->isInTerminalState() === true || $task->getOnBehalfOf() !== null) {
+			// Closed, or already handled for somebody: a delegated task is not
+			// the absent person's to hand on.
+			return null;
+		}
+
+		return $this->substituted(task: $task);
+	}//end substitutionFor()
 
 	/**
 	 * Give a substituted task back to the person it was substituted for, when
@@ -1664,12 +1720,12 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
-		$absent = trim((string)$task->getOnBehalfOf());
-		$standIn = trim((string)$task->getAssignee());
-		if ($task->isInTerminalState() === true || $absent === '' || $standIn === '') {
+		$pair = self::absentAndStandIn(task: $task);
+		if ($pair === null) {
 			return null;
 		}
 
+		[$absent, $standIn] = $pair;
 		$actor = TaskSubstitution::ACTOR_PREFIX . $absenceId;
 		$entries = $this->services->tables->audits->findForTask(taskId: (int)$task->getId());
 		if ($this->untouchedSince(entries: $entries, actor: $actor, standIn: $standIn) === false) {
@@ -1687,6 +1743,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $act));
 	}//end returnFromStandIn()
+
+	/**
+	 * The absent person and the stand-in of an open substituted task, or null.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return array{0: string, 1: string}|null The absent person and the stand-in, or null.
+	 */
+	private static function absentAndStandIn(Task $task): ?array {
+		$absent = trim((string)$task->getOnBehalfOf());
+		$standIn = trim((string)$task->getAssignee());
+		if ($task->isInTerminalState() === true || $absent === '' || $standIn === '') {
+			return null;
+		}
+
+		return [$absent, $standIn];
+	}//end absentAndStandIn()
 
 	/**
 	 * Whether the task's last move was this absence's substitution and the
@@ -1710,13 +1783,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 				continue;
 			}
 
-			if ($found === true && ($entry->getActor() === $standIn || in_array($entry->getAction(), self::REASSIGNING_ACTIONS, true) === true)) {
-				$found = false;
-			}
+			$found = ($found === true && self::movesAwayFrom(entry: $entry, standIn: $standIn) === false);
 		}
 
 		return $found;
 	}//end untouchedSince()
+
+	/**
+	 * Whether an audit entry ends the stand-in's untouched hold: the stand-in acted, or the task was reassigned.
+	 *
+	 * @param TaskAudit $entry   The audit entry.
+	 * @param string    $standIn The stand-in.
+	 *
+	 * @return bool
+	 */
+	private static function movesAwayFrom(TaskAudit $entry, string $standIn): bool {
+		return $entry->getActor() === $standIn || in_array($entry->getAction(), self::REASSIGNING_ACTIONS, true) === true;
+	}//end movesAwayFrom()
 
 	/**
 	 * Make an identity the task's own performer, ending any delegation.

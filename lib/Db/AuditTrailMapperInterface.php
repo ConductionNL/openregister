@@ -23,19 +23,21 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTime;
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
@@ -48,7 +50,7 @@ use OCP\AppFramework\Db\Entity;
  * through which Core reads the audit history ({@see AuditHistoryInterface}), so the mapper bound
  * to this interface answers both.
  */
-interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface {
+interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditHistoryInterface, ToolCallAuditInterface, AuditRowInsertInterface, RetainedAuditRowInterface {
 
 	/**
 	 * The columns findTrail() filters and sorts on. A key outside this list is dropped.
@@ -296,6 +298,28 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface, AuditH
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
+
+	/**
+	 * Build the `read` row of one object now and write it when the request ends.
+	 *
+	 * @param ObjectEntity $object      The object read.
+	 * @param string|null  $ruleDigest  The SHA-256 of the granting rule's canonical JSON, or null.
+	 * @param string|null  $ruleVersion The schema version that rule belonged to, or null.
+	 *
+	 * @return AuditTrail The `read` entry, not yet written.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail;
+
+	/**
+	 * Write the read rows deferRead() holds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+	 */
+	public function flushDeferredReads(): void;
 
 	/**
 	 * Build (but do not persist) an audit trail entity for object changes.

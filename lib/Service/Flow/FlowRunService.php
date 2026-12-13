@@ -90,6 +90,18 @@ class FlowRunService implements FlowRunServiceInterface {
 	public const SUBJECT_SCHEDULE_DISABLED = 'flow_schedule_disabled';
 
 	/**
+	 * The terminal statuses a flow records as its last run.
+	 *
+	 * @var string[]
+	 */
+	private const LAST_RUN_STATUSES = [
+		FlowRun::STATUS_COMPLETED,
+		FlowRun::STATUS_STOPPED,
+		FlowRun::STATUS_FAILED,
+		FlowRun::STATUS_DEAD_LETTER,
+	];
+
+	/**
 	 * The acting-identity scope handed to every dispatcher this service builds.
 	 *
 	 * Resolved lazily from the container and cached — see {@see identityScope()}.
@@ -293,22 +305,46 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $this->requeue(run: $run);
 		}
 
-		$run->setStatus(FlowRun::STATUS_RUNNING);
-		$run->setUpdated(new DateTime());
-		$this->stores->mapper->update($run);
+		return $this->advanceWalk(pinned: $pinned, walk: $walk);
+	}//end advanceBranch()
 
-		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
-		$context = $this->nodeContextFor(run: $run, guard: $guard);
-		$context['resuming'] = true;
+	/**
+	 * Walk the completing branch of a running run from its stored items and persist the result.
+	 *
+	 * @param FlowRunPass    $pinned The run, its pinned flow document and subject.
+	 * @param FlowStreamWalk $walk   The stream walk scoped to the completing branch.
+	 *
+	 * @return FlowRun The run as it stands after the advance.
+	 */
+	private function advanceWalk(FlowRunPass $pinned, FlowStreamWalk $walk): FlowRun {
+		$run = $pinned->run;
+		$this->setRunning(run: $run);
 
-		$start = $this->startFor(pass: $pinned, guard: $guard);
+		$start = $this->contextualStart(pass: $pinned, resuming: true);
 		$result = $this->walk->engine->run(
-			start: $start->withContext(context: $context)->withStreams(streams: $walk),
+			start: $start->withStreams(streams: $walk),
 			origin: new FlowRunOrigin(items: ($run->getItems() ?? []))
 		);
 
 		return $this->persistResult(run: $run, result: $result);
-	}//end advanceBranch()
+	}//end advanceWalk()
+
+	/**
+	 * The engine's starting point for a pass with the run's node context attached.
+	 *
+	 * @param FlowRunPass $pass     The run, its pinned flow document and subject.
+	 * @param bool        $resuming Whether the run resumes rather than starts.
+	 *
+	 * @return FlowRunStart The start, before its streams are attached.
+	 */
+	private function contextualStart(FlowRunPass $pass, bool $resuming): FlowRunStart {
+		$guard = $this->guardFor(run: $pass->run, flow: $pass->flow);
+		$context = $this->nodeContextFor(run: $pass->run, guard: $guard);
+		$context['resuming'] = $resuming;
+
+		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
+	}//end contextualStart()
+
 
 	/**
 	 * Leave a run queued, so the worker advances it on its next pass.
@@ -389,22 +425,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function recordUnattributed(FlowUnattributed $refusal): void {
 		$flowId = $refusal->getFlowId();
 		try {
-			$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-			$flow = $mapper->findByUuid($flowId);
-
-			$flow->setStatus(Flow::STATUS_ERROR);
-			$flow->setStatusMessage($refusal->getMessage());
-
-			$switchedOff = ($refusal->getTrigger() === 'schedule' && (bool) $flow->getEnabled() === true);
-			if ($refusal->getTrigger() === 'schedule') {
-				$flow->setEnabled(false);
-			}
-
-			$mapper->update($flow);
-
-			if ($switchedOff === true) {
-				$this->notifyScheduleSwitchedOff(flow: $flow, refusal: $refusal);
-			}
+			$this->markFlowUnattributed(refusal: $refusal);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowRunService] Could not record the unattributed refusal on the flow: ' . $e->getMessage(),
@@ -417,6 +438,35 @@ class FlowRunService implements FlowRunServiceInterface {
 		}//end try
 
 	}//end recordUnattributed()
+
+	/**
+	 * Put the flow in error with the refusal's message, switch off its schedule when a
+	 * schedule started the run, and tell the owner when that switched a live schedule off.
+	 *
+	 * @param FlowUnattributed $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the flow cannot be read or written.
+	 */
+	private function markFlowUnattributed(FlowUnattributed $refusal): void {
+		$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
+		$flow = $mapper->findByUuid($refusal->getFlowId());
+
+		$flow->setStatus(Flow::STATUS_ERROR);
+		$flow->setStatusMessage($refusal->getMessage());
+
+		$switchedOff = ($refusal->getTrigger() === 'schedule' && (bool) $flow->getEnabled() === true);
+		if ($refusal->getTrigger() === 'schedule') {
+			$flow->setEnabled(false);
+		}
+
+		$mapper->update($flow);
+
+		if ($switchedOff === true) {
+			$this->notifyScheduleSwitchedOff(flow: $flow, refusal: $refusal);
+		}
+	}//end markFlowUnattributed()
 
 	/**
 	 * Tell the flow's owner that its schedule was switched off, and why.
@@ -436,32 +486,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function notifyScheduleSwitchedOff(Flow $flow, FlowUnattributed $refusal): void {
-		$owner = (string) $flow->getOwner();
-		if ($owner === '') {
+		if ((string) $flow->getOwner() === '') {
 			return;
 		}
 
-		$name = (string) $flow->getName();
-		if ($name === '') {
-			$name = $refusal->getFlowId();
-		}
-
 		try {
-			$manager = $this->container->get(INotificationManager::class);
-			$notification = $manager->createNotification();
-			$notification->setApp('openregister')
-				->setUser($owner)
-				->setDateTime(new DateTime())
-				->setObject(type: 'flow', id: $refusal->getFlowId())
-				->setSubject(
-					subject: self::SUBJECT_SCHEDULE_DISABLED,
-					parameters: [
-						'flowId' => $refusal->getFlowId(),
-						'flow' => $name,
-						'reason' => $refusal->getMessage(),
-					]
-				);
-			$manager->notify($notification);
+			$this->sendScheduleSwitchedOff(flow: $flow, refusal: $refusal);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowRunService] Could not tell the flow owner its schedule was switched off: ' . $e->getMessage(),
@@ -473,6 +503,49 @@ class FlowRunService implements FlowRunServiceInterface {
 			);
 		}//end try
 	}//end notifyScheduleSwitchedOff()
+
+	/**
+	 * Send the flow's owner the notification that its schedule was switched off.
+	 *
+	 * @param Flow             $flow    The flow whose schedule was switched off; it has an owner.
+	 * @param FlowUnattributed $refusal The refusal, carrying the reason.
+	 *
+	 * @return void
+	 */
+	private function sendScheduleSwitchedOff(Flow $flow, FlowUnattributed $refusal): void {
+		$manager = $this->container->get(INotificationManager::class);
+		$notification = $manager->createNotification();
+		$notification->setApp('openregister')
+			->setUser((string) $flow->getOwner())
+			->setDateTime(new DateTime())
+			->setObject(type: 'flow', id: $refusal->getFlowId())
+			->setSubject(
+				subject: self::SUBJECT_SCHEDULE_DISABLED,
+				parameters: [
+					'flowId' => $refusal->getFlowId(),
+					'flow' => $this->flowLabel(flow: $flow, refusal: $refusal),
+					'reason' => $refusal->getMessage(),
+				]
+			);
+		$manager->notify($notification);
+	}//end sendScheduleSwitchedOff()
+
+	/**
+	 * The name a flow is called by in a notice: its own name, else its id.
+	 *
+	 * @param Flow             $flow    The flow.
+	 * @param FlowUnattributed $refusal The refusal, carrying the flow's id.
+	 *
+	 * @return string The label.
+	 */
+	private function flowLabel(Flow $flow, FlowUnattributed $refusal): string {
+		$name = (string) $flow->getName();
+		if ($name === '') {
+			return $refusal->getFlowId();
+		}
+
+		return $name;
+	}//end flowLabel()
 
 
 	/**
@@ -1081,29 +1154,21 @@ class FlowRunService implements FlowRunServiceInterface {
 		$run = $pass->run;
 		$resuming = $this->markRunning(run: $run, subject: $pass->subject);
 
-		$items = $origin->items;
-		$start = $origin->startAt;
 		if ($resuming === true) {
 			// On resume the stored items win: they are what the run was
 			// carrying when it paused. Re-seeding from the subject would throw
 			// away everything the earlier steps produced. A start node is a
 			// fresh-run concern too — the marking already holds where to resume.
-			$items = ($run->getItems() ?? []);
-			$start = null;
+			$origin = new FlowRunOrigin(items: ($run->getItems() ?? []), startAt: null);
 		}
 
-		$guard = $this->guardFor(run: $run, flow: $pass->flow);
-		$context = $this->nodeContextFor(run: $run, guard: $guard);
-		$context['resuming'] = $resuming;
+		$begin = $this->contextualStart(pass: $pass, resuming: $resuming);
 		$walk = $this->streamWalkFor(pass: $pass, advance: null);
 
 		try {
-			$begin = $this->startFor(pass: $pass, guard: $guard);
-			$result = $this->walk->engine->run(
-				start: $begin->withContext(context: $context)->withStreams(streams: $walk),
-				origin: new FlowRunOrigin(items: $items, startAt: $start)
-			);
+			$result = $this->walk->engine->run(start: $begin->withStreams(streams: $walk), origin: $origin);
 		} catch (Throwable $e) {
+
 			$this->releaseWalk(walk: $walk);
 			return $this->failWalk(run: $run, error: $e);
 		}//end try
@@ -1130,16 +1195,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			// Recorded as a first-class outcome rather than folded into the crash
 			// path below: nothing went wrong with the work, and the message has to
 			// say so or every timed-out import reads as a broken flow.
-			$this->logger->warning(
-				message: '[FlowRunService] Flow run stopped at its runtime ceiling',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'run' => $run->getUuid(),
-					'flow' => $run->getFlowId(),
-					'error' => $error->getMessage(),
-				]
-			);
+			$this->logExpired(run: $run, error: $error);
 
 			return $this->failRun(run: $run, error: $error);
 		}
@@ -1154,6 +1210,27 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->failRun(run: $run, error: $error);
 	}//end failWalk()
+
+	/**
+	 * Log a run that stopped at its runtime ceiling, as a warning.
+	 *
+	 * @param FlowRun        $run   The run.
+	 * @param FlowRunExpired $error The expiry.
+	 *
+	 * @return void
+	 */
+	private function logExpired(FlowRun $run, FlowRunExpired $error): void {
+		$this->logger->warning(
+			message: '[FlowRunService] Flow run stopped at its runtime ceiling',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'run' => $run->getUuid(),
+				'flow' => $run->getFlowId(),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logExpired()
 
 	/**
 	 * Mark a run as running, refreshing the subject's fields on a resumed run's items.
@@ -1172,9 +1249,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			$this->refreshSubjectItems(run: $run, subject: $subject);
 		}
 
-		$run->setStatus(FlowRun::STATUS_RUNNING);
-		$run->setUpdated(new DateTime());
-		$this->stores->mapper->update($run);
+		$this->setRunning(run: $run);
 
 		return $resuming;
 	}//end markRunning()
@@ -1246,23 +1321,46 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $this->failUnresolvableVersion(run: $run);
 		}
 
-		$nodeId = (string)(($run->getContext() ?? [])[self::NODE_ID_CONTEXT_KEY] ?? '');
+		$nodeId = $this->nodeIdOf(run: $run);
 		$step = $this->stepById(pinned: $pinned->flow, nodeId: $nodeId);
 		if ($step === null) {
 			return $this->failMissingNode(run: $run, nodeId: $nodeId);
 		}
 
-		$step = $this->withCallerConfig(step: $step, config: $config);
+		$this->setRunning(run: $run);
+		$this->invokeNode(pinned: $pinned, step: $this->withCallerConfig(step: $step, config: $config));
 
-		$run->setStatus(FlowRun::STATUS_RUNNING);
-		$run->setUpdated(new DateTime());
-		$this->stores->mapper->update($run);
+		return $this->saveTouched(run: $run);
+	}//end runNode()
 
-		$items = FlowItems::fromSubject(subject: $pass->subject);
+	/**
+	 * The node a direct-invoke run targets, from its context.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return string The node id, or '' when the context names none.
+	 */
+	private function nodeIdOf(FlowRun $run): string {
+		return (string)(($run->getContext() ?? [])[self::NODE_ID_CONTEXT_KEY] ?? '');
+	}//end nodeIdOf()
+
+	/**
+	 * Dispatch one node of a direct-invoke run on the subject and record its outcome on the run.
+	 *
+	 * @param FlowRunPass $pinned The run, its pinned flow document and subject.
+	 * @param array       $step   The node, with the caller's config applied.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are stateless value normalisers.
+	 */
+	private function invokeNode(FlowRunPass $pinned, array $step): void {
+		$run = $pinned->run;
+		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->nodeContextFor(run: $run, guard: $guard);
 		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
-		$hop = new FlowNodeHop(nodeId: $nodeId, stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
+		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));
 
 		try {
@@ -1271,11 +1369,33 @@ class FlowRunService implements FlowRunServiceInterface {
 		} catch (Throwable $e) {
 			$this->failNode(call: $call, error: $e);
 		}
+	}//end invokeNode()
 
+	/**
+	 * Mark a run running and save it.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return void
+	 */
+	private function setRunning(FlowRun $run): void {
+		$run->setStatus(FlowRun::STATUS_RUNNING);
+		$run->setUpdated(new DateTime());
+		$this->stores->mapper->update($run);
+	}//end setRunning()
+
+	/**
+	 * Stamp a run as updated now and save it.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return FlowRun The saved run.
+	 */
+	private function saveTouched(FlowRun $run): FlowRun {
 		$run->setUpdated(new DateTime());
 
 		return $this->stores->mapper->update($run);
-	}//end runNode()
+	}//end saveTouched()
 
 	/**
 	 * Overlay the caller's config onto the published step, when the caller sent any.
@@ -1366,16 +1486,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			return [];
 		}
 
-		$declared = null;
-		if ($node instanceof IFlowNodeConfigKeys) {
-			$declared = array_map(static fn ($key): string => (string)$key, $node->configKeys());
-		} else if ($node instanceof IFlowNodeConfigForm) {
-			$declared = array_map(
-				static fn ($field): string => (string)(((array)$field)['key'] ?? ''),
-				$node->configForm()
-			);
-		}
-
+		$declared = $this->declaredConfigKeys(node: $node);
 		if ($declared === null) {
 			$this->logger->warning(
 				message: '[FlowRunService] A direct-invoke caller sent config to a node that declares no config keys; it was ignored.',
@@ -1387,6 +1498,28 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return array_intersect_key($config, array_flip($declared));
 	}//end callerConfigFor()
+
+	/**
+	 * The config keys a node declares, through either config interface.
+	 *
+	 * @param mixed $node The registered node.
+	 *
+	 * @return string[]|null The declared keys, or null when the node declares none.
+	 */
+	private function declaredConfigKeys(mixed $node): ?array {
+		if ($node instanceof IFlowNodeConfigKeys) {
+			return array_map(static fn ($key): string => (string)$key, $node->configKeys());
+		}
+
+		if ($node instanceof IFlowNodeConfigForm) {
+			return array_map(
+				static fn ($field): string => (string)(((array)$field)['key'] ?? ''),
+				$node->configForm()
+			);
+		}
+
+		return null;
+	}//end declaredConfigKeys()
 
 	/**
 	 * Fail a run whose named node is not part of the graph it is pinned to.
@@ -1701,10 +1834,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		// holds JSON. Serialising here — on the suspended path as much as the
 		// terminal ones — is what makes "pause and continue later" keep the
 		// values the run had already gathered.
-		$context = (array)($result['context'] ?? []);
-		if (isset($context[FlowToken::CONTEXT_KEY]) === true && $context[FlowToken::CONTEXT_KEY] instanceof FlowToken === true) {
-			$context[FlowToken::CONTEXT_KEY] = $context[FlowToken::CONTEXT_KEY]->jsonSerialize();
-		}
+		$context = $this->withSerialisedToken(context: (array)($result['context'] ?? []));
 
 		// Flow state persists to its OWN table and is then removed from the
 		// run's context. Two reasons it must not be written into the context
@@ -1721,19 +1851,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		// five-minute schedule makes that difference thousands of writes a week.
 		$this->redactStateWrites(context: $context, secretRef: $secretRef);
 		$this->flowState()->persist(run: $run, context: $context);
-		unset($context[FlowStateHandle::CONTEXT_KEY]);
-
-		// Same reason as the state handle one line up: it is a live collaborator,
-		// not run data. Left in, it would be serialised into the run's context
-		// column as a meaningless object and handed back to a resumed run as
-		// something that no longer beats.
-		unset($context[FlowRunGuard::CONTEXT_KEY]);
-
-		// The per-node view the dispatcher scopes for whichever node ran last.
-		// A view, not data: it is rebuilt on every dispatch, and persisting it
-		// would write one arbitrary node's slot into the run under a key every
-		// other node also reads from.
-		unset($context[FlowNodeResumeState::CONTEXT_KEY]);
+		$context = $this->withoutLiveEntries(context: $context);
 
 		$this->keepResumeSlots(context: $context, status: $status);
 
@@ -1752,15 +1870,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$run->setError(($result['error'] ?? null));
 		$run->setUpdated(new DateTime());
 
-		// `resumeAt` is only meaningful while suspended. Clearing it on every
-		// other outcome stops a completed run from being picked up by the
-		// due-runs query on its next pass.
-		$resumeAt = null;
-		if ($status === FlowRun::STATUS_SUSPENDED) {
-			$resumeAt = ($result['resumeAt'] ?? null);
-		}
-
-		$run->setResumeAt($resumeAt);
+		$run->setResumeAt($this->resumeAtFor(result: $result, status: $status));
 
 		// The correlation key mirrors `resumeAt`: meaningful only while
 		// suspended, cleared on every other outcome so a finished run can
@@ -1774,6 +1884,60 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $persisted;
 	}//end persistResult()
+
+	/**
+	 * The context with its token serialised: the token travels as an object, the column holds JSON.
+	 *
+	 * @param array<string, mixed> $context The walk's context.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function withSerialisedToken(array $context): array {
+		if (isset($context[FlowToken::CONTEXT_KEY]) === true && $context[FlowToken::CONTEXT_KEY] instanceof FlowToken === true) {
+			$context[FlowToken::CONTEXT_KEY] = $context[FlowToken::CONTEXT_KEY]->jsonSerialize();
+		}
+
+		return $context;
+	}//end withSerialisedToken()
+
+	/**
+	 * The context without the live collaborators and views a walk carries, which are not run data.
+	 *
+	 * - the flow state handle: flow state persists to its own table, see persistResult()
+	 * - the run guard: a live collaborator. Left in, it would be serialised into the
+	 * run's context column as a meaningless object and handed back to a resumed run
+	 * as something that no longer beats
+	 * - the per-node resume view the dispatcher scopes for whichever node ran last:
+	 * rebuilt on every dispatch, and persisting it would write one arbitrary node's
+	 * slot into the run under a key every other node also reads from
+	 *
+	 * @param array<string, mixed> $context The walk's context.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function withoutLiveEntries(array $context): array {
+		unset($context[FlowStateHandle::CONTEXT_KEY], $context[FlowRunGuard::CONTEXT_KEY], $context[FlowNodeResumeState::CONTEXT_KEY]);
+
+		return $context;
+	}//end withoutLiveEntries()
+
+	/**
+	 * When a run resumes: only meaningful while suspended. Clearing it on every
+	 * other outcome stops a completed run from being picked up by the due-runs
+	 * query on its next pass.
+	 *
+	 * @param array  $result The engine's result envelope.
+	 * @param string $status The run's new status.
+	 *
+	 * @return mixed The resume time, or null.
+	 */
+	private function resumeAtFor(array $result, string $status): mixed {
+		if ($status !== FlowRun::STATUS_SUSPENDED) {
+			return null;
+		}
+
+		return ($result['resumeAt'] ?? null);
+	}//end resumeAtFor()
 
 	/**
 	 * Fold the walk's per-node resume slots back into the storable context.
@@ -1905,14 +2069,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function recordLastRun(FlowRun $run, string $status): void {
-		$terminal = [
-			FlowRun::STATUS_COMPLETED,
-			FlowRun::STATUS_STOPPED,
-			FlowRun::STATUS_FAILED,
-			FlowRun::STATUS_DEAD_LETTER,
-		];
-
-		if (in_array($status, $terminal, true) === false) {
+		if (in_array($status, self::LAST_RUN_STATUSES, true) === false) {
 			return;
 		}
 
@@ -1922,15 +2079,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		}
 
 		try {
-			$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-			$flow = $mapper->findByUuid($flowId);
-
-			$flow->setLastRunUuid($run->getUuid());
-			$flow->setLastRunStatus($status);
-			$flow->setLastRunMessage($run->getError());
-			$flow->setLastRunAt(new DateTime());
-
-			$mapper->update($flow);
+			$this->writeLastRun(run: $run, status: $status);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FlowRunService] Could not record the last run on its flow: ' . $e->getMessage(),
@@ -1939,6 +2088,29 @@ class FlowRunService implements FlowRunServiceInterface {
 		}//end try
 
 	}//end recordLastRun()
+
+	/**
+	 * Write a run's uuid, status, message and time onto its flow.
+	 *
+	 * @param FlowRun $run    The run that just reached a terminal state, with a flow id.
+	 * @param string  $status That terminal status.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the flow cannot be read or written.
+	 */
+	private function writeLastRun(FlowRun $run, string $status): void {
+		$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
+		$flow = $mapper->findByUuid(trim((string)$run->getFlowId()));
+
+		$flow->setLastRunUuid($run->getUuid());
+		$flow->setLastRunStatus($status);
+		$flow->setLastRunMessage($run->getError());
+		$flow->setLastRunAt(new DateTime());
+
+		$mapper->update($flow);
+	}//end writeLastRun()
+
 
 	/**
 	 * The items a run starts from, read from a seed exactly as a caller sent it.
