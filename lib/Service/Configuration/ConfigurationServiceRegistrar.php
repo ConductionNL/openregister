@@ -83,6 +83,7 @@ use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers the configuration, settings and configuration deployment services:
@@ -546,7 +547,7 @@ final class ConfigurationServiceRegistrar {
 		$context->registerService(TenantKeyService::class, self::buildTenantKeyService(...));
 
 		// The search settings API reads the search backend settings through Search's contract.
-		$context->registerServiceAlias(SearchBackendSettingsInterface::class, SearchBackendHandler::class);
+		DirectServiceAliases::alias(context: $context, alias: SearchBackendSettingsInterface::class, target: SearchBackendHandler::class);
 	}//end registerSettingsServices()
 
 	/**

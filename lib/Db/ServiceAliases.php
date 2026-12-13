@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -42,7 +43,7 @@ final class ServiceAliases {
 	 */
 	public static function bind(IRegistrationContext $context, array $bindings): void {
 		foreach ($bindings as $contract => $class) {
-			$context->registerServiceAlias($contract, $class);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $class);
 		}
 	}//end bind()
 }//end class
