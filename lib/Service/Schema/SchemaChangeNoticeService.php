@@ -206,23 +206,45 @@ class SchemaChangeNoticeService {
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function recipients(Schema $schema): array {
-		$candidates = [];
-		if ($this->audience->callers->isRecording() === true) {
-			$callers = $this->audience->callers->callersOf(
-				window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
-				limit: self::RECIPIENT_CAP
-			);
-			foreach ($callers as $caller) {
-				$candidates[] = $caller['principal'];
-			}
-		}
-
+		$candidates = $this->callerUids(schema: $schema);
 		foreach ($this->audience->followers->findUids(schemaId: (int)$schema->getId()) as $uid) {
 			$candidates[] = $uid;
 		}
 
+		return $this->readers(candidates: array_unique($candidates), schema: $schema);
+	}//end recipients()
+
+	/**
+	 * The recorded callers of the schema's routes, capped; none while the caller record is off.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The callers' principals.
+	 */
+	private function callerUids(Schema $schema): array {
+		if ($this->audience->callers->isRecording() === false) {
+			return [];
+		}
+
+		$callers = $this->audience->callers->callersOf(
+			window: new RouteCallWindow(prefixes: $this->routePrefixes(schema: $schema), from: $this->callerWindowStart()),
+			limit: self::RECIPIENT_CAP
+		);
+
+		return array_map(static fn(array $caller) => $caller['principal'], array_values($callers));
+	}//end callerUids()
+
+	/**
+	 * The candidates who exist and may read the schema, in order, at most RECIPIENT_CAP.
+	 *
+	 * @param array<int|string, string> $candidates The distinct candidate user ids.
+	 * @param Schema                    $schema     The schema.
+	 *
+	 * @return array<int, string> The user ids.
+	 */
+	private function readers(array $candidates, Schema $schema): array {
 		$recipients = [];
-		foreach (array_unique($candidates) as $uid) {
+		foreach ($candidates as $uid) {
 			if (count($recipients) >= self::RECIPIENT_CAP) {
 				break;
 			}
@@ -233,7 +255,7 @@ class SchemaChangeNoticeService {
 		}
 
 		return $recipients;
-	}//end recipients()
+	}//end readers()
 
 	/**
 	 * The route prefixes a call to the schema's objects is recorded under, on the
@@ -254,18 +276,41 @@ class SchemaChangeNoticeService {
 
 		// A register named by id is recorded as `{id}`.
 		$suffixes = ['{id}/' . $schemaSlug];
+		foreach ($this->registerSlugs(schema: $schema) as $registerSlug) {
+			$suffixes[] = $registerSlug . '/' . $schemaSlug;
+		}
+
+		return self::underObjectRoutes(suffixes: $suffixes);
+	}//end routePrefixes()
+
+	/**
+	 * The slugs of the registers that hold the schema; a register that cannot be read or has no slug is left out.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The register slugs.
+	 */
+	private function registerSlugs(Schema $schema): array {
+		$slugs = [];
 		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$slugs[] = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}
-
-			if ($registerSlug !== '') {
-				$suffixes[] = $registerSlug . '/' . $schemaSlug;
-			}
 		}
 
+		return array_values(array_filter($slugs, static fn(string $slug) => $slug !== ''));
+	}//end registerSlugs()
+
+	/**
+	 * Each suffix under the unversioned and the `/api/v1/` object route, once each.
+	 *
+	 * @param array<int, string> $suffixes The `{register}/{schema}` suffixes.
+	 *
+	 * @return array<int, string> The prefixes.
+	 */
+	private static function underObjectRoutes(array $suffixes): array {
 		$prefixes = [];
 		foreach ([self::OBJECT_ROUTE, self::VERSIONED_OBJECT_ROUTE] as $route) {
 			foreach ($suffixes as $suffix) {
@@ -274,7 +319,7 @@ class SchemaChangeNoticeService {
 		}
 
 		return array_values(array_unique($prefixes));
-	}//end routePrefixes()
+	}//end underObjectRoutes()
 
 	/**
 	 * Whether a user exists and may read the schema; a failing check refuses.

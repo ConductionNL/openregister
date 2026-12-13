@@ -46,10 +46,10 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'You may not change this object.' => 'Je mag dit object niet wijzigen.',
 					'Objects must be in the same register' => 'Objecten moeten in hetzelfde register staan',
 					'Party "%s" cannot be its own parent' => 'Partij "%s" kan niet haar eigen ouder zijn',
+					'This object already has a draft with the key "%s".' => 'Dit object heeft al een concept met de sleutel "%s".',
 					'Calendar %s not found for user' => 'Agenda %s niet gevonden voor de gebruiker',
 					'Object with id %s not found' => 'Object met id %s niet gevonden',
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
-					'Parameter `%s` must be a string' => 'Parameter `%s` moet een tekst zijn',
 					'No schema %s' => 'Geen schema %s',
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
@@ -62,6 +62,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'User does not have permission to unlock this object' => 'Je hebt geen toestemming om dit object te ontgrendelen',
 					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
@@ -96,6 +97,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					"Role '%s' in %s must list at least one group id" => "Rol '%s' in %s moet minstens één groeps-ID noemen",
 					"'_registry[state]' takes %s." => "'_registry[state]' neemt %s.",
 					"'_registry[state]' takes a state or a list of states." => "'_registry[state]' neemt een status of een lijst met statussen.",
+					'URN does not resolve on this instance' => 'Deze URN verwijst niet naar iets op deze installatie',
+					'This export is not ready, has expired, or does not exist.' => 'Deze export is niet klaar, is verlopen of bestaat niet.',
 				];
 
 				return vsprintf(($nl[$text] ?? $text), $parameters);
@@ -2513,6 +2516,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A query is required.'], 400));
 		$this->assertSame('Een query is vereist.', $out->getData()['error']);
 	}//end testAQueryPreviewRefusalIsTranslated()
+	/**
+	 * A draft refusal VersionsController returns as 422 reads Dutch, the key it names kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testADraftRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'This object already has a draft with the key "spring-edit".'], 422));
+		$this->assertSame('Dit object heeft al een concept met de sleutel "spring-edit".', $out->getData()['error']);
+	}//end testADraftRefusalIsTranslated()
+
+	/**
+	 * The draft and version refusals are keys in every backend locale, translated everywhere but English,
+	 * and the two with a value spliced in are templates (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDraftRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The key "main" is reserved for the published version.',
+			'A draft key is lower-case letters and digits joined by single hyphens, at most %s characters.',
+			'This object already has a draft with the key "%s".',
+			'Creating a draft needs the right to change this object.',
+			'This draft does not exist.',
+			'Please sign in.',
+			'This object does not exist.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+
+		$this->assertContains($keys[1], ErrorMessageTranslationMiddleware::TEMPLATES);
+		$this->assertContains($keys[2], ErrorMessageTranslationMiddleware::TEMPLATES);
+	}//end testTheDraftRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The action rights, address allowlist, listing cursor, analytics series and query preview refusals are keys in every backend locale,
@@ -2840,6 +2885,41 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheImportSourceRefusalsAreInEveryCatalogue()
 
 	/**
+	 * The lock refusals a client reads (403 on unlock and break-lock, 403 on lock) read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUnlockPermissionRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'User does not have permission to unlock this object'], 403));
+		$this->assertSame('Je hebt geen toestemming om dit object te ontgrendelen', $out->getData()['error']);
+	}//end testTheUnlockPermissionRefusalIsTranslated()
+
+	/**
+	 * The lock, unlock and break-lock refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLockRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not lock this object.',
+			'User does not have permission to unlock this object',
+			'Only an administrator may break a lock',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheLockRefusalsAreInEveryCatalogue()
+
+	/**
 	 * The 422 ArchivalOverviewController returns when nothing may be destroyed reads Dutch and keeps its refusals (#1904).
 	 *
 	 * @return void
@@ -2884,6 +2964,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
 
 	/**
+	 * A URN, subject-export or upload refusal reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAUrnExportOrUploadRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'URN does not resolve on this instance', 'urn' => 'urn:x'], 404));
+		$this->assertSame('Deze URN verwijst niet naar iets op deze installatie', $out->getData()['error']);
+		$this->assertSame('urn:x', $out->getData()['urn']);
+
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'SUBJECT_EXPORT_UNAVAILABLE', 'message' => 'This export is not ready, has expired, or does not exist.'], 404));
+		$this->assertSame('Deze export is niet klaar, is verlopen of bestaat niet.', $out->getData()['message']);
+	}//end testAUrnExportOrUploadRefusalIsTranslated()
+
+	/**
+	 * The URN, subject-export and upload refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUrnExportAndUploadRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'URN does not resolve on this instance',
+			'Too many URNs (max 1000 per request)',
+			'No subject export with that identifier exists.',
+			'This export is not ready, has expired, or does not exist.',
+			'No file uploaded',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheUrnExportAndUploadRefusalsAreInEveryCatalogue()
+
+
+	/**
 	 * The 400 an action parameter of the wrong type answers reads Dutch, the parameter name kept (#1904).
 	 *
 	 * @return void
@@ -2921,5 +3043,4 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 		}
 	}//end testTheActionParameterTypeRefusalsAreInEveryCatalogue()
-
 }//end class
