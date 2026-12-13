@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -99,6 +100,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	private array $warnings = [];
 
 	/**
+	 * The facet freshness bumps: [register, schema].
+	 *
+	 * @var array<int, array{0: string|null, 1: string|null}>
+	 */
+	private array $facetBumps = [];
+
+	/**
 	 * Clear the after-commit queue around each test.
 	 *
 	 * @return void
@@ -148,11 +156,22 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 			$jobList = $this->jobList();
 		}
 
+		$facetVersions = $this->createMock(FacetCacheVersionInterface::class);
+		$facetVersions->method('bump')->willReturnCallback(
+			function (?string $register, ?string $schema): void {
+				$this->facetBumps[] = [$register, $schema];
+			}
+		);
+
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($request, $jobList): mixed {
+			static function (string $id) use ($request, $jobList, $facetVersions): mixed {
 				if ($id === IRequest::class) {
 					return $request;
+				}
+
+				if ($id === FacetCacheVersionInterface::class) {
+					return $facetVersions;
 				}
 
 				if ($jobList instanceof \Throwable) {
@@ -395,6 +414,57 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$this->assertSame([], $this->dispatched);
 		$this->assertCount(1, $this->queued);
 	}//end testAnnounceInsertDefersAPublishedCreate()
+
+	/**
+	 * A deferred create moves the facet counter in this request, once the write commits,
+	 * so a filter offers the value just written before cron runs the job.
+	 *
+	 * @return void
+	 */
+	public function testADeferredCreateMovesTheFacetCounterAfterTheCommit(): void {
+		$mapper = $this->mapper();
+		$object = $this->object();
+		$object->setRegister('3');
+		$object->setSchema('8');
+
+		AfterCommitQueue::open();
+		$this->call($mapper, 'announceInsert', inserted: $object, target: $this->table());
+		$this->assertSame([], $this->facetBumps);
+		AfterCommitQueue::commit();
+
+		$this->assertSame([['3', '8']], $this->facetBumps);
+		$this->assertSame([], $this->dispatched);
+		$this->assertCount(1, $this->queued);
+	}//end testADeferredCreateMovesTheFacetCounterAfterTheCommit()
+
+	/**
+	 * A rolled-back deferred create moves no facet counter.
+	 *
+	 * @return void
+	 */
+	public function testARolledBackDeferredCreateMovesNoFacetCounter(): void {
+		$mapper = $this->mapper();
+
+		AfterCommitQueue::open();
+		$this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table());
+		AfterCommitQueue::rollBack();
+
+		$this->assertSame([], $this->facetBumps);
+	}//end testARolledBackDeferredCreateMovesNoFacetCounter()
+
+	/**
+	 * An inline create leaves the facet counter to FacetCacheInvalidationListener.
+	 *
+	 * @return void
+	 */
+	public function testAnInlineCreateLeavesTheFacetCounterToTheListener(): void {
+		$mapper = $this->mapper(defers: false);
+
+		$this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table());
+
+		$this->assertSame([], $this->facetBumps);
+		$this->assertSame([ObjectCreatedEvent::class], $this->dispatchedClasses());
+	}//end testAnInlineCreateLeavesTheFacetCounterToTheListener()
 
 	/**
 	 * A draft is announced inline as a draft and never queued.
