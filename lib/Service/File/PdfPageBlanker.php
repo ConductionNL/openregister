@@ -121,13 +121,8 @@ class PdfPageBlanker {
 			return;
 		}
 
-		$pageObjects = array_values(
-			array_filter(
-				array_map(static fn (int $page): mixed => $doc->get_page($page - 1), $pages),
-				static fn (mixed $object): bool => $object instanceof PDFObject
-			)
-		);
-		$reached = [];
+		$pageObjects = $this->pageObjects(doc: $doc, pages: $pages);
+		$reached     = [];
 		foreach ($pageObjects as $object) {
 			$reached = $this->reachedFromPage(doc: $doc, page: $object, into: $reached);
 		}
@@ -136,16 +131,58 @@ class PdfPageBlanker {
 			$doc->add_object($this->blankPage(doc: $doc, page: $object));
 		}
 
-		foreach ($this->onlyReached(doc: $doc, candidates: $reached) as $oid) {
+		$this->emptyObjects(doc: $doc, oids: $this->onlyReached(doc: $doc, candidates: $reached));
+		$this->emptyObjects(doc: $doc, oids: $this->objectStreams(doc: $doc));
+	}//end blank()
+
+	/**
+	 * The page objects of the 1-based pages that exist.
+	 *
+	 * @param PDFDoc    $doc   The document.
+	 * @param list<int> $pages The 1-based pages.
+	 *
+	 * @return list<PDFObject> The pages.
+	 */
+	private function pageObjects(PDFDoc $doc, array $pages): array {
+		return array_values(
+			array_filter(
+				array_map(static fn (int $page): mixed => $doc->get_page($page - 1), $pages),
+				static fn (mixed $object): bool => $object instanceof PDFObject
+			)
+		);
+	}//end pageObjects()
+
+	/**
+	 * Replace objects by empty ones under their own ids.
+	 *
+	 * @param PDFDoc    $doc  The document, changed in place.
+	 * @param list<int> $oids The ids to empty.
+	 *
+	 * @return void
+	 */
+	private function emptyObjects(PDFDoc $doc, array $oids): void {
+		foreach ($oids as $oid) {
 			$doc->add_object(new PDFObject($oid, []));
 		}
+	}//end emptyObjects()
 
+	/**
+	 * The ids of the document's object streams.
+	 *
+	 * @param PDFDoc $doc The document.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private function objectStreams(PDFDoc $doc): array {
+		$streams = [];
 		foreach ($doc->get_object_iterator(true) as $oid => $object) {
 			if (($object instanceof PDFObject) === true && $this->type(object: $object) === 'ObjStm') {
-				$doc->add_object(new PDFObject($oid, []));
+				$streams[] = $oid;
 			}
 		}
-	}//end blank()
+
+		return $streams;
+	}//end objectStreams()
 
 	/**
 	 * Every object a page reaches through its entries, its parent excluded.
@@ -234,18 +271,41 @@ class PdfPageBlanker {
 	 * @return list<int> The ids to empty.
 	 */
 	private function onlyReached(PDFDoc $doc, array $candidates): array {
-		$kept = [];
+		$kept = $this->keptAmong(doc: $doc, candidates: $candidates);
+
+		return array_keys(array_diff_key($candidates, $kept));
+	}//end onlyReached()
+
+	/**
+	 * Every id the objects outside the candidates reference.
+	 *
+	 * @param PDFDoc           $doc        The document.
+	 * @param array<int, true> $candidates The ids the blanked pages reached.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private function rootReferences(PDFDoc $doc, array $candidates): array {
 		$queue = [];
 		foreach ($doc->get_object_iterator(true) as $oid => $object) {
-			if (($object instanceof PDFObject) === false || isset($candidates[$oid]) === true) {
-				continue;
-			}
-
-			foreach ($this->references(text: (string)$object->get_value()) as $reference) {
-				$queue[] = $reference;
+			if (($object instanceof PDFObject) === true && isset($candidates[$oid]) === false) {
+				array_push($queue, ...$this->references(text: (string)$object->get_value()));
 			}
 		}
 
+		return $queue;
+	}//end rootReferences()
+
+	/**
+	 * The candidates an object outside them reaches, directly or through other candidates.
+	 *
+	 * @param PDFDoc           $doc        The document.
+	 * @param array<int, true> $candidates The ids the blanked pages reached.
+	 *
+	 * @return array<int, true> The candidates to keep.
+	 */
+	private function keptAmong(PDFDoc $doc, array $candidates): array {
+		$kept  = [];
+		$queue = $this->rootReferences(doc: $doc, candidates: $candidates);
 		while ($queue !== []) {
 			$oid = array_pop($queue);
 			if (isset($candidates[$oid]) === false || isset($kept[$oid]) === true) {
@@ -253,14 +313,28 @@ class PdfPageBlanker {
 			}
 
 			$kept[$oid] = true;
-			$object = $doc->get_object($oid);
-			if ($object instanceof PDFObject) {
-				array_push($queue, ...$this->references(text: (string)$object->get_value()));
-			}
+			array_push($queue, ...$this->referencesOf(doc: $doc, oid: $oid));
 		}
 
-		return array_keys(array_diff_key($candidates, $kept));
-	}//end onlyReached()
+		return $kept;
+	}//end keptAmong()
+
+	/**
+	 * The object ids one object references, or none when the id holds no object.
+	 *
+	 * @param PDFDoc $doc The document.
+	 * @param int    $oid The object id.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private function referencesOf(PDFDoc $doc, int $oid): array {
+		$object = $doc->get_object($oid);
+		if (($object instanceof PDFObject) === false) {
+			return [];
+		}
+
+		return $this->references(text: (string)$object->get_value());
+	}//end referencesOf()
 
 	/**
 	 * The object ids a serialised value references.

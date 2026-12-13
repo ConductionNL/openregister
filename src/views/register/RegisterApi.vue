@@ -168,6 +168,20 @@ export function emptyPathValues(groups) {
 }
 
 /**
+ * Read a register's OpenAPI description.
+ *
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @param {string} registerId The register id.
+ * @return {Promise<object>} The description.
+ */
+export async function fetchRegisterOas(registerId) {
+	const { data } = await axios.get(
+		generateUrl(API_BASE + '/registers/{id}/oas', { id: registerId }),
+	)
+	return data
+}
+
+/**
  * The API page of a register: try its operations as the signed-in user.
  *
  * @visual exclude {Covered by tests/e2e/ci/api-explorer.spec.ts, which drives the page against a live instance.}
@@ -252,14 +266,7 @@ export default {
 			this.loading = true
 			this.loadError = false
 			try {
-				const { data } = await axios.get(
-					generateUrl(API_BASE + '/registers/{id}/oas', {
-						id: this.registerId,
-					}),
-				)
-				this.oas = data
-				this.groups = operationsFromOas(data)
-				this.pathValues = emptyPathValues(this.groups)
+				this.showOas(await fetchRegisterOas(this.registerId))
 			} catch {
 				this.oas = null
 				this.groups = []
@@ -267,6 +274,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Show the operations of an OpenAPI description, each with empty path values.
+		 *
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @param {object} oas The OpenAPI description.
+		 * @return {void}
+		 */
+		showOas(oas) {
+			this.oas = oas
+			this.groups = operationsFromOas(oas)
+			this.pathValues = emptyPathValues(this.groups)
 		},
 
 		/**

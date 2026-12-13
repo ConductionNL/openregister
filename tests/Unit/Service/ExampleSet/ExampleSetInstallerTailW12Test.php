@@ -130,6 +130,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
  * @uses \OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey
  * @uses \OCA\OpenRegister\Service\File\FileTarget
  * @uses \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference
  */
 final class ExampleSetInstallerTailW12Test extends ExampleSetTestCase {
 

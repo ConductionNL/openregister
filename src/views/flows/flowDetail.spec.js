@@ -242,7 +242,7 @@ describe('the derivations', () => {
 	it('names the failed step and its place in the graph', () => {
 		const ordered = orderedNodes(FLOW.nodes, FLOW.edges)
 		const names = { 'openregister.object-read': 'Read objects' }
-		expect(failedStep(FAILED_RUN, ordered, names)).toEqual({
+		expect(failedStep(FAILED_RUN, { ordered, names })).toEqual({
 			nodeId: 'read',
 			position: 3,
 			label: 'Read objects',
@@ -256,7 +256,7 @@ describe('the derivations', () => {
 			{ transition: 'end', status: 'stopped', checkId: null },
 			{ transition: 'gate', status: 'stopped', checkId: 'budget' },
 		]
-		const rows = stepRows({ log }, orderedNodes(nodes, []))
+		const rows = stepRows({ log }, { ordered: orderedNodes(nodes, []) })
 		expect(rows.map((row) => row.status)).toEqual(['completed', 'stopped'])
 	})
 
@@ -268,7 +268,7 @@ describe('the derivations', () => {
 				{ transition: 'filter', status: 'suspended', reason: 'waiting' },
 			],
 		}
-		const rows = stepRows(run, orderedNodes(FLOW.nodes, FLOW.edges))
+		const rows = stepRows(run, { ordered: orderedNodes(FLOW.nodes, FLOW.edges) })
 		expect(rows.map((row) => [row.nodeId, row.times, row.reached])).toEqual([
 			['trigger', 1, true],
 			['filter', 2, true],

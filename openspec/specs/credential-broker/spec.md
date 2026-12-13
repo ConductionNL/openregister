@@ -345,7 +345,7 @@ when Doriath is unavailable.
 - **THEN** it detects the existing registration and makes no new keypair, CSR, registration call, or suite
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by RegisterOpenRegisterWithDoriathTest::testSkipsWhenAlreadyRegisteredWithLiveRow
 
-#### Scenario: Doriath unavailable degrades
+#### Scenario: Doriath unavailable degrades OpenRegister self-registration
 
 - **WHEN** the repair step runs while Doriath is absent or disabled
 - **THEN** it logs/outputs a warning and completes without error
@@ -656,7 +656,7 @@ throw); the app's OR app-key onboarding and the broker SHALL continue unchanged.
 - **AND** brokered secret custody remains under OpenRegister's single self-registered Doriath application vault
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testRegistersPendingIdentityOnlyApplicationOnFirstOnboarding
 
-#### Scenario: Doriath unavailable degrades
+#### Scenario: Doriath unavailable degrades per-app registration
 
 - **WHEN** the onboarding hook runs while Doriath is absent, disabled, or its `ApplicationService` is unloadable
 - **THEN** it logs/outputs a warning and completes without error

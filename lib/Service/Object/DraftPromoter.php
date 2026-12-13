@@ -91,42 +91,76 @@ class DraftPromoter {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-must-be-promotable-to-published-version
 	 */
 	public function promote(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller, bool $force=false): ObjectEntity {
-		if ($caller === null || $this->drafts->mayCreate(access: new DraftAccess(object: $object, schema: $schema, caller: $caller)) === false) {
+		$this->requireMayPromote(access: new DraftAccess(object: $object, schema: $schema, caller: $caller), force: $force);
+
+		$live      = self::dataOf(object: $object);
+		$conflicts = self::conflicts(delta: ($draft->getDelta() ?? []), base: $this->baseData(object: $object, draft: $draft), live: $live);
+		if ($conflicts !== [] && $force === false) {
+			throw new DraftConflictException(conflicts: $conflicts);
+		}
+
+		return $this->inTransaction(
+			work: function () use ($draft, $object, $schema, $live, $conflicts): ObjectEntity {
+				$saved = $this->writes->objects->saveObject(
+					object: $this->drafts->merged(object: $object, draft: $draft),
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
+						uuid: (string)$object->getUuid()
+					)
+				);
+				$this->writes->auditTrails->recordObjectEvent(
+					event: new ObjectAuditEvent(
+						object: $saved,
+						action: self::AUDIT_ACTION,
+						context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
+					)
+				);
+				$this->writes->draftVersions->delete(entity: $draft);
+				return $saved;
+			}
+		);
+	}//end promote()
+
+	/**
+	 * Refuse a caller who may not change the object, or who forces without being an administrator.
+	 *
+	 * @param DraftAccess $access The object, its schema and the caller.
+	 * @param bool        $force  Whether the caller promotes over conflicts.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not promote this way.
+	 */
+	private function requireMayPromote(DraftAccess $access, bool $force): void {
+		$caller = $access->caller;
+		if ($caller === null || $this->drafts->mayCreate(access: $access) === false) {
 			throw new NotAuthorizedException(message: 'Promoting a draft needs the right to change this object.');
 		}
 
 		if ($force === true && $this->groups->isAdmin($caller) !== true) {
 			throw new NotAuthorizedException(message: 'Only an administrator may promote a draft over conflicting changes.');
 		}
+	}//end requireMayPromote()
 
-		$delta     = ($draft->getDelta() ?? []);
-		$live      = self::dataOf(object: $object);
-		$conflicts = self::conflicts(delta: $delta, base: $this->baseData(object: $object, draft: $draft), live: $live);
-		if ($conflicts !== [] && $force === false) {
-			throw new DraftConflictException(conflicts: $conflicts);
-		}
-
+	/**
+	 * Run the promotion's writes in one transaction.
+	 *
+	 * A hook refuses before the object is written; what the refusing hook
+	 * stored itself (a held change) is kept, so that refusal commits. The
+	 * draft stays then. Any other failure rolls everything back.
+	 *
+	 * @param callable(): ObjectEntity $work The writes.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws Throwable What the writes refuse with.
+	 */
+	private function inTransaction(callable $work): ObjectEntity {
 		$this->writes->db->beginTransaction();
 		try {
-			$saved = $this->writes->objects->saveObject(
-				object: $this->drafts->merged(object: $object, draft: $draft),
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $schema),
-					uuid: (string)$object->getUuid()
-				)
-			);
-			$this->writes->auditTrails->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $saved,
-					action: self::AUDIT_ACTION,
-					context: self::auditContext(draft: $draft, live: $live, conflicts: $conflicts)
-				)
-			);
-			$this->writes->draftVersions->delete(entity: $draft);
+			$saved = $work();
 			$this->writes->db->commit();
 		} catch (HookStoppedException $stopped) {
-			// A hook refuses before the object is written; what the refusing
-			// hook stored itself (a held change) is kept. The draft stays.
 			$this->writes->db->commit();
 			throw $stopped;
 		} catch (Throwable $failure) {
@@ -135,7 +169,7 @@ class DraftPromoter {
 		}
 
 		return $saved;
-	}//end promote()
+	}//end inTransaction()
 
 	/**
 	 * The fields the draft and the published object both changed, to different values.
@@ -156,21 +190,42 @@ class DraftPromoter {
 	public static function conflicts(array $delta, ?array $base, array $live): array {
 		$conflicts = [];
 		foreach ($delta as $field => $value) {
-			$field     = (string)$field;
-			$liveValue = ($live[$field] ?? null);
-			if (array_key_exists($field, $live) === true && $liveValue === $value) {
+			$field = (string)$field;
+			if (self::holds(data: $live, field: $field, value: $value) === true || self::unchangedSinceBase(base: $base, live: $live, field: $field) === true) {
 				continue;
 			}
 
-			if ($base !== null && self::sameValue(left: $base, right: $live, field: $field) === true) {
-				continue;
-			}
-
-			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => $liveValue];
+			$conflicts[] = ['field' => $field, 'draft' => $value, 'live' => ($live[$field] ?? null)];
 		}
 
 		return $conflicts;
 	}//end conflicts()
+
+	/**
+	 * Whether the data already holds this value for the field.
+	 *
+	 * @param array<string, mixed> $data  The data.
+	 * @param string               $field The field.
+	 * @param mixed                $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function holds(array $data, string $field, mixed $value): bool {
+		return array_key_exists($field, $data) === true && $data[$field] === $value;
+	}//end holds()
+
+	/**
+	 * Whether the published field still has its base value; never when the base is unknown.
+	 *
+	 * @param array<string, mixed>|null $base  The data at the draft's base version, or null when unknown.
+	 * @param array<string, mixed>      $live  The published data.
+	 * @param string                    $field The field.
+	 *
+	 * @return bool
+	 */
+	private static function unchangedSinceBase(?array $base, array $live, string $field): bool {
+		return $base !== null && self::sameValue(left: $base, right: $live, field: $field) === true;
+	}//end unchangedSinceBase()
 
 	/**
 	 * The object's data at the draft's base version, or null when it cannot be told.

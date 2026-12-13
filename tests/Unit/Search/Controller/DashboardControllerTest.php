@@ -203,6 +203,24 @@ class DashboardControllerTest extends TestCase {
 		}
 	}
 
+	public function testIndexPassesOnlyTheScopeAndNotThePagingParameters(): void {
+		$this->request->method('getParams')->willReturn(['registerId' => 3, 'schemaId' => 4, 'limit' => 5, 'offset' => 6, 'page' => 2, '_route' => 'r', 'id' => 9]);
+		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
+			->with(3, 4, false)->willReturn([['id' => 3]]);
+
+		$this->assertSame(['registers' => [['id' => 3]]], $this->controller->index()->getData());
+	}
+
+	public function testAFailedTotalsReadAnswers500WithItsMessage(): void {
+		$this->request->method('getParams')->willReturn(['_totals' => 'yes']);
+		$this->dashboardService->method('getDashboardTotals')->willThrowException(new \Exception('totals down'));
+
+		$result = $this->controller->index();
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertSame(['error' => 'totals down'], $result->getData());
+	}
+
 	public function testIndexException(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->dashboardService->method('getRegistersWithSchemas')

@@ -101,44 +101,89 @@ class ImportJobMetricsProvider implements IMetricsProvider {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function metrics(): array {
-		$processed = [];
-		$durations = [];
-		$now       = $this->time->getTime();
-		foreach ($this->runningJobs() as $job) {
-			$jobId = (string) ($job['uuid'] ?? '');
-			$phase = (self::PHASES[(string) ($job['state'] ?? '')] ?? null);
-			if ($jobId === '' || $phase === null) {
-				continue;
-			}
+		$now  = $this->time->getTime();
+		$jobs = $this->publishableJobs();
 
-			$done = (int) ($job['processed'] ?? 0);
-			if ($phase === 'commit') {
-				$done = ((int) ($job['applied'] ?? 0) + (int) ($job['failed'] ?? 0));
-			}
+		return [
+			self::processedMetric(jobs: $jobs),
+			self::durationMetric(jobs: $jobs, now: $now),
+		];
+	}//end metrics()
 
-			$processed[] = ['labels' => ['job_id' => $jobId, 'phase' => $phase], 'value' => $done];
-
-			$started = self::timestampOf(value: ($job['created'] ?? null));
-			if ($started !== null) {
-				$durations[] = ['labels' => ['job_id' => $jobId], 'value' => max(0, ($now - $started))];
+	/**
+	 * The running jobs that have an id and a known phase, each with its labels.
+	 *
+	 * @return list<array{jobId: string, phase: string, row: array<string, mixed>}>
+	 */
+	private function publishableJobs(): array {
+		$jobs = [];
+		foreach ($this->runningJobs() as $row) {
+			$jobId = (string) ($row['uuid'] ?? '');
+			$phase = (self::PHASES[(string) ($row['state'] ?? '')] ?? null);
+			if ($jobId !== '' && $phase !== null) {
+				$jobs[] = ['jobId' => $jobId, 'phase' => $phase, 'row' => $row];
 			}
 		}
 
-		return [
-			new MetricSample(
-				name: 'import_objects_processed_total',
-				type: 'counter',
-				help: 'Rows a running import job has decided (phase preview) or written (phase commit)',
-				samples: $processed
-			),
-			new MetricSample(
-				name: 'import_duration_seconds',
-				type: 'gauge',
-				help: 'Seconds since a running import job was created',
-				samples: $durations
-			),
-		];
-	}//end metrics()
+		return $jobs;
+	}//end publishableJobs()
+
+	/**
+	 * The progress counter: rows decided (preview) or written (commit) per job.
+	 *
+	 * @param list<array{jobId: string, phase: string, row: array<string, mixed>}> $jobs The publishable jobs.
+	 *
+	 * @return MetricSample
+	 */
+	private static function processedMetric(array $jobs): MetricSample {
+		$samples = [];
+		foreach ($jobs as $job) {
+			$samples[] = ['labels' => ['job_id' => $job['jobId'], 'phase' => $job['phase']], 'value' => self::doneOf(job: $job)];
+		}
+
+		return new MetricSample(
+			name: 'import_objects_processed_total',
+			type: 'counter',
+			help: 'Rows a running import job has decided (phase preview) or written (phase commit)',
+			samples: $samples
+		);
+	}//end processedMetric()
+
+	/**
+	 * The rows a job has done in its phase: `processed` while previewing, `applied` + `failed` while committing.
+	 *
+	 * @param array{jobId: string, phase: string, row: array<string, mixed>} $job The job.
+	 *
+	 * @return int
+	 */
+	private static function doneOf(array $job): int {
+		$row = $job['row'];
+		if ($job['phase'] === 'commit') {
+			return ((int) ($row['applied'] ?? 0) + (int) ($row['failed'] ?? 0));
+		}
+
+		return (int) ($row['processed'] ?? 0);
+	}//end doneOf()
+
+	/**
+	 * The elapsed time gauge: seconds since creation per job with a readable creation time.
+	 *
+	 * @param list<array{jobId: string, phase: string, row: array<string, mixed>}> $jobs The publishable jobs.
+	 * @param int                                                                  $now  The Unix time it ends at.
+	 *
+	 * @return MetricSample
+	 */
+	private static function durationMetric(array $jobs, int $now): MetricSample {
+		$samples = [];
+		foreach ($jobs as $job) {
+			$started = self::timestampOf(value: ($job['row']['created'] ?? null));
+			if ($started !== null) {
+				$samples[] = ['labels' => ['job_id' => $job['jobId']], 'value' => max(0, ($now - $started))];
+			}
+		}
+
+		return new MetricSample(name: 'import_duration_seconds', type: 'gauge', help: 'Seconds since a running import job was created', samples: $samples);
+	}//end durationMetric()
 
 	/**
 	 * The jobs in a running state, or none when they cannot be read.
@@ -147,21 +192,30 @@ class ImportJobMetricsProvider implements IMetricsProvider {
 	 */
 	private function runningJobs(): array {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('uuid', 'state', 'processed', 'applied', 'failed', 'created')
-				->from(self::TABLE)
-				->where($qb->expr()->in('state', $qb->createNamedParameter(array_keys(self::PHASES), IQueryBuilder::PARAM_STR_ARRAY)))
-				->orderBy('id');
-			$result = $qb->executeQuery();
-			$rows   = $result->fetchAll();
-			$result->closeCursor();
+			return $this->queryRunningJobs();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] import job progress could not be read: '.$e->getMessage());
 			return [];
 		}
+	}//end runningJobs()
+
+	/**
+	 * Read the jobs in a running state, oldest first.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function queryRunningJobs(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('uuid', 'state', 'processed', 'applied', 'failed', 'created')
+			->from(self::TABLE)
+			->where($qb->expr()->in('state', $qb->createNamedParameter(array_keys(self::PHASES), IQueryBuilder::PARAM_STR_ARRAY)))
+			->orderBy('id');
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
 
 		return $rows;
-	}//end runningJobs()
+	}//end queryRunningJobs()
 
 	/**
 	 * The Unix time of a stored creation time (UTC), or null when there is none.

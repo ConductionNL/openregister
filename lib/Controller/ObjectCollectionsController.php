@@ -77,6 +77,9 @@ class ObjectCollectionsController extends Controller {
 	 * @return JSONResponse `{results: [{id, name, members}]}`, 401 or 404.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: read() resolves the object through ObjectService::find with read RBAC + multitenancy,
+	 *   404 otherwise; the collections are listed for that readable object and the session reader only.
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id): JSONResponse {

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantRecords;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
+use OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts;
 use OCA\OpenRegister\Service\Rbac\ObjectShareSurface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingContext;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
@@ -65,6 +66,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -162,7 +164,7 @@ final class ObjectSharingServiceListAndRevokeTest extends TestCase {
 				folders: $this->folders,
 				shareManager: $this->shareManager,
 				sharerAccess: $this->createMock(SharerFolderAccess::class),
-				shareReader: $this->reader
+				grants: new ObjectShareGrantParts(shareReader: $this->reader)
 			),
 			records: new ObjectGrantRecords(
 				authorizationWriter: $this->createMock(ObjectAuthorizationWriter::class),

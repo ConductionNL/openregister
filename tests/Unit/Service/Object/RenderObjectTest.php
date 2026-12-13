@@ -2120,7 +2120,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'some-string',
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame('some-string', $result);
@@ -2130,7 +2129,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'not-array',
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame('not-array', $result);
@@ -2155,7 +2153,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -2181,7 +2178,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'99',
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -3188,7 +3184,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			10,
 			['type' => 'file', 'format' => 'base64'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertStringStartsWith('data:text/plain;base64,', $result);
@@ -3205,7 +3200,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10, 20],
 			['type' => 'array', 'items' => ['type' => 'file', 'format' => 'base64']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -3220,7 +3214,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10],
 			['type' => 'array', 'items' => ['type' => 'file', 'format' => 'base64']],
-			self::OWN_FILE_IDS,
 		]);
 
 		// Null results are filtered out.
@@ -3245,7 +3238,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10],
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -3261,7 +3253,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[999],
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame([], $result);
@@ -4491,7 +4482,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file', 'format' => 'base64'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertNull($result);
@@ -4508,7 +4498,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertNull($result);
@@ -5411,7 +5400,7 @@ class RenderObjectTest extends TestCase {
 
 	public function testHydrateFilePropertyNonNumericStringUnchanged(): void {
 		$config = ['type' => 'file'];
-		$result = $this->invokePrivate('hydrateFileProperty', ['not-a-number', $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', ['not-a-number', $config]);
 
 		$this->assertSame('not-a-number', $result);
 	}
@@ -5430,7 +5419,7 @@ class RenderObjectTest extends TestCase {
 		$this->fileService->method('getFileById')
 			->willReturn($mockNode);
 
-		$result = $this->invokePrivate('hydrateFileProperty', [[123], $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', [[123], $config]);
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result);
@@ -5444,7 +5433,7 @@ class RenderObjectTest extends TestCase {
 		];
 
 		// Non-array value for array property — should be returned unchanged.
-		$result = $this->invokePrivate('hydrateFileProperty', ['single-string', $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', ['single-string', $config]);
 
 		$this->assertSame('single-string', $result);
 	}

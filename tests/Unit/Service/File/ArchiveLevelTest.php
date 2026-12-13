@@ -25,6 +25,7 @@ use ZipArchive;
 #[CoversClass(ArchiveLevel::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
 class ArchiveLevelTest extends TestCase {
 
 	/**

@@ -47,6 +47,10 @@ use Psr\Log\LoggerInterface;
  * Through deleteObject(): a refused machine delete never reaches the object table.
  *
  * @covers \OCA\OpenRegister\Service\Object\DeleteObject
+ * @uses \OCA\OpenRegister\Service\Object\DeletionStore
+ * @uses \OCA\OpenRegister\Service\Object\DeletionRecording
+ * @uses \OCA\OpenRegister\Service\Object\DeletionChecks
+ * @uses \OCA\OpenRegister\Service\Object\DeletionDelegates
  * @uses \OCA\OpenRegister\Service\Object\AuditRecording
  * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
  * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
@@ -103,13 +107,19 @@ class DeleteObjectActingHumanGuardTest extends TestCase {
 		$logger        = $this->createMock(LoggerInterface::class);
 
 		return new DeleteObject(
-			objectEntityMapper: $this->objects,
-			cacheHandler: $this->createMock(CacheHandler::class),
-			audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
-			settingsService: $this->createMock(SettingsService::class),
-			integrity: new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			attribution: new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger),
-			actingHuman: $guard
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objects,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
+				actingHuman: $guard
+			)
 		);
 	}//end handler()
 }//end class

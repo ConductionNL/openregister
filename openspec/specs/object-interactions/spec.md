@@ -933,13 +933,6 @@ The object query SHALL accept `_watching=true` returning the current user's foll
 - **WHEN** a query asks `_watching=true`
 - **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
 
-#### Scenario: the lens is resolved in the query
-@e2e exclude internal query rewrite (_watchingFor instead of _ids); the page sees only the filtered list
-
-- **GIVEN** a signed-in user
-- **WHEN** a query asks `_watching=true`
-- **THEN** the query carries the caller's uid as `_watchingFor` and no uuid list on `_ids`
-
 ### Requirement: Deleting an object removes its watchers
 
 Deleting an object SHALL delete its watcher rows.

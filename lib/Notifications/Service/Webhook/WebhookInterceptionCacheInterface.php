@@ -23,7 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Webhook;
 
 /**
- * Caches, per event type, whether any enabled interception webhook exists.
+ * Caches, per event type, whether any enabled interception webhook exists,
+ * and whether any enabled webhook exists at all.
  */
 interface WebhookInterceptionCacheInterface {
 
@@ -45,6 +46,15 @@ interface WebhookInterceptionCacheInterface {
 	 * @return void
 	 */
 	public function set(string $eventType, bool $hasWebhooks): void;
+
+	/**
+	 * Whether any enabled webhook exists in any organisation, read once and then shared.
+	 *
+	 * @param callable(): bool $read Reads the answer from the database on a miss.
+	 *
+	 * @return bool|null The answer; null without a distributed cache (then $read is not called).
+	 */
+	public function anyEnabled(callable $read): ?bool;
 
 	/**
 	 * Invalidate all cached flags; called on every webhook insert, update and delete.

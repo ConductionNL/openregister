@@ -175,7 +175,7 @@ object counts and the schema expansion alike. For an administrator it SHALL read
 the audit totals of its registers with one grouped query. When that query fails,
 each register SHALL be counted on its own. The answer SHALL be the same as before.
 
-#### Scenario: the Registers page on a fleet install
+#### Scenario: The registers page on a fleet install reads schemas once
 - **GIVEN** 35 registers with 529 schemas
 - **WHEN** an administrator lists the registers with schemas and stats
 - **THEN** the schemas SHALL be read once, not twice
@@ -200,7 +200,7 @@ a schema a register names (one hidden from the reader, or an orphan id), or eith
 fails, they SHALL read the expanded list instead, so the register list they hold is the
 same as before.
 
-#### Scenario: the Registers page on a fleet install
+#### Scenario: The registers boot on a fleet install carries schema ids
 - **GIVEN** 32 registers with 397 schemas
 - **WHEN** an OpenRegister page boots
 - **THEN** the register read SHALL carry schema ids and their totals instead of every schema in full

@@ -95,36 +95,12 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	public function run(IOutput $output): void {
-		try {
-			$flows = (new EveryFlow(flows: $this->container->get(FlowMapperInterface::class)))->read();
-			$numbering = new FlowVersionNumbering(
-				versions: $this->container->get(FlowVersionMapperInterface::class),
-				semver: $this->container->get(FlowSemanticVersionInterface::class)
-			);
-		} catch (Throwable $e) {
-			// The tables may not exist yet on a fresh install. Nothing to
-			// back-fill is not a failure.
-			$output->info('Flow semantic-version backfill skipped: ' . $e->getMessage());
+		$setup = $this->prepare(output: $output);
+		if ($setup === null) {
 			return;
 		}
 
-		$stamped = 0;
-		$refused = 0;
-
-		foreach ($flows as $flow) {
-			try {
-				$stamped += $this->stampOneFlow(flow: $flow, numbering: $numbering);
-			} catch (Throwable $e) {
-				// One flow's history being unreadable must not stop the rest,
-				// and must not fail the upgrade.
-				$refused++;
-				$this->logger->warning(
-					message: '[BackfillFlowSemanticVersions] Could not stamp flow "'
-						. (string)$flow->getUuid() . '": ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-		}
+		[$stamped, $refused] = $this->stampAll(flows: $setup['flows'], numbering: $setup['numbering']);
 
 		$output->info(
 			sprintf(
@@ -135,6 +111,79 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 		);
 
 	}//end run()
+
+	/**
+	 * Read every flow and resolve the version rows, or report a skip.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return array{flows: iterable<Flow>, numbering: FlowVersionNumbering}|null The flows and numbering, or null when skipped.
+	 */
+	private function prepare(IOutput $output): ?array {
+		try {
+			return [
+				'flows'     => (new EveryFlow(flows: $this->container->get(FlowMapperInterface::class)))->read(),
+				'numbering' => new FlowVersionNumbering(
+					versions: $this->container->get(FlowVersionMapperInterface::class),
+					semver: $this->container->get(FlowSemanticVersionInterface::class)
+				),
+			];
+		} catch (Throwable $e) {
+			// The tables may not exist yet on a fresh install. Nothing to
+			// back-fill is not a failure.
+			$output->info('Flow semantic-version backfill skipped: ' . $e->getMessage());
+			return null;
+		}
+
+	}//end prepare()
+
+	/**
+	 * Stamp every flow, counting the stamped rows and the flows that could not be read.
+	 *
+	 * @param iterable<Flow>       $flows     The flows.
+	 * @param FlowVersionNumbering $numbering The version rows and their numbering.
+	 *
+	 * @return array{0: int, 1: int} Stamped rows and refused flows.
+	 */
+	private function stampAll(iterable $flows, FlowVersionNumbering $numbering): array {
+		$stamped = 0;
+		$refused = 0;
+		foreach ($flows as $flow) {
+			$count = $this->tryStampFlow(flow: $flow, numbering: $numbering);
+			if ($count === null) {
+				$refused++;
+				continue;
+			}
+
+			$stamped += $count;
+		}
+
+		return [$stamped, $refused];
+
+	}//end stampAll()
+
+	/**
+	 * Stamp one flow; one flow's history being unreadable must not stop the rest.
+	 *
+	 * @param Flow                 $flow      The flow.
+	 * @param FlowVersionNumbering $numbering The version rows and their numbering.
+	 *
+	 * @return int|null How many rows were stamped, or null when the flow could not be read.
+	 */
+	private function tryStampFlow(Flow $flow, FlowVersionNumbering $numbering): ?int {
+		try {
+			return $this->stampOneFlow(flow: $flow, numbering: $numbering);
+		} catch (Throwable $e) {
+			// Must not fail the upgrade: counted and logged instead.
+			$this->logger->warning(
+				message: '[BackfillFlowSemanticVersions] Could not stamp flow "'
+					. (string)$flow->getUuid() . '": ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+
+	}//end tryStampFlow()
 
 	/**
 	 * Number one flow's published versions in ordinal order.
@@ -151,10 +200,26 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	private function stampOneFlow(Flow $flow, FlowVersionNumbering $numbering): int {
-		$rows = $numbering->versions->findAllForFlow(flowUuid: (string)$flow->getUuid());
+		$rows      = $numbering->versions->findAllForFlow(flowUuid: (string)$flow->getUuid());
+		$published = $this->publishedOldestFirst(rows: $rows);
+		$stamped   = $this->stampUnnumbered(published: $published, numbering: $numbering);
 
-		// Oldest first: the sequence is the flow's own history, and
-		// `findAllForFlow` answers newest first for the UI.
+		$this->mirrorOntoFlow(flow: $flow, published: $published);
+
+		return $stamped;
+	}//end stampOneFlow()
+
+	/**
+	 * The published (non-draft) rows, oldest first.
+	 *
+	 * The sequence is the flow's own history, and `findAllForFlow` answers
+	 * newest first for the UI.
+	 *
+	 * @param array<int, FlowVersion> $rows The flow's version rows.
+	 *
+	 * @return array<int, FlowVersion> The published rows, oldest first.
+	 */
+	private function publishedOldestFirst(array $rows): array {
 		$published = array_values(
 			array_filter(
 				$rows,
@@ -167,6 +232,19 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 			static fn (FlowVersion $a, FlowVersion $b): int => ((int)$a->getVersion() <=> (int)$b->getVersion())
 		);
 
+		return $published;
+
+	}//end publishedOldestFirst()
+
+	/**
+	 * Give each row without a semantic version its ordinal back-filled number.
+	 *
+	 * @param array<int, FlowVersion> $published The published rows, oldest first.
+	 * @param FlowVersionNumbering    $numbering The version rows and their numbering.
+	 *
+	 * @return int How many rows were stamped.
+	 */
+	private function stampUnnumbered(array $published, FlowVersionNumbering $numbering): int {
 		$stamped = 0;
 		foreach ($published as $position => $row) {
 			if (trim((string)$row->getSemver()) !== '') {
@@ -179,10 +257,9 @@ class BackfillFlowSemanticVersions implements IRepairStep {
 			$stamped++;
 		}
 
-		$this->mirrorOntoFlow(flow: $flow, published: $published);
-
 		return $stamped;
-	}//end stampOneFlow()
+
+	}//end stampUnnumbered()
 
 	/**
 	 * Copy the live version's number onto the flow row, marked as back-filled.

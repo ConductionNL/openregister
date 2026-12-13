@@ -35,8 +35,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Service\Authorization\ServiceAccountRequest;
 use OCA\OpenRegister\Service\Rbac\AuditEntryRecorder;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -78,7 +80,7 @@ class MachineCredentialsController extends Controller {
 	 *
 	 * @param IRequest                   $request     The request.
 	 * @param IUserSession               $userSession The calling administrator.
-	 * @param MachineCredentialsServices $services    Accounts, passwords, grants, validator and audit.
+	 * @param MachineCredentialsServices $services    Accounts, passwords, grants and platform.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -123,7 +125,7 @@ class MachineCredentialsController extends Controller {
 	 */
 	private function tokenIdsByUser(): array {
 		$tokensByUser = [];
-		foreach ($this->services->grants->all() as $entry) {
+		foreach ($this->services->grants->store->all() as $entry) {
 			$tokensByUser[$entry['uid']][] = $entry['tokenId'];
 		}
 
@@ -144,7 +146,7 @@ class MachineCredentialsController extends Controller {
 			return null;
 		}
 
-		$account['enabled'] = ($this->services->users->get($uid)?->isEnabled() ?? false);
+		$account['enabled'] = ($this->services->platform->users->get($uid)?->isEnabled() ?? false);
 		$account['tokens']  = $this->tokensOf(uid: $uid, tokenIds: $tokenIds);
 
 		return $account;
@@ -173,7 +175,7 @@ class MachineCredentialsController extends Controller {
 		}
 
 		return $this->createFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->catalogue->verbs(), now: new DateTimeImmutable())
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->grants->catalogue->verbs(), now: new DateTimeImmutable())
 		);
 	}//end create()
 
@@ -185,7 +187,7 @@ class MachineCredentialsController extends Controller {
 	 * @return JSONResponse 201 with the credential, or 422 when the grant or the account is refused
 	 */
 	private function createFor(TokenGrantIssue $issue): JSONResponse {
-		$refusal = $this->services->validator->refusalFor(issue: $issue);
+		$refusal = $this->services->grants->validator->refusalFor(issue: $issue);
 		if ($refusal !== null) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
 		}
@@ -230,13 +232,9 @@ class MachineCredentialsController extends Controller {
 	 */
 	private function storeToken(array $account, TokenGrantIssue $issue): array {
 		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
-		$this->services->grants->write(
-			uid: $account['uid'],
-			tokenId: $issued['tokenId'],
-			grant: $issue->grant,
-			actor: $this->currentUid(),
-			now: $issue->now,
-			label: $account['name']
+		$this->services->grants->store->write(
+			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
+			issue: new TokenGrantWrite(grant: $issue->grant, actor: $this->currentUid(), now: $issue->now, label: $account['name'])
 		);
 
 		return $issued;
@@ -277,7 +275,7 @@ class MachineCredentialsController extends Controller {
 
 		$this->services->passwords->revokeAll(uid: $id);
 		$this->removeGrantsOf(uid: $id);
-		$this->services->users->get($id)?->setEnabled(false);
+		$this->services->platform->users->get($id)?->setEnabled(false);
 		$this->audit(action: self::ACTION_REVOKED, changed: ['account' => $id]);
 
 		return new JSONResponse(data: ['id' => $id, 'revoked' => true]);
@@ -291,9 +289,9 @@ class MachineCredentialsController extends Controller {
 	 * @return void
 	 */
 	private function removeGrantsOf(string $uid): void {
-		foreach ($this->services->grants->all() as $entry) {
+		foreach ($this->services->grants->store->all() as $entry) {
 			if ($entry['uid'] === $uid) {
-				$this->services->grants->remove(uid: $uid, tokenId: $entry['tokenId']);
+				$this->services->grants->store->remove(uid: $uid, tokenId: $entry['tokenId']);
 			}
 		}
 	}//end removeGrantsOf()
@@ -327,7 +325,7 @@ class MachineCredentialsController extends Controller {
 	 * @return array<string, mixed>|null
 	 */
 	private function tokenOf(string $uid, string $tokenId): ?array {
-		$record = $this->services->grants->read(uid: $uid, tokenId: $tokenId);
+		$record = $this->services->grants->store->read(uid: $uid, tokenId: $tokenId);
 		if ($record === null) {
 			return null;
 		}
@@ -397,7 +395,7 @@ class MachineCredentialsController extends Controller {
 	private function isAdministrator(): bool {
 		$uid = $this->userSession->getUser()?->getUID();
 
-		return $uid !== null && $this->services->groups->isAdmin($uid) === true;
+		return $uid !== null && $this->services->platform->groups->isAdmin($uid) === true;
 	}//end isAdministrator()
 
 	/**
@@ -411,12 +409,12 @@ class MachineCredentialsController extends Controller {
 	private function audit(string $action, array $changed): void {
 		$row = $this->auditEntry(action: $action, changed: $changed);
 		try {
-			(new AuditEntryRecorder(trail: $this->services->trail, logger: $this->services->logger))->record(
+			(new AuditEntryRecorder(trail: $this->services->platform->trail, logger: $this->services->platform->logger))->record(
 				entries: [$row],
 				failure: '[MachineCredentialsController] Could not record a machine credential change; the change itself was made'
 			);
 		} catch (Throwable $unexpected) {
-			$this->services->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
+			$this->services->platform->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end audit()
 

@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -384,17 +385,30 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 					$qb->createNamedParameter($importJobId, IQueryBuilder::PARAM_STR)
 				)
 			);
-
-		if ($action !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq('action', $qb->createNamedParameter($action, IQueryBuilder::PARAM_STR))
-			);
-		}
+		self::andActionIs(qb: $qb, action: $action);
 
 		$qb->orderBy('created', 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findByImportJobId()
+
+	/**
+	 * Narrow a query to one action; null leaves it on every action.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param string|null   $action The action, or null for all.
+	 *
+	 * @return void
+	 */
+	private static function andActionIs(IQueryBuilder $qb, ?string $action): void {
+		if ($action === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->eq('action', $qb->createNamedParameter($action, IQueryBuilder::PARAM_STR))
+		);
+	}//end andActionIs()
 
 	/**
 	 * Count the audit rows tagged with an import-job UUID.
@@ -549,8 +563,19 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			->groupBy('object_uuid')
 			->setMaxResults($limit);
 
+		return self::horizonsByUuid(rows: self::allRows(qb: $qb));
+	}//end findPurgedHorizons()
+
+	/**
+	 * The purge horizon per object UUID, leaving out rows without a UUID.
+	 *
+	 * @param iterable<array<string, mixed>> $rows The `object_uuid`/`horizon` rows.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function horizonsByUuid(iterable $rows): array {
 		$horizons = [];
-		foreach (self::allRows(qb: $qb) as $row) {
+		foreach ($rows as $row) {
 			$uuid = (string)($row['object_uuid'] ?? '');
 			if ($uuid !== '') {
 				$horizons[$uuid] = (string)($row['horizon'] ?? '');
@@ -558,7 +583,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		return $horizons;
-	}//end findPurgedHorizons()
+	}//end horizonsByUuid()
 
 	/**
 	 * Finds an audit trail by id
@@ -1042,7 +1067,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		?string $action = null,
 		?array $cascadeContext = null,
 	): AuditTrail {
-		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, cascadeContext: $cascadeContext));
+		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: new AuditedChangeDetails(cascadeContext: $cascadeContext)));
 	}//end createAuditTrail()
 
 	/**
@@ -1079,7 +1104,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
 		return $this->recordChange(
-			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
+			change: new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: $ruleDigest, ruleVersion: $ruleVersion))
 		);
 	}//end recordRead()
 
@@ -1102,7 +1127,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
 		$entry = $this->buildEntry(
-			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
+			change: new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: $ruleDigest, ruleVersion: $ruleVersion))
 		);
 		$this->applyAttributions(auditTrail: $entry);
 		$this->deferredReads[] = self::withChangeList(auditTrail: $entry);
@@ -1125,8 +1150,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * On PostgreSQL the transaction commits with `synchronous_commit = off`: the
 	 * row is in the WAL at once and on disk within a few hundred milliseconds,
 	 * so a read row does not wait for a disk flush. A crash in that window loses
-	 * at most those read rows, never a write. Inside a transaction someone else
-	 * opened the rows join it as they are. A failure is logged at error level:
+	 * at most those read rows, never a write. On other databases a single row
+	 * is one INSERT, atomic on its own, with no transaction around it. Inside a
+	 * transaction someone else opened the rows join it as they are. A row is
+	 * written without asking the database for its new id unless an audit sink
+	 * ships it (the sink names the id). A failure is logged at error level:
 	 * the response has gone out, so there is nobody left to refuse.
 	 *
 	 * @return void
@@ -1140,9 +1168,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$own = $this->beginReadTransaction();
+		$own = $this->beginReadTransaction(rows: count($rows));
 		try {
-			$inserted = array_map(fn (AuditTrail $row): Entity => $this->insert(entity: $row), $rows);
+			array_map($this->readRowWriter(), $rows);
 			if ($own === true) {
 				$this->db->commit();
 			}
@@ -1151,22 +1179,77 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return;
 		}
 
-		$this->shipToSink(entries: $inserted);
+		$this->shipToSink(entries: $rows);
 	}//end flushDeferredReads()
 
 	/**
-	 * Open a transaction for the read rows unless one is already open; on
-	 * PostgreSQL it commits without waiting for the disk flush.
+	 * Insert one read row as one statement, without reading back its new id.
+	 *
+	 * The same columns with the same parameter types as insert(); only the id
+	 * round trip after the INSERT is left out (nothing in this request reads a
+	 * read row's id unless a sink ships it, and then insert() is used).
+	 *
+	 * @param AuditTrail $row The read row.
+	 *
+	 * @return void
+	 */
+	private function insertWithoutId(AuditTrail $row): void {
+		$this->stampCategory(auditTrail: $row);
+		$qb = $this->db->getQueryBuilder();
+		$qb->insert($this->getTableName());
+		foreach (array_keys($row->getUpdatedFields()) as $property) {
+			if ($property !== 'id') {
+				$value = $row->{'get'.ucfirst($property)}();
+				$type  = $this->getParameterTypeForProperty(entity: $row, property: $property);
+				$qb->setValue($row->propertyToColumn($property), $qb->createNamedParameter($value, $type));
+			}
+		}
+
+		$qb->executeStatement();
+	}//end insertWithoutId()
+
+	/**
+	 * How a read row is written: with its new id when an audit sink ships it
+	 * (the sink names the id), else without the id round trip.
+	 *
+	 * @return callable(AuditTrail): mixed The writer.
+	 */
+	private function readRowWriter(): callable {
+		try {
+			$sink = $this->container->get(AuditSinkShipperInterface::class);
+		} catch (Throwable $e) {
+			return $this->insertWithoutId(...);
+		}
+
+		if ($sink instanceof AuditSinkShipperInterface && $sink->isConfigured() === true) {
+			return $this->insert(...);
+		}
+
+		return $this->insertWithoutId(...);
+	}//end readRowWriter()
+
+	/**
+	 * Open a transaction for the read rows unless one is already open or none
+	 * is needed; on PostgreSQL it commits without waiting for the disk flush.
+	 *
+	 * Elsewhere a single row needs no transaction: one INSERT is atomic.
+	 *
+	 * @param int $rows How many read rows are written.
 	 *
 	 * @return bool True when this call opened the transaction.
 	 */
-	private function beginReadTransaction(): bool {
+	private function beginReadTransaction(int $rows): bool {
 		if ($this->db->inTransaction() === true) {
 			return false;
 		}
 
+		$postgres = $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		if ($postgres === false && $rows === 1) {
+			return false;
+		}
+
 		$this->db->beginTransaction();
-		if ($this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform) {
+		if ($postgres === true) {
 			$this->db->executeStatement('SET LOCAL synchronous_commit = off');
 		}
 
@@ -1426,8 +1509,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		[$action, $objectEntity] = $this->resolveAuditAction(pair: $pair, action: $change->action);
 
 		$changed = $this->diffForAudit(pair: $pair, action: $action);
-		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->cascadeContext);
-		$changed = array_merge($changed, $change->marks);
+		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->details->cascadeContext);
+		$changed = array_merge($changed, $change->details->marks);
 		// The markers are added before the row is built and sealed: the hash
 		// chain covers whatever is in the row.
 		$changed = $this->markTransitionOrigin(changed: $changed, objectEntity: $objectEntity);
@@ -1467,10 +1550,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return void
 	 */
 	private function stampChangeContext(AuditTrail $auditTrail, AuditedChange $change): void {
-		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $change->cascadeContext));
+		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $change->details->cascadeContext));
 		// The rule that granted a read: set before the row is sealed, as the chain covers it.
-		$auditTrail->setRuleDigest($change->ruleDigest);
-		$auditTrail->setRuleVersion($change->ruleVersion);
+		$auditTrail->setRuleDigest($change->details->ruleDigest);
+		$auditTrail->setRuleVersion($change->details->ruleVersion);
 	}//end stampChangeContext()
 
 	/**
@@ -1985,6 +2068,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $entry->changed));
 		$auditTrail->setUser($entry->userId);
 		$auditTrail->setCreated(new DateTime());
+		self::scopeIntegrityRow(auditTrail: $auditTrail, entry: $entry);
+
+		return $auditTrail;
+	}//end integrityRow()
+
+	/**
+	 * Set the schema and register of an integrity row, where the entry names them.
+	 *
+	 * @param AuditTrail          $auditTrail The row.
+	 * @param IntegrityAuditEntry $entry      The entry.
+	 *
+	 * @return void
+	 */
+	private static function scopeIntegrityRow(AuditTrail $auditTrail, IntegrityAuditEntry $entry): void {
 		if ($entry->schemaId !== null) {
 			$auditTrail->setSchema((int)$entry->schemaId);
 		}
@@ -1992,9 +2089,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		if ($entry->registerId !== null) {
 			$auditTrail->setRegister((int)$entry->registerId);
 		}
-
-		return $auditTrail;
-	}//end integrityRow()
+	}//end scopeIntegrityRow()
 
 	/**
 	 * Push a finite expiry out to the given moment, so the evidence of a cleared
@@ -2266,7 +2361,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			old: ($entry['old'] ?? null),
 			new: ($entry['new'] ?? null),
 			action: ($entry['action'] ?? 'update'),
-			cascadeContext: ($entry['cascadeContext'] ?? null)
+			details: new AuditedChangeDetails(cascadeContext: ($entry['cascadeContext'] ?? null))
 		);
 	}//end changeOfEntry()
 
@@ -3346,16 +3441,27 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$oldest = $result->fetchOne();
 		$result->closeCursor();
 
-		if (is_string($oldest) === false || $oldest === '') {
+		return self::utcMoment(value: $oldest);
+	}//end oldestDestruction()
+
+	/**
+	 * A stored `created` value as a UTC moment; null when it is empty or unreadable.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private static function utcMoment(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || $value === '') {
 			return null;
 		}
 
 		try {
-			return new DateTimeImmutable($oldest, new DateTimeZone('UTC'));
+			return new DateTimeImmutable($value, new DateTimeZone('UTC'));
 		} catch (Exception $e) {
 			return null;
 		}
-	}//end oldestDestruction()
+	}//end utcMoment()
 
 	/**
 	 * Restrict a query to the destruction entries a destruction query names.

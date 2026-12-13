@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,14 +38,14 @@ use RuntimeException;
 final class ExampleSetGrantsWriteTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
-	private ObjectSharingService&MockObject $sharing;
+	private ObjectGrantsInterface&MockObject $sharing;
 	private IManager&MockObject $shares;
 	private ExampleSetActingAs&MockObject $actingAs;
 	private ExampleSetGrants $grants;
 
 	protected function setUp(): void {
 		$this->objects  = $this->createMock(ObjectOperationsInterface::class);
-		$this->sharing  = $this->createMock(ObjectSharingService::class);
+		$this->sharing  = $this->createMock(ObjectGrantsInterface::class);
 		$this->shares   = $this->createMock(IManager::class);
 		$this->actingAs = $this->createMock(ExampleSetActingAs::class);
 
@@ -53,7 +53,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				[ObjectOperationsInterface::class, $this->objects],
-				[ObjectSharingService::class, $this->sharing],
+				[ObjectGrantsInterface::class, $this->sharing],
 				[IManager::class, $this->shares],
 				[ExampleSetActingAs::class, $this->actingAs],
 			]
@@ -90,7 +90,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 		$this->actingAs->expects($this->once())->method('run')
 			->with('ann', $this->isType('callable'))
 			->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
-		$this->sharing->expects($this->once())->method('grantWithTerms')
+		$this->sharing->expects($this->once())->method('grant')
 			->with(
 				$this->identicalTo($object),
 				$this->callback(
@@ -112,7 +112,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 	public function testPermissionsDefaultToRead(): void {
 		$this->objects->method('find')->willReturn(new ObjectEntity());
 		$this->actingAs->method('run')->willReturnCallback(static fn (string $uid, callable $operation): mixed => $operation());
-		$this->sharing->expects($this->once())->method('grantWithTerms')
+		$this->sharing->expects($this->once())->method('grant')
 			->with($this->anything(), $this->callback(static fn (GrantRequest $r): bool => $r->terms->permissions === 1 && $r->terms->verbs === []))
 			->willReturn(['id' => 1, 'nodeId' => 1, 'sharedBy' => 'a', 'sharedWith' => 'g', 'shareType' => 1]);
 

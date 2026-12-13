@@ -39,6 +39,8 @@ use RuntimeException;
  * The base phase of the import runner.
  *
  * @covers \OCA\OpenRegister\BackgroundJob\ImportPreviewRunner
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
 class ImportPreviewRunnerBasePhaseTest extends TestCase {
 

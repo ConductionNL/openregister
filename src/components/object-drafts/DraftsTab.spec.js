@@ -136,6 +136,30 @@ describe('DraftsTab', () => {
 		expect(admin.find('[data-testid="draft-status-update"]').exists()).toBe(false)
 	})
 
+	it('keeps a conflict out of the draft\'s failure and frees the draft again', async () => {
+		api.promoteDraft.mockRejectedValue({ response: { status: 409, data: {} } })
+		const wrapper = await mountTab()
+		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
+		await flushPromises()
+		expect(wrapper.vm.conflicts['status-update']).toEqual([])
+		expect(wrapper.vm.failures['status-update']).toBe('')
+		expect(wrapper.vm.busy).toBe('')
+	})
+
+	it('falls back to the error\'s own message, then to none', async () => {
+		api.promoteDraft.mockRejectedValue(new Error('Network down'))
+		const wrapper = await mountTab()
+		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
+		await flushPromises()
+		expect(wrapper.vm.failures['status-update']).toBe('Network down')
+		expect(wrapper.vm.conflicts['status-update']).toBeNull()
+
+		api.promoteDraft.mockRejectedValue({})
+		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
+		await flushPromises()
+		expect(wrapper.vm.failures['status-update']).toBe('')
+	})
+
 	it('shows the server message of another refusal on the draft', async () => {
 		api.promoteDraft.mockRejectedValue({ response: { status: 403, data: { error: 'Forbidden.' } } })
 		const wrapper = await mountTab()

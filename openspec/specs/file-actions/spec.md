@@ -975,7 +975,7 @@ Recording the folder id SHALL change only the register's folder field, on the re
 - **THEN** only the folder field of that register changes
 - **AND** no register-updated event is dispatched
 
-#### Scenario: A folder id recorded by another request is left alone
+#### Scenario: A register folder id recorded by another request is left alone
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a request that read the register while it had no folder

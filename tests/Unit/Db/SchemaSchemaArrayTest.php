@@ -183,4 +183,35 @@ class SchemaSchemaArrayTest extends TestCase {
 
 		$this->assertSame(['properties' => ['eigen' => ['type' => 'string']]], $custom->getSchemaArray($urls));
 	}//end testASubclassDocumentIsNotRemembered()
+
+	/**
+	 * A full memo starts over: the 65th document is the only one kept, and an earlier one is rendered again.
+	 *
+	 * @return void
+	 */
+	public function testAFullMemoStartsOver(): void {
+		$memo = new \ReflectionProperty(Schema::class, 'schemaArrays');
+		$memo->setValue(null, []);
+		$urls = $this->urls();
+
+		$first = $this->schema();
+		$first->setTitle('Memo 0');
+		$first->getSchemaArray($urls);
+		for ($i = 1; $i < 64; $i++) {
+			$schema = $this->schema();
+			$schema->setTitle('Memo '.$i);
+			$schema->getSchemaArray($urls);
+		}
+
+		$this->assertCount(64, $memo->getValue());
+
+		$overflow = $this->schema();
+		$overflow->setTitle('Memo 64');
+		$document = $overflow->getSchemaArray($urls);
+
+		$this->assertSame([$document], array_values($memo->getValue()));
+		$this->assertSame('Memo 0', $first->getSchemaArray($urls)['title']);
+		$this->assertCount(2, $memo->getValue());
+		$memo->setValue(null, []);
+	}//end testAFullMemoStartsOver()
 }//end class

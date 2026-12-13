@@ -363,11 +363,59 @@ function ruleToForm(rule) {
 	return {
 		kind: rule.kind === 'easter' ? 'easter' : 'fixed',
 		name: rule.name || '',
-		month: String(rule.month ?? ''),
-		day: String(rule.day ?? ''),
-		offset: String(rule.offset ?? ''),
-		shiftWeekday: rule.observedShift?.whenWeekday || '',
-		shiftDays: String(rule.observedShift?.days ?? ''),
+		month: asText(rule.month),
+		day: asText(rule.day),
+		offset: asText(rule.offset),
+		...shiftToForm(rule.observedShift),
+	}
+}
+
+/**
+ * A stored number as a form field's text, empty when it is absent.
+ *
+ * @param {number|string|null|undefined} value The stored value
+ * @return {string} The text
+ */
+function asText(value) {
+	return String(value ?? '')
+}
+
+/**
+ * A stored rule's observed shift as the form row's two shift fields.
+ *
+ * @param {object|undefined} shift The stored `observedShift`
+ * @return {{shiftWeekday: string, shiftDays: string}} The shift fields
+ */
+function shiftToForm(shift) {
+	return {
+		shiftWeekday: shift?.whenWeekday || '',
+		shiftDays: asText(shift?.days),
+	}
+}
+
+/**
+ * The windows stored for one weekday: under the first of its keys that holds any.
+ *
+ * @param {object|undefined} stored The stored map
+ * @param {Array<string|number>} keys The weekday's name, ISO number and that number as text
+ * @return {Array|undefined} The stored windows
+ */
+function storedWindows(stored, keys) {
+	return keys.map((key) => stored?.[key]).find(Boolean)
+}
+
+/**
+ * The header fields of a stored calendar, with their defaults.
+ *
+ * @param {object} value The stored calendar
+ * @return {object} The slug, title, organisation and timezone
+ */
+function headerToForm(value) {
+	return {
+		slug: value.slug || '',
+		title: value.title || '',
+		organisation: value.organisation || '',
+		timezone: value.timezone || 'UTC',
 	}
 }
 
@@ -711,7 +759,7 @@ export default {
 		serviceHoursToForm(stored) {
 			const windows = {}
 			for (const [name, iso] of Object.entries(this.weekdayKeys())) {
-				const rows = stored?.[name] || stored?.[iso] || stored?.[String(iso)]
+				const rows = storedWindows(stored, [name, iso, String(iso)])
 				if (!Array.isArray(rows) || rows.length === 0) {
 					continue
 				}
@@ -775,10 +823,7 @@ export default {
 			}
 
 			return {
-				slug: value.slug || '',
-				title: value.title || '',
-				organisation: value.organisation || '',
-				timezone: value.timezone || 'UTC',
+				...headerToForm(value),
 				workingWeekdays: storedWeekdays(value),
 
 				hoursPerWorkingDay: String(value.hoursPerWorkingDay ?? '8'),

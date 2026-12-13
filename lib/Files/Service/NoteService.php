@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Files\Service;
 
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -39,11 +38,8 @@ use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
-use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 
 /**
  * NoteService wraps ICommentsManager for OpenRegister object notes.
@@ -142,28 +138,22 @@ class NoteService implements NoteServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICommentsManager                   $commentsManager Comments manager for CRUD operations
-	 * @param NoteAccounts                       $accounts        User session and user manager
-	 * @param ObjectTimelineInterface            $visibility      Normalises the internal/public flag
-	 * @param NoteVersionService                 $versions        Keeps and reads what a note said before
-	 * @param NoteLockService|null               $lock            The lock rules of a note; built from these collaborators when omitted
-	 * @param IEventDispatcher|null              $events          Announces a saved note (ObjectNoteAddedEvent); none is announced without it
-	 * @param EntryClosureCheckInterface|null    $closures        Refuses a note on an object closed to new entries; none is refused without it
-	 * @param AudienceGroupCheckInterface|null   $audience        The reader's groups; without it a note for named groups is read by nobody
+	 * The lock rules of a note are built from the comments manager and the accounts (openregister#5146).
+	 *
+	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
+	 * @param NoteAccounts       $accounts        User session and user manager
+	 * @param NoteVersionService $versions        Keeps and reads what a note said before
+	 * @param NoteTimeline       $timeline        The visibility flag, and the optional announcement, closure check and reader's groups
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ICommentsManager $commentsManager,
 		private readonly NoteAccounts $accounts,
-		private readonly ObjectTimelineInterface $visibility,
 		private readonly NoteVersionService $versions,
-		private readonly ?NoteLockService $lock = null,
-		private readonly ?IEventDispatcher $events = null,
-		private readonly ?EntryClosureCheckInterface $closures = null,
-		private readonly ?AudienceGroupCheckInterface $audience = null,
+		private readonly NoteTimeline $timeline,
 	) {
-		$this->lockService = ($lock ?? new NoteLockService(commentsManager: $commentsManager, accounts: $accounts));
+		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
 	}//end __construct()
 
 	/**
@@ -207,7 +197,7 @@ class NoteService implements NoteServiceInterface {
 
 		$notes = array_values(array_filter($notes, fn (array $note): bool => $this->mayReadNote(note: $note)));
 
-		return $this->visibility->filterRows(rows: $notes, filter: $query->visibility);
+		return $this->timeline->visibility->filterRows(rows: $notes, filter: $query->visibility);
 	}//end listNotes()
 
 	/**
@@ -246,7 +236,7 @@ class NoteService implements NoteServiceInterface {
 			return true;
 		}
 
-		return $this->audience?->mayReadGroups(audience: $groups) === true;
+		return $this->timeline->audience?->mayReadGroups(audience: $groups) === true;
 	}//end mayReadNote()
 
 	/**
@@ -414,7 +404,7 @@ class NoteService implements NoteServiceInterface {
 		$comment = $this->storedComment(draft: $draft, author: $author);
 
 		// After the save, so a listener never sees a note that is not stored.
-		$this->events?->dispatchTyped(
+		$this->timeline->events?->dispatchTyped(
 			new ObjectNoteAddedEvent(
 				objectUuid: $draft->objectUuid,
 				noteId: (string) $comment->getId(),
@@ -445,7 +435,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
-		$this->closures?->assertOpen(objectUuid: $draft->objectUuid);
+		$this->timeline->closures?->assertOpen(objectUuid: $draft->objectUuid);
 	}//end assertMayPost()
 
 	/**
@@ -486,7 +476,7 @@ class NoteService implements NoteServiceInterface {
 		$comment->setVerb('comment');
 		$this->applyVisibility(comment: $comment, visibility: $visibility);
 		$audience = $this->audienceOf(draft: $draft);
-		if ($audience !== [] && $this->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
+		if ($audience !== [] && $this->timeline->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
 			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
 		}
 
@@ -499,7 +489,7 @@ class NoteService implements NoteServiceInterface {
 	 * @return NoteReplies
 	 */
 	private function replies(): NoteReplies {
-		return new NoteReplies(commentsManager: $this->commentsManager, visibility: $this->visibility);
+		return new NoteReplies(commentsManager: $this->commentsManager, visibility: $this->timeline->visibility);
 	}//end replies()
 
 	/**
@@ -603,7 +593,7 @@ class NoteService implements NoteServiceInterface {
 		// A note for named groups stays internal: making it public would hand
 		// it to every reader the groups were named to keep out.
 		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
+			&& $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
 		) {
 			throw new NoteEditForbiddenException();
 		}
@@ -665,7 +655,7 @@ class NoteService implements NoteServiceInterface {
 			$metaData = [];
 		}
 
-		$metaData[self::VISIBILITY_KEY] = $this->visibility->normalise(value: $visibility);
+		$metaData[self::VISIBILITY_KEY] = $this->timeline->visibility->normalise(value: $visibility);
 		$comment->setMetaData($metaData);
 	}//end applyVisibility()
 
@@ -747,7 +737,7 @@ class NoteService implements NoteServiceInterface {
 			$stored = $metaData[self::VISIBILITY_KEY];
 		}
 
-		return $this->visibility->normalise(value: $stored);
+		return $this->timeline->visibility->normalise(value: $stored);
 	}//end readVisibility()
 
 	/**

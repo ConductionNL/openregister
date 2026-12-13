@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\File\RegisterFilesShare;
 use OCA\OpenRegister\Service\File\RegisterFilesSharePolicy;
@@ -84,26 +85,55 @@ class RegisterFilesShareCommand extends Command {
 			return Command::FAILURE;
 		}
 
-		$configuration = $register->getConfiguration();
-		$group         = trim((string)($input->getOption('group') ?? ''));
-		if ($input->getOption('off') === true) {
-			unset($configuration[RegisterFilesSharePolicy::CONFIG_KEY]);
-		}
-
-		if ($input->getOption('off') !== true && $group !== '') {
-			$permission = 'read';
-			if ($input->getOption('edit') === true) {
-				$permission = 'edit';
-			}
-
-			$configuration[RegisterFilesSharePolicy::CONFIG_KEY] = ['group' => $group, 'permission' => $permission];
-		}
-
+		$configuration = $this->requestedConfiguration(input: $input, configuration: $register->getConfiguration());
 		if ($configuration !== $register->getConfiguration()) {
 			$register->setConfiguration($configuration);
 			$register = $this->registers->update($register);
 		}
 
+		return $this->reconcileAndReport(register: $register, output: $output);
+	}//end execute()
+
+	/**
+	 * The register configuration the options ask for.
+	 *
+	 * `--off` drops the share (and wins over `--group`); `--group` sets it, read-only
+	 * unless `--edit` is given; neither leaves the configuration as it is.
+	 *
+	 * @param InputInterface       $input         The input.
+	 * @param array<string, mixed> $configuration The register's current configuration.
+	 *
+	 * @return array<string, mixed> The requested configuration.
+	 */
+	private function requestedConfiguration(InputInterface $input, array $configuration): array {
+		if ($input->getOption('off') === true) {
+			unset($configuration[RegisterFilesSharePolicy::CONFIG_KEY]);
+			return $configuration;
+		}
+
+		$group = trim((string)($input->getOption('group') ?? ''));
+		if ($group === '') {
+			return $configuration;
+		}
+
+		$permission = 'read';
+		if ($input->getOption('edit') === true) {
+			$permission = 'edit';
+		}
+
+		$configuration[RegisterFilesSharePolicy::CONFIG_KEY] = ['group' => $group, 'permission' => $permission];
+		return $configuration;
+	}//end requestedConfiguration()
+
+	/**
+	 * Reconcile the share and print its state with the reasons behind it.
+	 *
+	 * @param Register        $register The register, as saved.
+	 * @param OutputInterface $output   The output.
+	 *
+	 * @return int FAILURE when the share was refused, SUCCESS otherwise.
+	 */
+	private function reconcileAndReport(Register $register, OutputInterface $output): int {
 		$result = $this->share->reconcile(register: $register);
 		$output->writeln(messages: 'Files share: ' . $result['state']);
 		foreach ($result['reasons'] as $reason) {
@@ -115,5 +145,5 @@ class RegisterFilesShareCommand extends Command {
 		}
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end reconcileAndReport()
 }//end class

@@ -196,6 +196,9 @@ class FileSearchController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
+	 * @no-admin-idor-exempt No caller-supplied id, as semanticSearch(): free-text keyword + vector search over the file index;
+	 *   takes a query string, not an object or file id.
+	 *
 	 * @return JSONResponse JSON response with hybrid search results or error
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#4.2

@@ -26,35 +26,89 @@ use JsonSerializable;
 /**
  * Counts of one PDF sanitisation.
  *
- * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
- *                                       audit result and are passed by name; a shorter name changes that contract.
+ * @SuppressWarnings(PHPMD.LongVariable) The properties are the report's JSON keys in the stored
+ *                                       audit result and are read by name; a shorter name changes that contract.
  */
 final class PdfSanitizationReport implements JsonSerializable {
 
 	/**
-	 * Constructor.
+	 * /Info identity fields replaced.
 	 *
-	 * @param int                                                  $metadataFieldsScrubbed   /Info identity fields replaced.
-	 * @param bool                                                 $xmpScrubbed              Whether XMP identity namespaces were stripped.
-	 * @param int                                                  $annotationsRemoved       Annotations removed (form field widgets stay).
-	 * @param int                                                  $embeddedFilesRemoved     Embedded files removed.
-	 * @param int                                                  $javascriptRemoved        JavaScript entries and actions removed.
-	 * @param int                                                  $openActionsRemoved       /OpenAction entries removed.
-	 * @param int                                                  $additionalActionsRemoved /AA entries removed.
-	 * @param list<array{name: string, relationship: string}>      $preservedAttachments     PDF/A-3 archival attachments kept.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
+	 * @var integer
 	 */
-	public function __construct(
-		public readonly int $metadataFieldsScrubbed = 0,
-		public readonly bool $xmpScrubbed = false,
-		public readonly int $annotationsRemoved = 0,
-		public readonly int $embeddedFilesRemoved = 0,
-		public readonly int $javascriptRemoved = 0,
-		public readonly int $openActionsRemoved = 0,
-		public readonly int $additionalActionsRemoved = 0,
-		public readonly array $preservedAttachments = [],
-	) {
+	public readonly int $metadataFieldsScrubbed;
+
+	/**
+	 * Whether XMP identity namespaces were stripped.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $xmpScrubbed;
+
+	/**
+	 * Annotations removed (form field widgets stay).
+	 *
+	 * @var integer
+	 */
+	public readonly int $annotationsRemoved;
+
+	/**
+	 * Embedded files removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $embeddedFilesRemoved;
+
+	/**
+	 * JavaScript entries and actions removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $javascriptRemoved;
+
+	/**
+	 * /OpenAction entries removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $openActionsRemoved;
+
+	/**
+	 * /AA entries removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $additionalActionsRemoved;
+
+	/**
+	 * PDF/A-3 archival attachments kept.
+	 *
+	 * @var list<array{name: string, relationship: string}>
+	 */
+	public readonly array $preservedAttachments;
+
+	/**
+	 * Constructor: the report of the two sanitising passes, each as that pass returns it.
+	 *
+	 * A count a pass does not report is zero, a flag false and the kept attachments empty, so
+	 * `new PdfSanitizationReport()` is the report of a PDF nothing was removed from.
+	 *
+	 * @param array{info_fields_stripped?: int, xmp_stripped?: bool} $metadata What
+	 *     {@see Pdf\PdfMetadataSanitizer::sanitize()} scrubbed.
+	 * @param array{annotationsRemoved?: int, embeddedFilesRemoved?: int, javascriptRemoved?: int,
+	 *     openActionsRemoved?: int, additionalActionsRemoved?: int,
+	 *     preservedAttachments?: list<array{name: string, relationship: string}>} $payload What
+	 *     {@see Pdf\PdfPayloadStripper::strip()} removed and kept.
+	 */
+	public function __construct(array $metadata=[], array $payload=[]) {
+		$this->metadataFieldsScrubbed   = (int) ($metadata['info_fields_stripped'] ?? 0);
+		$this->xmpScrubbed              = (bool) ($metadata['xmp_stripped'] ?? false);
+		$this->annotationsRemoved       = ($payload['annotationsRemoved'] ?? 0);
+		$this->embeddedFilesRemoved     = ($payload['embeddedFilesRemoved'] ?? 0);
+		$this->javascriptRemoved        = ($payload['javascriptRemoved'] ?? 0);
+		$this->openActionsRemoved       = ($payload['openActionsRemoved'] ?? 0);
+		$this->additionalActionsRemoved = ($payload['additionalActionsRemoved'] ?? 0);
+		$this->preservedAttachments     = ($payload['preservedAttachments'] ?? []);
 	}//end __construct()
 
 	/**

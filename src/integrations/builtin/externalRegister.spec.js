@@ -123,4 +123,27 @@ describe('registerExternalRegisterIntegration', () => {
 		mod.registerExternalRegisterIntegration({})
 		expect(registry.register).not.toHaveBeenCalled()
 	})
+
+	it('drops an empty or non-string register and defaults every prop', () => {
+		const defaults = { schema: '', keyValue: '', display: [], chromeless: true }
+		expect(mod.externalRegisterCardProps()).toEqual(defaults)
+		expect(mod.externalRegisterCardProps({ register: '' })).toEqual(defaults)
+		expect(mod.externalRegisterCardProps({ register: 7 })).toEqual(defaults)
+		expect(mod.externalRegisterCardProps({ schema: 3, keyValue: 'k' })).toEqual({ ...defaults, schema: '3', keyValue: 'k' })
+	})
+
+	it('describes its own card as a mount-mode leaf with the shared fields', () => {
+		const descriptor = mod.externalRegisterDescriptor()
+		expect(descriptor).toEqual(expect.objectContaining({
+			id: 'external-register',
+			label: 'openregister:External register',
+			icon: 'DatabaseOutline',
+			group: 'data',
+			defaultSize: { w: 4, h: 3 },
+			renderMode: 'mount',
+			chrome: 'card',
+			mount: mod.mountExternalRegisterCard,
+			unmount: mod.unmountExternalRegisterCard,
+		}))
+	})
 })

@@ -67,6 +67,18 @@ describe('joinRegisterSchemas', () => {
 		expect(joinRegisterSchemas(undefined, schemaList)).toBeNull()
 		expect(joinRegisterSchemas(bootRegisters, null)).toBeNull()
 	})
+
+	it('does not place a schema under an empty identifier', () => {
+		const schemas = [{ id: 30, uuid: '', slug: null, title: 'Bare' }]
+		expect(joinRegisterSchemas([{ id: 4, schemas: [''] }], schemas)).toBeNull()
+		expect(joinRegisterSchemas([{ id: 4, schemas: ['30'] }], schemas)[0].schemas[0].title).toBe('Bare')
+	})
+
+	it('keeps a register without schemas, and gives up on the first register naming an unknown schema', () => {
+		expect(joinRegisterSchemas([{ id: 5 }], schemaList)).toEqual([{ id: 5, schemas: [] }])
+		expect(joinRegisterSchemas([{ id: 5, schemas: [10] }, { id: 6, schemas: [99] }], schemaList)).toBeNull()
+		expect(joinRegisterSchemas(null, schemaList)).toBeNull()
+	})
 })
 
 describe('refreshRegisterList', () => {

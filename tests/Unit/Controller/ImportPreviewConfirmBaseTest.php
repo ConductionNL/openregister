@@ -133,6 +133,29 @@ final class ImportPreviewConfirmBaseTest extends TestCase {
 		$this->assertSame(202, $response->getStatus());
 	}
 
+	public function testChangesAlreadyDecodedAreQueuedAsIs(): void {
+		$changes = ['schemas' => ['taken' => ['title' => 'Taken']]];
+		$this->baseRun->expects($this->once())->method('queue')
+			->with(
+				$this->equalTo(new BaseImportUpload(uid: 'beheer', format: 'baserow', filePath: '/tmp/php3')),
+				$this->equalTo(new BaseImportOptions(overrides: $changes, policy: null, trial: false, views: false))
+			)
+			->willReturn(['id' => 6]);
+
+		$response = $this->controller('beheer', true, ['tmp_name' => '/tmp/php3'], ['proposal' => $changes])->confirmBase();
+
+		$this->assertSame(202, $response->getStatus());
+	}
+
+	public function testAnUploadWithoutATemporaryPathIsNoFile(): void {
+		$this->baseRun->expects($this->never())->method('queue');
+
+		$response = $this->controller('beheer', true, ['tmp_name' => ''])->confirmBase();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('No file uploaded', $response->getData()['error']);
+	}
+
 	public function testUnreadableChangesOrAnUnreadableBaseAre400(): void {
 		$this->assertSame(400, $this->controller('beheer', true, ['tmp_name' => '/tmp/x'], ['proposal' => '{nope'])->confirmBase()->getStatus());
 

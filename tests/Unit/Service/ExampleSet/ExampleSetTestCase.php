@@ -856,11 +856,15 @@ abstract class ExampleSetTestCase extends TestCase {
 		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
 			mapper: $this->flowMapper(),
 			flows: $this->flowService(),
-			versions: $this->flowVersions(),
-			published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
-			caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
-			active: $active,
-			defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			versions: new \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions(
+				service: $this->flowVersions(),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+			),
+			owners: new \OCA\OpenRegister\Service\Flow\FlowNewOwnership(
+				caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+				active: $active,
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
 		);
 	}
 
