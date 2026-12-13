@@ -15400,3 +15400,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T10:42:14Z or-unit-U14 HALTED per UNIT-LANE.md halt notice; no work in flight, no lease held [skip ci]
 - 2026-12-13T10:42Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T10:43:56Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T10:46:29Z widget-kit-7 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
