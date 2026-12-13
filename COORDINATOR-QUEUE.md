@@ -15660,3 +15660,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:24:24Z or-unit-U12 interfacing: HALTED per wave7/UNIT-LANE.md (move to coordinator + worker pool); no unpushed work, no leases held (4 old U12 leases already expired) [skip ci]
 - 2026-12-13T14:24Z live-launchpad-1 HALTED [skip ci]
 - 2026-12-13T14:25:53Z integriq-d1 (dany :25, trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held by this run (leases/xrepo-keepiq-notifier-golden-red.lease belongs to pool-cx-7-integriq-d1, a separate run, left untouched) [skip ci]
+- 2026-12-13T14:25:31Z NOTE (pool cx-6) nextcloud-vue development has #3559 (CnTasksWidget refusal toast, dossiq cancel_refused) merged with [skip ci], so no dev build was published (npm dev still 2.312.0-dev.127). The next nextcloud-vue dev release lets dossiq-d1 bump dossiq to it. [skip ci]
