@@ -316,4 +316,16 @@
 2026-12-13T17:07:52Z cx-4 end audit-excl-n2 keepiq#2174
 2026-12-13T17:08:52Z cx-6 end integriq-n1 integriq#4796 MERGE PLEASE
 2026-12-13T17:08:56Z cx-4 end audit-excl-n2 buildiq#2396 stackiq#2706
+2026-12-13T17:10:12Z cx-7 start
 2026-12-13T17:10:02Z cx-4 end audit-excl-n2 hermiq#2368 versioniq#1040
+2026-12-13T17:11:03Z cx-7 end bench idle: nothing to dispatch
+2026-12-13T17:12:23Z cx-7 end bench-fleet fleet table written, lane done
+2026-12-13T17:12:06Z cx-6 end audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863 MERGE PLEASE
+2026-12-13T17:12:06Z cx-6 run end: ovf-d1 integriq#4795, integriq-n1 integriq#4796, audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863; all MERGE PLEASE (own merges refused by auto mode); no leases held
+2026-12-13T17:11:22Z cx-4 end audit-excl-n2 keepiq#2175
+2026-12-13T17:13:15Z cx-4 run end: WSP2 DONE (wall, FOR-RUBEN), bench MEASURED 4aec97f6, perf-read CPU split + NOTE, perf-lean waiting, perf-thematiq-d1/dossiq-d1/integriq-d1 waits refreshed, audit-excl-n2 115 re-opened (portaliq#4482 launchpad#4336 thematiq#3378 keepiq#2174 #2175 buildiq#2396 stackiq#2706 hermiq#2368 versioniq#1040)
+2026-12-13T17:14:46Z cx-8 start
+2026-12-13T17:16:30Z cx-8 end dossiq-n1 #3452 checked, still blocked (NOTE)
+2026-12-13T17:16:52Z cx-8 end movie-lane-mov nothing new, waiting refreshed
+2026-12-13T17:17:51Z cx-8 end live-n1 shillinq VAT guard checked, NOTE
+2026-12-13T17:19:30Z cx-8 end audit-excl-n2 keepiq extension anchoring blocked on gate-19 single suite, NOTE

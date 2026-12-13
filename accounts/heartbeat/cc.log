@@ -59,6 +59,11 @@
 2026-12-13T16:53:05Z cc-1 end cov-pw-humaniq humaniq#1535 open, merge refused
 2026-12-13T16:52:43Z cc-8 end perf-thematiq-d1 endpoint NOTE for bench, waiting; run end
 2026-12-13T16:55:52Z cc-4 start
+2026-12-13T17:13:09Z cc-4 end cov-pw-thematiq thematiq#3379 open, merge refused
 2026-12-13T17:03:06Z cc-5 start
+2026-12-13T17:14:00Z cc-5 end cov-pw-larpinq larpinq#1318 open, merge refused
 2026-12-13T17:10:15Z cc-6 start
 2026-12-13T17:21:46Z cc-6 end cov-pw-opencatalogi opencatalogi#3721 open, merge refused
+2026-12-13T17:13:55Z cc-4 start
+2026-12-13T17:18:18Z cc-4 end cov-pw-stackiq stackiq#2707 open, merge blocked
+2026-12-13T17:17:05Z cc-7 start
