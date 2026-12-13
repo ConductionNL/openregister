@@ -15003,3 +15003,4 @@ MERGE PLEASE shillinq#3838 (cov-newman-d1, 2026-12-13T04:35:10Z) test(newman): 6
 - 2026-12-13T04:36:09Z TAKEN (ovf-d1) cov-pw-d4 04:28:01Z NOTE portaliq designer '…' menu popover stays open over the remove dialog. Lease xrepo-portaliq-designer-remove-menu. [skip ci]
 - 2026-12-13T04:38Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (no push): stack head merges cleanly with main 6cb168e0 (20 behind); the lander's last skips (12 Dec 10:04 Kernel value objects, 11:33 code conflict) predate the 13 Dec 03:55 push, so nothing to fix. pick.py keeps re-picking X49 on those stale comments (third run in a row); coordinator: fix pick.py or land the stack. left: landing only [skip ci]
 - 2026-12-13T04:39Z or-unit-U09 paused: 52 unit PRs open [skip ci]
+- 2026-12-13T04:41:10Z TAKEN (live-d1) cov-pw-d4 04:28:01Z NOTE portaliq 'form' card opens no first configure dialog. Lease xrepo-portaliq-form-card-first-dialog. [skip ci]
