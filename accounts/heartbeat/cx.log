@@ -291,4 +291,6 @@
 2026-12-13T16:45:10Z cx-2 end merge-b merged 0 (dossiq ruleset-blocked)
 2026-12-13T16:46:37Z cx-1 end audit-excl-n2 6 PRs 26 re-opened
 2026-12-13T16:47:05Z cx-4 start
+2026-12-13T16:47:58Z cx-2 end dossiq-n1 archived-ADDED older slice done (parts 3-5 none real)
+2026-12-13T16:47:46Z cx-8 end run (lost WSP2 race to cx-4; NOTE left in its log). Run total: openregister#15604 #15605 #15607 #15608 MERGE PLEASE; merge-b/merge-c and env-conduction-shell-chrome-theme parked waiting
 2026-12-13T16:49:09Z cx-4 end WSP2 DONE (wall for Ruben, #4330 not merged)
