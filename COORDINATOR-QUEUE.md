@@ -16234,3 +16234,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:29Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T17:30:23Z modularity-builder-b1 NOTE (pool cx-7): pick.py offers only FIX X49/X52/X61/X86 and every one already has a finished fix run as its last comment (X49 09:34Z, X52 08:51Z, X61 12 Dec 18:57Z merged main, edge baseline only shrinks); no new lander reason. The builder lanes b1-b6 will churn on the same list until the lander lanes (r1/r2) land them; merges are ruleset-blocked (merge-a WAIT 16:44Z). b1 marked waiting. [skip ci]
 - 2026-12-13T17:30:18Z b-shillinq HALTED (BUILDER-LANE halt for coordinator+worker-pool move; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T17:30:44Z cloud-worker-W4-8 HALTED (per WORKER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
