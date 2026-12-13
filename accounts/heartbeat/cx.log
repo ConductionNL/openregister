@@ -23,3 +23,4 @@
 2026-12-13T12:15:10Z cx-8 start
 2026-12-13T12:18:10Z cx-8 end EN waiting on kvk re-test run 49108522229 (ministry+frankendesk passed review)
 2026-12-13T12:25:41Z cx-1 start
+2026-12-13T12:27:59Z cx-1 end WSP DONE: core chunk 7883 is core unsupported-browser check (unavoidable); no launchpad lever >35 ms; wall logged for Ruben in log/WSP.md
