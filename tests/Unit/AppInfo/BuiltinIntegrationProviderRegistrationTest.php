@@ -61,7 +61,7 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider' => [
-			'OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders',
+			'OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface',
 			'OCP\IL10N',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\XwikiProvider' => [
@@ -95,11 +95,11 @@ class BuiltinIntegrationProviderRegistrationTest extends TestCase {
 			'OCA\OpenRegister\Db\RegisterMapperInterface',
 			'OCA\OpenRegister\Db\SchemaMapperInterface',
 			'OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface',
+			'Psr\Log\LoggerInterface',
 			'OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider',
 			'OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade',
 			'OCP\ICacheFactory',
 			'OCP\AppFramework\Utility\ITimeFactory',
-			'Psr\Log\LoggerInterface',
 		],
 		'OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider' => [
 			'OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter',

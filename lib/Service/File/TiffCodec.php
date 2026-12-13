@@ -102,6 +102,16 @@ class TiffCodec {
 	private const GREY_KINDS = [0 => 'white-is-zero', 1 => 'grey'];
 
 	/**
+	 * The grey layouts read as "photometric/samples/bits": 1- or 8-bit, either polarity, one sample.
+	 */
+	private const GREY_LAYOUTS = ['0/1/1', '0/1/8', '1/1/1', '1/1/8'];
+
+	/**
+	 * The grey layouts that also carry an 8-bit sample, read only when it is alpha.
+	 */
+	private const GREY_ALPHA_LAYOUTS = ['0/2/8', '1/2/8'];
+
+	/**
 	 * The compression schemes this codec decodes.
 	 */
 	private const DECODABLE = [
@@ -333,42 +343,76 @@ class TiffCodec {
 		$count = $this->unsigned(bytes: $bytes, position: $offset, size: 2, little: $little, fileName: $fileName);
 		$tags = [];
 		for ($index = 0; $index < $count; $index++) {
-			$entry = ($offset + 2 + (12 * $index));
-			$tag = $this->unsigned(bytes: $bytes, position: $entry, size: 2, little: $little, fileName: $fileName);
-			$type = $this->unsigned(bytes: $bytes, position: ($entry + 2), size: 2, little: $little, fileName: $fileName);
-			$number = $this->unsigned(bytes: $bytes, position: ($entry + 4), size: 4, little: $little, fileName: $fileName);
-			$size = (self::TYPE_SIZES[$type] ?? 0);
-			if ($size === 0 || in_array($type, [3, 4, 5], true) === false) {
-				continue;
+			$field = $this->readField(bytes: $bytes, entry: ($offset + 2 + (12 * $index)), little: $little, fileName: $fileName);
+			if ($field !== null) {
+				$tags[$field['tag']] = $this->fieldValues(bytes: $bytes, field: $field, little: $little, fileName: $fileName);
 			}
-
-			$position = ($entry + 8);
-			if (($size * $number) > 4) {
-				$position = $this->unsigned(bytes: $bytes, position: $position, size: 4, little: $little, fileName: $fileName);
-			}
-
-			if (($position + ($size * $number)) > strlen($bytes)) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('TIFF tag %d points past the end of the file.', $tag));
-			}
-
-			$values = [];
-			for ($n = 0; $n < $number; $n++) {
-				if ($type === 5) {
-					$values[] = [
-						$this->unsigned(bytes: $bytes, position: ($position + (8 * $n)), size: 4, little: $little, fileName: $fileName),
-						$this->unsigned(bytes: $bytes, position: ($position + (8 * $n) + 4), size: 4, little: $little, fileName: $fileName),
-					];
-					continue;
-				}
-
-				$values[] = $this->unsigned(bytes: $bytes, position: ($position + ($size * $n)), size: $size, little: $little, fileName: $fileName);
-			}
-
-			$tags[$tag] = $values;
-		}//end for
+		}
 
 		$next = $this->unsigned(bytes: $bytes, position: ($offset + 2 + (12 * $count)), size: 4, little: $little, fileName: $fileName);
 		return ['tags' => $tags, 'next' => $next];
+	}//end readDirectory()
+
+	/**
+	 * Read one 12-byte directory entry: its tag, type, value count and where the values are.
+	 *
+	 * @param string $bytes    The TIFF.
+	 * @param int    $entry    The entry's offset.
+	 * @param bool   $little   Little-endian.
+	 * @param string $fileName The file, for messages.
+	 *
+	 * @return array{tag: int, type: int, number: int, size: int, position: int}|null The field, or null for a type not read.
+	 */
+	private function readField(string $bytes, int $entry, bool $little, string $fileName): ?array {
+		$tag = $this->unsigned(bytes: $bytes, position: $entry, size: 2, little: $little, fileName: $fileName);
+		$type = $this->unsigned(bytes: $bytes, position: ($entry + 2), size: 2, little: $little, fileName: $fileName);
+		$number = $this->unsigned(bytes: $bytes, position: ($entry + 4), size: 4, little: $little, fileName: $fileName);
+		$size = (self::TYPE_SIZES[$type] ?? 0);
+		if ($size === 0 || in_array($type, [3, 4, 5], true) === false) {
+			return null;
+		}
+
+		$position = ($entry + 8);
+		if (($size * $number) > 4) {
+			$position = $this->unsigned(bytes: $bytes, position: $position, size: 4, little: $little, fileName: $fileName);
+		}
+
+		return ['tag' => $tag, 'type' => $type, 'number' => $number, 'size' => $size, 'position' => $position];
+	}//end readField()
+
+	/**
+	 * The values of one field: integers, or [numerator, denominator] pairs for a rational.
+	 *
+	 * @param string                                                                $bytes    The TIFF.
+	 * @param array{tag: int, type: int, number: int, size: int, position: int}    $field    The field.
+	 * @param bool                                                                  $little   Little-endian.
+	 * @param string                                                                $fileName The file, for messages.
+	 *
+	 * @return list<int|array{0: int, 1: int}> The values.
+	 *
+	 * @throws ImageRegionNotBurnableException When the values run past the end of the file.
+	 */
+	private function fieldValues(string $bytes, array $field, bool $little, string $fileName): array {
+		if (($field['position'] + ($field['size'] * $field['number'])) > strlen($bytes)) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('TIFF tag %d points past the end of the file.', $field['tag']));
+		}
+
+		$values = [];
+		for ($n = 0; $n < $field['number']; $n++) {
+			if ($field['type'] === 5) {
+				$at = ($field['position'] + (8 * $n));
+				$values[] = [
+					$this->unsigned(bytes: $bytes, position: $at, size: 4, little: $little, fileName: $fileName),
+					$this->unsigned(bytes: $bytes, position: ($at + 4), size: 4, little: $little, fileName: $fileName),
+				];
+				continue;
+			}
+
+			$at = ($field['position'] + ($field['size'] * $n));
+			$values[] = $this->unsigned(bytes: $bytes, position: $at, size: $field['size'], little: $little, fileName: $fileName);
+		}
+
+		return $values;
 	}//end readDirectory()
 
 	/**
@@ -546,21 +590,39 @@ class TiffCodec {
 				throw $refuse('a TIFF strip runs past the end of the file.');
 			}
 
-			$expected = ($stripRows * $page['rowBytes']);
-			$strip = $this->decompress(data: $data, compression: $encoding['compression'], expected: $expected);
-			if ($strip === null || strlen($strip) < $expected) {
+			$strip = $this->decodeStrip(data: $data, expected: ($stripRows * $page['rowBytes']), page: $page, encoding: $encoding);
+			if ($strip === null) {
 				throw $refuse('a TIFF strip is corrupt.');
-			}
-
-			$strip = substr($strip, 0, $expected);
-			if ($encoding['predictor'] === 2) {
-				$strip = $this->undoPredictor(data: $strip, rowBytes: $page['rowBytes'], samples: $page['samples']);
 			}
 
 			$raw .= $strip;
 		}//end foreach
 
 		return $raw;
+	}//end stripRows()
+
+	/**
+	 * One strip decompressed, cut to its expected length and with the predictor undone.
+	 *
+	 * @param string             $data     The stored strip.
+	 * @param int                $expected The strip's byte length once decompressed.
+	 * @param array<string, int> $page     Bytes per row and samples per pixel.
+	 * @param array<string, int> $encoding The compression and predictor.
+	 *
+	 * @return string|null The strip, or null when it is corrupt or short.
+	 */
+	private function decodeStrip(string $data, int $expected, array $page, array $encoding): ?string {
+		$strip = $this->decompress(data: $data, compression: $encoding['compression'], expected: $expected);
+		if ($strip === null || strlen($strip) < $expected) {
+			return null;
+		}
+
+		$strip = substr($strip, 0, $expected);
+		if ($encoding['predictor'] === 2) {
+			$strip = $this->undoPredictor(data: $strip, rowBytes: $page['rowBytes'], samples: $page['samples']);
+		}
+
+		return $strip;
 	}//end stripRows()
 
 	/**
@@ -648,11 +710,12 @@ class TiffCodec {
 	 * @return bool
 	 */
 	private static function isGreyModel(int $photometric, int $samples, int $bits, bool $alpha): bool {
-		if (in_array($photometric, [0, 1], true) === false || in_array($bits, [1, 8], true) === false) {
-			return false;
+		$layout = sprintf('%d/%d/%d', $photometric, $samples, $bits);
+		if (in_array($layout, self::GREY_LAYOUTS, true) === true) {
+			return true;
 		}
 
-		return $samples === 1 || ($samples === 2 && $bits === 8 && $alpha === true);
+		return $alpha === true && in_array($layout, self::GREY_ALPHA_LAYOUTS, true);
 	}//end isGreyModel()
 
 	/**
