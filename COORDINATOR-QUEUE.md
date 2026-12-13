@@ -16712,3 +16712,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:27:04Z or-unit-U01 size-service: PR 15660 files BrpPersonProvider.php BaseImportPass.php php size>15 16.385% -> 16.349% (pool cx-8) [skip ci]
 - 2026-12-13T20:26Z or-mod-builder B2 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T20:27:35Z or-unit-U05 frontend: PR 15661 files src/integrations/builtin/ExternalRegisterCard.vue src/modals/object/MassValidateObjects.vue vue size >15 lines in the files 32 -> 0 [skip ci]
+- 2026-12-13T20:27:43Z or-unit-U03 complexity: PR 15662 files lib/Service/Object/ExactMultipleOfKeyword.php php complexity >5 5.137->5.129% (pool cx-4) [skip ci]
+- 2026-12-13T20:28:11Z or-unit-U03 complexity (pool cx-7): PR 15663 files LocalConditionEvaluator.php DmnDecisionChoice.php IdentityGuardListener.php complexity>5 lines 45/45/45 -> 0/0/0 [skip ci]
