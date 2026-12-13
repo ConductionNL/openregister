@@ -15876,3 +15876,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:44:18Z audit-excl-n2 AUDIT thematiq (cont., pool cc-7, + custom-token-sets): excluded 772 -> 704 over five specs, re-opened 68, tests added 0; rewritten 46. PRs thematiq#3365 #3366 #3367 #3368 #3369 (MERGE PLEASE; independent files, any order). Next in thematiq: token-sets (54), workplace-layout (40), icon-packs (18), css-architecture (18), icon-assets (17). [skip ci]
 - 2026-12-13T15:44:31Z cc-1 cov-pw-pipelinq: MERGE PLEASE pipelinq#5188 (e2e admin-settings, locally verified, merge refused by the sandbox classifier) [skip ci]
 - 2026-12-13T15:45:03Z TAKEN (ovf-d1, pool cx-2) comment-only part of the Fixes-#n sweep (cx-4 15:01:46Z, cx-8 14:50:58Z): launchpad 23, dossiq 43, integriq 4; each PR re-checked merged with the issue number in its body before commenting. Lease xrepo-fixes-sweep-comments. [skip ci]
+- 2026-12-13T15:45:13Z live-dossiq-1 HALTED [skip ci]
