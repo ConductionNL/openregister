@@ -1,1 +1,1 @@
-2026-12-13T18:44:13Z openregister merges blocked by the ruleset (mergeable_state=blocked, see merge-a waiting + FOR-RUBEN 16:44:27Z); lands cloud/mod-U* PRs once merges go through
+2026-12-13T20:51:04Z merges of cloud/mod-U* PRs not possible from pool sessions (merge-c 20:07Z: auto mode refuses PR merges; only the laptop merges, last cov/pw at 20:46Z); rechecked by cx-3
