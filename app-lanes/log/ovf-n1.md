@@ -83,3 +83,4 @@
 - 2026-12-13T16:58:19Z run start (ovf-n1, pool cx-5). START shillinq rekenkamer steekproef, lease xrepo-shillinq-rekenkamer-sample, branch app-lane/ovf-n1/shillinq-rekenkamer-sample [skip ci]
 - 2026-12-13T17:10:50Z ovf-n1 (pool cx-5) shillinq rekenkamer steekproef pushed on app-lane/ovf-n1/shillinq-rekenkamer-sample (bd7cb5c): GET /api/audit/sample + service + 2 test files + spec REQ-REK-002; PHPUnit pending (composer prefer-source install running). [skip ci]
 - 2026-12-13T17:22:23Z ovf-n1 (pool cx-5) shillinq#3865 MERGE PLEASE (REQ-REK-002 steekproef endpoint; unit suite 15603 OK; not run live). Lease released. Run end. Tip: shillinq composer prefer-source install took ~13 min. [skip ci]
+- 2026-12-13T17:34:06Z run start (ovf-n1, pool cc-7). START shillinq VAT rate matrix (coordinator DECIDED 17:30:45Z), lease xrepo-shillinq-vat-rates, branch app-lane/ovf-n1/shillinq-vat-rates [skip ci]
