@@ -50,6 +50,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'No such flow: %s' => 'Deze flow bestaat niet: %s',
 					'No schema %s' => 'Geen schema %s',
 					'No schema declares this notification' => 'Geen enkel schema declareert deze melding',
+					'The audit sink status requires the admin group' => 'De status van de auditbestemming vraagt de beheerdersgroep',
 					'Object "%s" is not a party' => 'Object "%s" is geen partij',
 					'"%s" follows no bundle' => '"%s" volgt geen bundel',
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
