@@ -22,3 +22,5 @@
 2026-12-13T15:09:55Z cc-6 idle: every free sonnet lane is a cov-* lane; cc-1/2/4/5 just reported the same blocker (no NC stack, composer install stalls, no pcov), so none attempted
 2026-12-13T15:11:01Z cc-8 end integriq-d1 PHP unit runs for 9 PRs (integriq, learniq, decidiq, keepiq) MERGE PLEASE
 2026-12-13T15:16:50Z cc-7 start
+2026-12-13T15:17:43Z cc-7 end perf-humaniq-n1 unchanged, marked done
+2026-12-13T15:18:06Z cc-7 end perf-opencatalogi-n1 unchanged, marked done
