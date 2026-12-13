@@ -109,7 +109,6 @@ class AuditTrailExportJob extends RecordedQueuedJob {
 	 */
 	public function deliver(array $argument): string {
 		$actor = (string)($argument['actor'] ?? '');
-		$format = strtolower((string)($argument['format'] ?? 'csv'));
 		if ($actor === '') {
 			throw new RuntimeException('An audit export job carries no requester.');
 		}
@@ -118,18 +117,45 @@ class AuditTrailExportJob extends RecordedQueuedJob {
 			criteria: new AuditTrailCriteria(filters: (array)($argument['filters'] ?? []), search: ($argument['search'] ?? null)),
 			ceiling: self::JOB_LIMIT
 		);
+		$file = $this->render(argument: $argument, collected: $collected);
+		$this->exportFolderOf(actor: $actor)->newFile($file['filename'], $file['content']);
+		$this->notifyRequester(actor: $actor, subject: $this->subjectOf(filename: $file['filename'], collected: $collected));
 
+		return self::FOLDER . '/' . $file['filename'];
+	}//end deliver()
+
+	/**
+	 * Render the collected rows in the requested format, the filename marked when the rows were cut.
+	 *
+	 * @param array<string, mixed>                   $argument  The job argument.
+	 * @param array{results: array, truncated: bool} $collected The selected rows.
+	 *
+	 * @return array{filename: string, content: string} The file to save.
+	 */
+	private function render(array $argument, array $collected): array {
 		$file = $this->source->logService->exportRows(
-			format: $format,
+			format: strtolower((string)($argument['format'] ?? 'csv')),
 			logs: $collected['results'],
 			config: ['includeChanges' => (bool)($argument['includeChanges'] ?? true)]
 		);
 
-		$filename = $file['filename'];
 		if ($collected['truncated'] === true) {
-			$filename = preg_replace('/(\.[a-z]+)$/', '_first-' . self::JOB_LIMIT . '$1', $filename);
+			$file['filename'] = preg_replace('/(\.[a-z]+)$/', '_first-' . self::JOB_LIMIT . '$1', $file['filename']);
 		}
 
+		return $file;
+	}//end render()
+
+	/**
+	 * The export folder in the requester's Files, created when it is not there yet.
+	 *
+	 * @param string $actor The requester.
+	 *
+	 * @return Folder The folder.
+	 *
+	 * @throws RuntimeException When the name is taken by something that is not a folder.
+	 */
+	private function exportFolderOf(string $actor): Folder {
 		$userFolder = $this->delivery->rootFolder->getUserFolder($actor);
 		if ($userFolder->nodeExists(self::FOLDER) === false) {
 			$userFolder->newFolder(self::FOLDER);
@@ -140,24 +166,41 @@ class AuditTrailExportJob extends RecordedQueuedJob {
 			throw new RuntimeException('"' . self::FOLDER . '" in the requester\'s Files is not a folder.');
 		}
 
-		$folder->newFile($filename, $file['content']);
+		return $folder;
+	}//end exportFolderOf()
 
+	/**
+	 * The notification's subject parameters: where the file is and how many rows it holds.
+	 *
+	 * @param string                                 $filename  The saved file's name.
+	 * @param array{results: array, truncated: bool} $collected The selected rows.
+	 *
+	 * @return array{folder: string, filename: string, rows: int, truncated: bool}
+	 */
+	private function subjectOf(string $filename, array $collected): array {
+		return [
+			'folder' => self::FOLDER . '/',
+			'filename' => $filename,
+			'rows' => count($collected['results']),
+			'truncated' => $collected['truncated'],
+		];
+	}//end subjectOf()
+
+	/**
+	 * Tell the requester where the export is.
+	 *
+	 * @param string                                                             $actor   The requester.
+	 * @param array{folder: string, filename: string, rows: int, truncated: bool} $subject The subject parameters.
+	 *
+	 * @return void
+	 */
+	private function notifyRequester(string $actor, array $subject): void {
 		$notification = $this->delivery->notifications->createNotification();
 		$notification->setApp('openregister')
 			->setUser($actor)
 			->setDateTime(new DateTime())
-			->setObject('audit_export', $filename)
-			->setSubject(
-				self::SUBJECT,
-				[
-					'folder' => self::FOLDER . '/',
-					'filename' => $filename,
-					'rows' => count($collected['results']),
-					'truncated' => $collected['truncated'],
-				]
-			);
+			->setObject('audit_export', $subject['filename'])
+			->setSubject(self::SUBJECT, $subject);
 		$this->delivery->notifications->notify($notification);
-
-		return self::FOLDER . '/' . $filename;
-	}//end deliver()
+	}//end notifyRequester()
 }//end class
