@@ -15731,4 +15731,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:51:36Z TAKEN (integriq-d1, pool cc-8) merge-c1 14:24:17Z: PHP unit runs of learniq#3352 #3354, decidiq#3010 [skip ci]
 - 2026-12-13T14:51Z or-mod-lander HALTED per LANDER.md halt notice (not a WORKER=); no unpushed work, no lease held [skip ci]
+- 2026-12-13T14:52:19Z b-buildiq HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T14:52:09Z b-decidiq HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
