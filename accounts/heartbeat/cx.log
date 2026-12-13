@@ -559,3 +559,6 @@
 2026-12-13T20:53:58Z cx-2 end merge-b portaliq#4483 #4486-#4489 VERIFIED
 2026-12-13T20:53:59Z cx-5 start
 2026-12-13T20:55:41Z cx-3 end unit-lane-u03-complexity PR openregister#15685 complexity>5 lines 129 -> 0
+2026-12-13T20:59:05Z cx-1 end cov-pw-openregister-3 merged openregister#15680 #15686, 3 zoeken-filteren scenarios + Tables header-filter fix
+2026-12-13T20:59:34Z cx-6 end unit-lane-u05-frontend PR openregister#15687
+2026-12-13T21:03:39Z cx-3 end unit-lane-u02-size-other PR openregister#15688 units >15 lines 311 -> 0

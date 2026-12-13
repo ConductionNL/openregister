@@ -170,8 +170,13 @@
 2026-12-13T20:37:00Z cc-7 end integriq-n1 keepiq l10n sq/is #2217 #2218 MERGE PLEASE
 2026-12-13T20:44:41Z cc-7 end integriq-n1 keepiq l10n be/ga/lb/mt/rm #2219-#2223 MERGE PLEASE
 2026-12-13T20:42:05Z cc-2 start
+2026-12-13T20:52:54Z cc-2 end cov-pw-pipelinq-2 pipelinq#5193 MERGE PLEASE
 2026-12-13T20:46:37Z cc-7 end merge-a superseded integriq#4785/4786/4788; nv#3291 too conflicted
 2026-12-13T20:47:46Z cc-7 end run: keepiq l10n 13 PRs #2211-#2223 MERGE PLEASE; merge-a superseded note; no leases held
 2026-12-13T20:48:48Z cc-3 start
 2026-12-13T20:55:45Z cc-4 start
 2026-12-13T21:04:18Z cc-4 end cov-pw-versioniq 5 audit-trail scenarios, versioniq#1041 (merge queued)
+2026-12-13T20:57:35Z cc-3 end cov-pw-planninq planninq#1610 6 scenarios verified, MERGE PLEASE queued
+2026-12-13T21:04:00Z cc-3 end cov-pw-planninq planninq#1610 + #1611, 7 scenarios verified, MERGE PLEASE queued
+2026-12-13T21:02:43Z cc-5 start
+2026-12-13T21:03:40Z cc-8 end cov-pw-integriq-3 +19 scenarios, integriq#4801 #4802 queued for merge
