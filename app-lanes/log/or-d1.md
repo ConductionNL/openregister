@@ -92,3 +92,4 @@
 - 2026-12-13T13:57:28Z or-d1 (pool cx-2) second pass: no free openregister item buildable in the time left; NOTE written on the caldav action-item aggregate (decidiq actionItemCompletionRate 0, needs a design choice). Lease released [skip ci]
 - 2026-12-13T13:59:16Z or-d1 (pool cx-3) run: own list unchanged (#959 #305 wait on reporters, answered by rubenvdlinde). Found openregister#15581 duplicates merged #15580: NOTE queued to close it. No code. Lease released. [skip ci]
 - 2026-12-13T14:13:21Z or-d1 (pool cx-5): own list unchanged (#959 #305 wait on reporters). Sized decidiq proposal tally guard (NOTE queued, FREE; needs a trusted-write scope + live check). No PR. Lease released. [skip ci]
+- 2026-12-13T14:15:55Z or-d1 HALTED (lane halt 13 Dec); routine paused. [skip ci]
