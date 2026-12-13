@@ -117,6 +117,7 @@
 2026-12-13T23:06:08Z cb-3 start cov-pw-integriq-3
 2026-12-13T23:14:32Z cb-3 end cov-pw-integriq-3 no PR, finding logged
 2026-12-13T23:07:11Z cb-6 start
+2026-12-13T23:23:45Z cb-6 end cov-pw-planninq 1 scenario on branch, 3 blocked by sqlite JSON_CONTAINS
 2026-12-13T23:14:11Z cb-7 start
 2026-12-13T23:20:57Z cb-8 start
 2026-12-13T23:20:41Z cb-7 end merge-b portaliq#4489 unconflicted + VERIFIED, launchpad#4339 VERIFIED
