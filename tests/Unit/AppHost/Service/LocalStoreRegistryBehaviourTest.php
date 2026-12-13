@@ -104,6 +104,64 @@ class LocalStoreRegistryBehaviourTest extends TestCase {
 	}//end testAnArraySearchAnswerIsReturned()
 
 	/**
+	 * A requested slug keeps only the rows that carry it; an entity is serialised and a
+	 * scalar row is dropped; the limit applies after the slug filter.
+	 *
+	 * @return void
+	 */
+	public function testARequestedSlugKeepsOnlyItsRowsAndEntitiesAreSerialised(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The entity's JSON form.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['slug' => 'b', 'from' => 'entity'];
+			}//end jsonSerialize()
+		};
+
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')
+			->willReturn([['slug' => 'a'], $entity, 'not a row', ['slug' => 'b', 'from' => 'array'], ['other' => 1]]);
+
+		$registry = new LocalStoreRegistry($this->container($objects), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_OK, 'results' => [['slug' => 'b', 'from' => 'entity']]],
+			$registry->read(new RegisterSchemaRef(register: 'store', schema: 'item'), ['_limit' => 1, 'slug' => 'b'])
+		);
+	}//end testARequestedSlugKeepsOnlyItsRowsAndEntitiesAreSerialised()
+
+	/**
+	 * Without a requested slug every array row comes back, entities serialised, in order.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASlugEveryRowIsReturned(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The entity's JSON form.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['slug' => 'e'];
+			}//end jsonSerialize()
+		};
+
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->willReturn([['slug' => 'a'], 3, $entity]);
+
+		$registry = new LocalStoreRegistry($this->container($objects), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_OK, 'results' => [['slug' => 'a'], ['slug' => 'e']]],
+			$registry->read(new RegisterSchemaRef(register: 'store', schema: 'item'), ['_limit' => 10])
+		);
+	}//end testWithoutASlugEveryRowIsReturned()
+
+	/**
 	 * A write whose lookup read is unreachable stops there: it answers the
 	 * read's outcome and never resolves the service a second time to save.
 	 *

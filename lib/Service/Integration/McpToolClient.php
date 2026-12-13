@@ -370,15 +370,7 @@ final class McpToolClient implements McpToolCallerInterface {
 				continue;
 			}
 
-			if (isset($message['error']) === true && is_array($message['error']) === true) {
-				$reason = trim((string)($message['error']['message'] ?? ''));
-				if ($reason === '') {
-					$reason = 'no reason given';
-				}
-
-				throw new McpToolCallRefused(message: 'The MCP server refused the call: '.$reason.'.');
-			}
-
+			$this->refuseOnError(message: $message);
 			if (is_array($message['result'] ?? null) === true) {
 				return $message['result'];
 			}
@@ -386,6 +378,28 @@ final class McpToolClient implements McpToolCallerInterface {
 
 		throw new McpToolCallRefused(message: 'The MCP server gave no answer to the call.');
 	}//end resultOf()
+
+	/**
+	 * Throw when a JSON-RPC answer carries an error.
+	 *
+	 * @param array<string, mixed> $message The answer.
+	 *
+	 * @return void
+	 *
+	 * @throws McpToolCallRefused When the answer carries an error, with its reason.
+	 */
+	private function refuseOnError(array $message): void {
+		if (isset($message['error']) === false || is_array($message['error']) === false) {
+			return;
+		}
+
+		$reason = trim((string)($message['error']['message'] ?? ''));
+		if ($reason === '') {
+			$reason = 'no reason given';
+		}
+
+		throw new McpToolCallRefused(message: 'The MCP server refused the call: '.$reason.'.');
+	}//end refuseOnError()
 
 	/**
 	 * The JSON-RPC messages in a body: one JSON document (or a batch), or the data of each server-sent event.
@@ -396,24 +410,13 @@ final class McpToolClient implements McpToolCallerInterface {
 	 */
 	private function messagesIn(string $body): array {
 		$decoded = json_decode($body, true);
-		if (is_array($decoded) === true && array_is_list($decoded) === true) {
-			return array_values(array_filter($decoded, 'is_array'));
-		}
-
 		if (is_array($decoded) === true) {
-			return [$decoded];
+			return $this->documentMessages(decoded: $decoded);
 		}
 
 		$messages = [];
 		foreach ((array)preg_split('/\r?\n\r?\n/', $body) as $event) {
-			$data = [];
-			foreach ((array)preg_split('/\r?\n/', (string)$event) as $line) {
-				if (str_starts_with($line, 'data:') === true) {
-					$data[] = ltrim(substr($line, 5));
-				}
-			}
-
-			$message = json_decode(implode("\n", $data), true);
+			$message = json_decode($this->eventData(event: (string)$event), true);
 			if (is_array($message) === true) {
 				$messages[] = $message;
 			}
@@ -421,6 +424,39 @@ final class McpToolClient implements McpToolCallerInterface {
 
 		return $messages;
 	}//end messagesIn()
+
+	/**
+	 * The messages of one decoded JSON document: a batch keeps its objects, a single answer is one message.
+	 *
+	 * @param array<int|string, mixed> $decoded The decoded body.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function documentMessages(array $decoded): array {
+		if (array_is_list($decoded) === true) {
+			return array_values(array_filter($decoded, 'is_array'));
+		}
+
+		return [$decoded];
+	}//end documentMessages()
+
+	/**
+	 * The data of one server-sent event: its `data:` lines joined by newlines.
+	 *
+	 * @param string $event The event block.
+	 *
+	 * @return string
+	 */
+	private function eventData(string $event): string {
+		$data = [];
+		foreach ((array)preg_split('/\r?\n/', $event) as $line) {
+			if (str_starts_with((string)$line, 'data:') === true) {
+				$data[] = ltrim(substr((string)$line, 5));
+			}
+		}
+
+		return implode("\n", $data);
+	}//end eventData()
 
 	/**
 	 * The tool result in the contract's shape.

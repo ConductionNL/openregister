@@ -104,17 +104,34 @@ class LocalStoreRegistry {
 			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
 		}
 
-		$results = [];
-		foreach ($this->asArrays(found: $found) as $object) {
-			if (isset($params['slug']) === true && (string) ($object['slug'] ?? '') !== (string) $params['slug']) {
-				continue;
-			}
-
-			$results[] = $object;
-		}
+		$results = $this->withRequestedSlug(rows: $this->asArrays(found: $found), params: $params);
 
 		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
 	}//end read()
+
+	/**
+	 * The rows that carry the requested `slug`, or every row when no slug was asked for.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The search answer as arrays.
+	 * @param array<string, mixed>             $params The query; may carry `slug`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withRequestedSlug(array $rows, array $params): array {
+		if (isset($params['slug']) === false) {
+			return $rows;
+		}
+
+		$slug    = (string) $params['slug'];
+		$results = [];
+		foreach ($rows as $object) {
+			if ((string) ($object['slug'] ?? '') === $slug) {
+				$results[] = $object;
+			}
+		}
+
+		return $results;
+	}//end withRequestedSlug()
 
 	/**
 	 * Write a published item into the register: the object that carries the
@@ -197,10 +214,7 @@ class LocalStoreRegistry {
 
 		$rows = [];
 		foreach ($found as $object) {
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$object = $object->jsonSerialize();
-			}
-
+			$object = $this->serialised(object: $object);
 			if (is_array($object) === true) {
 				$rows[] = $object;
 			}
@@ -208,4 +222,19 @@ class LocalStoreRegistry {
 
 		return $rows;
 	}//end asArrays()
+
+	/**
+	 * An entity serialised to its JSON form; anything else as it is.
+	 *
+	 * @param mixed $object One item of the search answer.
+	 *
+	 * @return mixed
+	 */
+	private function serialised(mixed $object): mixed {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			return $object->jsonSerialize();
+		}
+
+		return $object;
+	}//end serialised()
 }//end class

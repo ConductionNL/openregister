@@ -213,24 +213,47 @@ final class ScheduledNotificationJob extends TimedJob {
 	 * @return void
 	 */
 	private function processSchema(Schema $schema, DateTimeImmutable $nowDt): void {
-		$config        = ($schema->getConfiguration() ?? []);
-		$notifications = ($config['x-openregister-notifications'] ?? null);
-		if (is_array($notifications) === false || count($notifications) === 0) {
-			return;
-		}
-
-		foreach ($notifications as $name => $spec) {
+		foreach ($this->notificationRules(schema: $schema) as $name => $spec) {
 			$trigger = $this->scheduledTrigger(spec: $spec);
 			if ($trigger !== null) {
 				$fire = new ScheduledFire(schema: $schema, name: (string)$name, trigger: $trigger, nowDt: $nowDt);
-				if (is_array($spec['reminder'] ?? null) === true) {
-					$fire->reminder = $spec['reminder'];
-				}
-
-				$this->fireIfDue(fire: $fire);
+				$this->fireIfDue(fire: $this->withReminder(fire: $fire, spec: $spec));
 			}
 		}
 	}//end processSchema()
+
+	/**
+	 * The notification rules a schema declares, or an empty array.
+	 *
+	 * @param Schema $schema Schema to read
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function notificationRules(Schema $schema): array {
+		$config        = ($schema->getConfiguration() ?? []);
+		$notifications = ($config['x-openregister-notifications'] ?? null);
+		if (is_array($notifications) === false) {
+			return [];
+		}
+
+		return $notifications;
+	}//end notificationRules()
+
+	/**
+	 * Carry the rule's reminder on its fire when the rule declares one.
+	 *
+	 * @param ScheduledFire        $fire Fire of the rule
+	 * @param array<string, mixed> $spec Notification rule as declared on the schema
+	 *
+	 * @return ScheduledFire
+	 */
+	private function withReminder(ScheduledFire $fire, array $spec): ScheduledFire {
+		if (is_array($spec['reminder'] ?? null) === true) {
+			$fire->reminder = $spec['reminder'];
+		}
+
+		return $fire;
+	}//end withReminder()
 
 	/**
 	 * The trigger of a rule when it is scheduled at an interval of a minute or more, else null.
@@ -245,16 +268,27 @@ final class ScheduledNotificationJob extends TimedJob {
 		}
 
 		$trigger = ($spec['trigger'] ?? null);
-		if (is_array($trigger) === false || (string)($trigger['type'] ?? '') !== 'scheduled') {
-			return null;
-		}
-
-		if ((int)($trigger['intervalSec'] ?? 0) < 60) {
+		if (is_array($trigger) === false || $this->isMinuteScheduled(trigger: $trigger) === false) {
 			return null;
 		}
 
 		return $trigger;
 	}//end scheduledTrigger()
+
+	/**
+	 * Whether a trigger is of type `scheduled` with an interval of at least a minute.
+	 *
+	 * @param array<string, mixed> $trigger Trigger as declared on the rule
+	 *
+	 * @return bool
+	 */
+	private function isMinuteScheduled(array $trigger): bool {
+		if ((string)($trigger['type'] ?? '') !== 'scheduled') {
+			return false;
+		}
+
+		return (int)($trigger['intervalSec'] ?? 0) >= 60;
+	}//end isMinuteScheduled()
 
 	/**
 	 * Fire a rule when its interval has elapsed, then record the fire time.
@@ -619,17 +653,28 @@ final class ScheduledNotificationJob extends TimedJob {
 	private function windowFilterFields(array $trigger): array {
 		$fields = [];
 		foreach ((array)($trigger['filter'] ?? []) as $field => $spec) {
-			if (is_string($field) === false || $field === '' || is_array($spec) === false) {
-				continue;
-			}
-
-			if (in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true) === true) {
+			if (is_string($field) === true && $field !== '' && $this->isWindowFilter(spec: $spec) === true) {
 				$fields[] = $field;
 			}
 		}
 
 		return $fields;
 	}//end windowFilterFields()
+
+	/**
+	 * Whether a filter spec uses a time-window operator.
+	 *
+	 * @param mixed $spec Filter spec of one field
+	 *
+	 * @return bool
+	 */
+	private function isWindowFilter(mixed $spec): bool {
+		if (is_array($spec) === false) {
+			return false;
+		}
+
+		return in_array((string)($spec['operator'] ?? ''), ScheduledFilterGrammar::DURATION_OPERATORS, true);
+	}//end isWindowFilter()
 
 	/**
 	 * The fields, deduplicated and sorted.
