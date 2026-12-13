@@ -17065,3 +17065,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:20:45Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-13T22:21:29Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:21:49Z cx-5 MERGE PLEASE openregister#15729 (or-phpunit-memory: test-only, recording builder doubles no longer kept per test) [skip ci]
+- 2026-12-13T22:22:06Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-learniq-2 lease expired 7 Dec, other holder), no new work started) [skip ci]
