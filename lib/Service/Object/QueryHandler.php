@@ -641,8 +641,7 @@ class QueryHandler implements QueryHandlerInterface {
 		$contentSearchStart = microtime(true);
 		$augmented          = $this->contentSearchHandler->widen(
 			widening: self::contentWidening(run: $run, searchResult: $searchResult),
-			_rbac: $run->scope['rbac'],
-			_multitenancy: $run->scope['multitenancy']
+			guards: new ContentSearchGuards(rbac: $run->scope['rbac'], multitenancy: $run->scope['multitenancy'])
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];

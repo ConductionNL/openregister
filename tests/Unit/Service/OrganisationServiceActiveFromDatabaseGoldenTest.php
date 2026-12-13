@@ -11,6 +11,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -142,13 +144,17 @@ class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 
 		return new OrganisationService(
 			organisationMapper: $mapper,
-			userSession: $this->createMock(IUserSession::class),
-			session: $session,
-			config: $config,
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: $logger
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $session,
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $config,
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $logger
+			)
 		);
 	}
 

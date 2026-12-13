@@ -482,6 +482,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PermissionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantPreviewing[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
@@ -1592,6 +1598,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ConflictRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ContentSearchGuards[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ContentSearchHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/ContentSearchWidening[.]php$'
@@ -2312,9 +2320,13 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/MetadataHydrationHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/NestedHealTarget[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/NestedObjectTarget[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/NestedSaveTransaction[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SaveObject/ObjectCreation[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/ObjectFileProperties[.]php$'
         - type: directory
