@@ -541,11 +541,7 @@ class AuditTrailController extends Controller {
 			$filters[$key] = ($params[$key] ?? null);
 		}
 
-		// The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
-		if (is_string($filters['action']) === true && str_ends_with($filters['action'], '.*') === true) {
-			$filters['actionPrefix'] ??= substr($filters['action'], 0, -1);
-			$filters['action'] = null;
-		}
+		$filters = self::withActionPrefix(filters: $filters);
 
 		// A known category the request names narrows the page and its export to it.
 		$category = ($params['category'] ?? null);
@@ -555,6 +551,22 @@ class AuditTrailController extends Controller {
 
 		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
 	}//end pageFilters()
+
+	/**
+	 * The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
+	 *
+	 * @param array<string, mixed> $filters The filters, with an `action` key.
+	 *
+	 * @return array<string, mixed> The filters, a wildcard action moved to actionPrefix.
+	 */
+	private static function withActionPrefix(array $filters): array {
+		if (is_string($filters['action']) === true && str_ends_with($filters['action'], '.*') === true) {
+			$filters['actionPrefix'] ??= substr($filters['action'], 0, -1);
+			$filters['action'] = null;
+		}
+
+		return $filters;
+	}//end withActionPrefix()
 
 	/**
 	 * The category the list is asked for: `domain` unless the request names
@@ -589,19 +601,8 @@ class AuditTrailController extends Controller {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	private function cursorPage(): JSONResponse {
-		$params = $this->request->getParams();
-		$limit = (int)($params['limit'] ?? $params['_limit'] ?? 50);
-		$cursor = (int)($params['cursor'] ?? $params['_cursor'] ?? 0);
-
 		try {
-			$page = $this->auditPage->page(
-				query: $this->auditPage->query(
-					filters: ($this->pageFilters() + ['category' => $this->requestedCategory()]),
-					search: ($params['search'] ?? $params['_search'] ?? null)
-				),
-				limit: $limit,
-				cursor: $cursor
-			);
+			$page = $this->requestedCursorPage(params: $this->request->getParams());
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
@@ -612,6 +613,26 @@ class AuditTrailController extends Controller {
 
 		return new JSONResponse(data: $page);
 	}//end cursorPage()
+
+	/**
+	 * Read the keyset page the request parameters ask for.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @throws \InvalidArgumentException When the filters or cursor are invalid.
+	 */
+	private function requestedCursorPage(array $params): array {
+		return $this->auditPage->page(
+			query: $this->auditPage->query(
+				filters: ($this->pageFilters() + ['category' => $this->requestedCategory()]),
+				search: ($params['search'] ?? $params['_search'] ?? null)
+			),
+			limit: (int)($params['limit'] ?? $params['_limit'] ?? 50),
+			cursor: (int)($params['cursor'] ?? $params['_cursor'] ?? 0)
+		);
+	}//end requestedCursorPage()
 
 	/**
 	 * Get all audit trail logs
@@ -748,19 +769,28 @@ class AuditTrailController extends Controller {
 			);
 		}
 
+		return new JSONResponse(data: $this->readablePage(userId: $user->getUID()));
+	}//end readable()
+
+	/**
+	 * The page of the trail the user may read, as the request filters and pages it.
+	 *
+	 * @param string $userId The session user's id.
+	 *
+	 * @return array<string, mixed> The page.
+	 */
+	private function readablePage(string $userId): array {
 		$params = $this->extractRequestParameters();
 
-		$page = $this->readableLister->page(
-			userId: $user->getUID(),
+		return $this->readableLister->page(
+			userId: $userId,
 			options: new TrailPageOptions(
 				limit: (int)$params['limit'],
 				cursor: $this->readableCursor(),
 				query: $this->readableLister->query(filters: $this->readableFilters(filters: ($params['filters'] ?? [])), search: ($params['search'] ?? null))
 			)
 		);
-
-		return new JSONResponse(data: $page);
-	}//end readable()
+	}//end readablePage()
 
 	/**
 	 * The cursor the request resumes the readable list at, or null to start at the top.
@@ -1130,10 +1160,9 @@ class AuditTrailController extends Controller {
 		}
 
 		// DOELBINDING (#3976), as on the audit-trails route.
-		try {
-			$this->historyForReaders->enforcePurposeOnRoute(register: $register, schema: $schema);
-		} catch (PurposeRefusedException $refusal) {
-			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		$refusal = $this->purposeRefusal(register: $register, schema: $schema);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		// Set the register and schema context first.
@@ -1153,6 +1182,24 @@ class AuditTrailController extends Controller {
 
 		return $this->logsPage(id: $id, objectService: $objectService);
 	}//end objectLogs()
+
+	/**
+	 * The refusal when the caller's purpose does not cover the route's register and schema.
+	 *
+	 * @param string $register The register of the route.
+	 * @param string $schema   The schema of the route.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the purpose is allowed.
+	 */
+	private function purposeRefusal(string $register, string $schema): ?JSONResponse {
+		try {
+			$this->historyForReaders->enforcePurposeOnRoute(register: $register, schema: $schema);
+		} catch (PurposeRefusedException $refusal) {
+			return new JSONResponse(data: $refusal->toResponseBody(), statusCode: $refusal->getStatusCode());
+		}
+
+		return null;
+	}//end purposeRefusal()
 
 	/**
 	 * Whether the session user is in the `admin` group, as the object API decides it.
@@ -1404,28 +1451,35 @@ class AuditTrailController extends Controller {
 			return $denial;
 		}
 
-		// Extract request parameters.
-		$params = $this->extractRequestParameters();
-
 		// Get export specific parameters.
 		$format = $this->request->getParam('format', 'csv');
-		$includeChanges = $this->request->getParam('includeChanges', true);
-		$includeMetadata = $this->request->getParam('includeMetadata', false);
+		$includeChanges = filter_var($this->request->getParam('includeChanges', true), FILTER_VALIDATE_BOOLEAN);
 
 		if ($this->wantsCursor() === true || $this->pageFilters() !== []) {
-			return $this->exportPage(format: (string)$format, includeChanges: filter_var($includeChanges, FILTER_VALIDATE_BOOLEAN));
+			return $this->exportPage(format: (string)$format, includeChanges: $includeChanges);
 		}
 
-		return $this->exportAll(
-			format: $format,
-			exportConfig: [
-				'filters' => $params['filters'],
-				'search' => $params['search'],
-				'includeChanges' => filter_var($includeChanges, FILTER_VALIDATE_BOOLEAN),
-				'includeMetadata' => filter_var($includeMetadata, FILTER_VALIDATE_BOOLEAN),
-			]
-		);
+		return $this->exportAll(format: $format, exportConfig: $this->exportAllConfig(includeChanges: $includeChanges));
 	}//end export()
+
+	/**
+	 * The export configuration of an unfiltered export: the list filters and search of
+	 * the request, and whether changes and metadata are included.
+	 *
+	 * @param bool $includeChanges Whether the changes are included.
+	 *
+	 * @return array<string, mixed> The export configuration.
+	 */
+	private function exportAllConfig(bool $includeChanges): array {
+		$params = $this->extractRequestParameters();
+
+		return [
+			'filters' => $params['filters'],
+			'search' => $params['search'],
+			'includeChanges' => $includeChanges,
+			'includeMetadata' => filter_var($this->request->getParam('includeMetadata', false), FILTER_VALIDATE_BOOLEAN),
+		];
+	}//end exportAllConfig()
 
 	/**
 	 * Export every matching entry in one answer.
@@ -1677,18 +1731,8 @@ class AuditTrailController extends Controller {
 			return $denial;
 		}
 
-		$from = $this->request->getParam('from');
-		$to = $this->request->getParam('to');
-
-		$fromInt = null;
-		if ($from !== null) {
-			$fromInt = (int)$from;
-		}
-
-		$toInt = null;
-		if ($to !== null) {
-			$toInt = (int)$to;
-		}
+		$fromInt = $this->intParamOrNull(name: 'from');
+		$toInt   = $this->intParamOrNull(name: 'to');
 
 		try {
 			$result = $this->auditHashService->verifyChain($fromInt, $toInt);
@@ -1697,6 +1741,22 @@ class AuditTrailController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Verification failed');
 		}
 	}//end verify()
+
+	/**
+	 * A request parameter as an integer, or null when the request does not carry it.
+	 *
+	 * @param string $name The parameter name.
+	 *
+	 * @return int|null The value.
+	 */
+	private function intParamOrNull(string $name): ?int {
+		$value = $this->request->getParam($name);
+		if ($value === null) {
+			return null;
+		}
+
+		return (int)$value;
+	}//end intParamOrNull()
 
 	/**
 	 * Get the processing-activities (Dutch: verwerkingsregister) overview.
