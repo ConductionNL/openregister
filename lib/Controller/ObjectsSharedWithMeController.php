@@ -91,6 +91,17 @@ class ObjectsSharedWithMeController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		return $this->sharedWith(uid: $uid);
+	}//end index()
+
+	/**
+	 * The listing for a signed-in caller: the granted objects they can still read.
+	 *
+	 * @param string $uid The caller.
+	 *
+	 * @return JSONResponse The rows, or 500 on a failed read.
+	 */
+	private function sharedWith(string $uid): JSONResponse {
 		$granted = $this->grants->grantedObjectUuidsFor(userId: $uid, action: 'read');
 		if (empty($granted) === true) {
 			return new JSONResponse(['results' => [], 'total' => 0]);
@@ -99,13 +110,35 @@ class ObjectsSharedWithMeController extends Controller {
 		try {
 			$rows = $this->readableRows(granted: $granted);
 		} catch (Throwable $error) {
-			$this->logger->error(
-				message: '[ObjectsSharedWithMe] listing failed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error::class]
-			);
-			return new JSONResponse(['message' => 'Unable to list shared objects'], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->listingFailed(error: $error);
 		}
 
+		return $this->newestFirst(rows: $rows);
+	}//end sharedWith()
+
+	/**
+	 * Log a failed listing and answer 500 without its details.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function listingFailed(Throwable $error): JSONResponse {
+		$this->logger->error(
+			message: '[ObjectsSharedWithMe] listing failed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $error::class]
+		);
+		return new JSONResponse(['message' => 'Unable to list shared objects'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end listingFailed()
+
+	/**
+	 * The rows newest change first, cut to `_limit`, with the full count.
+	 *
+	 * @param list<array<string, mixed>> $rows The readable rows.
+	 *
+	 * @return JSONResponse `{ results, total }`.
+	 */
+	private function newestFirst(array $rows): JSONResponse {
 		usort($rows, static fn (array $a, array $b): int => strcmp((string) $b['updated'], (string) $a['updated']));
 
 		return new JSONResponse(
@@ -114,7 +147,7 @@ class ObjectsSharedWithMeController extends Controller {
 				'total'   => count($rows),
 			]
 		);
-	}//end index()
+	}//end newestFirst()
 
 	/**
 	 * One row per granted object the caller can still read, the organisation boundary included.
@@ -128,21 +161,36 @@ class ObjectsSharedWithMeController extends Controller {
 
 		$rows = [];
 		foreach ($located as $hit) {
-			if ($hit instanceof ObjectEntity === false || $hit->getUuid() === null) {
-				continue;
+			$row = $this->grantedRow(hit: $hit, granted: $granted);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
-
-			$row = $this->readableRow(uuid: $hit->getUuid(), registerId: $hit->getRegister());
-			if ($row === null) {
-				continue;
-			}
-
-			$row['permissions'] = ($granted[$row['id']] ?? 0);
-			$rows[] = $row;
 		}
 
 		return $rows;
 	}//end readableRows()
+
+	/**
+	 * The row of one located object with its granted permissions; null when it is no readable object.
+	 *
+	 * @param mixed              $hit     One result of the batch lookup.
+	 * @param array<string, int> $granted Object uuid => permission bitmask.
+	 *
+	 * @return array<string, mixed>|null The row, or null.
+	 */
+	private function grantedRow(mixed $hit, array $granted): ?array {
+		if ($hit instanceof ObjectEntity === false || $hit->getUuid() === null) {
+			return null;
+		}
+
+		$row = $this->readableRow(uuid: $hit->getUuid(), registerId: $hit->getRegister());
+		if ($row === null) {
+			return null;
+		}
+
+		$row['permissions'] = ($granted[$row['id']] ?? 0);
+		return $row;
+	}//end grantedRow()
 
 	/**
 	 * Read one object as the caller (RBAC and tenancy on); null when that read refuses it.
@@ -165,27 +213,41 @@ class ObjectsSharedWithMeController extends Controller {
 			return null;
 		}
 
-		$object   = $found['object'];
-		$register = $found['register'];
-		$schema   = $found['schema'];
-		$updated  = $object->getUpdated();
+		return self::rowOf(found: $found);
+	}//end readableRow()
 
+	/**
+	 * The listing row of a found object.
+	 *
+	 * @param array<string, mixed> $found The object with the register and schema it was found in.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function rowOf(array $found): array {
+		$object = $found['object'];
 		return [
 			'id'       => $object->getUuid(),
 			'name'     => ($object->getName() ?? $object->getUuid()),
-			'register' => [
-				'id'    => $register?->getId(),
-				'slug'  => $register?->getSlug(),
-				'title' => $register?->getTitle(),
-			],
-			'schema'   => [
-				'id'    => $schema?->getId(),
-				'slug'  => $schema?->getSlug(),
-				'title' => $schema?->getTitle(),
-			],
-			'updated'  => $updated?->format(format: DATE_ATOM),
+			'register' => self::reference(entity: $found['register']),
+			'schema'   => self::reference(entity: $found['schema']),
+			'updated'  => $object->getUpdated()?->format(format: DATE_ATOM),
 		];
-	}//end readableRow()
+	}//end rowOf()
+
+	/**
+	 * A register or schema as a row names it: `{ id, slug, title }`, all null when absent.
+	 *
+	 * @param \OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity The register or schema.
+	 *
+	 * @return array{id: mixed, slug: mixed, title: mixed} The reference.
+	 */
+	private static function reference(?object $entity): array {
+		return [
+			'id'    => $entity?->getId(),
+			'slug'  => $entity?->getSlug(),
+			'title' => $entity?->getTitle(),
+		];
+	}//end reference()
 
 	/**
 	 * The `_limit` query parameter, clamped to 1..MAX_LIMIT.
