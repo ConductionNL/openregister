@@ -47,24 +47,53 @@ function jsString(value) {
  * A path parameter without a value stays as `{name}`, so the sample shows what is still to fill in.
  *
  * @param {string} instanceUrl The instance's base URL, such as `https://cloud.example.org/index.php/apps/openregister`.
- * @param {string} path The operation's path, such as `/api/objects/{register}/{schema}`.
- * @param {object} pathParams Values for the path's `{name}` parameters.
- * @param {object} query Query parameters; empty, null and undefined values are left out.
+ * @param {object} call The call.
+ * @param {string} call.path The operation's path, such as `/api/objects/{register}/{schema}`.
+ * @param {object} [call.pathParams] Values for the path's `{name}` parameters.
+ * @param {object} [call.query] Query parameters; empty, null and undefined values are left out.
  * @return {string} The URL.
  */
-export function operationUrl(instanceUrl, path, pathParams = {}, query = {}) {
-	const filled = String(path).replace(/{(\w+)}/g, (whole, name) => {
-		const value = pathParams[name]
-		return value === undefined || value === null || value === '' ? whole : encodeURIComponent(String(value))
-	})
+export function operationUrl(instanceUrl, { path, pathParams = {}, query = {} }) {
+	const filled = fillPath(path, pathParams)
+	const queryString = queryStringOf(query)
+	return String(instanceUrl).replace(/\/+$/, '') + '/' + filled.replace(/^\/+/, '') + (queryString === '' ? '' : '?' + queryString)
+}
+
+/**
+ * Whether a parameter value is missing: undefined, null or the empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it carries nothing.
+ */
+function isBlank(value) {
+	return value === undefined || value === null || value === ''
+}
+
+/**
+ * A path with its `{name}` parameters filled in and encoded; a parameter without a value stays `{name}`.
+ *
+ * @param {string} path The operation's path.
+ * @param {object} pathParams Values for the path's parameters.
+ * @return {string} The filled path.
+ */
+function fillPath(path, pathParams) {
+	return String(path).replace(/{(\w+)}/g, (whole, name) => isBlank(pathParams[name]) ? whole : encodeURIComponent(String(pathParams[name])))
+}
+
+/**
+ * The encoded query string of a call, without its `?`; blank values are left out.
+ *
+ * @param {object|null|undefined} query The query parameters.
+ * @return {string} The query string, empty when nothing is left.
+ */
+function queryStringOf(query) {
 	const search = new URLSearchParams()
 	for (const [key, value] of Object.entries(query ?? {})) {
-		if (value !== undefined && value !== null && value !== '') {
+		if (!isBlank(value)) {
 			search.append(key, String(value))
 		}
 	}
-	const queryString = search.toString()
-	return String(instanceUrl).replace(/\/+$/, '') + '/' + filled.replace(/^\/+/, '') + (queryString === '' ? '' : '?' + queryString)
+	return search.toString()
 }
 
 /**
@@ -81,39 +110,67 @@ export function operationUrl(instanceUrl, path, pathParams = {}, query = {}) {
  */
 export function apiSamples({ method, path, pathParams = {}, query = {}, body }, instanceUrl) {
 	const verb = String(method).toUpperCase()
-	const url = operationUrl(instanceUrl, path, pathParams, query)
-	const hasBody = BODY_METHODS.includes(verb) && body !== undefined
-	const json = hasBody ? JSON.stringify(body, null, 2) : null
+	const url = operationUrl(instanceUrl, { path, pathParams, query })
+	const json = BODY_METHODS.includes(verb) && body !== undefined ? JSON.stringify(body, null, 2) : null
 	const credentials = USER_PLACEHOLDER + ':' + APP_PASSWORD_PLACEHOLDER
+	const call = { verb, url, json, credentials }
 
+	return { url, curl: curlSample(call), fetch: fetchSample(call) }
+}
+
+/**
+ * The curl command for a call.
+ *
+ * @param {{verb: string, url: string, json: string|null, credentials: string}} call The call; `json` is null without a body.
+ * @return {string} The command, one option per continued line.
+ */
+function curlSample({ verb, url, json, credentials }) {
 	const curl = ['curl -u ' + shellQuote(credentials)]
 	if (verb !== 'GET') {
 		curl.push('-X ' + verb)
 	}
 	curl.push(shellQuote(url))
 	curl.push('-H ' + shellQuote('Accept: application/json'))
-	if (hasBody) {
+	if (json !== null) {
 		curl.push('-H ' + shellQuote('Content-Type: application/json'))
 		curl.push('--data ' + shellQuote(json))
 	}
+	return curl.join(' \\\n  ')
+}
 
+/**
+ * The header lines of the `fetch` snippet: JSON accepted, the app password, and a JSON body's type.
+ *
+ * @param {string|null} json The JSON body, or null without one.
+ * @param {string} credentials The placeholder user and app password.
+ * @return {string[]} The lines, indented for the headers object.
+ */
+function fetchHeaders(json, credentials) {
 	const headers = [
 		"\t\tAccept: 'application/json',",
 		"\t\tAuthorization: 'Basic ' + btoa(" + jsString(credentials) + '),',
 	]
-	if (hasBody) {
+	if (json !== null) {
 		headers.push("\t\t'Content-Type': 'application/json',")
 	}
-	const options = ['\tmethod: ' + jsString(verb) + ',', '\theaders: {', ...headers, '\t},']
-	if (hasBody) {
+	return headers
+}
+
+/**
+ * The `fetch` snippet for a call.
+ *
+ * @param {{verb: string, url: string, json: string|null, credentials: string}} call The call; `json` is null without a body.
+ * @return {string} The snippet.
+ */
+function fetchSample({ verb, url, json, credentials }) {
+	const options = ['\tmethod: ' + jsString(verb) + ',', '\theaders: {', ...fetchHeaders(json, credentials), '\t},']
+	if (json !== null) {
 		options.push('\tbody: JSON.stringify(' + json.replace(/\n/g, '\n\t') + '),')
 	}
-	const fetchSample = [
+	return [
 		'const response = await fetch(' + jsString(url) + ', {',
 		...options,
 		'})',
 		'const data = await response.json()',
 	].join('\n')
-
-	return { url, curl: curl.join(' \\\n  '), fetch: fetchSample }
 }

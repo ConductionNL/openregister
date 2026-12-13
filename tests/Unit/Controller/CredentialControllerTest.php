@@ -59,7 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 /**
  * @covers \OCA\OpenRegister\Controller\CredentialController
  * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
- * @uses \OCA\OpenRegister\Controller\Support\CredentialTokens
+ * @covers \OCA\OpenRegister\Controller\Support\CredentialTokens
  * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
  * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession

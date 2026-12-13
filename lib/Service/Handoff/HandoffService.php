@@ -371,13 +371,7 @@ class HandoffService implements HandoffServiceInterface {
 		// 1-2. Load the source under the caller's RBAC (read) and read the declared entry.
 		$plan = $this->plan(request: $request);
 		$this->assertDeclaredForApp(plan: $plan);
-
-		// Write permission on the source, as the calling user (never escalate).
-		$this->objects->permissionHandler->checkPermission(
-			schema: $plan->sourceSchema,
-			action: 'update',
-			options: new PermissionCheckOptions(objectOwner: $plan->source->getOwner(), object: $plan->source)
-		);
+		$this->assertSourceWritable(plan: $plan);
 
 		// 3. Resolve the provider (complete-binding filter on the resolver result).
 		$provider = $this->resolveProvider(kindUri: $plan->kindUri(), consumingRegisterId: (int)$plan->source->getRegister());
@@ -417,28 +411,70 @@ class HandoffService implements HandoffServiceInterface {
 		$handoff = new HandoffRun(plan: $plan, target: new HandoffTarget(object: $target, register: $targetRegister, schema: $provider));
 
 		$sourceSnapshot = $plan->source->getObject();
-		try {
-			$this->applyOnSuccess(plan: $plan);
-		} catch (\Throwable $e) {
-			$this->compensate(target: $handoff->target);
-			throw $e;
-		}
-
+		$this->applyOnSuccessOrCompensate(run: $handoff);
 		$this->recordProvenance(run: $handoff, sourceSnapshot: $sourceSnapshot);
 
 		// 7. Post-commit: dispatch the ADR-041 event (a throwing listener can never roll back the handoff).
 		$this->dispatchExecuted(run: $handoff);
 
+		return $this->executedResult(run: $handoff);
+	}//end run()
+
+	/**
+	 * Check write permission on the source, as the calling user (never escalate).
+	 *
+	 * @param HandoffPlan $plan The plan (source and its schema).
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not update the source.
+	 */
+	private function assertSourceWritable(HandoffPlan $plan): void {
+		$this->objects->permissionHandler->checkPermission(
+			schema: $plan->sourceSchema,
+			action: 'update',
+			options: new PermissionCheckOptions(objectOwner: $plan->source->getOwner(), object: $plan->source)
+		);
+	}//end assertSourceWritable()
+
+	/**
+	 * Apply `onSuccess.set` to the source; on failure remove the created target and rethrow.
+	 *
+	 * @param HandoffRun $run The plan and the created target object.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable The original failure, after compensation.
+	 */
+	private function applyOnSuccessOrCompensate(HandoffRun $run): void {
+		try {
+			$this->applyOnSuccess(plan: $run->plan);
+		} catch (\Throwable $e) {
+			$this->compensate(target: $run->target);
+			throw $e;
+		}
+	}//end applyOnSuccessOrCompensate()
+
+	/**
+	 * The `executed` result of a completed handoff.
+	 *
+	 * @param HandoffRun $run The plan and the created target object.
+	 *
+	 * @return array<string, mixed> Status, correlation id and the target reference.
+	 */
+	private function executedResult(HandoffRun $run): array {
+		$target = $run->target->object;
+
 		return [
 			'status' => 'executed',
-			'correlationId' => $request->correlationId,
+			'correlationId' => $run->plan->request->correlationId,
 			'target' => [
 				'register' => (int)$target->getRegister(),
 				'schema' => (int)$target->getSchema(),
 				'uuid' => (string)$target->getUuid(),
 			],
 		];
-	}//end run()
+	}//end executedResult()
 
 	/**
 	 * Load the source and its schema and read the declared entry the request names.
@@ -661,40 +697,72 @@ class HandoffService implements HandoffServiceInterface {
 		$this->requesters->userSession->setUser($requester);
 
 		try {
-			$this->execute(
-				register: (string)$entry->getSourceRegister(),
-				schema: (string)$entry->getSourceSchema(),
-				id: $entry->getSourceObjectUuid(),
-				handoffId: $entry->getHandoffId(),
-				deferred: true,
-				correlationId: $entry->getCorrelationId()
-			);
-
-			$entry->setStatus(HandoffQueueEntry::STATUS_EXECUTED);
-			$entry->setExecutedAt(new DateTime());
-			$entry->setLastError(null);
-			$this->ledger->queueMapper->update(entity: $entry);
-
-			$this->auditDequeued(entry: $entry);
+			$this->replayEntry(entry: $entry);
+			$this->markDrained(entry: $entry);
 			return true;
-		} catch (NotAuthorizedException $e) {
-			// RBAC re-evaluated at drain time refused: never escalate.
-			$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_PERMISSION);
-			$entry->setLastError($e->getMessage());
-			$this->ledger->queueMapper->update(entity: $entry);
-			$this->notifyDrainFailure(entry: $entry);
-			return false;
 		} catch (\Throwable $e) {
-			$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_VALIDATION);
-			$entry->setLastError($e->getMessage());
-			$this->ledger->queueMapper->update(entity: $entry);
-			$this->notifyDrainFailure(entry: $entry);
+			$this->markDrainFailed(entry: $entry, error: $e);
 			return false;
 		} finally {
 			$this->requesters->userSession->setUser($previousUser);
 		}//end try
 
 	}//end drainEntry()
+
+	/**
+	 * Re-run the parked handoff of an entry (deferred, under its recorded correlation id).
+	 *
+	 * @param HandoffQueueEntry $entry The parked entry.
+	 *
+	 * @return void
+	 */
+	private function replayEntry(HandoffQueueEntry $entry): void {
+		$this->execute(
+			register: (string)$entry->getSourceRegister(),
+			schema: (string)$entry->getSourceSchema(),
+			id: $entry->getSourceObjectUuid(),
+			handoffId: $entry->getHandoffId(),
+			deferred: true,
+			correlationId: $entry->getCorrelationId()
+		);
+	}//end replayEntry()
+
+	/**
+	 * Mark an entry executed and audit the dequeue on its source.
+	 *
+	 * @param HandoffQueueEntry $entry The drained entry.
+	 *
+	 * @return void
+	 */
+	private function markDrained(HandoffQueueEntry $entry): void {
+		$entry->setStatus(HandoffQueueEntry::STATUS_EXECUTED);
+		$entry->setExecutedAt(new DateTime());
+		$entry->setLastError(null);
+		$this->ledger->queueMapper->update(entity: $entry);
+
+		$this->auditDequeued(entry: $entry);
+	}//end markDrained()
+
+	/**
+	 * Mark an entry failed and notify its requester. RBAC re-evaluated at drain time
+	 * refusing is `failed-permission` (never escalate); any other failure is `failed-validation`.
+	 *
+	 * @param HandoffQueueEntry $entry The entry that failed to drain.
+	 * @param \Throwable        $error The failure.
+	 *
+	 * @return void
+	 */
+	private function markDrainFailed(HandoffQueueEntry $entry, \Throwable $error): void {
+		$status = HandoffQueueEntry::STATUS_FAILED_VALIDATION;
+		if ($error instanceof NotAuthorizedException) {
+			$status = HandoffQueueEntry::STATUS_FAILED_PERMISSION;
+		}
+
+		$entry->setStatus($status);
+		$entry->setLastError($error->getMessage());
+		$this->ledger->queueMapper->update(entity: $entry);
+		$this->notifyDrainFailure(entry: $entry);
+	}//end markDrainFailed()
 
 	/**
 	 * Degrade when no provider implements the kind: `hide` → typed
@@ -711,58 +779,75 @@ class HandoffService implements HandoffServiceInterface {
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	private function degrade(HandoffPlan $plan): array {
-		$entry = $plan->entry;
-		$source = $plan->source;
-		$kindUri = $plan->kindUri();
-		$handoffId = $plan->request->handoffId;
-		$mode = (string)($entry['whenUnavailable'] ?? 'hide');
+		$mode = (string)($plan->entry['whenUnavailable'] ?? 'hide');
 		if ($mode !== 'queue' || $plan->request->appId !== null) {
 			throw new HandoffException(
 				errorCode: HandoffException::PROVIDER_UNAVAILABLE,
-				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $kindUri)
+				message: sprintf('No installed schema implements "%s"; the source object keeps working standalone.', $plan->kindUri())
 			);
 		}
 
-		$requestingUser = ($this->requesters->userSession->getUser()?->getUID() ?? '');
-		$correlationId = Uuid::v4()->toRfc4122();
+		$queueEntry = $this->ledger->queueMapper->insert(entity: $this->newQueueEntry(plan: $plan));
+		$this->auditQueued(plan: $plan, queueEntry: $queueEntry);
+
+		return [
+			'status' => 'parked',
+			'correlationId' => $queueEntry->getCorrelationId(),
+			'queueEntry' => $queueEntry->jsonSerialize(),
+		];
+
+	}//end degrade()
+
+	/**
+	 * A parked queue entry for a plan, requested by the current user under a fresh correlation id.
+	 *
+	 * @param HandoffPlan $plan The plan whose kind has no provider.
+	 *
+	 * @return HandoffQueueEntry The entry, not yet inserted.
+	 */
+	private function newQueueEntry(HandoffPlan $plan): HandoffQueueEntry {
+		$source = $plan->source;
 
 		$queueEntry = new HandoffQueueEntry();
 		$queueEntry->setSourceObjectUuid((string)$source->getUuid());
 		$queueEntry->setSourceRegister((int)$source->getRegister());
 		$queueEntry->setSourceSchema((int)$source->getSchema());
-		$queueEntry->setHandoffId($handoffId);
-		$queueEntry->setTargetKind($kindUri);
-		$queueEntry->setRequestingUser($requestingUser);
-		$queueEntry->setCorrelationId($correlationId);
-		$queueEntry->setMappingHash(hash('sha256', (string)json_encode($entry['mapping'] ?? [])));
+		$queueEntry->setHandoffId($plan->request->handoffId);
+		$queueEntry->setTargetKind($plan->kindUri());
+		$queueEntry->setRequestingUser(($this->requesters->userSession->getUser()?->getUID() ?? ''));
+		$queueEntry->setCorrelationId(Uuid::v4()->toRfc4122());
+		$queueEntry->setMappingHash(hash('sha256', (string)json_encode($plan->entry['mapping'] ?? [])));
 		$queueEntry->setStatus(HandoffQueueEntry::STATUS_PARKED);
 		// Explicit setter (not just the constructor default) so QBMapper marks
 		// the column as updated and includes it in the INSERT.
 		$queueEntry->setCreated(new DateTime());
 
-		$queueEntry = $this->ledger->queueMapper->insert(entity: $queueEntry);
+		return $queueEntry;
+	}//end newQueueEntry()
 
+	/**
+	 * Audit the parking of a handoff on its source object.
+	 *
+	 * @param HandoffPlan       $plan       The plan whose kind has no provider.
+	 * @param HandoffQueueEntry $queueEntry The inserted queue entry.
+	 *
+	 * @return void
+	 */
+	private function auditQueued(HandoffPlan $plan, HandoffQueueEntry $queueEntry): void {
 		$this->ledger->auditTrailMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
-				object: $source,
+				object: $plan->source,
 				action: self::AUDIT_QUEUED,
 				context: [
-					'handoffId' => $handoffId,
-					'targetKind' => $kindUri,
-					'correlationId' => $correlationId,
+					'handoffId' => $plan->request->handoffId,
+					'targetKind' => $plan->kindUri(),
+					'correlationId' => $queueEntry->getCorrelationId(),
 					'deferred' => true,
 					'parkedAt' => $queueEntry->getCreated()->format('c'),
 				]
 			)
 		);
-
-		return [
-			'status' => 'parked',
-			'correlationId' => $correlationId,
-			'queueEntry' => $queueEntry->jsonSerialize(),
-		];
-
-	}//end degrade()
+	}//end auditQueued()
 
 	/**
 	 * Resolve the provider schema for a kind, filtered to providers with a
@@ -900,6 +985,21 @@ class HandoffService implements HandoffServiceInterface {
 		HandoffTarget $target,
 		?HandoffSourceRestore $restore = null,
 	): void {
+		$this->removeTarget(target: $target);
+		if ($restore !== null) {
+			$this->restoreSource(restore: $restore);
+		}
+
+	}//end compensate()
+
+	/**
+	 * Hard-delete the created target row (best-effort: a failure is logged, never thrown).
+	 *
+	 * @param HandoffTarget $target The created target object, in its magic-table context.
+	 *
+	 * @return void
+	 */
+	private function removeTarget(HandoffTarget $target): void {
 		try {
 			$rawTarget = $this->objects->objectMapper->find(
 				identifier: (string)$target->object->getUuid(),
@@ -920,11 +1020,17 @@ class HandoffService implements HandoffServiceInterface {
 				]
 			);
 		}//end try
+	}//end removeTarget()
 
-		if ($restore === null) {
-			return;
-		}
-
+	/**
+	 * Restore the source object's pre-handoff data through the normal write path
+	 * (best-effort: a failure is logged, never thrown).
+	 *
+	 * @param HandoffSourceRestore $restore The source, its snapshot and its register/schema references.
+	 *
+	 * @return void
+	 */
+	private function restoreSource(HandoffSourceRestore $restore): void {
 		try {
 			$this->objects->objectService->saveObject(
 				object: $restore->snapshot,
@@ -944,8 +1050,7 @@ class HandoffService implements HandoffServiceInterface {
 				]
 			);
 		}//end try
-
-	}//end compensate()
+	}//end restoreSource()
 
 	/**
 	 * Apply the declared `onSuccess.set` update to the source object through
@@ -1050,23 +1155,9 @@ class HandoffService implements HandoffServiceInterface {
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function writeAuditRows(HandoffRun $run): void {
-		$plan = $run->plan;
 		$target = $run->target;
-		$source = $plan->source;
-		$context = [
-			'handoffId' => $plan->request->handoffId,
-			'targetKind' => $plan->kindUri(),
-			'correlationId' => $plan->request->correlationId,
-			'resolvedSchema' => ($target->schema->getSlug() ?? (string)$target->schema->getId()),
-			'deferred' => $plan->request->deferred,
-			'drainedAt' => null,
-		];
-		if ($plan->request->appId !== null) {
-			$context['actor'] = AppPrincipalContext::PREFIX . $plan->request->appId;
-		}
-		if ($plan->request->deferred === true) {
-			$context['drainedAt'] = (new DateTime())->format('c');
-		}
+		$source = $run->plan->source;
+		$context = $this->executedAuditContext(run: $run);
 
 		$this->ledger->auditTrailMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
@@ -1086,6 +1177,35 @@ class HandoffService implements HandoffServiceInterface {
 	}//end writeAuditRows()
 
 	/**
+	 * The audit context shared by both `executed` rows of a handoff.
+	 *
+	 * @param HandoffRun $run The plan and the created target object.
+	 *
+	 * @return array<string, mixed> Handoff id, kind, correlation id, resolved schema, deferred flag,
+	 *                              drain time and, for an app principal, the actor.
+	 */
+	private function executedAuditContext(HandoffRun $run): array {
+		$request = $run->plan->request;
+		$schema = $run->target->schema;
+		$context = [
+			'handoffId' => $request->handoffId,
+			'targetKind' => $run->plan->kindUri(),
+			'correlationId' => $request->correlationId,
+			'resolvedSchema' => ($schema->getSlug() ?? (string)$schema->getId()),
+			'deferred' => $request->deferred,
+			'drainedAt' => null,
+		];
+		if ($request->appId !== null) {
+			$context['actor'] = AppPrincipalContext::PREFIX . $request->appId;
+		}
+		if ($request->deferred === true) {
+			$context['drainedAt'] = (new DateTime())->format('c');
+		}
+
+		return $context;
+	}//end executedAuditContext()
+
+	/**
 	 * Audit the successful drain of a parked entry on the source object.
 	 *
 	 * @param HandoffQueueEntry $entry The drained entry.
@@ -1099,18 +1219,9 @@ class HandoffService implements HandoffServiceInterface {
 		try {
 			// Explicit register/schema context keeps MagicMapper on the one
 			// correct magic table (no cross-table scan).
-			$sourceSchema = $this->objects->schemaMapper->find(id: (string)$entry->getSourceSchema());
-			$sourceRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $sourceSchema);
-			$source = $this->objects->objectMapper->find(
-				identifier: $entry->getSourceObjectUuid(),
-				register: $sourceRegister,
-				schema: $sourceSchema,
-				_rbac: false,
-				_multitenancy: false
-			);
 			$this->ledger->auditTrailMapper->recordObjectEvent(
 				event: new ObjectAuditEvent(
-					object: $source,
+					object: $this->entrySource(entry: $entry),
 					action: self::AUDIT_DEQUEUED,
 					context: [
 						'handoffId' => $entry->getHandoffId(),
@@ -1130,6 +1241,26 @@ class HandoffService implements HandoffServiceInterface {
 		}//end try
 
 	}//end auditDequeued()
+
+	/**
+	 * The raw source row of a queue entry, read in its own register/schema context.
+	 *
+	 * @param HandoffQueueEntry $entry The queue entry.
+	 *
+	 * @return ObjectEntity The source object (no RBAC, no multitenancy filter).
+	 */
+	private function entrySource(HandoffQueueEntry $entry): ObjectEntity {
+		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$entry->getSourceSchema());
+		$sourceRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $sourceSchema);
+
+		return $this->objects->objectMapper->find(
+			identifier: $entry->getSourceObjectUuid(),
+			register: $sourceRegister,
+			schema: $sourceSchema,
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end entrySource()
 
 	/**
 	 * Notify the requester that their parked handoff failed at drain time.

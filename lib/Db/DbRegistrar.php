@@ -74,6 +74,8 @@ final class DbRegistrar {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface::class => AuditTrailMapperInterface::class,
 		// The MCP tool-call write (a refused call included), the same shared mapper.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class => AuditTrailMapperInterface::class,
+		// The insert of one row a caller built itself (manual-entity recording), the same shared mapper.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface::class => AuditTrailMapperInterface::class,
 		DelegationGrantMapperInterface::class => DelegationGrantMapper::class,
 		OrganisationScopeResolverInterface::class => MagicOrganizationHandler::class,
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
@@ -108,6 +110,7 @@ final class DbRegistrar {
 		// MagicMapper and its handlers above all). SchemaCatalog stays for code
 		// that holds the three mappers already.
 		SchemaCatalogInterface::class => LazySchemaCatalog::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface::class => LazySchemaCatalog::class,
 		SchemaMapperInterface::class => SchemaMapper::class,
 		\OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class => \OCA\OpenRegister\Db\SchemaRunEntryMapper::class,
 		StateHistoryMapperInterface::class => StateHistoryMapper::class,
