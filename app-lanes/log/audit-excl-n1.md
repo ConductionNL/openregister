@@ -56,5 +56,6 @@
 - 2026-12-13T17:10:13Z pool cx-6: pipelinq#5190 MERGE PLEASE (15 seed/tier-gap excludes re-opened, 671 -> 656). [skip ci]
 - 2026-12-13T17:11:09Z pool cx-6: integriq#4797 MERGE PLEASE (dso-connector-adapter: 2 re-opened, 12 made concrete). [skip ci]
 - 2026-12-13T17:12:06Z pool cx-6: shillinq#3863 MERGE PLEASE (budget-grid open-period re-opened, cited negative case absent). Run total: pipelinq#5190, integriq#4797, shillinq#3863, all MERGE PLEASE (own merges refused by auto mode). Next: dossiq berichtenbox REQ-002 (cx-3's note), openregister generic reasons. [skip ci]
+- 2026-12-13T20:01:01Z shillinq#3863 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T17:26:34Z pool cx-7: shillinq#3866 MERGE PLEASE (REQ-RFS-001 switch-off re-opened, 620 -> 619). [skip ci]
 - 2026-12-13T18:57:42Z pool cc-4: lane finished; re-checked openregister main 8bda7ea4, the only exclusions citing a test cite postman/PHPUnit (not browser coverage). done/ created. [skip ci]
