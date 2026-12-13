@@ -49,3 +49,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\Credential\\preg_split') === fa
 		return FunctionShadow::call('preg_split', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\Credential\\class_exists') === false) {
+	/**
+	 * Shadow of \class_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function class_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('class_exists', $args);
+	}
+}

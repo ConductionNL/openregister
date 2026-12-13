@@ -60,6 +60,8 @@ class Adr011ValueObjectRulesTest extends TestCase {
 		'Kernel/Contracts/TimerSubjectRef.php',
 		'Kernel/Contracts/Core/AuditEntry.php',
 		'Kernel/Contracts/Notifications/NotificationRun.php',
+		'Kernel/Contracts/Notifications/NotificationRunResult.php',
+		'Kernel/Contracts/Notifications/NotificationRunSubject.php',
 		'Kernel/Contracts/Core/BundleImport.php',
 		'Kernel/Contracts/Core/ObjectAuditEntry.php',
 		'Kernel/Contracts/Core/PlacedAuditEntry.php',

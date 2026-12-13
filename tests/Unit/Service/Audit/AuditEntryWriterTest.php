@@ -25,6 +25,9 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Service\Audit\AuditEntryWriter;
 use OCP\DB\Exception as DBException;
@@ -59,14 +62,10 @@ class AuditEntryWriterTest extends TestCase {
 			entries: [
 				new AuditEntry(
 					uuid: 'u-1',
-					action: 'organisation.status',
-					user: 'admin',
-					userName: 'Admin',
-					changed: ['status' => ['old' => 'a', 'new' => 'b']],
-					created: $created,
-					objectUuid: 'org-1'
+					change: new AuditChange(action: 'organisation.status', changed: ['status' => ['old' => 'a', 'new' => 'b']], created: $created, objectUuid: 'org-1'),
+					actor: new AuditActor(user: 'admin', userName: 'Admin'),
 				),
-				new AuditEntry(uuid: 'u-2', action: 'settings.changed', user: 'system', userName: 'System', changed: [], created: $created),
+				new AuditEntry(uuid: 'u-2', change: new AuditChange(action: 'settings.changed', changed: [], created: $created), actor: new AuditActor(user: 'system', userName: 'System')),
 			]
 		);
 
@@ -100,8 +99,8 @@ class AuditEntryWriterTest extends TestCase {
 
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
 			entries: [
-				new AuditEntry(uuid: 'u-1', action: 'flow.hop', user: 'alice', userName: 'alice', changed: [], created: new DateTimeImmutable(), flowRun: 'run-1', flowNode: 'node-a', flowStep: 3),
-				new AuditEntry(uuid: 'u-2', action: 'a', user: 'system', userName: 'System', changed: [], created: new DateTimeImmutable()),
+				new AuditEntry(uuid: 'u-1', change: new AuditChange(action: 'flow.hop', changed: [], created: new DateTimeImmutable()), actor: new AuditActor(user: 'alice', userName: 'alice'), flowHop: new AuditFlowHop(run: 'run-1', node: 'node-a', step: 3)),
+				new AuditEntry(uuid: 'u-2', change: new AuditChange(action: 'a', changed: [], created: new DateTimeImmutable()), actor: new AuditActor(user: 'system', userName: 'System')),
 			]
 		);
 
@@ -126,8 +125,8 @@ class AuditEntryWriterTest extends TestCase {
 
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
 			entries: [
-				new AuditEntry(uuid: 'u-1', action: 'query.run', user: 'alice', userName: 'Alice', changed: [], created: new DateTimeImmutable(), organisationId: 'org-7'),
-				new AuditEntry(uuid: 'u-2', action: 'query.run', user: 'alice', userName: 'Alice', changed: [], created: new DateTimeImmutable()),
+				new AuditEntry(uuid: 'u-1', change: new AuditChange(action: 'query.run', changed: [], created: new DateTimeImmutable()), actor: new AuditActor(user: 'alice', userName: 'Alice', organisationId: 'org-7')),
+				new AuditEntry(uuid: 'u-2', change: new AuditChange(action: 'query.run', changed: [], created: new DateTimeImmutable()), actor: new AuditActor(user: 'alice', userName: 'Alice')),
 			]
 		);
 
@@ -141,7 +140,7 @@ class AuditEntryWriterTest extends TestCase {
 
 		$this->expectException(DBException::class);
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
-			entries: [new AuditEntry(uuid: 'u-1', action: 'a', user: 'system', userName: 'System', changed: [], created: new DateTimeImmutable())]
+			entries: [new AuditEntry(uuid: 'u-1', change: new AuditChange(action: 'a', changed: [], created: new DateTimeImmutable()), actor: new AuditActor(user: 'system', userName: 'System'))]
 		);
 	}//end testAFailedWriteIsThrown()
 
@@ -186,7 +185,7 @@ class AuditEntryWriterTest extends TestCase {
 				return $entries;
 			}
 		);
-		$entry = new AuditEntry(uuid: 'u-1', action: 'a', user: 'alice', userName: 'alice', changed: ['property' => 'bsn'], created: new DateTimeImmutable(), objectUuid: 'o-1');
+		$entry = new AuditEntry(uuid: 'u-1', change: new AuditChange(action: 'a', changed: ['property' => 'bsn'], created: new DateTimeImmutable(), objectUuid: 'o-1'), actor: new AuditActor(user: 'alice', userName: 'alice'));
 
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
 			entries: [new PlacedAuditEntry(entry: $entry, register: 14, schema: 24), new PlacedAuditEntry(entry: $entry, schema: 24)]
