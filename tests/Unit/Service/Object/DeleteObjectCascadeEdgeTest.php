@@ -147,16 +147,19 @@ class DeleteObjectCascadeEdgeTest extends TestCase {
 		$container->method('get')->willThrowException(new RuntimeException('not registered'));
 
 		$handler = new DeleteObject(
-			$this->objectMapper,
-			$this->cache,
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $this->logger),
-			$settings,
-			new DeletionIntegrity($this->integrity, $this->createMock(IDBConnection::class)),
-			new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class)),
-			null,
-			null,
-			null,
-			new DeleteRowRules($this->createMock(PermissionHandlerInterface::class), $container)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->cache
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $this->logger),
+				settingsService: $settings,
+				attribution: new DeletionAttribution($userSession, $this->createMock(OrganisationMapper::class), $this->createMock(LoggerInterface::class))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->integrity, $this->createMock(IDBConnection::class)),
+				rowRules: new DeleteRowRules($this->createMock(PermissionHandlerInterface::class), $container)
+			)
 		);
 
 		return $handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'parent-uuid'), true, true);

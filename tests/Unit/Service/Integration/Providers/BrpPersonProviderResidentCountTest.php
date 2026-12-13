@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- test method names say what each proves; matches BrpPersonProviderTest.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
@@ -79,9 +80,7 @@ class BrpPersonProviderResidentCountTest extends TestCase {
 		}
 
 		$this->provider = new BrpPersonProvider(
-			$this->router,
-			$this->createMock(IAppManager::class),
-			$this->createMock(IL10N::class),
+			new ConnectorRouting($this->router, $this->createMock(IAppManager::class), $this->createMock(IL10N::class)),
 			$logger
 		);
 	}//end setUp()
