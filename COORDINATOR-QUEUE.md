@@ -16996,3 +16996,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:58:18Z or-mod-lander (routine trig_018oFWZoK889yVcDTar3gXDQ 'cloud modularity lander R4 :57') HALTED (wave5/LANDER.md halt notice; no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
 - 2026-12-13T21:58:55Z cov-newman-d1 HALTED (routine trig_016DBc7ZPLdb5z34LSmwGDar, APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; 6th hourly halt, routine still firing) [skip ci]
 - 2026-12-13T21:58:40Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:59:42Z or-unit-U03 complexity: PR 15722 files UrnService.php VectorResultFilter.php php complexity>5 4.986% -> 4.970% [skip ci]
