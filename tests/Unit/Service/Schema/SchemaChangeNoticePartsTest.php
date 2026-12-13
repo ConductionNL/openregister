@@ -24,12 +24,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The message names the entry and states schema, version and note.
  */
 #[CoversClass(SchemaChangeNoticeMessage::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(SchemaChangelog::class)]
 final class SchemaChangeNoticePartsTest extends TestCase {
 	public function testTheMessageStatesTheSchemaVersionAndNote(): void {
 		$schema = new Schema();

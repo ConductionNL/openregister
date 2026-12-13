@@ -68,6 +68,20 @@ describe('ensureLiveObjectType', () => {
 		expect(objectStore.registerObjectType).toHaveBeenCalledWith('25-38', 38, 25, { registerSlug: 'vocabulary', schemaSlug: 'conceptScheme' })
 	})
 
+	it('accepts a type the store lists without a registry entry', () => {
+		stores({ '25-38': null }, null, null)
+
+		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
+		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
+	})
+
+	it('registers an unknown type with null slugs when the items have none', () => {
+		stores({}, { id: 25 }, { id: 38 })
+
+		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith('25-38', 38, 25, { registerSlug: null, schemaSlug: null })
+	})
+
 	it('registers nothing without a register and schema in scope', () => {
 		stores({}, null, null)
 
