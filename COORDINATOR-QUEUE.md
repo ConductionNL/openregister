@@ -17307,3 +17307,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:41:39Z helper-learniq-3 (cloud helper lane H=3 clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:42:35Z or-unit-U08 paused: 151 unit PRs open; own #15622 #15547 mergeable, no lander comment (pool cx-3) [skip ci]
 - 2026-12-13T23:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T23:42:47Z perf-thematiq-d1 HALTED (23:42Z run) [skip ci]
