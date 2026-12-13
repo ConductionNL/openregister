@@ -88,3 +88,4 @@
 - 2026-12-13T13:06Z MOV cloud (pool cx-4): no open DISPATCHED run, no new FOR workspace-demo line since the 04:00Z daily watch (latest kvk lines are 7 Dec, already handled). Next: daily watch after 03:37Z. Open runs of this lane: none.
 - 2026-12-13T15:15Z MOV cloud (pool cx-8): no open DISPATCHED run, no new FOR workspace-demo line since the 04:00Z daily watch. Next: daily watch after 03:37Z. Open runs of this lane: none.
 - 2026-12-13T19:17Z MOV cloud (pool cc-7): no open DISPATCHED run, no new FOR workspace-demo line since the 04:00Z daily watch. Next: daily watch after 03:37Z. Open runs of this lane: none.
+- 2026-12-13T21:18Z MOV cloud (pool cb-7): no open DISPATCHED run, no new FOR workspace-demo line since the 04:00Z daily watch. Next: daily watch after 03:37Z. Open runs of this lane: none.
