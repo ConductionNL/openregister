@@ -4,7 +4,7 @@
  * OpenRegister Example Set Grants
  *
  * The grants an example set gives on its objects: checked, made through
- * ObjectSharingService::grant() while the declared account is the active
+ * the object grants port (ObjectGrantsInterface::grant()) while the declared account is the active
  * user, so the sharing guard decides as it would for that account's own
  * click, proved and deleted.
  *
@@ -30,9 +30,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use Psr\Container\ContainerInterface;
@@ -257,7 +257,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 * @return array<string, mixed> The share the service made.
 	 */
 	private function grant(ObjectEntity $object, array $data): array {
-		return $this->sharing()->grantWithTerms(
+		return $this->sharing()->grant(
 			object: $object,
 			request: new GrantRequest(
 				type: (string) $data['type'],
@@ -358,10 +358,10 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	/**
 	 * The object sharing service, which holds the guard.
 	 *
-	 * @return ObjectSharingService
+	 * @return ObjectGrantsInterface
 	 */
-	private function sharing(): ObjectSharingService {
-		return $this->container->get(ObjectSharingService::class);
+	private function sharing(): ObjectGrantsInterface {
+		return $this->container->get(ObjectGrantsInterface::class);
 	}//end sharing()
 
 	/**

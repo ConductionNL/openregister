@@ -4317,7 +4317,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Параметарот \"runAs\" на тригерот за дојдовна веб-кука именува \"%s\", што не е постоечка корисничка сметка.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Параметарот \"runAs\" на тригерот по распоред именува \"%s\", што не е постоечка корисничка сметка. Стартување што не може да го утврди идентитетот во чие име дејствува се одбива наместо да се започне.",
         "The schema \"%s\" has no property \"%s\".": "Шемата \"%s\" нема својство \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Тригерот за веб-кука \"%s\" декларира одговор, но текот се извршува асинхроно, па повикувачот никогаш не би го примил. Поставете го режимот на извршување на текот на \"sync\" или отстранете го одговорот."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Тригерот за веб-кука \"%s\" декларира одговор, но текот се извршува асинхроно, па повикувачот никогаш не би го примил. Поставете го режимот на извршување на текот на \"sync\" или отстранете го одговорот.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Тригерот на објект мора да наведе точно еден \"%s\". Тригер без %s или не одговара на ништо и никогаш не се активира, или одговара на сè — и двете поминуваат незабележано.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Филтерот \"transition\" е објект од листи: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Празен објект го стартува текот при секоја транзиција.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Филтерот \"transition\" нема листа \"%s\"; содржи: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" филтрира само %s; овој тригер наведува \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" мора да биде непразна листа со имиња. Изоставете го за да се прифати секоја вредност.",
+        "\"%s\" holds only non-blank names.": "\"%s\" смее да содржи само непразни имиња.",
+        "An object trigger must name an \"event\" — one of: %s": "Тригерот на објект мора да наведе \"event\" — едно од: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Непознат настан на тригер \"%s\". Моторот емитува: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Опсегот на тригер на објект наведува едно \"property\" и една скаларна \"value\", на пример {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Невалидна вредност \"visibility\" — се очекува една од: %s",
+        "Invalid chartType — expected one of: %s": "Невалидна вредност \"chartType\" — се очекува една од: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor пагинира според UUID и не може да се комбинира со %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

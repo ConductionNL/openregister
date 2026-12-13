@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Import\RowImportTarget
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Service\Import\RefusedRowNumbers
  */
 class ImportServiceCsvHygieneTest extends TestCase {
 

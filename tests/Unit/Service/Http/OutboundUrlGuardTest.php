@@ -152,4 +152,29 @@ class OutboundUrlGuardTest extends TestCase {
 		$this->assertSame([], $guard->pinnedResolve('http://[2606:2800:220:1::1]/x', ['2606:2800:220:1::1']));
 		$this->assertSame([], $guard->pinnedResolve('http://feed.example/x', []));
 	}
+
+	public function testIpv6RangeEdges(): void {
+		$guard = $this->guard();
+
+		$this->assertSame('loopback', $guard->blockedIpv6Reason('::1'));
+		$this->assertSame('unique-local', $guard->blockedIpv6Reason('fc00::1'));
+		$this->assertSame('link-local', $guard->blockedIpv6Reason('febf::1'));
+		$this->assertNull($guard->blockedIpv6Reason('fec0::1'));
+		$this->assertNull($guard->blockedIpv6Reason('fe00::1'));
+		$this->assertNull($guard->blockedIpv6Reason('2001:db9::1'));
+		$this->assertSame('IPv4-mapped loopback', $guard->blockedIpv6Reason('::ffff:127.0.0.1'));
+		$this->assertNull($guard->blockedIpv6Reason('::2'));
+	}
+
+	public function testUpperCaseSchemeAndHostAreAccepted(): void {
+		$guard = $this->guard(['feed.example' => ['93.184.216.34']]);
+
+		$this->assertSame(['93.184.216.34'], $guard->checkedAddresses('HTTPS://FEED.EXAMPLE/x'));
+		$this->assertSame(['feed.example:443:93.184.216.34'], $guard->pinnedResolve('HTTPS://feed.example/x', ['93.184.216.34']));
+	}
+
+	public function testPinnedResolveOfAnUnparseableUriPinsNothing(): void {
+		$this->assertSame([], $this->guard()->pinnedResolve('http:///path', ['93.184.216.34']));
+		$this->assertSame(['feed.example:80:93.184.216.34'], $this->guard()->pinnedResolve('//feed.example/x', ['93.184.216.34']));
+	}
 }

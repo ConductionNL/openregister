@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use Exception;
+use RuntimeException;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
@@ -166,6 +167,13 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	private readonly IAppConfig $appConfig;
 
 	/**
+	 * Organisation rows and parent chains shared across requests, or null to read every time.
+	 *
+	 * @var OrganisationReadCache|null
+	 */
+	private readonly ?OrganisationReadCache $reads;
+
+	/**
 	 * System configuration, read for the DB table prefix.
 	 *
 	 * @var IConfig
@@ -178,7 +186,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @param IDBConnection $db Database connection
 	 * @param LoggerInterface $logger Logger interface
 	 * @param EntityEventsInterface $entityEvents Announces organisation events
-	 * @param ConfigServices $configs App configuration (default org) and system configuration (DB table prefix)
+	 * @param ConfigServices $configs App configuration (default org), system configuration (DB table prefix) and the shared organisation reads
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -187,8 +195,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		ConfigServices $configs,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_organisations', entityClass: Organisation::class);
-		$this->appConfig = $configs->appConfig;
-		$this->config = $configs->config;
+		[$this->appConfig, $this->config, $this->reads] = [$configs->appConfig, $configs->config, $configs->reads];
 	}//end __construct()
 
 	/**
@@ -212,6 +219,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		$entity = parent::insert(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch creation event.
 		$this->entityEvents->organisationCreated(organisation: $entity);
@@ -235,6 +243,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 
 		$entity = parent::update(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch update event.
 		$this->entityEvents->organisationUpdated(newOrganisation: $entity, oldOrganisation: $oldEntity ?? $entity);
@@ -276,6 +285,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	public function delete(Entity $entity): Entity {
 		$entity = parent::delete(entity: $entity);
 		$this->parentChainCache = [];
+		$this->reads?->forget();
 
 		// Dispatch deletion event.
 		$this->entityEvents->organisationDeleted(organisation: $entity);
@@ -294,14 +304,30 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @throws MultipleObjectsReturnedException If multiple organisations found
 	 */
 	public function findByUuid(string $uuid): Organisation {
+		// The row is shared across requests until an organisation is written; a
+		// missing organisation throws and is not held.
+		$read = fn (): array => $this->findOneQuery(query: $this->uuidQuery(uuid: $uuid));
+		$row  = $this->reads?->remember(question: 'uuid ' . $uuid, read: $read) ?? $read();
+
+		return $this->mapRowToEntity(row: $row);
+	}//end findByUuid()
+
+	/**
+	 * The query for one organisation by UUID.
+	 *
+	 * @param string $uuid The organisation UUID.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function uuidQuery(string $uuid): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 
-		return $this->findEntity(query: $qb);
-	}//end findByUuid()
+		return $qb;
+	}//end uuidQuery()
 
 	/**
 	 * Find multiple organisations by UUIDs using a single optimized query
@@ -757,7 +783,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
 	public function addUserToOrganisation(string $organisationUuid, string $userId): Organisation {
-		$organisation = $this->findByUuid(uuid: $organisationUuid);
+		// Read-modify-write of the member list: always the stored row, never a shared copy.
+		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
 		$organisation->addUser($userId);
 		return $this->update(entity: $organisation);
 	}//end addUserToOrganisation()
@@ -775,7 +802,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
 	public function removeUserFromOrganisation(string $organisationUuid, string $userId): Organisation {
-		$organisation = $this->findByUuid(uuid: $organisationUuid);
+		// Read-modify-write of the member list: always the stored row, never a shared copy.
+		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
 		$organisation->removeUser($userId);
 		return $this->update(entity: $organisation);
 	}//end removeUserFromOrganisation()
@@ -805,7 +833,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return $this->parentChainCache[$organisationUuid];
 		}
 
-		$parents = $this->findHierarchyChain(chain: 'parent', organisationUuid: $organisationUuid);
+		$parents = $this->sharedParentChain(organisationUuid: $organisationUuid);
 		if ($parents === null) {
 			// A failed read is not kept: a later call retries.
 			return [];
@@ -814,6 +842,31 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		$this->parentChainCache[$organisationUuid] = $parents;
 		return $parents;
 	}//end findParentChain()
+
+	/**
+	 * The parent chain, shared across requests until an organisation is written.
+	 *
+	 * A failed read is neither held nor kept: null, as findHierarchyChain() answers.
+	 *
+	 * @param string $organisationUuid The starting organisation UUID.
+	 *
+	 * @return array|null The parent UUIDs, direct parent first, or null when the read failed.
+	 */
+	private function sharedParentChain(string $organisationUuid): ?array {
+		$read = fn (): ?array => $this->findHierarchyChain(chain: 'parent', organisationUuid: $organisationUuid);
+		if ($this->reads === null) {
+			return $read();
+		}
+
+		try {
+			return $this->reads->remember(
+				question: 'parents ' . $organisationUuid,
+				read: fn (): array => $read() ?? throw new RuntimeException('parent chain not read')
+			);
+		} catch (RuntimeException $e) {
+			return null;
+		}
+	}//end sharedParentChain()
 
 	/**
 	 * Find all child organisations recursively for a given organisation UUID
@@ -1102,7 +1155,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		}
 
 		try {
-			$activeOrgUuid = $this->readConfigValue(qb: $this->activeOrganisationQuery(userId: $userId));
+			$activeOrgUuid = $this->storedActiveOrganisation(userId: $userId);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1119,43 +1172,27 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	}//end getActiveOrganisationUuidForUser()
 
 	/**
-	 * The preferences query for a user's active organisation.
+	 * A user's stored active organisation, read through Nextcloud's user configuration.
+	 *
+	 * IConfig loads all of a user's preferences in one query and keeps them for the
+	 * request; core has usually loaded this user's already (language, timezone), so
+	 * this read costs no query of its own, where a raw SELECT on `preferences` cost
+	 * one per request. The setter writes through IConfig too.
 	 *
 	 * @param string $userId The user ID.
 	 *
-	 * @return IQueryBuilder The query.
+	 * @return string|null The organisation UUID, or null when none is stored.
+	 *
+	 * @throws Exception If the read fails.
 	 */
-	private function activeOrganisationQuery(string $userId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('configvalue')
-			->from('preferences')
-			->where($qb->expr()->eq('userid', $qb->createNamedParameter($userId)))
-			->andWhere($qb->expr()->eq('appid', $qb->createNamedParameter('openregister')))
-			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
-
-		return $qb;
-	}//end activeOrganisationQuery()
-
-	/**
-	 * Run a preference query and return its configvalue, or null when there is none
-	 *
-	 * @param IQueryBuilder $qb The prepared preferences query
-	 *
-	 * @return mixed The stored configvalue, or null
-	 *
-	 * @throws \Exception If the query fails
-	 */
-	private function readConfigValue(IQueryBuilder $qb): mixed {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		if ($row !== false && isset($row['configvalue']) === true) {
-			return $row['configvalue'];
+	private function storedActiveOrganisation(string $userId): ?string {
+		$value = $this->config->getUserValue($userId, 'openregister', 'active_organisation', '');
+		if (is_string($value) === false || $value === '') {
+			return null;
 		}
 
-		return null;
-	}//end readConfigValue()
+		return $value;
+	}//end storedActiveOrganisation()
 
 	/**
 	 * Get active organisation with fallback to default and set on session

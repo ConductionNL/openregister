@@ -41,6 +41,7 @@ use Closure;
 use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -484,7 +485,7 @@ class DeleteObject {
 
 		// The cascade context is folded into the audit trail's initial INSERT by the mapper.
 		$this->auditTrailMapper->recordChange(
-			change: new AuditedChange(old: $objectEntity, new: null, action: $auditAction, cascadeContext: $cascadeContext, marks: $marks)
+			change: new AuditedChange(old: $objectEntity, new: null, action: $auditAction, details: new AuditedChangeDetails(cascadeContext: $cascadeContext, marks: $marks))
 		);
 	}//end auditSoftDelete()
 

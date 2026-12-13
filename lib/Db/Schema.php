@@ -510,25 +510,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return array The required data or empty array if null
 	 */
 	public function getRequired(): array {
-		if ($this->required === null) {
-			return [];
-		}
-
-		// If it's already an array, return it directly.
-		if (is_array($this->required) === true) {
-			return $this->required;
-		}
-
-		// If it's a JSON string, decode it.
-		if (is_string($this->required) === true) {
-			$decoded = json_decode($this->required, true);
-			if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) === true) {
-				return $decoded;
-			}
-		}
-
-		// If we get here, something is wrong - return empty array.
-		return [];
+		// The field is typed ?array: the setter has already decoded a JSON string from the database.
+		return ($this->required ?? []);
 	}//end getRequired()
 
 	/**
@@ -987,14 +970,18 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return [];
 		}
 
-		$result = [];
-		foreach ($paths as $path) {
-			if (is_string($path) === true && $path !== '') {
-				$result[] = $path;
-			}
-		}
+		return array_values(array_filter($paths, self::isPathName(...)));
+	}//end getWriteOnlyPaths()
 
-		return $result;
+	/**
+	 * Whether a listed write-only path is a usable name: a non-empty string.
+	 *
+	 * @param mixed $path The listed entry.
+	 *
+	 * @return bool
+	 */
+	private static function isPathName(mixed $path): bool {
+		return is_string($path) === true && $path !== '';
 	}//end getWriteOnlyPaths()
 
 	/**
@@ -1330,12 +1317,23 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
+		return self::parsedDate(value: $value);
+	}//end dateOrNull()
+
+	/**
+	 * A date string parsed, or null when it is not a date.
+	 *
+	 * @param string $value The date string.
+	 *
+	 * @return DateTime|null
+	 */
+	private static function parsedDate(string $value): ?DateTime {
 		try {
 			return new DateTime($value);
 		} catch (Exception $e) {
 			return null;
 		}
-	}//end dateOrNull()
+	}//end parsedDate()
 
 	/**
 	 * Hydrate a field through its setter, ignoring what the setter refuses.
@@ -1691,21 +1689,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return null;
 		}
 
-		// If it's already an array, return it directly.
-		if (is_array($this->configuration) === true) {
-			return $this->configuration;
-		}
-
-		// If it's a JSON string, decode it.
-		if (is_string($this->configuration) === true) {
-			$decoded = json_decode($this->configuration, true);
-			if (json_last_error() === JSON_ERROR_NONE) {
-				return $decoded;
-			}
-		}
-
-		// If we get here, something is wrong - return null.
-		return null;
+		return $this->parseConfigurationInput(configuration: $this->configuration);
 	}//end getConfiguration()
 
 	/**
@@ -1717,19 +1701,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return array|null The calendar provider config array, or null if disabled/absent
 	 */
 	public function getCalendarProviderConfig(): ?array {
-		$configuration = $this->getConfiguration();
-
-		if ($configuration === null) {
-			return null;
-		}
-
-		$calendarConfig = $configuration['calendarProvider'] ?? null;
-
-		if ($calendarConfig === null || is_array($calendarConfig) === false) {
-			return null;
-		}
-
-		if (empty($calendarConfig['enabled']) === true) {
+		$calendarConfig = ($this->getConfiguration()['calendarProvider'] ?? null);
+		if (is_array($calendarConfig) === false || empty($calendarConfig['enabled']) === true) {
 			return null;
 		}
 
@@ -2007,18 +1980,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return array|null Parsed array or null if invalid
 	 */
 	private function parseConfigurationInput(mixed $configuration): ?array {
-		if (is_array($configuration) === true) {
-			return $configuration;
+		if (is_array($configuration) === false && is_string($configuration) === false) {
+			return null;
 		}
 
-		if (is_string($configuration) === true) {
-			$decoded = json_decode($configuration, true);
-			if (json_last_error() === JSON_ERROR_NONE && $decoded !== null) {
-				return $decoded;
-			}
-		}
-
-		return null;
+		return self::decodedConfiguration(value: $configuration);
 	}//end parseConfigurationInput()
 
 	/**
@@ -2097,10 +2063,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$exportable = $object['exportable'];
 		unset($object['exportable']);
 
-		$config = ($object['configuration'] ?? $this->configuration ?? []);
-		if (is_string($config) === true) {
-			$config = json_decode($config, true);
-		}
+		$config = $this->foldBaseConfiguration(object: $object);
 
 		if (is_array($config) === false || array_key_exists('exportable', $config) === true || $exportable === false) {
 			return $object;
@@ -2134,25 +2097,36 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return $object;
 		}
 
+		$config       = $this->foldBaseConfiguration(object: $object);
+		$vocabularies = [];
+		foreach ($present as $key) {
+			$vocabularies[$key] = $object[$key];
+			unset($object[$key]);
+		}
+
+		// An explicit configuration entry wins: `+` keeps the keys it already has.
+		if (is_array($config) === true) {
+			$object['configuration'] = ($config + $vocabularies);
+		}
+
+		return $object;
+	}//end foldTopLevelVocabularies()
+
+	/**
+	 * The configuration a top-level fold writes into: the payload's, else the stored one, JSON decoded.
+	 *
+	 * @param array<string, mixed> $object The hydrate input.
+	 *
+	 * @return mixed The configuration; not an array when it cannot be folded into.
+	 */
+	private function foldBaseConfiguration(array $object): mixed {
 		$config = ($object['configuration'] ?? $this->configuration ?? []);
 		if (is_string($config) === true) {
 			$config = json_decode($config, true);
 		}
 
-		foreach ($present as $key) {
-			$value = $object[$key];
-			unset($object[$key]);
-			if (is_array($config) === true && array_key_exists($key, $config) === false) {
-				$config[$key] = $value;
-			}
-		}
-
-		if (is_array($config) === true) {
-			$object['configuration'] = $config;
-		}
-
-		return $object;
-	}//end foldTopLevelVocabularies()
+		return $config;
+	}//end foldBaseConfiguration()
 
 	/**
 	 * Dropped `x-openregister-*` annotation keys collected during the most
@@ -2436,14 +2410,11 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return string String representation of the schema
 	 */
 	public function __toString(): string {
-		// Return the schema slug if available, otherwise return a descriptive string.
-		if ($this->slug !== null && $this->slug !== '') {
-			return $this->slug;
-		}
-
-		// Fallback to title if slug is not available.
-		if ($this->title !== null && $this->title !== '') {
-			return $this->title;
+		// The slug if available, else the title, else a descriptive string.
+		foreach ([$this->slug, $this->title] as $name) {
+			if ($name !== null && $name !== '') {
+				return $name;
+			}
 		}
 
 		// Final fallback with ID.

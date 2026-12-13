@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\McpEndpoint;
+use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
@@ -319,13 +321,12 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 		$args     = FlowValueTemplate::render(value: $this->arguments(config: $config), json: $json);
 
 		// A refusal propagates as is: it is a RuntimeException, so the step's onError policy applies.
-		$result = $this->caller->callTool(
-			serverUrl: trim((string)$config['serverUrl']),
-			toolName: $toolName,
-			arguments: (array)$args,
+		$endpoint = new McpEndpoint(
+			url: trim((string)$config['serverUrl']),
 			credentialId: $this->credentialId(config: $config),
 			actingUserId: $this->actingUser(context: $context)
 		);
+		$result   = $this->caller->callTool(call: new McpToolCall(endpoint: $endpoint, toolName: $toolName, arguments: (array)$args));
 
 		$text = $this->textOf(content: $result['content']);
 		if ($result['isError'] === true && ($config['continueOnToolError'] ?? false) !== true) {
