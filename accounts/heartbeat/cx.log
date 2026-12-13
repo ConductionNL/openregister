@@ -725,3 +725,4 @@
 2026-12-13T23:39:50Z cx-3 start
 2026-12-13T23:39:36Z cx-6 end unit-lane-u02-size-other PR #15762
 2026-12-13T23:39:36Z cx-6 run end (~47 min): bench idle; modularity-lander-r2 waiting (land.sh refused by auto mode); U01 PR #15745; U02 PRs #15747 #15751 #15754 #15757 #15760 #15762; no leases held
+2026-12-13T23:40:38Z cx-2 end unit-lane-u03-complexity PR openregister#15763
