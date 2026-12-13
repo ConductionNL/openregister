@@ -16885,3 +16885,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:21Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=), no unpushed work, no lease held [skip ci]
 - 2026-12-13T21:22:00Z b-pipelinq (cloud builder pipelinq acct5, routine trig_012pWUDKabuyBbD963amS5P3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:22:11Z or-unit-unit-lane-u03-complexity complexity: PR 15698 files lib/Service/Schemas/GeneratedIdentifierDeclaration.php php complexity>5 5.002% -> 4.992% (cx-3) [skip ci]
+- 2026-12-13T21:22:25Z b-shillinq HALTED (cloud builder shillinq run; no WORKER=, no leases held, nothing unpushed; stale help-shillinq-lifecycle-enum-gaps lease expired 30 Nov) [skip ci]
