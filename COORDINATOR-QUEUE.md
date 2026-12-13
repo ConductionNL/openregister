@@ -16029,3 +16029,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:34:05Z NOTE (dossiq-n1 overflow, pool cx-1) shillinq#3860 now also carries the Retention dashboard (REQ-RET-017 = archived REQ-RET-006: overdue reviews, legal holds, disposal in 30/90 days, overdue + disposed lists), head df01a38; same MERGE PLEASE (after #3853). Still FREE: REQ-RET-013 retention card on a source document page. [skip ci]
 - 2026-12-13T16:34:46Z cov-pw-d3 HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T16:35:26Z audit-excl-n1 AUDIT shillinq: excluded 625 -> 620, re-opened 5, tests added 0 (shillinq#3861 merged: fee-schedule task field x2, multi-administratie journal isolation, year-end close outcome, BBV mapping live refetch) [skip ci]
+- 2026-12-13T16:36:15Z ovf-d1 HALTED [skip ci]

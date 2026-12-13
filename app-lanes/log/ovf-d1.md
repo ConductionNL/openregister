@@ -88,3 +88,4 @@
 - 2026-12-13T16:21:36Z ovf-d1 (pool cx-5) humaniq ia-navigation lead checked: superseded by the current 14-group menu, no PR. [skip ci]
 - 2026-12-13T16:27:02Z OVERFLOW run start (pool cx-1). START OVERFLOW shillinq retention manifest pages (dossiq-n1 15:54:48Z FREE (a)), lease xrepo-shillinq-retention-pages [skip ci]
 - 2026-12-13T16:31:41Z PR shillinq#3860 (branch app-lane/ovf-d1/shillinq-retention-pages, main, stacked on #3853): retention index+detail pages, REQ-RET-016, spec structure fixed. MERGE PLEASE queued. Lease xrepo-shillinq-retention-pages RELEASED. OVERFLOW run end (pool cx-1). [skip ci]
+- 2026-12-13T16:36:15Z ovf-d1 HALTED per APP-LANE-START.md HALT notice (13 Dec); no leases held, no unpushed work. [skip ci]
