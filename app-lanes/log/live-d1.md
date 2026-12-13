@@ -30,3 +30,4 @@
 - 2026-12-13T02:09:28Z START OVERFLOW decidiq REQ-TALK-001 admin warning when Talk is missing (reported 'talk' connection), lease xrepo-decidiq-talk-connection-warning, branch app-lane/live-d1/talk-connection-warning. [skip ci]
 - 2026-12-13T02:10:50Z MERGED decidiq#2993 (f2c9881e, main): REQ-TALK-001 admin warning: reported-only 'talk' connection (unconfigured when spreed is off). LIVE observeTalk() unconfigured on NC34 without Talk; unit 6685 green. [skip ci]
 - 2026-12-13T02:13:39Z MERGED decidiq#2994 (9384abda, main, spec only): REQ-N8N/REQ-CONN name OpenRegister's webhooks. LIVE: CloudEvents 1.0 create+update delivery to a local receiver, X-Webhook-Signature = HMAC of body, test 200, loopback refused then retry attempt 2 = 200. [skip ci]
+- 2026-12-13T02:14:03Z START OVERFLOW dossiq e2e openCase card title (ovf-d1 NOTE), branch app-lane/live-d1/opencase-card-title. [skip ci]
