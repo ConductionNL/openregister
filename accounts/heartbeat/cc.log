@@ -158,3 +158,4 @@
 2026-12-13T20:02:58Z cc-5 start
 2026-12-13T20:04:21Z cc-7 end unit-lane-u03-complexity openregister#15650; run end (coordinator, build-keepiq x5 PRs, build-dossiq gated, U05 #15641, U03 #15650)
 2026-12-13T20:10:06Z cc-6 start
+2026-12-13T20:22:41Z cc-6 end cov-pw-integriq-2 integriq#4800 open (merge refused)

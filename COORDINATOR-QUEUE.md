@@ -16658,3 +16658,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:08:55Z or-unit-U05 frontend: PR 15654 files IndexHealthSection.vue (cx-1). NOTE: src/sidebars/register/scopePickers.golden.spec.js 'import: submit small/large' snapshots fail on plain main (importResults {} vs {created:1}) [skip ci]
 - 2026-12-13T20:09:03Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:09:45Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:22:41Z cc-6 MERGE PLEASE ConductionNL/integriq#4800 (cov-pw-integriq-2: rule detail e2e, mutation-checked; auto mode refused the self-merge) [skip ci]
