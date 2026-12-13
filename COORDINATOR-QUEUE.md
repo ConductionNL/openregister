@@ -17246,3 +17246,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:23:22Z or-unit-U03 complexity (pool cx-4): PR 15753 files ChangeGateDeclaration.php SearchedPartyRelationshipRecords.php UniqueConstraintEvaluator.php (McCabe>5 lines 111 -> 0) [skip ci]
 - 2026-12-13T23:23:50Z or-unit-U02 size-other: PR 15754 files TaskScheduledNotificationJob TaskController HtmlReportWriter unit lines >15 224 -> 0 (php size share 15.882% -> 15.832%) (pool cx-6) [skip ci]
 - 2026-12-13T23:24Z or-unit-U12 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
+- 2026-12-13T23:24:35Z cloud-worker-W4-5 HALTED [skip ci]
