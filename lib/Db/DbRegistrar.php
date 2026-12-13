@@ -105,6 +105,7 @@ final class DbRegistrar {
 		// MagicMapper and its handlers above all). SchemaCatalog stays for code
 		// that holds the three mappers already.
 		SchemaCatalogInterface::class => LazySchemaCatalog::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface::class => LazySchemaCatalog::class,
 		SchemaMapperInterface::class => SchemaMapper::class,
 		\OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class => \OCA\OpenRegister\Db\SchemaRunEntryMapper::class,
 		StateHistoryMapperInterface::class => StateHistoryMapper::class,

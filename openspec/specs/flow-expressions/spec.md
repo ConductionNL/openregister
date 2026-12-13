@@ -105,4 +105,3 @@ because suspending on a moment that will never arrive strands the run forever.
 - **THEN** it suspends with a resume time an hour ahead
 - **AND** when re-entered while resuming, it returns its items unchanged
 
-@e2e exclude expression evaluation is backend-only — covered by PHPUnit; the expression editor is covered by its own change
