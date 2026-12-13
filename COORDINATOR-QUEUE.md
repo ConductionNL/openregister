@@ -1,3 +1,4 @@
 - 2026-12-13T21:04:55Z or-unit-U01 size-service: PR 15689 files QueryHandler FlowNodeRegistry DmnImportColumns size>15 lines 359 -> 73; php size>15 16.387% -> 16.319% [skip ci]
 - 2026-12-13T21:04:55Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:02:02Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no live lease held; removed two expired helper-dossiq-4 leases from 30 Nov/3 Dec; no new work started) [skip ci]
+- 2026-12-13T21:05:36Z or-unit-U06 paused: 95 unit PRs open [skip ci]
