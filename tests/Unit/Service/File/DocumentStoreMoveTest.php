@@ -313,6 +313,28 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame('Old', $this->config[DocumentStoreMove::MOVED_FROM_KEY]);
 	}//end testPurgeDeletesNothingWithAnUnmappedFile()
 
+	public function testPurgeNamesAnUnmappedFolderBeforeItsChildren(): void {
+		$this->move()->move(options: $this->options());
+		$inner = $this->fakeFile(id: 161, path: '/openregister/files/Open Registers/extra/inner.txt', bytes: 'inner');
+		$extra = $this->fakeFolder(id: 160, path: '/openregister/files/Open Registers/extra', children: [$inner]);
+		$after = $this->fakeFile(id: 162, path: '/openregister/files/Open Registers/after.txt', bytes: 'after');
+		$this->state[2]['children'] = array_merge($this->state[2]['children'], [$extra, $after]);
+		$this->state[2]['name'] = 'Old';
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old';
+
+		$result = $this->move()->purge();
+
+		$this->assertFalse($result['deleted']);
+		$this->assertSame(
+			[
+				'/openregister/files/Open Registers/extra',
+				'/openregister/files/Open Registers/extra/inner.txt',
+				'/openregister/files/Open Registers/after.txt',
+			],
+			$result['unmapped']
+		);
+	}//end testPurgeNamesAnUnmappedFolderBeforeItsChildren()
+
 	public function testPurgeDeletesAFullyMappedTree(): void {
 		$this->move()->move(options: $this->options());
 		$this->state[2]['name'] = 'Old';

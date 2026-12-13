@@ -687,6 +687,7 @@ components:
       - ".*/lib/Service/Federation/ShareLifetime[.]php"
       - ".*/lib/Service/Federation/ShareTargets[.]php"
       - ".*/lib/Service/File/DangerousFileExtensions[.]php"
+      - ".*/lib/Service/File/DocumentCopyInto[.]php"
       - ".*/lib/Service/File/DocumentCopyRun[.]php"
       - ".*/lib/Service/File/DocumentMoveOutcome[.]php"
       - ".*/lib/Service/File/DocumentMoveTarget[.]php"
