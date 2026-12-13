@@ -242,6 +242,54 @@ class FileTextControllerManualEntityTest extends TestCase {
 	}//end testMissingTypeReturns400()
 
 	/**
+	 * Both `value` and `type` missing → the hint names `value`, the first required field.
+	 *
+	 * @return void
+	 */
+	public function testMissingValueAndTypeNamesValue(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: []);
+
+		$response = $this->controller->addManualEntity(fileId: 42);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('value', $response->getData()['field']);
+
+	}//end testMissingValueAndTypeNamesValue()
+
+	/**
+	 * The request log carries the file, type, matching flags, value length and actor.
+	 *
+	 * @return void
+	 */
+	public function testRequestLogCarriesTheRequestShape(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: ['value' => 'Jan', 'type' => 'PERSON', 'wholeWord' => false]);
+
+		$logged = [];
+		$this->logger->method('info')->willReturnCallback(
+			callback: function (string $message, array $context) use (&$logged): void {
+				if ($message === '[FileTextController] addManualEntity request') {
+					$logged = $context;
+				}
+			}
+		);
+		$this->manualEntityService->method('addManualEntity')->willThrowException(
+			exception: new ManualEntityException(reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED, message: 'x')
+		);
+
+		$this->controller->addManualEntity(fileId: 42);
+
+		$this->assertSame(42, $logged['fileId']);
+		$this->assertSame('PERSON', $logged['type']);
+		$this->assertFalse($logged['wholeWord']);
+		$this->assertTrue($logged['caseSensitive']);
+		$this->assertSame(3, $logged['valueLength']);
+		$this->assertSame('op1', $logged['actor']);
+
+	}//end testRequestLogCarriesTheRequestShape()
+
+	/**
 	 * ADR-005: the request log MUST NOT contain the operator-supplied
 	 * `value`. Confirm via spy on the logger.
 	 *
@@ -279,6 +327,49 @@ class FileTextControllerManualEntityTest extends TestCase {
 		$this->controller->addManualEntity(fileId: 42);
 
 	}//end testRequestLogRedactsValue()
+
+	/**
+	 * Both required fields empty: the 400 names `value`, the first one checked.
+	 *
+	 * @return void
+	 */
+	public function testBothFieldsMissingNamesValue(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: []);
+
+		$this->assertSame(['error' => 'invalid_request', 'field' => 'value'], $this->controller->addManualEntity(fileId: 42)->getData());
+
+	}//end testBothFieldsMissingNamesValue()
+
+	/**
+	 * The request log carries the request's shape in a fixed order, the actor last.
+	 *
+	 * @return void
+	 */
+	public function testRequestLogShape(): void {
+		$this->setupAuthenticatedUser();
+		$this->setupRequest(body: ['value' => 'Jan', 'type' => 'PERSON', 'wholeWord' => false]);
+		$contexts = [];
+		$this->logger->method('info')->willReturnCallback(
+			callback: function (string $message, array $context) use (&$contexts): void {
+				$contexts[$message] = $context;
+			}
+		);
+		$this->manualEntityService->method('addManualEntity')->willThrowException(
+			exception: new ManualEntityException(reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED, message: 'x')
+		);
+
+		$this->controller->addManualEntity(fileId: 42);
+
+		$context = $contexts['[FileTextController] addManualEntity request'];
+		$this->assertSame(['file', 'line', 'fileId', 'type', 'wholeWord', 'caseSensitive', 'valueLength', 'actor'], array_keys($context));
+		$this->assertSame([42, 'PERSON', false, true, 3, 'op1'], [$context['fileId'], $context['type'], $context['wholeWord'], $context['caseSensitive'], $context['valueLength'], $context['actor']]);
+		$this->assertSame(
+			['fileId' => 42, 'reason' => ManualEntityException::REASON_FILE_NOT_EXTRACTED, 'status' => Http::STATUS_UNPROCESSABLE_ENTITY],
+			array_slice($contexts['[FileTextController] addManualEntity translated exception'], 2)
+		);
+
+	}//end testRequestLogShape()
 
 	/**
 	 * Service throws `REASON_FORBIDDEN` → 403.
@@ -417,6 +508,11 @@ class FileTextControllerManualEntityTest extends TestCase {
 		$this->assertSame(0, $data['matchesSkipped']);
 		// No `uuid` on relation rows (table has no uuid column).
 		$this->assertArrayNotHasKey('uuid', $data['relations'][0]);
+		$this->assertSame(
+			['id' => 200, 'chunkId' => 10, 'positionStart' => 13, 'positionEnd' => 23, 'context' => '... Jan Jansen ...'],
+			$data['relations'][0]
+		);
+		$this->assertSame(['id' => 7, 'uuid' => 'uuid-7', 'value' => 'Jan Jansen', 'type' => 'PERSON', 'reused' => false], $data['entity']);
 
 	}//end testSuccessReturns201WithBody()
 

@@ -66,14 +66,12 @@ name neither the allowlist nor its entries.
 - **GIVEN** a register declaring that a second factor is required
 - **WHEN** a user without a verified second factor reads it
 - **THEN** the read is refused, naming the requirement
-- @e2e exclude needs a second-factor provider and an enrolled account, which the test stack does not run; asserted by MagicRbacSecondFactorTest::testAReaderWithoutTheFactorListsNothing and MagicRbacSecondFactorTest::testAnAdministratorWithoutTheFactorListsNothingEither; gap: the refusal naming the requirement is not asserted (the list is empty)
 
 #### Scenario: an address outside the allowlist is refused blankly
 
 - **GIVEN** an administration allowlist holding one address range
 - **WHEN** a request arrives from outside it
 - **THEN** it is refused and the response names no address and no range
-- @e2e exclude {network condition, covered by unit tests}
 
 ### Requirement: Content does not leave to an unverified address or fetch remote references unasked (REQ-IHC-004)
 
@@ -102,7 +100,6 @@ accordingly.
 - **GIVEN** a published surface declaring that it may not be indexed
 - **WHEN** a crawler reads the instance's robots answer
 - **THEN** that surface is disallowed
-- @e2e exclude {crawler behaviour, covered by unit tests}
 
 ### Requirement: Privilege changes are guarded, and an expression reads only what is allowlisted (REQ-IHC-005)
 
@@ -131,7 +128,6 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** an expression reading an environment variable that is not allowlisted
 - **WHEN** it is evaluated
 - **THEN** the value resolves as absent and the attempt is logged
-- @e2e exclude {evaluator behaviour, covered by unit tests}
 
 #### Scenario: a barred person keeps their history
 
@@ -169,14 +165,12 @@ and refusal SHALL be audited.
 - **GIVEN** a shipped baseline of at most 20 failed attempts per identity
 - **WHEN** an administrator declares a floor of 200 for that control
 - **THEN** the declaration is refused, naming the baseline
-- @e2e exclude {floor arithmetic, covered by unit tests on HardeningFloorGuard}
 
 #### Scenario: the published number is the enforced number
 
 - **GIVEN** an administered inbound lockout of 1800 seconds
 - **WHEN** the capabilities endpoint and the hardening report are both read
 - **THEN** both name 1800, and a client locked out is locked out for 1800 seconds
-- @e2e exclude {lockout over time, covered by unit tests on SecurityService with a stubbed policy}
 
 #### Scenario: an origin off the allowlist reads nothing
 

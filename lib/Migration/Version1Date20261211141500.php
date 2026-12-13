@@ -32,14 +32,13 @@ use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Adds the nullable JSON `pins` column to the flows table.
  *
  * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
  */
-class Version1Date20261211141500 extends SimpleMigrationStep {
+class Version1Date20261211141500 extends TargetedMigrationStep {
 	/**
 	 * Add the column.
 	 *
@@ -47,11 +46,12 @@ class Version1Date20261211141500 extends SimpleMigrationStep {
 	 * @param Closure $schemaClosure Schema closure returning an ISchemaWrapper.
 	 * @param array   $options       Migration options.
 	 *
-	 * @return ISchemaWrapper|null The modified schema, or null when unchanged.
+	 * @return ISchemaWrapper|null The schema, changed when the column was missing.
 	 *
 	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
 	 */
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	#[\Override]
+	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
 		 */
@@ -65,11 +65,11 @@ class Version1Date20261211141500 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_flows');
 		if ($table->hasColumn('pins') === true) {
-			return null;
+			return $schema;
 		}
 
 		$table->addColumn('pins', Types::JSON, ['notnull' => false, 'default' => null]);
 
 		return $schema;
-	}//end changeSchema()
+	}//end changeTargetedSchema()
 }//end class
