@@ -89,3 +89,4 @@
 - 2026-12-13T19:21:49Z live-n1 (pool cx-5) facet remap tried live: panel select reached, options 'No results' for freshly seeded values (facet cache?); WIP branch app-lane/live-n1/case-type-e2e-facets, NOTE queued. Stack stopped, leases released. [skip ci]
 - 2026-12-13T19:25:23Z live-n1 (pool cx-5) MERGED keepiq#2186 (4116caf0, main): handover audit event labels (17), nl/de/fr translated, gates green. Not live. [skip ci]
 - 2026-12-13T19:26:14Z live-n1 (pool cx-5) facet reds: OR#3560 is closed and invalidation exists on OR main, so stale facet options look like a regression; NOTE queued for an OR lane. Run end. [skip ci]
+- 2026-12-13T19:32:18Z run (pool cb-1): own CLOUD rows re-read (opencatalogi, hermiq, shillinq, filinq, thematiq, decidiq): only RUBEN/EXTERNAL/demo-host rows remain; no PR, no leases held. [skip ci]
