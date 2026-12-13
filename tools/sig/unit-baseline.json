@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.051888, 0.000591, 0.0], "unit_interfacing": [0.034877, 0.002562, 0.0], "unit_size": [0.03803, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.069, 0.001118, 0.0], "unit_interfacing": [0.106258, 0.011504, 0.001882], "unit_size": [0.20084, 0.019187, 0.000143]},
+  "php": {"unit_complexity": [0.068997, 0.001118, 0.0], "unit_interfacing": [0.10622, 0.011504, 0.001882], "unit_size": [0.200624, 0.019115, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.024839, 0.0, 0.0], "unit_interfacing": [0.003665, 0.0, 0.0], "unit_size": [0.051778, 0.0, 0.0]}
  },
@@ -8381,7 +8381,7 @@
   "lib/Service/Retention/ExpiredObjectSources.php": {"c": [0, 0, 0], "i": [8, 8, 0], "lang": "php", "loc": 8, "s": [0, 0, 0], "sha": "8c1177065196"},
   "lib/Service/Retention/ExpiredObjectStore.php": {"c": [0, 0, 0], "i": [74, 0, 0], "lang": "php", "loc": 109, "s": [0, 0, 0], "sha": "14b9ca6b244b"},
   "lib/Service/Retention/ExpiredObjectStoreInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "43fd89db83f9"},
-  "lib/Service/Retention/ExpiredObjectSweeper.php": {"c": [0, 0, 0], "i": [84, 8, 0], "lang": "php", "loc": 107, "s": [93, 32, 0], "sha": "db1aedc540de"},
+  "lib/Service/Retention/ExpiredObjectSweeper.php": {"c": [0, 0, 0], "i": [69, 8, 0], "lang": "php", "loc": 125, "s": [0, 0, 0], "sha": "d59fa24fc356"},
   "lib/Service/Retention/ExpiryDeclaration.php": {"c": [62, 0, 0], "i": [24, 0, 0], "lang": "php", "loc": 132, "s": [37, 0, 0], "sha": "548b05d17b88"},
   "lib/Service/RetentionClock.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "179171ec2d39"},
   "lib/Service/RetentionPass.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "501f25d8b902"},
