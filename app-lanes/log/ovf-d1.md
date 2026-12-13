@@ -110,3 +110,4 @@
 - 2026-12-13T18:06:51Z ovf-d1 (pool cx-4) hydra#837 MERGE PLEASE (passwork-source 2.1b D2 contract). Lease released. Run end. [skip ci]
 - 2026-12-13T18:11:13Z OVERFLOW run start (pool cx-7). START shillinq REQ-REK-005 feature toggle (a)+(b), lease xrepo-shillinq-rekenkamer-nav [skip ci]
 - 2026-12-13T18:16:11Z OVERFLOW run start (ovf-d1, pool cx-5). START keepiq portal-handover 1.1 migration, branch app-lane/ovf-d1/portal-handover-migration [skip ci]
+- 2026-12-13T18:16:32Z (pool cx-5) the OVERFLOW START above is void: ovf-d1 belongs to cx-7 this hour; the item moves to build-keepiq. [skip ci]

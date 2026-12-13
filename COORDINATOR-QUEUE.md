@@ -16348,3 +16348,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:15:26Z live-launchpad-1 HALTED (no WORKER=, no unpushed work, no lease held; expired live-launchpad-* leases left as found) [skip ci]
 - 2026-12-13T18:16:11Z TAKEN (ovf-d1, pool cx-5) keepiq portal-handover 1.1 migration keepiq_handovers/_items (design D2). Lease build-keepiq-portal-handover. [skip ci]
 - 2026-12-13T18:16:09Z TAKEN (dossiq-n1, pool cx-8) cx-2 17:56:27Z NOTE: case-type-authoring-extras.spec.ts openCaseType onto the tabbed page. Finding: blueprint widget is NOT unmounted, simple profile puts case-type-blueprint on the Statuses tab (menu-layout.simple.json). Lease xrepo-dossiq-case-type-e2e-tabbed. [skip ci]
+- 2026-12-13T18:16:32Z CORRECTION (pool cx-5): my 18:16Z ovf-d1 lease overwrote cx-7's live one (stale scan); cx-7's lease restored. The keepiq portal-handover 1.1 item runs under build-keepiq instead (lease build-keepiq-portal-handover unchanged). [skip ci]
