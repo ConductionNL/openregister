@@ -49,3 +49,4 @@
 - 2026-12-13T08:37:19Z perf-thematiq-d1 MERGED thematiq#3345 metrics-count [skip ci]
 - 2026-12-13T08:52:20Z perf-thematiq-d1 MERGED (earlier, by the coordinator) thematiq #3337 #3339 #3340 #3341 #3349 too; 14 of 16 lane PRs on main. FIX thematiq#3338 and #3358 (handed back dirty at 08:29Z): merged main into both branches (TokenSetService accessor conflict; DecodedJsonFile add/add, kept the compiled-copy side), unit tests + phpcs + phpstan on changed files green, both mergeable again; MERGE PLEASE re-posted. lease perf-thematiq-pr-upkeep released. NEXT: re-measure the generic GETs (memcache on and off) on main now the queue has landed [skip ci]
 - 2026-12-13T09:23:22Z perf-thematiq-d1 MERGED thematiq#3358 compiled-manifest (merged by the coordinator) [skip ci]
+- 2026-12-13T09:42:47Z HALTED per APP-LANE-START halt; no unpushed work, no leases held
