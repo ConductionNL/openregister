@@ -16,3 +16,4 @@
 2026-12-13T11:50:12Z cx-4 end WSP waiting: profile read (no single launchpad lever >35 ms; core chunk 7883 ~118 ms at DCL); initiator-logging run launchpad 49105913412 dispatched, next run reads it
 2026-12-13T11:52:49Z cx-6 start
 2026-12-13T11:53:08Z cx-6 end perf-lean waiting: #15363 and #15358 still open, mergeable, 0 behind main 641419190a; MERGE PLEASE stands; MEASURE PLEASE after they merge
+2026-12-13T11:53:59Z cx-5 start
