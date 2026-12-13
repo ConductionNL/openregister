@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
+use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
@@ -102,16 +103,16 @@ interface CredentialBrokerInterface {
 	/**
 	 * Replace the stored secret of an inject-only credential under the same id, after the broker admitted the caller.
 	 *
-	 * @param \OCA\OpenRegister\Service\Credential\InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
-	 * @param string $secret The new secret.
+	 * @param InjectableSecretRequest $request The credential, the calling app and the asserted identities.
+	 * @param string                  $secret  The new secret.
 	 *
 	 * @return void
 	 *
-	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
+	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard or the write refuses.
 	 *
 	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
-	public function rewriteInjectable(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void;
+	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void;
 
 	/**
 	 * Persist a credential object and store its secret.

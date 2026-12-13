@@ -176,7 +176,9 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->vault->method('store')->willReturnCallback(function (string $uid, string $key, $value) use (&$held): void {
 			$held[$uid . '|' . $key] = $value;
 		});
-		$this->vault->method('retrieve')->willReturnCallback(fn (string $uid, string $key) => ($held[$uid . '|' . $key] ?? null));
+		$this->vault->method('retrieve')->willReturnCallback(function (string $uid, string $key) use (&$held) {
+			return ($held[$uid . '|' . $key] ?? null);
+		});
 
 		$store->putForOwner('uuid-1', 'rotated', 'bob');
 

@@ -108,6 +108,10 @@ use RuntimeException;
  *   is deliberately decomposed into small single-purpose guard methods so each
  *   security decision is independently auditable; the aggregate weighted method
  *   count is a by-product of that decomposition, not of tangled logic.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)     Every public method is one operation of
+ *   CredentialBrokerInterface (or the field-aware/background sibling of one). rewriteInjectable()
+ *   took the count past ten; it must run behind the same private guards as resolveInjectableFor(),
+ *   so moving it to another class would mean exposing those guards.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
