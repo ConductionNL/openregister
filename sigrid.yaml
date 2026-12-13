@@ -638,6 +638,7 @@ components:
       - ".*/lib/Service/ApiVersion/[^/]*"
       - ".*/lib/Service/Audit/OperatorActionAudit[.]php"
       - ".*/lib/Service/Audit/ReadRuleCaller[.]php"
+      - ".*/lib/Service/Audit/ReadRuleCallers[.]php"
       - ".*/lib/Service/Audit/ReadRuleResolver[.]php"
       - ".*/lib/Service/Audit/RuleDigest[.]php"
       - ".*/lib/Service/Authorization/ActingHumanCallerServices[.]php"
