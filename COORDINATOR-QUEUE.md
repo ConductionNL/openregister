@@ -17124,3 +17124,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:37:17Z merge-c VERIFIED humaniq#1537 a test-only newman PR (pool cb-8, its author: green on local NC34, mutation-checked) [skip ci]
 - 2026-12-13T22:37:17Z merge-c NOTE (pool cb-8) pass: every other open rubenvdlinde PR in merge-c repos is MERGEABLE (blocked = ruleset) except design-system#1505/#1509/#1510/#1511, red only on branch-protection/check-branch (branch name), and thematiq#3229 (dirty, superseded 09:02Z). Left to the laptop merge. [skip ci]
 - 2026-12-13T22:37:28Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T22:37:53Z cov-newman-6 MERGE PLEASE humaniq#1538 (Newman seeded success paths: contract chain, org unit, vacancy matches, evaluation summary, hire proposal; 28 req / 49 assertions green locally, mutation-checked; self-merge refused in this sandbox) [skip ci]
