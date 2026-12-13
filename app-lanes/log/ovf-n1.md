@@ -86,3 +86,4 @@
 - 2026-12-13T17:34:06Z run start (ovf-n1, pool cc-7). START shillinq VAT rate matrix (coordinator DECIDED 17:30:45Z), lease xrepo-shillinq-vat-rates, branch app-lane/ovf-n1/shillinq-vat-rates [skip ci]
 - 2026-12-13T17:40:56Z ovf-n1 (pool cc-7) shillinq#3869 (spec) #3870 (PERMITTED_RATES) #3873 (InvoiceLine.serviceCategory) MERGE PLEASE. Next: VATGLAccounts missing -> warning. [skip ci]
 - 2026-12-13T17:45:15Z ovf-n1 (pool cc-7) shillinq#3874 MERGE PLEASE (VAT GL warning). Run end: #3869 #3870 #3873 #3874 MERGE PLEASE; step 4 (issue requires tag) FREE after they merge. Lease released. [skip ci]
+- 2026-12-13T17:47:54Z run start (ovf-n1, pool cx-4). START shillinq rekenkamer REQ-REK-005 page, lease xrepo-shillinq-rekenkamer-page [skip ci]
