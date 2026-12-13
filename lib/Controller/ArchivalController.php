@@ -222,14 +222,24 @@ class ArchivalController extends Controller {
 		$this->schemaMapper = $services->mappers->schemaMapper;
 		$this->creator = $services->nomination->creator;
 		$this->conflictRefresh = $services->decisions->conflictRefresh;
+		$this->assignServices(services: $services);
+	}//end __construct()
 
+	/**
+	 * Take the mutable collaborators from the services bundle.
+	 *
+	 * @param ArchivalControllerServices $services The archival controller services.
+	 *
+	 * @return void
+	 */
+	private function assignServices(ArchivalControllerServices $services): void {
 		$this->destructionService = $services->decisions->destructionService;
 		$this->legalHoldService = $services->decisions->legalHoldService;
 		$this->objectMapper = $services->mappers->objectMapper;
 		$this->userSession = $services->session->userSession;
 		$this->groupManager = $services->session->groupManager;
 		$this->logger = $services->session->logger;
-	}//end __construct()
+	}//end assignServices()
 
 	/**
 	 * List destruction lists with optional status filter.
@@ -256,23 +266,27 @@ class ArchivalController extends Controller {
 			return $this->notConfigured(empty: ['results' => [], 'total' => 0]);
 		}
 
-		$status = $this->request->getParam('status');
+		return $this->listsAnswer(status: $this->request->getParam('status'));
+	}//end listDestructionLists()
 
+	/**
+	 * The overview of the destruction lists in the status asked for, or in every status.
+	 *
+	 * @param mixed $status The `status` query parameter.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listsAnswer(mixed $status): JSONResponse {
 		$results = [];
 		foreach ($this->lists->findLists(statuses: $this->statusFilter(status: $status)) as $list) {
 			$results[] = $this->listSummary(list: $list);
 		}
 
 		return new JSONResponse(
-			data: [
-				'results' => $results,
-				'total' => count($results),
-				'configured' => true,
-				'filter' => $status,
-			],
+			data: ['results' => $results, 'total' => count($results), 'configured' => true, 'filter' => $status],
 			statusCode: Http::STATUS_OK
 		);
-	}//end listDestructionLists()
+	}//end listsAnswer()
 
 	/**
 	 * The statuses a `status` query parameter asks for.
@@ -336,24 +350,32 @@ class ArchivalController extends Controller {
 				return $this->listNotFound();
 			}
 
-			$listData = $list->getObject();
-			$serialised = $list->jsonSerialize();
-
-			// The entries nobody is accountable for are NAMED, not counted. "3 of
-			// 15 unassigned" says there is work to do and not which work, and the
-			// whole point of a named reviewer is that the list can be chased.
-			$serialised['unassignedEntries'] = $this->reviews->unassignedEntries(listData: $listData);
-			$serialised['decisions'] = ($listData['decisions'] ?? []);
-			$serialised = $this->withCurrentConflicts(serialised: $serialised, listData: $listData);
-
-			return new JSONResponse(
-				data: $serialised,
-				statusCode: Http::STATUS_OK
-			);
+			return new JSONResponse(data: $this->listDetail(list: $list), statusCode: Http::STATUS_OK);
 		} catch (Throwable $e) {
 			return $this->unreadableList(id: $id, e: $e);
 		}//end try
 	}//end getDestructionList()
+
+	/**
+	 * One destruction list as its detail view reads it: serialised, with the unassigned
+	 * entries named, the decisions and the entries' current link conflicts.
+	 *
+	 * @param ObjectEntity $list The destruction list object.
+	 *
+	 * @return array The detail.
+	 */
+	private function listDetail(ObjectEntity $list): array {
+		$listData = $list->getObject();
+		$serialised = $list->jsonSerialize();
+
+		// The entries nobody is accountable for are NAMED, not counted. "3 of
+		// 15 unassigned" says there is work to do and not which work, and the
+		// whole point of a named reviewer is that the list can be chased.
+		$serialised['unassignedEntries'] = $this->reviews->unassignedEntries(listData: $listData);
+		$serialised['decisions'] = ($listData['decisions'] ?? []);
+
+		return $this->withCurrentConflicts(serialised: $serialised, listData: $listData);
+	}//end listDetail()
 
 	/**
 	 * The list as read, with its entries' link conflicts recomputed now.
@@ -402,35 +424,42 @@ class ArchivalController extends Controller {
 		$params = $this->request->getParams();
 
 		try {
-			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject();
-
 			// No schema config requires dual approval yet.
-			$result = $this->destructionService->approveList(
-				destructionList: $destructionList,
+			return $this->approveAndPersist(
+				object: $this->objectMapper->find($id),
 				request: new ApprovalRequest(choice: $this->approvalChoiceOf(params: $params), requiresDual: false, listUuid: $id)
 			);
-
-			if (self::isSecondApprovalBySameUser(result: $result, destructionList: $destructionList) === true) {
-				return self::errorAnswer(
-					error: 'Second approval must be from a different archivist',
-					status: Http::STATUS_CONFLICT
-				);
-			}
-
-			// Persist the approval. Without this the recorded approval and the
-			// `approved` status were returned to the caller but never written back,
-			// so the list stayed `in_review` in storage and the execution job — which
-			// reloads the list by uuid and requires status `approved` — refused to run
-			// (openregister#393). RetentionController has always persisted here.
-			$object->setObject($result);
-			$this->objectMapper->update($object);
-
-			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
 			return $this->failedWrite(action: 'approve destruction list', e: $e, context: ['id' => $id]);
 		}//end try
 	}//end approveDestructionList()
+
+	/**
+	 * Approve the list and write the approval back, unless it is a second approval by the same archivist.
+	 *
+	 * @param ObjectEntity    $object  The destruction list object.
+	 * @param ApprovalRequest $request The approval choice, dual requirement and list uuid.
+	 *
+	 * @return JSONResponse The approved list, or 409 for a second approval by the same user.
+	 */
+	private function approveAndPersist(ObjectEntity $object, ApprovalRequest $request): JSONResponse {
+		$destructionList = $object->getObject();
+		$result = $this->destructionService->approveList(destructionList: $destructionList, request: $request);
+
+		if (self::isSecondApprovalBySameUser(result: $result, destructionList: $destructionList) === true) {
+			return self::errorAnswer(error: 'Second approval must be from a different archivist', status: Http::STATUS_CONFLICT);
+		}
+
+		// Persist the approval. Without this the recorded approval and the
+		// `approved` status were returned to the caller but never written back,
+		// so the list stayed `in_review` in storage and the execution job — which
+		// reloads the list by uuid and requires status `approved` — refused to run
+		// (openregister#393). RetentionController has always persisted here.
+		$object->setObject($result);
+		$this->objectMapper->update($object);
+
+		return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
+	}//end approveAndPersist()
 
 	/**
 	 * Reject a destruction list.
@@ -453,15 +482,10 @@ class ArchivalController extends Controller {
 		}
 
 		try {
-			$object = $this->objectMapper->find($id);
-			$destructionList = $object->getObject();
-
+			$destructionList = $this->objectMapper->find($id)->getObject();
 			$result = $this->destructionService->rejectList($destructionList, $reason);
 
-			return new JSONResponse(
-				data: $result,
-				statusCode: Http::STATUS_OK
-			);
+			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (\Exception $e) {
 			return $this->failedWrite(action: 'reject destruction list', e: $e, context: ['id' => $id]);
 		}//end try
@@ -509,24 +533,33 @@ class ArchivalController extends Controller {
 		// Single object hold.
 		$objectId = $params['objectId'] ?? null;
 		if ($objectId === null) {
-			return new JSONResponse(
-				data: ['error' => 'objectId or schemaId is required'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::errorAnswer(error: 'objectId or schemaId is required', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$object = $this->objectMapper->find($objectId);
 		$result = $this->legalHoldService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam(params: $params)));
 
+		return self::holdAnswer(message: 'Bewaarplicht geplaatst', result: $result);
+	}//end placeLegalHold()
+
+	/**
+	 * The answer after a legal hold on one object was placed or released.
+	 *
+	 * @param string       $message The Dutch confirmation shown to the archivist.
+	 * @param ObjectEntity $result  The object as saved.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function holdAnswer(string $message, ObjectEntity $result): JSONResponse {
 		return new JSONResponse(
 			data: [
-				'message' => 'Bewaarplicht geplaatst',
+				'message' => $message,
 				'objectId' => $result->getUuid(),
 				'legalHold' => $result->getRetention()['legalHold'] ?? [],
 			],
 			statusCode: Http::STATUS_OK
 		);
-	}//end placeLegalHold()
+	}//end holdAnswer()
 
 	/**
 	 * Queue a hold on every object of a schema in a register.
@@ -539,21 +572,12 @@ class ArchivalController extends Controller {
 	private function placeSchemaHold(array $params, mixed $reason): JSONResponse {
 		$registerId = $params['registerId'] ?? null;
 		if ($registerId === null) {
-			return new JSONResponse(
-				data: ['error' => 'registerId is required for a schema-wide legal hold'],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			return self::errorAnswer(error: 'registerId is required for a schema-wide legal hold', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		$this->legalHoldService->bulkPlaceHold(
-			new RegisterSchemaRef(register: (int)$registerId, schema: (int)$params['schemaId']),
-			$reason
-		);
+		$this->legalHoldService->bulkPlaceHold(new RegisterSchemaRef(register: (int)$registerId, schema: (int)$params['schemaId']), $reason);
 
-		return new JSONResponse(
-			data: ['message' => 'Bulk bewaarplicht is ingepland als achtergrondtaak'],
-			statusCode: Http::STATUS_ACCEPTED
-		);
+		return new JSONResponse(data: ['message' => 'Bulk bewaarplicht is ingepland als achtergrondtaak'], statusCode: Http::STATUS_ACCEPTED);
 	}//end placeSchemaHold()
 
 	/**
@@ -580,14 +604,7 @@ class ArchivalController extends Controller {
 			$object = $this->objectMapper->find($id);
 			$result = $this->legalHoldService->releaseHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam(params: $params)));
 
-			return new JSONResponse(
-				data: [
-					'message' => 'Bewaarplicht opgeheven',
-					'objectId' => $result->getUuid(),
-					'legalHold' => $result->getRetention()['legalHold'] ?? [],
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return self::holdAnswer(message: 'Bewaarplicht opgeheven', result: $result);
 		} catch (\Exception $e) {
 			return $this->failedWrite(action: 'release legal hold', e: $e, context: ['id' => $id]);
 		}
@@ -651,23 +668,25 @@ class ArchivalController extends Controller {
 			return $this->notConfigured(empty: ['results' => [], 'total' => 0, 'missing' => []]);
 		}
 
+		$found = $this->lists->findCertificates(listUuid: $this->listUuidParam());
+		$data = ['results' => $found['results'], 'total' => count($found['results']), 'missing' => $found['missing'], 'configured' => true];
+
+		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
+	}//end listCertificates()
+
+	/**
+	 * The `destructionList` query parameter, or null when it is absent or blank.
+	 *
+	 * @return string|null
+	 */
+	private function listUuidParam(): ?string {
 		$listUuid = $this->request->getParam('destructionList');
 		if (is_string($listUuid) === false || trim($listUuid) === '') {
-			$listUuid = null;
+			return null;
 		}
 
-		$found = $this->lists->findCertificates(listUuid: $listUuid);
-
-		return new JSONResponse(
-			data: [
-				'results' => $found['results'],
-				'total' => count($found['results']),
-				'missing' => $found['missing'],
-				'configured' => true,
-			],
-			statusCode: Http::STATUS_OK
-		);
-	}//end listCertificates()
+		return $listUuid;
+	}//end listUuidParam()
 
 	/**
 	 * Create a destruction list for the eligible objects among the uuids posted.
@@ -693,28 +712,29 @@ class ArchivalController extends Controller {
 
 		$uuids = $this->request->getParam('objects');
 		if ($this->isCreateListBody(uuids: $uuids) === false) {
-			return new JSONResponse(
-				data: [
-					'error' => sprintf(
-						'Send "objects" as a list of 1 to %d object uuids.',
-						self::CREATE_LIST_LIMIT
-					),
-				],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+			$error = sprintf('Send "objects" as a list of 1 to %d object uuids.', self::CREATE_LIST_LIMIT);
+			return self::errorAnswer(error: $error, status: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->createListFor(uuids: array_values($uuids));
+	}//end createDestructionList()
+
+	/**
+	 * Create the destruction list for the objects: 201, 422 when none may be destroyed, 409 when not configured.
+	 *
+	 * @param array<int, string> $uuids The object uuids.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createListFor(array $uuids): JSONResponse {
 		try {
-			$created = $this->creator->createFor(uuids: array_values($uuids));
+			$created = $this->creator->createFor(uuids: $uuids);
 		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'configured' => false],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return new JSONResponse(data: ['error' => $e->getMessage(), 'configured' => false], statusCode: Http::STATUS_CONFLICT);
 		}
 
 		return $this->createdListResponse(created: $created);
-	}//end createDestructionList()
+	}//end createListFor()
 
 	/**
 	 * Whether the posted `objects` is a list of 1 to CREATE_LIST_LIMIT non-blank uuids.
@@ -740,13 +760,8 @@ class ArchivalController extends Controller {
 	 */
 	private function createdListResponse(array $created): JSONResponse {
 		if ($created['list'] === null) {
-			return new JSONResponse(
-				data: [
-					'error' => 'None of the objects may be destroyed now, so no list was created.',
-					'refused' => $created['refused'],
-				],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			$error = 'None of the objects may be destroyed now, so no list was created.';
+			return new JSONResponse(data: ['error' => $error, 'refused' => $created['refused']], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		return new JSONResponse(

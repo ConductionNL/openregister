@@ -191,6 +191,31 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
 		$qb = $this->db->getQueryBuilder();
+		$this->selectNodeAggregates(qb: $qb);
+		$qb->from($this->getTableName())
+			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
+			->andWhere($this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: null))
+			->groupBy('node_id');
+
+		$aggregates = [];
+		$result = $qb->executeQuery();
+		while (($row = $result->fetch()) !== false) {
+			$aggregates[(string)$row['node_id']] = $this->nodeAggregate(row: $row);
+		}
+
+		$result->closeCursor();
+
+		return $aggregates;
+	}//end aggregatesByNode()
+
+	/**
+	 * Select the node id with its execution count, failure count and average successful duration.
+	 *
+	 * @param IQueryBuilder $qb The query to select on.
+	 *
+	 * @return void
+	 */
+	private function selectNodeAggregates(IQueryBuilder $qb): void {
 		$status = $this->quoted(identifier: 'status');
 		$failed = $qb->createNamedParameter(FlowRunStep::STATUS_FAILED);
 		$succeeded = $qb->createNamedParameter(FlowRunStep::STATUS_OK);
@@ -199,36 +224,28 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 		$qb->select('node_id')
 			->selectAlias($qb->func()->count('id'), 'executions')
 			->selectAlias($qb->createFunction($failures), 'failed')
-			->selectAlias($qb->createFunction($average), 'average_ms')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
-			->andWhere(
-				$qb->expr()->in(
-					'run_uuid',
-					$qb->createFunction($this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: null))
-				)
-			)
-			->groupBy('node_id');
+			->selectAlias($qb->createFunction($average), 'average_ms');
+	}//end selectNodeAggregates()
 
-		$aggregates = [];
-		$result = $qb->executeQuery();
-		while (($row = $result->fetch()) !== false) {
-			$average = null;
-			if (($row['average_ms'] ?? null) !== null) {
-				$average = (float)$row['average_ms'];
-			}
-
-			$aggregates[(string)$row['node_id']] = [
-				'executions' => (int)$row['executions'],
-				'failed' => (int)($row['failed'] ?? 0),
-				'averageMs' => $average,
-			];
+	/**
+	 * One node's aggregate from its result row.
+	 *
+	 * @param array<string, mixed> $row The grouped row.
+	 *
+	 * @return array{executions: int, failed: int, averageMs: float|null} The aggregate.
+	 */
+	private function nodeAggregate(array $row): array {
+		$average = null;
+		if (($row['average_ms'] ?? null) !== null) {
+			$average = (float)$row['average_ms'];
 		}
 
-		$result->closeCursor();
-
-		return $aggregates;
-	}//end aggregatesByNode()
+		return [
+			'executions' => (int)$row['executions'],
+			'failed' => (int)($row['failed'] ?? 0),
+			'averageMs' => $average,
+		];
+	}//end nodeAggregate()
 
 	/**
 	 * The last moment a step of each completed run of the window finished.
@@ -248,20 +265,25 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	public function lastFinishedByRun(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
 		$qb = $this->db->getQueryBuilder();
+		$window = $this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: FlowRun::STATUS_COMPLETED);
 		$qb->select('run_uuid')
 			->selectAlias($qb->func()->max('finished'), 'last_finished')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
-			->andWhere(
-				$qb->expr()->in(
-					'run_uuid',
-					$qb->createFunction(
-						$this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: FlowRun::STATUS_COMPLETED)
-					)
-				)
-			)
+			->andWhere($window)
 			->groupBy('run_uuid');
 
+		return $this->finishedMoments(qb: $qb);
+	}//end lastFinishedByRun()
+
+	/**
+	 * Run the query and key each run's last finish by its uuid, skipping unreadable moments.
+	 *
+	 * @param IQueryBuilder $qb The grouped query.
+	 *
+	 * @return array<string, DateTime> Last finish keyed by run uuid.
+	 */
+	private function finishedMoments(IQueryBuilder $qb): array {
 		$finished = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
@@ -274,17 +296,17 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 		$result->closeCursor();
 
 		return $finished;
-	}//end lastFinishedByRun()
+	}//end finishedMoments()
 
 	/**
-	 * The uuids of the window's runs, as subquery SQL bound on the outer query.
+	 * The condition that the step's run is one of the window's runs, bound on the outer query.
 	 *
 	 * @param IQueryBuilder                   $qb      The outer query, which carries the parameters.
 	 * @param array{0: string, 1: string}     $scope   The flow and the organisation.
 	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
 	 * @param string|null                     $status  Only runs in this status, or null for every run.
 	 *
-	 * @return string The subquery.
+	 * @return string The IN condition on run_uuid.
 	 */
 	private function windowRunsSql(IQueryBuilder $qb, array $scope, array $between, ?string $status): string {
 		$runs = $this->db->getQueryBuilder();
@@ -298,7 +320,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 			$runs->andWhere($runs->expr()->eq('progressrun.status', $qb->createNamedParameter($status)));
 		}
 
-		return $runs->getSQL();
+		return $qb->expr()->in('run_uuid', $qb->createFunction($runs->getSQL()));
 	}//end windowRunsSql()
 
 	/**
