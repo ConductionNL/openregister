@@ -323,6 +323,53 @@ class GraphMoveCatalogueTest extends TestCase {
 	}//end testAPropertyTargetPicksTheSiblingThatHoldsEveryProperty()
 
 	/**
+	 * Malformed side moves are left out; a blank field is none and a blank label is the name.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSideMovesAreLeftOutAndBlankKeysFallBack(): void {
+		$graph = [
+			'sideMoves' => [
+				0 => ['field' => 'x'],
+				'' => ['field' => 'y'],
+				'broken' => 'not-a-declaration',
+				'retitle' => ['field' => '', 'label' => ''],
+				'hold' => ['field' => 'held', 'label' => 7, 'set' => 'yes'],
+			],
+		];
+
+		$candidates = $this->catalogue->sideMoveCandidates(graph: $graph, data: ['held' => true], current: 'running');
+
+		self::assertSame(['retitle', 'hold'], array_map(static fn (array $c): string => $c['published']['action'], $candidates));
+		self::assertSame('retitle', $candidates[0]['published']['label']);
+		self::assertSame([], $candidates[0]['write']);
+		self::assertSame('hold', $candidates[1]['published']['label']);
+		self::assertSame(['held' => false], $candidates[1]['write']);
+		self::assertSame([], $this->catalogue->sideMoveCandidates(graph: ['sideMoves' => 'none'], data: [], current: 'running'));
+	}//end testMalformedSideMovesAreLeftOutAndBlankKeysFallBack()
+
+	/**
+	 * A declared requirement is kept as written, surrounding blanks included.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredRequirementIsKeptUntrimmed(): void {
+		self::assertSame(' reopen-case ', $this->catalogue->reopen(graph: ['reopen' => ['requires' => ' reopen-case ']])['requires']);
+	}//end testADeclaredRequirementIsKeptUntrimmed()
+
+	/**
+	 * Without a form, no value is accepted and an empty post passes.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAFormOnlyAnEmptyPostIsAccepted(): void {
+		self::assertSame([], $this->catalogue->acceptedValues(form: null, data: [], action: 'close'));
+
+		$this->expectException(InvalidTransitionInputException::class);
+		$this->catalogue->acceptedValues(form: null, data: ['why' => 'x'], action: 'close');
+	}//end testWithoutAFormOnlyAnEmptyPostIsAccepted()
+
+	/**
 	 * A sibling object.
 	 *
 	 * @param string               $uuid The uuid.
