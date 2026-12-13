@@ -16738,3 +16738,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:32:43Z or-unit-U02 size-other: PR 15667 files DocumentStoreMoveCommand OdtSanitizer AccessLinkReader php size>15 16.387% -> 16.311% (335 unit lines >15 -> 0) [skip ci]
 - 2026-12-13T20:33:01Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T20:33:07Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T20:33:16Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
