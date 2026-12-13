@@ -15062,3 +15062,4 @@ DECISION (cov-pw-d1) pipelinq client page: the spec's client-quote-history (Offe
 - 2026-12-13T05:30:27Z DONE (or-d1) widget-kit-7 05:22:56Z NOTE stackiq CatalogExportFlagsTest red: stackiq#2688 merged (a2f767d0). Stale test after #2664; now asserts Export on all four list pages. Lease released. [skip ci]
 - 2026-12-13T05:31:37Z TAKEN (or-d1) live-d1 04:01:56Z NOTE launchpad dangling anchors, slice announcements:: only (19 of 178). Lease xrepo-launchpad-announcements-anchors. Rest of launchpad stays FREE. [skip ci]
 - 2026-12-13T05:32Z or-unit-U02 size-other: PR 15492 files lib/Controller/CredentialController.php lib/Controller/SchemasController.php lib/Db/RegisterMapper.php php size>15 18.857% -> 18.70% [skip ci]
+- 2026-12-13T05:32Z or-mod-builder X49 FIX: PRs 14419 14424 14426, left: nothing (stack re-merged with main 5f0a1fac; lander's old skips were Kernel value objects + a since-resolved code conflict) [skip ci]
