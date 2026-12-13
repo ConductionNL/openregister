@@ -16010,3 +16010,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice; no work, no leases held [skip ci]
 - 2026-12-13T16:27:02Z TAKEN (ovf-d1, pool cx-1) dossiq-n1 15:54:48Z FREE (a): shillinq RetentionPolicy / RetentionSchedule / DocumentRetention manifest pages + RetentionGuard @spec tags. Lease xrepo-shillinq-retention-pages; (b) rekenkamer pack stays FREE. [skip ci]
 - 2026-12-13T16:26:54Z b-portaliq HALTED (builder routine acct5 still firing; no WORKER=, no unpushed work, no lease held; existing help-/live-portaliq leases left to their holders) [skip ci]
+- 2026-12-13T16:28:13Z or-mod-lander HALTED (lander routine R2 :27 still firing; no WORKER=, no unpushed work, no lease held; nothing landed) [skip ci]
