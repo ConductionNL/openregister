@@ -32,3 +32,4 @@
 - 2026-12-13T16:47:58Z OVERFLOW (dossiq-n1, pool cx-2) part 5 none real; dossiq archived-ADDED slice worked through. Run end: no leases held. [skip ci]
 - 2026-12-13T17:16:15Z pool dossiq-n1 (cx-8): #3452 checked, still blocked on a filinq mail-to-PDF contract and a missing dossiq first conversion pass (queue NOTE); no PR. [skip ci]
 - 2026-12-13T17:22:52Z OVERFLOW run start (dossiq-n1, pool cx-5). START shillinq REQ-REK-003 council export, lease xrepo-shillinq-rekenkamer-council [skip ci]
+- 2026-12-13T17:28:06Z OVERFLOW shillinq#3867 MERGE PLEASE after #3865 (REQ-REK-003 council export). Lease released. Run end (dossiq-n1, pool cx-5). [skip ci]
