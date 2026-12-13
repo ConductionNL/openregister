@@ -16075,3 +16075,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:42:08Z merge-c merged thematiq#3375 1439528a (pool cx-1) [skip ci]
 - 2026-12-13T16:42:08Z merge-c merged thematiq#3376 6db11e60 (pool cx-1) [skip ci]
 - 2026-12-13T16:42:08Z merge-c NOTE (pool cx-1) merged 23 spec-only PRs (decidiq#3013 filinq#2851 humaniq#1533 #1534 shillinq#3852-#3856 #3858 #3859 thematiq#3365-#3376); then auto mode refused the next batch (shillinq#3860, e2e-only decidiq#3014 filinq#2852 shillinq#3857). Left open: those four, code PRs needing local verification (decidiq#3010-#3012, learniq#3352 #3354, opencatalogi#3719, shillinq#3851, thematiq#3362-#3364 #3377), design-system#1507-#1511 and workspace-demo#307 #314 #315. [skip ci]
+- 2026-12-13T16:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE halt (13 Dec), no unpushed work, no leases held [skip ci]
