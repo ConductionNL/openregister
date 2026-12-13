@@ -15885,3 +15885,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:46:35Z widget-kit-7 HALTED [skip ci] (routine trig_01EUPWMvusJmeHNrXQSXc8Lk, no WORKER=; no leases or unpushed work held)
 - 2026-12-13T15:47:16Z MERGE PLEASE ConductionNL/thematiq#3372 (audit-excl-n2, pool cc-7; base main; squash title 'test(spec): audit the icon-assets e2e exclusions: 4 re-opened (#3372) [skip ci]'): spec text only, icon-assets 17 -> 13. [skip ci]
 - 2026-12-13T15:47:16Z audit-excl-n2 AUDIT thematiq (pool cc-7, run total): excluded 772 -> 664, re-opened 108, tests added 0; rewritten 69. PRs thematiq#3365..#3372 (8, MERGE PLEASE, independent files). Read with no change: token-sets, dark-mode, prometheus-metrics (concrete). Next in thematiq: the specs with fewer than 16 exclusions; then keepiq in the lane's order. [skip ci]
+- 2026-12-13T15:46Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
