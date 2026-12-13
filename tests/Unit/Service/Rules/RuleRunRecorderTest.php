@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Rules\RuleRunStores;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCP\IAppConfig;
+use OCP\IDBConnection;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -82,6 +83,7 @@ class RuleRunRecorderTest extends TestCase {
 	 * @param array<int, RuleRun> $rows Captures the detail rows written.
 	 * @param array<int, array<string, mixed>> $summaries Captures the summary calls.
 	 * @param bool $summaryThrows Whether the summary store refuses the write.
+	 * @param string|null $ontoFailsFor The rule whose write onto the batch read fails, if any.
 	 *
 	 * @return RuleRunRecorder The recorder.
 	 */
@@ -90,6 +92,8 @@ class RuleRunRecorderTest extends TestCase {
 		array &$rows,
 		array &$summaries,
 		bool $summaryThrows = false,
+		?string $ontoFailsFor = null,
+		?IDBConnection $db = null,
 	): RuleRunRecorder {
 		$runs = $this->createMock(RuleRunMapper::class);
 		$this->runMapper = $runs;
@@ -113,8 +117,8 @@ class RuleRunRecorderTest extends TestCase {
 		$summaryMapper = $this->createMock(RuleRunSummaryMapper::class);
 		$this->summaryMapper = $summaryMapper;
 		$summaryMapper->method('recordOnto')->willReturnCallback(
-			static function (?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation) use (&$summaries, $summaryThrows): RuleRunSummary {
-				if ($summaryThrows === true) {
+			static function (?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation) use (&$summaries, $summaryThrows, $ontoFailsFor): RuleRunSummary {
+				if ($summaryThrows === true || $run->getRuleId() === $ontoFailsFor) {
 					throw new RuntimeException('the summary table is gone');
 				}
 
@@ -147,13 +151,130 @@ class RuleRunRecorderTest extends TestCase {
 		);
 
 		return new RuleRunRecorder(
-			stores: new RuleRunStores(runs: $runs, summaries: $summaryMapper),
+			stores: new RuleRunStores(runs: $runs, summaries: $summaryMapper, db: $db),
 			userSession: $this->createMock(IUserSession::class),
 			config: $config,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end recorder()
+
+	/**
+	 * A connection that records the transaction calls the recorder makes.
+	 *
+	 * @param list<string> $calls Filled with 'begin', 'commit' and 'rollBack' in order.
+	 *
+	 * @return IDBConnection The connection.
+	 */
+	private function savepoints(array &$calls): IDBConnection {
+		$db = $this->createStub(IDBConnection::class);
+		$db->method('beginTransaction')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'begin';
+		});
+		$db->method('commit')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'commit';
+		});
+		$db->method('rollBack')->willReturnCallback(static function () use (&$calls): void {
+			$calls[] = 'rollBack';
+		});
+
+		return $db;
+	}//end savepoints()
+
+	/**
+	 * Each log write runs in a savepoint of its own, so inside the save's
+	 * transaction a failed write can be rolled back without the save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testEachLogWriteRunsInASavepointOfItsOwn(): void {
+		$rows = [];
+		$summaries = [];
+		$calls = [];
+
+		$this->recorder(logEnabled: '', rows: $rows, summaries: $summaries, db: $this->savepoints(calls: $calls))->record(
+			subject: new RuleRunSubject(ruleId: 'calculation:lead:score', schemaSlug: 'lead'),
+			trace: RuleTrace::fired()
+		);
+
+		$this->assertCount(1, $summaries);
+		$this->assertCount(1, $rows);
+		$this->assertSame(['begin', 'commit', 'begin', 'commit'], $calls);
+
+	}//end testEachLogWriteRunsInASavepointOfItsOwn()
+
+	/**
+	 * Two first saves of a schema race to insert the same rule's summary. The
+	 * loser's unique violation is rolled back alone (on PostgreSQL it would
+	 * otherwise abort the save's whole transaction) and its summary is written
+	 * again, onto the row the winner inserted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testASummaryInsertThatLostTheRaceIsRolledBackAloneAndWrittenAgain(): void {
+		$rows = [];
+		$summaries = [];
+		$calls = [];
+		$this->recorder(logEnabled: 'false', rows: $rows, summaries: $summaries);
+		$tries = 0;
+		$this->summaryMapper = $this->createMock(RuleRunSummaryMapper::class);
+		$this->summaryMapper->method('record')->willReturnCallback(
+			static function (RuleRun $run) use (&$tries, &$summaries): RuleRunSummary {
+				$tries++;
+				if ($tries === 1) {
+					throw new RuntimeException('duplicate key value violates unique constraint "or_rulesum_rule_idx"');
+				}
+
+				$summaries[] = ['ruleId' => $run->getRuleId()];
+				return new RuleRunSummary();
+			}
+		);
+		$recorder = new RuleRunRecorder(
+			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper, db: $this->savepoints(calls: $calls)),
+			userSession: $this->createMock(IUserSession::class),
+			config: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => 'false']),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$recorder->record(subject: new RuleRunSubject(ruleId: 'calculation:lead:score', schemaSlug: 'lead'), trace: RuleTrace::fired());
+
+		$this->assertSame(2, $tries);
+		$this->assertSame([['ruleId' => 'calculation:lead:score']], $summaries);
+		$this->assertSame(['begin', 'rollBack', 'begin', 'commit'], $calls);
+
+	}//end testASummaryInsertThatLostTheRaceIsRolledBackAloneAndWrittenAgain()
+
+	/**
+	 * A run row the database refuses is rolled back alone and reported; the save goes on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testARefusedRunRowIsRolledBackAlone(): void {
+		$rows = [];
+		$summaries = [];
+		$calls = [];
+		$this->recorder(logEnabled: '', rows: $rows, summaries: $summaries);
+		$this->runMapper = $this->createMock(RuleRunMapper::class);
+		$this->runMapper->method('insert')->willThrowException(new RuntimeException('the run table is gone'));
+		$recorder = new RuleRunRecorder(
+			stores: new RuleRunStores(runs: $this->runMapper, summaries: $this->summaryMapper, db: $this->savepoints(calls: $calls)),
+			userSession: $this->createMock(IUserSession::class),
+			config: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '']),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$recorder->record(subject: new RuleRunSubject(ruleId: 'calculation:lead:score', schemaSlug: 'lead'), trace: RuleTrace::fired());
+
+		$this->assertCount(1, $summaries);
+		$this->assertSame(['begin', 'commit', 'begin', 'rollBack'], $calls);
+
+	}//end testARefusedRunRowIsRolledBackAlone()
 
 	/**
 	 * A refusal writes the verdict, the operand and the value it read.
@@ -393,6 +514,29 @@ class RuleRunRecorderTest extends TestCase {
 		$this->assertCount(2, $rows);
 		$this->assertSame(['r1', 'r2'], array_column($summaries, 'ruleId'));
 	}//end testAFailedBatchReadFallsBackToOneReadPerRule()
+
+	/**
+	 * When a summary cannot be written onto the batch read, the rest of the
+	 * batch reads and writes its summaries per rule.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSummaryWriteSendsTheRestOfTheBatchPerRule(): void {
+		$rows = [];
+		$summaries = [];
+		$recorder = $this->recorder(logEnabled: '', rows: $rows, summaries: $summaries, ontoFailsFor: 'r1');
+		$this->summaryMapper->method('findByRules')->willReturn([]);
+
+		$recorder->beginBatch();
+		$recorder->record(new RuleRunSubject(ruleId: 'r1', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->record(new RuleRunSubject(ruleId: 'r2', schemaSlug: 'zaak'), new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
+		$recorder->endBatch();
+
+		$this->assertCount(2, $rows);
+		// r1 is written again per rule (another save may have inserted its summary first), and so is r2.
+		$this->assertSame(['r1', 'r2'], array_column($summaries, 'ruleId'));
+		$this->assertArrayNotHasKey('known', $summaries[1], 'r2 was written per rule, not onto the batch read');
+	}//end testAFailedSummaryWriteSendsTheRestOfTheBatchPerRule()
 
 	/**
 	 * When the rows cannot go in together, each is inserted on its own, as record() does.

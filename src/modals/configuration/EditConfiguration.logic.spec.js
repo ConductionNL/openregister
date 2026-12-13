@@ -183,6 +183,36 @@ describe('EditConfiguration opening', () => {
 		expect(vm.selectedApplication).toBeNull()
 	})
 
+	it('starts a new configuration with no description and no linked entities', async () => {
+		const vm = modal({ searchAllEntities: jest.fn() })
+		await EditConfiguration.created.call(vm)
+		expect(configurationStore.configurationItem).toMatchObject({
+			description: null,
+			app: '',
+			application: '',
+			owner: '',
+			organisation: null,
+			registers: [],
+			schemas: [],
+			objects: [],
+			sources: [],
+			agents: [],
+			views: [],
+		})
+	})
+
+	it('leaves the application, source type and groups alone when the item has none', () => {
+		const vm = modal()
+		vm.selectedApplication = 'kept-app'
+		vm.selectedSourceType = 'kept-source'
+		vm.selectedNotificationGroups = ['kept-group']
+		vm.loadSettingsSelections({ notificationGroups: 'users' })
+		expect(vm.selectedApplication).toBe('kept-app')
+		expect(vm.selectedSourceType).toBe('kept-source')
+		expect(vm.selectedNotificationGroups).toEqual(['kept-group'])
+		expect(vm.selectedType.value).toBe('default')
+	})
+
 	it('fetches the linked entities by id', async () => {
 		global.fetch.mockImplementation(async (url) => ({ json: async () => ({ url }) }))
 		const vm = modal()
