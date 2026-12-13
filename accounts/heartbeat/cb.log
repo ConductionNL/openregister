@@ -96,6 +96,7 @@
 2026-12-13T22:37:33Z cb-8 start cov-pw-launchpad
 2026-12-13T22:37:45Z cb-8 lost race cov-pw-launchpad to cb-1 (lease restored)
 2026-12-13T22:38:57Z cb-2 start
+2026-12-13T23:02:18Z cb-2 end cov-pw-integriq-2 6 integriq consumer-management scenarios covered and merged
 2026-12-13T22:46:02Z cb-3 start
 2026-12-13T22:46:30Z cb-3 end or-d1 no free item (list thin)
 2026-12-13T22:46:17Z cb-8 end cov-pw-dossiq-3 dossiq#9938
