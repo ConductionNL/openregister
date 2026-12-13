@@ -1,0 +1,1 @@
+2026-12-13T19:01:18Z cc-4 pipelinq#5192 merged (duplicate use made whole PHPUnit suite fatal; 11566 tests now run, 1 unrelated red OpenApiDocumentTest quote lead-lines). Unreferenced lib left = interfaces/DTOs/trait only; no pcov so no line targeting
