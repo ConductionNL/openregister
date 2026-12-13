@@ -129,10 +129,27 @@ class ExampleSetStore {
 			return ['this instance has no schema "'.$table->schema.'" in a register "'.$table->register.'"'];
 		}
 
+		return $this->validationRefusals(
+			schemaId: $schemaId,
+			check: new ObjectCheck(object: $draft['data'], plannedUsers: $check->plannedUsers)
+		);
+	}//end refusalsFor()
+
+	/**
+	 * What the schema's validator refuses in one object's data; none when it passes.
+	 *
+	 * @param int         $schemaId The schema's id.
+	 * @param ObjectCheck $check    The object's data, without its draft declaration, and the planned accounts.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
+	 */
+	private function validationRefusals(int $schemaId, ObjectCheck $check): array {
 		try {
 			$validator = $this->container->get(ValidateObject::class);
 			$result    = $validator->validateWithPlannedAccounts(
-				object: $draft['data'],
+				object: $check->object,
 				check: new PlannedAccountsCheck(schema: $schemaId, plannedUsers: $check->plannedUsers)
 			);
 			if ($result->isValid() === true) {
@@ -143,7 +160,7 @@ class ExampleSetStore {
 		} catch (Throwable $e) {
 			return ['the validator could not run: '.$e->getMessage()];
 		}
-	}//end refusalsFor()
+	}//end validationRefusals()
 
 	/**
 	 * The rows of one schema that match the filters, as plain arrays.
@@ -161,33 +178,70 @@ class ExampleSetStore {
 			return [];
 		}
 
+		// A set looks rows up by a property shown only on request (a BSN): read as
+		// the system, so the filter is not refused and the value is not masked.
+		return $this->allPages(
+			read: fn (int $page): array => self::findAllAsSystem(
+				service: self::onTable(service: $service, table: $table),
+				config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)]
+			),
+			table: $table
+		);
+	}//end find()
+
+	/**
+	 * Every page a read returns, as plain rows, until a page is short, MAX_PAGES are read or a read fails.
+	 *
+	 * @param callable(int): array<mixed> $read  Reads one page, numbered from 0.
+	 * @param RegisterSchemaRef           $table The table read, as a failure is logged.
+	 *
+	 * @return list<array<string, mixed>> The rows read before a failure, if one fails.
+	 */
+	private function allPages(callable $read, RegisterSchemaRef $table): array {
 		$plain = [];
-		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+		$more  = true;
+		for ($page = 0; $more === true && $page < self::MAX_PAGES; $page++) {
 			try {
-				$service->setRegister(register: $table->register);
-				$service->setSchema(schema: $table->schema);
-				// A set looks rows up by a property shown only on request (a BSN): read as
-				// the system, so the filter is not refused and the value is not masked.
-				$rows = (array) $service->runAsSystem(
-					operation: static fn () => $service->findAll(
-						config: ['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => ($page * self::PAGE_SIZE)],
-						_rbac: false,
-						_multitenancy: false
-					)
-				);
+				$rows = $read($page);
 			} catch (Throwable $e) {
 				$this->logger->warning('OpenRegister: example set read failed', ['schema' => $table->schema, 'reason' => $e->getMessage()]);
 				return $plain;
 			}
 
 			$plain = [...$plain, ...$this->plainRows(rows: $rows)];
-			if (count($rows) < self::PAGE_SIZE) {
-				break;
-			}
-		}//end for
+			$more  = count($rows) >= self::PAGE_SIZE;
+		}
 
 		return $plain;
-	}//end find()
+	}//end allPages()
+
+	/**
+	 * The object service, pointed at a table.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param RegisterSchemaRef         $table   The register and schema.
+	 *
+	 * @return ObjectOperationsInterface
+	 */
+	private static function onTable(ObjectOperationsInterface $service, RegisterSchemaRef $table): ObjectOperationsInterface {
+		$service->setRegister(register: $table->register);
+		$service->setSchema(schema: $table->schema);
+		return $service;
+	}//end onTable()
+
+	/**
+	 * One page of the table the service points at, read as the system with RBAC and multitenancy off.
+	 *
+	 * @param ObjectOperationsInterface $service The object service, pointed at the table.
+	 * @param array<string, mixed>      $config  The filters, limit and offset.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function findAllAsSystem(ObjectOperationsInterface $service, array $config): array {
+		return (array) $service->runAsSystem(
+			operation: static fn () => $service->findAll(config: $config, _rbac: false, _multitenancy: false)
+		);
+	}//end findAllAsSystem()
 
 	/**
 	 * The rows that are plain arrays (or serialise to one), as plain arrays.
@@ -336,17 +390,22 @@ class ExampleSetStore {
 			return ['row' => null, 'error' => ''];
 		}
 
+		return $this->readFound(service: $service, ref: $ref);
+	}//end readRow()
+
+	/**
+	 * One object read back as the system, as readRow answers it.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ObjectRef                 $ref     The object.
+	 *
+	 * @return array{row: array<string, mixed>|null, error: string}
+	 */
+	private function readFound(ObjectOperationsInterface $service, ObjectRef $ref): array {
 		try {
 			// Read back as the system: a property shown only on request comes back masked
 			// otherwise, and the read-back would call a kept value 'not kept'.
-			$row = $service->runAsSystem(
-				operation: static fn () => $service->find(
-					id: $ref->id,
-					options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			$row = $service->runAsSystem(operation: static fn () => self::findUnscoped(service: $service, ref: $ref));
 		} catch (DoesNotExistException) {
 			return ['row' => null, 'error' => ''];
 		} catch (Throwable $e) {
@@ -354,7 +413,24 @@ class ExampleSetStore {
 		}
 
 		return ['row' => $this->rowWithId(row: $row, id: $ref->id), 'error' => ''];
-	}//end readRow()
+	}//end readFound()
+
+	/**
+	 * One object, read with RBAC and multitenancy off.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ObjectRef                 $ref     The object.
+	 *
+	 * @return mixed
+	 */
+	private static function findUnscoped(ObjectOperationsInterface $service, ObjectRef $ref): mixed {
+		return $service->find(
+			id: $ref->id,
+			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end findUnscoped()
 
 	/**
 	 * A read row as a plain array with `id` set, or null when it is none or another row.
@@ -400,24 +476,44 @@ class ExampleSetStore {
 			return ['id' => '', 'error' => $write['error']];
 		}
 
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $register, schema: $schema),
+			actor: new SaveActor(owner: $write['owner'])
+		);
+		return $this->createAsSystem(service: $service, write: new ExampleSetWrite(data: $write['data'], options: $options));
+	}//end create()
+
+	/**
+	 * Save a new object as the system and answer its id, or why it was not written.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ExampleSetWrite           $write   The data and the save options.
+	 *
+	 * @return array{id: string, error: string}
+	 */
+	private function createAsSystem(ObjectOperationsInterface $service, ExampleSetWrite $write): array {
 		try {
-			$saved = $service->runAsSystem(
-				fn () => $service->saveObject(
-					object: $write['data'],
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $register, schema: $schema),
-						actor: new SaveActor(owner: $write['owner'])
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			$saved = self::saveAsSystem(service: $service, write: $write);
 		} catch (Throwable $e) {
 			return ['id' => '', 'error' => $e->getMessage()];
 		}
 
 		return $this->createdId(saved: $saved);
-	}//end create()
+	}//end createAsSystem()
+
+	/**
+	 * Save an object as the system, with RBAC and multitenancy off.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ExampleSetWrite           $write   The data and the save options.
+	 *
+	 * @return mixed The saved object.
+	 */
+	private static function saveAsSystem(ObjectOperationsInterface $service, ExampleSetWrite $write): mixed {
+		return $service->runAsSystem(
+			fn () => $service->saveObject(object: $write->data, options: $write->options, _rbac: false, _multitenancy: false)
+		);
+	}//end saveAsSystem()
 
 	/**
 	 * The data and owner a write sends once a draft declaration is applied, or why the row may not be written.
@@ -479,28 +575,35 @@ class ExampleSetStore {
 		}
 
 		unset($data['@self'], $data['id']);
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $ref->register, schema: $ref->schema),
+			uuid: $ref->id
+		);
+		return $this->saveInDeclaredState(service: $service, write: new ExampleSetWrite(data: $data, options: $options));
+	}//end update()
+
+	/**
+	 * Save an existing object as the system while its declared lifecycle state is entered, and answer why not.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ExampleSetWrite           $write   The data and the save options, naming the object's uuid.
+	 *
+	 * @return string Empty when written, otherwise why not.
+	 */
+	private function saveInDeclaredState(ObjectOperationsInterface $service, ExampleSetWrite $write): string {
+		$uuid    = (string) $write->options->uuid;
 		$actions = $this->lifecycleActions();
-		$actions?->enterDeclaredState(uuid: $ref->id);
+		$actions?->enterDeclaredState(uuid: $uuid);
 		try {
-			$service->runAsSystem(
-				fn () => $service->saveObject(
-					object: $data,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $ref->register, schema: $ref->schema),
-						uuid: $ref->id
-					),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
+			self::saveAsSystem(service: $service, write: $write);
 		} catch (Throwable $e) {
 			return $e->getMessage();
 		} finally {
-			$actions?->leaveDeclaredState(uuid: $ref->id);
+			$actions?->leaveDeclaredState(uuid: $uuid);
 		}
 
 		return '';
-	}//end update()
+	}//end saveInDeclaredState()
 
 	/**
 	 * The owner of a stored object, or null when it cannot be read.
@@ -537,12 +640,10 @@ class ExampleSetStore {
 			return 'OpenRegister\'s object service is not available';
 		}
 
+		$reassignment = new OwnershipReassignment(newOwner: $owner, cascade: false);
 		try {
 			$outcome = $service->runAsSystem(
-				fn () => $this->container->get(ObjectOwnershipService::class)->reassign(
-					identifiers: [$id],
-					reassignment: new OwnershipReassignment(newOwner: $owner, cascade: false)
-				)
+				fn () => $this->container->get(ObjectOwnershipService::class)->reassign(identifiers: [$id], reassignment: $reassignment)
 			);
 		} catch (Throwable $e) {
 			return $e->getMessage();
@@ -703,7 +804,22 @@ class ExampleSetStore {
 			return 'OpenRegister\'s object service is not available';
 		}
 
-		$read = $this->readBeforeDelete(service: $service, ref: $ref);
+		$refusal = self::refusalBeforeDelete(read: $this->readBeforeDelete(service: $service, ref: $ref));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->deleteFound(service: $service, ref: $ref);
+	}//end deleteRecorded()
+
+	/**
+	 * What stops a recorded object being deleted: a failed read, or a legal hold. Empty when it is already gone.
+	 *
+	 * @param array{row: mixed, error: string} $read The read before the delete.
+	 *
+	 * @return string|null Null when the object may be deleted.
+	 */
+	private static function refusalBeforeDelete(array $read): ?string {
 		if ($read['error'] !== '') {
 			return $read['error'];
 		}
@@ -716,8 +832,8 @@ class ExampleSetStore {
 			return '';
 		}
 
-		return $this->deleteFound(service: $service, ref: $ref);
-	}//end deleteRecorded()
+		return null;
+	}//end refusalBeforeDelete()
 
 	/**
 	 * The row a delete is about, null when OpenRegister says it is not there, or why it could not be read.
@@ -732,19 +848,12 @@ class ExampleSetStore {
 	 */
 	private function readBeforeDelete(ObjectOperationsInterface $service, ObjectRef $ref): array {
 		try {
-			$row = $service->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$row = self::findUnscoped(service: $service, ref: $ref);
 		} catch (DoesNotExistException) {
 			return ['row' => null, 'error' => ''];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'OpenRegister: example set read before delete failed',
-				['schema' => $ref->schema, 'id' => $ref->id, 'reason' => $e->getMessage()]
-			);
+			$context = ['schema' => $ref->schema, 'id' => $ref->id, 'reason' => $e->getMessage()];
+			$this->logger->warning('OpenRegister: example set read before delete failed', $context);
 			return ['row' => null, 'error' => 'it could not be read: '.$e->getMessage()];
 		}
 
@@ -761,15 +870,7 @@ class ExampleSetStore {
 	 */
 	private function deleteFound(ObjectOperationsInterface $service, ObjectRef $ref): string {
 		try {
-			$deleted = $service->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $ref->id,
-					target: new ObjectFindTarget(register: $ref->register, schema: $ref->schema)
-				),
-				_rbac: false,
-				_multitenancy: false,
-				_retentionSweep: true
-			);
+			$deleted = self::deleteInSweep(service: $service, ref: $ref);
 		} catch (Throwable $e) {
 			$this->logger->warning('OpenRegister: example set delete failed', ['schema' => $ref->schema, 'id' => $ref->id, 'reason' => $e->getMessage()]);
 			return $e->getMessage();
@@ -781,6 +882,23 @@ class ExampleSetStore {
 
 		return '';
 	}//end deleteFound()
+
+	/**
+	 * Delete one object with RBAC and multitenancy off, as a retention sweep does.
+	 *
+	 * @param ObjectOperationsInterface $service The object service.
+	 * @param ObjectRef                 $ref     The object.
+	 *
+	 * @return bool Whether it was deleted.
+	 */
+	private static function deleteInSweep(ObjectOperationsInterface $service, ObjectRef $ref): bool {
+		return $service->deleteObject(
+			deletion: new ObjectDeletion(uuid: $ref->id, target: new ObjectFindTarget(register: $ref->register, schema: $ref->schema)),
+			_rbac: false,
+			_multitenancy: false,
+			_retentionSweep: true
+		);
+	}//end deleteInSweep()
 
 	/**
 	 * The id OpenRegister gave a row, wherever it put it.

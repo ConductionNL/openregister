@@ -64,7 +64,7 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @param IRequest                    $request     The request.
 	 * @param IUserSession                $userSession The calling user.
-	 * @param PersonalTokenGrantsServices $services    Store, binder, grant source, validator and catalogue.
+	 * @param PersonalTokenGrantsServices $services    Store, callers, issuing and previewing.
 	 * @param TokenGrantCeiling|null      $ceiling     Refuses a grant beyond the issuer's own rights (REQ-RAH-002).
 	 */
 	public function __construct(
@@ -168,8 +168,8 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'a grant must be an object');
 		}
 
-		$refusal = $this->services->validator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->catalogue->verbs(), now: $now)
+		$refusal = $this->services->issuing->validator->refusalFor(
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->issuing->catalogue->verbs(), now: $now)
 		);
 		if ($refusal !== null) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
@@ -317,7 +317,7 @@ class PersonalTokenGrantsController extends Controller {
 	 */
 	private function tokenOf(string $password): ?IToken {
 		try {
-			return $this->services->tokenProvider?->getToken($password);
+			return $this->services->callers->tokenProvider?->getToken($password);
 		} catch (\Throwable $unknown) {
 			return null;
 		}
@@ -391,17 +391,17 @@ class PersonalTokenGrantsController extends Controller {
 	 */
 	private function previewOf(TokenGrant $grant, ObjectRef $ref): ?array {
 		$object = $this->readableObject(ref: $ref);
-		if ($object === null || $this->services->schemas === null || $this->services->preview === null) {
+		if ($object === null || $this->services->previewing->schemas === null || $this->services->previewing->preview === null) {
 			return null;
 		}
 
 		try {
-			$schema = $this->services->schemas->find((string) $object->getSchema());
+			$schema = $this->services->previewing->schemas->find((string) $object->getSchema());
 		} catch (\Throwable $unreadable) {
 			return null;
 		}
 
-		return $this->services->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
+		return $this->services->previewing->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
 	}//end previewOf()
 
 	/**
@@ -437,12 +437,12 @@ class PersonalTokenGrantsController extends Controller {
 	 * @return ObjectEntity|null The object, or null.
 	 */
 	private function readableObject(ObjectRef $ref): ?ObjectEntity {
-		$gate = $this->services->gate;
+		$gate = $this->services->previewing->gate;
 		if ($gate === null) {
 			return null;
 		}
 
-		return $this->services->source->runWithoutGrant(fn (): ?ObjectEntity => $gate->resolve(ref: $ref));
+		return $this->services->callers->source->runWithoutGrant(fn (): ?ObjectEntity => $gate->resolve(ref: $ref));
 	}//end readableObject()
 
 	/**
@@ -475,7 +475,7 @@ class PersonalTokenGrantsController extends Controller {
 	 * @return bool True for an app password or a bound Consumer.
 	 */
 	private function isTokenCaller(): bool {
-		return $this->services->binder->isTokenRequest() === true || $this->services->source->isBound() === true;
+		return $this->services->callers->binder->isTokenRequest() === true || $this->services->callers->source->isBound() === true;
 	}//end isTokenCaller()
 
 	/**
