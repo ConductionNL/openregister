@@ -91,10 +91,10 @@ use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
 use OCA\OpenRegister\Service\File\FileStorageHandlers;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -183,9 +183,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	/**
 	 * Folder management handler
 	 *
-	 * @var FolderManagementHandler
+	 * @var ManagedFoldersInterface
 	 */
-	private FolderManagementHandler $folderManagementHandler;
+	private ManagedFoldersInterface $folderManagementHandler;
 
 	/**
 	 * File ownership handler

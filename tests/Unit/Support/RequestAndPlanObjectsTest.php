@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
  */
 final class RequestAndPlanObjectsTest extends TestCase {
 

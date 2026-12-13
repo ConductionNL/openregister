@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ObjectTrailRedaction::class)]
 #[UsesClass(ObjectEntity::class)]
+#[CoversClass(TrailRedactionRequest::class)]
 final class ObjectTrailRedactionTailTest extends TestCase {
 
 	/**

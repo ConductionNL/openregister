@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Regulator;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
+
 /**
  * A registerable regulator-escalation provider for a DSAR case.
  */
@@ -48,7 +50,7 @@ interface RegulatorEscalateProvider {
 	 *
 	 * @var string
 	 */
-	public const NULL_PROVIDER_ID = 'or.default.regulator-escalate.null';
+	public const NULL_PROVIDER_ID = RegulatorEscalateProviderIdsInterface::NULL_PROVIDER_ID;
 	/**
 	 * Stable provider id addressed by a `dsarPolicyPack.regulatorEscalateProvider`
 	 * selector. MUST be unique across the registry; collisions are rejected

@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateRequest
  */
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 

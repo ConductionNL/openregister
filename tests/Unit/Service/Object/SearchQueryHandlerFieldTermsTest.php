@@ -17,6 +17,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCA\OpenRegister\Service\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
@@ -159,15 +164,25 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 		}
 
 		return new SearchQueryHandler(
-			viewScope: $this->createMock(ViewScopeApplier::class),
-			schemaMapper: $schemas,
-			settingsService: $this->createMock(SettingsServiceInterface::class),
-			logger: $this->createMock(LoggerInterface::class),
-			searchTrailService: $this->createMock(SearchTrailService::class),
-			userSession: $session,
-			referenceResolver: $references,
-			l10nFactory: $l10n,
-			requestLanguages: $languages
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $schemas,
+					referenceResolver: $references
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class),
+					userSession: $session
+				),
+				terms: new SearchQueryTermServices(
+					l10nFactory: $l10n,
+					requestLanguages: $languages
+				),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsServiceInterface::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end handler()
 }//end class

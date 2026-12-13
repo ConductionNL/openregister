@@ -204,12 +204,13 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 		foreach ([...self::rowsOf(taken: $taken), ...self::queryRowsOf(taken: $taken)] as $row) {
 			try {
 				$this->store->add(
-					metricType: $row['metricType'],
-					entityType: $row['entityType'],
-					entityId: $row['entityId'],
-					status: $row['status'],
-					count: $row['count'],
-					sumMs: $row['sumMs']
+					labels: new MetricLabels(
+						metricType: $row['metricType'],
+						entityType: $row['entityType'],
+						entityId: $row['entityId'],
+						status: $row['status']
+					),
+					tally: new MetricTally(count: $row['count'], sumMs: $row['sumMs'])
 				);
 				$written++;
 			} catch (Throwable $e) {
