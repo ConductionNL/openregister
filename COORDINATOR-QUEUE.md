@@ -15677,3 +15677,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:31:29Z cloud-worker-W4-7 (trig_012RbWeojrY2rct19e29g6p3) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:31:16Z b-shillinq (acct5, trig_016hpXbu9uomr69pEzLCQDQ9) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held by this run (leases/help-shillinq-lifecycle-enum-gaps.lease belongs to an expired 30 Nov holder, left as is) [skip ci]
 - 2026-12-13T14:32:56Z cloud-worker-W4-9 (trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:38:12Z env-pixel-fix-portaliq-r1 MERGE PLEASE ConductionNL/portaliq#4478 base main; diff check: touched tests + lint (footer-look 7/7, check:specs green except pre-existing page-editor import test; PHPUnit not run: composer cannot install here) [skip ci]
