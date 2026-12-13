@@ -54,43 +54,55 @@ function assignedPendingCopy(file, tags) {
 }
 
 /**
- * File selection composable
- * @param {Array} options
+ * The accepted data types as a list, or null when every type is accepted.
  *
- * Special thanks to Github user adamreisnz for creating most of this file
- * https://github.com/adamreisnz
- * https://github.com/vueuse/vueuse/issues/4085
- *
- * @spec exclude Upstream-derived VueUse dropzone/file-dialog wrapper; generic file-picker plumbing not tied to a register-data contract.
+ * @param {string|Array<string>|undefined} allowedFileTypes One type or a list.
+ * @return {Array<string>|null} The list.
  */
-export function useFileSelection(options) {
-	// Extract options
-	const { dropzone, allowMultiple, allowedFileTypes, onFileDrop, onFileSelect } =
-		options
-
-	// Data types computed ref
-	const dataTypes = computed(() => {
-		if (allowedFileTypes) {
-			if (!Array.isArray(allowedFileTypes)) {
-				return [allowedFileTypes]
-			}
-			return allowedFileTypes
-		}
+function typeList(allowedFileTypes) {
+	if (!allowedFileTypes) {
 		return null
-	})
+	}
+	return Array.isArray(allowedFileTypes) ? allowedFileTypes : [allowedFileTypes]
+}
 
+/**
+ * The file dialog's accept string for the accepted data types.
+ *
+ * @param {Array<string>|null} dataTypes The accepted types, or null for all.
+ * @return {string} The types joined by commas, or '*'.
+ */
+function acceptOf(dataTypes) {
+	return Array.isArray(dataTypes) ? dataTypes.join(',') : '*'
+}
+
+/**
+ * The list without the file of this name, or null when none is left.
+ *
+ * @param {Array<File>} list The files.
+ * @param {string} name The name of the file to remove.
+ * @return {Array<File>|null} The remaining files.
+ */
+function withoutFile(list, name) {
+	const rest = list.filter((file) => file.name !== name)
+	return rest.length > 0 ? rest : null
+}
+
+/**
+ * The selected-files state: the list, the tags new files get, and what a drop does to it.
+ *
+ * @param {object} options The composable's options.
+ * @param {boolean} options.allowMultiple Whether more than one file may be selected.
+ * @param {Function} [options.onFileDrop] Called after a drop.
+ * @param {Function} [options.onFileSelect] Called after a drop.
+ * @return {object} The list ref and its handlers.
+ */
+function useSelectedFiles({ allowMultiple, onFileDrop, onFileSelect }) {
+	const filesList = ref(null)
 	let tags = []
 	const setTags = (_tags) => {
 		tags = _tags
 	}
-
-	// Accept string computed ref
-	const accept = computed(() => {
-		if (Array.isArray(dataTypes.value)) {
-			return dataTypes.value.join(',')
-		}
-		return '*'
-	})
 
 	// Append dropped files not yet in the list, or start a new list
 	const merge = (files) => {
@@ -127,39 +139,36 @@ export function useFileSelection(options) {
 	}
 
 	const reset = (name = null) => {
-		if (name) {
-			filesList.value =
-				filesList.value.filter((file) => file.name !== name).length > 0
-					? filesList.value.filter((file) => file.name !== name)
-					: null
-		} else {
-			filesList.value = null
-		}
+		filesList.value = name ? withoutFile(filesList.value, name) : null
 	}
 	const setFiles = (files) => {
 		filesList.value = files
 		objectStore.setAttachmentFile(null)
 	}
 
+	return { filesList, onDrop, reset, setFiles, setTags }
+}
+
+/**
+ * File selection composable
+ * @param {Array} options
+ *
+ * Special thanks to Github user adamreisnz for creating most of this file
+ * https://github.com/adamreisnz
+ * https://github.com/vueuse/vueuse/issues/4085
+ *
+ * @spec exclude Upstream-derived VueUse dropzone/file-dialog wrapper; generic file-picker plumbing not tied to a register-data contract.
+ */
+export function useFileSelection(options) {
+	const { dropzone, allowMultiple, allowedFileTypes } = options
+	const dataTypes = computed(() => typeList(allowedFileTypes))
+	const accept = computed(() => acceptOf(dataTypes.value))
+	const { filesList, onDrop, reset, setFiles, setTags } = useSelectedFiles(options)
+
 	// Setup dropzone and file dialog composables
 	const { isOverDropZone } = useDropZone(dropzone, { dataTypes: '*', onDrop })
-	const { onChange, open } = useFileDialog({
-		accept: accept.value,
-		multiple: allowMultiple,
-	})
-
-	const filesList = ref(null)
-
-	// Use onChange handler
+	const { onChange, open } = useFileDialog({ accept: accept.value, multiple: allowMultiple })
 	onChange((fileList) => onDrop(fileList))
 
-	// Expose interface
-	return {
-		isOverDropZone,
-		openFileUpload: open,
-		files: filesList,
-		reset,
-		setFiles,
-		setTags,
-	}
+	return { isOverDropZone, openFileUpload: open, files: filesList, reset, setFiles, setTags }
 }
