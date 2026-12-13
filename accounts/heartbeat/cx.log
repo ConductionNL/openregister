@@ -5,4 +5,8 @@
 2026-12-13T11:08:10Z cx-7 start
 2026-12-13T11:09:25Z cx-7 end FRK published: served frankendesk en/nl + ministry en byte-identical to design-system main; queue line written; log DONE
 2026-12-13T11:15:07Z cx-8 start
+2026-12-13T11:25:53Z cx-1 start
+2026-12-13T11:26:35Z cx-1 end bench idle: no requests; fork push refused on cx
+2026-12-13T11:33:10Z cx-2 start
+2026-12-13T11:34:22Z cx-2 end perf-lean waiting: #15363 and #15358 mergeable with main 641419190a, MERGE PLEASE stands; next is MEASURE PLEASE after they merge
 2026-12-13T11:39:49Z cx-8 end perf-read PR openregister#15574 (listener pins after #15555), MERGE PLEASE queued
