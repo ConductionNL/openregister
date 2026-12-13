@@ -55,6 +55,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'API version %s has been withdrawn. Use version %s.' => 'API-versie %s is ingetrokken. Gebruik versie %s.',
 					'No transition allows moving "%s" from "%s" to "%s".' => 'Geen overgang staat toe om "%s" van "%s" naar "%s" te zetten.',
 					'Object %s not found' => 'Object %s niet gevonden',
+					'dueAfter is not a valid instant' => 'dueAfter is geen geldig tijdstip',
 					'"%s" cannot be "%s" while "%s" is "%s". Allowed: %s.' => '"%s" kan niet "%s" zijn zolang "%s" "%s" is. Toegestaan: %s.',
 					'Required when %s' => 'Verplicht als %s',
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
@@ -2756,6 +2757,42 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame('Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.', $out->getData()['error']);
 		$this->assertSame(['r'], $out->getData()['refused']);
 	}//end testAnArchivalOverviewRefusalIsTranslated()
+
+	/**
+	 * The 400 the task inbox answers for an unparseable due window reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnInboxDueWindowRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'dueAfter is not a valid instant'], 400));
+		$this->assertSame('dueAfter is geen geldig tijdstip', $out->getData()['error']);
+	}//end testAnInboxDueWindowRefusalIsTranslated()
+
+	/**
+	 * The sharing deny-list and inbox due-window refusals (400) are keys in every backend locale,
+	 * translated everywhere but English, the parameter names and the JSON example kept (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheDenyListAndDueWindowRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A deny list is required: {"deny": {"read": ["group"]}}' => '{"deny": {"read": ["group"]}}',
+			'dueAfter is not a valid instant'                        => 'dueAfter',
+			'dueBefore is not a valid instant'                       => 'dueBefore',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key => $kept) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertStringContainsString($kept, $translations[$key], basename($file) . ': ' . $key);
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheDenyListAndDueWindowRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The access-link, bulk, forms, DMN import and archival overview refusals (4xx) are keys in every
