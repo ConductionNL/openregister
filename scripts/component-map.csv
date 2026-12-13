@@ -5800,6 +5800,11 @@ Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
+Service/AvgRetentionSources.php,,Service,,,,,Compliance
+Service/AvgRetentionObjects.php,,Service,,,,,Compliance
+Service/Flow/FlowDefinitionVersions.php,,Service,,,,,Processes
+Service/Flow/FlowNewOwnership.php,,Service,,,,,Processes
 Db/AutomationRecordScope.php,,Db,,,,,Processes
 Db/AutomationRecordWindow.php,,Db,,,,,Processes
 Db/AutomationRecordPage.php,,Db,,,,,Processes
