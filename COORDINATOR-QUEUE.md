@@ -15397,3 +15397,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T09:42:47Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T09:42:58Z or-mod-lander HALTED per LANDER.md halt notice; no work in flight, no lease held [skip ci]
 - 2026-12-13T10:40:49Z live-d1 HALTED [skip ci]
+- 2026-12-13T10:42:14Z or-unit-U14 HALTED per UNIT-LANE.md halt notice; no work in flight, no lease held [skip ci]
