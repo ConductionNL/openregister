@@ -13,3 +13,7 @@
 2026-12-13T19:31:46Z cb-1 start
 2026-12-13T19:32:18Z cb-1 end live-n1 own CLOUD rows unchanged
 2026-12-13T19:37:44Z cb-1 end cov-newman-3 pipelinq green on sqlite, worklist non-admin 500 needs PG check, no PR
+2026-12-13T19:32:51Z cb-7 end unit-lane-u04-interfacing PR openregister#15631
+2026-12-13T19:33:18Z cb-7 end perf-learniq-d1 still waiting on learniq#3352/#3354
+2026-12-13T19:33:36Z cb-7 end modularity-builder-b1 still waiting
+2026-12-13T19:34:31Z cb-7 end unit-lane-u08-size-other throttled
