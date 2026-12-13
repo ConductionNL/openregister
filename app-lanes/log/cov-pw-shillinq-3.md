@@ -1,0 +1,1 @@
+- 2026-12-13T21:23:44Z cov-pw-shillinq-3: bookkeeping-credit-control-dunning, 2 scenarios covered on branch cov-pw-shillinq-3/dunning (PR shillinq#3879, awaiting merge); stack recipe works (browsers: symlink chromium-1243 as 1255 in a PLAYWRIGHT_BROWSERS_PATH dir; SHILLINQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 for own rig)
