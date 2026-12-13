@@ -129,3 +129,7 @@
 2026-12-13T23:31:50Z cb-1 start
 2026-12-13T23:32:44Z cb-1 end build-decidiq still waiting on tag
 2026-12-13T23:41:43Z cb-7 end perf-learniq-d1 learniq#3369 MERGE PLEASE
+2026-12-13T23:35:20Z cb-1 end build-portaliq portaliq#4498 apps block, MERGE PLEASE
+2026-12-13T23:37:19Z cb-5 end cov-pw-openregister-3 merged openregister#15755, 1 scenario covered, 2 UI gaps logged
+2026-12-13T23:38:49Z cb-2 start
+2026-12-13T23:39:23Z cb-2 end cov-pw-pipelinq released without work (no stack built)
