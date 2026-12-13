@@ -31,6 +31,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SearchTrailRecorder
+ * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
 class SearchTrailRecorderTest extends TestCase
 {

@@ -485,4 +485,50 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame(['error' => 'Importing a whole base is not available'], $response->getData());
 	}
+
+	public function testTheFailedRowsOfAPrunedRunAreGoneRatherThanAnEmptyFile(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$preview->setRowsPrunedAt(new \DateTime('2026-01-01'));
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$response = $this->controller()->failed(7);
+
+		$this->assertSame(410, $response->getStatus());
+		$this->assertSame(
+			['error' => 'The row detail of this import run was pruned by the retention pass', 'pruned' => true],
+			$response->getData()
+		);
+	}
+
+	public function testTheFailedRowsDownloadAsACsvNamedAfterTheRun(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setUuid('run-7');
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+		$this->rowMapper->method('findFailed')->willReturn([]);
+
+		$response = $this->controller()->failed(7);
+
+		$this->assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		$this->assertStringContainsString('import-run-7-failed.csv', (string)$response->getHeaders()['Content-Disposition']);
+		$this->assertSame('text/csv', $response->getHeaders()['Content-Type']);
+	}
+
+	public function testTheFailedRowsOfSomeoneElsesRunAreNotFound(): void {
+		$this->signIn('bob');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$this->assertSame(404, $this->controller()->failed(7)->getStatus());
+	}
 }
