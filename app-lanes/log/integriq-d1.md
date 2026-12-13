@@ -35,3 +35,4 @@
 - 2026-12-13T08:28:10Z MERGED (by coordinator) nextcloud-vue#3548 (CnDetailGridCell observer root = scroll container; cov-pw-d4 decidiq moderation NOTE). decidiq needs the next nc-vue -dev bump for hub.spec moderation tests 5/6. [skip ci]
 - 2026-12-13T09:13:48Z portaliq#4462 MERGED (by the coordinator queue). [skip ci]
 - 2026-12-13T13:15:55Z run start (integriq-d1, pool cx-8). bbrands02 #2718/#2719/#2720 closed 09:04Z (2718/2719 superseded on main by #4482/#3966; 2720 closed). INTEGRIQ-FIXES leftovers #2728 #1966 #2434 unblocked. START #2728 header redaction follow-ups, lease iq-issues-2728, branch app-lane/integriq-d1/2728-header-redaction [skip ci]
+- 2026-12-13T13:21:40Z #2728 integriq#4774 opened (items 1-3; item 4 key expiry left open as a feature). Own merge refused by auto mode, MERGE PLEASE queued. Lease released. [skip ci]
