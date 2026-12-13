@@ -15492,3 +15492,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:05:53Z cov-pw-d1 HALTED again (routine still firing at :05; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T13:06:03Z or-mod-lander HALTED again (LANDER.md halt; routine still firing at :05; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T13:06Z or-mod-builder B5 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T13:07:04Z bench-fleet DISPATCHED fleet run 49113299215 (whole fleet, baseline, current runner on feat/static-site) [skip ci]
