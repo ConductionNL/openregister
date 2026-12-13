@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "0704532d4b7f",
+ "generated_on": "a25f31abea54",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -249,7 +249,6 @@
   "lib/Command/DescriptorListCommand.php -> lib/Service/ShippedRegister.php",
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareCreatorCheck.php",
   "lib/Command/FederationShareRightsCommand.php -> lib/Service/Federation/ShareGrantorInterface.php",
-  "lib/Command/FederationSharesExpiringCommand.php -> lib/Service/Federation/ShareLifetime.php",
   "lib/Command/ReconcileMagicTablesCommand.php -> lib/Db/MagicMapperInterface.php",
   "lib/Command/RotateTenantKeyCommand.php -> lib/Service/TenantKeyRotationInterface.php",
   "lib/Command/Support/SchemaColumnDriftPass.php -> lib/Db/MagicMapper/MagicColumnDrift.php",
