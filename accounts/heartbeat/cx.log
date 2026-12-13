@@ -349,3 +349,4 @@
 2026-12-13T17:33:03Z cx-7 end audit-excl-n2 decidiq#3017 hermiq#2370
 2026-12-13T17:34:18Z cx-7 end audit-excl-n2 remaining apps clean
 2026-12-13T17:34:44Z cx-7 end build-buildiq done (+filinq/larpinq/planninq/versioniq done: no open changes)
+2026-12-13T17:35:08Z cx-7 end build-learniq waiting on a stable release
