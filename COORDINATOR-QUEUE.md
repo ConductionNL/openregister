@@ -16821,3 +16821,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:51Z or-mod-lander HALTED (LANDER.md halt; not a WORKER= routine; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T20:51:41Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:51Z live-dossiq-1 HALTED [skip ci]
+- 2026-12-13T20:53:58Z merge-b VERIFIED portaliq#4483 b887bf22 (retargeted development -> main: its branch is main + 1 e2e file, development is 165 behind main and would have pulled all of main in; diff now tests/e2e/school-contribution-pay-notice-and-checkout.spec.ts only, eslint clean, playwright --list 3 tests) [skip ci]
+- 2026-12-13T20:53:58Z merge-b VERIFIED portaliq#4486 74530423 (node --test tests/*.spec.mjs 4058 pass, 2 fail also red on main; php -l clean) [skip ci]
+- 2026-12-13T20:53:58Z merge-b VERIFIED portaliq#4487 b27b71ab portaliq#4488 56bba0c2 portaliq#4489 c556df65 (stack on #4486, merge in order 4486 -> 4487 -> 4488 -> 4489; each node suite 4059/4060/4061 pass with the same 2 main-red fails, eslint + php -l clean) [skip ci]
+- 2026-12-13T20:53:58Z merge-b NOTE pass: dossiq, pipelinq, launchpad, keepiq, stackiq: no open MERGE PLEASE PR from the last 24 h; portaliq 5 open, all MERGEABLE (ruleset-blocked only), none conflicting; left to the laptop [skip ci]
