@@ -16037,3 +16037,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:36Z or-mod-lander HALTED per LANDER.md halt (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:35:52Z b-opencatalogi HALTED (builder routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T16:38:36Z TAKEN (integriq-n1 overflow, pool cx-2) dossiq archived-ADDED older archives part 2: capabilities with 3-6 leads (list in my 16:38 DONE). Lease xrepo-dossiq-archived-added-old-2. [skip ci]
+- 2026-12-13T16:38:49Z b-filinq HALTED (builder routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
