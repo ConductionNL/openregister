@@ -44,6 +44,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\RelationsObjectLookup;
@@ -284,6 +285,28 @@ class ObjectIntegrationsController extends Controller {
 	}//end guardedUuid()
 
 	/**
+	 * The object a provider is asked about: the route's register and schema with the guarded uuid.
+	 *
+	 * @param ObjectIntegrationRoute $route The route of the action.
+	 *
+	 * @return ObjectRef The reference the providers key their links on.
+	 */
+	private function guardedRef(ObjectIntegrationRoute $route): ObjectRef {
+		return new ObjectRef(register: $route->register, schema: $route->schema, id: $this->guardedUuid());
+	}//end guardedRef()
+
+	/**
+	 * The object the access guards resolve, as the route names it.
+	 *
+	 * @param ObjectIntegrationRoute $route The route of the action.
+	 *
+	 * @return ObjectLinkRoute Register, schema and object id from the route.
+	 */
+	private function linkOf(ObjectIntegrationRoute $route): ObjectLinkRoute {
+		return new ObjectLinkRoute(register: $route->register, schema: $route->schema, id: $route->id);
+	}//end linkOf()
+
+	/**
 	 * Whether a provider failure means "no such linked thing" (an exception carrying code 404).
 	 *
 	 * @param \Throwable $exception The failure.
@@ -319,6 +342,18 @@ class ObjectIntegrationsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id, string $integrationId): JSONResponse {
+		return $this->listing(route: new ObjectIntegrationRoute(register: $register, schema: $schema, id: $id, integrationId: $integrationId));
+	}//end index()
+
+	/**
+	 * The index action for one route: an empty envelope for an object-sourced schema, else
+	 * what the provider lists for the guarded object.
+	 *
+	 * @param ObjectIntegrationRoute $route The object and the integration.
+	 *
+	 * @return JSONResponse
+	 */
+	private function listing(ObjectIntegrationRoute $route): JSONResponse {
 		// External (DBAL virtual) register objects have no OR-native integration
 		// links; both the object load (setObject → MagicMapper) and the providers
 		// resolve through a magic table that does not exist for an external
@@ -326,23 +361,15 @@ class ObjectIntegrationsController extends Controller {
 		// would throw) and return an empty result so the detail page's integration
 		// tabs render cleanly. The result is a constant empty set, so skipping the
 		// per-object RBAC guard leaks nothing.
-		if ($this->isObjectSourcedSchema(register: $register, schema: $schema) === true) {
+		if ($this->isObjectSourcedSchema(register: $route->register, schema: $route->schema) === true) {
 			return new JSONResponse(PaginatedResults::envelope([]));
 		}
 
-		return $this->guardObjectAccess(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id)) ?? $this->dispatch(
-			integrationId: $integrationId,
-			callback: fn ($provider) => $this->listed(
-				integrationId: $integrationId,
-				provider: $provider,
-				rows: (new IntegrationProviderInvoker())->list(
-					$provider,
-					new ObjectRef(register: $register, schema: $schema, id: $this->guardedUuid()),
-					$this->collectFilters()
-				)
-			)
+		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+			integrationId: $route->integrationId,
+			callback: fn ($provider) => $this->listed(route: $route, provider: $provider)
 		);
-	}//end index()
+	}//end listing()
 
 	/**
 	 * What a provider listed for the guarded object, filtered for the caller, as the canonical envelope.
@@ -351,17 +378,17 @@ class ObjectIntegrationsController extends Controller {
 	 * ({@see DeclaresListExtraKeys}) gets exactly those passed through,
 	 * unchanged, next to the envelope; every other key is dropped as before.
 	 *
-	 * @param string           $integrationId Integration id.
-	 * @param object           $provider      The provider that listed them.
-	 * @param array<int,mixed> $rows          What the provider's `list()` returned.
+	 * @param ObjectIntegrationRoute $route    The object and the integration listed.
+	 * @param object                 $provider The provider that lists them.
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor}` envelope, plus any declared extra keys.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-an-integration-may-declare-extra-top-level-keys-of-its-list-answer
 	 */
-	private function listed(string $integrationId, object $provider, array $rows): array {
+	private function listed(ObjectIntegrationRoute $route, object $provider): array {
+		$rows = (new IntegrationProviderInvoker())->list($provider, $this->guardedRef(route: $route), $this->collectFilters());
 		$envelope = PaginatedResults::envelope(
-			$this->applyTimelineVisibility(integrationId: $integrationId, rows: $rows)
+			$this->applyTimelineVisibility(integrationId: $route->integrationId, rows: $rows)
 		);
 		if (($provider instanceof DeclaresListExtraKeys) === false) {
 			return $envelope;
@@ -421,15 +448,26 @@ class ObjectIntegrationsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $id, string $integrationId, string $entityId): JSONResponse {
-		return $this->guardObjectAccess(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id)) ?? $this->dispatch(
-			integrationId: $integrationId,
-			callback: fn ($provider) => (new IntegrationProviderInvoker())->get(
-				$provider,
-				new ObjectRef(register: $register, schema: $schema, id: $this->guardedUuid()),
-				$entityId
-			)
+		return $this->showing(
+			route: new ObjectIntegrationRoute(register: $register, schema: $schema, id: $id, integrationId: $integrationId),
+			entityId: $entityId
 		);
 	}//end show()
+
+	/**
+	 * The show action for one route: the linked thing, once the object is readable.
+	 *
+	 * @param ObjectIntegrationRoute $route    The object and the integration.
+	 * @param string                 $entityId Linked-thing id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function showing(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
+		return $this->guardObjectAccess(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+			integrationId: $route->integrationId,
+			callback: fn ($provider) => (new IntegrationProviderInvoker())->get($provider, $this->guardedRef(route: $route), $entityId)
+		);
+	}//end showing()
 
 	/**
 	 * POST /api/objects/{register}/{schema}/{id}/integrations/{integrationId}
@@ -451,11 +489,22 @@ class ObjectIntegrationsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id, string $integrationId): JSONResponse {
-		return $this->guardObjectUpdate(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id)) ?? $this->createOnce(
-			integrationId: $integrationId,
-			object: new ObjectRef(register: $register, schema: $schema, id: $this->guardedUuid())
-		);
+		return $this->creating(route: new ObjectIntegrationRoute(register: $register, schema: $schema, id: $id, integrationId: $integrationId));
 	}//end create()
+
+	/**
+	 * The create action for one route: the create, once the caller may update the object.
+	 *
+	 * @param ObjectIntegrationRoute $route The object and the integration.
+	 *
+	 * @return JSONResponse
+	 */
+	private function creating(ObjectIntegrationRoute $route): JSONResponse {
+		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->createOnce(
+			integrationId: $route->integrationId,
+			object: $this->guardedRef(route: $route)
+		);
+	}//end creating()
 
 	/**
 	 * Run a create through its provider, once per Idempotency-Key when one is sent.
@@ -513,16 +562,31 @@ class ObjectIntegrationsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $register, string $schema, string $id, string $integrationId, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id)) ?? $this->dispatch(
-			integrationId: $integrationId,
+		return $this->updating(
+			route: new ObjectIntegrationRoute(register: $register, schema: $schema, id: $id, integrationId: $integrationId),
+			entityId: $entityId
+		);
+	}//end update()
+
+	/**
+	 * The update action for one route: the update, once the caller may update the object.
+	 *
+	 * @param ObjectIntegrationRoute $route    The object and the integration.
+	 * @param string                 $entityId Linked-thing id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function updating(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
+		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatch(
+			integrationId: $route->integrationId,
 			callback: fn ($provider) => (new IntegrationProviderInvoker())->update(
 				$provider,
-				new ObjectRef(register: $register, schema: $schema, id: $this->guardedUuid()),
+				$this->guardedRef(route: $route),
 				$entityId,
 				$this->collectPayload()
 			)
 		);
-	}//end update()
+	}//end updating()
 
 	/**
 	 * DELETE /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
@@ -541,15 +605,26 @@ class ObjectIntegrationsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, string $integrationId, string $entityId): JSONResponse {
-		return $this->guardObjectUpdate(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id)) ?? $this->dispatchDelete(
-			integrationId: $integrationId,
-			callback: fn ($provider) => (new IntegrationProviderInvoker())->delete(
-				$provider,
-				new ObjectRef(register: $register, schema: $schema, id: $this->guardedUuid()),
-				$entityId
-			)
+		return $this->destroying(
+			route: new ObjectIntegrationRoute(register: $register, schema: $schema, id: $id, integrationId: $integrationId),
+			entityId: $entityId
 		);
 	}//end destroy()
+
+	/**
+	 * The destroy action for one route: the delete, once the caller may update the object.
+	 *
+	 * @param ObjectIntegrationRoute $route    The object and the integration.
+	 * @param string                 $entityId Linked-thing id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function destroying(ObjectIntegrationRoute $route, string $entityId): JSONResponse {
+		return $this->guardObjectUpdate(route: $this->linkOf(route: $route)) ?? $this->dispatchDelete(
+			integrationId: $route->integrationId,
+			callback: fn ($provider) => (new IntegrationProviderInvoker())->delete($provider, $this->guardedRef(route: $route), $entityId)
+		);
+	}//end destroying()
 
 	/**
 	 * Dispatch a delete: 204 when the provider deleted, the failure's status otherwise.
