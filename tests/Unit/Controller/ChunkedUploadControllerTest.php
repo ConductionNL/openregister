@@ -48,7 +48,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ChunkedUploadController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
  * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
  * @uses   \OCA\OpenRegister\Files\Service\File\FileVerbCheck
@@ -69,6 +69,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
  * @uses   \OCA\OpenRegister\Service\File\UploadCaller
  * @uses   \OCA\OpenRegister\Service\File\UploadPart
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices
  */
 class ChunkedUploadControllerTest extends TestCase {
 
