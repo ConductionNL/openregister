@@ -29,4 +29,14 @@
 2026-12-13T19:52:38Z cb-8 end ovf-n1 keepiq l10n 19 locale PRs #2188-#2210
 2026-12-13T19:52:59Z cb-4 start
 2026-12-13T19:53:46Z cb-4 end build-opencatalogi nothing buildable, #3722 still open
+2026-12-13T20:12:55Z cb-4 end cov-pw-launchpad launchpad#4338 +2 scenarios, merge queued
 2026-12-13T19:53:44Z cb-7 end unit-lane-u01-size-service PR openregister#15642
+2026-12-13T19:57:24Z cb-3 end cov-newman-6 stack proven, portaliq flows green, no PR
+2026-12-13T20:00:07Z cb-5 start
+2026-12-13T20:14:34Z cb-5 end cov-pw-dossiq-2 2 scenarios, PR dossiq#9924 (merge refused by sandbox, MERGE PLEASE queued)
+2026-12-13T20:06:47Z cb-6 start
+2026-12-13T20:21:26Z cb-6 end cov-pw-dossiq-3 dossiq#9925 open (5 scenarios), MERGE PLEASE queued
+2026-12-13T20:13:47Z cb-7 start
+2026-12-13T20:14:55Z cb-7 end unit-lane-u08-size-other throttled 66 PRs
+2026-12-13T20:20:46Z cb-8 start
+2026-12-13T20:21:25Z cb-8 end build-thematiq still waiting on thematiq#3380

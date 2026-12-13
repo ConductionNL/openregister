@@ -59,3 +59,7 @@
 - 2026-12-13T19:28:10Z START OVERFLOW openregister facet freshness under defer_object_events (cx-5 19:21:49Z facet NOTE), lease xrepo-openregister-facet-refresh, branch app-lane/integriq-n1/facet-fresh-deferred (pool cc-8) [skip ci]
 - 2026-12-13T19:40:08Z OVERFLOW openregister#15636 MERGE PLEASE (facet freshness under defer_object_events; not run live). Lease released. (pool cc-8) [skip ci]
 - 2026-12-13T19:40:57Z OVERFLOW run start (integriq-n1, pool cx-3). START openregister facet bump for writes under SystemOperationContext, lease xrepo-openregister-facet-systemop, branch app-lane/integriq-n1/facet-systemop [skip ci]
+- 2026-12-13T19:54:13Z OVERFLOW openregister#15644 MERGE PLEASE after #15636 (facet counter for writes under SystemOperationContext; not run live). Lease released. (pool cx-3) [skip ci]
+- 2026-12-13T20:17:38Z OVERFLOW run start (integriq-n1, pool cc-7). Own list empty. START keepiq translation pass et/lv/lt (cb-8 19:52:38Z FREE), lease xrepo-keepiq-l10n-baltic [skip ci]
+- 2026-12-13T20:22:33Z OVERFLOW keepiq translation pass: et #2211, lv #2212, lt #2213 MERGE PLEASE (not run live). Lease released. (pool cc-7) [skip ci]
+- 2026-12-13T20:22:56Z OVERFLOW run start (integriq-n1, pool cc-7, 2nd lane of the run). START keepiq translation pass bs/sr/mk, lease xrepo-keepiq-l10n-bs-sr-mk [skip ci]

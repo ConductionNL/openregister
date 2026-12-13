@@ -1,0 +1,1 @@
+2026-12-13T20:22:41Z cc-6 1 scenario covered (rule-pipeline detail), integriq#4800 open, merge refused; Rules index/Add Rule scenarios describe a page the app no longer has (spec needs updating); stack setup ~6 min, needs PLAYWRIGHT_BROWSERS_PATH symlink 1243->1255 and INTEGRIQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080

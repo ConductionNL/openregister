@@ -155,3 +155,13 @@
 2026-12-13T19:55:44Z cc-8 end unit-lane-u02-size-other openregister#15646; run end
 2026-12-13T19:55:44Z cc-4 start
 2026-12-13T20:29:37Z cc-4 end cov-pw-buildiq 10 playwright scenarios covered, buildiq PRs 2397-2399 merged
+2026-12-13T19:56:57Z cc-8 end run: integriq-n1 openregister#15636 MERGE PLEASE; unit-lane-u02 openregister#15646; perf-stackiq-n1/perf-portaliq-n1 still waiting
+2026-12-13T20:02:58Z cc-5 start
+2026-12-13T20:17:19Z cc-5 end cov-unit-integriq done, 99.79% (pcov: apt-get install php8.3-pcov; run with -dpcov.enabled=1)
+2026-12-13T20:04:21Z cc-7 end unit-lane-u03-complexity openregister#15650; run end (coordinator, build-keepiq x5 PRs, build-dossiq gated, U05 #15641, U03 #15650)
+2026-12-13T20:10:06Z cc-6 start
+2026-12-13T20:22:41Z cc-6 end cov-pw-integriq-2 integriq#4800 open (merge refused)
+2026-12-13T20:15:05Z cc-2 end cov-newman-5 stackiq#2713 newman user-group/sync/general depth, merge queued
+2026-12-13T20:16:58Z cc-7 start
+2026-12-13T20:22:43Z cc-7 end integriq-n1 keepiq l10n et/lv/lt #2211-#2213 MERGE PLEASE
+2026-12-13T20:23:59Z cc-8 start
