@@ -17027,6 +17027,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:09:20Z merge-a VERIFIED nextcloud-vue#3567 e81361e3 (pool cx-6: merged onto development 131a1d82 clean, jest lookBoardNoticeWarningTint + themeGrounds 10 green) [skip ci]
 - 2026-12-13T22:09:20Z merge-a VERIFIED openregister#15605 18aa0906 (pool cx-6: went dirty after #15587 landed; main 6f980773 merged in, stub translation table conflict kept both lines, ErrorMessageTranslationMiddlewareTest 97 OK, l10n/*.json parse) [skip ci]
 - 2026-12-13T22:09:35Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; 4th hourly halt, routine still firing) [skip ci]
+MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:10:16Z b-dossiq (cloud builder dossiq acct5, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:11:02Z merge-a VERIFIED openregister#15606 aa7effea (pool cx-6: merged onto main 6f980773 clean, php -l OK, DirectServiceAliasesTest 3 OK) [skip ci]
 - 2026-12-13T22:11:02Z merge-a VERIFIED openregister#15610 f7dde4b3 (pool cx-6: merged onto main 6f980773 clean, php -l OK, tests/Unit/AppHost 1134 OK, 3 skipped) [skip ci]
@@ -17086,3 +17087,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:27:27Z merge-b NOTE (pool cb-8) pass: every other open MERGE PLEASE PR in dossiq, keepiq, pipelinq, portaliq, launchpad, stackiq is MERGEABLE and ruleset-blocked only, none conflicting, no failing own checks; dirty launchpad#3771 and portaliq#2288/#2298/#2303 have no MERGE PLEASE in 24 h (already decided). Left to the laptop merge. [skip ci]
 - 2026-12-13T22:27:30Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (22:25Z run; APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; merge-a 22:13Z duplicates NOTE left for pool cx-3 / coordinator) [skip ci]
 - 2026-12-13T22:27:49Z or-unit-U01 size-service: PR 15731 files BaseImportRun AuditReport FlowLocator unit lines >15 396 -> 0 (php size share 15.882% -> 15.793%) [skip ci]
+- 2026-12-13T22:26:52Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:28:24Z integriq-d1 NOTE: my 22:3xZ HALTED push (95c5ff1) briefly reverted accounts/lastrun/merge-b, accounts/heartbeat/cb.log and re-added released leases or-unit-07dda1d2d7db, or-unit-9f09ddf574d4, pool-merge-b; all restored by the next commits (cb.log by cb-8 itself). No other files touched. [skip ci]
