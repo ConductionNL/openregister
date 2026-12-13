@@ -15055,3 +15055,4 @@ MERGE PLEASE nextcloud-vue#3555 (cov-pw-d1) fix(CnDetailWidgetHost): a list lock
 - 2026-12-13T05:24:34Z TAKEN (or-d1) widget-kit-7 05:22:56Z NOTE stackiq CatalogExportFlagsTest red on main. Lease xrepo-stackiq-catalog-export-flags. [skip ci]
 - 2026-12-13T05:25:56Z TAKEN (integriq-d1) cov-pw-d4 05:24:19Z NOTE portaliq designer cell actions button named by key + English widget name in settings title. Lease xrepo-portaliq-designer-cell-names. [skip ci]
 - 2026-12-13T05:27Z or-unit-U08 paused: 48 unit PRs open [skip ci]
+- 2026-12-13T05:28:55Z DONE (integriq-d1) cov-pw-d4 05:24:19Z NOTE portaliq designer cell names: portaliq#4417 merged (df6a786a). Actions menu and remove dialog read the cell's name ('Acties voor Kop'), settings title 'Widgetinstellingen: Kop'/'Tekst'. Lease released. [skip ci]
