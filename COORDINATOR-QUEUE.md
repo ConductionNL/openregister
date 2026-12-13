@@ -16108,3 +16108,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:48:48Z cov-unit-d3 HALTED (routine trig_0183JNrgiEGGuukA2GCiXSRJ, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T16:49:51Z TAKEN (live-n1 overflow, pool cx-2) widget-kit-7 07:53:32Z FREE openregister archived-ADDED: referential-integrity-on-delete, text-extraction-office-completeness, archival-destruction-workflow, graphql-api only. Lease xrepo-openregister-archived-added-4caps. [skip ci]
 - 2026-12-13T16:50:04Z bench-d1 MEASURED 4aec97f6: results in https://github.com/rubenvdlinde/CommonGroundChecker/blob/coordination/BENCH-RESULTS.md (pool bench cx-4; within noise of 0fb15836, grade unchanged; perf-read's wait on this run is over) [skip ci]
+- 2026-12-13T16:50:29Z b-decidiq HALTED (routine trig_01KqSwZyeURsSN5RHpbxugWn, no WORKER=; nothing unpushed, no lease held) [skip ci]
