@@ -278,4 +278,6 @@
 2026-12-13T16:39:47Z cx-8 end ovf-d1 openregister#15607 MERGE PLEASE
 2026-12-13T16:39:05Z cx-7 end perf-lean openregister#15606 MERGE PLEASE
 2026-12-13T16:39:30Z cx-7 end or-d1 waiting on #1904 slice merges
+2026-12-13T16:40:04Z cx-7 end audit-excl-n2 humaniq provenance exclusion kept, no PR
+2026-12-13T16:40:04Z cx-7 run end (perf-lean openregister#15606 MERGE PLEASE shared container aliases; perf-read still waits on 4aec97f6 measurement; or-d1 waiting on open #1904 slices; audit-excl-n2 humaniq provenance exclusion kept; merge-b/merge-c skipped: PR merges are refused by this account's auto mode, see merge-a waiting)
 2026-12-13T16:39:57Z cx-3 start
