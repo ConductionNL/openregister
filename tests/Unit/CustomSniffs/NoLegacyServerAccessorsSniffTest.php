@@ -25,6 +25,13 @@ use PHP_CodeSniffer\Files\DummyFile;
 use PHP_CodeSniffer\Ruleset;
 use PHPUnit\Framework\TestCase;
 
+// On PHP < 8.4 PHPCS polyfills T_PUBLIC_SET and friends as strings, and
+// nikic/php-parser refuses to start once a token it emulates is not an int.
+// The coverage driver parses lib/ with php-parser after every test, so PHPCS
+// loading first crashes the run. php-parser's integer ids loaded first are
+// accepted by PHPCS, which only defines the tokens that are still missing.
+require_once __DIR__ . '/../../../vendor/nikic/php-parser/lib/PhpParser/compatibility_tokens.php';
+
 // PHPCS has its own autoloader (not exposed via composer's classmap).
 require_once __DIR__ . '/../../../vendor/squizlabs/php_codesniffer/autoload.php';
 

@@ -28,6 +28,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
+ * @covers \OCA\OpenRegister\Service\Observability\MetricCounter
  */
 final class RequestMetricsRecorderTest extends TestCase {
 
