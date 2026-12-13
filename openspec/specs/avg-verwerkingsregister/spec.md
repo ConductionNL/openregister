@@ -5,7 +5,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude GDPR processing register backend — covered by PHPUnit
 Implement GDPR Article 30 processing activity registration integrated with OpenRegister's existing person and organisation entity system. Processing activities link to schemas that contain personal data, and data subject rights (access, rectification, erasure, portability) operate through the existing ObjectService CRUD operations, filtered by the person/organisation identifiers already tracked via the MultiTenancyTrait. The verwerkingsregister itself is modeled as an OpenRegister register and schema — not a separate system — leveraging the same RBAC, audit trail, and multi-tenancy infrastructure used by all other registers. PII detection builds on the existing EntityRecognitionHandler and GdprEntity infrastructure. Retention enforcement integrates with the existing ObjectRetentionHandler and archival metadata. The system MUST maintain a structured register of verwerkingsactiviteiten with mandatory fields (purpose limitation, legal basis, data categories, data subjects, retention periods, security measures, and processor information), enforce purpose-bound access control (doelbinding) on schemas containing personal data, and provide end-to-end workflows for data subject rights including inzageverzoeken (Art 15), rectificatie (Art 16), recht op vergetelheid (Art 17), and dataportabiliteit (Art 20). Additionally, the system MUST support Data Protection Impact Assessments (DPIA, Art 35), automated PII detection and anonymization, consent tracking for processing activities, and structured export of the complete Art 30 register for the Autoriteit Persoonsgegevens (AP).
 
 **Tender demand**: 58% of analyzed government tenders require AVG processing register capabilities. Cross-referencing with archivering-vernietiging (77%), audit-trail-immutable (56%), and auth-system (67%) shows that GDPR compliance is a prerequisite capability for nearly all Dutch government tender participation.
@@ -1031,21 +1030,18 @@ A read of an object whose schema opts in with `x-openregister-processing.logRead
 - **WHEN** user `medewerker-1` reads object `inwoner-123`
 - **THEN** a processing-log entry with action `read` and actor `medewerker-1` MUST be written
 - **AND** no audit `read` row is written
-- @e2e exclude {switching the instance audit setting would disturb the shared e2e instance; covered by ReadHistoryServiceTest::testAProcessingReadIsLoggedEvenWithAuditOff}
 
 #### Scenario: the recent lens never reads the processing log
 
 - **GIVEN** a user whose reads are recorded only in the processing log because the audit trail is off
 - **WHEN** the user queries `_recent=true`
 - **THEN** the page is empty and `@self.lenses.recent.reason` is `audit-trail-disabled`
-- @e2e exclude {covered by ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason, which asserts no history is read}
 
 ### Requirement: A register import seeds every processing activity its schemas declare (REQ-PCS-001)
 
 On register import the system SHALL write to the record of processing every activity the configuration declares in `x-openregister-processing` on a register or a schema, at the top level or under `configuration`: each entry of an `activities` list, and the block itself when it carries a non-empty `code`. Each code SHALL be written once, in status `concept`, with the declared name, purpose, legal basis, data categories, data subjects, recipients and retention (Dutch or English field names). An activity whose code the record already holds SHALL NOT be changed. A legal basis outside the record's vocabulary SHALL be left empty. A failure to write one activity SHALL be reported in the import result and SHALL NOT stop the import.
 
 #### Scenario: An app's declared activities reach the record as drafts
-<!-- @e2e exclude Import mechanics; pinned by ProcessingCatalogueSeederTest and ImportHandlerProcessingCatalogueTest, run live against learniq's register (governance-processing-record-every-schema 4.1). -->
 
 - **GIVEN** an app register whose 85 schemas attribute their processing to 23 activity codes, each block carrying `code`, `naam`, `doelbinding` and `rechtsgrond`
 - **WHEN** the register is imported
@@ -1053,7 +1049,6 @@ On register import the system SHALL write to the record of processing every acti
 - **AND** the import result reports 23 created
 
 #### Scenario: A re-import leaves a privacy officer's edits alone
-<!-- @e2e exclude Pinned by ProcessingCatalogueSeederTest::testAnExistingActivityIsKeptAsItIs. -->
 
 - **GIVEN** a seeded activity the privacy officer renamed and published
 - **WHEN** the same register is imported again

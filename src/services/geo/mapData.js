@@ -183,7 +183,10 @@ function rowId(row) {
 }
 
 /**
- * The marker title of an object row: title, name or id, as text.
+ * The marker title of an object row, as text: the record's metadata name
+ * (`@self.name`, which OpenRegister fills from the schema's objectNameField),
+ * else its own title, name or id. A metadata name that only repeats the id
+ * is no name, so the row's own fields win over it.
  *
  * @param {object} row The object row.
  * @return {string} The title.
@@ -191,6 +194,12 @@ function rowId(row) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
  */
 function rowTitle(row) {
+	const self = row['@self']
+	const metaName = self && typeof self === 'object' ? self.name : undefined
+	const id = rowId(row)
+	if (typeof metaName === 'string' && metaName !== '' && metaName !== String(id) && metaName !== String(self.uuid ?? '')) {
+		return metaName
+	}
 	return String(row.title ?? row.name ?? row.id ?? '')
 }
 

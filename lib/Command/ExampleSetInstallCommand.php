@@ -159,12 +159,7 @@ class ExampleSetInstallCommand extends Command {
 			return self::FAILURE;
 		}
 
-		$apps = array_map(static fn (array $fragment): string => $fragment['app'], $plan['fragments']);
-		$output->writeln('Example set '.$plan['set'].' ('.$plan['title'].'), fragments from: '.implode(', ', $apps));
-		foreach ($plan['skipped'] as $app) {
-			$output->writeln('<comment>Skipped: '.$app.' is not enabled on this instance.</comment>');
-		}
-
+		$this->printPlan(plan: $plan, output: $output);
 		$output->writeln($this->markDaily(set: (string) $plan['set'], input: $input));
 
 		$adopt = array_values(array_filter(array_map('strval', (array) $input->getOption('adopt'))));
@@ -172,23 +167,85 @@ class ExampleSetInstallCommand extends Command {
 			return $this->reportCheck(result: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt)), output: $output);
 		}
 
-		$password = '';
-		if ($input->getOption('password-from-env') === true) {
-			$password = (string) getenv('OC_PASS');
-			if ($password === '') {
-				$output->writeln('<error>--password-from-env was given, but the environment variable OC_PASS is empty. Nothing was written.</error>');
-				return self::FAILURE;
-			}
+		return $this->install(input: $input, install: new ExampleSetInstallInput(plan: $plan, adopt: $adopt), output: $output);
+	}//end execute()
+
+	/**
+	 * Name the set and the apps its fragments come from, and each app skipped because it is not enabled.
+	 *
+	 * @param array<string, mixed> $plan   The gathered set.
+	 * @param OutputInterface      $output The command output.
+	 *
+	 * @return void
+	 */
+	private function printPlan(array $plan, OutputInterface $output): void {
+		$apps = array_map(static fn (array $fragment): string => $fragment['app'], $plan['fragments']);
+		$output->writeln('Example set '.$plan['set'].' ('.$plan['title'].'), fragments from: '.implode(', ', $apps));
+		foreach ($plan['skipped'] as $app) {
+			$output->writeln('<comment>Skipped: '.$app.' is not enabled on this instance.</comment>');
+		}
+	}//end printPlan()
+
+	/**
+	 * Write the set (or refresh it with `--refresh`) and report what arrived.
+	 *
+	 * @param InputInterface         $input   The command input.
+	 * @param ExampleSetInstallInput $install The gathered set and the adopted accounts.
+	 * @param OutputInterface        $output  The command output.
+	 *
+	 * @return int 0 when everything arrived, 1 when refused or the password is missing, 2 when incomplete.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-install-proves-what-arrived-req-exs-006
+	 */
+	private function install(InputInterface $input, ExampleSetInstallInput $install, OutputInterface $output): int {
+		$password = $this->password(input: $input, output: $output);
+		if ($password === null) {
+			return self::FAILURE;
 		}
 
+		$plan = $install->plan;
 		$plan['refresh'] = ($input->getOption('refresh') === true);
-		$report          = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $adopt, password: $password));
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, adopt: $install->adopt, password: $password));
 		if ($report['refusals'] !== []) {
 			$this->printRefusals(refusals: $report['refusals'], output: $output);
 			$output->writeln('<error>The set was refused, so none of its accounts, groups or objects was written.</error>');
 			return self::FAILURE;
 		}
 
+		return $this->reportInstall(report: $report, output: $output);
+	}//end install()
+
+	/**
+	 * The password for every new account: OC_PASS with `--password-from-env`, else '' (one made per account).
+	 *
+	 * @param InputInterface  $input  The command input.
+	 * @param OutputInterface $output The command output.
+	 *
+	 * @return string|null The password, or null after reporting that OC_PASS is empty.
+	 */
+	private function password(InputInterface $input, OutputInterface $output): ?string {
+		if ($input->getOption('password-from-env') !== true) {
+			return '';
+		}
+
+		$password = (string) getenv('OC_PASS');
+		if ($password === '') {
+			$output->writeln('<error>--password-from-env was given, but the environment variable OC_PASS is empty. Nothing was written.</error>');
+			return null;
+		}
+
+		return $password;
+	}//end password()
+
+	/**
+	 * Print the install report and its verdict.
+	 *
+	 * @param array<string, mixed> $report The installer's report.
+	 * @param OutputInterface      $output The command output.
+	 *
+	 * @return int 0 when everything arrived, 2 otherwise.
+	 */
+	private function reportInstall(array $report, OutputInterface $output): int {
 		$this->printReport(report: $report, output: $output);
 		if ($report['ok'] === false) {
 			$output->writeln('<error>The example set is not complete. See the lines above.</error>');
@@ -198,7 +255,7 @@ class ExampleSetInstallCommand extends Command {
 		$output->writeln('<info>Every declared account, group and object is on this instance.</info>');
 
 		return self::SUCCESS;
-	}//end execute()
+	}//end reportInstall()
 
 	/**
 	 * Mark or unmark the set for the daily refresh when `--daily` or `--no-daily` asks.
@@ -244,13 +301,24 @@ class ExampleSetInstallCommand extends Command {
 			return self::FAILURE;
 		}
 
+		$this->printCheckPassed(output: $output);
+
+		return self::SUCCESS;
+	}//end reportCheck()
+
+	/**
+	 * The verdict of a check that refused nothing, and what the check did write.
+	 *
+	 * @param OutputInterface $output The command output.
+	 *
+	 * @return void
+	 */
+	private function printCheckPassed(OutputInterface $output): void {
 		$output->writeln('<info>Every object passes its schema. No account, group or object of the set was written.</info>');
 		$output->writeln(
 			'A required register the instance lacked was imported, and a cast organisation it lacked was created, because the check needs them.'
 		);
-
-		return self::SUCCESS;
-	}//end reportCheck()
+	}//end printCheckPassed()
 
 	/**
 	 * Print what the check covered: each required register, and the objects and changes checked per type.
@@ -402,6 +470,19 @@ class ExampleSetInstallCommand extends Command {
 			$output->writeln('<comment>Skipped (optional): '.$line.'</comment>');
 		}
 
+		$this->printProblems(report: $report, output: $output);
+		$this->printRefusedFiles(refused: ($report['refusedFiles'] ?? []), output: $output);
+	}//end printOutstanding()
+
+	/**
+	 * Print what is not written, refused, not on the instance or not kept, one error line each.
+	 *
+	 * @param array<string, mixed> $report The installer's report.
+	 * @param OutputInterface      $output The command output.
+	 *
+	 * @return void
+	 */
+	private function printProblems(array $report, OutputInterface $output): void {
 		$problems = [
 			'Not written: '          => $report['dropped'],
 			'File refused: '         => ($report['refusedFiles'] ?? []),
@@ -413,9 +494,7 @@ class ExampleSetInstallCommand extends Command {
 				$output->writeln('<error>'.$words.$line.'</error>');
 			}
 		}
-
-		$this->printRefusedFiles(refused: ($report['refusedFiles'] ?? []), output: $output);
-	}//end printOutstanding()
+	}//end printProblems()
 
 	/**
 	 * Print how many of the set's files the instance refused, when any was.
