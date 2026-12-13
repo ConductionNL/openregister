@@ -170,6 +170,7 @@ test.describe('record-tasks-tab', () => {
 		}
 	})
 
+	// @e2e flow-tasks::a-caseworker-hands-a-callback-to-a-colleague
 	test('the requester puts a task with a deadline on the record for another user', async ({ browser }) => {
 		const page = await pageFor(browser, REQUESTER)
 		const panel = await openTasksTab(page, recordPath)
@@ -208,6 +209,7 @@ test.describe('record-tasks-tab', () => {
 		await page.context().close()
 	})
 
+	// @e2e flow-tasks::a-caseworker-hands-a-callback-to-a-colleague
 	test('the assignee finds it in their inbox and completes it on the record', async ({ browser }) => {
 		const page = await pageFor(browser, ASSIGNEE)
 

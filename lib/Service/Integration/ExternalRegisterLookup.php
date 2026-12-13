@@ -24,15 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
-use OCP\ICacheFactory;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -60,26 +54,14 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface   $registers   Resolves the register.
-	 * @param SchemaMapperInterface     $schemas     Resolves the sourced schema.
-	 * @param SchemaReadCheckInterface  $permissions The caller's read right on the schema.
-	 * @param OpenConnectorHttpProvider $http        Reads the record from the source.
-	 * @param ExternalRegisterDegrade   $degrade     Names the state of the read.
-	 * @param ICacheFactory             $caches      Holds an answer as long as its state allows.
-	 * @param ITimeFactory              $time        When the record was fetched.
-	 * @param LoggerInterface           $logger      Logs a lookup that could not be resolved.
+	 * @param ExternalRegisterLookupAccess $access The register, the schema, the caller's read right and the log.
+	 * @param ExternalRegisterLookupSource $source The source, the state of the read, the cache and the clock.
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly SchemaReadCheckInterface $permissions,
-		private readonly OpenConnectorHttpProvider $http,
-		private readonly ExternalRegisterDegrade $degrade,
-		private readonly ICacheFactory $caches,
-		private readonly ITimeFactory $time,
-		private readonly LoggerInterface $logger,
+		private readonly ExternalRegisterLookupAccess $access,
+		private readonly ExternalRegisterLookupSource $source,
 	) {
 	}//end __construct()
 
@@ -87,23 +69,21 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 * The record of a sourced schema by key, or null when the caller may not
 	 * read that schema or it does not exist.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The sourced schema id or slug.
-	 * @param string $key      The key, as the host object holds it.
-	 * @param bool   $refresh  Read the source again, ignoring a cached answer.
+	 * @param ExternalRecordRef $ref     The register, the sourced schema and the key.
+	 * @param bool              $refresh Read the source again, ignoring a cached answer.
 	 *
 	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}|null
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
-	public function read(string $register, string $schema, string $key, bool $refresh): ?array {
-		$schemaEntity = $this->readableSchema(register: $register, schema: $schema);
+	public function read(ExternalRecordRef $ref, bool $refresh): ?array {
+		$schemaEntity = $this->readableSchema(register: $ref->register, schema: $ref->schema);
 		if ($schemaEntity === null) {
 			return null;
 		}
 
-		$cacheKey = hash('sha256', $register . "\n" . $schema . "\n" . trim($key));
-		$cache    = $this->caches->createDistributed('openregister-external-register');
+		$cacheKey = hash('sha256', $ref->register . "\n" . $ref->schema . "\n" . trim($ref->key));
+		$cache    = $this->source->caches->createDistributed('openregister-external-register');
 		if ($refresh === false) {
 			$cached = $this->cached(cache: $cache, cacheKey: $cacheKey);
 			if ($cached !== null) {
@@ -111,7 +91,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			}
 		}
 
-		$answer = $this->answer(schema: $schemaEntity, key: $key);
+		$answer = $this->answer(schema: $schemaEntity, key: $ref->key);
 		if ($answer['cacheSeconds'] > 0) {
 			$cache->set($cacheKey, $answer, $answer['cacheSeconds']);
 		}
@@ -129,14 +109,14 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 */
 	private function readableSchema(string $register, string $schema): ?Schema {
 		try {
-			$registerEntity = $this->registers->find(id: $register);
-			$schemaEntity   = $this->schemas->find(id: $schema);
+			$registerEntity = $this->access->registers->find(id: $register);
+			$schemaEntity   = $this->access->schemas->find(id: $schema);
 		} catch (Throwable $e) {
-			$this->logger->info('[ExternalRegister] no such register or schema: ' . $e->getMessage());
+			$this->access->logger->info('[ExternalRegister] no such register or schema: ' . $e->getMessage());
 			return null;
 		}
 
-		$allowed = $this->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId());
+		$allowed = $this->access->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId());
 		if ($allowed !== true) {
 			return null;
 		}
@@ -179,10 +159,10 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 		$lookup      = ['key' => trim($key), 'appInstalled' => false];
 		if ($declaration !== null && ($declaration['provider'] ?? null) === self::PROVIDER) {
 			$config = (array)($declaration['config'] ?? []);
-			$lookup = $this->http->lookup(config: $config, key: $key);
+			$lookup = $this->source->http->lookup(config: $config, key: $key);
 		}
 
-		$evaluated = $this->degrade->evaluate(lookup: $lookup);
+		$evaluated = $this->source->degrade->evaluate(lookup: $lookup);
 		$source    = trim((string)($config['source'] ?? ''));
 		if ($source === '') {
 			$source = null;
@@ -192,9 +172,9 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			'state' => $evaluated['state'],
 			'adminActionable' => $evaluated['adminActionable'],
 			'record' => $evaluated['record'],
-			'fetchedAt' => gmdate('Y-m-d\TH:i:s\Z', $this->time->getTime()),
+			'fetchedAt' => gmdate('Y-m-d\TH:i:s\Z', $this->source->time->getTime()),
 			'source' => $source,
-			'cacheSeconds' => $this->degrade->cacheSecondsFor(state: $evaluated['state']),
+			'cacheSeconds' => $this->source->degrade->cacheSecondsFor(state: $evaluated['state']),
 		];
 	}//end answer()
 }//end class

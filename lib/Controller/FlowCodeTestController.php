@@ -95,22 +95,25 @@ class FlowCodeTestController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {
-		$items  = $this->sampleItems();
-		$config = $this->config();
-
-		// Each check runs only when the one before it passed, so the runner is asked only for a caller with the right.
-		$refusal = ($this->accessRefusal() ?? $this->runnerRefusal() ?? self::itemsRefusal(items: $items) ?? $this->configRefusal(config: $config));
+		$refusal = $this->accessRefusal() ?? $this->runnerRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->run(config: $config, items: ($items ?? []));
+		$items   = $this->sampleItems();
+		$config  = $this->config();
+		$refusal = $this->inputRefusal(items: $items, config: $config);
+		if ($refusal !== null || $items === null) {
+			return $refusal;
+		}
+
+		return $this->run(config: $config, items: $items);
 	}//end test()
 
 	/**
-	 * 401 without a session, 403 without `flow.code`, or null when the caller may try code.
+	 * The refusal of a caller without a session (401) or without `flow.code` (403), or null.
 	 *
-	 * @return JSONResponse|null The refusal, or null.
+	 * @return JSONResponse|null The refusal, or null when the caller may try code.
 	 */
 	private function accessRefusal(): ?JSONResponse {
 		$user = $this->access->currentUser();
@@ -129,9 +132,9 @@ class FlowCodeTestController extends Controller {
 	}//end accessRefusal()
 
 	/**
-	 * 503 naming the runner ExApp when it is absent, or null when it answers.
+	 * The 503 naming the runner when it is absent, or null.
 	 *
-	 * @return JSONResponse|null The refusal, or null.
+	 * @return JSONResponse|null The refusal, or null when the runner answers.
 	 */
 	private function runnerRefusal(): ?JSONResponse {
 		if ($this->runner->isAvailable() === true) {
@@ -149,31 +152,21 @@ class FlowCodeTestController extends Controller {
 	}//end runnerRefusal()
 
 	/**
-	 * 400 for unusable sample items, or null.
+	 * The 400 for unusable sample items or a config the node refuses, or null.
 	 *
-	 * @param array<int, array>|null $items The sample items, or null when unusable.
+	 * @param array<int, array>|null $items  The sample items as runner input, null when unusable.
+	 * @param array                  $config The code step config.
 	 *
-	 * @return JSONResponse|null The refusal, or null.
+	 * @return JSONResponse|null The refusal, or null when the body is usable.
 	 */
-	private static function itemsRefusal(?array $items): ?JSONResponse {
-		if ($items !== null) {
-			return null;
+	private function inputRefusal(?array $items, array $config): ?JSONResponse {
+		if ($items === null) {
+			return new JSONResponse(
+				['error' => 'items must be a list of at most '.self::MAX_ITEMS.' objects.'],
+				Http::STATUS_BAD_REQUEST
+			);
 		}
 
-		return new JSONResponse(
-			['error' => 'items must be a list of at most '.self::MAX_ITEMS.' objects.'],
-			Http::STATUS_BAD_REQUEST
-		);
-	}//end itemsRefusal()
-
-	/**
-	 * 400 with the node's own message for a config the code node refuses, or null.
-	 *
-	 * @param array $config The code step config.
-	 *
-	 * @return JSONResponse|null The refusal, or null.
-	 */
-	private function configRefusal(array $config): ?JSONResponse {
 		try {
 			$this->node->validateConfig(config: $config);
 		} catch (UnexpectedValueException $invalid) {
@@ -181,7 +174,7 @@ class FlowCodeTestController extends Controller {
 		}
 
 		return null;
-	}//end configRefusal()
+	}//end inputRefusal()
 
 	/**
 	 * Send the code and items to the runner.
@@ -205,12 +198,12 @@ class FlowCodeTestController extends Controller {
 	}//end run()
 
 	/**
-	 * The runner request for a try-out: the validated config, the items, and never any egress.
+	 * The runner call for the config and items; a try-out reaches no host.
 	 *
 	 * @param array             $config The validated config.
 	 * @param array<int, array> $items  The input items, each `{json: {...}}`.
 	 *
-	 * @return CodeRun The request.
+	 * @return CodeRun The call.
 	 */
 	private static function codeRun(array $config, array $items): CodeRun {
 		return new CodeRun(
@@ -224,9 +217,9 @@ class FlowCodeTestController extends Controller {
 	}//end codeRun()
 
 	/**
-	 * The items the code returned, each unwrapped from its `{json: {...}}` envelope where it has one.
+	 * The items the code returned, each unwrapped from its `{json: {...}}` envelope when it has one.
 	 *
-	 * @param array $items The runner's output items.
+	 * @param array<int, mixed> $items The runner's output items.
 	 *
 	 * @return array<int, mixed> The plain items.
 	 */

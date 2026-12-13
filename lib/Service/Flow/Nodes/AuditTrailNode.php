@@ -160,30 +160,61 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function configForm(): array {
+		return [
+			$this->objectField(),
+			$this->entryField(),
+			$this->outputField(),
+		];
+	}//end configForm()
+
+	/**
+	 * The form field naming the object whose trail to read.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function objectField(): array {
 		$l10n = $this->presentation->l10n;
 
 		return [
-			[
-				'key' => 'object',
-				'label' => $l10n->t('Object'),
-				'type' => 'text',
-				'required' => true,
-				'help' => $l10n->t('The uuid of the object whose audit trail to read. Placeholders such as {{ uuid }} are filled from the item.'),
-			],
-			[
-				'key' => 'entry',
-				'label' => $l10n->t('Entry'),
-				'type' => 'text',
-				'help' => $l10n->t('One audit-trail entry to read. Leave empty to read the whole trail.'),
-			],
-			[
-				'key' => 'output',
-				'label' => $l10n->t('Output field'),
-				'type' => 'text',
-				'help' => $l10n->t('Where the trail lands on the item. Defaults to auditTrail.'),
-			],
+			'key' => 'object',
+			'label' => $l10n->t('Object'),
+			'type' => 'text',
+			'required' => true,
+			'help' => $l10n->t('The uuid of the object whose audit trail to read. Placeholders such as {{ uuid }} are filled from the item.'),
 		];
-	}//end configForm()
+	}//end objectField()
+
+	/**
+	 * The form field narrowing the read to one entry.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function entryField(): array {
+		$l10n = $this->presentation->l10n;
+
+		return [
+			'key' => 'entry',
+			'label' => $l10n->t('Entry'),
+			'type' => 'text',
+			'help' => $l10n->t('One audit-trail entry to read. Leave empty to read the whole trail.'),
+		];
+	}//end entryField()
+
+	/**
+	 * The form field naming where the trail lands on the item.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function outputField(): array {
+		$l10n = $this->presentation->l10n;
+
+		return [
+			'key' => 'output',
+			'label' => $l10n->t('Output field'),
+			'type' => 'text',
+			'help' => $l10n->t('Where the trail lands on the item. Defaults to auditTrail.'),
+		];
+	}//end outputField()
 
 	/**
 	 * Refuse a step that names no object.
@@ -223,19 +254,27 @@ class AuditTrailNode extends ObjectNodeBase implements
 		}
 
 		$this->validateConfig(config: $call->config);
+
+		return $this->readTrails(call: $call);
+	}//end execute()
+
+	/**
+	 * Read the trail for every item of a validated, non-empty call.
+	 *
+	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
+	 *
+	 * @return array The items, each with the trail (or the one entry) added.
+	 *
+	 * @throws RuntimeException When the run has no usable acting identity, or the object or entry does not resolve.
+	 */
+	private function readTrails(FlowNodeCall $call): array {
 		$owner  = $this->resolveOwner(context: $call->context);
 		$output = $this->outputKey(config: $call->config);
 
 		$out = [];
 		foreach ($call->items as $index => $item) {
-			$json   = (array)($item[FlowItems::JSON] ?? []);
-			$object = $this->render(template: (string)$call->config['object'], json: $json, key: 'object');
-			$entry  = null;
-			if (trim((string)($call->config['entry'] ?? '')) !== '') {
-				$entry = $this->render(template: (string)$call->config['entry'], json: $json, key: 'entry');
-			}
-
-			$json[$output] = $this->trailFor(owner: $owner, object: $object, entry: $entry);
+			$json          = (array)($item[FlowItems::JSON] ?? []);
+			$json[$output] = $this->trailFor(owner: $owner, target: $this->target(config: $call->config, json: $json));
 			$out[]         = FlowItems::item(
 				json: $json,
 				options: new FlowItemOptions(binary: (array)($item[FlowItems::BINARY] ?? []), fromItemIndex: (int)$index)
@@ -243,7 +282,29 @@ class AuditTrailNode extends ObjectNodeBase implements
 		}
 
 		return $out;
-	}//end execute()
+	}//end readTrails()
+
+	/**
+	 * The object, and the entry if one is configured, rendered against one item.
+	 *
+	 * @param array $config The step configuration.
+	 * @param array $json   The item's record.
+	 *
+	 * @return AuditTrailTarget The target of the read.
+	 *
+	 * @throws RuntimeException When a configured template renders empty or leaves a placeholder unresolved.
+	 */
+	private function target(array $config, array $json): AuditTrailTarget {
+		$object = $this->render(template: (string)$config['object'], json: $json, key: 'object');
+		if (trim((string)($config['entry'] ?? '')) === '') {
+			return new AuditTrailTarget(object: $object);
+		}
+
+		return new AuditTrailTarget(
+			object: $object,
+			entry: $this->render(template: (string)$config['entry'], json: $json, key: 'entry')
+		);
+	}//end target()
 
 	/**
 	 * What kind of step this is: it reads from the register.
@@ -259,13 +320,8 @@ class AuditTrailNode extends ObjectNodeBase implements
 	/**
 	 * The trail of one object, or one entry of it, read as the acting identity.
 	 *
-	 * The object is read through the RBAC-enforcing find first: the trail read
-	 * itself does not check access, so without this a flow could read the
-	 * history of an object its acting identity may not see.
-	 *
-	 * @param IUser       $owner  The acting identity.
-	 * @param string      $object The object uuid or id.
-	 * @param string|null $entry  The audit-trail entry uuid, or null for the whole trail.
+	 * @param IUser            $owner  The acting identity.
+	 * @param AuditTrailTarget $target The object and, optionally, the one entry.
 	 *
 	 * @return array The trail as a list of entries, or the one entry.
 	 *
@@ -273,44 +329,68 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
-	private function trailFor(IUser $owner, string $object, ?string $entry): array {
-		$filters = [];
-		if ($entry !== null) {
-			$filters['uuid'] = $entry;
-		}
-
-		try {
-			$logs = $this->objects->runAs(
-				$owner,
-				function () use ($object, $filters): array {
-					// A lookup, not a person opening the record: read without an audit row.
-					$found = $this->objects->findSilent(id: $object);
-
-					return $this->objects->getLogs(uuid: (string)$found->getUuid(), filters: $filters);
-				}
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t('The audit-trail step could not read object "%s": %s', [$object, $e->getMessage()]),
-				0,
-				$e
-			);
-		}
-
-		$entries = array_values(array_map(static fn ($log): array => self::plain(log: $log), (array)$logs));
-
-		if ($entry === null) {
+	private function trailFor(IUser $owner, AuditTrailTarget $target): array {
+		$entries = $this->readEntries(owner: $owner, target: $target);
+		if ($target->entry === null) {
 			return $entries;
 		}
 
 		if (count($entries) !== 1) {
 			throw new RuntimeException(
-				$this->presentation->l10n->t('Object "%s" has no audit-trail entry "%s".', [$object, $entry])
+				$this->presentation->l10n->t('Object "%s" has no audit-trail entry "%s".', [$target->object, $target->entry])
 			);
 		}
 
 		return $entries[0];
 	}//end trailFor()
+
+	/**
+	 * The object's trail entries, as plain records, read as the acting identity.
+	 *
+	 * The object is read through the RBAC-enforcing find first: the trail read
+	 * itself does not check access, so without this a flow could read the
+	 * history of an object its acting identity may not see.
+	 *
+	 * @param IUser            $owner  The acting identity.
+	 * @param AuditTrailTarget $target The object and the entry filter.
+	 *
+	 * @return array<int, array> The entries.
+	 *
+	 * @throws RuntimeException When the object cannot be read.
+	 */
+	private function readEntries(IUser $owner, AuditTrailTarget $target): array {
+		try {
+			$logs = $this->objects->runAs(
+				$owner,
+				function () use ($target): array {
+					// A lookup, not a person opening the record: read without an audit row.
+					$found = $this->objects->findSilent(id: $target->object);
+
+					return $this->objects->getLogs(uuid: (string)$found->getUuid(), filters: $target->filters());
+				}
+			);
+		} catch (Throwable $e) {
+			throw $this->unreadable(object: $target->object, cause: $e);
+		}
+
+		return array_values(array_map(static fn ($log): array => self::plain(log: $log), (array)$logs));
+	}//end readEntries()
+
+	/**
+	 * The failure for an object whose trail could not be read.
+	 *
+	 * @param string    $object The object uuid or id.
+	 * @param Throwable $cause  Why the read failed.
+	 *
+	 * @return RuntimeException The failure.
+	 */
+	private function unreadable(string $object, Throwable $cause): RuntimeException {
+		return new RuntimeException(
+			$this->presentation->l10n->t('The audit-trail step could not read object "%s": %s', [$object, $cause->getMessage()]),
+			0,
+			$cause
+		);
+	}//end unreadable()
 
 	/**
 	 * One audit-trail entry as a plain record.
@@ -384,6 +464,30 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 * @throws RuntimeException When the run names no usable, enabled account.
 	 */
 	private function resolveOwner(array $context): IUser {
+		$uid  = $this->runAsUid(context: $context);
+		$user = $this->userManager->get($uid);
+		if ($user === null || $user->isEnabled() === false) {
+			throw new RuntimeException(
+				$this->presentation->l10n->t(
+					'This flow run\'s acting identity "%s" (runAs) is not an enabled user account; the audit-trail read is refused.',
+					[$uid]
+				)
+			);
+		}
+
+		return $user;
+	}//end resolveOwner()
+
+	/**
+	 * The uid the run acts as, trimmed.
+	 *
+	 * @param array $context Run-level metadata.
+	 *
+	 * @return string The uid.
+	 *
+	 * @throws RuntimeException When the run names no acting identity.
+	 */
+	private function runAsUid(array $context): string {
 		$uid = ($context[FlowRunServiceInterface::RUN_AS_CONTEXT_KEY] ?? null);
 		if (is_string($uid) === false || trim($uid) === '') {
 			throw new RuntimeException(
@@ -391,16 +495,6 @@ class AuditTrailNode extends ObjectNodeBase implements
 			);
 		}
 
-		$user = $this->userManager->get(trim($uid));
-		if ($user === null || $user->isEnabled() === false) {
-			throw new RuntimeException(
-				$this->presentation->l10n->t(
-					'This flow run\'s acting identity "%s" (runAs) is not an enabled user account; the audit-trail read is refused.',
-					[trim($uid)]
-				)
-			);
-		}
-
-		return $user;
-	}//end resolveOwner()
+		return trim($uid);
+	}//end runAsUid()
 }//end class
