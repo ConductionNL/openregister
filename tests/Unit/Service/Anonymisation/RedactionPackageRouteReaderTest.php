@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
 use OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -106,5 +107,15 @@ final class RedactionPackageRouteReaderTest extends TestCase {
 
 		$this->assertStringContainsString('earlier draft', $regions[RedactionLeakRoute::INCREMENTAL_UPDATE]);
 		$this->assertSame("plain\nearlier draft\n", $regions[RedactionLeakRoute::TEXT_UNDER_MARK]);
+	}
+	public function testAPackageThatCannotBeStagedHasNoRegions(): void {
+		$bytes = $this->package(['word/document.xml' => '<w:p>Body JANSEN</w:p>']);
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): mixed => false);
+
+		try {
+			$this->assertNull((new RedactionPackageRouteReader())->regions($bytes));
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 }

@@ -455,8 +455,8 @@
         "value": null
     },
     "dateAdd negative": {
-        "type": "null",
-        "value": null
+        "type": "string",
+        "value": "2023-12-31"
     },
     "dateAdd float": {
         "type": "string",

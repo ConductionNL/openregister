@@ -18,21 +18,18 @@ naming more than the bound SHALL be refused rather than truncated.
 - **GIVEN** a register holding one open row for a person, carrying a title, a status and a case number
 - **WHEN** a caller probes for that person with no `reveal`
 - **THEN** the answer says a row exists and how many, and carries none of the title, the status or the case number
-- @e2e exclude {projection, covered by CrossRegisterExistenceServiceTest}
 
 #### Scenario: a probe that matches nothing says so
 
 - **GIVEN** a register holding no row for a person
 - **WHEN** a caller probes for them
 - **THEN** the answer says no row exists, and is not an error
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 #### Scenario: more probes than the bound are refused
 
 - **GIVEN** a call carrying eleven probes
 - **WHEN** it is sent
 - **THEN** the response is 422 naming the bound, and no register is queried
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 ### Requirement: Revealed fields are bounded by the schema, not by the caller
 
@@ -46,21 +43,18 @@ narrowed rather than silently receiving less.
 - **GIVEN** a schema declaring a non-sensitive handler field
 - **WHEN** a caller probes with that field in `reveal`
 - **THEN** the answer carries that field and nothing else from the row
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 #### Scenario: a sensitive field is refused by name
 
 - **GIVEN** a schema marking a field sensitive
 - **WHEN** a caller names it in `reveal`
 - **THEN** the field is absent from the answer and is listed as refused
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 #### Scenario: a field the schema does not declare is refused too
 
 - **GIVEN** a caller naming a property no schema declares
 - **WHEN** the probe runs
 - **THEN** the field is absent from the answer and is listed as refused
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 ### Requirement: A probe is authorised as the read it replaces
 
@@ -75,11 +69,9 @@ probe was refused rather than told that nothing exists.
 - **WHEN** they probe it
 - **THEN** the probe reports that it was refused
 - **AND** it does NOT report that no row exists
-- @e2e exclude {covered by CrossRegisterExistenceServiceTest}
 
 #### Scenario: an unauthenticated caller is refused before any register is asked
 
 - **GIVEN** no session
 - **WHEN** the endpoint is called
 - **THEN** the response is 401 and no register is queried
-- @e2e exclude {covered by ObjectsControllerExistsTest}

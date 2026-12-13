@@ -71,4 +71,18 @@ class TopLevelAnnotationFoldTest extends TestCase
             $fold->folded(['x-schema-org' => 'Person', 'configuration' => ['x-schema-org' => 'Organization']])
         );
     }
+
+    public function testTheOoapiAnnotationMovesUnlessTheConfigurationHasOne(): void
+    {
+        $fold = new TopLevelAnnotationFold();
+
+        self::assertSame(
+            ['properties' => [], 'configuration' => ['autoPublish' => false, 'x-ooapi' => ['resource' => 'course']]],
+            $fold->folded(['properties' => [], 'x-ooapi' => ['resource' => 'course'], 'configuration' => ['autoPublish' => false]])
+        );
+        self::assertSame(
+            ['configuration' => ['x-ooapi' => ['resource' => 'program']]],
+            $fold->folded(['x-ooapi' => ['resource' => 'course'], 'configuration' => ['x-ooapi' => ['resource' => 'program']]])
+        );
+    }
 }

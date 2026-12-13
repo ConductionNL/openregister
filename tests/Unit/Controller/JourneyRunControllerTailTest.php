@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\JourneyRunController;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
@@ -32,6 +33,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(JourneyRunController::class)]
 #[UsesClass(FormSubmitter::class)]
+#[UsesClass(JourneyStepInput::class)]
 final class JourneyRunControllerTailTest extends TestCase {
 
 	public function testAStepThatIsNotAStringAndAnswersThatAreNotAnObjectReachTheRunAsAbsent(): void {
@@ -42,7 +44,7 @@ final class JourneyRunControllerTailTest extends TestCase {
 
 		$runs = $this->createMock(JourneyRunService::class);
 		$runs->expects($this->once())->method('answer')
-			->with('open', '', [], $this->isInstanceOf(FormSubmitter::class), null)
+			->with(new JourneyStepInput(journeyId: 'open', stepId: '', answers: [], reference: null), $this->isInstanceOf(FormSubmitter::class))
 			->willReturn(['journey' => 'open', 'step' => 'about']);
 
 		$controller = new JourneyRunController(

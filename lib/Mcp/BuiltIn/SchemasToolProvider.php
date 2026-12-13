@@ -30,10 +30,10 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
-use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -59,14 +59,14 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 * Constructor
 	 *
 	 * @param SchemaMapperInterface             $schemaMapper Schema database mapper
-	 * @param DefinitionWriteRightsInterface    $rights       The rights of the signed-in user
+	 * @param DefinitionManageRightsInterface   $rights       The rights of the signed-in user
 	 * @param SchemaAccessChangeLogInterface    $audit        Logs authorization changes, as the schema routes do
 	 * @param LoggerInterface                   $logger       Notes an audit entry that could not be written
 	 * @param SchemaAuthorizationRulesInterface $rules        The authorization rules the schema routes apply
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly DefinitionWriteRightsInterface $rights,
+		private readonly DefinitionManageRightsInterface $rights,
 		private readonly SchemaAccessChangeLogInterface $audit,
 		private readonly LoggerInterface $logger,
 		private readonly SchemaAuthorizationRulesInterface $rules,
