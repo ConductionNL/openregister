@@ -16519,4 +16519,8 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:28:08Z or-unit-unit-lane-u05-frontend frontend: PR 15630 files PublishConfiguration.vue useMailObserver.js ActionsTab.vue javascript size >15 1.248% -> 1.131%, vue 1.921% -> 1.793% (pool cb-8) [skip ci]
 - 2026-12-13T19:28:30Z cloud-worker-W4-7 HALTED (routine trig_012RbWeojrY2rct19e29g6p3, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:28:56Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
+<<<<<<< HEAD
 >>>>>>> e72f007ad24dc3b0d8af19580fa4d1ee3ebc5038
+=======
+- 2026-12-13T19:29:13Z helper-learniq-2 HALTED (routine trig_01D6nvar3xT8YiswTqdKgnZL, no WORKER=; nothing unpushed, no lease held) [skip ci]
+>>>>>>> 380f1f5dab7099209281b0ce2cb7ee0410c81e9d
