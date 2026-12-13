@@ -16647,3 +16647,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:06Z or-mod-lander HALTED (wave5/LANDER.md halt; not a WORKER= run; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T20:06:23Z or-unit-U01 size-service: PR 15653 files PublishedDownloadGuard.php php size>15 16.387% -> 16.378% (cx-1) [skip ci]
 - 2026-12-13T20:06:28Z NOTE (build-keepiq, pool cc-7) keepiq#2185 narrowed: #2186 landed the handover labels meanwhile; main merged in (kept #2186's), #2185 now only adds secret.rotation_flagged/dismissed labels + portal_subject actor ('Client (portal)'), 3 keys in 37 locales. Squash title now 'feat(audit): labels for the rotation flag events and the portal client actor (#2185) [skip ci]'. MERGE PLEASE stands. keepiq#2184 is fully superseded by #2186. [skip ci]
+- 2026-12-13T20:06:41Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
