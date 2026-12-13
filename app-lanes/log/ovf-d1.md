@@ -66,3 +66,4 @@
 - 2026-12-13T14:24:07Z hermiq#2362 MERGED (coordinator); drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T14:46:59Z PR hermiq#2366 (branch app-lane/ovf-d1/hermiq-invoketool-never-throws, f3c052ad): routed tools wrapped in invokeTool's catch (tool_failed envelope), REQ-NCNAT-001 in nc-native-tools spec, test red on main/green. Own merge refused: MERGE PLEASE queued. Lease xrepo-hermiq-invoketool-never-throws RELEASED. [skip ci]
 - 2026-12-13T14:35:58Z HALTED (13 Dec HALT in APP-LANE-START.md): no work started this run, no leases held by this run (pool-ovf-d1 / xrepo-hermiq-invoketool-never-throws belong to live pool worker cc-7, left alone). [skip ci]
+- 2026-12-13T14:50:59Z OVERFLOW run start (pool cx-4). START OVERFLOW fixes-sweep (live-d1 14:48:17Z FREE), lease xrepo-fixes-sweep [skip ci]
