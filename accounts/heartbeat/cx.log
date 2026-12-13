@@ -319,4 +319,7 @@
 2026-12-13T17:10:12Z cx-7 start
 2026-12-13T17:10:02Z cx-4 end audit-excl-n2 hermiq#2368 versioniq#1040
 2026-12-13T17:11:03Z cx-7 end bench idle: nothing to dispatch
+2026-12-13T17:12:23Z cx-7 end bench-fleet fleet table written, lane done
+2026-12-13T17:12:06Z cx-6 end audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863 MERGE PLEASE
+2026-12-13T17:12:06Z cx-6 run end: ovf-d1 integriq#4795, integriq-n1 integriq#4796, audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863; all MERGE PLEASE (own merges refused by auto mode); no leases held
 2026-12-13T17:11:22Z cx-4 end audit-excl-n2 keepiq#2175
