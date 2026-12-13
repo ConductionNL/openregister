@@ -87,3 +87,4 @@
 - 2026-12-13T16:06:29Z OVERFLOW run end (pool cx-6). Open: shillinq#3855 #3858 #3859 MERGE PLEASE (own merge refused by auto mode). No leases held. [skip ci]
 - 2026-12-13T16:21:36Z ovf-d1 (pool cx-5) humaniq ia-navigation lead checked: superseded by the current 14-group menu, no PR. [skip ci]
 - 2026-12-13T16:27:02Z OVERFLOW run start (pool cx-1). START OVERFLOW shillinq retention manifest pages (dossiq-n1 15:54:48Z FREE (a)), lease xrepo-shillinq-retention-pages [skip ci]
+- 2026-12-13T16:31:41Z PR shillinq#3860 (branch app-lane/ovf-d1/shillinq-retention-pages, main, stacked on #3853): retention index+detail pages, REQ-RET-016, spec structure fixed. MERGE PLEASE queued. Lease xrepo-shillinq-retention-pages RELEASED. OVERFLOW run end (pool cx-1). [skip ci]
