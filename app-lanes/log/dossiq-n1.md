@@ -33,3 +33,4 @@
 - 2026-12-13T17:16:15Z pool dossiq-n1 (cx-8): #3452 checked, still blocked on a filinq mail-to-PDF contract and a missing dossiq first conversion pass (queue NOTE); no PR. [skip ci]
 - 2026-12-13T17:22:52Z OVERFLOW run start (dossiq-n1, pool cx-5). START shillinq REQ-REK-003 council export, lease xrepo-shillinq-rekenkamer-council [skip ci]
 - 2026-12-13T17:28:06Z OVERFLOW shillinq#3867 MERGE PLEASE after #3865 (REQ-REK-003 council export). Lease released. Run end (dossiq-n1, pool cx-5). [skip ci]
+- 2026-12-13T17:35:34Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE since 17:28Z); nothing built. [skip ci]
