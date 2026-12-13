@@ -7104,7 +7104,7 @@
   "lib/Service/MappingServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "5f88aed0fd5a"},
   "lib/Service/MappingTwigSandbox.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "a7ec8c2eea95"},
   "lib/Service/MassValidationRun.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 379, "s": [40, 0, 0], "sha": "4c5ab9365e11"},
-  "lib/Service/Mcp/McpAgentScope.php": {"c": [0, 0, 0], "i": [29, 11, 11], "lang": "php", "loc": 146, "s": [63, 0, 0], "sha": "a9f686b1ad5c"},
+  "lib/Service/Mcp/McpAgentScope.php": {"c": [0, 0, 0], "i": [29, 11, 11], "lang": "php", "loc": 146, "s": [63, 0, 0], "sha": "7925fca55adf"},
   "lib/Service/Mcp/McpSessionCaller.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "64fc2cf6398e"},
   "lib/Service/Mcp/ToolCall.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "6a45a1753c8c"},
   "lib/Service/McpCatalogSummaries.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 62, "s": [0, 0, 0], "sha": "8600bd9ade07"},

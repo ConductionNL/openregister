@@ -1192,7 +1192,6 @@
   "lib/Service/Rbac/ObjectOwnershipService.php",
   "lib/Service/Rbac/ObjectScopeResolver.php",
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
-  "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Rbac/ProcessRevealAuditInterface.php",
   "lib/Service/Rbac/RbacChecks.php",
@@ -1303,7 +1302,7 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 540,
-  "Core": 21514,
+  "Core": 21490,
   "Files": 284,
   "Integrations": 3157,
   "Kernel": 12121,
