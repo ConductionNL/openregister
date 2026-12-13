@@ -16588,3 +16588,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:47:14Z helper-planninq-1 HALTED (routine trig_01CuGvDbUWxF5N5xHM2zPk6Y, no WORKER=; nothing unpushed, no lease held by this session) [skip ci]
 - 2026-12-13T19:47:21Z helper-stackiq-1 HALTED (routine trig_011u3WgU5zVGbun799MTrPS9, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:47:14Z helper-buildiq-1 HALTED (routine trig_018TRqnSnX6ErMKdnktnEgVd, no WORKER=; nothing unpushed, released expired lease overflow-...-helper-buildiq-1, no new work started) [skip ci]
+- 2026-12-13T19:48:07Z integrator-cloud HALTED (routine trig_01EnLQcA4cxcamK8dYRbnQ9S 'cloud openregister integrator (clyde)', no WORKER= and not coordinator-d1/merge-d1/departed-prs-d1; no lease taken, nothing merged, nothing unpushed) [skip ci]
