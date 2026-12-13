@@ -15288,3 +15288,4 @@ MERGE PLEASE portaliq#4466 (cov-pw-d5) site-portal-parity +3 browser tests: an o
 - 2026-12-13T08:49:26Z departed-prs-d1 openregister#11109 CLOSED duplicate of #11110; beta locked [skip ci]
 - 2026-12-13T08:49:28Z departed-prs-d1 openregister#10601 CLOSED hardcoded domain synonyms in generic RBAC core, conflicts with main; schemas fixed at data level [skip ci]
 - 2026-12-13T08:49:30Z departed-prs-d1 openregister#10600 CLOSED duplicate of #10601; beta locked [skip ci]
+- 2026-12-13T08:50Z or-unit-U12 NOTE PR 15543 narrowed to DeepLinkRegistrationEvent: U04 #15495 already split TiffCodec (duplicate lease target); merged main in [skip ci]
