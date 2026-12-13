@@ -116,3 +116,4 @@
 - 2026-12-13T15:08:22Z live-d1 (pool cx-6) dossiq#5387 sized, NOTE queued (menu vs lodge route disagree on decided; e2e woo-objection depends on it). [skip ci]
 - 2026-12-13T15:09:52Z live-d1 (pool cx-6) DOSSIQ-FIXES triage NOTE: most open issues already fixed; 17 unchecked listed. [skip ci]
 - 2026-12-13T15:10:37Z live-d1 (pool cx-6) dossiq triage pass 2 NOTE (#6036-8 #5301 fixed; #5302 sized). [skip ci]
+- 2026-12-13T15:13:09Z live-d1 (pool cx-6) nextcloud-vue#3567 opened (dossiq#5356 board notice dark ground), MERGE PLEASE. run end: decidiq#3012, nextcloud-vue#3567 MERGE PLEASE; dossiq triage NOTEs (#5387 #5302 sized). No leases held. [skip ci]
