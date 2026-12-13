@@ -16772,3 +16772,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:38:50Z helper-larpinq-1 (cloud helper larpinq H=1, routine trig_01Rx3685keZzHR1yn762gYMo) HALTED: no WORKER= in prompt, nothing unpushed, no leases held, no new work started [skip ci]
 - 2026-12-13T20:40:25Z or-unit-U01 size-service: PR 15673 files AuditSealBacklogService AuditTombstoneLedger php size>15 16.387% -> 16.350% (153 unit lines >15 -> 0) [skip ci]
 - 2026-12-13T20:41:03Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held, nothing unpushed, no new work started)
+2026-12-13T20:41:11Z cx-2 MERGE PLEASE portaliq#4487 (client-environment-status task 4 health widget nlOwnHealth, stacked on #4486; build-portaliq)
