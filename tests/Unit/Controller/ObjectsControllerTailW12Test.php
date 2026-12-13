@@ -125,6 +125,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Support\FilterParams
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;

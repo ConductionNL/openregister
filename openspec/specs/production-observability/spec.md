@@ -415,7 +415,6 @@ The system SHALL register an `OCP\Dashboard\IWidget` that displays key OpenRegis
 - **THEN** the system MUST navigate to the OpenRegister admin panel with the monitoring tab active (`/settings/admin/openregister#monitoring`)
 
 #### Scenario: The monitoring tab shows health, the last request window and how metrics are reached
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin opens the Monitoring tab of the OpenRegister admin page (board `openregister/OrAdminMonitoring`)
 - **WHEN** the tab loads
 - **THEN** it MUST show the `/api/health` checks with their outcome, also when health answers 503

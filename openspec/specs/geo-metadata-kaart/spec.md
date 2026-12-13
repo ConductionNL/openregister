@@ -43,7 +43,7 @@ The UI MUST include a Leaflet-based map widget that displays objects with geospa
 - WHEN the user opens the map view for schema `meldingen`
 - THEN the map MUST display 50 markers at the correct locations
 - AND clicking a marker MUST show a popup with the object title and a link to the detail view
-- AND the map MUST use OpenStreetMap tiles by default
+- AND the map MUST use the PDOK BRT Achtergrondkaart as its default base layer (REQ-GEO-003)
 
 #### Scenario: Cluster markers at low zoom levels
 - GIVEN 500 objects spread across the Netherlands
@@ -89,23 +89,24 @@ Objects with BAG/BGT references MUST support lookup and enrichment from the nati
 - BUT the save MUST NOT be blocked (the BAG API may be temporarily unavailable)
 
 ### Requirement: The map widget MUST support layer toggling
-> **Status: Aspirational / not yet implemented** (tracked in #1843). Depends on the map widget above; no PDOK/layer-control UI exists yet.
+> **Status: Base-layer switching implemented** (Tables → Map, `MapView` base-layer select over `BASE_LAYERS` in `src/services/geo/mapData.js`). The cadastral overlay is still open (REQ-GEO-007 Cadastral overlay from Kadaster, tracked in #1843).
 
-The map MUST support toggling between different base layers and overlay layers.
+The map MUST support toggling between different base layers and overlay layers. The base layers are those of REQ-GEO-007.
 
 #### Scenario: Switch between map layers
 - GIVEN the map widget is displayed
 - WHEN the user clicks the layer control
 - THEN the user MUST be able to switch between:
-  - OpenStreetMap (default)
-  - Satellite imagery
-  - Cadastral overlay (Dutch cadastral data)
+  - PDOK BRT Achtergrondkaart (default)
+  - PDOK BRT Achtergrondkaart Grijs
+  - PDOK Luchtfoto (aerial imagery)
+  - OpenStreetMap
 - AND switching layers MUST preserve the current zoom level and marker positions
 
 ### Requirement: REQ-GEO-001 -- Schema properties MUST support geospatial data types
 Schema definitions MUST support geospatial property types for storing coordinates, areas, and routes. Each geo property type MUST validate incoming data against the GeoJSON specification (RFC 7946). The system MUST support `geo:point`, `geo:polygon`, `geo:multipolygon`, `geo:linestring`, `geo:geometry` (any GeoJSON type), and `geo:bag` (BAG nummeraanduiding reference). These types SHALL be registered as first-class property types in `SchemaService` alongside existing types (string, integer, boolean, etc.).
 
-#### Scenario: Define a point coordinate property
+#### Scenario: REQ-GEO-001 define a point coordinate property
 - **GIVEN** a schema `meldingen` is being configured by an admin
 - **WHEN** the admin adds a property `locatie` with type `geo:point`
 - **THEN** the property MUST accept values in GeoJSON Point format: `{"type": "Point", "coordinates": [5.1214, 52.0907]}`
@@ -184,7 +185,7 @@ The UI MUST include an interactive map component that displays objects with geos
 - **AND** clicking a marker MUST show a popup with the object title, key properties, and a link to the detail view
 - **AND** the map MUST auto-fit the viewport to contain all markers with appropriate padding
 
-#### Scenario: Cluster markers at low zoom levels
+#### Scenario: REQ-GEO-003 cluster markers at low zoom levels
 - **GIVEN** 500+ objects spread across the Netherlands
 - **WHEN** the map is zoomed out to show the entire country
 - **THEN** nearby markers MUST be clustered with a count badge showing the number of grouped markers
@@ -217,14 +218,14 @@ The UI MUST include an interactive map component that displays objects with geos
 ### Requirement: REQ-GEO-004 -- Spatial queries in the API
 API endpoints MUST support filtering objects by geographic criteria. Spatial query parameters MUST be available on the standard object list endpoints (`GET /api/objects/{register}/{schema}`) and via a dedicated search endpoint (`POST /api/objects/{register}/{schema}/geo-search`). The `MagicSearchHandler` MUST be extended to parse and execute spatial filters.
 
-#### Scenario: Filter objects within a bounding box
+#### Scenario: REQ-GEO-004 filter objects within a bounding box
 - **GIVEN** 200 `meldingen` objects across a city
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}?geo.bbox=5.10,52.05,5.15,52.10`
 - **THEN** only objects with geo properties whose coordinates fall within the bounding box (west,south,east,north) MUST be returned
 - **AND** the bounding box parameter MUST accept exactly 4 comma-separated decimal values
 - **AND** invalid bounding boxes (e.g., west > east) MUST return a 422 error
 
-#### Scenario: Filter objects within radius of a point
+#### Scenario: REQ-GEO-004 filter objects within radius of a point
 - **GIVEN** 200 `meldingen` objects across a city
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=500`
 - **THEN** only objects within 500 meters of the specified point MUST be returned
@@ -295,7 +296,7 @@ The system MUST support forward geocoding (address to coordinates) and reverse g
 ### Requirement: REQ-GEO-006 -- BAG and BGT base registration integration
 Objects with BAG (Basisregistratie Adressen en Gebouwen) or BGT (Basisregistratie Grootschalige Topografie) references MUST support lookup and enrichment from the national base registrations via their public APIs. BAG integration enables address validation, coordinate resolution, and building data enrichment. BGT integration enables topographic boundary display.
 
-#### Scenario: Enrich object with BAG address data
+#### Scenario: REQ-GEO-006 enrich object with BAG address data
 - **GIVEN** an object with a `geo:bag` property set to BAG nummeraanduiding ID `0363200000123456`
 - **WHEN** the object is saved or explicitly enriched via an API call
 - **THEN** the system MUST call the BAG API (`https://api.bag.kadaster.nl/lvbag/individuelebevragingen/v2/nummeraanduidingen/{id}`)
@@ -704,7 +705,7 @@ docker exec -u www-data nextcloud php occ openregister:load-register /var/www/ht
 - WGS84 (EPSG:4326) coordinate reference system
 - BAG API (Basisregistratie Adressen en Gebouwen) — Dutch national address registry, see https://bag.basisregistraties.overheid.nl/
 - BGT (Basisregistratie Grootschalige Topografie) — Dutch topographic data
-- PDOK (Publieke Dienstverlening Op de Kaart) — for OpenStreetMap, satellite, and cadastral tile layers
+- PDOK (Publieke Dienstverlening Op de Kaart) — for the BRT Achtergrondkaart (default), BRT grijs, Luchtfoto and cadastral layers; OpenStreetMap tiles as the international fallback
 - Leaflet.js for map rendering (https://leafletjs.com/)
 - Leaflet.markercluster for clustering support
 
@@ -733,7 +734,7 @@ docker exec -u www-data nextcloud php occ openregister:load-register /var/www/ht
 
 **Implementation Approach**:
 - Add `geo:point`, `geo:polygon`, and `geo:bag` as recognized property types in the schema property system. Validation logic in `SchemaService` or a dedicated `GeoValidationHandler` ensures GeoJSON format compliance (RFC 7946) and polygon closure.
-- Build a `MapWidget.vue` component using Leaflet.js with `leaflet.markercluster` for clustering. The widget reads objects with geo properties from the standard API and renders markers/polygons. Use PDOK tile services for Dutch government map layers (OpenStreetMap, satellite, cadastral).
+- Build a `MapWidget.vue` component using Leaflet.js with `leaflet.markercluster` for clustering. The widget reads objects with geo properties from the standard API and renders markers/polygons. Use PDOK tile services for Dutch government map layers (BRT Achtergrondkaart, Luchtfoto, cadastral), with OpenStreetMap as the fallback.
 - Implement spatial query parameters (`geo.bbox`, `geo.near`, `geo.radius`) in `MagicSearchHandler`. For database-level spatial queries, use PostgreSQL's built-in geometry functions or application-level Haversine filtering for SQLite/MySQL. For Solr/Elasticsearch backends, use native geo_shape queries.
 - Create a `BagResolutionService` that calls the BAG API (via OpenConnector or direct HTTP) to resolve BAG nummeraanduiding IDs to coordinates and address data. Resolution can be triggered on save (synchronous) or via a `QueuedJob` (asynchronous).
 

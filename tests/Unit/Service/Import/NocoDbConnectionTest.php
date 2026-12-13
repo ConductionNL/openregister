@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\NocoDbSession::class)]
 final class NocoDbConnectionTest extends TestCase {
 
 	/**
@@ -86,6 +87,18 @@ final class NocoDbConnectionTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 		return new NocoDbConnection(clients: $clients);
+	}
+
+	/**
+	 * The scheme is read case-insensitively, and surrounding blanks and a trailing slash are dropped.
+	 *
+	 * @return void
+	 */
+	public function testAnUppercaseSchemeWithBlanksIsAccepted(): void {
+		$path = $this->connection(answers: $this->base())->export(address: '  HTTPS://noco.example.org/ ', baseId: 'pbase1', token: 't');
+		unlink($path);
+
+		$this->assertNotSame([], $this->asked);
 	}
 
 	/**
@@ -197,7 +210,16 @@ final class NocoDbConnectionTest extends TestCase {
 	}
 
 	public function testIncompleteInputIsRefusedBeforeAnyCall(): void {
-		$inputs = [['ftp://noco.example.org', 'pbase1', 't'], ['https://noco.example.org', '../x', 't'], ['https://noco.example.org', 'pbase1', ' ']];
+		$inputs = [
+			['ftp://noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org', '../x', 't'],
+			['https://noco.example.org', 'pbase1', ' '],
+			['  /  ', 'pbase1', 't'],
+			['https://user:pw@noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org/?x=1', 'pbase1', 't'],
+			['https:///path-only', 'pbase1', 't'],
+			['noco.example.org', 'pbase1', 't'],
+		];
 		foreach ($inputs as [$address, $baseId, $token]) {
 			try {
 				$this->connection(answers: $this->base())->export(address: $address, baseId: $baseId, token: $token);

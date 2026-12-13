@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\CopyObject;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Contract\SaveActor
  * @uses   \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\ObjectCopyLinks
  */
 class CopyObjectEdgeTest extends TestCase {
 
@@ -98,7 +100,7 @@ class CopyObjectEdgeTest extends TestCase {
 		$objects->expects($this->never())->method('find');
 		$objects->expects($this->never())->method('saveObject');
 
-		$links = $this->service()->links(source: $this->entity('src'), copy: $this->entity('copy'), include: ['incoming'], objects: $objects);
+		$links = $this->service()->links(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $objects), include: ['incoming']);
 
 		$this->assertSame(['relationRows' => [], 'incoming' => []], $links);
 	}//end testLinksIncomingSkipsMalformedSelfAndNamelessReferrers()
@@ -108,7 +110,7 @@ class CopyObjectEdgeTest extends TestCase {
 		$objects->method('find')->willThrowException(new RuntimeException('db'));
 		$objects->expects($this->never())->method('saveObject');
 
-		$outcomes = $this->service()->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $objects);
+		$outcomes = $this->service()->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $objects));
 
 		$this->assertSame([['id' => 'suite', 'title' => 'suite', 'outcome' => 'skipped', 'reason' => 'You may not read this object.']], $outcomes);
 	}//end testAReferrerWhoseLookupThrowsIsUnreadable()
@@ -124,7 +126,7 @@ class CopyObjectEdgeTest extends TestCase {
 			}
 		);
 
-		$outcomes = $this->service()->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $objects);
+		$outcomes = $this->service()->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $objects));
 
 		$this->assertSame('You may not update this object.', $outcomes[0]['reason']);
 	}//end testASaveRefusedAsNotAuthorisedIsMayNotUpdate()
@@ -141,7 +143,7 @@ class CopyObjectEdgeTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['object'] === 'suite' && $context['exception'] === 'rbac down')
 		);
 
-		$outcomes = $this->service(permissions: $permissions, logger: $logger)->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $objects);
+		$outcomes = $this->service(permissions: $permissions, logger: $logger)->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $objects));
 
 		$this->assertSame('You may not update this object.', $outcomes[0]['reason']);
 	}//end testAPermissionCheckThatCannotRunFailsClosedWithAWarning()
@@ -168,9 +170,7 @@ class CopyObjectEdgeTest extends TestCase {
 		);
 
 		$outcomes = $this->service(relations: $relations)->relationRows(
-			source: $this->entity('src'),
-			copy: $this->entity('copy', [], 'not-a-number', null),
-			objects: $objects
+			pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy', [], 'not-a-number', null), $objects)
 		);
 
 		$this->assertSame(['skipped', 'copied'], array_column($outcomes, 'outcome'));

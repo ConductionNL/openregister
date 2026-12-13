@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCP\IDBConnection;
+use OCP\IMemcache;
 
 /**
  * A database lock per magic table, held while the table is created or synced.
@@ -33,7 +34,15 @@ use OCP\IDBConnection;
  * adding indexes starts a column sync of its own. Holding this lock around
  * the whole build makes the others wait and then find the finished table.
  *
- * The lock is a database lock, so it holds across web servers: a PostgreSQL
+ * The lock is held in the shared memory cache when one is configured: an
+ * atomic add with an expiry, released by compare-and-delete. It holds across
+ * web servers (Redis or Memcached) and does not depend on which database
+ * connection a statement runs on. A PostgreSQL session advisory lock does: a
+ * pooler in transaction mode (PgBouncer) sends the lock and the unlock to
+ * different server connections, the unlock misses, and every later builder of
+ * that table waits forever on a lock nobody will release.
+ *
+ * Without a memory cache the database lock is used as before: a PostgreSQL
  * session advisory lock, or a MySQL/MariaDB named lock. SQLite allows one
  * writer at a time already and other platforms run unlocked.
  *
@@ -47,11 +56,27 @@ final class MagicTableBuildLock {
 	public const WAIT_SECONDS = '30';
 
 	/**
+	 * Seconds a memory-cache lock lives when its holder dies before releasing it.
+	 */
+	public const LEASE_SECONDS = 120;
+
+	/**
+	 * Microseconds a waiter sleeps between two tries for the memory-cache lock.
+	 */
+	public const POLL_MICROSECONDS = 50000;
+
+	/**
 	 * Build the lock.
 	 *
-	 * @param MagicTableSql $sql The connection the lock is taken on, and the system config holding the table prefix.
+	 * @param MagicTableSql  $sql   The connection the database lock is taken on, and the system config holding the table prefix.
+	 * @param IMemcache|null $locks The shared memory cache holding the lock, or null to lock in the database.
+	 * @param float          $wait  Seconds a builder waits for the memory-cache lock before it is busy.
 	 */
-	public function __construct(private readonly MagicTableSql $sql) {
+	public function __construct(
+		private readonly MagicTableSql $sql,
+		private readonly ?IMemcache $locks=null,
+		private readonly float $wait=30.0,
+	) {
 	}//end __construct()
 
 	/**
@@ -69,6 +94,10 @@ final class MagicTableBuildLock {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function hold(string $table, callable $work): mixed {
+		if ($this->locks !== null) {
+			return $this->holdShared(locks: $this->locks, table: $table, work: $work);
+		}
+
 		$provider = $this->sql->db->getDatabaseProvider();
 
 		if ($provider === IDBConnection::PLATFORM_POSTGRES) {
@@ -81,6 +110,39 @@ final class MagicTableBuildLock {
 
 		return $work();
 	}//end hold()
+
+	/**
+	 * Run the work under a lock in the shared memory cache, waiting at most the configured wait.
+	 *
+	 * @param IMemcache     $locks The shared memory cache.
+	 * @param string        $table The table the lock is for.
+	 * @param callable(): T $work  The build.
+	 *
+	 * @template T
+	 *
+	 * @return T What the work returns.
+	 *
+	 * @throws MagicTableBusyException When the lock is not free within the wait.
+	 */
+	private function holdShared(IMemcache $locks, string $table, callable $work): mixed {
+		$name     = $this->lockName(table: $table);
+		$token    = bin2hex(random_bytes(8));
+		$deadline = microtime(true) + $this->wait;
+		while ($locks->add($name, $token, self::LEASE_SECONDS) === false) {
+			if (microtime(true) >= $deadline) {
+				throw new MagicTableBusyException('Another request is still building table ' . $table);
+			}
+
+			usleep(self::POLL_MICROSECONDS);
+		}
+
+		try {
+			return $work();
+		} finally {
+			// Only our own lock: one that expired and was taken by another builder stays theirs.
+			$locks->cad($name, $token);
+		}
+	}//end holdShared()
 
 	/**
 	 * Run the work under a PostgreSQL advisory lock.

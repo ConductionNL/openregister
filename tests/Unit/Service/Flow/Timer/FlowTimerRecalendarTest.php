@@ -96,6 +96,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
+ * @covers \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
  */
 class FlowTimerRecalendarTest extends TestCase {
 
