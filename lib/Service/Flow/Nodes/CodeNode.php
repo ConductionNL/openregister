@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use UnexpectedValueException;
  * save, publish and run, naming the runner (validateConfig() is what the
  * preflight calls). A failing call throws, so the step's `onError` decides.
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 class CodeNode extends LogicNodeBase implements
 	IFlowNode,
@@ -142,7 +142,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function getId(): string {
 		return 'openregister.code';
@@ -153,7 +153,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Code');
@@ -164,7 +164,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Run your own JavaScript on the items, in a separate runner.');
@@ -175,7 +175,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'filetypes/text-code.svg');
@@ -188,7 +188,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return bool Whether the node is available.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function isAvailableForScope(int $scope): bool {
 		return parent::isAvailableForScope(scope: $scope) === true && $this->runner->isAvailable() === true;
@@ -199,7 +199,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function configKeys(): array {
 		return ['language', 'source', 'mode', 'timeoutMs', 'memoryMb', 'egress'];
@@ -214,7 +214,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @throws UnexpectedValueException When the config is unusable or the runner is absent.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function validateConfig(array $config): void {
 		$this->validateProgram(config: $config);
@@ -268,7 +268,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @throws \OCA\OpenRegister\Service\Flow\CodeRunFailedException When the runner is absent or the code fails.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
@@ -377,7 +377,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	private static function reportLogs(?FlowStepReport $report, array $logs): void {
 		foreach ($logs as $line) {
@@ -390,7 +390,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string|null The reason naming the runner, or null when it answers.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function unavailableReason(): ?string {
 		if ($this->runner->isAvailable() === true) {
@@ -409,7 +409,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Every code step needs the right, whatever its config.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
@@ -420,7 +420,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that runs authored code in a flow.'];
