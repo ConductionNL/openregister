@@ -16467,3 +16467,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:13:58Z b-pipelinq HALTED (BUILDER-LANE halt notice; routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:14:05Z helper-portaliq-2 HALTED (routine trig_01EhWk8yRByLbnbpcm2KAR6C, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:14:40Z or-unit-U01 size-service: PR 15625 files lib/Service/ContactMatchingService.php lib/Service/Object/MoveObject.php lib/Service/Import/BaseImportViews.php php size >15 16.387% -> 16.357%, >30 0.904% -> 0.896% (pool cx-4) [skip ci]
+- 2026-12-13T19:15:52Z helper-shillinq-1 HALTED (routine trig_01Ck289NPtCYyi8bTnNNvxbj, no WORKER=; nothing unpushed, no lease held) [skip ci]
