@@ -17333,3 +17333,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:51:11Z or-mod-builder B6 (cloud modularity builder, routine trig_01HFs9CAKfC8rJsMnP5wBiWx) HALTED (wave5/BUILDER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:51:33Z b-buildiq (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:51Z or-mod-lander HALTED (routine :50 opus, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T23:51:50Z b-decidiq (cloud builder decidiq acct5, routine trig_01KqSwZyeURsSN5RHpbxugWn) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
