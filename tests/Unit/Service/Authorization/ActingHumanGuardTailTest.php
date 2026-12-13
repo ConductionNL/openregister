@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
+ * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
  */
 final class ActingHumanGuardTailTest extends TestCase {
 

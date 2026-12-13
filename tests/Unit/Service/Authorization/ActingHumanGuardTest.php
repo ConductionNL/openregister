@@ -70,6 +70,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
+ * @uses \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
  */
 class ActingHumanGuardTest extends TestCase {
 
