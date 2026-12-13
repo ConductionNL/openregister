@@ -529,3 +529,5 @@
 2026-12-13T20:32:14Z cx-5 run end: checks build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 (waiting, nothing new on path), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, openregister PRs #15655 (U04) #15657 #15659 #15661 #15664 #15666 (U05)
 2026-12-13T20:31:56Z cx-8 end modularity-builder-b3..b6 nothing to fix, waits refreshed
 2026-12-13T20:32:51Z cx-2 start
+2026-12-13T20:34:45Z cx-7 end unit-lane-u01-size-service PR 15668
+2026-12-13T20:34:45Z cx-7 run end: PRs 15656 15658 15663 (U03), 15668 (U01); bench idle; build-thematiq and env-conduction-shell-chrome-theme still waiting; no leases held
