@@ -16613,3 +16613,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:53:09Z or-unit-U01 size-service: PR 15642 files lib/Service/Lifecycle/TransitionAnnouncer.php php size >15 16.387->16.377% (pool cb-7) [skip ci]
 - 2026-12-13T19:52:59Z cov-newman-4 (pool cx-8) ConductionNL/shillinq#3877 MERGE PLEASE (fix(spend): all four spend views 500ed with 'Unknown named parameter $groupBy' since OR moved groupBy from AggregationQuery::create to ::grouped; unit stub updated to OR's signature (old call now red); new Newman collection shillinq-api-success-paths 15 req / 75 asserts 0 failed x2 on NC34; gate-112 1175 -> 1190 requests; own merge refused by auto mode) [skip ci]
 - 2026-12-13T19:54Z or-unit-U15 frontend: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-13T19:54:43Z or-unit-U01 size-service: PR 15645 files BaseImportHistory.php SaveObjects.php php size >15 16.387% -> 16.365% [skip ci]
