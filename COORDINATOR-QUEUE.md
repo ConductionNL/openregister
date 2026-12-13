@@ -16360,3 +16360,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:21:05Z dossiq-d1 HALTED [skip ci]
 - 2026-12-13T18:21Z or-mod-lander HALTED: lane stopped per LANDER.md halt notice (:20 run); no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:21:57Z b-pipelinq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T18:23:44Z b-hermiq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
