@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesValidator
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck
+ * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck
  */
 class LifecycleGraphMovesValidatorTest extends TestCase {
 
