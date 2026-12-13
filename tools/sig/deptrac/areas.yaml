@@ -6620,6 +6620,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
         - type: directory
+          value: 'lib/Search/ObjectsProviderArms[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
         - type: directory
           value: 'lib/Search/SearchProviderIdentities[.]php$'

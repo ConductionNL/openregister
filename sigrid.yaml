@@ -3332,6 +3332,7 @@ components:
       - ".*/lib/Listener/(UniqueHintDeclarationCheckListener)[.]php"
       - ".*/lib/Search/FileHitSearch[.]php"
       - ".*/lib/Search/ObjectsProvider[.]php"
+      - ".*/lib/Search/ObjectsProviderArms[.]php"
       - ".*/lib/Search/ObjectsProviderOutput[.]php"
       - ".*/lib/Search/SearchProviderIdentities[.]php"
       - ".*/lib/Search/SearchProviderIdentity[.]php"
