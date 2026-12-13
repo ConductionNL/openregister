@@ -1,1 +1,1 @@
-2026-12-13T20:47:40Z cb-3 checked: last pass (cc-4 19:01Z) left only interfaces/DTOs/trait unreferenced and no pcov here for line targeting; no change made, stack not built
+2026-12-13T22:53:48Z cb-4 checked: every lib file with no test reference is a logic-free readonly DTO/trait/interface (SlaInstant, SlaPause, FieldMatch, PreferenceChoice, NoticeRecipient...); a test could not fail under mutation, baseline 99.19, no pcov; no change
