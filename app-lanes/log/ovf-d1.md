@@ -114,3 +114,4 @@
 - 2026-12-13T18:24:55Z PR shillinq#3876 (branch app-lane/ovf-d1/shillinq-rekenkamer-toggle, main): REQ-REK-005 (a)+(b) gov-rekenkamer toggle declared + dashboard settings plane. MERGE PLEASE queued (own merge refused by auto mode). Lease released. [skip ci]
 - 2026-12-13T18:41:46Z PR keepiq#2181 (branch app-lane/ovf-d1/keepiq-handover-audit-main, main): portal-handover 3.5 handover audit events + portal_subject actor. MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T18:43:18Z PR keepiq#2182 (branch app-lane/ovf-d1/keepiq-handover-status, main): handover-receipt-and-status 1.1 HandoverStatus. MERGE PLEASE queued. OVERFLOW run end (pool cx-7). [skip ci]
+- 2026-12-13T18:56:42Z OVERFLOW (ovf-d1, pool cc-4): nothing free (batches worked/leased, decisions 1/2/12 done, pw-local-4 items done). No PR. Lease released. [skip ci]
