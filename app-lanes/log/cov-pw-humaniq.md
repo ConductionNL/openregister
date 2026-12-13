@@ -1,0 +1,1 @@
+- 2026-12-13T16:52:40Z cov-pw-humaniq humaniq asset-management: took over cov-pw-n1 branch, rebased onto development, 5/5 asset specs green x4 (flake fixed), humaniq#1535 open, merge refused (protected ref)
