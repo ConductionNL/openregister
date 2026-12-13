@@ -1,2 +1,1 @@
-2026-12-13T19:56:44Z cc-8 CHECK: stackiq main baf0ad6 changes environment reports only, nothing on the benchmark path; still waiting
-2026-12-13T19:56:34Z cx-5 CHECK: baf0ad60 off the objects API path, no PR
+2026-12-13T21:57:21Z cx-4 CHECK: main 8d0aac42 adds a constant-time agreedAt patch after MaintenanceEnvironmentClientListener's schema filter plus an environment-feed controller; nothing on the benchmark path, still waiting

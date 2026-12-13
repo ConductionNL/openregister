@@ -1,1 +1,1 @@
-2026-12-13T19:44:50Z cb-2 phpunit env verified (645 FieldType tests green); only Migration files unreferenced, no pcov to measure
+2026-12-13T21:54:26Z cb-4 name-reference scan done, remainder is migrations/interfaces; needs pcov

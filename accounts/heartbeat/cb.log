@@ -71,3 +71,8 @@
 2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:38:49Z cb-2 start
 2026-12-13T21:49:02Z cb-8 end cov-pw-decidiq PRs decidiq#3018 #3019 #3020, 5 dashboard scenarios, MERGE PLEASE
+2026-12-13T21:53:04Z cb-4 start
+2026-12-13T21:54:26Z cb-4 end cov-unit-openregister no measurable gap without pcov (only interfaces, constant classes, migrations unreferenced)
+2026-12-13T21:55:56Z cb-2 end build-openregister lane empty
+2026-12-13T21:56:30Z cb-2 end waiting on design-system#1510
+2026-12-13T21:59:43Z cb-5 start

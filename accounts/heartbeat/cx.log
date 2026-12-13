@@ -613,3 +613,21 @@
 2026-12-13T21:46:33Z cx-2 end unit-lane-u02-size-other PRs 15711 15713
 2026-12-13T21:47:08Z cx-4 start
 2026-12-13T21:46:48Z cx-8 end unit-lane-u01-size-service PR 15714 (108 -> 28 lines >15)
+2026-12-13T21:48:18Z cx-4 end bench idle, no requests
+2026-12-13T21:49:23Z cx-3 end unit-lane-u03-complexity PR 15716 (126 -> 0 lines ccn>5)
+2026-12-13T21:50:38Z cx-8 end unit-lane-u02-size-other PR 15717 (84 -> 26 lines >15)
+2026-12-13T21:51:25Z cx-3 end live-d1 scope unchanged, waiting
+2026-12-13T21:51:57Z cx-7 end cov-pw-learniq stack reached, no tests (late start)
+2026-12-13T21:51:57Z cx-7 run end: coordinator 3 DECIDED; u04 openregister#15701 #15705; build-openregister #15710 (archive) MERGE PLEASE; merge-b 55 PRs mergeable; bench/dossiq-n1 empty; cov-pw-learniq stack recipe logged; no leases held
+2026-12-13T21:53:46Z cx-3 end EN finished (ws#317 ws#318 merged, EN DONE)
+2026-12-13T21:53:07Z cx-6 start
+2026-12-13T21:53:57Z cx-5 start
+2026-12-13T21:54:04Z cx-2 end unit-lane-u04-interfacing PR 15719
+2026-12-13T21:54:49Z cx-2 end build-opencatalogi nothing buildable; lane done
+2026-12-13T21:56:16Z cx-8 end build-pipelinq finished (#5184 merged; only externally blocked change left)
+2026-12-13T21:56:13Z cx-4 end build-pipelinq finished (#5184 merged; only human a11y audit left)
+2026-12-13T21:58:02Z cx-2 end cov-pw-portaliq stack only, nothing covered; run end (build-stackiq done, PRs stackiq#2715 openregister#15711 #15713 #15719, build-opencatalogi done)
+2026-12-13T21:56:43Z cx-8 run end: PRs openregister#15704 #15708 #15714 #15717 #15720; build-pipelinq done; b1/build-openregister/build-dossiq/or-n1 still waiting; only 50-band left free, not started this late in the run
+2026-12-13T21:57:21Z cx-4 end perf-stackiq-n1 still waiting (main 8d0aac42 off the objects path)
+2026-12-13T21:58:28Z cx-1 end unit-lane-u05-frontend 6 PRs 15706-15721; frontend pick NONE
+2026-12-13T22:00:19Z cx-3 end unit-lane-u02-size-other PR 15723 (269 -> 0 lines >15)
