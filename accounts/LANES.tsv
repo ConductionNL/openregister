@@ -9,7 +9,7 @@ env-keepiq-build	20	app-lanes/prompts/moved/env-keepiq-build.md	LANE=env-keepiq-
 env-integriq-feeds	20	app-lanes/prompts/moved/env-integriq-feeds.md	LANE=env-integriq-feeds
 env-stackiq-build	20	app-lanes/prompts/moved/env-stackiq-build.md	LANE=env-stackiq-build
 WSP	20	app-lanes/prompts/moved/WSP.md	LANE=WSP
-FRK	20	app-lanes/prompts/moved/FRK.md	LANE=FRK
+FRK	10	app-lanes/prompts/moved/FRK.md	LANE=FRK
 EN	20	app-lanes/prompts/moved/EN.md	LANE=EN
 cov-pw-openregister	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister
 cov-pw-dossiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq
