@@ -134,18 +134,29 @@ class ExpiredObjectSweeper {
 			$report    = $this->sweepTable(register: $table['register'], schema: $table['schema'], now: $now, dryRun: $dryRun);
 			$reports[] = $report;
 			if ($dryRun === false) {
-				$this->logger->info(
-					vsprintf(
-						'[ExpiredObjectSweep] %s/%s deleted=%d anonymised=%d archived=%d kept=%d held=%d failed=%d left=%d',
-						array_values($report)
-					),
-					['app' => 'openregister'] + $report
-				);
+				$this->logReport(report: $report);
 			}
 		}
 
 		return $reports;
 	}//end sweep()
+
+	/**
+	 * Write the one log line a schema's run leaves.
+	 *
+	 * @param array{register: string, schema: string, deleted: int, anonymised: int, archived: int, kept: int, held: int, failed: int, left: int} $report The schema's report.
+	 *
+	 * @return void
+	 */
+	private function logReport(array $report): void {
+		$this->logger->info(
+			vsprintf(
+				'[ExpiredObjectSweep] %s/%s deleted=%d anonymised=%d archived=%d kept=%d held=%d failed=%d left=%d',
+				array_values($report)
+			),
+			['app' => 'openregister'] + $report
+		);
+	}//end logReport()
 
 	/**
 	 * Sweep one table.
@@ -158,17 +169,7 @@ class ExpiredObjectSweeper {
 	 * @return array{register: string, schema: string, deleted: int, anonymised: int, archived: int, kept: int, held: int, failed: int, left: int}
 	 */
 	private function sweepTable(Register $register, Schema $schema, DateTimeImmutable $now, bool $dryRun): array {
-		$report      = [
-			'register' => (string)($register->getSlug() ?? $register->getId()),
-			'schema' => (string)($schema->getSlug() ?? $schema->getId()),
-			'deleted' => 0,
-			'anonymised' => 0,
-			'archived' => 0,
-			'kept' => 0,
-			'held' => 0,
-			'failed' => 0,
-			'left' => 0,
-		];
+		$report      = self::emptyReport(register: $register, schema: $schema);
 		$declaration = ExpiryDeclaration::of(schema: $schema);
 		if ($declaration === null) {
 			return $report;
@@ -187,6 +188,22 @@ class ExpiredObjectSweeper {
 	}//end sweepTable()
 
 	/**
+	 * A report for one table with every count at zero.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return array{register: string, schema: string, deleted: int, anonymised: int, archived: int, kept: int, held: int, failed: int, left: int}
+	 */
+	private static function emptyReport(Register $register, Schema $schema): array {
+		$counts = array_fill_keys(['deleted', 'anonymised', 'archived', 'kept', 'held', 'failed', 'left'], 0);
+		return [
+			'register' => (string)($register->getSlug() ?? $register->getId()),
+			'schema' => (string)($schema->getSlug() ?? $schema->getId()),
+		] + $counts;
+	}//end emptyReport()
+
+	/**
 	 * Handle one expired object and say what happened: deleted, anonymised, archived, kept, held or failed.
 	 *
 	 * @param array{0: Register, 1: Schema} $table       The register and schema.
@@ -201,8 +218,7 @@ class ExpiredObjectSweeper {
 			return 'held';
 		}
 
-		$data   = $object->getObject();
-		$action = $declaration->actionFor(data: $data);
+		$action = $declaration->actionFor(data: $object->getObject());
 		if ($dryRun === true) {
 			return self::OUTCOMES[$action];
 		}
@@ -210,18 +226,29 @@ class ExpiredObjectSweeper {
 		try {
 			return $this->apply(table: $table, declaration: $declaration, object: $object, action: $action);
 		} catch (Throwable $error) {
-			$this->logger->error(
-				'[ExpiredObjectSweep] '.$action.' failed for object '.(string)$object->getUuid().': '.$error->getMessage(),
-				['app' => 'openregister', 'exception' => $error]
-			);
+			$this->logFailure(action: $action, object: $object, error: $error);
 			return 'failed';
 		}
 	}//end handle()
 
 	/**
+	 * Log an action that threw on one object.
+	 *
+	 * @param string       $action The action that failed.
+	 * @param ObjectEntity $object The object.
+	 * @param Throwable    $error  What it threw.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $action, ObjectEntity $object, Throwable $error): void {
+		$this->logger->error(
+			'[ExpiredObjectSweep] '.$action.' failed for object '.(string)$object->getUuid().': '.$error->getMessage(),
+			['app' => 'openregister', 'exception' => $error]
+		);
+	}//end logFailure()
+
+	/**
 	 * Delete, anonymise, archive or keep one object and write its audit entry.
-	 * An anonymisation first takes the removed values out of the object's
-	 * earlier audit entries.
 	 *
 	 * @param array{0: Register, 1: Schema} $table       The register and schema.
 	 * @param ExpiryDeclaration             $declaration The schema's expiry.
@@ -229,36 +256,109 @@ class ExpiredObjectSweeper {
 	 * @param string                        $action      One of ExpiryDeclaration::ACTIONS.
 	 *
 	 * @return string deleted, anonymised, archived, kept or failed.
+	 */
+	private function apply(array $table, ExpiryDeclaration $declaration, ObjectEntity $object, string $action): string {
+		return match ($action) {
+			ExpiryDeclaration::ACTION_DELETE => $this->delete(table: $table, object: $object),
+			ExpiryDeclaration::ACTION_ARCHIVE => $this->archive(table: $table, object: $object),
+			ExpiryDeclaration::ACTION_KEEP => $this->keep(table: $table, object: $object),
+			default => $this->anonymise(table: $table, declaration: $declaration, object: $object),
+		};
+	}//end apply()
+
+	/**
+	 * The audit context every action records: the expiry the object had, read before the action clears it.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{expires: string|null}
+	 */
+	private static function auditContext(ObjectEntity $object): array {
+		return ['expires' => $object->getExpires()?->format(DATE_ATOM)];
+	}//end auditContext()
+
+	/**
+	 * Delete one object and audit it.
+	 *
+	 * @param array{0: Register, 1: Schema} $table  The register and schema.
+	 * @param ObjectEntity                  $object The object.
+	 *
+	 * @return string deleted or failed.
+	 */
+	private function delete(array $table, ObjectEntity $object): string {
+		$context = self::auditContext(object: $object);
+		if ($this->store->delete(register: $table[0], schema: $table[1], object: $object) === false) {
+			return 'failed';
+		}
+
+		$this->store->audit(object: $object, action: self::AUDIT_DELETED, context: $context);
+		return 'deleted';
+	}//end delete()
+
+	/**
+	 * Archive one object and audit it.
+	 *
+	 * @param array{0: Register, 1: Schema} $table  The register and schema.
+	 * @param ObjectEntity                  $object The object.
+	 *
+	 * @return string archived.
+	 */
+	private function archive(array $table, ObjectEntity $object): string {
+		$context = self::auditContext(object: $object);
+		$this->store->archive(register: $table[0], schema: $table[1], object: $object, reason: self::ARCHIVE_REASON);
+		$this->store->audit(object: $object, action: self::AUDIT_ARCHIVED, context: $context);
+		return 'archived';
+	}//end archive()
+
+	/**
+	 * Keep one object (its expiry cleared) and audit it.
+	 *
+	 * @param array{0: Register, 1: Schema} $table  The register and schema.
+	 * @param ObjectEntity                  $object The object.
+	 *
+	 * @return string kept.
+	 */
+	private function keep(array $table, ObjectEntity $object): string {
+		$context = self::auditContext(object: $object);
+		$this->store->keep(register: $table[0], schema: $table[1], object: $object);
+		$this->store->audit(object: $object, action: self::AUDIT_KEPT, context: $context);
+		return 'kept';
+	}//end keep()
+
+	/**
+	 * Anonymise one object and audit it. The removed values first leave the
+	 * object's earlier audit entries.
+	 *
+	 * @param array{0: Register, 1: Schema} $table       The register and schema.
+	 * @param ExpiryDeclaration             $declaration The schema's expiry.
+	 * @param ObjectEntity                  $object      The object.
+	 *
+	 * @return string anonymised.
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-anonymisation-takes-the-removed-values-out-of-the-audit-trail-req-exp-004
 	 */
-	private function apply(array $table, ExpiryDeclaration $declaration, ObjectEntity $object, string $action): string {
-		[$register, $schema] = $table;
-		$expires             = $object->getExpires()?->format(DATE_ATOM);
-		if ($action === ExpiryDeclaration::ACTION_DELETE) {
-			if ($this->store->delete(register: $register, schema: $schema, object: $object) === false) {
-				return 'failed';
-			}
-
-			$this->store->audit(object: $object, action: self::AUDIT_DELETED, context: ['expires' => $expires]);
-			return 'deleted';
-		}
-
-		if ($action === ExpiryDeclaration::ACTION_ARCHIVE) {
-			$this->store->archive(register: $register, schema: $schema, object: $object, reason: self::ARCHIVE_REASON);
-			$this->store->audit(object: $object, action: self::AUDIT_ARCHIVED, context: ['expires' => $expires]);
-			return 'archived';
-		}
-
-		if ($action === ExpiryDeclaration::ACTION_KEEP) {
-			$this->store->keep(register: $register, schema: $schema, object: $object);
-			$this->store->audit(object: $object, action: self::AUDIT_KEPT, context: ['expires' => $expires]);
-			return 'kept';
-		}
-
+	private function anonymise(array $table, ExpiryDeclaration $declaration, ObjectEntity $object): string {
+		$context    = self::auditContext(object: $object) + ['kept' => $declaration->keep];
 		$anonymised = $declaration->anonymised(data: $object->getObject());
 		// The trail first: a redaction that fails leaves the object as it was, so the next run takes it again.
-		// The object's own identity is always kept; the act entry names the sweep as the job.
+		$this->redactTrail(declaration: $declaration, object: $object, anonymised: $anonymised);
+		$this->store->anonymise(register: $table[0], schema: $table[1], object: $object, data: $anonymised);
+		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: $context);
+
+		return 'anonymised';
+	}//end anonymise()
+
+	/**
+	 * Take an anonymised object's removed values out of its earlier audit entries.
+	 * The object's own identity is always kept; the act entry names the sweep as the job.
+	 *
+	 * @param ExpiryDeclaration    $declaration The schema's expiry.
+	 * @param ObjectEntity         $object      The object.
+	 * @param array<string, mixed> $anonymised  The object's data after anonymisation.
+	 *
+	 * @return void
+	 */
+	private function redactTrail(ExpiryDeclaration $declaration, ObjectEntity $object, array $anonymised): void {
 		$this->trail->redactTrail(
 			object: $object,
 			profile: self::AUDIT_ANONYMISED,
@@ -266,9 +366,5 @@ class ExpiredObjectSweeper {
 			after: $anonymised,
 			job: self::TRAIL_JOB
 		);
-		$this->store->anonymise(register: $register, schema: $schema, object: $object, data: $anonymised);
-		$this->store->audit(object: $object, action: self::AUDIT_ANONYMISED, context: ['expires' => $expires, 'kept' => $declaration->keep]);
-
-		return 'anonymised';
-	}//end apply()
+	}//end redactTrail()
 }//end class
