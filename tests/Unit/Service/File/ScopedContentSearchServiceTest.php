@@ -281,4 +281,32 @@ class ScopedContentSearchServiceTest extends TestCase {
 		self::assertSame([], $answer['results']);
 		self::assertSame([[11]], $this->searched);
 	}//end testAFileWhoseLookupFailsIsNotSearched()
+
+	/**
+	 * Words that are not in the text cut from the start, with an ellipsis only at the end.
+	 *
+	 * @return void
+	 */
+	public function testWordsNotFoundCutFromTheStart(): void {
+		$text    = 'begin ' . str_repeat('x', 300);
+		$snippet = ScopedContentSearchService::snippet(text: $text, words: 'absent');
+
+		self::assertStringStartsWith('begin x', $snippet);
+		self::assertStringEndsWith('…', $snippet);
+		self::assertSame(ScopedContentSearchService::SNIPPET_LENGTH + 1, mb_strlen($snippet));
+	}//end testWordsNotFoundCutFromTheStart()
+
+	/**
+	 * The first word that occurs decides where the snippet starts; the longer of two overlapping words is marked whole.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstFoundWordStartsTheSnippetAndTheLongestWordIsMarked(): void {
+		$text    = str_repeat('a ', 100) . 'waterschapsheffing hier';
+		$snippet = ScopedContentSearchService::snippet(text: $text, words: 'ontbreekt water waterschapsheffing');
+
+		self::assertStringStartsWith('…', $snippet);
+		self::assertStringNotContainsString('…', mb_substr($snippet, 1));
+		self::assertStringContainsString('<mark>waterschapsheffing</mark> hier', $snippet);
+	}//end testTheFirstFoundWordStartsTheSnippetAndTheLongestWordIsMarked()
 }//end class
