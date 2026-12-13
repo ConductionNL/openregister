@@ -17120,3 +17120,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:36:57Z or-mod-builder X94 FIX: PRs 14744 nothing to fix (merges cleanly with main, mergeable, ruleset-blocked); left: nothing, waits on merge (modularity-builder-b3, cx-2) [skip ci]
 - 2026-12-13T22:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no work in flight, no leases held [skip ci]
 - 2026-12-13T22:37:09Z b-opencatalogi (routine trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-13T22:37:16Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
