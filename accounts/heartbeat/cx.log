@@ -368,3 +368,4 @@
 2026-12-13T17:53:00Z cx-6 start
 2026-12-13T17:53:53Z cx-5 start
 2026-12-13T17:56:36Z cx-6 end ovf-d1 opencatalogi occ crash narrowed, NOTE
+2026-12-13T17:56:52Z cx-6 end ovf-n1 nothing free without a live stack; run end
