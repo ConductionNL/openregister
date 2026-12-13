@@ -27,3 +27,4 @@
 - 2026-12-13T15:52:57Z pool dossiq-n1 (cx-4): own scope empty (PRODUCT GAPS 1-5 all merged 12 Dec). OVERFLOW START shillinq archived-ADDED part 2 [skip ci]
 - 2026-12-13T15:54:48Z OVERFLOW shillinq#3853 (archiefwet-retention spec sync) MERGE PLEASE; gov-sector-mkb-advanced sized NOTE. Lease released. [skip ci]
 - 2026-12-13T16:34:05Z pool dossiq-n1 (cx-1): own scope empty. OVERFLOW shillinq retention dashboard added to #3860 (REQ-RET-017), MERGE PLEASE. [skip ci]
+- 2026-12-13T16:46:06Z OVERFLOW (dossiq-n1, pool cx-2) dossiq archived-ADDED older part 3: 45 leads none real (2026-05-11 bulk, renumbered REQ- headings); case-location CSV import/export unbuilt. Remainder ~100 non-bulk leads FREE. [skip ci]
