@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\OrganisationService
  * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
 final class OrganisationServiceAdminAuthorizationTest extends TestCase {
 
