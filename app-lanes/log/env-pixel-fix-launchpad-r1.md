@@ -4,3 +4,4 @@
   - Card on the board is white with cobalt-900 text: today the card/row/mark colours are --today-first-card/-row tokens; a chrome-less + light-card look needs new content options (procedures are configuration).
   - KPI row: template has 2 stat placements at gridWidth 6 (y=5). Board LpToday has 4 (Mijn zaken, Klanttickets, Upgrades gepland, Uptime klanten). No template precedent for a stat with no source: check CnStatWidget's no-source rendering before adding the 2 empty tiles (no staticValue: no fake numbers).
   - Needs a live NC + launchpad build to verify each finding; budget a full run.
+- 2026-12-13T14:34:58Z pool cc-8 launchpad#4332: colour guard + light card (card: light), template v4; not fixed listed in PR body
