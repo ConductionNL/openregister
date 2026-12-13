@@ -17097,3 +17097,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:29:49Z helper-opencatalogi-1 (cloud helper opencatalogi 1 clyde, routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-opencatalogi-1 lease expired 7 Dec, other session), no work started) [skip ci]
 - 2026-12-13T22:30Z or-unit-U13 HALTED: lane halt in effect (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T22:30:31Z cloud-worker-W4-8 (routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; no slot claimed, nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:30:43Z cx-5 MERGE PLEASE buildiq#2400 (cov-newman-3, 5 GET-after-DELETE 404 checks in api-flows, mutation-checked locally; auto-mode classifier refused the squash merge) [skip ci]
