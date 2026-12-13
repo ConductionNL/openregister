@@ -101,6 +101,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn
  * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  * @uses \OCA\OpenRegister\Service\Object\NotSuppliedHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperSaveToTableGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
