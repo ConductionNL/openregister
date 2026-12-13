@@ -91,3 +91,4 @@
 - 2026-12-13T16:39:47Z OVERFLOW run (pool cx-8): browser findings (sent-quote Add, empty quote send, line title) all landed earlier; pipelinq already pins nextcloud-vue 2.312.0-dev.126, published after #3547 merged (cov-pw-d1 15742 NOTE settled). LAUNCHPAD-FIXES batches 1-22 all leased/worked before. Built OPENREGISTER-FIXES #1904 slice -> openregister#15607 MERGE PLEASE (deny list + inbox due window). #1904 plain 4xx controller literals now all in open PRs; left: 5xx (by design), stream events, getMessage() pass-throughs needing service-level keys. No leases held. [skip ci]
 - 2026-12-13T16:36:15Z ovf-d1 HALTED per APP-LANE-START.md HALT notice (13 Dec); no leases held, no unpushed work. [skip ci]
 - 2026-12-13T16:40:58Z shillinq#3855 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
+- 2026-12-13T16:41:07Z shillinq#3858 and #3859 MERGED (pool cx-6 watch); drop their MERGE PLEASE. All three cx-6 archived-ADDED PRs are in. [skip ci]
