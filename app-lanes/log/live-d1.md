@@ -117,3 +117,4 @@
 - 2026-12-13T15:09:52Z live-d1 (pool cx-6) DOSSIQ-FIXES triage NOTE: most open issues already fixed; 17 unchecked listed. [skip ci]
 - 2026-12-13T15:10:37Z live-d1 (pool cx-6) dossiq triage pass 2 NOTE (#6036-8 #5301 fixed; #5302 sized). [skip ci]
 - 2026-12-13T15:13:09Z live-d1 (pool cx-6) nextcloud-vue#3567 opened (dossiq#5356 board notice dark ground), MERGE PLEASE. run end: decidiq#3012, nextcloud-vue#3567 MERGE PLEASE; dossiq triage NOTEs (#5387 #5302 sized). No leases held. [skip ci]
+- 2026-12-13T15:30:31Z live-d1 (pool cx-7) Fixes-#n sweep for opencatalogi hermiq shillinq filinq thematiq (already swept fleet-wide by cx-4 ovf-d1): only hit opencatalogi#2411 is a false match but a real bug, fixed in PR opencatalogi#3719 (unreachable ui#dashboard GET / route removed, RootRouteTest), MERGE PLEASE (self-merge refused by auto mode). Lease released. [skip ci]
