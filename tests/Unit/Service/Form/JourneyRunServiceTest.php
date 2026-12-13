@@ -56,6 +56,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatItem
  */
 class JourneyRunServiceTest extends TestCase {
 

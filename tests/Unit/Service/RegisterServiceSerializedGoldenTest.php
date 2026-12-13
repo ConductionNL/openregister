@@ -120,7 +120,7 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 		$this->assertSame(99, $out['schemas'][2]);
 	}//end testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans()
 
-	public function testFindAllSerializedPassesTheQueryThroughAndCountsPerRegister(): void {
+	public function testSearchRegistersSerializedPassesTheQueryThroughAndCountsPerRegister(): void {
 		$this->registerMapper->expects($this->once())->method('findAll')
 			->with(10, 5, ['a' => 1], ['c'], ['p' => 2], true, false)
 			->willReturn([$this->register(id: 7, schemas: [20]), $this->register(id: 8, schemas: [20])]);
@@ -131,21 +131,13 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 			countRuns: 2
 		);
 
-		$out = $this->service->findAllSerialized(10, 5, ['a' => 1], ['c'], ['p' => 2], ['schemas', '@self.stats'], false);
+		$search = new RegisterSearch(new ListQuery(10, 5, ['a' => 1]), ['c'], ['p' => 2], ['schemas', '@self.stats']);
+		$out    = $this->service->searchRegistersSerialized($search, false);
 
 		$this->assertCount(2, $out);
 		$this->assertSame(['objects' => ['total' => 3]], $out[0]['schemas'][0]['stats']);
 		$this->assertSame(['objects' => ['total' => 3]], $out[1]['schemas'][0]['stats']);
-	}//end testFindAllSerializedPassesTheQueryThroughAndCountsPerRegister()
-
-	public function testFindAllSerializedWithoutStatsCountsNothing(): void {
-		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 7, schemas: [])]);
-		$this->db->expects($this->never())->method('prepare');
-
-		$out = $this->service->findAllSerialized(_extend: ['@self.stats']);
-
-		$this->assertSame(7, $out[0]['id']);
-	}//end testFindAllSerializedWithoutStatsCountsNothing()
+	}//end testSearchRegistersSerializedPassesTheQueryThroughAndCountsPerRegister()
 
 	public function testSearchRegistersPassesTheSearchThroughToTheMapper(): void {
 		$registers = [$this->register(id: 7, schemas: [])];

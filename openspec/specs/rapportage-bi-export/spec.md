@@ -440,7 +440,7 @@ to reading each schema on its own.
 ### Requirement: The system MUST support API access for external BI tools beyond OData
 For BI tools that do not support OData (or prefer REST/JDBC), the existing REST API MUST support query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
 
-#### Scenario: Full data sync with cursor pagination
+#### Scenario: Full data sync with cursor pagination beyond OData
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external ETL tool needs to sync all 50,000 `meldingen` objects
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000&_cursor=<last_uuid>` repeatedly
@@ -448,14 +448,14 @@ For BI tools that do not support OData (or prefer REST/JDBC), the existing REST 
 - **AND** the response MUST include `_nextCursor` for the next page
 - **AND** the full sync MUST complete without missing or duplicating objects
 
-#### Scenario: Incremental sync with If-Modified-Since
+#### Scenario: Incremental sync with If-Modified-Since beyond OData
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an ETL tool last synced at 2026-03-18T00:00:00Z
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000` with header `If-Modified-Since: 2026-03-18T00:00:00Z`
 - **THEN** the response MUST include only objects created or updated after the specified timestamp
 - **AND** deleted objects MUST be indicated with `_includeDeleted=true` parameter support
 
-#### Scenario: JSONL format for streaming to data pipelines
+#### Scenario: JSONL format for streaming beyond OData
 - **GIVEN** a data pipeline tool requests `GET /api/objects/{register}/{schema}?_format=jsonl&_limit=999999`
 - **WHEN** the response is generated
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
