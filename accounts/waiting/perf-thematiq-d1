@@ -1,1 +1,1 @@
-2026-12-13T16:52:20Z (re-checked by cx-4) still waits: bench run 49118020588 found no measurable GET endpoint for thematiq; needs a data-bearing GET or seeded scenario on the checker side (runner code is not ours to change); all 16 lane PRs merged
+2026-12-13T16:52:43Z bench answer on thematiq's scenario endpoint (queue NOTE 2026-12-13T16:52:43Z: token-sets or shell-tokens; assistant-mark/bell-count 404 needs the runner's exact request)
