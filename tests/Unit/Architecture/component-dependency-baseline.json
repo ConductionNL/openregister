@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "19e2d1f95b24",
+ "generated_on": "ec0f4495d94d",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -1144,7 +1144,6 @@
   "lib/Service/ExampleSet/ExampleSetFiles.php -> lib/Service/ObjectFilesInterface.php",
   "lib/Service/ExampleSet/ExampleSetGrants.php -> lib/Service/Rbac/GrantRequest.php",
   "lib/Service/ExampleSet/ExampleSetGrants.php -> lib/Service/Rbac/GrantTerms.php",
-  "lib/Service/ExampleSet/ExampleSetGrants.php -> lib/Service/Rbac/ObjectSharingService.php",
   "lib/Service/ExampleSet/ExampleSetInstaller.php -> lib/Service/CauseFrame.php",
   "lib/Service/ExampleSet/ExampleSetInstaller.php -> lib/Service/WriteCause.php",
   "lib/Service/ExampleSet/ExampleSetInstance.php -> lib/Db/Organisation.php",
@@ -1404,8 +1403,6 @@
   "lib/Service/Settings/ConfigurationSettingsSupport.php -> lib/Service/Audit/SecuritySettingAnnouncer.php",
   "lib/Service/Settings/ObjectRetentionHandler.php -> lib/Service/Settings/ArchivalSettingsReaderInterface.php",
   "lib/Service/Settings/OwnSettingsChangeRecorder.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
-  "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/AccentFoldingSetting.php",
-  "lib/Service/Settings/SearchBackendHandler.php -> lib/Db/MagicMapper/MagicUnaccentProbe.php",
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Audit/SecuritySettingAnnouncer.php",
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Audit/SecuritySettingRegistry.php",
   "lib/Service/Settings/SettingsAuditTrail.php -> lib/Service/Rbac/SettingsChangeAuditor.php",
