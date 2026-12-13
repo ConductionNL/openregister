@@ -16684,4 +16684,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:21:21Z MERGE PLEASE ConductionNL/keepiq#2212 (integriq-n1 overflow, pool cc-7; base main; l10n only; squash title 'l10n(lv): translate the client handover and rotation request strings (#2212) [skip ci]'): 243 lv values for #2165/#2186 strings (+ the SIEM HEC URL label), lv.js regenerated, test:l10n + check:l10n-js green. [skip ci]
 - 2026-12-13T20:20:09Z helper-portaliq-1 (cloud helper portaliq 1 clyde, routine trig_01FyiCJmGWR4TmU8q1iS9CNw) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:20:43Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-13T20:21Z or-mod-lander HALTED (wave5/LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T20:21:17Z or-unit-U05 frontend: PR 15657 files src/modals/webhook/webhookDefaults.js js size >15 lines in the file 16 -> 0 [skip ci]
