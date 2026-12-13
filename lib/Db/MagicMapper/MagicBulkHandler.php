@@ -215,25 +215,7 @@ class MagicBulkHandler {
 	 */
 	private function metadataColumns(array $object, RegisterSchema $table, string $now): array {
 		$selfData = $object['@self'] ?? $object;
-
-		// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
-		// MUST already have been stamped with authoritative values by SaveObjects::
-		// prepareSingleSchemaObject() (the first strip layer).  This second strip
-		// ensures that any future code path that calls prepareObjectsForDynamicTable()
-		// directly (e.g. ImportService) cannot slip client-supplied values through.
-		// We do NOT fall back to $object['owner'] / $object['organisation'] here because
-		// those keys come from raw client JSON and must not be trusted.
-		$row = [
-			'_uuid'         => $selfData['uuid'] ?? $selfData['id'] ?? $object['id'] ?? Uuid::v4()->toRfc4122(),
-			'_register'     => $table->register->getId(),
-			'_schema'       => $table->schema->getId(),
-			'_owner'        => $selfData['owner'] ?? null,
-			'_organisation' => $selfData['organisation'] ?? null,
-			// MySQL-compatible format (Y-m-d H:i:s).
-			'_created'      => $this->formatDateTimeForDatabase(value: ($selfData['created'] ?? $object['created'] ?? $now), default: $now),
-			'_updated'      => $now,
-		];
-		$row = $this->withExpiry(prepared: $row, object: $object);
+		$row = $this->withExpiry(prepared: $this->identityColumns(object: $object, table: $table, now: $now), object: $object);
 		$row = array_merge(
 			$row,
 			$this->displayColumns(object: $object, managedSlug: MagicBulkUpsertSql::hasManagedSlugs(schema: $table->schema))
@@ -246,6 +228,37 @@ class MagicBulkHandler {
 		// Relations: the scanned UUIDs/URLs of the object data.
 		return $this->withRelations(prepared: $row, relations: ($selfData['relations'] ?? $object['relations'] ?? null));
 	}//end metadataColumns()
+
+	/**
+	 * The identity, ownership and clock columns of one prepared row.
+	 *
+	 * @param array<string, mixed> $object The raw object payload.
+	 * @param RegisterSchema       $table  The register and schema the row belongs to.
+	 * @param string               $now    The batch clock, as `Y-m-d H:i:s`.
+	 *
+	 * @return array<string, mixed> The columns `_uuid` to `_updated`.
+	 */
+	private function identityColumns(array $object, RegisterSchema $table, string $now): array {
+		$selfData = $object['@self'] ?? $object;
+
+		// SECURITY (wave-11 SB2 — defense-in-depth layer 2): _owner and _organisation
+		// MUST already have been stamped with authoritative values by SaveObjects::
+		// prepareSingleSchemaObject() (the first strip layer).  This second strip
+		// ensures that any future code path that calls prepareObjectsForDynamicTable()
+		// directly (e.g. ImportService) cannot slip client-supplied values through.
+		// We do NOT fall back to $object['owner'] / $object['organisation'] here because
+		// those keys come from raw client JSON and must not be trusted.
+		return [
+			'_uuid'         => $selfData['uuid'] ?? $selfData['id'] ?? $object['id'] ?? Uuid::v4()->toRfc4122(),
+			'_register'     => $table->register->getId(),
+			'_schema'       => $table->schema->getId(),
+			'_owner'        => $selfData['owner'] ?? null,
+			'_organisation' => $selfData['organisation'] ?? null,
+			// MySQL-compatible format (Y-m-d H:i:s).
+			'_created'      => $this->formatDateTimeForDatabase(value: ($selfData['created'] ?? $object['created'] ?? $now), default: $now),
+			'_updated'      => $now,
+		];
+	}//end identityColumns()
 
 	/**
 	 * The property columns of one prepared row: every object property, under its snake_case column.
@@ -1054,19 +1067,8 @@ class MagicBulkHandler {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
 	 */
 	private function upsertSql(MagicUpsertChunkRun $run, string $valuesClause): string {
-		$sql = "INSERT INTO `{$run->fullTableName}` ({$run->quotedColumnList()}) VALUES " . $valuesClause;
-		$sql .= ' ON DUPLICATE KEY UPDATE ';
-		if ($run->isPostgres === true) {
-			$sql = "INSERT INTO \"{$run->fullTableName}\" ({$run->quotedColumnList()}) VALUES " . $valuesClause;
-			$sql .= ' ON CONFLICT (_uuid) DO UPDATE SET ';
-		}
-
-		$changed = MagicBulkUpsertSql::changedPredicate(
-			columns: array_values(array_diff($run->columns, ['_updated', ...self::COLUMNS_KEPT_ON_UPDATE])),
-			isPostgres: $run->isPostgres,
-			fullTableName: $run->fullTableName,
-			freezeSlug: ($this->managedSlugTables[$run->tableName] ?? false)
-		);
+		$sql = $this->upsertHead(run: $run, valuesClause: $valuesClause);
+		$changed = $this->changedPredicate(run: $run);
 		$sql .= implode(', ', $this->buildUpsertUpdateClauses(run: $run, changed: $changed));
 		if ($run->isPostgres === true && $changed !== '') {
 			// An identical row is not rewritten, so it keeps its `_updated` and reads back as unchanged.
@@ -1075,6 +1077,42 @@ class MagicBulkHandler {
 
 		return $sql;
 	}//end upsertSql()
+
+	/**
+	 * The INSERT half of the upsert, up to the update clauses, in the dialect of the database.
+	 *
+	 * @param MagicUpsertChunkRun $run          The chunk being upserted.
+	 * @param string              $valuesClause The VALUES rows of the chunk.
+	 *
+	 * @return string The statement head.
+	 */
+	private function upsertHead(MagicUpsertChunkRun $run, string $valuesClause): string {
+		if ($run->isPostgres === true) {
+			return "INSERT INTO \"{$run->fullTableName}\" ({$run->quotedColumnList()}) VALUES " . $valuesClause
+				.' ON CONFLICT (_uuid) DO UPDATE SET ';
+		}
+
+		return "INSERT INTO `{$run->fullTableName}` ({$run->quotedColumnList()}) VALUES " . $valuesClause
+			.' ON DUPLICATE KEY UPDATE ';
+	}//end upsertHead()
+
+	/**
+	 * The predicate that tells a changed row from an identical one.
+	 *
+	 * @param MagicUpsertChunkRun $run The chunk being upserted.
+	 *
+	 * @return string The predicate, or '' when there is nothing to compare.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
+	 */
+	private function changedPredicate(MagicUpsertChunkRun $run): string {
+		return MagicBulkUpsertSql::changedPredicate(
+			columns: array_values(array_diff($run->columns, ['_updated', ...self::COLUMNS_KEPT_ON_UPDATE])),
+			isPostgres: $run->isPostgres,
+			fullTableName: $run->fullTableName,
+			freezeSlug: ($this->managedSlugTables[$run->tableName] ?? false)
+		);
+	}//end changedPredicate()
 
 	/**
 	 * The SET clauses of the upsert's update half.
@@ -1093,7 +1131,6 @@ class MagicBulkHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
 	private function buildUpsertUpdateClauses(MagicUpsertChunkRun $run, string $changed=''): array {
-		$freezeSlug = ($this->managedSlugTables[$run->tableName] ?? false);
 		$updateClauses = [];
 		if ($run->isPostgres === false && in_array('_updated', $run->columns, true) === true) {
 			// First, so it compares against the stored values before they are overwritten.
@@ -1101,22 +1138,49 @@ class MagicBulkHandler {
 		}
 
 		foreach ($run->columns as $column) {
-			if (in_array($column, self::COLUMNS_KEPT_ON_UPDATE, true) === true) {
-				continue;
+			if ($this->isUpdatedOnConflict(run: $run, column: $column) === true) {
+				$updateClauses[] = $this->updateClauseFor(run: $run, column: $column);
 			}
-
-			if ($column === '_updated' && $run->isPostgres === false) {
-				continue;
-			}
-
-			$updateClauses[] = match ($column === '_slug' && $freezeSlug === true) {
-				true => MagicBulkUpsertSql::frozenSlugClause(isPostgres: $run->isPostgres, fullTableName: $run->fullTableName),
-				false => MagicBulkUpsertSql::updateClause(column: $column, isPostgres: $run->isPostgres),
-			};
 		}
 
 		return $updateClauses;
 	}//end buildUpsertUpdateClauses()
+
+	/**
+	 * Whether the update half sets this column: never a column kept on update,
+	 * and `_updated` only on PostgreSQL (MySQL stamps it through the touch clause).
+	 *
+	 * @param MagicUpsertChunkRun $run    The chunk being upserted.
+	 * @param string              $column The column.
+	 *
+	 * @return bool True when the column gets a SET clause.
+	 */
+	private function isUpdatedOnConflict(MagicUpsertChunkRun $run, string $column): bool {
+		if (in_array($column, self::COLUMNS_KEPT_ON_UPDATE, true) === true) {
+			return false;
+		}
+
+		return ($column !== '_updated' || $run->isPostgres === true);
+	}//end isUpdatedOnConflict()
+
+	/**
+	 * The SET clause of one column; a managed slug stays frozen.
+	 *
+	 * @param MagicUpsertChunkRun $run    The chunk being upserted.
+	 * @param string              $column The column.
+	 *
+	 * @return string The clause.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicBulkUpsertSql is a stateless helper of pure functions.
+	 */
+	private function updateClauseFor(MagicUpsertChunkRun $run, string $column): string {
+		$freezeSlug = ($this->managedSlugTables[$run->tableName] ?? false);
+
+		return match ($column === '_slug' && $freezeSlug === true) {
+			true => MagicBulkUpsertSql::frozenSlugClause(isPostgres: $run->isPostgres, fullTableName: $run->fullTableName),
+			false => MagicBulkUpsertSql::updateClause(column: $column, isPostgres: $run->isPostgres),
+		};
+	}//end updateClauseFor()
 
 	/**
 	 * Read the written rows back and classify each one.
@@ -1153,21 +1217,34 @@ class MagicBulkHandler {
 	 * @return void
 	 */
 	private function logClassification(MagicUpsertChunkRun $run, array $completeObjects): void {
-		$counts = array_count_values(array_column($completeObjects, 'object_status'));
 		$this->sql->logger->info(
 			message: '[MagicBulkHandler] Classification complete (using pre-upsert UUID check)',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'chunk' => $run->chunkNumber,
-				'uuids_requested' => count($run->uuids),
-				'objects_returned' => count($completeObjects),
-				'created' => $counts['created'] ?? 0,
-				'updated' => $counts['updated'] ?? 0,
-				'unchanged' => $counts['unchanged'] ?? 0,
-			]
+			context: $this->classificationContext(run: $run, completeObjects: $completeObjects)
 		);
 	}//end logClassification()
+
+	/**
+	 * The log context of a chunk's classification: what was asked, returned and how it was classified.
+	 *
+	 * @param MagicUpsertChunkRun $run             The chunk run.
+	 * @param array               $completeObjects The classified rows.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private function classificationContext(MagicUpsertChunkRun $run, array $completeObjects): array {
+		$counts = array_count_values(array_column($completeObjects, 'object_status'));
+
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'chunk' => $run->chunkNumber,
+			'uuids_requested' => count($run->uuids),
+			'objects_returned' => count($completeObjects),
+			'created' => $counts['created'] ?? 0,
+			'updated' => $counts['updated'] ?? 0,
+			'unchanged' => $counts['unchanged'] ?? 0,
+		];
+	}//end classificationContext()
 
 	/**
 	 * Get list of columns that exist in a table
@@ -1190,13 +1267,25 @@ class MagicBulkHandler {
 
 			return $columns;
 		} catch (\Exception $e) {
-			$this->sql->logger->error(
-				message: '[MagicBulkHandler] Failed to get table columns',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'error' => $e->getMessage()]
-			);
-			return [];
+			return $this->noTableColumns(tableName: $tableName, error: $e);
 		}
 	}//end getTableColumns()
+
+	/**
+	 * Log a failed column read and answer no columns.
+	 *
+	 * @param string     $tableName The table name.
+	 * @param \Exception $error     Why the read failed.
+	 *
+	 * @return array<int, mixed> An empty list.
+	 */
+	private function noTableColumns(string $tableName, \Exception $error): array {
+		$this->sql->logger->error(
+			message: '[MagicBulkHandler] Failed to get table columns',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'error' => $error->getMessage()]
+		);
+		return [];
+	}//end noTableColumns()
 
 	/**
 	 * Read the column names of a table from the database catalogue.
