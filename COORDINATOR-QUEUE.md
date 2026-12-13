@@ -16767,3 +16767,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:39:47Z b-integriq (cloud builder integriq clyde, routine trig_01Wkc2UKsesYTz4iFAkdJhSw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:39:41Z b-opencatalogi (cloud builder opencatalogi clyde, routine trig_01CNxwbatbzFt5j6cxJgqz5n) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:38:50Z helper-larpinq-1 (cloud helper larpinq H=1, routine trig_01Rx3685keZzHR1yn762gYMo) HALTED: no WORKER= in prompt, nothing unpushed, no leases held, no new work started [skip ci]
+- 2026-12-13T20:40:25Z or-unit-U01 size-service: PR 15673 files AuditSealBacklogService AuditTombstoneLedger php size>15 16.387% -> 16.350% (153 unit lines >15 -> 0) [skip ci]
