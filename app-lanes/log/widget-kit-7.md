@@ -75,3 +75,4 @@
 - 2026-12-13T08:34:22Z coordinator merged nextcloud-vue#3549 (header object-op acts on the detail page record). NEXT: pipelinq quote Delete manifest entries after the next -dev (NOTE FREE in queue)
 - 2026-12-13T08:47:04Z run start (dany, lease app-widget-kit-7). WIDGET-KIT still DONE; all earlier MERGE PLEASE merged (coordinator-d1 08:29Z). OVERFLOW run start. TAKEN cov-pw-d3 04:53:45Z NOTE dialog.css footer margin (lease overflow-nextcloud-vue-dialog-actions-margin)
 - 2026-12-13T08:49:18Z OVERFLOW nextcloud-vue#3558 opened (MERGE PLEASE): board dialog footer flush under body (dialog.css override 0,4,0); jest red->green, tests/css green. Not live
+- 2026-12-13T08:55:50Z OVERFLOW portaliq#4474 opened (MERGE PLEASE, own merge refused): nextcloud-vue dev.126 bump, build green, not live. pipelinq quote Delete NOTE closed (already on main via #5155)
