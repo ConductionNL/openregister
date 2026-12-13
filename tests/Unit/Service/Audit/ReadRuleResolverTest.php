@@ -63,6 +63,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
  */
 class ReadRuleResolverTest extends TestCase {
 

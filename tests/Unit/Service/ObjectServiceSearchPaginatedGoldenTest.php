@@ -110,6 +110,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 

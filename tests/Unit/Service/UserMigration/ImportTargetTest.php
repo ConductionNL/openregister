@@ -31,6 +31,7 @@ use RuntimeException;
  * Pins ImportTarget::store: stored, refused with a reason, or not stored when the store throws.
  *
  * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
+ * @uses \OCA\OpenRegister\Service\UserMigration\ImportReport
  */
 final class ImportTargetTest extends TestCase {
 
