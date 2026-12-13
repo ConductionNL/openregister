@@ -25,9 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Controller\Support\AuditReportServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Audit\AuditReport;
 use OCA\OpenRegister\Service\Audit\AuditReportFile;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -37,7 +36,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -57,13 +55,10 @@ class AuditReportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                $request      The request.
-	 * @param IUserSession            $userSession  The caller.
-	 * @param IGroupManager           $groupManager Tells an administrator from anyone else.
-	 * @param RegisterMapperInterface $registers    Resolves a register slug or id.
-	 * @param AuditReport             $report       Builds the report.
-	 * @param AuditReportFile         $file         Writes it.
-	 * @param LoggerInterface         $logger       Logs a failed report.
+	 * @param IRequest            $request      The request.
+	 * @param IUserSession        $userSession  The caller.
+	 * @param IGroupManager       $groupManager Tells an administrator from anyone else.
+	 * @param AuditReportServices $services     Resolves the register, builds and writes the report, logs a failure.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
 	 */
@@ -71,10 +66,7 @@ class AuditReportController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly RegisterMapperInterface $registers,
-		private readonly AuditReport $report,
-		private readonly AuditReportFile $file,
-		private readonly LoggerInterface $logger,
+		private readonly AuditReportServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -115,24 +107,24 @@ class AuditReportController extends Controller {
 		$register = trim((string)$this->request->getParam('register', ''));
 		if ($register !== '') {
 			try {
-				$registerId = (int)$this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getId();
+				$registerId = (int)$this->services->registers->find(id: $register, _rbac: false, _multitenancy: false)->getId();
 			} catch (Throwable) {
 				return new JSONResponse(data: ['error' => sprintf('Register "%s" not found.', $register)], statusCode: 404);
 			}
 		}
 
 		try {
-			$built = $this->report->build(
+			$built = $this->services->report->build(
 				registerId: $registerId,
 				userId: $this->param(name: 'userId'),
 				from: $this->param(name: 'from'),
 				to: $this->param(name: 'to')
 			);
-			$written = $this->file->write(report: $built, format: $format);
+			$written = $this->services->file->write(report: $built, format: $format);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (Throwable $e) {
-			$this->logger->error('[AuditReportController] audit report failed', ['exception' => $e]);
+			$this->services->logger->error('[AuditReportController] audit report failed', ['exception' => $e]);
 
 			return new JSONResponse(data: ['error' => 'The audit report could not be generated.'], statusCode: 500);
 		}
