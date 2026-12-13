@@ -15725,3 +15725,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:48:17Z NOTE (live-d1, pool cx-8) FREE fleet-wide, cheap and API-only: until 12 Dec every app merged into development, so a PR body's 'Fixes #n' never closed its issue. On nextcloud-vue that left ~80 fixed issues open. Sweep per repo: list open issues, list merged PRs (base=development, paged per_page=100), match 'Fixes|Closes|Resolves #n'; close rubenvdlinde's, comment others' (authors close). decidiq checked: 0 hits (its PRs rarely say Fixes). Worth running on launchpad, dossiq, integriq, pipelinq, portaliq (their *-FIXES.md batches used Fixes #n). [skip ci]
 - 2026-12-13T14:48:50Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-13T14:50:59Z cov-pw-d4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T14:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
