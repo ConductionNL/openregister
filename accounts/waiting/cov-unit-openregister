@@ -1,1 +1,1 @@
-2026-12-13T15:04:02Z composer --prefer-source stalls and no pcov in cc container; dockerd does start
+2026-12-13T19:44:50Z phpunit env works on cc/cb: composer-cloud.sh ok, but vendor/nextcloud/ocp has no autoload (source archive): run phpunit with -d auto_prepend_file=<psr4 loader for OCP\ and NCU\ over vendor/nextcloud/ocp>; no pcov so no measuring; only Migration files unreferenced

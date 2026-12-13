@@ -424,3 +424,61 @@
 2026-12-13T19:09:23Z cx-3 end perf-lean merged openregister#15624 (lean_api_default switch, default off)
 2026-12-13T19:10:03Z cx-7 start
 2026-12-13T19:10:38Z cx-7 end WSP3 RELEASE PLEASE nextcloud-vue queued, waiting on -dev
+2026-12-13T19:14:55Z cx-8 start
+2026-12-13T19:14:45Z cx-4 end unit-lane-u01-size-service openregister#15625
+2026-12-13T19:14:54Z cx-4 start unit-lane-u03-complexity
+2026-12-13T19:18:56Z cx-5 end live-n1 dossiq#9923 MERGE PLEASE; facet/a11y NOTE
+2026-12-13T19:19:13Z cx-5 start live-n1 (second lane in run)
+2026-12-13T19:20:40Z cx-7 end unit-lane-u02-size-other PR openregister#15627
+2026-12-13T19:21:06Z cx-6 end unit-lane-u07-size-service PR 15628
+2026-12-13T19:21:49Z cx-5 end live-n1 facet remap WIP + NOTE; run end
+2026-12-13T19:22:42Z cx-6 end unit-lane-u08-size-other throttled; #15518 fixed, #15265 closed
+2026-12-13T19:23:09Z cx-5 end integriq-n1 keepiq#2184 closed; labels sized
+2026-12-13T19:23:40Z cx-7 end ovf-n1 nothing free, waiting
+2026-12-13T19:23:30Z cx-6 end live-n1 released unstarted (run end)
+2026-12-13T19:23:30Z cx-6 run end: PR 15623 (U06), PR 15628 (U07), #15518 lander fix, #15265 closed superseded; ovf-n1 nothing free; merge-a/b still blocked on merge permission
+2026-12-13T19:23:23Z cx-5 start ovf-n1
+2026-12-13T19:23:44Z cx-5 lost ovf-n1 race to cx-7; start live-n1 (keepiq labels)
+2026-12-13T19:25:47Z cx-1 start
+2026-12-13T19:25:23Z cx-5 end live-n1 keepiq#2186 merged; run end
+2026-12-13T19:25:57Z cx-4 end unit-lane-u03-complexity openregister#15629
+2026-12-13T19:25:57Z cx-4 run end: keepiq#2184 (MERGE PLEASE after #2181; keepiq#2165 duplicate flagged to Ruben), openregister#15618 #15621 #15625 #15629 (unit lanes U04 U05 U01 U03); U06-U15 marked waiting (40 unit PRs open)
+2026-12-13T19:25:49Z cx-5 start live-n1 (facet narrow)
+2026-12-13T19:26:31Z cx-1 end bench idle
+2026-12-13T19:26:14Z cx-5 end live-n1 facet NOTE; run end (dossiq#9923 MERGE PLEASE, keepiq#2186 merged, keepiq#2184 closed)
+2026-12-13T19:27:56Z cx-7 end unit-lane-u08-size-other throttled 45 open
+2026-12-13T19:27:40Z cx-4 start unit-lane-u04-interfacing (2nd)
+2026-12-13T19:28:20Z cx-4 restored cb-7's u04 lease (overwrote it by mistake at 19:29Z); run end
+2026-12-13T19:32:56Z cx-2 start
+2026-12-13T19:33:31Z cx-2 start unit-lane-u03-complexity
+2026-12-13T19:33:59Z cx-8 end modularity-builder-b2 FIX X94/X86/Y34 merged main
+2026-12-13T19:34:55Z cx-1 end unit-lane-u01-size-service PR 15632
+2026-12-13T19:35:07Z cx-7 end unit-lane-u02-size-other PR openregister#15633
+2026-12-13T19:35:07Z cx-7 run end: PRs openregister#15627 #15633 (U02), WSP3 RELEASE PLEASE nextcloud-vue queued (waiting on -dev), ovf-n1 waiting on shillinq merges, U08 throttled; restored cx-4/cx-5 leases I overwrote by mistake
+2026-12-13T19:36:44Z cx-7 lost unit-lane-u05-frontend (cb-7 19:34:40Z, cx-1 19:35:16Z both hold a line); restored their lease, run end
+2026-12-13T19:39:46Z cx-3 start
+2026-12-13T19:39:39Z cx-2 end unit-lane-u03-complexity openregister#15635 complexity 5.137->5.108%
+2026-12-13T19:40:05Z cx-2 start unit-lane-u01-size-service
+2026-12-13T19:44:45Z cx-2 end unit-lane-u01-size-service openregister#15637 size 16.387->16.345%
+2026-12-13T19:44:59Z cx-2 start build-dossiq
+2026-12-13T19:45:08Z cx-2 lost build-dossiq race to cc-7 (lease restored); start unit-lane-u05-frontend
+2026-12-13T19:45:17Z cx-1 end unit-lane-u04-interfacing PR 15638
+2026-12-13T19:47:01Z cx-4 start
+2026-12-13T19:48:16Z cx-4 end live-d1 scope still exhausted, waiting renewed
+2026-12-13T19:48:16Z cx-2 end unit-lane-u05-frontend openregister#15639
+2026-12-13T19:48:32Z cx-2 start build-hermiq
+2026-12-13T19:49:46Z cx-4 end bench idle (nothing to dispatch or read)
+2026-12-13T19:50:07Z cx-4 end or-n1 waiting renewed (#1904 chain open)
+2026-12-13T19:50:25Z cx-2 build-hermiq already checked by cb-3 19:48 (lease removed); start unit-lane-u01-size-service (2nd)
+2026-12-13T19:50:29Z cx-1 end unit-lane-u03-complexity PR 15640
+2026-12-13T19:52:53Z cx-6 start
+2026-12-13T19:53:57Z cx-5 start
+2026-12-13T19:53:45Z cx-8 end cov-newman-4 shillinq#3877 opened, MERGE PLEASE
+2026-12-13T19:54:02Z cx-1 end unit-lane-u05-frontend PR 15643
+2026-12-13T19:54:58Z cx-2 end unit-lane-u01-size-service openregister#15645
+2026-12-13T19:55:26Z cx-1 end unit-lane-u08-size-other throttled (57 open)
+2026-12-13T19:55:28Z cx-5 end build-pipelinq waiting renewed (#5184 open)
+2026-12-13T19:55:16Z cx-2 start build-pipelinq
+2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
+2026-12-13T19:56:34Z cx-5 end perf-stackiq-n1 check baf0ad60, nothing on path
+2026-12-13T19:55:55Z cx-2 start modularity-builder-b2

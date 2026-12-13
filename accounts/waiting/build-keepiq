@@ -1,1 +1,1 @@
-2026-12-13T19:04:03Z cc-5 waiting for keepiq#2176 #2177 #2178 #2183 to merge (all open, merge state blocked); remaining items need decisions/schema (see log)
+2026-12-13T19:50:39Z keepiq remainder blocked on integriq/portaliq/pipelinq changes (cc-3 19:49Z, cc-7 19:44Z MERGE PLEASE batch pending)
