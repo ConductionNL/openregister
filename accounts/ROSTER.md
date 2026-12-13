@@ -23,3 +23,9 @@ The laptop runs the setup of each worker headless after its reset (systemd user 
 - Workers run 8 pool routines each, named `pool <short>-<n>` (n = 1..8).
 - Health: every worker run appends a heartbeat to accounts/heartbeat/<short>.log. The coordinator marks an account OUT when its last heartbeat is older than 2 hours, with its expected return (the reset above), and BACK when heartbeats resume. Its lanes need no action: their leases expire after 75 minutes and other accounts' workers take them over.
 - A new session on any account reads this file first. Only the coordinator account creates coordinator routines; a worker account only creates `pool` routines.
+
+## How any session delegates work (binding for every session, 13 Dec 2026)
+- Code, tests, measuring, merging lanes: never as local agents and never as new routines. Write a prompt file (`app-lanes/prompts/<lane>.md`, self-contained, ends by saying when the lane is finished) and add ONE row to `accounts/LANES.tsv` (lane, priority, prompt, args). The pool picks it up within the hour on whichever account has tokens.
+- A one-off task is a lane too: its prompt says "when done, say finished", and the worker creates `accounts/done/<lane>`.
+- Local work is only for what needs this laptop (the local Nextcloud, the Windows folders, upstream submissions by Ruben).
+- Routines are created only by account setup (pool workers) and by the coordinator account (coordinator, merge, departed-prs).
