@@ -63,6 +63,9 @@ class ConfigurationSeedController extends Controller {
 	 * @return JSONResponse The set, what was staged, and what was skipped.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		$name = trim((string)($this->request->getParam(key: 'name') ?? ''));
@@ -93,6 +96,9 @@ class ConfigurationSeedController extends Controller {
 	 * @return JSONResponse 201 with the set, what was staged and what was skipped; 404 for an unknown provider.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function createFor(string $provider): JSONResponse {
 		$name = trim((string)($this->request->getParam(key: 'name') ?? ''));

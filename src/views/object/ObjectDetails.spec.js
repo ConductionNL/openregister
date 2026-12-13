@@ -116,6 +116,8 @@ function page(overrides = {}) {
 	}
 	ctx.saveTranslations = (result) => methods.saveTranslations.call(ctx, result)
 	ctx.allLanguagesOf = (target) => methods.allLanguagesOf.call(ctx, target)
+	ctx.translatedRecord = (target, result) => methods.translatedRecord.call(ctx, target, result)
+	ctx.saveLiveRecord = (target, record) => methods.saveLiveRecord.call(ctx, target, record)
 	return ctx
 }
 

@@ -85,10 +85,12 @@ class AnnotationNotificationListenerTest extends TestCase {
 					$this->assertSame(AnnotationNotificationDispatchJob::class, $jobClass);
 					$this->assertSame('obj-1', $entry['uuid']);
 					$this->assertSame('created', $entry['trigger']);
+					// The data as the create left it, so a later update cannot change the recipients.
+					$this->assertSame(['id' => 'obj-1', 'assignee' => null], $entry['data']);
 				}
 			);
 
-		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject()));
+		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject(['assignee' => null])));
 	}
 
 	public function testUpdatedEventCapturesThePreUpdateSnapshot(): void {
