@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
@@ -5110,7 +5111,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$identifier     = $find->identifier;
 		$includeDeleted = $find->includeDeleted;
 
-		$this->ensureTableWhenMagicEnabled(register: $register, schema: $schema);
+		// A schema without a table yet (no object written) holds nothing. Asking PostgreSQL anyway
+		// fails with 42P01, and inside a caller's transaction that aborts every later statement (25P02).
+		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
+			throw new DoesNotExistException('Object not found: the register+schema table does not exist yet');
+		}
 
 		$lookup = (new MagicObjectLookup(register: $register, schema: $schema))->lookingFor(
 			identifier: $identifier,
@@ -11624,9 +11629,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		return new DeferredChangeEvents(
 			deferral: new ObjectEventDeferral(appConfig: $this->appConfig, request: $this->currentRequest()),
 			snapshots: new DeferredEventSnapshots(db: $this->db),
-			jobList: $jobList,
-			userSession: $this->userSession,
-			logger: $this->logger
+			queue: new DeferredEventQueue(jobList: $jobList, userSession: $this->userSession, logger: $this->logger)
 		);
 	}//end deferredChangeEvents()
 

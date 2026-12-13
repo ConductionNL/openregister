@@ -93,15 +93,8 @@ final class AggregateReportPeriods {
 			return $groups;
 		}
 
-		$byKey = [];
-		foreach ($groups as $group) {
-			$byKey[(string)($group['key'] ?? '')] = $group;
-		}
-
-		$empty = null;
-		if ($metric === AggregationQuery::METRIC_COUNT || $metric === 'sum') {
-			$empty = 0;
-		}
+		$byKey = self::byKey(groups: $groups);
+		$empty = self::emptyValue(metric: $metric);
 
 		$filled = [];
 		foreach ($starts as $start) {
@@ -111,11 +104,7 @@ final class AggregateReportPeriods {
 
 		// A bucket the runner returned outside the computed starts (a
 		// backend that labels differently) is kept, never dropped.
-		foreach ($byKey as $group) {
-			$filled[] = $group;
-		}
-
-		return $filled;
+		return array_merge($filled, array_values($byKey));
 	}//end fillGaps()
 
 	/**
@@ -164,29 +153,7 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function createdRange(string $from, string $to): array {
-		$range = [];
-		if ($from !== '') {
-			if (self::parse(value: $from) === null) {
-				throw new InvalidArgumentException('`from` MUST be an ISO-8601 date or datetime');
-			}
-
-			$range['gte'] = $from;
-		}
-
-		if ($to !== '') {
-			$end = self::parse(value: $to);
-			if ($end === null) {
-				throw new InvalidArgumentException('`to` MUST be an ISO-8601 date or datetime');
-			}
-
-			$range['lte'] = $to;
-			if (self::isDateOnly(value: $to) === true) {
-				unset($range['lte']);
-				$range['lt'] = $end->modify('+1 day')->format('Y-m-d');
-			}
-		}
-
-		return $range;
+		return array_merge(self::lowerBound(from: $from), self::upperBound(to: $to));
 	}//end createdRange()
 
 	/**
@@ -201,25 +168,17 @@ final class AggregateReportPeriods {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public static function periodLabel(string $from, string $to): string {
-		$start = self::parse(value: $from);
-		$end = self::parse(value: $to);
-		if ($start === null || $end === null || self::isDateOnly(value: $from) === false || self::isDateOnly(value: $to) === false) {
+		$period = self::datePeriod(from: $from, to: $to);
+		if ($period === null) {
 			return $from . '/' . $to;
 		}
 
-		$next = $end->modify('+1 day');
-		foreach (['year', 'quarter', 'month'] as $gap) {
-			$isStart = (self::bucketStart(moment: $start, gap: $gap)->format('c') === $start->format('c'));
-			if ($isStart === true && self::step(start: $start, gap: $gap, direction: 1)->format('c') === $next->format('c')) {
-				if ($gap === 'quarter') {
-					return 'Q' . (string)(intdiv((int)$start->format('n') - 1, 3) + 1) . ' ' . $start->format('Y');
-				}
-
-				return self::label(key: $start->format('Y-m-d\TH:i:s\Z'), gap: $gap);
-			}
+		$gap = self::wholePeriodGap(start: $period['start'], next: $period['end']->modify('+1 day'));
+		if ($gap === null) {
+			return $from . '/' . $to;
 		}
 
-		return $from . '/' . $to;
+		return self::wholePeriodLabel(start: $period['start'], gap: $gap);
 	}//end periodLabel()
 
 	/**
@@ -289,6 +248,158 @@ final class AggregateReportPeriods {
 	}//end isDateOnly()
 
 	/**
+	 * The runner's buckets by their key.
+	 *
+	 * @param array<int, array<string, mixed>> $groups The runner's `{key, value}` buckets.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function byKey(array $groups): array {
+		$byKey = [];
+		foreach ($groups as $group) {
+			$byKey[(string)($group['key'] ?? '')] = $group;
+		}
+
+		return $byKey;
+	}//end byKey()
+
+	/**
+	 * The value of a bucket without rows: 0 for count and sum, null otherwise.
+	 *
+	 * @param string $metric The metric the buckets carry.
+	 *
+	 * @return int|null
+	 */
+	private static function emptyValue(string $metric): ?int {
+		if (in_array($metric, [AggregationQuery::METRIC_COUNT, 'sum'], true) === true) {
+			return 0;
+		}
+
+		return null;
+	}//end emptyValue()
+
+	/**
+	 * The `gte` bound of a `_created` range, empty when `from` is blank.
+	 *
+	 * @param string $from The range start, inclusive.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @throws InvalidArgumentException When the bound does not parse.
+	 */
+	private static function lowerBound(string $from): array {
+		if ($from === '') {
+			return [];
+		}
+
+		if (self::parse(value: $from) === null) {
+			throw new InvalidArgumentException('`from` MUST be an ISO-8601 date or datetime');
+		}
+
+		return ['gte' => $from];
+	}//end lowerBound()
+
+	/**
+	 * The upper bound of a `_created` range: `lt` the next day for a date,
+	 * `lte` for a moment, empty when `to` is blank.
+	 *
+	 * @param string $to The range end, inclusive.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @throws InvalidArgumentException When the bound does not parse.
+	 */
+	private static function upperBound(string $to): array {
+		if ($to === '') {
+			return [];
+		}
+
+		$end = self::parse(value: $to);
+		if ($end === null) {
+			throw new InvalidArgumentException('`to` MUST be an ISO-8601 date or datetime');
+		}
+
+		if (self::isDateOnly(value: $to) === true) {
+			return ['lt' => $end->modify('+1 day')->format('Y-m-d')];
+		}
+
+		return ['lte' => $to];
+	}//end upperBound()
+
+	/**
+	 * The start and inclusive end of a period given as two bare dates, or null otherwise.
+	 *
+	 * @param string $from The period start.
+	 * @param string $to   The period end, inclusive.
+	 *
+	 * @return array{start: DateTimeImmutable, end: DateTimeImmutable}|null
+	 */
+	private static function datePeriod(string $from, string $to): ?array {
+		if (self::isDateOnly(value: $from) === false || self::isDateOnly(value: $to) === false) {
+			return null;
+		}
+
+		$range = self::parsedRange(range: ['from' => $from, 'to' => $to]);
+		if ($range === null) {
+			return null;
+		}
+
+		return ['start' => $range['from'], 'end' => $range['to']];
+	}//end datePeriod()
+
+	/**
+	 * The widest of year, quarter and month a period is exactly one bucket of, or null.
+	 *
+	 * @param DateTimeImmutable $start The period start.
+	 * @param DateTimeImmutable $next  The day after the period end.
+	 *
+	 * @return string|null
+	 */
+	private static function wholePeriodGap(DateTimeImmutable $start, DateTimeImmutable $next): ?string {
+		foreach (['year', 'quarter', 'month'] as $gap) {
+			$isStart = (self::bucketStart(moment: $start, gap: $gap)->format('c') === $start->format('c'));
+			if ($isStart === true && self::step(start: $start, gap: $gap, direction: 1)->format('c') === $next->format('c')) {
+				return $gap;
+			}
+		}
+
+		return null;
+	}//end wholePeriodGap()
+
+	/**
+	 * The label of a whole period: `Q1 2026` for a quarter, else the bucket label.
+	 *
+	 * @param DateTimeImmutable $start The period start.
+	 * @param string            $gap   year, quarter or month.
+	 *
+	 * @return string
+	 */
+	private static function wholePeriodLabel(DateTimeImmutable $start, string $gap): string {
+		if ($gap === 'quarter') {
+			return 'Q' . (string)(intdiv((int)$start->format('n') - 1, 3) + 1) . ' ' . $start->format('Y');
+		}
+
+		return self::label(key: $start->format('Y-m-d\TH:i:s\Z'), gap: $gap);
+	}//end wholePeriodLabel()
+
+	/**
+	 * Both ends of a range parsed, or null when either does not parse.
+	 *
+	 * @param array{from: string, to: string} $range The range.
+	 *
+	 * @return array{from: DateTimeImmutable, to: DateTimeImmutable}|null
+	 */
+	private static function parsedRange(array $range): ?array {
+		$from = self::parse(value: $range['from']);
+		$to = self::parse(value: $range['to']);
+		if ($from === null || $to === null) {
+			return null;
+		}
+
+		return ['from' => $from, 'to' => $to];
+	}//end parsedRange()
+
+	/**
 	 * Every bucket start in the range, or null when the range does not
 	 * parse or holds more than MAX_FILLED_BUCKETS buckets.
 	 *
@@ -298,15 +409,14 @@ final class AggregateReportPeriods {
 	 * @return array<int, string>|null
 	 */
 	private static function bucketStarts(string $gap, array $range): ?array {
-		$from = self::parse(value: $range['from']);
-		$to = self::parse(value: $range['to']);
-		if ($from === null || $to === null) {
+		$parsed = self::parsedRange(range: $range);
+		if ($parsed === null) {
 			return null;
 		}
 
 		$starts = [];
-		$start = self::bucketStart(moment: $from, gap: $gap);
-		while ($start < $to) {
+		$start = self::bucketStart(moment: $parsed['from'], gap: $gap);
+		while ($start < $parsed['to']) {
 			if (count($starts) >= self::MAX_FILLED_BUCKETS) {
 				return null;
 			}

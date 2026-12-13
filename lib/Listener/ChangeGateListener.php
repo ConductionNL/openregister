@@ -190,35 +190,61 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function handle(Event $event): void {
+		if ($event instanceof TaskSequenceCompletedEvent || $event instanceof TaskSequenceRejectedEvent) {
+			$this->decideSequence(event: $event);
+			return;
+		}
+
+		$write = self::gatedWriteOf(event: $event);
+		if ($write !== null) {
+			$this->gateWrite(write: $write);
+		}
+
+	}//end handle()
+
+	/**
+	 * Decide the held change of a closed task sequence: a completed sequence approves it, a rejected one discards it.
+	 *
+	 * @param TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event The closed sequence's event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 */
+	private function decideSequence(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
 		if ($event instanceof TaskSequenceCompletedEvent) {
 			$this->decide(sequence: $event->getSequence(), approved: true, decider: $event->getDecider());
 			return;
 		}
 
-		if ($event instanceof TaskSequenceRejectedEvent) {
-			$this->decide(sequence: $event->getSequence(), approved: false, decider: null);
-			return;
-		}
+		$this->decide(sequence: $event->getSequence(), approved: false, decider: null);
 
+	}//end decideSequence()
+
+	/**
+	 * The write a pre-write event carries, or null when the event is not a live create or update.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return GatedWrite|null The write to judge.
+	 */
+	private static function gatedWriteOf(Event $event): ?GatedWrite {
 		if ($event instanceof ObjectCreatingEvent && $event->isPropagationStopped() === false) {
-			$this->gateWrite(
-				write: new GatedWrite(event: $event, operation: ChangeGateDeclaration::ON_CREATE, written: $event->getObject(), stored: null)
-			);
-			return;
+			return new GatedWrite(event: $event, operation: ChangeGateDeclaration::ON_CREATE, written: $event->getObject(), stored: null);
 		}
 
 		if ($event instanceof ObjectUpdatingEvent && $event->isPropagationStopped() === false && $event->getOldObject() !== null) {
-			$this->gateWrite(
-				write: new GatedWrite(
-					event: $event,
-					operation: ChangeGateDeclaration::ON_UPDATE,
-					written: $event->getNewObject(),
-					stored: $event->getOldObject()
-				)
+			return new GatedWrite(
+				event: $event,
+				operation: ChangeGateDeclaration::ON_UPDATE,
+				written: $event->getNewObject(),
+				stored: $event->getOldObject()
 			);
 		}
 
-	}//end handle()
+		return null;
+
+	}//end gatedWriteOf()
 
 	/**
 	 * Judge the write against each change gate of its schema, in declared order; the first that holds it wins.
@@ -297,18 +323,9 @@ class ChangeGateListener implements IEventListener {
 	private function hold(GatedWrite $write, string $chainKey, array $changes): void {
 		$event = $write->event;
 		$base  = ($write->stored ?? self::reservedBase(written: $write->written));
-		$open = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $chainKey);
+		$open  = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $chainKey);
 		if ($open !== null) {
-			$event->setErrors(
-				[
-					'code' => self::CODE_OPEN,
-					'status' => 409,
-					'message' => sprintf('A change to this record is already waiting for approval (%s).', (string)$open->getDraftKey()),
-					'pendingChange' => (string)$open->getDraftKey(),
-					'chain' => $chainKey,
-				]
-			);
-			$event->stopPropagation();
+			self::refuseWhileOpen(event: $event, open: $open, chainKey: $chainKey);
 			return;
 		}
 
@@ -332,19 +349,56 @@ class ChangeGateListener implements IEventListener {
 			}
 		);
 
+		$event->setErrors(self::pendingAnswer(key: $key, objectUuid: (string)$base->getUuid(), chainKey: $chainKey));
+		$event->stopPropagation();
+
+	}//end hold()
+
+	/**
+	 * Refuse a gated write while a pending change of the same chain is still open on the record (409).
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event    The pre-write event.
+	 * @param DraftVersion                            $open     The open pending change.
+	 * @param string                                  $chainKey The chain.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 */
+	private static function refuseWhileOpen(ObjectCreatingEvent|ObjectUpdatingEvent $event, DraftVersion $open, string $chainKey): void {
 		$event->setErrors(
 			[
-				'code' => self::CODE_PENDING,
-				'status' => 202,
-				'message' => sprintf('This change waits for approval through chain "%s".', $chainKey),
-				'pendingChange' => $key,
-				'object' => (string)$base->getUuid(),
+				'code' => self::CODE_OPEN,
+				'status' => 409,
+				'message' => sprintf('A change to this record is already waiting for approval (%s).', (string)$open->getDraftKey()),
+				'pendingChange' => (string)$open->getDraftKey(),
 				'chain' => $chainKey,
 			]
 		);
 		$event->stopPropagation();
 
-	}//end hold()
+	}//end refuseWhileOpen()
+
+	/**
+	 * The answer of a held write (202): the pending change it became, the record and the chain.
+	 *
+	 * @param string $key        The pending change's draft key.
+	 * @param string $objectUuid The record the change waits beside.
+	 * @param string $chainKey   The chain.
+	 *
+	 * @return array<string, mixed> The refusal the controller answers with 202.
+	 */
+	private static function pendingAnswer(string $key, string $objectUuid, string $chainKey): array {
+		return [
+			'code' => self::CODE_PENDING,
+			'status' => 202,
+			'message' => sprintf('This change waits for approval through chain "%s".', $chainKey),
+			'pendingChange' => $key,
+			'object' => $objectUuid,
+			'chain' => $chainKey,
+		];
+
+	}//end pendingAnswer()
 
 	/**
 	 * The compiled task template of the chain: null when no sequence store is wired, false when the chain cannot be compiled.
@@ -393,12 +447,6 @@ class ChangeGateListener implements IEventListener {
 			return;
 		}
 
-		$register   = (string)$base->getRegister();
-		$registerId = null;
-		if (is_numeric($register) === true) {
-			$registerId = (int)$register;
-		}
-
 		$requester = null;
 		if ($submitter !== '') {
 			$requester = $submitter;
@@ -407,9 +455,25 @@ class ChangeGateListener implements IEventListener {
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $template),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: $registerId)
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
+
+	/**
+	 * The numeric register id of a record, or null when its register is not a number.
+	 *
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return int|null The register id.
+	 */
+	private static function registerIdOf(ObjectEntity $object): ?int {
+		$register = (string)$object->getRegister();
+		if (is_numeric($register) === true) {
+			return (int)$register;
+		}
+
+		return null;
+	}//end registerIdOf()
 
 	/**
 	 * Fail closed on a change gate that is declared but cannot be read.
@@ -515,14 +579,9 @@ class ChangeGateListener implements IEventListener {
 			return null;
 		}
 
-		try {
-			$schema = $this->schemas->find(id: $sequence->getSchemaId(), _rbac: false, _multitenancy: false);
-		} catch (\Throwable) {
-			return null;
-		}
-
-		$spec = ((($schema->getConfiguration() ?? [])['x-openregister-approval-chains'] ?? [])[$chainKey] ?? null);
-		if (is_array($spec) === false || ChangeGateDeclaration::declaredIn(chain: $spec) === false) {
+		$schema = $this->sequenceSchema(sequence: $sequence);
+		$spec   = self::changeGateChain(schema: $schema, chainKey: $chainKey);
+		if ($schema === null || $spec === null) {
 			return null;
 		}
 
@@ -533,6 +592,42 @@ class ChangeGateListener implements IEventListener {
 
 		return ['schema' => $schema, 'spec' => $spec, 'anchor' => $anchor, 'draft' => $draft];
 	}//end heldChangeOf()
+
+	/**
+	 * The schema a sequence was started for, or null when it no longer resolves.
+	 *
+	 * @param TaskSequence $sequence The sequence.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function sequenceSchema(TaskSequence $sequence): ?Schema {
+		try {
+			return $this->schemas->find(id: $sequence->getSchemaId(), _rbac: false, _multitenancy: false);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end sequenceSchema()
+
+	/**
+	 * The schema's chain entry under this key when it declares a change gate, else null.
+	 *
+	 * @param Schema|null $schema   The schema.
+	 * @param string      $chainKey The chain.
+	 *
+	 * @return array<string, mixed>|null The chain entry.
+	 */
+	private static function changeGateChain(?Schema $schema, string $chainKey): ?array {
+		if ($schema === null) {
+			return null;
+		}
+
+		$spec = ((($schema->getConfiguration() ?? [])['x-openregister-approval-chains'] ?? [])[$chainKey] ?? null);
+		if (is_array($spec) === false || ChangeGateDeclaration::declaredIn(chain: $spec) === false) {
+			return null;
+		}
+
+		return $spec;
+	}//end changeGateChain()
 
 	/**
 	 * Apply an approved pending change through the normal save path, then remove it.
@@ -558,24 +653,9 @@ class ChangeGateListener implements IEventListener {
 
 		$draft  = $held['draft'];
 		$anchor = $held['anchor'];
-		$live   = $this->liveRecord(uuid: $anchor);
-		$data   = ($draft->getDelta() ?? []);
-		if ($live !== null) {
-			$data = $this->drafts->mergedDraftVersion(object: $live, draft: $draft);
-		}
-
-		$register = (string)($draft->getObjectRegister() ?? $live?->getRegister() ?? '');
 		self::$releasing[$anchor] = true;
 		try {
-			$this->objects->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: (string)$held['schema']->getId()),
-					uuid: $anchor
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->saveApproved(held: $held, objects: $this->objects);
 		} catch (\Throwable $refused) {
 			$this->logger->warning(
 				message: '[ChangeGateListener] the approved change {key} of {object} was refused on apply and discarded; approver {approver}: {reason}',
@@ -587,6 +667,38 @@ class ChangeGateListener implements IEventListener {
 
 		$this->drafts->deleteDraftVersion(draft: $draft);
 	}//end applyChange()
+
+	/**
+	 * Save an approved pending change over its record: merged into the live record, or as a new record for a held create.
+	 *
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held    The decided change.
+	 * @param ObjectOperationsInterface                                                           $objects The object write path.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable When the save refuses the change.
+	 *
+	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 */
+	private function saveApproved(array $held, ObjectOperationsInterface $objects): void {
+		$draft = $held['draft'];
+		$live  = $this->liveRecord(uuid: $held['anchor']);
+		$data  = ($draft->getDelta() ?? []);
+		if ($live !== null) {
+			$data = $this->drafts->mergedDraftVersion(object: $live, draft: $draft);
+		}
+
+		$register = (string)($draft->getObjectRegister() ?? $live?->getRegister() ?? '');
+		$objects->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: (string)$held['schema']->getId()),
+				uuid: $held['anchor']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveApproved()
 
 	/**
 	 * The stored record a pending change waits beside, or null for a held create.
