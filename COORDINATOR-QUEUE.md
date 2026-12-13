@@ -16401,3 +16401,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:40:02Z or-unit-U01 size-service: PR 15611 files lib/Service/Object/DeletionAttribution.php lib/Service/Aggregation/AggregationRunner.php php size >15 16.387% -> 16.376%, >30 0.904% -> 0.896% (pool cc-8) [skip ci]
 - 2026-12-13T18:40:32Z perf-2 HALTED (PERF-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T18:40:54Z or-unit-U01 size-service: PR 15612 files DeletionAttribution.php FlowRunMigrationService.php (units >15 lines 9 -> 4; php size>15 16.38% -> 16.36%); AggregationRunner.php picked but untouched, released [skip ci]
+- 2026-12-13T18:41:20Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held, nothing unpushed, no new work started)
