@@ -1,0 +1,1 @@
+- 2026-12-13T09:02:57Z perf-read-d1-20261213T0902-687 START register-foreign-lazy branch perf/register-foreign-requests-lazy: coordinator 08:29Z decision, OpenRegister register() loads ~250-280 own files on requests for other apps; load them lazily, behaviour unchanged. #15350 refreshed by refresh-c1 09:02Z (MERGE PLEASE posted). Route fold already on main (#15331).
