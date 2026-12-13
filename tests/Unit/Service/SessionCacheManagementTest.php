@@ -79,6 +79,9 @@ class SessionCacheManagementTest extends TestCase {
 			->with($orgUuid)
 			->willReturn($org);
 
+		// Alice's own login session: Nextcloud keeps her user id in it.
+		$this->session->method('get')->willReturnMap(valueMap: [['user_id', 'alice']]);
+
 		// Mock: Session set should be called.
 		$this->session->expects($this->atLeastOnce())
 			->method('set');
