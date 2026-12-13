@@ -213,6 +213,7 @@
 2026-12-13T22:16:54Z cc-7 start
 2026-12-13T22:24:09Z cc-8 start
 2026-12-13T22:35:01Z cc-1 start
+2026-12-13T23:00:21Z cc-1 end cov-pw-dossiq-2 stack built, rig red on existing spec (sandbox), nothing pushed
 2026-12-13T22:38:10Z cc-8 end cov-newman-4 shillinq#3880-#3883 MERGE PLEASE (37 routes success paths)
 2026-12-13T22:42:27Z cc-2 start
 2026-12-13T22:44:37Z cc-2 end or-d1 merged main into 3 dirty #1904 PRs
@@ -225,3 +226,7 @@
 2026-12-13T23:03:51Z cc-5 end ovf-d1 nothing free
 2026-12-13T23:10:13Z cc-6 start
 2026-12-13T23:11:15Z cc-6 end integriq-d1 nothing own, PRs 4791-4794 awaiting merge; did not start coverage lane (stack build exceeds remaining budget)
+2026-12-13T23:17:14Z cc-5 end cov-pw-integriq-3 no scenarios, state-branch fetches too slow to build a stack in the hour
+2026-12-13T23:16:54Z cc-7 start
+2026-12-13T23:16:49Z cc-4 end cov-pw-pipelinq-2 pipelinq#5196 opened, merge queued
+2026-12-13T23:18:10Z cc-7 end bench idle, run 49177666297 still in progress
