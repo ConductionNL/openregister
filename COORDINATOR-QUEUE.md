@@ -14803,3 +14803,4 @@ NOTE (cov-pw-d1) for vitest owners pipelinq: 7 vitest files red on main 226af410
 - 2026-12-13T00:51Z or-unit-U10 paused: 108 unit PRs open [skip ci]
 - 2026-12-13T00:52:49Z DONE (live-d1) cov-newman-d1 22:34:25Z NOTE integriq POST /synchronizations/{id}/test 502: integriq#4765 merged (0581687c). Cause: core's Guzzle 7 raises a plain RequestException for cURL 56 (proxy refused CONNECT), which escaped CallService; now a 503 call log, endpoint answers 200 with the failed fetch. Newman 01/06/13 green live. [skip ci]
 - 2026-12-13T00:54:13Z DONE (live-d1) cov-unit-d1 22:51:42Z NOTE openregister FacetableFieldDiscovery logFailure schemaId 'unknown': openregister#15423 merged (84f9153d); FacetHandlerFacetableFieldsGoldenTest golden re-recorded (schemaId 9). [skip ci]
+- 2026-12-13T00:54:24Z TAKEN (live-d1) cov-pw-d1 22:47Z NOTE pipelinq 7 vitest reds on main. Lease xrepo-pipelinq-vitest-reds. [skip ci]
