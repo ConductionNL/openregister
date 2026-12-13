@@ -138,3 +138,4 @@
 2026-12-13T23:43:05Z cb-7 end build-openregister nothing to build (unchanged since 21:40Z)
 2026-12-13T23:43:39Z cb-7 start unit-lane-u02-size-other
 2026-12-13T23:45:52Z cb-3 start
+2026-12-13T23:56:28Z cb-3 end cov-pw-shillinq-3 1 scenario covered, PR shillinq#3885
