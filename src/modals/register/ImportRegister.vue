@@ -893,6 +893,19 @@ export default {
 		},
 
 		/**
+		 * The import options the user chose: objects too, validation, events.
+		 *
+		 * @return {{includeObjects: boolean, validation: boolean, events: boolean}} The options
+		 */
+		importOptions() {
+			return {
+				includeObjects: this.includeObjects,
+				validation: this.validation,
+				events: this.events,
+			}
+		},
+
+		/**
 		 * Import the file and keep the backend's summary for review; the modal
 		 * stays open until the user closes it.
 		 *
@@ -905,11 +918,7 @@ export default {
 				(status) => {
 					this.heartbeatStatus = status
 				},
-				{
-					includeObjects: this.includeObjects,
-					validation: this.validation,
-					events: this.events,
-				},
+				this.importOptions(),
 			)
 			const summary = result?.responseData?.summary || result?.summary || null
 			this.importSummary = summary

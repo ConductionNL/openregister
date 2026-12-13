@@ -391,6 +391,27 @@ function addSelections(query, picked) {
 		query.user = picked.selectedUsers.map((u) => u.value || u).join(',')
 }
 
+/**
+ * Add the search term, the execution time and result count ranges, and a
+ * non-default activity period to a route query. The period travels in the URL
+ * too, so a reload or a shared link opens the same bucketing; daily is the
+ * default and stays out.
+ *
+ * @param {object} query The query being built
+ * @param {object} state The sidebar's search term, range and period fields
+ */
+function addSearchFilters(query, state) {
+	if (state.searchTermFilter) query.searchTerm = state.searchTermFilter
+	addStrings(query, [
+		['executionTimeFrom', state.executionTimeFrom],
+		['executionTimeTo', state.executionTimeTo],
+		['resultCountFrom', state.resultCountFrom],
+		['resultCountTo', state.resultCountTo],
+	])
+	const period = state.selectedActivityPeriod?.value
+	if (period && period !== 'daily') query.period = period
+}
+
 const ROUTE_FIELDS = {
 	searchTerm: 'searchTermFilter',
 	executionTimeFrom: 'executionTimeFrom',
@@ -910,17 +931,7 @@ export default {
 			addStoreScope(query)
 			addSelections(query, this)
 			addDateRange(query, this)
-			if (this.searchTermFilter) query.searchTerm = this.searchTermFilter
-			addStrings(query, [
-				['executionTimeFrom', this.executionTimeFrom],
-				['executionTimeTo', this.executionTimeTo],
-				['resultCountFrom', this.resultCountFrom],
-				['resultCountTo', this.resultCountTo],
-			])
-			// The activity period travels in the URL too, so a reload or a shared
-			// link opens the same bucketing; daily is the default and stays out.
-			const period = this.selectedActivityPeriod?.value
-			if (period && period !== 'daily') query.period = period
+			addSearchFilters(query, this)
 			return query
 		},
 
