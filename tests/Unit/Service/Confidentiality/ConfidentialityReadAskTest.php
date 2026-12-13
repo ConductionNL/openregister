@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
  * The question ConfidentialityReadGate answers: its defaults and the two bypasses it reads.
  */
 #[CoversClass(ConfidentialityReadAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConfidentialityReadAskTest extends TestCase {
 
 	/**

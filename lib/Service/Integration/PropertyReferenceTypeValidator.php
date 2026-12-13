@@ -39,7 +39,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
 
 /**
  * Validate the optional `referenceType` marker on schema properties.
@@ -50,13 +49,13 @@ class PropertyReferenceTypeValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param IntegrationIdIndexInterface $registry The integration registry —
-	 *                                      used to look up valid ids.
+	 * @param IntegrationCatalogueInterface $registry The integration registry —
+	 *                                        used to look up valid ids.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private IntegrationIdIndexInterface $registry,
+		private IntegrationCatalogueInterface $registry,
 	) {
 	}//end __construct()
 
