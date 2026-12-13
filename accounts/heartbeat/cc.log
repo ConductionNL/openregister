@@ -113,3 +113,5 @@
 2026-12-13T18:36:46Z cc-1 idle: no free lane worth starting (build/fix lanes wait on merges or design-system#1510; 50-band coverage lanes need a full NC stack, not completable in the remaining time)
 2026-12-13T18:40:02Z cc-8 end unit-lane-u01-size-service openregister#15611
 2026-12-13T18:40:30Z cc-8 end or-d1, env-conduction-signin-theme still waiting (merges stalled)
+2026-12-13T18:42:00Z cc-2 start
+2026-12-13T18:42:00Z cc-2 idle: re-scanned after cc-1's 18:36Z idle; build/fix lanes merge-blocked, 50-band coverage lanes need a full NC stack, nothing free to start
