@@ -17318,3 +17318,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:43:56Z cov-pw-hermiq NOTE hermiq agent version diff shows 'No differences' for an agent updated through the OR objects API: the update audit entry has changedFields [] (seen on NC34 sqlite, OR main a67155a3); not fixed, for a hermiq/openregister lane [skip ci]
 - 2026-12-13T23:43:20Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease b-stackiq-shared-organisation-4-3-manifest (7 Dec), no work started; stackiq continues as build-stackiq in accounts/LANES.tsv) [skip ci]
 - 2026-12-13T23:45:12Z live-dossiq-1 HALTED (cloud live lane K=1 dossiq, routine trig_01LpwvtJpnYk1S1fPAiC4CZr; LIVE-LANE.md halt notice; no WORKER=; nothing unpushed, no live-dossiq-1 lease held, no new work started) [skip ci]
+- 2026-12-13T23:46:44Z widget-kit-7 HALTED [skip ci]
