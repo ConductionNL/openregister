@@ -16241,3 +16241,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:30:23Z modularity-builder-b1 NOTE (pool cx-7): pick.py offers only FIX X49/X52/X61/X86 and every one already has a finished fix run as its last comment (X49 09:34Z, X52 08:51Z, X61 12 Dec 18:57Z merged main, edge baseline only shrinks); no new lander reason. The builder lanes b1-b6 will churn on the same list until the lander lanes (r1/r2) land them; merges are ruleset-blocked (merge-a WAIT 16:44Z). b1 marked waiting. [skip ci]
 - 2026-12-13T17:30:18Z b-shillinq HALTED (BUILDER-LANE halt for coordinator+worker-pool move; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T17:30:44Z cloud-worker-W4-8 HALTED (per WORKER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:31:46Z MERGE PLEASE ConductionNL/filinq#2855 and ConductionNL/portaliq#4485 (audit-excl-n2, pool cx-7; base main; docs-only exclusion re-opens). Own merges not attempted (auto mode refused shillinq#3864 this run). [skip ci]
+- 2026-12-13T17:31:46Z audit-excl-n2 AUDIT filinq (pool cx-7, 'covered by/second session' reasons on page-action scenarios): excluded 967 -> 965, re-opened 2, tests added 0 (filinq#2855) [skip ci]
+- 2026-12-13T17:31:46Z audit-excl-n2 AUDIT portaliq (pool cx-7, same sweep): excluded 599 -> 597, re-opened 2, 1 reason made concrete, tests added 0 (portaliq#4485) [skip ci]
+- 2026-12-13T17:31:46Z audit-excl-n2 AUDIT keepiq (pool cx-7, same sweep): no page-action scenario with a 'backend/covered by' reason; no change [skip ci]
