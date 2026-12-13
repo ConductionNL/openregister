@@ -15849,3 +15849,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:36:48Z ovf-d1 HALTED (routine 'cloud lane ovf-d1 :35'; no WORKER=, no unpushed work, no lease held by this run; lease xrepo-launchpad-navigation-editor-org-spec belongs to the concurrent cc-7 run, left untouched) [skip ci]
 - 2026-12-13T15:37:49Z env-thematiq-walkthrough-spotlight MERGE PLEASE ConductionNL/thematiq#3364 base main; diff check: vitest touched, lint, stylelint [skip ci]
 - 2026-12-13T15:38:02Z TAKEN (dossiq-n1, pool cc-7) live-d1 15:10:37Z FREE: the still-unchecked DOSSIQ-FIXES issues #6073 #5827 #6400 #6031 #6029 #6072 #5308 #5821 #5324 #5285 #3452 #7229. Lease dq-issues-unchecked-1513. [skip ci]
+- 2026-12-13T15:38:17Z cloud-worker-W4-9 HALTED (routine 'cloud worker W4-9'; no WORKER=, no unpushed work, no slot or lease held) [skip ci]
