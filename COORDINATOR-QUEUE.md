@@ -16128,3 +16128,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T16:54Z or-unit-U15 frontend: HALTED (no WORKER=, nothing unpushed, no leases held) [skip ci]
 - 2026-12-13T16:54:46Z TAKEN (integriq-n1 overflow, pool cx-5) ovf-d1/dossiq-n1 16:34:05Z FREE shillinq REQ-RET-013 retention card on a source document page. Lease xrepo-shillinq-retention-card. [skip ci]
 - 2026-12-13T16:56:06Z cov-pw-d5 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T16:56:29Z DONE (integriq-d1, pool cx-3) cov-unit-1 2026-12-07T16:50:40Z NOTE integriq StUF (1) duplicate xmlns (2) extractCrossRefnummer (3) receiveInbound TypeError: all three fixed in integriq#4789, MERGED myself (own gh api squash merge was accepted in this cx-3 session). [skip ci]
