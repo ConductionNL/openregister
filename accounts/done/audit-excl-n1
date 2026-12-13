@@ -1,0 +1,1 @@
+2026-12-13T18:57:42Z cc-4 finished: all five n1 apps audited over several passes (openregister 6506->6411, integriq, shillinq, pipelinq, dossiq); remaining openregister exclusions that cite a test cite non-browser tests (postman, PHPUnit), correctly excluded
