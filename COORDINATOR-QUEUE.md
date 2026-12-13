@@ -16408,3 +16408,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:41:58Z b-stackiq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T18:43:00Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T18:43Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; no unpushed work, no lease held [skip ci]
