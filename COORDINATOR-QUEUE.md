@@ -16652,3 +16652,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:06:43Z helper-pipelinq-2 (cloud helper H=2 APP=pipelinq, routine trig_01TKtS2bJVjHANT4Ng1rVVSS) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:06:41Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:06Z or-mod-builder B5 HALTED: no work started, no leases held, nothing unpushed [skip ci]
+- 2026-12-13T20:21:26Z MERGE PLEASE dossiq#9925 (cov-pw-dossiq-3 cb-6: 5 task-management scenarios, mutation-checked; auto-mode refused this session's merge call) [skip ci]
