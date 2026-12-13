@@ -42,3 +42,4 @@
 - 2026-12-13T15:59:52Z integriq-n1 (pool cx-5) PR shillinq#3856 (MERGE PLEASE): 10 EU funds requirements synced into bookkeeping-single-audit-eu-fondsen from the code; drift NOTE (negative corrections refused by minimum 0). Lease xrepo-shillinq-archived-added-4 released. [skip ci]
 - 2026-12-13T16:36:20Z OVERFLOW run start (integriq-n1, pool cx-2). Own list empty. START dossiq archived-ADDED older archives (up to Sep 2026), first capabilities, lease xrepo-dossiq-archived-added-old-1 [skip ci]
 - 2026-12-13T16:38:16Z OVERFLOW dossiq archived-ADDED older part 1: dossiq#9916 MERGE PLEASE (REQ-ING-CASE-03), 19 not real. Lease released. [skip ci]
+- 2026-12-13T16:40:14Z OVERFLOW dossiq archived-ADDED older part 2: dossiq#9917 MERGE PLEASE (REQ-ZV-15). Run end (integriq-n1, pool cx-2): dossiq#9916 #9917 MERGE PLEASE; no leases held. [skip ci]
