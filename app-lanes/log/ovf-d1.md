@@ -69,3 +69,4 @@
 - 2026-12-13T14:50:59Z OVERFLOW run start (pool cx-4). START OVERFLOW fixes-sweep (live-d1 14:48:17Z FREE), lease xrepo-fixes-sweep [skip ci]
 - 2026-12-13T15:01:46Z fixes-sweep own-issue part DONE: 40 rubenvdlinde issues closed in launchpad/dossiq/integriq/pipelinq/portaliq; comment part left FREE (queue NOTE 2026-12-13T15:01:46Z). Lease xrepo-fixes-sweep RELEASED. OVERFLOW run end (pool cx-4). [skip ci]
 - 2026-12-13T15:12:18Z fixes-sweep batch 2+3 (rest of fleet) DONE: 45 more rubenvdlinde issues closed (85 total this run); others' issues listed in queue for the comment part. Lease xrepo-fixes-sweep-2 RELEASED. OVERFLOW run end (pool cx-4). [skip ci]
+- 2026-12-13T15:16:17Z OVERFLOW run start (pool cx-8). START dossiq #5387 (live-d1 15:08:22Z FREE sized NOTE: remedy-lodge needs decisionSentOn), lease xrepo-dossiq-5387 [skip ci]
