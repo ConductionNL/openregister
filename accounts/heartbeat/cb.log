@@ -64,6 +64,7 @@
 2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
 2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:21:05Z cb-8 start
+2026-12-13T21:32:17Z cb-6 end cov-pw-shillinq-3 3 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:32:01Z cb-1 start
 2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
 2026-12-13T21:38:49Z cb-2 start
