@@ -239,6 +239,43 @@ class DeckLinksControllerTest extends TestCase {
 	}//end testCreateNewReturns201OnSuccess()
 
 	/**
+	 * Without a description or due date the draft carries neither.
+	 *
+	 * @return void
+	 */
+	public function testCreateNewWithoutOptionalFieldsPassesNulls(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return match ($key) {
+					'boardId' => '10',
+					'stackId' => '20',
+					'title' => 'New card',
+					default => $default,
+				};
+			}
+		);
+
+		$link = new DeckLink();
+		$link->setObjectUuid('abc-123');
+		$link->setCardId(124);
+
+		$this->service->expects($this->once())
+			->method('createAndLinkCard')
+			->with(
+				(new LinkTarget('abc-123', 1))->inSchema(2),
+				(new CardDraft('New card', 20))->onBoard(10)->withDetails(null, null)
+			)
+			->willReturn($link);
+
+		$response = $this->controller->createNew('reg', 'sch', 'obj');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(124, $response->getData()['cardId']);
+	}//end testCreateNewWithoutOptionalFieldsPassesNulls()
+
+	/**
 	 * A create over the schema's slug also stores the default under the
 	 * schema id, which the app's own pages read (/default/{id}).
 	 */
@@ -331,6 +368,29 @@ class DeckLinksControllerTest extends TestCase {
 
 		$this->assertSame(501, $response->getStatus());
 	}//end testBoardsReturns501WhenDeckUnavailable()
+
+	/**
+	 * Every write and the stacks read answer 501 APP_NOT_AVAILABLE when Deck is not installed, before any object lookup.
+	 *
+	 * @return void
+	 */
+	public function testWritesAndStacksAnswer501WhenDeckIsNotInstalled(): void {
+		$this->service->method('isDeckAvailable')->willReturn(false);
+		$this->objectService->expects($this->never())->method('getObject');
+		$this->service->expects($this->never())->method('getStacksForBoard');
+
+		$responses = [
+			'link'      => $this->controller->link('reg', 'sch', 'obj'),
+			'createNew' => $this->controller->createNew('reg', 'sch', 'obj'),
+			'destroy'   => $this->controller->destroy('reg', 'sch', 'obj', '5'),
+			'stacks'    => $this->controller->stacks('7'),
+		];
+
+		foreach ($responses as $route => $response) {
+			$this->assertSame(501, $response->getStatus(), $route);
+			$this->assertSame(['error' => 'Nextcloud Deck app is not installed', 'code' => 'APP_NOT_AVAILABLE'], $response->getData(), $route);
+		}
+	}//end testWritesAndStacksAnswer501WhenDeckIsNotInstalled()
 
 	public function testStacksReturnsList(): void {
 		$this->service->method('isDeckAvailable')->willReturn(true);
