@@ -45,3 +45,4 @@
 - 2026-12-13T21:24:50Z START dossiq-n1 (pool cc-8): re-cut nextcloud-vue#3291 off development per defect (coordinator DECIDED 21:13:48Z). Lease dossiq-n1-ncvue-3291-recut. [skip ci]
 - 2026-12-13T21:30:03Z MERGED nextcloud-vue#3569 (5e3cd288, own merge, development) (dossiq-n1, pool cc-8): re-cut of #3291 per coordinator DECIDED 21:13:48Z. 9 of 10 defects already fixed on development ea481a61 (dropped); the leftover #5307 part (CnDashboardLayoutPanel + CnWalkthrough shadows from --color-main-text) now reads --cn-backdrop-ink, spec panelShadowsDarkTheme 4/4, suites 83/83, eslint 0 errors; not live. #3291 closed 'superseded by #3569'. Lease released. [skip ci]
 - 2026-12-13T21:32:55Z pool dossiq-n1 (cb-1): own scope empty; nothing built. [skip ci]
+- 2026-12-13T21:35:40Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE/decision); nothing built. [skip ci]
