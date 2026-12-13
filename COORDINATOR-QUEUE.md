@@ -16920,3 +16920,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:32:05Z or-unit-U03 complexity: PR 15703 file SharerFolderAccess McCabe>5 lines 42 -> 0; php complexity>5 4.986% -> 4.977% [skip ci]
 - 2026-12-13T21:32:23Z cloud-worker-W4-9 (cloud worker W4-9, routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:33:14Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T21:33:30Z or-unit-U02 size-other: PR 15704 files DocumentProcessingHandler FileSidebarService AccessLinkController size>15 lines 548 -> 286; php size>15 16.194% -> 16.134% [skip ci]
