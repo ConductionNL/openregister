@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.045151, 0.000589, 0.0], "unit_interfacing": [0.034747, 0.002552, 0.0], "unit_size": [0.034158, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.062449, 0.001075, 0.0], "unit_interfacing": [0.104787, 0.01063, 0.0014], "unit_size": [0.192223, 0.015638, 0.000142]},
+  "php": {"unit_complexity": [0.062444, 0.001075, 0.0], "unit_interfacing": [0.104798, 0.010606, 0.001377], "unit_size": [0.192206, 0.015637, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.018366, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.041929, 0.0, 0.0]}
  },
@@ -1115,7 +1115,9 @@
   "lib/Controller/Support/SetupControllerServices.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "81b54244194d"},
   "lib/Controller/Support/SetupStatusReader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 19, "s": [0, 0, 0], "sha": "63b8ab14d255"},
   "lib/Controller/Support/ShareLinksControllerServices.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "88c96df13c92"},
-  "lib/Controller/Support/ShellBootReads.php": {"c": [20, 0, 0], "i": [10, 10, 10], "lang": "php", "loc": 95, "s": [20, 0, 0], "sha": "edb6bd790f2e"},
+  "lib/Controller/Support/ShellAppReads.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 55, "s": [0, 0, 0], "sha": "e24f058de379"},
+  "lib/Controller/Support/ShellBootReads.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 27, "s": [0, 0, 0], "sha": "a0dbd3eb0c81"},
+  "lib/Controller/Support/ShellUserReads.php": {"c": [20, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 54, "s": [20, 0, 0], "sha": "380f9840da40"},
   "lib/Controller/Support/ShowServices.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "bee5c1956ced"},
   "lib/Controller/Support/ShownEntity.php": {"c": [0, 0, 0], "i": [11, 0, 0], "lang": "php", "loc": 34, "s": [0, 0, 0], "sha": "54d61ee06044"},
   "lib/Controller/Support/SourcePayload.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 42, "s": [0, 0, 0], "sha": "0410213653eb"},
