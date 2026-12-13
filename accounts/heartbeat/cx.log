@@ -351,3 +351,5 @@
 2026-12-13T17:34:44Z cx-7 end build-buildiq done (+filinq/larpinq/planninq/versioniq done: no open changes)
 2026-12-13T17:35:08Z cx-7 end build-learniq waiting on a stable release
 2026-12-13T17:35:25Z cx-7 build-decidiq waiting (tag build)
+2026-12-13T17:36:14Z cx-7 end build-thematiq #3380 MERGE PLEASE
+2026-12-13T17:37:13Z cx-7 end build-stackiq sized, no PR
