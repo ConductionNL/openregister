@@ -655,4 +655,5 @@
 2026-12-13T22:25:54Z cx-1 start
 2026-12-13T22:26:38Z cx-1 end bench idle
 2026-12-13T22:27:57Z cx-8 end unit-lane-u01-size-service PR openregister#15731 (3 files, unit lines >15 396 -> 0)
+2026-12-13T22:28:40Z cx-8 end bench idle (no MEASURE lines)
 2026-12-13T22:27:26Z cx-6 end merge-a 2 PRs made mergeable/green, 23 VERIFIED
