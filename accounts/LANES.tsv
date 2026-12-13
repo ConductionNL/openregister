@@ -114,7 +114,6 @@ bench-fleet	20	app-lanes/prompts/bench-fleet.md	LANE=bench-fleet	opus
 env-demo-conduction	15	app-lanes/prompts/env-demo-conduction.md	LANE=env-demo-conduction
 env-pixel-specs	15	app-lanes/prompts/env-pixel-specs.md	LANE=env-pixel-specs
 coordinator	1	app-lanes/prompts/coordinator-d1.md	LANE=coordinator EVERY=55	opus
-merge	1	app-lanes/prompts/merge-d1.md	LANE=merge EVERY=55	opus
 departed-prs	2	app-lanes/prompts/departed-prs-d1.md	LANE=departed-prs EVERY=55	opus
 WSP2	10	app-lanes/prompts/WSP2.md	LANE=WSP2	opus
 env-conduction-signin-board	12	app-lanes/prompts/env-conduction-signin-board.md	LANE=env-conduction-signin-board
@@ -131,3 +130,6 @@ env-demo-single-create-menu	11	app-lanes/prompts/env-demo-single-create-menu.md	
 env-conduction-shell-chrome-theme	16	app-lanes/prompts/env-conduction-shell-chrome-theme.md	LANE=env-conduction-shell-chrome-theme
 env-portaliq-nav-access	11	app-lanes/prompts/env-portaliq-nav-access.md	LANE=env-portaliq-nav-access
 env-thematiq-guest-pages	13	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=env-thematiq-guest-pages
+merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=20 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
+merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=20 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
+merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=20 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
