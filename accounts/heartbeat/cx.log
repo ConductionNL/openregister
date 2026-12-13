@@ -25,3 +25,4 @@
 2026-12-13T12:25:41Z cx-1 start
 2026-12-13T12:27:59Z cx-1 end WSP DONE: core chunk 7883 is core unsupported-browser check (unavoidable); no launchpad lever >35 ms; wall logged for Ruben in log/WSP.md
 2026-12-13T12:33:09Z cx-2 start
+2026-12-13T12:33:30Z cx-2 end perf-lean waiting: #15363 and #15358 still open, mergeable, 0 behind main 641419190a (unchanged); MERGE PLEASE stands; MEASURE PLEASE after they merge
