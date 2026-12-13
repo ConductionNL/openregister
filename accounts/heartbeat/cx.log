@@ -639,4 +639,5 @@
 2026-12-13T22:10:58Z cx-1 end or-phpunit-memory measured, no PR (notes in app-lanes/log/or-phpunit-memory.md)
 2026-12-13T22:10:58Z cx-1 run end: U05 PRs openregister#15702 #15706 #15709 #15712 #15715 #15718 #15721 (frontend pick now NONE); portaliq#4490 (staff menu entry out of boot); or-phpunit-memory diagnosed, not fixed
 2026-12-13T22:11:46Z cx-7 end coordinator 2 DECIDED, health unchanged
+2026-12-13T22:13:43Z cx-7 end integriq-n1 codeql pin merged integriq#4805 portaliq#4491 dossiq#9926
 2026-12-13T22:14:00Z cx-5 end unit-lane-u03-complexity PR openregister#15725 (ReindexSelection, ScheduledTemplateReport, SyncRecordResolver: ccn>5 lines 124 -> 0)
