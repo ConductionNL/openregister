@@ -17192,3 +17192,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T23:01:43Z or-unit-U01 size-service: PR 15742 files ImportPreviewService SurveyAnswering PartyService unit lines >15 262 -> 0 (php size share 15.882% -> 15.823%) [skip ci]
 - 2026-12-13T23:02:02Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:02:55Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:03:01Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
