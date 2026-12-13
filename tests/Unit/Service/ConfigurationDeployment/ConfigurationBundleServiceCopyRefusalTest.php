@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Db\ConfigurationBindingMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ConfigurationBundleService::class)]
 #[UsesClass(ConfigurationLayer::class)]
+#[UsesClass(ConfigurationMatrixCopy::class)]
 #[UsesClass(DeploymentRefusedException::class)]
 #[UsesClass(ConfigurationBinding::class)]
 final class ConfigurationBundleServiceCopyRefusalTest extends TestCase {
@@ -103,7 +105,7 @@ final class ConfigurationBundleServiceCopyRefusalTest extends TestCase {
 		$this->drafts->expects($this->never())->method('draftValue');
 
 		try {
-			$this->service()->copyMatrix('set-1', $prefix, $fromRef, $toRef, $layer);
+			$this->service()->copyMatrix('set-1', new ConfigurationMatrixCopy($prefix, $fromRef, $toRef, $layer));
 			$this->fail('the copy must be refused');
 		} catch (DeploymentRefusedException $refusal) {
 			$this->assertSame($message, $refusal->getMessage());
