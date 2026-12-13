@@ -63,6 +63,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Unit tests for SaveObject
@@ -4646,7 +4647,7 @@ class SaveObjectTest extends TestCase {
 		$result = $this->handler->saveObject(
 			data: ['name' => 'Test Object'],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
-			persist: false
+			guards: new ObjectSaveGuards(persist: false)
 		);
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
@@ -4682,7 +4683,7 @@ class SaveObjectTest extends TestCase {
 		$result = $this->handler->saveObject(
 			data: ['name' => 'New Name'],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: 'existing-uuid'),
-			persist: false
+			guards: new ObjectSaveGuards(persist: false)
 		);
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);

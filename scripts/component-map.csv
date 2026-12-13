@@ -3127,6 +3127,7 @@ Service/Object/SaveObject/ObjectCreation.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectFileWrite.php,11,Service,Service,Service/Object/SaveObject/ObjectFileWrite.php,0,,Core
 Service/Object/SaveObject/ObjectSaveCall.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveCall.php,0,,Core
 Service/Object/SaveObject/ObjectSaveFlags.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveFlags.php,0,,Core
+Service/Object/SaveObject/ObjectSaveGuards.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectSlugBatch.php,104,Service,Service,Service/Object/SaveObject/ObjectSlugBatch.php,0,,Core
 Service/Object/SaveObject/ObjectSlugClientValue.php,27,Service,Service,Service/Object/SaveObject/ObjectSlugClientValue.php,0,,Core
 Service/Object/SaveObject/ObjectSlugHandler.php,143,Service,Service,Service/Object/SaveObject/ObjectSlugHandler.php,0,210,Core

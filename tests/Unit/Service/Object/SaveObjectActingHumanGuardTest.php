@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Through saveObject(): the guard is asked for a persisting save and its refusal stops the save.
@@ -146,7 +147,7 @@ class SaveObjectActingHumanGuardTest extends TestCase {
 			$this->handler()->saveObject(
 				data: ['name' => 'x'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())),
-				persist: false
+				guards: new ObjectSaveGuards(persist: false)
 			);
 		} catch (ActingHumanRefusedException $refusal) {
 			self::fail('a save that persists nothing writes nothing a human must answer for');

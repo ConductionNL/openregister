@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * What a create through SaveObject::saveObject() does around the insert: the
@@ -253,8 +254,7 @@ final class SaveObjectCreateObjectTest extends TestCase {
 			$saved = $handler->saveObject(
 			data: array_merge(['title' => 'new'], ($case['data'] ?? [])),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: self::UUID, policy: new SavePolicy(silent: ($args['silent'] ?? false), failIfExists: ($args['failIfExists'] ?? false)), actor: new SaveActor(owner: ($args['_owner'] ?? null), unowned: ($args['_unowned'] ?? false))),
-			_rbac: false,
-			persist: ($args['persist'] ?? true)
+			guards: new ObjectSaveGuards(rbac: false, persist: ($args['persist'] ?? true))
 		);
 		} catch (\RuntimeException $e) {
 			return ['trace' => $this->trace, 'thrown' => $e->getMessage()];

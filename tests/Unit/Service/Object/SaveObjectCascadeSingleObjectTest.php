@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 use TypeError;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * cascadeSingleObject's hand-offs, without a database.
@@ -170,9 +171,7 @@ final class SaveObjectCascadeSingleObjectTest extends TestCase {
 			[
 				['text' => 'new'],
 				new ObjectSaveOptions(target: new ObjectFindTarget(register: 5, schema: '2'), policy: new SavePolicy(silent: true)),
-				true,
-				true,
-				true,
+				new ObjectSaveGuards(),
 			],
 			$this->saves[0]
 		);

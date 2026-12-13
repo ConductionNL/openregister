@@ -36,6 +36,7 @@ use Opis\JsonSchema\ValidationResult;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The writer port is a facade: same arguments in, same result or failure out.
@@ -118,7 +119,7 @@ final class ObjectWritesTest extends TestCase {
 	public function testSaveUnscopedRunsTheSavePathWithoutRbacOrMultitenancy(): void {
 		$options = new ObjectSaveOptions(uuid: "u-1");
 		$saved   = new ObjectEntity();
-		$this->saver->expects($this->once())->method('saveObject')->with(['title' => 'a'], $options, false, false)->willReturn($saved);
+		$this->saver->expects($this->once())->method('saveObject')->with(['title' => 'a'], $options, new ObjectSaveGuards(rbac: false, multitenancy: false))->willReturn($saved);
 
 		$this->assertSame($saved, $this->writes->saveUnscoped(data: ['title' => 'a'], options: $options));
 	}

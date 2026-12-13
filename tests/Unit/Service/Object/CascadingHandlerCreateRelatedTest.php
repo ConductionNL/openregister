@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The save handler as the cascade sees it: the interface plus the URL generator it reads by reflection.
@@ -139,8 +140,7 @@ class CascadingHandlerCreateRelatedTest extends TestCase {
 			->with(
 				['street' => 'Main', 'owner' => 'parent-1', '@self' => ['register' => 4]],
 				$this->callback(fn (ObjectSaveOptions $options): bool => $options->target->register === 4 && $options->target->schema === $this->address && $options->uuid === null),
-				true,
-				true
+				new ObjectSaveGuards()
 			)
 			->willReturn($created);
 		$this->save->expects($this->once())->method('trackCreatedSubObject')->with('child-1', $this->isType('array'));
