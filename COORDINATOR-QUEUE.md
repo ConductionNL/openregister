@@ -16187,3 +16187,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:13:15Z or-mod-lander HALTED (routine 'cloud modularity lander R1 :12'; wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T17:15:21Z TAKEN (dossiq-n1, pool cx-8) cc-7 15:39:18Z/15:39:32Z FREE (b) dossiq #3452 EmailPdfRetryJob wired to filinq's EML conversion (check first what filinq route accepts an .eml). Lease xrepo-dossiq-emailpdf-retry. [skip ci]
 - 2026-12-13T17:15:40Z live-launchpad-1 HALTED (routine 'cloud live launchpad 1 (acct5)'; LIVE-LANE.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:15Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
