@@ -131,3 +131,4 @@
 2026-12-13T14:19:37Z cx-5 end run: integriq-d1 (hermiq#2363), ovf-d1 (hermiq#2364), perf-dossiq-n1 (dossiq#9910), or-d1 (decidiq tally guard sized), perf-opencatalogi/stackiq/portaliq rechecks (nothing), audit-excl-n1 (openregister#15584); all MERGE PLEASE, no leases held
 2026-12-13T14:24:07Z cx-4 end or-d1 openregister#15586 MERGE PLEASE; run end
 2026-12-13T14:24:17Z cx-6 end merge merged 12; PHP-test PRs left open (no phpunit on cx)
+2026-12-13T14:25:31Z cx-6 end dossiq-d1 #9909 merged, waits on nc-vue dev release; widget-kit-7 done
