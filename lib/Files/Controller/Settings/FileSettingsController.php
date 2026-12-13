@@ -32,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use Exception;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
-use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\AppFramework\Controller;
@@ -393,7 +392,7 @@ class FileSettingsController extends Controller {
 			$service = $this->container->get(AnonymisationBackendServiceInterface::class);
 			$probe = $service->testConnection(method: BackendMethodsInterface::METHOD_OPENANONYMISER);
 
-			return new JSONResponse(data: self::openAnonymiserResult(probe: $probe));
+			return new JSONResponse(data: self::openAnonymiserResult(reachable: $probe->reachable, error: $probe->error));
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());
 		}//end try
@@ -402,16 +401,17 @@ class FileSettingsController extends Controller {
 	/**
 	 * The connection-test answer for an OpenAnonymiser probe.
 	 *
-	 * @param ProbeResult $probe The AppAPI probe.
+	 * @param bool        $reachable Whether the AppAPI probe reached the ExApp.
+	 * @param string|null $error     The probe's error, if any.
 	 *
 	 * @return array{success: bool, message?: string, error?: string} The answer.
 	 */
-	private static function openAnonymiserResult(ProbeResult $probe): array {
-		if ($probe->reachable === true) {
+	private static function openAnonymiserResult(bool $reachable, ?string $error): array {
+		if ($reachable === true) {
 			return ['success' => true, 'message' => 'OpenAnonymiser ExApp detected via AppAPI'];
 		}
 
-		return ['success' => false, 'error' => ($probe->error ?? 'OpenAnonymiser ExApp not available')];
+		return ['success' => false, 'error' => ($error ?? 'OpenAnonymiser ExApp not available')];
 	}//end openAnonymiserResult()
 
 	/**
