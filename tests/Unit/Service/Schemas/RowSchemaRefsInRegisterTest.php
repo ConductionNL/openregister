@@ -149,4 +149,16 @@ final class RowSchemaRefsInRegisterTest extends TestCase {
 			$this->assertSame($rows, $this->pass()->scope(objects: $rows, register: $register));
 		}
 	}
+
+	public function testAnEmptySlugAndAnUnreadableRowRegisterAreLeftAsTheyAre(): void {
+		$this->registers->expects($this->never())->method('find');
+		$this->schemas->expects($this->never())->method('findBySlugInIds');
+
+		$rows = [
+			['@self' => ['schema' => '']],
+			['@self' => ['schema' => 'agent', 'register' => ['7']]],
+		];
+
+		$this->assertSame($rows, $this->pass()->scope(objects: $rows, register: 7));
+	}
 }
