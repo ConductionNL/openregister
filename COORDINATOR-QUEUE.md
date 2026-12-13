@@ -16645,3 +16645,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:04:38Z or-unit-U02 size-other: PR 15652 files lib/Command/DedupCollidedSchemasCommand.php lib/Controller/FederatedConfigController.php php size >15 16.387->16.334% (pool cx-4; AccessLinkReader picked but left for its own change) [skip ci]
 - 2026-12-13T20:06:02Z cov-pw-d1 HALTED (APP-LANE-START.md halt notice; routine trig_01VrhfmRUyKW9jpmbBLNGy68 has no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T20:06Z or-mod-lander HALTED (wave5/LANDER.md halt; not a WORKER= run; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T20:06:23Z or-unit-U01 size-service: PR 15653 files PublishedDownloadGuard.php php size>15 16.387% -> 16.378% (cx-1) [skip ci]
