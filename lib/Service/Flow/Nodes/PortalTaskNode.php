@@ -517,17 +517,8 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	private function ask(PortalTaskRound $round, array $context): array {
-		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
-		if ($runUuid === '') {
-			throw new RuntimeException('openregister.portal-task cannot create a task outside a persisted run: the task must carry the run uuid.');
-		}
-
-		$caseUuid = $this->config->subjectObjectUuid(items: $round->items);
-		if ($caseUuid === '') {
-			throw new RuntimeException(
-				'openregister.portal-task needs the item to be about a case object (@self.uuid); there is no case to match a party on.'
-			);
-		}
+		$runUuid  = $this->requireRunUuid(context: $context);
+		$caseUuid = $this->requireCaseUuid(round: $round);
 
 		// Matched ONCE, here. PortalPartyNotFoundException is a RuntimeException
 		// naming the role and the case, and it fails the firing: an ask nobody
@@ -556,6 +547,44 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 
 		return $this->config->slotValues(round: $round, taskUuid: (string)$task->getUuid());
 	}//end ask()
+
+	/**
+	 * The uuid of the persisted run the task belongs to.
+	 *
+	 * @param array $context Run-level metadata.
+	 *
+	 * @return string The run uuid.
+	 *
+	 * @throws RuntimeException When the run has no uuid.
+	 */
+	private function requireRunUuid(array $context): string {
+		$runUuid = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+		if ($runUuid === '') {
+			throw new RuntimeException('openregister.portal-task cannot create a task outside a persisted run: the task must carry the run uuid.');
+		}
+
+		return $runUuid;
+	}//end requireRunUuid()
+
+	/**
+	 * The uuid of the case object the round's item is about.
+	 *
+	 * @param PortalTaskRound $round The ask.
+	 *
+	 * @return string The case uuid.
+	 *
+	 * @throws RuntimeException When the item names no case.
+	 */
+	private function requireCaseUuid(PortalTaskRound $round): string {
+		$caseUuid = $this->config->subjectObjectUuid(items: $round->items);
+		if ($caseUuid === '') {
+			throw new RuntimeException(
+				'openregister.portal-task needs the item to be about a case object (@self.uuid); there is no case to match a party on.'
+			);
+		}
+
+		return $caseUuid;
+	}//end requireCaseUuid()
 
 	/**
 	 * Request delivery of a new task: an ask on the first cycle, a re-ask after.
@@ -742,18 +771,36 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 				key: 'outcomeKey', label: $this->l10n->t('Field to store the answer in'), type: 'text', help: $this->l10n->t(
 				'The answer, the uploaded files and the matched party are written onto every item under this field. Defaults to "portalTask".'
 			))),
-			$this->field(field: new NodeFormField(
-				key: 'reasonField', label: $this->l10n->t('Field carrying the reason to ask again'), type: 'text', help: $this->l10n->t(
-				'When the flow routes back into this step, the party is asked again with the reason read from this item field, like "review.comment". '
-				. 'Without a reason the step fails rather than asking twice unexplained. Defaults to "reason".'
-			))),
-			$this->field(field: new NodeFormField(
-				key: 'advance', label: $this->l10n->t('Continue after the answer'), type: 'text', help: $this->l10n->t(
-				'How far the run continues inside the request that completes the task: 0 leaves it to the background worker (default), '
-				. 'a number runs that many steps, "all" runs to the next pause or the end.'
-			))),
+			$this->reasonFieldField(),
+			$this->advanceField(),
 		];
 	}//end continuationFields()
+
+	/**
+	 * The field naming where the reason to ask again is read from.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function reasonFieldField(): array {
+		return $this->field(field: new NodeFormField(
+			key: 'reasonField', label: $this->l10n->t('Field carrying the reason to ask again'), type: 'text', help: $this->l10n->t(
+			'When the flow routes back into this step, the party is asked again with the reason read from this item field, like "review.comment". '
+			. 'Without a reason the step fails rather than asking twice unexplained. Defaults to "reason".'
+		)));
+	}//end reasonFieldField()
+
+	/**
+	 * The field saying how far the run continues once the task is completed.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function advanceField(): array {
+		return $this->field(field: new NodeFormField(
+			key: 'advance', label: $this->l10n->t('Continue after the answer'), type: 'text', help: $this->l10n->t(
+			'How far the run continues inside the request that completes the task: 0 leaves it to the background worker (default), '
+			. 'a number runs that many steps, "all" runs to the next pause or the end.'
+		)));
+	}//end advanceField()
 
 	/**
 	 * What kind of step this is. A person is asked through the portal.
