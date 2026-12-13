@@ -1,0 +1,1 @@
+2026-12-13T16:00:36Z cc-3 shillinq#3857 open (1 scenario: without-a-filing-connection-nothing-is-claimed), merge refused, queued; stack recipe: PLAYWRIGHT_BROWSERS_PATH dir with 1255 symlinks to /opt/pw-browsers 1243 + SHILLINQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080; ci-seed.sh with PLAYWRIGHT_BASE_URL; ~12 min to a seeded stack

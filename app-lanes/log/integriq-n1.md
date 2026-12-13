@@ -38,3 +38,5 @@
 - 2026-12-13T15:30:05Z OVERFLOW pipelinq archived-ADDED slice done: pipelinq#5186 merged (spec only); OR-adoption register-resolver/notification slices archived but unbuilt (FINDING in queue). Lease released. [skip ci]
 - 2026-12-13T15:48:23Z OVERFLOW run start (integriq-n1, pool cx-4). START cov-pw-n4 card-menu selectOption timeouts (pipelinq lead-management board-card tests), lease xrepo-pipelinq-board-card-select, branch app-lane/integriq-n1/board-card-select [skip ci]
 - 2026-12-13T15:48:47Z pipelinq#5189 MERGE PLEASE (board-card selectOption by id; not run live). Lease released. [skip ci]
+- 2026-12-13T15:58:13Z OVERFLOW run start (integriq-n1, pool cx-5). Own list unchanged since 15:02Z recheck. START shillinq archived-ADDED part 4 (single-audit-eu-fondsen), lease xrepo-shillinq-archived-added-4 [skip ci]
+- 2026-12-13T15:59:52Z integriq-n1 (pool cx-5) PR shillinq#3856 (MERGE PLEASE): 10 EU funds requirements synced into bookkeeping-single-audit-eu-fondsen from the code; drift NOTE (negative corrections refused by minimum 0). Lease xrepo-shillinq-archived-added-4 released. [skip ci]
