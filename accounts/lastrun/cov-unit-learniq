@@ -1,1 +1,1 @@
-2026-12-13T19:02:55Z cc-4 learniq#3366 merged (AssessmentResultRules direct test, 8 mutants killed). Other unreferenced lib files are used by tested classes (name-grep false positives); no pcov in sandbox, so no line targeting
+2026-12-13T21:51:46Z cc-7 learniq#3367 open (NonCommercialWithholdingJob 0/8 -> covered, 3 mutants killed), merge refused; pcov installed via apt: unit line coverage 99.7%, 149 lines left (list in COORDINATOR-QUEUE 2026-12-13T21:51:46Z NOTE)
