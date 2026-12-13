@@ -1,1 +1,1 @@
-2026-12-13T13:20:25Z MEASURE PLEASE thematiq main 86f46594 (re-measure after all 16 PRs)
+2026-12-13T14:48:18Z perf-thematiq-d1 waits: bench run 49118020588 found no measurable GET endpoint (see COORDINATOR-QUEUE 2026-12-13T14:48:18Z); needs a data-bearing GET or seeded scenario

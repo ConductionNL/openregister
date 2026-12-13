@@ -53,3 +53,5 @@
 - 2026-12-13T14:25:53Z HALTED (dany :25 run): no new work started per HALT 13 Dec. [skip ci]
 - 2026-12-13T14:26:21Z PR keepiq#2167 (branch app-lane/integriq-d1/notifier-golden-share-request-result): golden re-recorded for share_request_result camel, Notification tests 162 OK. MERGE PLEASE queued. Lease released. run end (integriq-d1, pool cx-7). [skip ci]
 - 2026-12-13T14:36:08Z OVERFLOW run start (integriq-d1, pool cc-8). Own lists unchanged. START: PHP unit run for integriq#4773 #4774 #4775 (merge-c1 14:24:17Z: left open for lack of composer) via the composer-local route [skip ci]
+- 2026-12-13T14:50:59Z DONE PHP unit run integriq#4773 #4774 #4775: no new red vs main a8a8195a4 (only ext-soap env reds), phpcs lib clean; MERGE PLEASE queued. run end (integriq-d1, pool cc-8). NEXT RUN: OVERFLOW. [skip ci]
+- 2026-12-13T14:51:36Z OVERFLOW run start (integriq-d1, pool cc-8, 2nd lane of run). START: PHP unit runs for learniq#3352 #3354 and decidiq#3010 (merge-c1 14:24:17Z) [skip ci]

@@ -1,1 +1,2 @@
 2026-12-13T14:55:59Z cc-2 pushed branch app-lane/cov-unit-openregister/fieldtypes-catalogue (7 FieldTypes classes tested, mutation-checked, not merged); only Migration files remain unreferenced
+2026-12-13T14:42:36Z cc-1 blocked: composer install stalls, no NC stack; nothing built
