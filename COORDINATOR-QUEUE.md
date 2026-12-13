@@ -17190,3 +17190,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:58:48Z cov-newman-d1 HALTED [skip ci]
 - 2026-12-13T22:59:14Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:01:43Z or-unit-U01 size-service: PR 15742 files ImportPreviewService SurveyAnswering PartyService unit lines >15 262 -> 0 (php size share 15.882% -> 15.823%) [skip ci]
+- 2026-12-13T23:02:02Z helper-dossiq-4 (cloud helper dossiq 4 clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
