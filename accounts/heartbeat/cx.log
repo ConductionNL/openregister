@@ -183,6 +183,7 @@
 2026-12-13T15:13:09Z cx-6 end live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE; dossiq FIXES triage (most open issues already fixed)
 2026-12-13T15:14:55Z cx-8 start
 2026-12-13T15:15:45Z cx-8 end movie-lane-mov nothing new
+2026-12-13T15:30:31Z cx-7 end live-d1 opencatalogi#3719 MERGE PLEASE (self-merge refused by auto mode)
 2026-12-13T15:28:35Z cx-8 end ovf-d1 dossiq#9912 MERGE PLEASE
 2026-12-13T15:20:46Z cx-4 end merge merged 3 spec-only PRs
 2026-12-13T15:21:27Z cx-4 end perf-dossiq-n1 recheck, main unchanged
@@ -190,6 +191,12 @@
 2026-12-13T15:22:04Z cx-4 end perf-portaliq-n1 main unchanged
 2026-12-13T15:22:38Z cx-4 end or-n1 released untouched
 2026-12-13T15:22:38Z cx-4 run end (lanes: bench dispatched 4aec97f6 + thematiq read; ovf-d1 x2 closed 85 fixed-but-open own issues fleet-wide; integriq-n1 #365 check; dossiq-n1 empty; audit-excl-n2 launchpad#4333 merged; merge 3 spec-only PRs; live-n1/or-n1 released; perf rechecks dossiq/stackiq/portaliq)
+2026-12-13T15:28:57Z cx-5 end or-d1 #1904 openregister#15591 #15593 merged
 2026-12-13T15:25:44Z cx-1 start
 2026-12-13T15:26:22Z cx-1 end perf-learniq-d1 waiting on learniq#3352/#3354 merge
 2026-12-13T15:35:28Z cx-8 end env-conduction-focus-ring thematiq#3363 MERGE PLEASE (finished)
+2026-12-13T15:34:29Z cx-5 end EN step 5 analysis: repair did not fix ministry registrationForm; register list ruled out; next look at portaliq example-set importer
+2026-12-13T15:34:29Z cx-5 run end (3 lanes: ovf-n1 nextcloud-vue#3566 MERGE PLEASE; or-d1 openregister#15591 #15593 merged; EN step 5 analysis)
+2026-12-13T15:30:05Z cx-1 end integriq-n1 overflow pipelinq archived-ADDED slice, pipelinq#5186 merged
+2026-12-13T15:33:17Z cx-1 end ovf-d1 pipelinq#5187 merged (xwiki specs from code)
+2026-12-13T15:32:57Z cx-2 start
