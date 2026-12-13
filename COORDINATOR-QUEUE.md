@@ -16622,3 +16622,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:54:38Z b-buildiq (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
 - 2026-12-13T19:55:44Z or-unit-U02 size-other: PR 15646 files lib/Dashboard/OperationsDashboardWidget.php lib/Controller/GitHubIssuesController.php lib/Mcp/Service/Chat/ResponseGenerationHandler.php php size>15 16.38% -> 16.32% (pool cc-8) [skip ci]
 - 2026-12-13T19:55:54Z cov-pw-d5 HALTED (routine trig_018ccFPE4pFBL78Xn5JNgZxu, no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
+- 2026-12-13T19:57:10Z b-humaniq HALTED (routine trig_0177AmEbWDVxvvTzAQoXjmR6 'cloud builder humaniq (clyde)', no WORKER= and not coordinator-d1/merge-d1/departed-prs-d1; no lease taken, nothing merged, nothing unpushed) [skip ci]
