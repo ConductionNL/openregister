@@ -5934,12 +5934,12 @@ Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
 Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
 Files/Service/NoteTimeline.php,,Files,,,,,Files
 Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
-Service/Import/BaseStagedImport.php,,Service,,,,,Configuration
-Service/Import/BaseTableStep.php,,Service,,,,,Configuration
-Service/Retention/ExpiredTableSweep.php,,Service,,,,,Compliance
-Service/Form/JourneyStepContext.php,,Service,,,,,Processes
 Kernel/Contracts/ReleasedArguments.php,,Kernel,,,,,Kernel
 Db/Support/ConsumerRowsByName.php,,Db,,,,,Integrations
 Db/Support/OpenedSecretMemo.php,,Db,,,,,Integrations
 Service/ObjectSource/DbalReadGuards.php,,Service,,,,,Core
 Service/Integration/Providers/BrpResidentScope.php,,Service,,,,,Integrations
+Service/Import/BaseStagedImport.php,,Service,,,,,Configuration
+Service/Import/BaseTableStep.php,,Service,,,,,Configuration
+Service/Retention/ExpiredTableSweep.php,,Service,,,,,Compliance
+Service/Form/JourneyStepContext.php,,Service,,,,,Processes
