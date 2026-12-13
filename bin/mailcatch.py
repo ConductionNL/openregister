@@ -3,7 +3,7 @@
 SMTP on 127.0.0.1:1025 keeps every message in memory. HTTP on 127.0.0.1:8025
 answers the two Mailpit API calls the e2e specs use:
   GET /api/v1/search?query=to:"addr"  -> {"messages": [{"ID": ...}, ...]} newest first
-  GET /api/v1/message/<ID>            -> {"ID", "To", "Subject", "Text", "HTML"}
+  GET /api/v1/message/<ID>            -> {"ID", "To", "Subject", "Text", "HTML", "Attachments"}
 """
 import asyncio
 import email
@@ -20,9 +20,13 @@ LOCK = threading.Lock()
 
 def store(raw: bytes, rcpts):
     msg = email.message_from_bytes(raw, policy=email.policy.default)
-    text, html = '', ''
+    text, html, attachments = '', '', []
     for part in msg.walk():
         if part.is_multipart():
+            continue
+        if part.get_filename():
+            attachments.append({'FileName': part.get_filename(), 'ContentType': part.get_content_type(),
+                                'Size': len(part.get_payload(decode=True) or b'')})
             continue
         ctype = part.get_content_type()
         try:
@@ -36,7 +40,7 @@ def store(raw: bytes, rcpts):
     to = [str(a) for a in (msg.get_all('To') or [])] + list(rcpts)
     with LOCK:
         mid = str(len(MESSAGES) + 1)
-        MESSAGES.append({'ID': mid, 'To': to, 'Subject': str(msg.get('Subject', '')), 'Text': text, 'HTML': html})
+        MESSAGES.append({'ID': mid, 'To': to, 'Subject': str(msg.get('Subject', '')), 'Text': text, 'HTML': html, 'Attachments': attachments})
 
 
 async def smtp(reader, writer):
