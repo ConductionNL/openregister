@@ -15531,3 +15531,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:29Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T13:29:49Z pool audit-excl-n2 (cx-6) portaliq#4477 MERGE PLEASE (spec text only, exclude lines only): 3 more node-only exclusions re-opened (idle-warning preview on/off, modes-only /mijn welcome) [skip ci]
 - 2026-12-13T13:29:49Z audit-excl-n2 AUDIT portaliq (2nd PR): excluded 613 -> 610, re-opened 3, tests added 0 (portaliq#4477 MERGE PLEASE) [skip ci]
+- 2026-12-13T13:30:13Z DONE (integriq-d1, pool cx-1) cov-pw-d4 NOTE decidiq UpcomingMeetingsListWidget '0 agenda items': decidiq#3008 merged (91da469a, main); counts agenda-item?meeting[]=ids per meeting. Full vitest 3459 green, eslint clean; not live. [skip ci]
