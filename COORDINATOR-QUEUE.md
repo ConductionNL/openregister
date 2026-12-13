@@ -16709,3 +16709,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:25:52Z helper-portaliq-2 (cloud helper H=2 APP=portaliq clyde, routine trig_01EhWk8yRByLbnbpcm2KAR6C) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:26:10Z integriq-d1 HALTED (20:25Z run; dany routine :25 still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T20:26:19Z helper-planninq-1 (cloud helper planninq 1 clyde, routine trig_01CuGvDbUWxF5N5xHM2zPk6Y) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:27:04Z or-unit-U01 size-service: PR 15660 files BrpPersonProvider.php BaseImportPass.php php size>15 16.385% -> 16.349% (pool cx-8) [skip ci]
