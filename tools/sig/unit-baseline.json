@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.051888, 0.000591, 0.0], "unit_interfacing": [0.034877, 0.002562, 0.0], "unit_size": [0.03803, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.067902, 0.001118, 0.0], "unit_interfacing": [0.106228, 0.0115, 0.001881], "unit_size": [0.199809, 0.018785, 0.000143]},
+  "php": {"unit_complexity": [0.067861, 0.001078, 0.0], "unit_interfacing": [0.106187, 0.01146, 0.001841], "unit_size": [0.199763, 0.018785, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.024839, 0.0, 0.0], "unit_interfacing": [0.003665, 0.0, 0.0], "unit_size": [0.051778, 0.0, 0.0]}
  },
@@ -492,8 +492,9 @@
   "lib/Contract/ObjectSaveOptions.php": {"c": [0, 0, 0], "i": [9, 9, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "7f1dd5d69602"},
   "lib/Contract/ObjectSelection.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "413df4c51f82"},
   "lib/Contract/ObjectServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "ff7623f810a5"},
+  "lib/Contract/ObjectTaskFields.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "a09117c150e5"},
   "lib/Contract/ObjectTaskReaderInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "e14a3e9e5525"},
-  "lib/Contract/ObjectTaskRecord.php": {"c": [18, 18, 0], "i": [18, 18, 18], "lang": "php", "loc": 18, "s": [18, 0, 0], "sha": "e7df844614b4"},
+  "lib/Contract/ObjectTaskRecord.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 17, "s": [17, 0, 0], "sha": "bc696a435f08"},
   "lib/Contract/ObjectValidationVerdict.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "8cfcf94cdb9d"},
   "lib/Contract/RegisterSchemaSlugs.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "16512b04003f"},
   "lib/Contract/RegisterSlugResolution.php": {"c": [0, 0, 0], "i": [8, 8, 0], "lang": "php", "loc": 17, "s": [0, 0, 0], "sha": "a12dda01eec7"},
@@ -8881,7 +8882,7 @@
   "lib/Service/Task/FormCompletionRequest.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "67d1465504d3"},
   "lib/Service/Task/InboxListing.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "81ae423b8f96"},
   "lib/Service/Task/ObjectTaskAssignment.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 23, "s": [0, 0, 0], "sha": "821e2b3d0a8e"},
-  "lib/Service/Task/ObjectTaskReader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 38, "s": [19, 0, 0], "sha": "402d28bc31e3"},
+  "lib/Service/Task/ObjectTaskReader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 41, "s": [0, 0, 0], "sha": "6315a1ec1d5a"},
   "lib/Service/Task/OverdueOpenTasks.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 15, "s": [0, 0, 0], "sha": "94209efb6e0f"},
   "lib/Service/Task/PositionAdvance.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 12, "s": [0, 0, 0], "sha": "bea48db31675"},
   "lib/Service/Task/ResolvedChain.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 8, "s": [0, 0, 0], "sha": "382ecd9ffe46"},
