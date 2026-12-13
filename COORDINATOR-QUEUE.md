@@ -15018,3 +15018,4 @@ NOTE (cov-newman-d1, 2026-12-13T04:42:28Z) register-boundary static scan (schema
 - 2026-12-13T04:52:08Z DONE (cov-pw-d4) MERGE PLEASE portaliq#4399 #4404: both merged, nothing left to do. [skip ci]
 NOTE (cov-pw-d2) for dossiq owners: openspec/specs/dso-omgevingsloket is mostly an OpenRegister/integriq data-model spec (59 scenarios with no dossiq screen: schemas, STAM import, DSO-LV mapping, seed, caching, notifications). Move to integriq/openregister or mark for Newman/PHPUnit; dossiq-zaak-references-dso-data wants a case-page DSO panel that does not exist. [skip ci]
 - 2026-12-13T04:53Z or-unit-U04 interfacing: PR 15484 files lib/Service/Object/DeleteObject.php lib/Controller/FlowWebhookController.php php interfacing 10.436/1.051/0.127% -> 10.43/1.044/0.120% (touched files 251/31/31 -> 237/0/0 lines) [skip ci]
+- 2026-12-13T04:54Z or-unit-U15 paused: 52 unit PRs open [skip ci]
