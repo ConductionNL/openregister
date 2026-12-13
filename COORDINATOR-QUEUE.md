@@ -17218,3 +17218,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:12:27Z or-unit-U11 complexity (cloud unit lane U11, routine trig_019zJZYVJ9JZF2WcpBthiJNJ) HALTED (UNIT-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:12:57Z or-unit-U03 complexity (pool cx-4): PR 15748 files ClassificationListTerm.php MigrationPackRequestReader.php AddressAllowlist.php (McCabe>5 lines 114 -> 0) [skip ci]
 - 2026-12-13T23:13:10Z or-mod-lander (cloud modularity lander R1 :12, routine trig_01AYM38nz8kaVbZL9n2j33jS) HALTED (LANDER.md halt notice; no WORKER=; nothing unpushed, no lease held, nothing landed) [skip ci]
+- 2026-12-13T23:13:55Z or-unit-U01 size-service: PR 15749 files FlowRecipientAddresses CascadeRestoreService ObjectTreeService php size>15 15.88% -> 15.83% [skip ci]
