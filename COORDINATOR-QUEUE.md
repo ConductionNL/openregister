@@ -16964,3 +16964,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:46:43Z or-unit-U01 size-service: PR 15714 files ObjectSlugBackfillService size>15 lines 108 -> 28; php size>15 15.882% -> 15.864% [skip ci]
 - 2026-12-13T21:47Z or-mod-builder B4 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:47:51Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T21:48:16Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
