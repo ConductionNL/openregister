@@ -678,3 +678,4 @@
 2026-12-13T22:53:19Z cx-6 start
 2026-12-13T22:53:58Z cx-5 start
 2026-12-13T22:53:44Z cx-6 end bench idle (no requests, nothing to read)
+2026-12-13T22:54:24Z cx-8 end merge-b VERIFIED portaliq#4488 #4489 keepiq#2225 dossiq#9938
