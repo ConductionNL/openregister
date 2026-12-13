@@ -20,7 +20,7 @@ components:
       - ".*/lib/Controller/Support/TasksPlatform[.]php"
       - ".*/lib/Controller/Trait/AnswersResourceWrites[.]php"
       - ".*/lib/Controller/Trait/HandlesExceptionsTrait[.]php"
-      - ".*/lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php"
+      - ".*/lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|ServiceAliases|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailFieldTypes[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailSealedForm[.]php"
       - ".*/lib/Db/AuditTrail/AuditedChangeDetails[.]php"
