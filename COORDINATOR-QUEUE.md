@@ -16663,3 +16663,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:08:45Z helper-pipelinq-4 (cloud helper H=4 APP=pipelinq, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:11:16Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:11Z or-unit-U11 HALTED: lane halt (13 Dec), no unpushed work, no leases held [skip ci]
+- 2026-12-13T20:12:08Z helper-pipelinq-3 HALTED (HELPER-LANE.md halt notice; routine trig_011AU5PR74W1fjnZKuTcYDsv has no WORKER=; nothing unpushed, no lease held) [skip ci]
