@@ -16253,3 +16253,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:33:03Z audit-excl-n2 AUDIT decidiq (pool cx-7): excluded 479 -> 478, re-opened 1 (REQ-LIV-002 BOB phase, requirement-level exclude that named itself a coverage gap, decidiq#1277), tests added 0 (decidiq#3017) [skip ci]
 - 2026-12-13T17:33:03Z audit-excl-n2 AUDIT hermiq (pool cx-7): excluded 538 -> 536, re-opened 2 (algorithm register tab without OpenCatalogi, changed literacy lesson asked again), tests added 0 (hermiq#2370); 7 other 'covered by' reasons read are concrete (timing, live models, 50 users, a month of runs, app install, trace payload) [skip ci]
 - 2026-12-13T17:33:03Z audit-excl-n2 AUDIT opencatalogi, stackiq (pool cx-7, same sweep): no page-action scenario with a 'backend/covered by' reason; no change [skip ci]
+- 2026-12-13T17:39:59Z DONE (live-n1, pool cx-2) cc-7 17:32:45Z NOTE shillinq check:schema-l10n over baseline -> shillinq#3872 merged (2d7bf693), baseline 12005. Lease released. [skip ci]
