@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.019331, 0.0, 0.0], "unit_interfacing": [0.025449, 0.000195, 0.0], "unit_size": [0.012497, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.052551, 0.000841, 0.0], "unit_interfacing": [0.101957, 0.009317, 0.000947], "unit_size": [0.166024, 0.009888, 0.000142]},
+  "php": {"unit_complexity": [0.05255, 0.000841, 0.0], "unit_interfacing": [0.101722, 0.009317, 0.000947], "unit_size": [0.165995, 0.009887, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.008652, 0.0, 0.0], "unit_interfacing": [0.002198, 0.0, 0.0], "unit_size": [0.022303, 0.0, 0.0]}
  },
@@ -7429,6 +7429,7 @@
   "lib/Service/Object/ObjectWrites.php": {"c": [0, 0, 0], "i": [16, 8, 0], "lang": "php", "loc": 47, "s": [0, 0, 0], "sha": "1646265bb3f3"},
   "lib/Service/Object/OrphanDeletionGuard.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 55, "s": [0, 0, 0], "sha": "9cef199f3c23"},
   "lib/Service/Object/OwnDraftSearch.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "586e0224100e"},
+  "lib/Service/Object/OwnFolderFiles.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 26, "s": [0, 0, 0], "sha": "3e80295a773c"},
   "lib/Service/Object/PageRender.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "cd5e7b76db73"},
   "lib/Service/Object/PaginationLinks.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 26, "s": [0, 0, 0], "sha": "d5e669b6ba39"},
   "lib/Service/Object/PatchDataMerge.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "ba85ffbc3d56"},
@@ -7494,7 +7495,7 @@
   "lib/Service/Object/RenderEnrichers.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "648a1a29fcb1"},
   "lib/Service/Object/RenderFileSources.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "3b73d6e97e13"},
   "lib/Service/Object/RenderMappers.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "60defb991ed4"},
-  "lib/Service/Object/RenderObject.php": {"c": [34, 0, 0], "i": [174, 34, 34], "lang": "php", "loc": 2653, "s": [533, 0, 0], "sha": "8c67ffe0d26e"},
+  "lib/Service/Object/RenderObject.php": {"c": [34, 0, 0], "i": [69, 34, 34], "lang": "php", "loc": 2641, "s": [522, 0, 0], "sha": "48a1d1639370"},
   "lib/Service/Object/RenderObjectInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "e0564e078d40"},
   "lib/Service/Object/RenderPageMemo.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "15951a118e55"},
   "lib/Service/Object/RenderPath.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "5e78ec0b4fd3"},
