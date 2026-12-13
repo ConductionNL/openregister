@@ -1,1 +1,1 @@
-2026-12-13T17:13:09Z cc-4 thematiq#3379 open (6 frankendesk-token-set navigation scenarios, merge refused 405); many frankendesk-token-set scenarios still untagged
+2026-12-13T22:14:16Z cc-5 thematiq#3383 #3384 merged: 6 workplace-layout scenarios, mutation-checked; stack recipe in cov-lane.md works (playwright: symlink chromium-1243 dirs as -1255 under PLAYWRIGHT_BROWSERS_PATH)

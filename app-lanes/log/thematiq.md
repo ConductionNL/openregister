@@ -46,3 +46,4 @@ DONE
 - 2026-12-05T20:56:01Z PR openregister#12481 OVERFLOW l10n-english-filler: fi pl ru uk hu el da nb translated (2755 values, 388 cognates recorded, all 36 locales now cognate-enforced); merge refused, MERGE PLEASE queued
 - 2026-12-05T20:59:07Z PR openregister#12486 (en.js manifest key, clears selfcheck 1-extra in all locales) and #12489 (bs 3 Croatianisms + 1 informal), both MERGE PLEASE. NOTE queued: nl.js 49 manifest strings untranslated in 35 locales + 52 backend strings misfiled in nl.js.
 - 2026-12-05T21:02:46Z MERGED OVERFLOW nextcloud-vue#3033 (44f390ff) archived board-banner-kicker-case: its last task (thematiq zuiddrecht.css kicker letter-spacing) verified met on thematiq development 98403b4.
+- 2026-12-13T22:22:19Z cb-8 build-thematiq ARCHIVE: thematiq#3385 archives guest-pages-footer-and-icon (all tasks ticked, #3377 merged); no open change left. DONE
