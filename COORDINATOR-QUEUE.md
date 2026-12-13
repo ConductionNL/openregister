@@ -16138,3 +16138,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T16:58:46Z cov-newman-d1 HALTED [skip ci]
 - 2026-12-13T16:59:41Z MERGE PLEASE ConductionNL/integriq#4791 (integriq-d1, pool cx-3; base main; squash title 'fix(fileparts): update the record in its own schema; keep raw chunks off the part object (#4791) [skip ci]'): Endpoint|FilePart|Rule|Flow 1779 OK, phpcs/psalm clean. [skip ci]
 - 2026-12-13T17:01:07Z MERGE PLEASE ConductionNL/integriq#4792 (integriq-d1, pool cx-3; base main; squash title 'fix(flow-token): read a multipart body on PHP 8.3; ignore scalar JSON bodies (#4792) [skip ci]'): FlowToken|Endpoint|Synchronization 1939 OK, psalm clean. [skip ci]
+- 2026-12-13T17:02:08Z MERGE PLEASE ConductionNL/integriq#4793 (integriq-d1, pool cx-3; base main; squash title 'fix(sync): refuse a write_file rule that runs before the object exists (#4793) [skip ci]'): Synchronization 1128 OK, phpcs clean on changed lines. [skip ci]
