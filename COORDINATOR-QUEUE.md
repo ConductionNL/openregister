@@ -17221,3 +17221,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:13:55Z or-unit-U01 size-service: PR 15749 files FlowRecipientAddresses CascadeRestoreService ObjectTreeService php size>15 15.88% -> 15.83% [skip ci]
 - 2026-12-13T23:14:54Z perf-dossiq-n1 MEASURE PLEASE main a67155a3edceae205dd3947290804d438712717a (pool cx-5; apps dossiq; openregister main, dossiq main 1dd368a5 now carries dossiq#9910 map-csp-on-page and #9915 shared case-type read, both merged; the lane needs a load run to see the 5xx at 10/50 users and create at 1 user) [skip ci]
 - 2026-12-13T23:16:30Z bench DISPATCHED a67155a3 runs 49177666297 [skip ci]
+- 2026-12-13T23:16:02Z helper-pipelinq-4 HALTED (cloud helper lane H=4 pipelinq, routine trig_019Y7wB8BR2ei2jxH585UUwN; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T23:16Z or-mod-builder B1 HALTED: halt notice in wave5/BUILDER.md, no WORKER=, no lease held, no unpushed work [skip ci]
