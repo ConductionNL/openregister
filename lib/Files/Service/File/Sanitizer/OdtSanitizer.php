@@ -79,6 +79,42 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	];
 
 	/**
+	 * The report counters a run starts from.
+	 *
+	 * @var array<string, int>
+	 */
+	private const ZERO_COUNTS = [
+		'commentsRemoved' => 0,
+		'trackedChangesAccepted' => 0,
+		'trackedChangesDropped' => 0,
+		'hyperlinksFlattened' => 0,
+		'metadataFieldsScrubbed' => 0,
+		'fieldCodesStripped' => 0,
+	];
+
+	/**
+	 * The meta.xml person-identity fields, scrubbed to the sentinel.
+	 *
+	 * @var list<array{0: string, 1: string}>
+	 */
+	private const IDENTITY_FIELDS = [
+		[self::NS['dc'], 'creator'],
+		[self::NS['meta'], 'initial-creator'],
+	];
+
+	/**
+	 * The meta.xml descriptive fields, masked by a masking run.
+	 *
+	 * @var list<array{0: string, 1: string}>
+	 */
+	private const DESCRIPTIVE_FIELDS = [
+		[self::NS['dc'], 'title'],
+		[self::NS['dc'], 'subject'],
+		[self::NS['meta'], 'keyword'],
+		[self::NS['dc'], 'description'],
+	];
+
+	/**
 	 * The shared package-part steps, built with this sanitiser's sentinel.
 	 *
 	 * @var OfficePartSurgery
@@ -143,20 +179,24 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
 
-		$counts = [
-			'commentsRemoved' => 0,
-			'trackedChangesAccepted' => 0,
-			'trackedChangesDropped' => 0,
-			'hyperlinksFlattened' => 0,
-			'metadataFieldsScrubbed' => 0,
-			'fieldCodesStripped' => 0,
-		];
-
+		$counts = self::ZERO_COUNTS;
 		$this->sanitizeContent(zip: $zip, counts: $counts);
 		$this->scrubMetadata(zip: $zip, counts: $counts, mask: $mask);
 
 		$zip->close();
 
+		return $this->report(counts: $counts, mask: $mask);
+	}//end sanitizeMasked()
+
+	/**
+	 * The run's report from its counters.
+	 *
+	 * @param array<string, int> $counts The run's counters.
+	 * @param MetadataMask       $mask   The run's substitution map.
+	 *
+	 * @return SanitizationReport
+	 */
+	private function report(array $counts, MetadataMask $mask): SanitizationReport {
 		return new SanitizationReport(
 			revisions: new SanitizationRevisionCounts(
 				commentsRemoved: $counts['commentsRemoved'],
@@ -164,16 +204,27 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 				trackedChangesDropped: $counts['trackedChangesDropped'],
 				revisionAttributesStripped: 0
 			),
-			structure: new SanitizationStructureCounts(
-				hyperlinksFlattened: $counts['hyperlinksFlattened'],
-				metadataFieldsScrubbed: $counts['metadataFieldsScrubbed'],
-				customXmlPartsDropped: 0,
-				fieldCodesStripped: $counts['fieldCodesStripped']
-			),
+			structure: self::structureCounts(counts: $counts),
 			sentinelApplied: $this->sentinel,
 			unmaskableFields: $mask->reported()
 		);
-	}//end sanitizeMasked()
+	}//end report()
+
+	/**
+	 * The structure counters of the report.
+	 *
+	 * @param array<string, int> $counts The run's counters.
+	 *
+	 * @return SanitizationStructureCounts
+	 */
+	private static function structureCounts(array $counts): SanitizationStructureCounts {
+		return new SanitizationStructureCounts(
+			hyperlinksFlattened: $counts['hyperlinksFlattened'],
+			metadataFieldsScrubbed: $counts['metadataFieldsScrubbed'],
+			customXmlPartsDropped: 0,
+			fieldCodesStripped: $counts['fieldCodesStripped']
+		);
+	}//end structureCounts()
 
 	/**
 	 * Copy the source to the destination (when they differ) and open it.
@@ -188,15 +239,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	private function openPackage(string $sourcePath, string $destPath): ZipArchive {
 		$this->surgery->copyToDestination(sourcePath: $sourcePath, destPath: $destPath);
 
-		$zip = new ZipArchive();
-		$code = $zip->open($destPath);
-		if ($code !== true) {
-			throw new SanitizationException(
-				reason: SanitizationException::REASON_CORRUPT_ZIP,
-				message: sprintf('Could not open ODT ZIP (code %d)', $code)
-			);
-		}
-
+		$zip = self::openZip(path: $destPath);
 		if ($zip->locateName('content.xml') === false) {
 			$zip->close();
 			throw new SanitizationException(
@@ -207,6 +250,28 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 
 		return $zip;
 	}//end openPackage()
+
+	/**
+	 * Open a ZIP archive.
+	 *
+	 * @param string $path The archive's path.
+	 *
+	 * @return ZipArchive The open archive.
+	 *
+	 * @throws SanitizationException When the archive cannot be opened.
+	 */
+	private static function openZip(string $path): ZipArchive {
+		$zip = new ZipArchive();
+		$code = $zip->open($path);
+		if ($code !== true) {
+			throw new SanitizationException(
+				reason: SanitizationException::REASON_CORRUPT_ZIP,
+				message: sprintf('Could not open ODT ZIP (code %d)', $code)
+			);
+		}
+
+		return $zip;
+	}//end openZip()
 
 
 	/**
@@ -268,26 +333,32 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	private function acceptTrackedChanges(DOMXPath $xpath, array &$counts): void {
 		// Inline change-start/change-end markers wrap inserted content; remove
 		// the markers but keep the content between them.
-		foreach (iterator_to_array($xpath->query('//text:change-start')) as $node) {
-			$node->parentNode?->removeChild($node);
-			$counts['trackedChangesAccepted']++;
-		}
-
-		foreach (iterator_to_array($xpath->query('//text:change-end')) as $node) {
-			$node->parentNode?->removeChild($node);
-		}
+		$counts['trackedChangesAccepted'] += self::removeAll(xpath: $xpath, query: '//text:change-start');
+		self::removeAll(xpath: $xpath, query: '//text:change-end');
 
 		// Inline text:change markers reference deleted ranges; drop them.
-		foreach (iterator_to_array($xpath->query('//text:change')) as $node) {
-			$node->parentNode?->removeChild($node);
-			$counts['trackedChangesDropped']++;
-		}
+		$counts['trackedChangesDropped'] += self::removeAll(xpath: $xpath, query: '//text:change');
 
 		// Remove the metadata container itself.
-		foreach (iterator_to_array($xpath->query('//text:tracked-changes')) as $node) {
+		self::removeAll(xpath: $xpath, query: '//text:tracked-changes');
+	}//end acceptTrackedChanges()
+
+	/**
+	 * Remove every node the query matches.
+	 *
+	 * @param DOMXPath $xpath The xpath context.
+	 * @param string   $query The query.
+	 *
+	 * @return int The number of nodes removed.
+	 */
+	private static function removeAll(DOMXPath $xpath, string $query): int {
+		$nodes = iterator_to_array($xpath->query($query));
+		foreach ($nodes as $node) {
 			$node->parentNode?->removeChild($node);
 		}
-	}//end acceptTrackedChanges()
+
+		return count($nodes);
+	}//end removeAll()
 
 	/**
 	 * Flatten text:a hyperlinks to their inner content.
@@ -343,19 +414,8 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 		}
 
 		$dom = $this->loadXml(xml: $metaXml);
-		$identity = [
-			[self::NS['dc'], 'creator'],
-			[self::NS['meta'], 'initial-creator'],
-		];
-		$descriptive = [
-			[self::NS['dc'], 'title'],
-			[self::NS['dc'], 'subject'],
-			[self::NS['meta'], 'keyword'],
-			[self::NS['dc'], 'description'],
-		];
-
-		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: $identity);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: $descriptive, mask: $mask);
+		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
+		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
 		$counts['metadataFieldsScrubbed'] += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
 
 		$zip->addFromString('meta.xml', $dom->saveXML());
@@ -376,33 +436,47 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	private function scrubUserDefinedFields(DOMDocument $dom, MetadataMask $mask): int {
 		$userDefined = iterator_to_array($dom->getElementsByTagNameNS(self::NS['meta'], 'user-defined'));
-		$isText      = fn (DOMElement $node): bool => in_array(
-			$node->getAttributeNS(self::NS['meta'], 'value-type'),
-			['', 'string'],
-			true
-		);
-		$stringTyped = array_filter($userDefined, $isText);
+		$stringTyped = array_filter($userDefined, self::isTextField(...));
 
 		$count = $this->surgery->maskNodes(nodes: $stringTyped, mask: $mask);
 		if ($mask->isActive() === false) {
 			return $count;
 		}
 
-		foreach ($userDefined as $node) {
-			if ($isText($node) === true) {
-				continue;
-			}
+		$others = array_filter($userDefined, static fn (DOMElement $node): bool => self::isTextField(node: $node) === false);
+		return $count + self::removeUnmaskable(nodes: $others, mask: $mask);
+	}//end scrubUserDefinedFields()
 
+	/**
+	 * Whether a user-defined field holds a string (or untyped) value.
+	 *
+	 * @param DOMElement $node The meta:user-defined element.
+	 *
+	 * @return bool
+	 */
+	private static function isTextField(DOMElement $node): bool {
+		return in_array($node->getAttributeNS(self::NS['meta'], 'value-type'), ['', 'string'], true);
+	}//end isTextField()
+
+	/**
+	 * Remove user-defined fields a mask cannot rewrite, naming each one.
+	 *
+	 * @param array<DOMElement> $nodes The non-text meta:user-defined elements.
+	 * @param MetadataMask      $mask  The run's substitution map.
+	 *
+	 * @return int The number of fields removed.
+	 */
+	private static function removeUnmaskable(array $nodes, MetadataMask $mask): int {
+		foreach ($nodes as $node) {
 			$mask->noteUnmaskable(
 				field: $node->getAttributeNS(self::NS['meta'], 'name'),
 				reason: 'not a text value (' . $node->getAttributeNS(self::NS['meta'], 'value-type') . ')'
 			);
 			$node->parentNode?->removeChild($node);
-			$count++;
 		}
 
-		return $count;
-	}//end scrubUserDefinedFields()
+		return count($nodes);
+	}//end removeUnmaskable()
 
 
 	/**
