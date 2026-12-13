@@ -16429,3 +16429,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:51:52Z b-decidiq HALTED (routine trig_01KqSwZyeURsSN5RHpbxugWn, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T18:54Z or-unit-U15 HALTED: halt notice in UNIT-LANE.md, no WORKER=, no work or leases held [skip ci]
+- 2026-12-13T18:54:49Z TAKEN (live-n1, pool cx-5) cx-8 18:17:38Z FREE: run case-type-authoring-extras.spec.ts live on dossiq#9922 head. Lease xrepo-dossiq-case-type-e2e-live. [skip ci]
