@@ -84,3 +84,4 @@
 - 2026-12-13T15:58:15Z PR shillinq#3855 (branch app-lane/ovf-d1/shillinq-archived-added-3, main): archived-ADDED part 3, 14 requirements synced from the code, 7 unbuilt (queue NOTE). Own merge refused by auto mode: MERGE PLEASE queued. Lease xrepo-shillinq-archived-added-3 RELEASED. OVERFLOW run end (pool cx-6). [skip ci]
 - 2026-12-13T16:03:33Z PR shillinq#3858 (branch app-lane/ovf-d1/shillinq-archived-added-splits, main): archived-ADDED splits, 44 requirements synced from the code (new bookings-pipelinq-integration spec; waterschappen BBV programme compliance). MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T16:06:14Z PR shillinq#3859 (branch app-lane/ovf-d1/shillinq-archived-added-last3, main): 18 requirements synced (ADIM/APL/AIM). MERGE PLEASE queued. Lease released. [skip ci]
+- 2026-12-13T16:06:29Z OVERFLOW run end (pool cx-6). Open: shillinq#3855 #3858 #3859 MERGE PLEASE (own merge refused by auto mode). No leases held. [skip ci]
