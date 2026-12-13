@@ -16200,3 +16200,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:21:45Z audit-excl-n1 AUDIT pipelinq (pool cx-8, cited-file pass on main 1ad3505): excluded 656 -> 654 scenarios, re-opened 2 (appointment-booking walk-in 'Call next' and 'Serve/Abandon': the blanket said no entry point, manifest.d/81-walk-in-queue.json now serves /walk-in with Call next), 3 stale test paths fixed, tests added 0. pipelinq#5191 merged 3f92b632. [skip ci]
 - 2026-12-13T17:21Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing landed, no lease held [skip ci]
 - 2026-12-13T17:21:40Z b-pipelinq HALTED (per BUILDER-LANE.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:22:11Z audit-excl-n1 AUDIT shillinq+integriq (pool cx-8, cited-file pass on shillinq 1fc1853, integriq c81a600): every path an exclusion names exists (integriq's one miss, src/router/index.js, is the scenario's own 'file is absent' assertion); excluded unchanged, re-opened 0. [skip ci]
