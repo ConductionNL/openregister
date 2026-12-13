@@ -137,6 +137,21 @@ services:
         target: /docker-entrypoint-hooks.d/post-installation/10-enable-connext-apps.sh
         mode: "0755"
 
+  # Background jobs. The Nextcloud image runs no cron inside the web container,
+  # so without this service jobs only run in AJAX mode, while somebody has a
+  # page open, and scheduled flows and retention sweeps do not run on time
+  # (#5386). Same image and volumes as `nextcloud`; /cron.sh runs cron.php as
+  # www-data every 5 minutes.
+  cron:
+    image: nextcloud:34-apache
+    restart: unless-stopped
+    entrypoint: /cron.sh
+    depends_on:
+      - nextcloud
+    volumes:
+      - nextcloud:/var/www/html
+      - apps:/var/www/html/custom_apps
+
 configs:
   # EVERY SHELL VARIABLE BELOW IS WRITTEN `$$name`, NOT `$name`.
   #
@@ -246,5 +261,8 @@ configs:
       # which means a leaf app can silently read another app's schema. This is a
       # no-op on a clean install and a repair on one that has drifted.
       php /var/www/html/occ openregister:schemas:dedup || true
+
+      # Background jobs run from the `cron` service (#5386).
+      php /var/www/html/occ background:cron
 
       echo "==> OpenRegister demo: http://localhost:${DEMO_PORT:-8601}/apps/openregister/"
