@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Mcp\ToolCall;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -101,7 +101,7 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$tools = $this->createMock(McpToolCatalogueInterface::class);
 		$tools->method('listTools')->willReturn(['tools' => self::catalog()]);
 
-		$specialRights = $this->createMock(OrganisationSpecialRights::class);
+		$specialRights = $this->createMock(ObjectGrantsInterface::class);
 		$specialRights->method('mayUse')->willReturn(true);
 
 		$audit = $this->createMock(ToolCallAuditInterface::class);
