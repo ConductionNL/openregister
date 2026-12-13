@@ -133,3 +133,4 @@ env-thematiq-guest-pages	13	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=e
 merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=20 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
 merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=20 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
 merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=20 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
+env-thematiq-notifications	16	app-lanes/prompts/env-thematiq-notifications.md	LANE=env-thematiq-notifications
