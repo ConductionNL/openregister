@@ -29,9 +29,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
  * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
- * @uses \OCA\OpenRegister\Service\File\DocumentColumnRewriter
- * @uses \OCA\OpenRegister\Service\File\DocumentMoveLedger
- * @uses \OCA\OpenRegister\Service\File\DocumentShareCarrier
+ * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
+ * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
+ * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
  */
 final class DocumentStoreMoveRecreateSharesTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
