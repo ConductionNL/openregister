@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
  */
 final class SchemaMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;

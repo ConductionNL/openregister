@@ -34,12 +34,14 @@ use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCA\OpenRegister\Middleware\Support\LeanPreflight;
 use OCA\OpenRegister\Middleware\Support\LeanRoute;
 use OCA\OpenRegister\Middleware\Support\LeanRouter;
+use OCA\OpenRegister\Middleware\Support\LeanServerRoot;
 
 require_once __DIR__ . '/lib/Middleware/Support/LeanRoute.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanRouter.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanGate.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanPreflight.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanBoot.php';
+require_once __DIR__ . '/lib/Middleware/Support/LeanServerRoot.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanListenerManifest.php';
 require_once __DIR__ . '/lib/Middleware/Support/LeanMinimalPlan.php';
 
@@ -109,7 +111,11 @@ if ($openRegisterLeanRoute === null || LeanGate::isBearerJwt(authorization: $ope
 $openRegisterLeanConfigDir = getenv('NEXTCLOUD_CONFIG_DIR');
 $openRegisterLeanConfigDir = is_string($openRegisterLeanConfigDir) === true && $openRegisterLeanConfigDir !== ''
 	? rtrim($openRegisterLeanConfigDir, '/') . '/' : $openRegisterLeanRoot . '/config/';
-$openRegisterLeanConfig    = LeanPreflight::readConfig(configDir: $openRegisterLeanConfigDir);
+// The official image's apps.config.php reads OC::$SERVERROOT: read it from a copy with the root written out.
+$openRegisterLeanConfig    = LeanPreflight::readConfig(
+	configDir: $openRegisterLeanConfigDir,
+	unreadable: (new LeanServerRoot(root: $openRegisterLeanRoot))->read(...)
+);
 $openRegisterLeanBase      = (string)file_get_contents($openRegisterLeanRoot . '/lib/base.php');
 $openRegisterLeanVersion   = (static function (string $root): array {
 	$OC_Version = [];
