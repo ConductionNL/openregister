@@ -26,21 +26,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Db\SyncRecordMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Sync\ConflictCase;
+use OCA\OpenRegister\Service\Sync\ResolutionAsk;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
-use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
+use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -58,22 +56,12 @@ class SyncRecordsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request  The request.
-	 * @param SourceMapperInterface<Source>     $sources  The sources, scoped to the caller's organisation.
-	 * @param SyncRecordMapperInterface $records  The sync records.
-	 * @param SyncRecordResolver        $resolver The queue and the resolutions.
-	 * @param IUserSession              $userSession  The caller.
-	 * @param IGroupManager             $groupManager The admin check.
-	 * @param LoggerInterface           $logger       Logs a failed resolution.
+	 * @param IRequest                      $request  The request.
+	 * @param SyncRecordsControllerServices $services The sources, records, resolver and the caller's session.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly SourceMapperInterface $sources,
-		private readonly SyncRecordMapperInterface $records,
-		private readonly SyncRecordResolver $resolver,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
+		private readonly SyncRecordsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -105,7 +93,7 @@ class SyncRecordsController extends Controller {
 		}
 
 		return new JSONResponse(
-			data: ['results' => $this->resolver->queue(source: $source, status: $status, isAdmin: $this->isAdmin())]
+			data: ['results' => $this->services->resolver->queue(source: $source, filter: new SyncQueueFilter(status: $status, isAdmin: $this->isAdmin()))]
 		);
 	}//end index()
 
@@ -184,23 +172,20 @@ class SyncRecordsController extends Controller {
 	 * @return array{status: int, record?: array<string, mixed>, error?: string}
 	 */
 	private function resolveOne(Source $source, int $recordId, array $request, bool $bulk): array {
-		$record = $this->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
+		$record = $this->services->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
 		if ($record === null) {
 			return ['status' => 404, 'error' => 'This source has no such record'];
 		}
 
 		try {
-			$settled = $this->resolver->resolve(
-				source: $source,
-				record: $record,
-				request: $request,
-				userId: (string)$this->userSession->getUser()?->getUID(),
-				bulk: $bulk
+			$settled = $this->services->resolver->resolve(
+				conflict: new ConflictCase(source: $source, record: $record),
+				ask: new ResolutionAsk(request: $request, userId: (string)$this->services->session->userSession->getUser()?->getUID(), bulk: $bulk)
 			);
 		} catch (ResolutionRefused $refused) {
 			return ['status' => $refused->status, 'error' => $refused->getMessage()];
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->services->session->logger->warning(
 				message: '[SyncRecordsController] Resolving record '.$recordId.' failed: '.$e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -218,12 +203,12 @@ class SyncRecordsController extends Controller {
 	 * @return Source|JSONResponse
 	 */
 	private function source(int $id): Source|JSONResponse {
-		if ($this->userSession->getUser() === null) {
+		if ($this->services->session->userSession->getUser() === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: 401);
 		}
 
 		try {
-			return $this->sources->find(id: $id);
+			return $this->services->sources->find(id: $id);
 		} catch (DoesNotExistException) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
@@ -235,11 +220,6 @@ class SyncRecordsController extends Controller {
 	 * @return bool
 	 */
 	private function isAdmin(): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->groupManager->isAdmin($user->getUID());
+		return $this->services->session->isAdmin();
 	}//end isAdmin()
 }//end class

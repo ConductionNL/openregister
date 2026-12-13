@@ -24,12 +24,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
-use OCP\IUser;
-use OCP\IGroupManager;
-use OCP\IUserManager;
 use OCP\Share\Exceptions\AlreadySharedException;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
@@ -74,22 +70,16 @@ class SharerFolderAccess {
 	/**
 	 * Constructor.
 	 *
-	 * @param IManager         $shareManager Core's share manager.
-	 * @param ObjectFileRightsInterface $fileAccess   What the signed-in user may do with an object's files.
-	 * @param GrantManageGuard $grantManage  Who may manage an object's grants.
-	 * @param IUserManager     $userManager  Resolves a view's holder.
-	 * @param IGroupManager    $groupManager The holder's groups.
-	 * @param LoggerInterface  $logger       Diagnostics.
-	 * @param MountRefresh     $mounts       The mount providers and the mount cache, to mount a new view at once.
+	 * @param IManager        $shareManager Core's share manager.
+	 * @param SharerRights    $rights       What a user may do with an object's files, and whether they may share it.
+	 * @param SharerViewMount $viewMount    Mounts a new view for its holder at once.
+	 * @param LoggerInterface $logger       Diagnostics.
 	 */
 	public function __construct(
 		private readonly IManager $shareManager,
-		private readonly ObjectFileRightsInterface $fileAccess,
-		private readonly GrantManageGuard $grantManage,
-		private readonly IUserManager $userManager,
-		private readonly IGroupManager $groupManager,
+		private readonly SharerRights $rights,
+		private readonly SharerViewMount $viewMount,
 		private readonly LoggerInterface $logger,
-		private readonly MountRefresh $mounts,
 	) {
 	}//end __construct()
 
@@ -116,7 +106,7 @@ class SharerFolderAccess {
 			return;
 		}
 
-		$held = $this->heldByCaller(object: $object);
+		$held = $this->rights->heldByCaller(object: $object);
 		if (($held & Constants::PERMISSION_READ) === 0 || ($permissions & ~$held) !== 0) {
 			throw new NotAuthorizedException(
 				message: 'A share cannot carry more than you may do with this object'
@@ -215,7 +205,7 @@ class SharerFolderAccess {
 		$ended = 0;
 		foreach ($views as $view) {
 			$holder = (string)$view->getSharedWith();
-			if ($object !== null && $this->mayShare(uid: $holder, object: $object) === true) {
+			if ($object !== null && $this->rights->mayShare(uid: $holder, object: $object) === true) {
 				continue;
 			}
 
@@ -288,52 +278,6 @@ class SharerFolderAccess {
 			);
 		}
 	}//end revokeGrantsOf()
-
-	/**
-	 * The core permissions the signed-in user holds on an object's files, without the re-share bit.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return int The permission mask.
-	 */
-	private function heldByCaller(ObjectEntity $object): int {
-		// The caller passed the manage-grants check, which already places them
-		// in the object's organisation or admits them unconditionally.
-		if ($this->fileAccess->mayRead(object: $object, multitenancy: false) === false) {
-			return 0;
-		}
-
-		$held = Constants::PERMISSION_READ;
-		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileRightsInterface::ADD_FILES) === true) {
-			$held |= (Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE);
-		}
-
-		if ($this->fileAccess->mayChangeFiles(object: $object, verb: ObjectFileRightsInterface::DELETE_FILES) === true) {
-			$held |= Constants::PERMISSION_DELETE;
-		}
-
-		return $held;
-	}//end heldByCaller()
-
-	/**
-	 * Whether a user may share the object: the owner, an administrator, or a holder of the right to manage grants.
-	 *
-	 * @param string       $uid    The user.
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return bool
-	 */
-	private function mayShare(string $uid, ObjectEntity $object): bool {
-		$user = $this->userManager->get($uid);
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->grantManage->admittedAs(
-			caller: new GrantCaller(userId: $uid, userGroups: $this->groupManager->getUserGroupIds($user)),
-			object: $object
-		) !== null;
-	}//end mayShare()
 
 	/**
 	 * The sharer views on one folder.
@@ -422,37 +366,8 @@ class SharerFolderAccess {
 		// A view is not an offer for the user to accept: without it they cannot share.
 		$this->shareManager->acceptShare($created, $uid);
 
-		$user = $this->userManager->get($uid);
-		if ($user !== null) {
-			$this->mountView(user: $user, folder: $folder);
-		}
+		$this->viewMount->mountFor(uid: $uid, folder: $folder);
 	}//end openView()
-
-	/**
-	 * Mount a new view for its holder now, so it counts within this request.
-	 *
-	 * Core weighs what the sharer reaches through the mount cache and the mounts
-	 * set up in the request. Files sharing records a new share there only within
-	 * a time budget per request, and a user whose mounts are already set up
-	 * does not see it until the next request.
-	 *
-	 * @param IUser  $user   The view's holder.
-	 * @param Folder $folder The object's folder.
-	 *
-	 * @return void
-	 */
-	private function mountView(IUser $user, Folder $folder): void {
-		$mounts = $this->mounts->providers->getMountsForUser($user);
-		$this->mounts->cache->registerMounts($user, $mounts);
-
-		foreach ($mounts as $mount) {
-			if ($mount->getStorageRootId() === $folder->getId()
-				&& $this->mounts->manager->find($mount->getMountPoint())?->getMountPoint() !== $mount->getMountPoint()
-			) {
-				$this->mounts->manager->addMount($mount);
-			}
-		}
-	}//end mountView()
 
 	/**
 	 * The share attribute reader.

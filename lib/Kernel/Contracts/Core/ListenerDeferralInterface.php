@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 
 /**
  * What a listener outside Core uses of the deferral buffer (core.md section 3.2).

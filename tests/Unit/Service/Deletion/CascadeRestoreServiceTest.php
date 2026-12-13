@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
@@ -52,6 +53,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeVerdict
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  * @uses \OCA\OpenRegister\Db\AuditTrail
@@ -62,6 +66,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectPatch
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
@@ -141,12 +147,14 @@ final class CascadeRestoreServiceTest extends TestCase {
 		);
 
 		$this->service = new CascadeRestoreService(
-			auditTrails: $this->auditTrails,
-			objects: $this->objects,
+			store: new CascadeRestoreStore(
+				auditTrails: $this->auditTrails,
+				objects: $this->objects,
+				operations: $this->operations,
+				db: $this->db
+			),
 			authorizer: $this->authorizer,
-			windows: $this->windows,
-			operations: $this->operations,
-			db: $this->db
+			windows: $this->windows
 		);
 	}//end setUp()
 
@@ -236,7 +244,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 	private function classes(): array {
 		$classes = [];
 		foreach ($this->service->preview(root: self::root(), now: self::now())->items as $item) {
-			$classes[$item->uuid] = $item->class;
+			$classes[$item->subject->uuid] = $item->class;
 		}
 
 		return $classes;
@@ -301,8 +309,8 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$item = $this->service->preview(root: self::root(), now: self::now())->items[0];
 
 		self::assertSame('relink', $item->class);
-		self::assertSame('lead', $item->property);
-		self::assertSame(self::ROOT, $item->relinkTo);
+		self::assertSame('lead', $item->relink->property);
+		self::assertSame(self::ROOT, $item->relink->relinkTo);
 	}//end testAClearedSingleReferenceStillNullIsRelinkedToTheRoot()
 
 	public function testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone(): void {
@@ -335,7 +343,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$items = $this->service->preview(root: self::root(), now: self::now())->items;
 
 		self::assertSame('relink', $items[0]->class);
-		self::assertSame(['a', 'b', self::ROOT], $items[0]->relinkTo);
+		self::assertSame(['a', 'b', self::ROOT], $items[0]->relink->relinkTo);
 		self::assertSame('already', $items[1]->class);
 	}//end testAnArrayReferenceGetsTheUuidBackOnlyWhenAbsent()
 
@@ -385,9 +393,9 @@ final class CascadeRestoreServiceTest extends TestCase {
 
 		self::assertSame(['quote-1' => 'gone', 'quote-2' => 'gone'], $this->classes());
 		self::assertSame('the entry does not record the reference', $plan->items[0]->reason);
-		self::assertSame('lead', $plan->items[0]->property);
-		self::assertSame('', $plan->items[1]->property);
-		self::assertNull($plan->items[0]->relinkTo);
+		self::assertSame('lead', $plan->items[0]->relink->property);
+		self::assertSame('', $plan->items[1]->relink->property);
+		self::assertNull($plan->items[0]->relink->relinkTo);
 	}//end testASurvivorEntryWithoutTheReferenceIsGone()
 
 	/**
@@ -416,19 +424,21 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$authorizer->method('resolveSchema')->willReturn(null);
 		$this->authorizer = $authorizer;
 		$this->service = new CascadeRestoreService(
-			auditTrails: $this->auditTrails,
-			objects: $this->objects,
+			store: new CascadeRestoreStore(
+				auditTrails: $this->auditTrails,
+				objects: $this->objects,
+				operations: $this->operations,
+				db: $this->db
+			),
 			authorizer: $authorizer,
-			windows: $this->windows,
-			operations: $this->operations,
-			db: $this->db
+			windows: $this->windows
 		);
 		$this->given(rows: [self::cascadeRow(uuid: 'act-1', schema: 4)], objects: [self::object(uuid: 'act-1', schema: 4, deletedAt: self::DELETED_AT)]);
 
 		$item = $this->service->preview(root: self::root(), now: self::now())->items[0];
 
 		self::assertSame('restore', $item->class);
-		self::assertSame('4', $item->schema);
+		self::assertSame('4', $item->subject->schema);
 	}//end testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId()
 
 	public function testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed(): void {

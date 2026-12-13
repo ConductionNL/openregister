@@ -314,30 +314,41 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return new StateFieldRules(state: $state);
 		}
 
-		return $this->rulesFromBlock(
-			block: $block,
-			document: $this->document(data: $data, state: $state),
-			library: NamedConditionScope::libraryOf(annotation: $annotation)
-		);
+		$document = $this->document(data: $data, state: $state);
+
+		return $this->rulesFromBlock(block: $block, evaluation: self::evaluationOf(annotation: $annotation, document: $document));
 	}//end resolveFromAnnotation()
+
+	/**
+	 * The evaluation a state block's conditions run in: the object's condition
+	 * document and the schema's named conditions, at the top level.
+	 *
+	 * @param array<string, mixed> $annotation The lifecycle annotation, carrying the named-condition library.
+	 * @param array<string, mixed> $document   The condition document.
+	 *
+	 * @return ConditionEvaluation
+	 */
+	private static function evaluationOf(array $annotation, array $document): ConditionEvaluation {
+		return new ConditionEvaluation(document: $document, library: NamedConditionScope::libraryOf(annotation: $annotation), depth: 0);
+	}//end evaluationOf()
 
 	/**
 	 * The rules a state block yields for this object and caller.
 	 *
-	 * @param array<string, mixed> $block    The state's block.
-	 * @param array<string, mixed> $document The condition document; its `state` is the state the block belongs to.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param array<string, mixed> $block      The state's block.
+	 * @param ConditionEvaluation  $evaluation The condition document (its `state` is the state the block
+	 *                                         belongs to) and the schema's named conditions.
 	 *
 	 * @return StateFieldRules
 	 */
-	private function rulesFromBlock(array $block, array $document, array $library): StateFieldRules {
-		$state = $document['state'];
+	private function rulesFromBlock(array $block, ConditionEvaluation $evaluation): StateFieldRules {
+		$state = $evaluation->document['state'];
 
 		// The state block's own `condition` gates the whole block. It is the
 		// condition `RuleInventoryService` publishes for a `stateFieldRule`, so
 		// honouring it here is what keeps the operator's inventory honest: a
 		// rule listed as conditional must actually be conditional.
-		if ($this->blockConditionHolds(block: $block, document: $document, library: $library) === false) {
+		if ($this->blockConditionHolds(block: $block, evaluation: $evaluation) === false) {
 			return new StateFieldRules(state: $state);
 		}
 
@@ -346,7 +357,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return new StateFieldRules(state: $state);
 		}
 
-		[$resolved, $messages] = $this->collectFields(fields: $fields, document: $document, library: $library);
+		[$resolved, $messages] = $this->collectFields(fields: $fields, evaluation: $evaluation);
 
 		return new StateFieldRules(
 			state: $state,
@@ -362,15 +373,14 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * Whether the block's own `condition` holds (a block without one always holds).
 	 *
-	 * @param array<string, mixed> $block    The state's block.
-	 * @param array<string, mixed> $document The condition document.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param array<string, mixed> $block      The state's block.
+	 * @param ConditionEvaluation  $evaluation The condition document and the schema's named conditions.
 	 *
 	 * @return bool
 	 */
-	private function blockConditionHolds(array $block, array $document, array $library): bool {
+	private function blockConditionHolds(array $block, ConditionEvaluation $evaluation): bool {
 		$blockCondition = ($block['condition'] ?? null);
-		return $blockCondition === null || $this->conditionHolds(node: $blockCondition, document: $document, library: $library) === true;
+		return $blockCondition === null || $this->conditionHolds(node: $blockCondition, evaluation: $evaluation) === true;
 	}//end blockConditionHolds()
 
 	/**
@@ -383,17 +393,16 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 * refuses an undeclared name (1.3b), so this is reached only by a schema
 	 * stored before that check or written past the mapper.
 	 *
-	 * @param mixed                $node     The condition.
-	 * @param array<string, mixed> $document The condition document.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param mixed               $node       The condition.
+	 * @param ConditionEvaluation $evaluation The condition document and the schema's named conditions.
 	 *
 	 * @return bool True when it holds, or when a named condition in it cannot be resolved.
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
-	private function conditionHolds(mixed $node, array $document, array $library): bool {
+	private function conditionHolds(mixed $node, ConditionEvaluation $evaluation): bool {
 		try {
-			return $this->named->holds(node: $node, evaluation: new ConditionEvaluation(document: $document, library: $library, depth: 0));
+			return $this->named->holds(node: $node, evaluation: $evaluation);
 		} catch (ConditionRefusedException) {
 			return true;
 		}
@@ -402,13 +411,12 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * The fields each kind names for this caller and object, and the first message per field.
 	 *
-	 * @param array<string, mixed> $fields   The block's `fields`.
-	 * @param array<string, mixed> $document The condition document.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param array<string, mixed> $fields     The block's `fields`.
+	 * @param ConditionEvaluation  $evaluation The condition document and the schema's named conditions.
 	 *
 	 * @return array{0: array<string, array<string, string>>, 1: array<string, string>} [fields by kind, messages].
 	 */
-	private function collectFields(array $fields, array $document, array $library): array {
+	private function collectFields(array $fields, ConditionEvaluation $evaluation): array {
 		$resolved = ['hidden' => [], 'readOnly' => [], 'required' => []];
 		$messages = [];
 
@@ -419,7 +427,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			}
 
 			foreach ($entries as $entry) {
-				$names = $this->applicableFields(entry: $entry, document: $document, library: $library);
+				$names = $this->applicableFields(entry: $entry, evaluation: $evaluation);
 				// `+=` keeps the first message a field was given, and a field already listed.
 				$resolved[$kind] += array_combine($names, $names);
 				$messages        += self::messagesFor(entry: $entry, names: $names);
@@ -514,16 +522,15 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * The field names of one entry, when the entry applies to this user and object.
 	 *
-	 * @param mixed $entry The declared entry.
-	 * @param array<string, mixed> $document The evaluation document.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param mixed               $entry      The declared entry.
+	 * @param ConditionEvaluation $evaluation The condition document and the schema's named conditions.
 	 *
 	 * @return array<int, string> The field names, empty when the entry does not apply.
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One branch per tolerated spelling of
 	 *   `fields`, `field`, `when` and `condition`.
 	 */
-	private function applicableFields(mixed $entry, array $document, array $library): array {
+	private function applicableFields(mixed $entry, ConditionEvaluation $evaluation): array {
 		if (is_array($entry) === false) {
 			return [];
 		}
@@ -532,7 +539,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 			return [];
 		}
 
-		if ($this->whenHolds(entry: $entry, document: $document, library: $library) === false) {
+		if ($this->whenHolds(entry: $entry, evaluation: $evaluation) === false) {
 			return [];
 		}
 
@@ -542,15 +549,14 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	/**
 	 * Whether an entry's `when` / `condition` holds (an entry without one always holds).
 	 *
-	 * @param array<string, mixed> $entry    The rule entry.
-	 * @param array<string, mixed> $document The condition document.
-	 * @param array<string, mixed> $library  The schema's named conditions.
+	 * @param array<string, mixed> $entry      The rule entry.
+	 * @param ConditionEvaluation  $evaluation The condition document and the schema's named conditions.
 	 *
 	 * @return bool
 	 */
-	private function whenHolds(array $entry, array $document, array $library): bool {
+	private function whenHolds(array $entry, ConditionEvaluation $evaluation): bool {
 		$when = ($entry['when'] ?? ($entry['condition'] ?? null));
-		return $when === null || $this->conditionHolds(node: $when, document: $document, library: $library) === true;
+		return $when === null || $this->conditionHolds(node: $when, evaluation: $evaluation) === true;
 	}//end whenHolds()
 
 	/**

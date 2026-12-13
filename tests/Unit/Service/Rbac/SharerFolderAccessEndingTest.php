@@ -18,6 +18,8 @@ use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\MountRefresh;
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Service\Rbac\SharerRights;
+use OCA\OpenRegister\Service\Rbac\SharerViewMount;
 use OCP\Files\Config\IMountProviderCollection;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
@@ -66,16 +68,21 @@ final class SharerFolderAccessEndingTest extends TestCase {
 
 		return new SharerFolderAccess(
 			shareManager: $this->shares,
-			fileAccess: $this->createMock(ObjectFileRightsInterface::class),
-			grantManage: $this->createMock(GrantManageGuard::class),
-			userManager: $users,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $logger,
-			mounts: new MountRefresh(
-				providers: $this->createMock(IMountProviderCollection::class),
-				cache: $this->createMock(IUserMountCache::class),
-				manager: $this->createMock(IMountManager::class)
-			)
+			rights: new SharerRights(
+				fileAccess: $this->createMock(ObjectFileRightsInterface::class),
+				grantManage: $this->createMock(GrantManageGuard::class),
+				userManager: $users,
+				groupManager: $this->createMock(IGroupManager::class)
+			),
+			viewMount: new SharerViewMount(
+				userManager: $users,
+				mounts: new MountRefresh(
+					providers: $this->createMock(IMountProviderCollection::class),
+					cache: $this->createMock(IUserMountCache::class),
+					manager: $this->createMock(IMountManager::class)
+				)
+			),
+			logger: $logger
 		);
 	}
 

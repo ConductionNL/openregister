@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use OCA\OpenRegister\Service\Sync\SyncObjectRights;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -54,6 +55,11 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\SyncRecordsController
  * @uses   \OCA\OpenRegister\Service\Sync\SyncRecordResolver
+ * @uses   \OCA\OpenRegister\Service\Sync\ConflictCase
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionAsk
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionStep
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncQueueFilter
  * @uses   \OCA\OpenRegister\Service\Sync\ResolutionRefused
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
@@ -71,6 +77,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
+ * @uses \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\SyncRecordsCaller
  */
 class SyncRecordsControllerTest extends TestCase {
 
@@ -135,23 +143,22 @@ class SyncRecordsControllerTest extends TestCase {
 
 		$this->controller = new SyncRecordsController(
 			request: $this->request,
-			sources: $this->sources,
-			records: $this->records,
-			resolver: new SyncRecordResolver(
+			services: new \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices(
+				sources: $this->sources,
 				records: $this->records,
-				import: new HarvestImportServices(
-					mappingMapper: $this->mappings,
-					mappingService: $this->createMock(MappingService::class),
-					objectService: $this->objects,
-					conflictResolver: new SyncConflictResolver()
+				resolver: new SyncRecordResolver(
+					records: $this->records,
+					import: new HarvestImportServices(
+						mappingMapper: $this->mappings,
+						mappingService: $this->createMock(MappingService::class),
+						objectService: $this->objects,
+						conflictResolver: new SyncConflictResolver()
+					),
+					pipeline: $this->pipeline,
+					rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas)
 				),
-				pipeline: $this->pipeline,
-				permissions: $this->permissions,
-				schemas: $schemas
-			),
-			userSession: $userSession,
-			groupManager: $groups,
-			logger: new NullLogger()
+				session: new \OCA\OpenRegister\Controller\Support\SyncRecordsCaller(userSession: $userSession, groupManager: $groups, logger: new NullLogger())
+			)
 		);
 	}
 

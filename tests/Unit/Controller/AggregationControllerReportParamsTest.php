@@ -24,6 +24,16 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Search\Controller\AggregationController
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportSpec
+ * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationRun
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
+ * @uses \OCA\OpenRegister\Support\FilterParams
  */
 class AggregationControllerReportParamsTest extends TestCase {
 

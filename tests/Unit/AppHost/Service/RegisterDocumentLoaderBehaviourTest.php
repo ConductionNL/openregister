@@ -236,4 +236,55 @@ class RegisterDocumentLoaderBehaviourTest extends TestCase {
 			$merged
 		);
 	}//end testDeepMergeConcatenatesListsAndMergesMaps()
+
+	/**
+	 * Without fragments the version is the base document's own, defaulting to 0.0.0.
+	 *
+	 * @return void
+	 */
+	public function testWithoutFragmentsTheVersionIsTheDocumentsOwn(): void {
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['info' => ['version' => '1.2.0']]));
+		$this->assertSame([['info' => ['version' => '1.2.0']], '1.2.0', true], $this->loader()->load('demo'));
+
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['x' => 1]));
+		$this->assertSame([['x' => 1], '0.0.0', true], $this->loader()->load('demo'));
+	}//end testWithoutFragmentsTheVersionIsTheDocumentsOwn()
+
+	/**
+	 * A fragment folds the hash of its name and content into the version, so editing it changes the version.
+	 *
+	 * @return void
+	 */
+	public function testAFragmentFoldsItsSignatureIntoTheVersion(): void {
+		file_put_contents($this->root . '/lib/Settings/demo_register.json', json_encode(['info' => ['version' => '1.2.0']]));
+		$fragment = json_encode(['x' => 1]);
+		file_put_contents($this->root . '/lib/Settings/register.d/10-good.json', $fragment);
+
+		[, $version] = $this->loader()->load('demo');
+
+		$this->assertSame('1.2.0+frag.' . substr(md5('10-good.json:' . md5((string)$fragment) . ';'), 0, 8), $version);
+	}//end testAFragmentFoldsItsSignatureIntoTheVersion()
+
+	/**
+	 * A missing base document yields no document; a missing fragment folder is complete.
+	 *
+	 * @return void
+	 */
+	public function testAMissingBaseDocumentYieldsNoDocument(): void {
+		$this->assertSame([null, ''], $this->loader()->load('demo'));
+	}//end testAMissingBaseDocumentYieldsNoDocument()
+
+	/**
+	 * A scalar overlay replaces an array, an array replaces a null or scalar, and a new key is added.
+	 *
+	 * @return void
+	 */
+	public function testDeepMergeLetsTheOverlayWinOverNonArrays(): void {
+		$merged = RegisterDocumentLoader::deepMergeConfig(
+			['arr' => [1], 'nil' => null, 'num' => 3],
+			['arr' => 'x', 'nil' => ['a' => 1], 'num' => [2], 'new' => true]
+		);
+
+		$this->assertSame(['arr' => 'x', 'nil' => ['a' => 1], 'num' => [2], 'new' => true], $merged);
+	}//end testDeepMergeLetsTheOverlayWinOverNonArrays()
 }//end class

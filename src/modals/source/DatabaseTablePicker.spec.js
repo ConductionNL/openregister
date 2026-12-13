@@ -80,6 +80,49 @@ describe('DatabaseTablePicker', () => {
 	})
 })
 
+describe('DatabaseTablePicker edge cases', () => {
+	it('says the action failed when the request throws, and stops loading', async () => {
+		global.fetch = jest.fn().mockRejectedValue(new Error('offline'))
+		const wrapper = mountPicker()
+
+		await wrapper.vm.load()
+
+		expect(wrapper.vm.error).toBe('The action failed')
+		expect(wrapper.vm.loading).toBe(false)
+		expect(wrapper.vm.loaded).toBe(false)
+	})
+
+	it('uses a generic message for a refusal without an error', async () => {
+		answer(false, {})
+		const wrapper = mountPicker()
+
+		await wrapper.vm.load()
+
+		expect(wrapper.vm.error).toBe('The action failed')
+	})
+
+	it('treats missing lists as empty and keeps an existing pick', async () => {
+		answer(true, { tables: 'x', chosen: ['permits'] })
+		const wrapper = mountPicker({ modelValue: ['applicants'] })
+
+		await wrapper.vm.load()
+
+		expect(wrapper.vm.loaded).toBe(true)
+		expect(wrapper.vm.names).toEqual([])
+		expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+	})
+
+	it('clears an earlier error on a new read', async () => {
+		answer(true, { tables: ['permits'], views: [] })
+		const wrapper = mountPicker()
+		wrapper.vm.error = 'old'
+
+		await wrapper.vm.load()
+
+		expect(wrapper.vm.error).toBe('')
+	})
+})
+
 describe('sourceForm tables', () => {
 	it('round-trips the pick through the auth config', () => {
 		const connection = connectionOf({ driver: 'pdo_sqlite', path: '/tmp/p.sqlite', tables: ['permits'] })

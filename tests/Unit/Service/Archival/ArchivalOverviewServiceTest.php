@@ -17,7 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Archival\ArchivalDestructionOverview;
+use OCA\OpenRegister\Service\Archival\ArchivalDisplayNames;
 use OCA\OpenRegister\Service\Archival\ArchivalOverviewService;
+use OCA\OpenRegister\Service\Archival\ArchivalRetentionOverview;
+use OCA\OpenRegister\Service\Archival\ArchivalSelectionListOverview;
+use OCA\OpenRegister\Service\Archival\ArchivalTransferOverview;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
 use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
@@ -69,17 +74,13 @@ class ArchivalOverviewServiceTest extends TestCase {
 			fn (string $one, string $many, int $count): string => str_replace('%n', (string) $count, ($count === 1 ? $one : $many))
 		);
 
+		$names = new ArchivalDisplayNames($users);
+		$logger = $this->createMock(LoggerInterface::class);
 		$this->service = new ArchivalOverviewService(
-			$this->lists,
-			new DestructionReviewService(),
-			$this->retention,
-			$this->transfers,
-			$this->selectielijst,
-			$this->settings,
-			$this->creator,
-			$users,
-			$l10n,
-			$this->createMock(LoggerInterface::class)
+			new ArchivalDestructionOverview($this->lists, new DestructionReviewService(), $names, $l10n),
+			new ArchivalRetentionOverview($this->retention, $this->creator, $names, $logger),
+			new ArchivalTransferOverview($this->transfers, $l10n),
+			new ArchivalSelectionListOverview($this->selectielijst, $this->settings, $l10n, $logger)
 		);
 	}
 

@@ -79,19 +79,44 @@ class PdfReachableSerialiser {
 		$out .= self::xrefTable(offsets: $offsets, size: $size);
 
 		$entries = ['/Size ' . $size, '/Root ' . $rootRef . ' 0 R'];
-		if ($infoRef !== null && isset($offsets[$infoRef]) === true) {
+		if (self::isWritten(oid: $infoRef, offsets: $offsets) === true) {
 			$entries[] = '/Info ' . $infoRef . ' 0 R';
 		}
 
-		if (isset($trailer['ID']) === true) {
-			$entries[] = '/ID ' . trim((string) $trailer['ID']);
-		}
+		$entries = array_merge($entries, self::idEntry(trailer: $trailer));
 
 		$out .= "trailer\n<< " . implode(' ', $entries) . " >>\nstartxref\n" . $xref . "\n%%EOF\n";
 
 		return $out;
 
 	}//end serialise()
+
+	/**
+	 * Whether an object id was written to the output.
+	 *
+	 * @param int|null        $oid     The object id, or null.
+	 * @param array<int, int> $offsets The byte offset of each written object, by id.
+	 *
+	 * @return bool
+	 */
+	private static function isWritten(?int $oid, array $offsets): bool {
+		return $oid !== null && isset($offsets[$oid]) === true;
+	}//end isWritten()
+
+	/**
+	 * The trailer's /ID entry, kept as written, or none when the trailer has no /ID.
+	 *
+	 * @param mixed $trailer The trailer dictionary.
+	 *
+	 * @return list<string>
+	 */
+	private static function idEntry(mixed $trailer): array {
+		if (isset($trailer['ID']) === true) {
+			return ['/ID ' . trim((string) $trailer['ID'])];
+		}
+
+		return [];
+	}//end idEntry()
 
 	/**
 	 * The document's PDF version string, or PDF-1.7 when it does not read as one.
@@ -154,12 +179,7 @@ class PdfReachableSerialiser {
 			}
 
 			$seen[$oid] = true;
-			preg_match_all('/(\d+)\s+(\d+)\s+R\b/', (string) $object->get_value(), $matches);
-			foreach ($matches[1] as $next) {
-				if (isset($seen[(int) $next]) === false) {
-					$queue[] = (int) $next;
-				}
-			}
+			$queue       = array_merge($queue, self::referencedIds(object: $object));
 		}
 
 		$ids = array_keys($seen);
@@ -170,6 +190,21 @@ class PdfReachableSerialiser {
 	}//end reachable()
 
 	/**
+	 * The ids of the objects an object refers to, in the order it names them.
+	 *
+	 * An id already seen is skipped when the queue reaches it, so the list may repeat ids.
+	 *
+	 * @param object $object The PDF object.
+	 *
+	 * @return list<int>
+	 */
+	private static function referencedIds(object $object): array {
+		preg_match_all('/(\d+)\s+(\d+)\s+R\b/', (string) $object->get_value(), $matches);
+
+		return array_map('intval', $matches[1]);
+	}//end referencedIds()
+
+	/**
 	 * The object id a reference value points at.
 	 *
 	 * @param mixed $value The value.
@@ -177,11 +212,7 @@ class PdfReachableSerialiser {
 	 * @return int|null The id.
 	 */
 	private function firstReference(mixed $value): ?int {
-		if (is_object($value) === false || method_exists($value, 'get_object_referenced') === false) {
-			return null;
-		}
-
-		$oid = $value->get_object_referenced();
+		$oid = self::referenced(value: $value);
 		if ($oid === false || is_array($oid) === true) {
 			return null;
 		}
@@ -189,4 +220,19 @@ class PdfReachableSerialiser {
 		return (int) $oid;
 
 	}//end firstReference()
+
+	/**
+	 * What a reference value points at as the library reads it, or false when the value is no reference.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed An id, a list of ids, or false.
+	 */
+	private static function referenced(mixed $value): mixed {
+		if (is_object($value) === false || method_exists($value, 'get_object_referenced') === false) {
+			return false;
+		}
+
+		return $value->get_object_referenced();
+	}//end referenced()
 }//end class

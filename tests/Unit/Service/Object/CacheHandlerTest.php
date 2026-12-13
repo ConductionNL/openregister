@@ -439,6 +439,37 @@ class CacheHandlerTest extends TestCase {
 	}
 
 	/**
+	 * With schemas, preload looks in their tables first, then the register's
+	 * tables for the rest, then every table for what is still missing.
+	 *
+	 * @return void
+	 */
+	public function testPreloadWithSchemasFallsBackToTheRegisterThenEverywhere(): void {
+		$entity1 = $this->createObjectEntity(id: 1, uuid: 'uuid-1');
+		$entity2 = $this->createObjectEntity(id: 2, uuid: 'uuid-2');
+		$entity3 = $this->createObjectEntity(id: 3, uuid: 'uuid-3');
+
+		$calls = [];
+		$this->objectMapper->expects($this->exactly(2))
+			->method('findMultipleAcrossAllMagicTables')
+			->willReturnCallback(
+				function (array $uuids, bool $includeDeleted=false, ?int $registerIdScope=null, ?array $schemaIdScope=null) use (&$calls, $entity1, $entity2): array {
+					$calls[] = [$uuids, $registerIdScope, $schemaIdScope];
+					return ($schemaIdScope !== null) ? [$entity1] : [$entity2];
+				}
+			);
+		$this->objectMapper->expects($this->once())
+			->method('findMultiple')
+			->with(['uuid-3'])
+			->willReturn([$entity3]);
+
+		$result = $this->handler->preloadObjects(identifiers: ['uuid-1', 'uuid-2', 'uuid-3'], registerId: 23, schemaIds: [7]);
+
+		$this->assertSame([[['uuid-1', 'uuid-2', 'uuid-3'], null, [7]], [['uuid-2', 'uuid-3'], 23, null]], $calls);
+		$this->assertSame([$entity1, $entity2, $entity3], array_values($result));
+	}
+
+	/**
 	 * Test preloadObjects skips already cached objects.
 	 *
 	 * @return void

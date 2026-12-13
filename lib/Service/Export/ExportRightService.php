@@ -138,22 +138,33 @@ class ExportRightService implements ExportRightInterface {
 	 */
 	public function refusalForFilteredList(?Schema $schema): ?ExportRefusedException {
 		$refusal = $this->refusalFor(schema: $schema);
-		$userId  = $this->userSession->getUser()?->getUID();
-		if ($refusal === null
-			|| $schema === null
-			|| $userId === null
-			|| $refusal->getRule() !== 'export-right-missing'
+		if ($schema === null || $refusal?->getRule() !== 'export-right-missing') {
+			return $refusal;
+		}
+
+		return $this->unlessReadRowGrantHeld(refusal: $refusal, schema: $schema);
+	}//end refusalForFilteredList()
+
+	/**
+	 * A missing export right, lifted when the session's caller holds a row
+	 * grant on `read` and the schema falls back to `read` for export.
+	 *
+	 * @param ExportRefusedException $refusal The `export-right-missing` refusal.
+	 * @param Schema                 $schema  The schema being exported.
+	 *
+	 * @return ExportRefusedException|null The refusal, or null when the row grant lifts it.
+	 */
+	private function unlessReadRowGrantHeld(ExportRefusedException $refusal, Schema $schema): ?ExportRefusedException {
+		$userId = $this->userSession->getUser()?->getUID();
+		if ($userId === null
 			|| $this->declaresExport(schema: $schema) === true
+			|| $this->holdsReadRowGrant(schema: $schema, userId: $userId) === false
 		) {
 			return $refusal;
 		}
 
-		if ($this->holdsReadRowGrant(schema: $schema, userId: $userId) === true) {
-			return null;
-		}
-
-		return $refusal;
-	}//end refusalForFilteredList()
+		return null;
+	}//end unlessReadRowGrantHeld()
 
 	/**
 	 * Whether the principal holds a row grant on `read` that no enforced deny removes.
@@ -170,6 +181,25 @@ class ExportRightService implements ExportRightInterface {
 	 * @return bool True when such a grant is held.
 	 */
 	private function holdsReadRowGrant(Schema $schema, string $userId): bool {
+		foreach ($this->undeniedReadEntries(schema: $schema, userId: $userId) as $entry) {
+			if ($this->isRowGrantOf(entry: $entry, userId: $userId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holdsReadRowGrant()
+
+	/**
+	 * The schema's `read` entries, or none when an enforced deny on `read`
+	 * applies to the principal or the rule cannot be read.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $userId The principal.
+	 *
+	 * @return array<int|string, mixed> The `read` entries.
+	 */
+	private function undeniedReadEntries(Schema $schema, string $userId): array {
 		try {
 			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema);
 			$denial        = $this->permissionHandler->enforcedDenialFor(
@@ -182,25 +212,29 @@ class ExportRightService implements ExportRightInterface {
 				message: '[ExportRight] Row grant unreadable, refusing the list export',
 				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
 			);
-			return false;
+			return [];
 		}
 
 		if ($denial !== null) {
-			return false;
+			return [];
 		}
 
-		$entries = $this->permissionHandler->getAuthorizedGroups(authorization: $authorization, action: self::FALLBACK_ACTION);
-		foreach ($entries as $entry) {
-			if (is_array($entry) === true
-				&& empty($entry['match']) === false
-				&& $this->isPrincipalOf(entry: $entry, userId: $userId) === true
-			) {
-				return true;
-			}
-		}
+		return $this->permissionHandler->getAuthorizedGroups(authorization: $authorization, action: self::FALLBACK_ACTION);
+	}//end undeniedReadEntries()
 
-		return false;
-	}//end holdsReadRowGrant()
+	/**
+	 * Whether a rule entry is a row grant (a non-empty `match`) about the principal.
+	 *
+	 * @param mixed  $entry  The rule entry.
+	 * @param string $userId The principal.
+	 *
+	 * @return bool True when it is their row grant.
+	 */
+	private function isRowGrantOf(mixed $entry, string $userId): bool {
+		return is_array($entry) === true
+			&& empty($entry['match']) === false
+			&& $this->isPrincipalOf(entry: $entry, userId: $userId) === true;
+	}//end isRowGrantOf()
 
 	/**
 	 * Whether a rule entry names the principal: by group (public, authenticated or a membership) or by user.
@@ -215,15 +249,29 @@ class ExportRightService implements ExportRightInterface {
 			return true;
 		}
 
-		$group = ($entry['group'] ?? null);
+		return $this->isGroupOf(group: ($entry['group'] ?? null), userId: $userId);
+	}//end isPrincipalOf()
+
+	/**
+	 * Whether a rule entry's group takes in the principal: public,
+	 * authenticated, or a group they are a member of.
+	 *
+	 * @param mixed  $group  The entry's group.
+	 * @param string $userId The principal.
+	 *
+	 * @return bool True when the group takes them in.
+	 */
+	private function isGroupOf(mixed $group, string $userId): bool {
 		if (is_string($group) === false || $group === '') {
 			return false;
 		}
 
-		return $group === self::PUBLIC_PRINCIPAL
-			|| $group === self::AUTHENTICATED_PRINCIPAL
-			|| $this->groupManager->isInGroup($userId, $group) === true;
-	}//end isPrincipalOf()
+		if (in_array($group, [self::PUBLIC_PRINCIPAL, self::AUTHENTICATED_PRINCIPAL], true) === true) {
+			return true;
+		}
+
+		return $this->groupManager->isInGroup($userId, $group) === true;
+	}//end isGroupOf()
 
 	/**
 	 * The refusal for a caller without a session, or null when the public may export.
@@ -242,21 +290,9 @@ class ExportRightService implements ExportRightInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function refusalForAnonymous(Schema $schema): ?ExportRefusedException {
-		$authorization = null;
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema);
-		} catch (Throwable $e) {
-			// An unreadable rule refuses: nothing here is a grant.
-			$this->logger->warning(
-				message: '[ExportRight] Authorization unresolvable, refusing the anonymous export',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
-		}
-
-		$action = self::FALLBACK_ACTION;
-		if (is_array($authorization) === true && is_array($authorization[self::ACTION] ?? null) === true) {
-			$action = self::ACTION;
-		}
+		// An unreadable rule refuses: nothing here is a grant.
+		$authorization = $this->readableAuthorization(schema: $schema, onFailure: 'refusing the anonymous export');
+		$action        = self::exportVerbOf(authorization: $authorization);
 
 		if (self::grantNamesPublic(grant: ($authorization[$action] ?? null)) === true) {
 			return null;
@@ -271,6 +307,43 @@ class ExportRightService implements ExportRightInterface {
 	}//end refusalForAnonymous()
 
 	/**
+	 * The schema's authorization block, or null when it cannot be resolved
+	 * (logged with what the caller does instead).
+	 *
+	 * @param Schema $schema    The schema.
+	 * @param string $onFailure What happens when it cannot be resolved, for the log.
+	 *
+	 * @return array<string, mixed>|null The authorization block, or null.
+	 */
+	private function readableAuthorization(Schema $schema, string $onFailure): ?array {
+		try {
+			return $this->permissionHandler->resolveAuthorization(schema: $schema);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[ExportRight] Authorization unresolvable, ' . $onFailure,
+				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end readableAuthorization()
+
+	/**
+	 * The verb an authorization block asks of an exporter: `export` when it
+	 * declares an export list, otherwise `read`.
+	 *
+	 * @param array<string, mixed>|null $authorization The authorization block.
+	 *
+	 * @return string The verb.
+	 */
+	private static function exportVerbOf(?array $authorization): string {
+		if (is_array($authorization[self::ACTION] ?? null) === true) {
+			return self::ACTION;
+		}
+
+		return self::FALLBACK_ACTION;
+	}//end exportVerbOf()
+
+	/**
 	 * Whether a grant list names the `public` principal, as a name or a rule entry.
 	 *
 	 * @param mixed $grant The list of an authorization verb.
@@ -283,15 +356,28 @@ class ExportRightService implements ExportRightInterface {
 		}
 
 		foreach ($grant as $entry) {
-			if ($entry === self::PUBLIC_PRINCIPAL
-				|| (is_array($entry) === true && ($entry['group'] ?? null) === self::PUBLIC_PRINCIPAL)
-			) {
+			if (self::isPublicEntry(entry: $entry) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end grantNamesPublic()
+
+	/**
+	 * Whether one grant entry is the `public` principal, as a name or a rule entry.
+	 *
+	 * @param mixed $entry The grant entry.
+	 *
+	 * @return bool True when it names `public`.
+	 */
+	private static function isPublicEntry(mixed $entry): bool {
+		if ($entry === self::PUBLIC_PRINCIPAL) {
+			return true;
+		}
+
+		return is_array($entry) === true && ($entry['group'] ?? null) === self::PUBLIC_PRINCIPAL;
+	}//end isPublicEntry()
 
 	/**
 	 * Whether a principal sees every export run, or only their own.
@@ -336,6 +422,20 @@ class ExportRightService implements ExportRightInterface {
 			return null;
 		}
 
+		return $this->refusalForSchema(schema: $schema, userId: $userId, object: $object);
+	}//end refusalForUid()
+
+	/**
+	 * The refusal for a principal who is not an administrator, or null when
+	 * they may export.
+	 *
+	 * @param Schema|null       $schema The schema being exported, when it resolves.
+	 * @param string            $userId The principal the export runs as.
+	 * @param ObjectEntity|null $object The one object the export is about, when there is one.
+	 *
+	 * @return ExportRefusedException|null The refusal, or null when allowed.
+	 */
+	private function refusalForSchema(?Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
 		if ($schema === null) {
 			// A register-wide export with no single schema is checked per schema
 			// by its caller. Reaching here with nothing to read means the rule
@@ -349,7 +449,7 @@ class ExportRightService implements ExportRightInterface {
 		}
 
 		return $this->refusalUnlessHeld(schema: $schema, userId: $userId, object: $object);
-	}//end refusalForUid()
+	}//end refusalForSchema()
 
 	/**
 	 * Whether the schema's authorization block names the export verb.
@@ -364,27 +464,13 @@ class ExportRightService implements ExportRightInterface {
 	 * @return bool True when an administrator has written the export key.
 	 */
 	private function declaresExport(Schema $schema): bool {
-		try {
-			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ExportRight] Authorization unresolvable, falling back to the read grant',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
-			return false;
-		}
+		$authorization = $this->readableAuthorization(schema: $schema, onFailure: 'falling back to the read grant');
 
-		if ($authorization === null || isset($authorization[self::ACTION]) === false) {
-			return false;
-		}
-
-		return is_array($authorization[self::ACTION]);
+		return self::exportVerbOf(authorization: $authorization) === self::ACTION;
 	}//end declaresExport()
 
 	/**
 	 * The refusal when the principal does not hold the verb this schema asks for.
-	 *
-	 * A check that throws refuses: an unreadable verdict is not a grant.
 	 *
 	 * @param Schema            $schema The schema.
 	 * @param string            $userId The principal the export runs as.
@@ -393,41 +479,62 @@ class ExportRightService implements ExportRightInterface {
 	 * @return ExportRefusedException|null The refusal, or null when they hold it.
 	 */
 	private function refusalUnlessHeld(Schema $schema, string $userId, ?ObjectEntity $object): ?ExportRefusedException {
-		$action = self::ACTION;
-		if ($this->declaresExport(schema: $schema) === false) {
-			// Nobody has narrowed the verb on this schema yet, so it is held
-			// wherever `read` is held. See design D-2.
-			$action = self::FALLBACK_ACTION;
+		// Until somebody narrows the verb on this schema, it is held wherever
+		// `read` is held. See design D-2.
+		$action = self::FALLBACK_ACTION;
+		if ($this->declaresExport(schema: $schema) === true) {
+			$action = self::ACTION;
 		}
 
-		try {
-			$held = $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: $action))
-					->askedBy(userId: $userId, objectOwner: $object?->getOwner())
-					->about(object: $object, register: null)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ExportRight] Permission check failed, refusing the export',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
-			$held = false;
-		}
-
-		if ($held === true) {
+		$ask = (new PermissionAsk(schema: $schema, action: $action))
+			->askedBy(userId: $userId, objectOwner: $object?->getOwner())
+			->about(object: $object, register: null);
+		if ($this->isHeld(ask: $ask) === true) {
 			return null;
 		}
 
+		return self::exportRightMissing(ask: $ask);
+	}//end refusalUnlessHeld()
+
+	/**
+	 * Whether the permission check grants the ask. A check that throws
+	 * refuses: an unreadable verdict is not a grant.
+	 *
+	 * @param PermissionAsk $ask The principal's ask.
+	 *
+	 * @return bool True when it is granted.
+	 */
+	private function isHeld(PermissionAsk $ask): bool {
+		try {
+			return $this->permissionHandler->hasPermission(ask: $ask) === true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[ExportRight] Permission check failed, refusing the export',
+				context: ['schema' => $ask->schema->getId(), 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end isHeld()
+
+	/**
+	 * The refusal of a principal who does not hold the verb asked.
+	 *
+	 * @param PermissionAsk $ask The refused ask.
+	 *
+	 * @return ExportRefusedException The refusal.
+	 */
+	private static function exportRightMissing(PermissionAsk $ask): ExportRefusedException {
+		$schema = ($ask->schema->getSlug() ?? (string)$ask->schema->getId());
+
 		return new ExportRefusedException(
 			rule: 'export-right-missing',
-			reason: 'User ' . $userId . ' does not hold the export right on schema '
-				. ($schema->getSlug() ?? (string)$schema->getId())
+			reason: 'User ' . $ask->userId . ' does not hold the export right on schema ' . $schema
 				. '. Reading this schema and taking its data off the instance are separate grants.',
 			statusCode: 403,
 			context: [
-				'schema' => ($schema->getSlug() ?? (string)$schema->getId()),
-				'evaluated' => $action,
+				'schema' => $schema,
+				'evaluated' => $ask->action,
 			]
 		);
-	}//end refusalUnlessHeld()
+	}//end exportRightMissing()
 }//end class

@@ -72,7 +72,7 @@ final class ReindexSelectionControllerTest extends TestCase {
 		$this->assertStringNotContainsString('@NoAdminRequired', (string)$method->getDocComment());
 		$this->assertStringNotContainsString('@PublicPage', (string)$method->getDocComment());
 
-		$routes = require __DIR__.'/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__.'/../../../appinfo/routes.php');
 		$matching = array_values(array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => $route['name'] === 'operationsReindex#reindex' && $route['url'] === '/api/operations/reindex'

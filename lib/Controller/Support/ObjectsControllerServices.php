@@ -32,7 +32,8 @@ final class ObjectsControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param ObjectStore              $store      Object service and mappers.
-	 * @param ObjectTransfer           $transfer   Export, import, webhooks and upsert.
+	 * @param LazyObjectTransfer       $transfer   Export, import, webhooks and upsert, built on first use: a read never
+	 *                                             builds the import and export services (and the save path behind them).
 	 * @param ObjectGovernanceServices $governance Recovery window, uniqueness, purpose and history.
 	 * @param ObjectsExtensions        $extensions Geo and linked data services and the container.
 	 *
@@ -40,7 +41,7 @@ final class ObjectsControllerServices {
 	 */
 	public function __construct(
 		public readonly ObjectStore $store,
-		public readonly ObjectTransfer $transfer,
+		public readonly LazyObjectTransfer $transfer,
 		public readonly ObjectGovernanceServices $governance,
 		public readonly ObjectsExtensions $extensions,
 	) {

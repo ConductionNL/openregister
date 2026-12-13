@@ -32,7 +32,9 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Flow\FlowCalendarDue;
 use OCA\OpenRegister\Service\Flow\FlowCalendarIndex;
+use OCA\OpenRegister\Service\Flow\FlowCalendarPlacement;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
@@ -46,6 +48,7 @@ use RuntimeException;
  * Guards of the calendar-trigger index.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarIndex
+ * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarDue
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowMoment
@@ -54,6 +57,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowCalendarPlacement
  */
 class FlowCalendarIndexGuardsTest extends TestCase {
 
@@ -108,9 +112,7 @@ class FlowCalendarIndexGuardsTest extends TestCase {
 			flows: $this->flows,
 			moments: $this->moments,
 			slugs: $this->createMock(FlowTriggerSlugsInterface::class),
-			calendars: $this->calendars,
-			logger: $this->logger,
-			clock: new TriggerCalendarMoment(new SlaCalculator())
+			due: new FlowCalendarDue(calendars: $this->calendars, logger: $this->logger, clock: new TriggerCalendarMoment(new SlaCalculator()))
 		);
 	}//end index()
 
@@ -175,10 +177,12 @@ class FlowCalendarIndexGuardsTest extends TestCase {
 		);
 
 		$this->index()->place(
-			flow: self::flow(),
-			node: ['id' => 'r', 'config' => ['dateProperty' => 'end', 'workingCalendar' => ' nl-holidays ', 'offset' => '-P1D']],
-			objectUuid: 'o-1',
-			data: ['end' => '2027-03-31']
+			placement: new FlowCalendarPlacement(
+				flow: self::flow(),
+				node: ['id' => 'r', 'config' => ['dateProperty' => 'end', 'workingCalendar' => ' nl-holidays ', 'offset' => '-P1D']],
+				objectUuid: 'o-1',
+				data: ['end' => '2027-03-31']
+			)
 		);
 	}//end testAnUnresolvableCalendarIsLoggedAndRemovesTheMoment()
 
@@ -193,6 +197,6 @@ class FlowCalendarIndexGuardsTest extends TestCase {
 		$this->moments->expects($this->never())->method('delete');
 		$this->logger->expects($this->never())->method('warning');
 
-		$this->index()->place(flow: self::flow(), node: ['id' => 'r', 'config' => ['dateProperty' => 'end']], objectUuid: 'o-1', data: ['end' => 'someday']);
+		$this->index()->place(placement: new FlowCalendarPlacement(flow: self::flow(), node: ['id' => 'r', 'config' => ['dateProperty' => 'end']], objectUuid: 'o-1', data: ['end' => 'someday']));
 	}//end testAValueThatIsNoDatePlacesNothing()
 }//end class

@@ -194,6 +194,61 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 	}//end casesWithExpectations()
 
 	/**
+	 * The transaction calls the runner made on the connection, in order.
+	 *
+	 * @var \ArrayObject<int, string>
+	 */
+	private \ArrayObject $transactions;
+
+	/**
+	 * A fresh transaction log per test.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->transactions = new \ArrayObject();
+	}//end setUp()
+
+	/**
+	 * Inside a caller's transaction a failing native query rolls back to its own
+	 * savepoint, so the caller's transaction (an import) is not left aborted on
+	 * PostgreSQL, and the PHP path takes over.
+	 *
+	 * @return void
+	 */
+	public function testAFailingQueryInsideATransactionRollsBackToItsSavepoint(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'prepareFails' => true, 'inTransaction' => true]);
+
+		$this->assertNull($recorded['result']);
+		$this->assertSame(['begin', 'rollBack'], $this->transactions->getArrayCopy());
+	}//end testAFailingQueryInsideATransactionRollsBackToItsSavepoint()
+
+	/**
+	 * Inside a caller's transaction a native query that runs releases its savepoint.
+	 *
+	 * @return void
+	 */
+	public function testASucceedingQueryInsideATransactionReleasesItsSavepoint(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'rows' => [['agg' => 3]], 'inTransaction' => true]);
+
+		$this->assertSame(['value' => 3], $recorded['result']);
+		$this->assertSame(['begin', 'commit'], $this->transactions->getArrayCopy());
+	}//end testASucceedingQueryInsideATransactionReleasesItsSavepoint()
+
+	/**
+	 * Outside a transaction no savepoint is opened: a failing query has nothing to abort.
+	 *
+	 * @return void
+	 */
+	public function testOutsideATransactionNoSavepointIsOpened(): void {
+		$recorded = $this->runCase(case: ['platform' => 'postgres', 'prepareFails' => true]);
+
+		$this->assertNull($recorded['result']);
+		$this->assertSame([], $this->transactions->getArrayCopy());
+	}//end testOutsideATransactionNoSavepointIsOpened()
+
+	/**
 	 * The native path answers each case exactly as recorded.
 	 *
 	 * @param array<string, mixed> $case     The case
@@ -256,6 +311,17 @@ class AggregationRunnerNativeSqlTest extends TestCase {
 		];
 		$db        = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock($platforms[$case['platform']]));
+		$db->method('inTransaction')->willReturn(($case['inTransaction'] ?? false) === true);
+		$transactions = $this->transactions;
+		$db->method('beginTransaction')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'begin';
+		});
+		$db->method('commit')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'commit';
+		});
+		$db->method('rollBack')->willReturnCallback(static function () use ($transactions): void {
+			$transactions[] = 'rollBack';
+		});
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($case, $statements): IPreparedStatement {
 				if (($case['prepareFails'] ?? false) === true) {

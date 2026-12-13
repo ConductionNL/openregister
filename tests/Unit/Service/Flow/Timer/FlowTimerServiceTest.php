@@ -106,6 +106,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
  * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
  * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\RungPass
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
  * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerDecision
  * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerExtensionGrant
@@ -118,6 +119,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
  */
 class FlowTimerServiceTest extends TestCase {
 

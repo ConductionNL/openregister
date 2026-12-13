@@ -24,11 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\TokenGrantLapseJob;
+use OCA\OpenRegister\BackgroundJob\TokenGrantLapseSources;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
@@ -44,6 +47,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\TokenGrantLapseJob
+ * @covers \OCA\OpenRegister\BackgroundJob\TokenGrantLapseSources
  * @uses   \OCA\OpenRegister\Db\Consumer
  * @uses   \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
  * @uses   \OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore
@@ -52,6 +56,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
  * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenActor
+ * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
  */
 class TokenGrantLapseJobTest extends TestCase {
 
@@ -85,11 +91,18 @@ class TokenGrantLapseJobTest extends TestCase {
 	private TokenGrantLapseJob $job;
 
 	/**
-	 * The constructor arguments of the job, so a test can add the personal grants.
+	 * The constructor arguments of the job's grant sources, so a test can add the personal grants.
 	 *
 	 * @var array<string, mixed>
 	 */
 	private array $arguments = [];
+
+	/**
+	 * The sweep's fixed clock.
+	 *
+	 * @var ITimeFactory&MockObject
+	 */
+	private ITimeFactory $time;
 
 	/**
 	 * A job over a fixed clock, recording what it sends.
@@ -135,15 +148,29 @@ class TokenGrantLapseJobTest extends TestCase {
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime(self::NOW));
 
 		$this->arguments = [
-			'time' => $time,
-			'logger' => $this->logger,
 			'consumers' => new ConsumerGrantListing(consumers: $this->consumers),
 			'validator' => new TokenGrantValidator(catalogue: $this->createMock(PermissionCatalogueInterface::class)),
-			'notifications' => $this->notifications,
 			'users' => $users,
 		];
-		$this->job       = new TokenGrantLapseJob(...$this->arguments);
+		$this->time      = $time;
+		$this->job       = $this->jobWith(sources: $this->arguments);
 	}//end setUp()
+
+	/**
+	 * The job over the given grant sources.
+	 *
+	 * @param array<string, mixed> $sources The named arguments of the grant sources.
+	 *
+	 * @return TokenGrantLapseJob
+	 */
+	private function jobWith(array $sources): TokenGrantLapseJob {
+		return new TokenGrantLapseJob(
+			time: $this->time,
+			logger: $this->logger,
+			sources: new TokenGrantLapseSources(...$sources),
+			notifications: $this->notifications
+		);
+	}//end jobWith()
 
 	/**
 	 * A personal token store over an in-memory config holding the given grants.
@@ -179,7 +206,7 @@ class TokenGrantLapseJobTest extends TestCase {
 
 		$store = new PersonalTokenGrantStore(config: $config);
 		foreach ($grants as [$uid, $tokenId, $grant]) {
-			$store->write(uid: $uid, tokenId: $tokenId, grant: $grant, actor: $uid, now: new DateTimeImmutable(self::NOW));
+			$store->write(token: new PersonalTokenRef(uid: $uid, tokenId: $tokenId), issue: new TokenGrantWrite(grant: $grant, actor: $uid, now: new DateTimeImmutable(self::NOW)));
 		}
 
 		return $store;
@@ -377,7 +404,7 @@ class TokenGrantLapseJobTest extends TestCase {
 				['gone', '43', ['verbs' => ['read'], 'expiresAt' => '2026-11-20T12:00:00+00:00']],
 			]
 		);
-		$this->job = new TokenGrantLapseJob(...($this->arguments + ['personalGrants' => $store]));
+		$this->job = $this->jobWith(sources: $this->arguments + ['personalGrants' => $store]);
 		$this->logger->expects($this->once())->method('info')
 			->with('[TokenGrantLapseJob] Warned {count} holders of lapsing tokens', ['count' => 1]);
 
@@ -406,7 +433,7 @@ class TokenGrantLapseJobTest extends TestCase {
 		$this->notifications->expects($this->never())->method('notify');
 
 		$this->assertSame(0, $this->job->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
-		$withStore = new TokenGrantLapseJob(...($this->arguments + ['personalGrants' => $this->personalStore([])]));
+		$withStore = $this->jobWith(sources: $this->arguments + ['personalGrants' => $this->personalStore([])]);
 		$this->assertSame(0, $withStore->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
 	}//end testAPersonalTokenWithoutAGrantWarnsNobody()
 }//end class

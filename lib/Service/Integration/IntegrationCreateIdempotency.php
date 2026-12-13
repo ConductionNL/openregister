@@ -34,7 +34,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\IUserSession;
 
 /**
@@ -64,11 +63,8 @@ class IntegrationCreateIdempotency {
 	 *
 	 * An empty key, or a runner without a store, runs the create without any idempotency handling.
 	 *
-	 * @param string                       $key           The Idempotency-Key header, as sent.
-	 * @param string                       $integrationId The integration the create is for.
-	 * @param ObjectRef                    $object        The object the linked thing is created on.
-	 * @param array<string, mixed>         $payload       The create's payload.
-	 * @param callable(): array<mixed>     $create        Runs the create and returns its answer.
+	 * @param IntegrationCreateRequest $request The key, integration, object and payload of the create.
+	 * @param callable(): array<mixed> $create  Runs the create and returns its answer.
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
@@ -76,41 +72,46 @@ class IntegrationCreateIdempotency {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function run(string $key, string $integrationId, ObjectRef $object, array $payload, callable $create): array {
-		$key = trim($key);
+	public function run(IntegrationCreateRequest $request, callable $create): array {
+		$key = trim($request->key);
 		if ($key === '' || $this->store === null) {
 			return ['answer' => $create(), 'replayed' => false];
 		}
 
-		$scope   = 'integration:' . $integrationId . ':' . $object->register . '/' . $object->schema . '/' . $object->id;
-		$binding = $this->store->bindingFor(subject: $this->subject(), payload: $payload);
+		$store   = $this->store;
+		$scope   = $request->scope();
+		$binding = $store->bindingFor(subject: $this->subject(), payload: $request->payload);
 
-		if ($this->store->tryReserve(scope: $scope, key: $key) === false) {
+		if ($store->tryReserve(scope: $scope, key: $key) === false) {
 			throw new IdempotencyConflictException(message: 'A create with this Idempotency-Key is still running.');
 		}
 
 		try {
-			return $this->answerOnce(store: $this->store, scope: $scope, key: $key, binding: $binding, create: $create);
+			$remembered = $store->remembered(scope: $scope, key: $key, binding: $binding);
+			return self::answerOnce(
+				remembered: $remembered,
+				create: static function () use ($store, $scope, $key, $binding, $create): array {
+					$answer = $create();
+					$store->remember(scope: $scope, key: $key, binding: $binding, answer: $answer);
+					return $answer;
+				}
+			);
 		} finally {
-			$this->store->release(scope: $scope, key: $key);
+			$store->release(scope: $scope, key: $key);
 		}
 	}//end run()
 
 	/**
 	 * The remembered answer of a reserved key, or the answer of a fresh create, remembered.
 	 *
-	 * @param IdempotentAnswerStoreInterface $store   The store the key is reserved in.
-	 * @param string                         $scope   What the key is scoped to.
-	 * @param string                         $key     The Idempotency-Key.
-	 * @param string                         $binding Who sent what.
-	 * @param callable(): array<mixed>       $create  Runs the create and returns its answer.
+	 * @param array{state: string, answer: array<mixed>|null} $remembered What the store remembers of the key.
+	 * @param callable(): array<mixed>                         $create     Runs the create, remembers and returns its answer.
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
 	 * @throws IdempotencyConflictException When the key was used by another user or for another payload.
 	 */
-	private function answerOnce(IdempotentAnswerStoreInterface $store, string $scope, string $key, string $binding, callable $create): array {
-		$remembered = $store->remembered(scope: $scope, key: $key, binding: $binding);
+	private static function answerOnce(array $remembered, callable $create): array {
 		if ($remembered['state'] === IdempotentAnswerStoreInterface::TAKEN) {
 			throw new IdempotencyConflictException(message: 'This Idempotency-Key was already used for another create.');
 		}
@@ -119,10 +120,7 @@ class IntegrationCreateIdempotency {
 			return ['answer' => $remembered['answer'], 'replayed' => true];
 		}
 
-		$answer = $create();
-		$store->remember(scope: $scope, key: $key, binding: $binding, answer: $answer);
-
-		return ['answer' => $answer, 'replayed' => false];
+		return ['answer' => $create(), 'replayed' => false];
 	}//end answerOnce()
 
 	/**

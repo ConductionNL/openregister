@@ -574,7 +574,7 @@ them. A view already gone SHALL count as removed.
 The Zuiddrecht cast SHALL carry Fatma Kaya (`fatma.kaya`, regisseur jeugdteam, groups medewerkers and Sociaal domein),
 the handler of dossiq's jeugdwet example case.
 
-#### Scenario: the shipped set
+#### Scenario: The shipped set carries the jeugdteam regisseur
 - **GIVEN** the shipped Zuiddrecht set
 - **THEN** its cast holds Fatma Kaya in Sociaal domein
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole}
@@ -584,7 +584,7 @@ the handler of dossiq's jeugdwet example case.
 The Zuiddrecht cast SHALL carry Pieter Jansen (`pieter`, behandelaar, groups medewerkers and Vergunningen), the handler
 dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
 
-#### Scenario: the shipped set
+#### Scenario: The shipped set carries the dossiq handler
 - **GIVEN** the shipped Zuiddrecht set
 - **THEN** its cast holds 18 people, Pieter Jansen among them in Vergunningen with the account id `pieter`
 
@@ -654,7 +654,7 @@ The check SHALL refuse:
 
 Remove SHALL unsubscribe each follow the record holds, and only those.
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its follows
 - **GIVEN** the set was installed with one follow
 - **WHEN** the set is removed
 - **THEN** the follow SHALL be gone and the report SHALL count one removed watcher
@@ -717,7 +717,7 @@ Install SHALL link the party to the object in that role through the party model,
 - **THEN** the case's parties SHALL list J. van Wijk under `gemachtigde` with that end date
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPartiesTest::testARepresentativeIsLinkedOnceAndUnlinkedOnRemove}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its parties
 - **GIVEN** the set was installed with one party link
 - **WHEN** the set is removed
 - **THEN** the link SHALL be gone and the report SHALL count one removed party
@@ -787,7 +787,7 @@ and time.
 Remove SHALL delete every note the record holds and put every recorded object back to unread for its user. A note or
 read state that disappeared SHALL be reported missing by the next install.
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its notes and read states
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove}
 
 - **GIVEN** the set installed with one note and one read state
@@ -878,7 +878,7 @@ with the set.
 - THEN the flow is reported failed and no draft of it is left behind
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsBehaviourTest::testARefusedPublishLeavesNoDraftBehind}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its flows
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowIsWrittenOnceSwitchedOffAndPublishedAndTakenAwayOnRemove and ExampleSetFlowsBehaviourTest::testRevertDeletesTheStoredFlow}
@@ -1900,7 +1900,7 @@ The check SHALL refuse a row with any other field, without an expiry, with an ex
 - **AND** the record SHALL hold its id and uuid, not its anchor
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its access links
 - **GIVEN** the set was installed with one access link
 - **WHEN** the set is removed
 - **THEN** the link row SHALL be gone and the report SHALL count one removed access link

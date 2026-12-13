@@ -24,6 +24,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
  * @uses \OCA\OpenRegister\Service\File\DocumentStoreMovePlatform
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
+ * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
+ * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
+ * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
+ * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
  */
 final class DocumentStoreMoveSwitchRootTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;

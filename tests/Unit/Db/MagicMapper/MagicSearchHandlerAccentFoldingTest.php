@@ -298,6 +298,26 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	}//end testTheRelevanceOrderScoresFoldedText()
 
 	/**
+	 * The `_relevance` column of a fuzzy search scores folded text when the
+	 * search folds, and the plain trigram similarity when it does not, the
+	 * same expression the relevance order uses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 */
+	public function testTheRelevanceColumnScoresFoldedText(): void {
+		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);
+		$method  = new ReflectionMethod(MagicSearchHandler::class, 'relevanceScore');
+
+		$this->assertSame(
+			'similarity(openregister_fold(t._name::text), openregister_fold(:term))',
+			$method->invoke($handler, ':term', $handler->searchFolding(query: []))
+		);
+		$this->assertSame('similarity(t._name::text, :term)', $method->invoke($handler, ':term', null));
+	}//end testTheRelevanceColumnScoresFoldedText()
+
+	/**
 	 * The UNION-path conditions for one search.
 	 *
 	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.

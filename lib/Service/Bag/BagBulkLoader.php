@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Bag;
 
+use Generator;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -140,22 +141,7 @@ class BagBulkLoader {
 	 */
 	public function load(iterable $rows, string $label): array {
 		$counts = ['created' => 0, 'updated' => 0, 'withdrawn' => 0, 'unchanged' => 0, 'invalid' => 0, 'failed' => 0];
-		$chunk  = [];
-		foreach ($rows as $row) {
-			$address = self::normalise(row: $row);
-			if ($address === null) {
-				$counts['invalid']++;
-				continue;
-			}
-
-			$chunk[$address['identificatie']] = $address;
-			if (count($chunk) >= self::CHUNK) {
-				$this->flush(chunk: $chunk, counts: $counts);
-				$chunk = [];
-			}
-		}
-
-		if ($chunk !== []) {
+		foreach (self::chunks(addresses: self::addresses(rows: $rows, counts: $counts)) as $chunk) {
 			$this->flush(chunk: $chunk, counts: $counts);
 		}
 
@@ -163,6 +149,48 @@ class BagBulkLoader {
 
 		return $counts;
 	}//end load()
+
+	/**
+	 * The rows that are an address, normalised; the others are counted as invalid.
+	 *
+	 * @param iterable<array<string, mixed>> $rows   The rows, keyed by schema property.
+	 * @param array<string, int>             $counts The counts, updated in place.
+	 *
+	 * @return Generator<int, array<string, mixed>> The normalised addresses.
+	 */
+	private static function addresses(iterable $rows, array &$counts): Generator {
+		foreach ($rows as $row) {
+			$address = self::normalise(row: $row);
+			if ($address === null) {
+				$counts['invalid']++;
+				continue;
+			}
+
+			yield $address;
+		}
+	}//end addresses()
+
+	/**
+	 * The addresses in chunks of CHUNK identificaties; a later address replaces an earlier one with the same id.
+	 *
+	 * @param iterable<array<string, mixed>> $addresses The normalised addresses.
+	 *
+	 * @return Generator<int, array<string, array<string, mixed>>> The chunks, by identificatie.
+	 */
+	private static function chunks(iterable $addresses): Generator {
+		$chunk = [];
+		foreach ($addresses as $address) {
+			$chunk[$address['identificatie']] = $address;
+			if (count($chunk) >= self::CHUNK) {
+				yield $chunk;
+				$chunk = [];
+			}
+		}
+
+		if ($chunk !== []) {
+			yield $chunk;
+		}
+	}//end chunks()
 
 	/**
 	 * A row as the register stores it, or null when it is no address.
@@ -174,20 +202,8 @@ class BagBulkLoader {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function normalise(array $row): ?array {
-		$identificatie = trim((string) ($row['identificatie'] ?? ''));
-		if (preg_match('/^[0-9]{16}$/', $identificatie) !== 1) {
-			return null;
-		}
-
-		try {
-			$address = [
-				'identificatie' => $identificatie,
-				'huisnummer' => BagAddressRecord::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
-				'huisletter' => BagAddressRecord::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
-				'huisnummertoevoeging' => BagAddressRecord::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
-				'postcode' => BagAddressRecord::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
-			];
-		} catch (InvalidArgumentException $e) {
+		$address = self::numbering(row: $row);
+		if ($address === null) {
 			return null;
 		}
 
@@ -198,6 +214,63 @@ class BagBulkLoader {
 
 		return array_filter($address, static fn (mixed $value): bool => $value !== null);
 	}//end normalise()
+
+	/**
+	 * The identificatie, number, letter, addition and postcode of a row, or null when one is invalid.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, int|string|null>|null The normalised parts, the identificatie first.
+	 */
+	private static function numbering(array $row): ?array {
+		$identificatie = self::identificatie(row: $row);
+		if ($identificatie === null) {
+			return null;
+		}
+
+		$parts = self::numberParts(row: $row);
+		if ($parts === null) {
+			return null;
+		}
+
+		return ['identificatie' => $identificatie] + $parts;
+	}//end numbering()
+
+	/**
+	 * The nummeraanduiding id of a row, or null when it is not sixteen digits.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return string|null The identificatie.
+	 */
+	private static function identificatie(array $row): ?string {
+		$identificatie = trim((string) ($row['identificatie'] ?? ''));
+		if (preg_match('/^[0-9]{16}$/', $identificatie) !== 1) {
+			return null;
+		}
+
+		return $identificatie;
+	}//end identificatie()
+
+	/**
+	 * The number, letter, addition and postcode of a row, or null when one is invalid.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, int|string|null>|null The normalised parts.
+	 */
+	private static function numberParts(array $row): ?array {
+		try {
+			return [
+				'huisnummer' => BagAddressRecord::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
+				'huisletter' => BagAddressRecord::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
+				'huisnummertoevoeging' => BagAddressRecord::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
+				'postcode' => BagAddressRecord::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
+			];
+		} catch (InvalidArgumentException $e) {
+			return null;
+		}
+	}//end numberParts()
 
 	/**
 	 * The uuid a new address gets, the same on every load.
@@ -223,6 +296,30 @@ class BagBulkLoader {
 	 * @return void
 	 */
 	private function flush(array $chunk, array &$counts): void {
+		$save = $this->changed(chunk: $chunk, counts: $counts);
+		if ($save === []) {
+			return;
+		}
+
+		$failed = $this->save(objects: $save);
+		if ($failed > 0) {
+			$counts['failed'] += $failed;
+			$this->logger->warning(
+				message: '[BagBulkLoader] Some addresses of a chunk could not be saved',
+				context: ['failed' => $failed, 'chunk' => count($save)]
+			);
+		}
+	}//end flush()
+
+	/**
+	 * The new and changed addresses of a chunk, ready to save; every address is counted in its bucket.
+	 *
+	 * @param array<string, array<string, mixed>> $chunk  The addresses, by identificatie.
+	 * @param array<string, int>                  $counts The counts, updated in place.
+	 *
+	 * @return list<array<string, mixed>> The objects to save.
+	 */
+	private function changed(array $chunk, array &$counts): array {
 		$existing = $this->existing(identificaties: array_map('strval', array_keys($chunk)));
 		$save     = [];
 		foreach ($chunk as $identificatie => $address) {
@@ -230,20 +327,25 @@ class BagBulkLoader {
 			$stored        = ($existing[$identificatie] ?? null);
 			$bucket        = self::bucketFor(stored: $stored, address: $address);
 			$counts[$bucket]++;
-			if ($bucket === 'unchanged') {
-				continue;
+			if ($bucket !== 'unchanged') {
+				$uuid   = ($stored['uuid'] ?? self::uuidFor(identificatie: $identificatie));
+				$save[] = $address + ['@self' => ['id' => $uuid, 'slug' => $identificatie]];
 			}
-
-			$uuid   = ($stored['uuid'] ?? self::uuidFor(identificatie: $identificatie));
-			$save[] = $address + ['@self' => ['id' => $uuid, 'slug' => $identificatie]];
 		}
 
-		if ($save === []) {
-			return;
-		}
+		return $save;
+	}//end changed()
 
+	/**
+	 * Save objects into the bag register without validation, events, audit or access checks.
+	 *
+	 * @param list<array<string, mixed>> $objects The objects.
+	 *
+	 * @return int How many could not be saved.
+	 */
+	private function save(array $objects): int {
 		$result = $this->objects->saveObjects(
-			objects: $save,
+			objects: $objects,
 			options: new BulkSaveOptions(
 				defaults: new BulkBatchDefaults(register: BagAddressRecord::REGISTER, schema: BagAddressRecord::SCHEMA),
 				validation: false,
@@ -253,15 +355,9 @@ class BagBulkLoader {
 			_rbac: false,
 			_multitenancy: false
 		);
-		$failed = (int) (($result['statistics']['invalid'] ?? 0) + ($result['statistics']['errors'] ?? 0));
-		if ($failed > 0) {
-			$counts['failed'] += $failed;
-			$this->logger->warning(
-				message: '[BagBulkLoader] Some addresses of a chunk could not be saved',
-				context: ['failed' => $failed, 'chunk' => count($save)]
-			);
-		}
-	}//end flush()
+
+		return (int) (($result['statistics']['invalid'] ?? 0) + ($result['statistics']['errors'] ?? 0));
+	}//end save()
 
 	/**
 	 * Which count an address falls in against its stored copy: unchanged, withdrawn (newly), created or updated.
@@ -325,20 +421,29 @@ class BagBulkLoader {
 			_multitenancy: false
 		);
 
-		$wanted = array_flip($identificaties);
-		$found  = [];
-		foreach ((array) $rows as $row) {
+		return self::wantedAmong(rows: (array) $rows, wanted: array_flip($identificaties));
+	}//end existingAmong()
+
+	/**
+	 * The found rows whose identificatie was asked for and that have a uuid.
+	 *
+	 * @param array<mixed>       $rows   The found entities or rendered objects.
+	 * @param array<string, int> $wanted The asked identificaties, as keys.
+	 *
+	 * @return array<string, array{uuid: string, data: array<string, mixed>}> By identificatie.
+	 */
+	private static function wantedAmong(array $rows, array $wanted): array {
+		$found = [];
+		foreach ($rows as $row) {
 			[$uuid, $data] = self::uuidAndData(row: $row);
 			$identificatie = (string) ($data['identificatie'] ?? '');
-			if ($uuid === null || isset($wanted[$identificatie]) === false) {
-				continue;
+			if ($uuid !== null && isset($wanted[$identificatie]) === true) {
+				$found[$identificatie] = ['uuid' => $uuid, 'data' => $data];
 			}
-
-			$found[$identificatie] = ['uuid' => $uuid, 'data' => $data];
 		}
 
 		return $found;
-	}//end existingAmong()
+	}//end wantedAmong()
 
 	/**
 	 * The uuid and data of a found row.

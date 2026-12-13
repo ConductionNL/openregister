@@ -149,8 +149,41 @@ final class ReportMetricExpressionTest extends TestCase {
 			'aggregate no field'    => ['SUM()', 'SUM needs a field'],
 			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
 			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
+			'a string as a value'   => ["'open' + 1", 'The metric expression ends where a value was expected'],
+			'unknown function'      => ['MEDIAN(x)', 'Unknown function "MEDIAN" in the metric expression; use one of COUNT, SUM, AVG, MIN, MAX, DATEDIFF'],
+			'datediff bare unit'    => ['DATEDIFF(a, b, days)', "DATEDIFF takes its unit quoted, as 'days'"],
+			'datediff bad unit'     => ["DATEDIFF(a, b, 'Fortnights')", 'DATEDIFF counts in seconds, minutes, hours, days, weeks, not "fortnights"'],
+			'condition no value'    => ['COUNT(status = )', 'COUNT needs a quoted value after = or !='],
+			'condition no operator' => ['COUNT(status)', 'The metric expression expects "="'],
+			'stray character'       => ['COUNT(*) ; 1', 'The metric expression cannot be read at " ; 1"'],
+			'trailing token'        => ['COUNT(*) 100', 'Unexpected "100" in the metric expression'],
 		];
 	}//end refusalMessages()
+
+	/**
+	 * A COUNT condition on a number or a single-quoted string, and a DATEDIFF unit in any case, reach the aggregator as written.
+	 *
+	 * @return void
+	 */
+	public function testConditionValuesAndUnitsReachTheAggregatorAsWritten(): void {
+		$calls     = [];
+		$aggregate = static function (string $metric, ?string $field, array $filter, array $dates) use (&$calls): int {
+			$calls[] = [$metric, $field, $filter, $dates];
+			return 1;
+		};
+
+		(new ReportMetricExpression("count(prio = 3) + COUNT(status != 'open') + DATEDIFF(a, b, 'HOURS') + min(x)"))->evaluate($aggregate);
+
+		$this->assertSame(
+			[
+				['count', null, ['prio' => '3'], []],
+				['count', null, ['status' => ['ne' => 'open']], []],
+				[ReportMetricExpression::DATEDIFF, null, [], ['later' => 'a', 'earlier' => 'b', 'unit' => 'hours']],
+				['min', 'x', [], []],
+			],
+			$calls
+		);
+	}//end testConditionValuesAndUnitsReachTheAggregatorAsWritten()
 
 	#[DataProvider('refusalMessages')]
 	public function testARefusalSaysWhatIsMissing(string $expression, string $message): void {

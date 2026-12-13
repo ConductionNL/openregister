@@ -384,15 +384,28 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
 			$this->readTrace()->record(method: 'findMultipleOptimized');
 			foreach ($this->schemasWithIds(ids: $chunk) as $schema) {
-				$resolved = $this->resolvedForPreload(schema: $schema);
-				if ($resolved === null) {
-					continue;
-				}
-
-				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+				$this->rememberUnfilteredPreload(schema: $schema);
 			}
 		}
 	}//end preloadUnfiltered()
+
+	/**
+	 * Remember a preloaded schema, its composition resolved, under its id for the unfiltered lookup.
+	 *
+	 * A schema whose composition cannot be resolved is not remembered, so find() reads it as before.
+	 *
+	 * @param Schema $schema The stored schema.
+	 *
+	 * @return void
+	 */
+	private function rememberUnfilteredPreload(Schema $schema): void {
+		$resolved = $this->resolvedForPreload(schema: $schema);
+		if ($resolved === null) {
+			return;
+		}
+
+		$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+	}//end rememberUnfilteredPreload()
 
 	/**
 	 * Load the schemas with the given ids in one query per chunk, for find() WITH the organisation filter.
@@ -416,27 +429,52 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		foreach (array_chunk($missing, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$visible = $this->idsVisibleToCaller(ids: $chunk);
-			if ($visible === []) {
-				continue;
-			}
-
-			$this->readTrace()->record(method: 'findMultipleOptimized');
-			foreach ($this->schemasWithIds(ids: $visible) as $schema) {
-				$resolved = $this->resolvedForPreload(schema: $schema);
-				if ($resolved === null) {
-					continue;
-				}
-
-				$this->findCache->remember(
-					entity: $resolved,
-					multitenancy: true,
-					identifiers: [$resolved->getId(), $resolved->getUuid(), $resolved->getSlug()]
-				);
-				$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
-			}
+			$this->preloadVisible(visible: $this->idsVisibleToCaller(ids: $chunk));
 		}
 	}//end preloadFiltered()
+
+	/**
+	 * Read and remember, for the filtered lookup, the schemas with ids the caller's organisation filter lets through.
+	 *
+	 * @param array<int, int|string> $visible The visible ids of one chunk.
+	 *
+	 * @return void
+	 */
+	private function preloadVisible(array $visible): void {
+		if ($visible === []) {
+			return;
+		}
+
+		$this->readTrace()->record(method: 'findMultipleOptimized');
+		foreach ($this->schemasWithIds(ids: $visible) as $schema) {
+			$this->rememberFilteredPreload(schema: $schema);
+		}
+	}//end preloadVisible()
+
+	/**
+	 * Remember one preloaded schema as find() would: by id, uuid and slug filtered, by id unfiltered.
+	 *
+	 * A schema whose composition does not resolve is not remembered, so find() reads it itself.
+	 *
+	 * @param Schema $schema The stored schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-odata-service-and-metadata-documents-read-the-schemas-in-one-query
+	 */
+	private function rememberFilteredPreload(Schema $schema): void {
+		$resolved = $this->resolvedForPreload(schema: $schema);
+		if ($resolved === null) {
+			return;
+		}
+
+		$this->findCache->remember(
+			entity: $resolved,
+			multitenancy: true,
+			identifiers: [$resolved->getId(), $resolved->getUuid(), $resolved->getSlug()]
+		);
+		$this->findCache->remember(entity: $resolved, multitenancy: false, identifiers: [$resolved->getId()]);
+	}//end rememberFilteredPreload()
 
 	/**
 	 * A preloaded schema with its composition resolved, or null when that fails.
@@ -512,16 +550,29 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			identifiers: [$lookup->id, $schema->getId(), $schema->getUuid(), $schema->getSlug()]
 		);
 
-		// A row found by its own primary key under the organisation filter is the
-		// row an unfiltered lookup of that id resolves to too (an exact id always
-		// wins), so that lookup needs no read of its own. Not the other way round:
-		// an unfiltered hit says nothing about the caller's organisation.
-		if ($lookup->multitenancy === true && is_numeric($lookup->id) === true && (int)$lookup->id === $schema->getId()) {
-			$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$lookup->id]);
-		}
+		$this->rememberForUnfilteredId(lookup: $lookup, schema: $schema);
 
 		return $schema;
 	}//end loadAndCache()
+
+	/**
+	 * Remember a filtered hit by its own primary key for the unfiltered lookup of that id too.
+	 *
+	 * A row found by its own primary key under the organisation filter is the
+	 * row an unfiltered lookup of that id resolves to too (an exact id always
+	 * wins), so that lookup needs no read of its own. Not the other way round:
+	 * an unfiltered hit says nothing about the caller's organisation.
+	 *
+	 * @param SchemaLookup $lookup The lookup that found the schema.
+	 * @param Schema       $schema The schema found.
+	 *
+	 * @return void
+	 */
+	private function rememberForUnfilteredId(SchemaLookup $lookup, Schema $schema): void {
+		if ($lookup->multitenancy === true && is_numeric($lookup->id) === true && (int)$lookup->id === $schema->getId()) {
+			$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$lookup->id]);
+		}
+	}//end rememberForUnfilteredId()
 
 	/**
 	 * The rows a lookup matches, at most two.
@@ -546,25 +597,35 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$qb->setMaxResults(2);
 
 			$rows = $this->probeAnswer(qb: $qb, first: false);
-			if ($rows === []) {
-				continue;
+			if ($rows !== []) {
+				return $this->withStoredFirstRow(rows: $rows, columns: $columns);
 			}
-
-			if ($columns === ['*']) {
-				return $rows;
-			}
-
-			$stored = $this->storedRowOf(probe: $rows[0]);
-			if ($stored === null) {
-				return [];
-			}
-
-			$rows[0] = $stored;
-			return $rows;
 		}//end foreach
 
 		return [];
 	}//end identifierRows()
+
+	/**
+	 * Probe rows with the first one replaced by its full stored row, unless the probe read every column.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The probe rows, at least one.
+	 * @param array<int, string>               $columns The columns the probe read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, or none when the first row is gone.
+	 */
+	private function withStoredFirstRow(array $rows, array $columns): array {
+		if ($columns === ['*']) {
+			return $rows;
+		}
+
+		$stored = $this->storedRowOf(probe: $rows[0]);
+		if ($stored === null) {
+			return [];
+		}
+
+		$rows[0] = $stored;
+		return $rows;
+	}//end withStoredFirstRow()
 
 	/**
 	 * The full stored row a probe row picked, from the row cache or one read by primary key.
@@ -584,10 +645,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $cached;
 		}
 
+		$row = $this->rowById(id: (int)$probe['id']);
+		if ($row === null) {
+			return null;
+		}
+
+		$this->rowCache->put(row: $row);
+		return $row;
+	}//end storedRowOf()
+
+	/**
+	 * The stored row with a primary key, read without the organisation filter.
+	 *
+	 * @param int $id The primary key.
+	 *
+	 * @return array<string, mixed>|null The row, or null when there is none.
+	 */
+	private function rowById(int $id): ?array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_schemas')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter(value: (int)$probe['id'], type: IQueryBuilder::PARAM_INT)))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter(value: $id, type: IQueryBuilder::PARAM_INT)))
 			->setMaxResults(1);
 
 		$result = $qb->executeQuery();
@@ -598,9 +676,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$this->rowCache->put(row: $row);
 		return $row;
-	}//end storedRowOf()
+	}//end rowById()
 
 	/**
 	 * Limit a schema query to the active organisation, schemas without one included.
@@ -903,6 +980,23 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$this->readTrace()->record(method: 'findBySlugInIds');
 
+		$schema = $this->firstStoredResolved(qb: $this->slugInIdsQuery(slug: $slug, ids: $ids));
+		if ($schema !== null) {
+			$this->memo->scoped[$key] = $schema;
+		}
+
+		return $schema;
+	}//end findBySlugInIds()
+
+	/**
+	 * The query for the first schema with a slug among a set of ids.
+	 *
+	 * @param string           $slug The slug.
+	 * @param array<int, int>  $ids  The candidate ids.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function slugInIdsQuery(string $slug, array $ids): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(...$this->scopedReadColumns())
 			->from('openregister_schemas')
@@ -910,13 +1004,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			->andWhere($this->idIn(qb: $qb, ids: $ids))
 			->setMaxResults(1);
 
-		$schema = $this->firstStoredResolved(qb: $qb);
-		if ($schema !== null) {
-			$this->memo->scoped[$key] = $schema;
-		}
-
-		return $schema;
-	}//end findBySlugInIds()
+		return $qb;
+	}//end slugInIdsQuery()
 
 	/**
 	 * Resolve a schema by a slug it answered to before a rename, scoped to a set of schema ids.
@@ -940,16 +1029,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_schemas')
-			->where(
-				$qb->expr()->like(
-					'former_slugs',
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($slug)) . '%', IQueryBuilder::PARAM_STR)
-				)
-			)
-			->andWhere($this->idIn(qb: $qb, ids: $ids))
+		$qb = $this->formerSlugQuery(slug: $slug);
+		$qb->andWhere($this->idIn(qb: $qb, ids: $ids))
 			->orderBy('id', 'ASC');
 
 		foreach ($this->fetchSchemas(qb: $qb) as $schema) {
@@ -960,6 +1041,28 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return null;
 	}//end findByFormerSlugInIds()
+
+	/**
+	 * The query for the rows whose former slugs may hold a slug; the LIKE only narrows,
+	 * the caller makes the exact match on the decoded list.
+	 *
+	 * @param string $slug The slug, case-sensitive.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function formerSlugQuery(string $slug): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where(
+				$qb->expr()->like(
+					'former_slugs',
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($slug)) . '%', IQueryBuilder::PARAM_STR)
+				)
+			);
+
+		return $qb;
+	}//end formerSlugQuery()
 
 	/**
 	 * The columns an identifier lookup selects.
@@ -1033,23 +1136,33 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$result = $qb->executeQuery();
-		$rows   = [];
-		if ($first === true) {
-			$row = $result->fetch();
-			if (is_array($row) === true) {
-				$rows = [$row];
-			}
-		}
-
-		if ($first === false) {
-			$rows = $result->fetchAll();
-		}
-
+		$rows   = self::probeRows(result: $result, first: $first);
 		$result->closeCursor();
 		$this->lookups()->set(kind: 'schema-probe', table: $key, value: $rows);
 
 		return $rows;
 	}//end probeAnswer()
+
+	/**
+	 * The rows of a probe's result: the first one only, or all of them.
+	 *
+	 * @param \OCP\DB\IResult $result The executed probe.
+	 * @param bool             $first  Whether only the first row is wanted.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private static function probeRows(\OCP\DB\IResult $result, bool $first): array {
+		if ($first === false) {
+			return $result->fetchAll();
+		}
+
+		$row = $result->fetch();
+		if (is_array($row) === true) {
+			return [$row];
+		}
+
+		return [];
+	}//end probeRows()
 
 	/**
 	 * The cross-request lookup cache, built on first use.
@@ -1140,9 +1253,41 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $held;
 		}
 
+		return $this->readInIds(id: $id, ids: $ids);
+	}//end findInIds()
+
+	/**
+	 * Read the schema an identifier names within an id set, and remember a hit for the scoped
+	 * lookup and, by primary key, for find().
+	 *
+	 * @param string|int      $id  The identifier.
+	 * @param array<int, int> $ids The candidate ids.
+	 *
+	 * @return Schema|null The schema, or null.
+	 */
+	private function readInIds(string|int $id, array $ids): ?Schema {
 		$this->readTrace()->record(method: 'findInIds');
 
-		// Same identifier arms and tie-breaks as find(), narrowed to the id set.
+		$schema = $this->firstInIdsByArms(id: $id, ids: $ids);
+		if ($schema !== null) {
+			$this->memo->scoped[self::scopedKey(kind: 'id', identifier: $id, ids: $ids)] = $schema;
+			$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
+		}
+
+		return $schema;
+	}//end readInIds()
+
+	/**
+	 * The first schema an identifier arm finds within the id set, with find()'s arms and tie-breaks.
+	 *
+	 * @param string|int $id  The identifier — numeric id, uuid, or slug.
+	 * @param array<int> $ids The candidate schema ids, already narrowed to positive ones.
+	 *
+	 * @return Schema|null The first match, or null when no arm matches.
+	 *
+	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
+	 */
+	private function firstInIdsByArms(string|int $id, array $ids): ?Schema {
 		foreach (IdentifierArms::of(id: $id) as $arm) {
 			$qb = $this->buildFindByIdentifierQuery(id: $id, arm: $arm, columns: $this->scopedReadColumns());
 			$qb->andWhere($this->idIn(qb: $qb, ids: $ids));
@@ -1150,14 +1295,12 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 			$schema = $this->firstStoredResolved(qb: $qb);
 			if ($schema !== null) {
-				$this->memo->scoped[$key] = $schema;
-				$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
 				return $schema;
 			}
 		}
 
 		return null;
-	}//end findInIds()
+	}//end firstInIdsByArms()
 
 	/**
 	 * The schema the unfiltered map holds for a primary-key identifier, when it is in the id set.
@@ -1276,8 +1419,30 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	public function findAllByIdentifier(string $identifier, int $limit = 100): array {
 		$this->readTrace()->record(method: 'findAllByIdentifier');
 
-		$lower = strtolower($identifier);
-		$qb    = $this->db->getQueryBuilder();
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where(self::anyIdentifierMatches(qb: $qb, identifier: $identifier))
+			->setMaxResults($limit);
+
+		$schemas = $this->fetchSchemas(qb: $qb);
+		foreach ($this->schemasWithFormerSlug(slug: $identifier, limit: $limit) as $id => $schema) {
+			$schemas[$id] = $schema;
+		}
+
+		return array_values($schemas);
+	}//end findAllByIdentifier()
+
+	/**
+	 * The condition that a row's uuid or slug (case-insensitive) or, for a numeric identifier, its id matches.
+	 *
+	 * @param IQueryBuilder $qb         The query the condition is for.
+	 * @param string        $identifier The identifier.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The condition.
+	 */
+	private static function anyIdentifierMatches(IQueryBuilder $qb, string $identifier): \OCP\DB\QueryBuilder\ICompositeExpression {
+		$lower      = strtolower($identifier);
 		$conditions = $qb->expr()->orX(
 			$qb->expr()->eq($qb->func()->lower('uuid'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR)),
 			$qb->expr()->eq($qb->func()->lower('slug'), $qb->createNamedParameter(value: $lower, type: IQueryBuilder::PARAM_STR))
@@ -1289,18 +1454,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			);
 		}
 
-		$qb->select('*')
-			->from('openregister_schemas')
-			->where($conditions)
-			->setMaxResults($limit);
-
-		$schemas = $this->fetchSchemas(qb: $qb);
-		foreach ($this->schemasWithFormerSlug(slug: $identifier, limit: $limit) as $id => $schema) {
-			$schemas[$id] = $schema;
-		}
-
-		return array_values($schemas);
-	}//end findAllByIdentifier()
+		return $conditions;
+	}//end anyIdentifierMatches()
 
 	/**
 	 * The schemas that carried a slug before a rename, the slug compared case-insensitively.
@@ -1315,23 +1470,35 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return [];
 		}
 
+		$lower = strtolower($slug);
+		return array_filter(
+			$this->fetchSchemas(qb: $this->caselessFormerSlugQuery(lower: $lower, limit: $limit)),
+			static fn (Schema $schema): bool => in_array($lower, array_map('strtolower', array_map('strval', ($schema->getFormerSlugs() ?? []))), true)
+		);
+	}//end schemasWithFormerSlug()
+
+	/**
+	 * The query for the rows whose lower-cased former slugs may hold a lower-cased slug.
+	 *
+	 * @param string $lower The slug, lower-cased.
+	 * @param int    $limit Maximum number of rows.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function caselessFormerSlugQuery(string $lower, int $limit): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_schemas')
 			->where(
 				$qb->expr()->like(
 					$qb->func()->lower('former_slugs'),
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode(strtolower($slug))) . '%', IQueryBuilder::PARAM_STR)
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($lower)) . '%', IQueryBuilder::PARAM_STR)
 				)
 			)
 			->setMaxResults($limit);
 
-		$lower = strtolower($slug);
-		return array_filter(
-			$this->fetchSchemas(qb: $qb),
-			static fn (Schema $schema): bool => in_array($lower, array_map('strtolower', array_map('strval', ($schema->getFormerSlugs() ?? []))), true)
-		);
-	}//end schemasWithFormerSlug()
+		return $qb;
+	}//end caselessFormerSlugQuery()
 
 	/**
 	 * Clear the request-scoped find cache for a specific schema
@@ -1377,6 +1544,20 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$qb->select('id', 'updated')->orderBy('id', 'ASC');
 		$this->filterByOrganisation(qb: $qb, multitenancy: false);
 
+		$rows    = self::idAndUpdatedRows(qb: $qb);
+		$version = $this->appConfig->getValueString('openregister', 'installed_version');
+
+		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
+	}//end listAnswerKey()
+
+	/**
+	 * The id and updated time of every row a query reads.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<int, array{id: mixed, updated: mixed}> The rows.
+	 */
+	private static function idAndUpdatedRows(IQueryBuilder $qb): array {
 		$rows   = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
@@ -1385,10 +1566,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$result->closeCursor();
 
-		$version = $this->appConfig->getValueString('openregister', 'installed_version');
-
-		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
-	}//end listAnswerKey()
+		return $rows;
+	}//end idAndUpdatedRows()
 
 	/**
 	 * The encoded answer kept under a key from listAnswerKey(), or null.
@@ -1486,27 +1665,41 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$result = [];
 		foreach ($ids as $id) {
-			try {
-				$result[] = $this->find(
-					id: $id,
-					_extend: [],
-					_rbac: $_rbac,
-					_multitenancy: $_multitenancy
-				);
-			} catch (DoesNotExistException|MultipleObjectsReturnedException|DBException $e) {
-				// Ids that cannot be loaded are left out of the result.
-				$this->logger->debug(
-					message: '[SchemaMapper] findMultiple skips a schema id that could not be loaded',
-					context: [
-						'id' => $id,
-						'exception' => $e->getMessage(),
-					]
-				);
+			$schema = $this->findOrSkip(id: $id, rbac: $_rbac, multitenancy: $_multitenancy);
+			if ($schema !== null) {
+				$result[] = $schema;
 			}
 		}
 
 		return $result;
 	}//end findMultiple()
+
+	/**
+	 * One find() for findMultiple(): an id that cannot be loaded is logged and answered with null.
+	 *
+	 * @param int|string $id           The schema id.
+	 * @param bool       $rbac         Whether to apply RBAC filtering.
+	 * @param bool       $multitenancy Whether to apply multi-tenancy filtering.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private function findOrSkip(int|string $id, bool $rbac, bool $multitenancy): ?Schema {
+		try {
+			return $this->find(id: $id, _extend: [], _rbac: $rbac, _multitenancy: $multitenancy);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException|DBException $e) {
+			// Ids that cannot be loaded are left out of the result.
+			$this->logger->debug(
+				message: '[SchemaMapper] findMultiple skips a schema id that could not be loaded',
+				context: [
+					'id' => $id,
+					'exception' => $e->getMessage(),
+				]
+			);
+			return null;
+		}
+	}//end findOrSkip()
 
 	/**
 	 * Find multiple schemas by IDs using a single optimized query
@@ -1557,20 +1750,34 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$wanted = array_values(array_unique(array_map('intval', array_filter($ids, 'is_numeric'))));
 		$found  = [];
 		foreach (array_chunk($wanted, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('id')
-				->from('openregister_schemas')
-				->where($qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
-			$result = $qb->executeQuery();
-			while (($row = $result->fetch()) !== false) {
-				$found[(int) $row['id']] = (int) $row['id'];
-			}
-
-			$result->closeCursor();
+			$found += $this->existingIdsIn(chunk: $chunk);
 		}
 
 		return $found;
 	}//end existingIds()
+
+	/**
+	 * Which ids of one chunk name a stored schema, keyed by themselves.
+	 *
+	 * @param array<int, int> $chunk At most MAX_IN_LIST_SIZE ids.
+	 *
+	 * @return array<int, int> The existing ids.
+	 */
+	private function existingIdsIn(array $chunk): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from('openregister_schemas')
+			->where($qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$found  = [];
+		while (($row = $result->fetch()) !== false) {
+			$found[(int) $row['id']] = (int) $row['id'];
+		}
+
+		$result->closeCursor();
+
+		return $found;
+	}//end existingIdsIn()
 
 	/**
 	 * The schemas with the given ids, keyed by id, unresolved.
@@ -1610,6 +1817,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function cachedSchemasWithIds(array $ids): array {
+		$probes = $this->probeRowsWithIds(ids: $ids);
+		[$entities, $rows] = $this->cachedEntitiesAndRows(probes: $probes);
+
+		$misses = array_keys(array_filter($rows, static fn (?array $row): bool => $row === null));
+		foreach ($this->storedRowsWithIds(ids: array_map('intval', $misses)) as $id => $row) {
+			$rows[$id] = $row;
+		}
+
+		return $this->schemasInProbeOrder(probes: $probes, entities: $entities, rows: $rows);
+	}//end cachedSchemasWithIds()
+
+	/**
+	 * The narrow probe rows (id and stamps) of the schemas with the given ids, in the database's order.
+	 *
+	 * @param array<int, mixed> $ids The ids, at most MAX_IN_LIST_SIZE.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function probeRowsWithIds(array $ids): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(...SchemaRowCache::PROBE_COLUMNS)
 			->from('openregister_schemas')
@@ -1617,13 +1845,26 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				$qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY))
 			);
 
-		$result   = $qb->executeQuery();
-		$rows     = [];
+		$result = $qb->executeQuery();
+		$probes = $result->fetchAll();
+		$result->closeCursor();
+
+		return $probes;
+	}//end probeRowsWithIds()
+
+	/**
+	 * What the row cache holds for each probe: a kept entity, else a cached row (null on a miss).
+	 *
+	 * @param list<array<string, mixed>> $probes The probe rows.
+	 *
+	 * @return array{0: array<int|string, Schema>, 1: array<int|string, array<string, mixed>|null>}
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function cachedEntitiesAndRows(array $probes): array {
 		$entities = [];
-		$misses   = [];
-		while (($probe = $result->fetch()) !== false) {
-			// The probe's row order is kept: every id gets its slot here.
-			$rows[$probe['id']] = null;
+		$rows     = [];
+		foreach ($probes as $probe) {
 			$entity = $this->rowCache->entity(probe: $probe);
 			if ($entity !== null) {
 				$entities[$probe['id']] = $entity;
@@ -1631,32 +1872,39 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			}
 
 			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
-			if ($rows[$probe['id']] === null) {
-				$misses[] = (int)$probe['id'];
-			}
 		}
 
-		$result->closeCursor();
+		return [$entities, $rows];
+	}//end cachedEntitiesAndRows()
 
-		foreach ($this->storedRowsWithIds(ids: $misses) as $id => $row) {
-			$rows[$id] = $row;
-		}
-
+	/**
+	 * The schemas in the probe's row order: a kept entity as is, a row hydrated and kept; a row gone is left out.
+	 *
+	 * @param list<array<string, mixed>>                     $probes   The probe rows.
+	 * @param array<int|string, Schema>                      $entities The entities the row cache kept.
+	 * @param array<int|string, array<string, mixed>|null> $rows     The rows, null where none was found.
+	 *
+	 * @return array<int|string, Schema>
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function schemasInProbeOrder(array $probes, array $entities, array $rows): array {
 		$schemas = [];
-		foreach ($rows as $id => $row) {
+		foreach ($probes as $probe) {
+			$id = $probe['id'];
 			if (isset($entities[$id]) === true) {
 				$schemas[$id] = $entities[$id];
 				continue;
 			}
 
-			if ($row !== null) {
-				$schemas[$id] = Schema::fromRow($row);
-				$this->rowCache->keepEntity(row: $row, entity: $schemas[$id]);
+			if (($rows[$id] ?? null) !== null) {
+				$schemas[$id] = Schema::fromRow($rows[$id]);
+				$this->rowCache->keepEntity(row: $rows[$id], entity: $schemas[$id]);
 			}
 		}
 
 		return $schemas;
-	}//end cachedSchemasWithIds()
+	}//end schemasInProbeOrder()
 
 	/**
 	 * The whole stored rows with the given ids, keyed by id, each stored in the row cache.
@@ -1677,6 +1925,17 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			->from('openregister_schemas')
 			->where($this->idIn(qb: $qb, ids: $ids));
 
+		return $this->cachedRowsById(qb: $qb);
+	}//end storedRowsWithIds()
+
+	/**
+	 * The rows a query reads, keyed by id, each put in the row cache.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<int|string, array<string, mixed>> The rows.
+	 */
+	private function cachedRowsById(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
@@ -1687,7 +1946,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$result->closeCursor();
 
 		return $rows;
-	}//end storedRowsWithIds()
+	}//end cachedRowsById()
 
 	/**
 	 * Finds schemas by slug
@@ -1785,15 +2044,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from('openregister_schemas')
-			->where(
-				$qb->expr()->like(
-					'former_slugs',
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($slug)) . '%', IQueryBuilder::PARAM_STR)
-				)
-			);
+		$qb = $this->formerSlugQuery(slug: $slug);
 		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 
 		$schemas = array_filter(
@@ -2428,31 +2679,57 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$refused    = array_values(array_diff($dropped, $unknown));
 		$slug       = (string)($schema->getSlug() ?? '');
 
-		if ($unknown !== []) {
-			$message  = sprintf(
-				'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
-				count($unknown),
-				$slug,
-				implode(', ', $unknown)
-			);
-			$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
-			$this->logger->warning($message);
-		}
-
-		if ($refused !== []) {
-			$this->logger->warning(
-				sprintf(
-					'[OpenRegister.SchemaMapper] Refused the value of %d configuration key(s) on schema "%s": %s.'
-						. ' The key is known; its value was invalid, so it was dropped or only partly kept.',
-					count($refused),
-					$slug,
-					implode(', ', $refused)
-				)
-			);
-		}
-
+		$this->warnUnknownAnnotationKeys(slug: $slug, unknown: $unknown);
+		$this->warnRefusedConfigurationKeys(slug: $slug, refused: $refused);
 		$this->recordDroppedConfigurationKeys(schema: $schema, unknown: $unknown, refused: $refused);
 	}//end logDroppedAnnotationKeys()
+
+	/**
+	 * Warn once about the undeclared x-openregister-* keys a save dropped; none warns nothing.
+	 *
+	 * @param string       $slug    The schema's slug.
+	 * @param list<string> $unknown The undeclared keys that were dropped.
+	 *
+	 * @return void
+	 */
+	private function warnUnknownAnnotationKeys(string $slug, array $unknown): void {
+		if ($unknown === []) {
+			return;
+		}
+
+		$message  = sprintf(
+			'[OpenRegister.SchemaMapper] Dropped %d unknown x-openregister-* key(s) on schema "%s": %s.',
+			count($unknown),
+			$slug,
+			implode(', ', $unknown)
+		);
+		$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
+		$this->logger->warning($message);
+	}//end warnUnknownAnnotationKeys()
+
+	/**
+	 * Warn once about the known configuration keys whose value a save refused; none warns nothing.
+	 *
+	 * @param string       $slug    The schema's slug.
+	 * @param list<string> $refused The known keys whose value was dropped or only partly kept.
+	 *
+	 * @return void
+	 */
+	private function warnRefusedConfigurationKeys(string $slug, array $refused): void {
+		if ($refused === []) {
+			return;
+		}
+
+		$this->logger->warning(
+			sprintf(
+				'[OpenRegister.SchemaMapper] Refused the value of %d configuration key(s) on schema "%s": %s.'
+					. ' The key is known; its value was invalid, so it was dropped or only partly kept.',
+				count($refused),
+				$slug,
+				implode(', ', $refused)
+			)
+		);
+	}//end warnRefusedConfigurationKeys()
 
 	/**
 	 * Hand the dropped configuration keys to the save's discarded list, so an import names them as warnings.
@@ -2830,9 +3107,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		// Proceed with deletion.
 		$result = parent::delete(entity: $entity);
-		$this->rowCache->forget(schemaId: (int)$entity->getId());
-		$this->listAnswers->forget();
-		$this->lookups()->bump();
+		$this->forgetDeleted(schemaId: (int)$entity->getId());
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(
@@ -2841,6 +3116,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $result;
 	}//end delete()
+
+	/**
+	 * Drop a deleted schema from the row cache, the list answers and the cross-request lookups.
+	 *
+	 * @param int $schemaId The deleted schema's id.
+	 *
+	 * @return void
+	 */
+	private function forgetDeleted(int $schemaId): void {
+		$this->rowCache->forget(schemaId: $schemaId);
+		$this->listAnswers->forget();
+		$this->lookups()->bump();
+	}//end forgetDeleted()
 
 	/**
 	 * Refuse a delete that would leave objects without their schema.
@@ -3094,12 +3382,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		try {
 			$this->readTrace()->record(method: 'loadSchema');
 
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('*')
-				->from('openregister_schemas')
-				->where($qb->expr()->orX(...$this->identifierMatches(qb: $qb, identifier: $identifier)));
-
-			$schema = $this->findEntity(query: $qb);
+			$schema = $this->findEntity(query: $this->anyIdentifierQuery(identifier: $identifier));
 			$this->memo->refs[$refKey] = clone $schema;
 
 			return $schema;
@@ -3107,6 +3390,22 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			throw new Exception("Schema '{$identifier}' not found");
 		}//end try
 	}//end loadSchema()
+
+	/**
+	 * The query for the schema an identifier names by id, uuid or slug, without the organisation filter.
+	 *
+	 * @param string|int $identifier The identifier.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function anyIdentifierQuery(string|int $identifier): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from('openregister_schemas')
+			->where($qb->expr()->orX(...$this->identifierMatches(qb: $qb, identifier: $identifier)));
+
+		return $qb;
+	}//end anyIdentifierQuery()
 
 	/**
 	 * The conditions that match a schema by uuid, slug or, for an integer, id.

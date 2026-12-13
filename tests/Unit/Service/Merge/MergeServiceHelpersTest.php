@@ -273,4 +273,75 @@ final class MergeServiceHelpersTest extends TestCase {
 		$this->assertSame([], $this->call('getSurvivorshipConfig', ['schema' => null]));
 		$this->assertSame([], $this->call('loadTrustRows', ['entityType' => '']));
 	}//end testNoSchemaAndNoEntityTypeYieldNothing()
+
+	/**
+	 * A reversed row, a row without a merge time or a broken timestamp is not reversible; a fresh one is.
+	 *
+	 * @return void
+	 */
+	public function testReversibilityGuardsAndWindow(): void {
+		$row = ['reversible' => true, 'mergedAt' => '2026-01-01T00:00:00+00:00', 'reversalWindowDays' => 10];
+
+		$this->assertTrue($this->service->isReversible(operation: $row, asOf: '2026-01-11T00:00:00+00:00'));
+		$this->assertFalse($this->service->isReversible(operation: $row, asOf: '2026-01-11T00:00:01+00:00'));
+		$this->assertFalse($this->service->isReversible(operation: ['reversedAt' => '2026-01-02'] + $row, asOf: '2026-01-02T00:00:00+00:00'));
+		$this->assertTrue($this->service->isReversible(operation: ['reversedAt' => ''] + $row, asOf: '2026-01-02T00:00:00+00:00'));
+		$this->assertFalse($this->service->isReversible(operation: ['mergedAt' => ''] + $row, asOf: '2026-01-02T00:00:00+00:00'));
+		$this->assertFalse($this->service->isReversible(operation: ['mergedAt' => 'not a date'] + $row, asOf: '2026-01-02T00:00:00+00:00'));
+		$this->assertFalse($this->service->isReversible(operation: ['reversible' => 'yes'] + $row, asOf: '2026-01-02T00:00:00+00:00'));
+	}//end testReversibilityGuardsAndWindow()
+
+	/**
+	 * The reversal window falls back to the default when the row carries no number.
+	 *
+	 * @return void
+	 */
+	public function testTheReversalWindowFallsBackToTheDefault(): void {
+		$this->assertSame(7, $this->call('reversalWindowDaysOf', ['config' => ['reversalWindowDays' => '7']]));
+		$this->assertSame(
+			(new \ReflectionClassConstant(MergeService::class, 'DEFAULT_REVERSAL_WINDOW_DAYS'))->getValue(),
+			$this->call('reversalWindowDaysOf', ['config' => ['reversalWindowDays' => 'many']])
+		);
+		$this->assertSame('2026-01-08', $this->service->reversalDeadline(mergedAt: '2026-01-01', config: ['reversalWindowDays' => 7]));
+		$this->assertSame('', $this->service->reversalDeadline(mergedAt: 'not a date'));
+	}//end testTheReversalWindowFallsBackToTheDefault()
+
+	/**
+	 * Only non-empty string keys the merge does not own are offered or inspected.
+	 *
+	 * @return void
+	 */
+	public function testOfferableAndNamedProperties(): void {
+		$this->assertTrue($this->call('isOfferable', ['property' => 'name', 'excluded' => ['status']]));
+		$this->assertFalse($this->call('isOfferable', ['property' => 'status', 'excluded' => ['status']]));
+		$this->assertFalse($this->call('isOfferable', ['property' => '', 'excluded' => []]));
+		$this->assertFalse($this->call('isOfferable', ['property' => 3, 'excluded' => []]));
+		$this->assertSame(['a', 'b'], $this->call('namedProperties', ['data' => ['a' => 1, 0 => 2, '' => 3, 'b' => 4]]));
+	}//end testOfferableAndNamedProperties()
+
+	/**
+	 * A candidate's back-reference value; no object holds none.
+	 *
+	 * @return void
+	 */
+	public function testTheReferenceHeldByACandidate(): void {
+		$this->assertSame('m1', $this->call('referenceHeldBy', ['object' => $this->object('s', ['master' => 'm1']), 'field' => 'master']));
+		$this->assertSame('', $this->call('referenceHeldBy', ['object' => $this->object('s', []), 'field' => 'master']));
+		$this->assertNull($this->call('referenceHeldBy', ['object' => ['master' => 'm1'], 'field' => 'master']));
+	}//end testTheReferenceHeldByACandidate()
+
+	/**
+	 * The losing object's linked source records map to its uuid; a non-list field maps nothing.
+	 *
+	 * @return void
+	 */
+	public function testSourceLinksOfMapsEachLinkedRecord(): void {
+		$from = $this->object('from', ['sources' => ['s1', '', 's2'], 'flat' => 'x']);
+
+		$links = $this->call('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'sources']);
+		$this->assertSame('from', $links['s1'] ?? null);
+		$this->assertSame('from', $links['s2'] ?? null);
+		$this->assertArrayNotHasKey('', $links);
+		$this->assertSame([], $this->call('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'flat']));
+	}//end testSourceLinksOfMapsEachLinkedRecord()
 }//end class

@@ -174,6 +174,7 @@ class OwnedWebhookValidatorTest extends TestCase {
 		return [
 			'empty events' => [['events' => []] + $good, 'events'],
 			'no events' => [['events' => null] + $good, 'events'],
+			'a non-string event' => [['events' => [ObjectCreatedEvent::class, 5]] + $good, 'events'],
 			'an instance event' => [['events' => [ObjectCreatedEvent::class, SchemaCreatedEvent::class]] + $good, 'events'],
 			'no filters' => [['filters' => null] + $good, 'filters.register'],
 			'no register' => [['filters' => ['schema' => 'task']] + $good, 'filters.register'],
@@ -182,6 +183,8 @@ class OwnedWebhookValidatorTest extends TestCase {
 			'no schema' => [['filters' => ['register' => 'planninq']] + $good, 'filters.schema'],
 			'an empty schema list' => [['filters' => ['register' => 'planninq', 'schema' => []]] + $good, 'filters.schema'],
 			'an unknown schema' => [['filters' => ['register' => 'planninq', 'schema' => ['task', 'nope']]] + $good, 'filters.schema'],
+			'a schema that is no id or slug' => [['filters' => ['register' => 'planninq', 'schema' => ['task', ['nested']]]] + $good, 'filters.schema'],
+			'a blank schema' => [['filters' => ['register' => 'planninq', 'schema' => ['task', '  ']]] + $good, 'filters.schema'],
 			'interception' => [['configuration' => ['interceptRequests' => true]] + $good, 'configuration.interceptRequests'],
 			'private targets' => [['configuration' => ['allowPrivateTargets' => 'yes']] + $good, 'configuration.allowPrivateTargets'],
 			'configuration not an object' => [['configuration' => 5] + $good, 'configuration'],
@@ -205,6 +208,34 @@ class OwnedWebhookValidatorTest extends TestCase {
 
 		$this->assertNull($this->validator->check(data: $data, owner: 'alice', creating: false)['refusal']);
 	}//end testExplicitlyOffAdminOnlyConfigurationIsAccepted()
+
+	public function testASchemaThatIsNoIdIsRefusedWithoutAskingTheMapper(): void {
+		$asked   = [];
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(
+			function (string|int $id) use (&$asked): Schema {
+				$asked[] = $id;
+				$schema  = new Schema();
+				$schema->setId(11);
+				return $schema;
+			}
+		);
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$validator = new OwnedWebhookValidator(
+			registers: $this->registers,
+			schemas: $schemas,
+			permissions: new \OCA\OpenRegister\Service\Object\SchemaReadRight(permissions: $this->permissions),
+			webhooks: $this->webhooks,
+			appConfig: $this->appConfig,
+		);
+		$data = $this->good();
+		$data['filters']['schema'] = ['task', '  '];
+
+		$checked = $validator->check(data: $data, owner: 'alice', creating: false);
+
+		$this->assertSame('filters.schema', $checked['refusal']['field'] ?? null);
+		$this->assertSame(['task'], $asked);
+	}//end testASchemaThatIsNoIdIsRefusedWithoutAskingTheMapper()
 
 	public function testASchemaTheOwnerCannotReadIsRefused(): void {
 		$this->permissions->method('hasPermission')->willReturn(false);

@@ -138,11 +138,7 @@ class DeclaredProviderResolver {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 	 */
 	public function resolve(string $identifier): array {
-		$declaration = null;
-		if ($this->isDeclaredIdentifier(identifier: $identifier) === true) {
-			$declaration = $this->loader->get(identifier: $identifier);
-		}
-
+		$declaration = $this->declarationOf(identifier: $identifier);
 		if ($declaration === null) {
 			return $this->state(status: self::STATUS_UNKNOWN, origin: '', lane: '', entry: null);
 		}
@@ -152,22 +148,49 @@ class DeclaredProviderResolver {
 			return $this->state(status: self::STATUS_INVALID, origin: $origin, lane: '', entry: null);
 		}
 
-		$lane = $declaration['lane'];
-		$status = self::STATUS_ADMITTED;
-		if ($lane !== DeclarationValidator::LANE_NARROWING) {
-			$status = $this->decidedStatus(
-				identifier: $identifier,
-				digest: $this->validator->digest(entry: $declaration['entry'])
-			);
+		$status = $this->laneStatus(identifier: $identifier, declaration: $declaration);
+		if ($status !== self::STATUS_ADMITTED) {
+			return $this->state(status: $status, origin: $origin, lane: $declaration['lane'], entry: null);
 		}
 
-		$entry = null;
-		if ($status === self::STATUS_ADMITTED) {
-			$entry = $this->providerEntry(declared: $declaration['entry'], origin: $origin);
-		}
-
-		return $this->state(status: $status, origin: $origin, lane: $lane, entry: $entry);
+		$entry = $this->providerEntry(declared: $declaration['entry'], origin: $origin);
+		return $this->state(status: $status, origin: $origin, lane: $declaration['lane'], entry: $entry);
 	}//end resolve()
+
+	/**
+	 * The discovered declaration of an identifier, or null outside the declared space or when none.
+	 *
+	 * @param string $identifier The provider identifier.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function declarationOf(string $identifier): ?array {
+		if ($this->isDeclaredIdentifier(identifier: $identifier) === false) {
+			return null;
+		}
+
+		return $this->loader->get(identifier: $identifier);
+	}//end declarationOf()
+
+	/**
+	 * The admission state of a valid declaration: a narrowing lane is admitted outright,
+	 * any other lane takes the latest decision on its current digest.
+	 *
+	 * @param string               $identifier  The identifier.
+	 * @param array<string, mixed> $declaration The valid declaration.
+	 *
+	 * @return string The status.
+	 */
+	private function laneStatus(string $identifier, array $declaration): string {
+		if ($declaration['lane'] === DeclarationValidator::LANE_NARROWING) {
+			return self::STATUS_ADMITTED;
+		}
+
+		return $this->decidedStatus(
+			identifier: $identifier,
+			digest: $this->validator->digest(entry: $declaration['entry'])
+		);
+	}//end laneStatus()
 
 	/**
 	 * Every discovered valid declaration as a provider picker may see it: never its rules or host.
@@ -219,45 +242,56 @@ class DeclaredProviderResolver {
 	public function review(): array {
 		$out = [];
 		foreach ($this->loader->all() as $identifier => $declaration) {
-			$identifier = (string) $identifier;
-			$entry = $declaration['entry'];
-			$title = '';
-			if (is_string($entry['title'] ?? null) === true) {
-				$title = trim($entry['title']);
-			}
-
-			$baseUrl = '';
-			if (is_string($entry['baseUrl'] ?? null) === true) {
-				$baseUrl = $entry['baseUrl'];
-			}
-
-			$lane = '';
-			$reason = $declaration['reason'];
-			if ($declaration['valid'] === true) {
-				$lane = $declaration['lane'];
-				$reason = '';
-			}
-
-			if ($title === '') {
-				$title = $identifier;
-			}
-
-			$out[] = [
-				'identifier'   => $identifier,
-				'title'        => $title,
-				'origin'       => $declaration['app'],
-				'status'       => $this->resolve(identifier: $identifier)['status'],
-				'lane'         => $lane,
-				'autoAdmitted' => $lane === DeclarationValidator::LANE_NARROWING,
-				'host'         => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
-				'baseUrl'      => $baseUrl,
-				'allowRules'   => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
-				'reason'       => $reason,
-			];
+			$out[] = $this->reviewRow(identifier: (string) $identifier, declaration: $declaration);
 		}
 
 		return $out;
 	}//end review()
+
+	/**
+	 * One declaration as an administrator reviews it.
+	 *
+	 * @param string               $identifier  The identifier.
+	 * @param array<string, mixed> $declaration The discovered declaration, valid or not.
+	 *
+	 * @return array<string, mixed> The review row.
+	 */
+	private function reviewRow(string $identifier, array $declaration): array {
+		$entry   = $declaration['entry'];
+		$baseUrl = self::stringField(entry: $entry, key: 'baseUrl');
+		$title   = trim(self::stringField(entry: $entry, key: 'title'));
+		$valid   = $declaration['valid'] === true;
+		$lane    = $valid === true ? $declaration['lane'] : '';
+
+		return [
+			'identifier'   => $identifier,
+			'title'        => $title !== '' ? $title : $identifier,
+			'origin'       => $declaration['app'],
+			'status'       => $this->resolve(identifier: $identifier)['status'],
+			'lane'         => $lane,
+			'autoAdmitted' => $lane === DeclarationValidator::LANE_NARROWING,
+			'host'         => (string) (parse_url($baseUrl, PHP_URL_HOST) ?? ''),
+			'baseUrl'      => $baseUrl,
+			'allowRules'   => $this->reviewRules(rules: ($entry['allowRules'] ?? [])),
+			'reason'       => $valid === true ? '' : $declaration['reason'],
+		];
+	}//end reviewRow()
+
+	/**
+	 * A string field of a declared entry, '' when it is absent or not a string.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param string               $key   The field.
+	 *
+	 * @return string
+	 */
+	private static function stringField(array $entry, string $key): string {
+		if (is_string($entry[$key] ?? null) === false) {
+			return '';
+		}
+
+		return $entry[$key];
+	}//end stringField()
 
 	/**
 	 * The method+path rules of a declared entry, as written; anything that is not a rule is left out.
@@ -271,17 +305,24 @@ class DeclaredProviderResolver {
 			return [];
 		}
 
-		$out = [];
-		foreach ($rules as $rule) {
-			if (is_array($rule) === false || is_string($rule['method'] ?? null) === false || is_string($rule['pathPattern'] ?? null) === false) {
-				continue;
-			}
-
-			$out[] = ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']];
-		}
-
-		return $out;
+		return array_values(
+			array_map(
+				static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],
+				array_filter($rules, self::isReviewableRule(...))
+			)
+		);
 	}//end reviewRules()
+
+	/**
+	 * Whether a declared rule carries a string method and a string path pattern.
+	 *
+	 * @param mixed $rule A declared rule.
+	 *
+	 * @return bool
+	 */
+	private static function isReviewableRule(mixed $rule): bool {
+		return is_array($rule) === true && is_string($rule['method'] ?? null) === true && is_string($rule['pathPattern'] ?? null) === true;
+	}//end isReviewableRule()
 
 	/**
 	 * The app a declared identifier belongs to: the part before its first colon.
@@ -328,26 +369,40 @@ class DeclaredProviderResolver {
 	 * @return string The status.
 	 */
 	private function decidedStatus(string $identifier, string $digest): string {
-		$latest = null;
-		$latestAt = '';
-		foreach ($this->approvals->decisionsFor(identifier: $identifier) as $decision) {
-			if (($decision['declarationDigest'] ?? null) !== $digest) {
-				continue;
-			}
-
-			$decidedAt = (string)($decision['decidedAt'] ?? '');
-			if ($latest === null || strcmp($decidedAt, $latestAt) >= 0) {
-				$latest = $decision;
-				$latestAt = $decidedAt;
-			}
-		}
-
+		$latest = $this->latestDecision(identifier: $identifier, digest: $digest);
 		if ($latest === null) {
 			return self::STATUS_PENDING;
 		}
 
 		return (self::DECISIONS[(string)($latest['status'] ?? '')] ?? self::STATUS_PENDING);
 	}//end decidedStatus()
+
+	/**
+	 * The latest decision taken on the given digest; of two at the same moment, the later recorded.
+	 *
+	 * @param string $identifier The identifier.
+	 * @param string $digest     The current digest of the declared entry.
+	 *
+	 * @return array<string, mixed>|null The decision, or null when none is on this digest.
+	 */
+	private function latestDecision(string $identifier, string $digest): ?array {
+		$onDigest = array_filter(
+			$this->approvals->decisionsFor(identifier: $identifier),
+			static fn (array $decision): bool => ($decision['declarationDigest'] ?? null) === $digest
+		);
+
+		$latest   = null;
+		$latestAt = '';
+		foreach ($onDigest as $decision) {
+			$decidedAt = (string)($decision['decidedAt'] ?? '');
+			if ($latest === null || strcmp($decidedAt, $latestAt) >= 0) {
+				$latest   = $decision;
+				$latestAt = $decidedAt;
+			}
+		}
+
+		return $latest;
+	}//end latestDecision()
 
 	/**
 	 * The catalogue-shaped entry of an admitted declaration.

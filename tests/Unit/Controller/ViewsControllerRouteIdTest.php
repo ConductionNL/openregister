@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake
  *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewsControllerRouteIdTest extends TestCase {
 

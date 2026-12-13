@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\WriteCause
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class AuditTrailMapperDeferredReadFailureTest extends TestCase {
 

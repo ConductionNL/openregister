@@ -34,7 +34,7 @@ use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Listener\FacetCacheInvalidationListener;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
@@ -60,7 +60,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\DeferralOptions
+ * @uses   \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
 class WrittenObjectOfEventTest extends TestCase {
 

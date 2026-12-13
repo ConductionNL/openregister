@@ -52,7 +52,7 @@ describe('access links service (#4061)', () => {
 				revokedAt: '2026-09-06',
 			},
 		]
-		expect(linksForSubject(links, 'object', 'a').map((link) => link.id)).toEqual(
+		expect(linksForSubject(links, { subjectType: 'object', subjectId: 'a' }).map((link) => link.id)).toEqual(
 			[4, 1],
 		)
 	})
@@ -169,5 +169,16 @@ describe('access links service (#4061)', () => {
 		expect(printable(null)).toBe('')
 		expect(printable(undefined)).toBe('')
 		expect(printable([null, 'x'])).toBe('x')
+	})
+
+	it('prints booleans as marks and other scalars as text', () => {
+		expect(printable(true)).toBe('✓')
+		expect(printable(false)).toBe('✗')
+		expect(printable(0)).toBe('0')
+		expect(printable('x')).toBe('x')
+	})
+
+	it('keeps a link without an expiry active', () => {
+		expect(linkState({}, new Date('2026-09-15T00:00:00Z'))).toBe('active')
 	})
 })

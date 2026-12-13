@@ -34,7 +34,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 
 /**

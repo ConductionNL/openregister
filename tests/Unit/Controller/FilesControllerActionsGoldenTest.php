@@ -70,6 +70,8 @@ use OCA\OpenRegister\Service\File\FileRename;
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
  * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
  * @uses \OCA\OpenRegister\Db\ObjectEntity

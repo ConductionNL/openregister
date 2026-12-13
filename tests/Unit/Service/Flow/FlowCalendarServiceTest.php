@@ -197,6 +197,22 @@ class FlowCalendarServiceTest extends TestCase {
 		$this->assertSame(3, $service->skippedBeforeEnabling(flowUuid: 'flow-1', nodeId: 'reminder'));
 	}//end testEnablingPlacesTheExistingRecordsAndSkipsThePastOnes()
 
+	public function testAPastMomentAnotherWorkerAlreadySkippedIsNotCountedTwice(): void {
+		$this->records->method('recordsOf')->willReturn([]);
+		$this->moments->method('findDue')->willReturn(
+			[
+				self::moment(objectUuid: 'c-1', due: '2026-11-01T00:00:00+00:00'),
+				self::moment(objectUuid: 'c-2', due: '2026-12-02T00:00:00+00:00'),
+			]
+		);
+		$this->moments->expects($this->exactly(2))->method('claimSkipped')->willReturnOnConsecutiveCalls(true, false);
+		$this->moments->expects($this->never())->method('claim');
+
+		$service = $this->service();
+		$this->assertSame([], $service->fireDue(now: new DateTimeImmutable('2027-02-01T12:05:00+00:00')));
+		$this->assertSame(1, $service->skippedBeforeEnabling(flowUuid: 'flow-1', nodeId: 'reminder'));
+	}//end testAPastMomentAnotherWorkerAlreadySkippedIsNotCountedTwice()
+
 	public function testTheRecordsArePlacedOnlyOnTheFirstTickAfterEnabling(): void {
 		$this->moments->method('findDue')->willReturn([]);
 		$this->records->expects($this->once())->method('recordsOf')->willReturn([]);

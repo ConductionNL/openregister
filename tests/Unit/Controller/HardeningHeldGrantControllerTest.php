@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
+use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -153,12 +154,13 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			holds: $hold,
 			elevation: $elevation,
 			userSession: $session,
-			registers: $registers,
-			schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
-			registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-			registerLog: $registerLog,
-			schemaLog: ($schemaLog ?? $this->createMock(AuthorizationAuditService::class)),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			applier: new HeldGrantApplier(
+				registers: $registers,
+				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
+				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
+				accessLog: ($schemaLog ?? $registerLog),
+				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			)
 		);
 	}//end controller()
 

@@ -79,6 +79,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
  * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerByKeyTest extends TestCase {
 	/**

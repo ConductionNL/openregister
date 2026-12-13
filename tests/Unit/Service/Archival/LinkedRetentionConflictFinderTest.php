@@ -154,6 +154,8 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 			'on hold' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2020-01-01', 'legalHold' => ['active' => true]], LinkedRetentionConflictFinder::ON_HOLD],
 			'goes first' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2025-01-01'], null],
 			'same day' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2026-09-01'], null],
+			'empty date' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => ''], LinkedRetentionConflictFinder::DATE_UNKNOWN],
+			'date not a string' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => 20350101], LinkedRetentionConflictFinder::DATE_UNKNOWN],
 		];
 	}//end kinds()
 
@@ -188,6 +190,37 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 
 		$this->assertSame(['conflicts' => $expected, 'truncated' => false], $found[self::CASE]);
 	}//end testEachKind()
+
+	/**
+	 * An entry without an archive date is never outlived: a dated link is no conflict.
+	 *
+	 * @param array<string, mixed> $entryRetention The entry's retention.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('undatedEntries')]
+	public function testALinkDoesNotOutliveAnUndatedEntry(array $entryRetention): void {
+		$this->record(uuid: 'doc-1', retention: ['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '2035-01-01']);
+		$this->schemas->method('find')->willReturn(new Schema());
+		$entry = $this->record(uuid: self::CASE, retention: $entryRetention, relations: ['documents' => ['doc-1']], schema: '10');
+
+		$found = $this->finder->forList(entries: [$entry], referencing: []);
+
+		$this->assertSame(['conflicts' => [], 'truncated' => false], $found[self::CASE]);
+	}//end testALinkDoesNotOutliveAnUndatedEntry()
+
+	/**
+	 * Entries whose archive date is missing, empty or not a string.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function undatedEntries(): array {
+		return [
+			'no date' => [['archiefnominatie' => 'vernietigen']],
+			'empty date' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => '']],
+			'not a string' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => 20260901]],
+		];
+	}//end undatedEntries()
 
 	/**
 	 * A decision that references the case and is kept permanently is an incoming conflict,

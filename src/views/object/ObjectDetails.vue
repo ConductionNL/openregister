@@ -761,12 +761,11 @@ import { downloadRecordPdf } from './recordPdf.js'
  */
 function registerLiveType(target) {
 	const { register, schema } = target.ctx
-	ensureTypeWithSlugs(objectStore, target.type, schema, register, slugsOfPair(
-		registerStore?.registerItem,
-		schemaStore?.schemaItem,
-		register,
-		schema,
-	))
+	const slugs = slugsOfPair(
+		{ register: registerStore?.registerItem, schema: schemaStore?.schemaItem },
+		{ register, schema },
+	)
+	ensureTypeWithSlugs(objectStore, { type: target.type, register, schema, slugs })
 }
 
 /**

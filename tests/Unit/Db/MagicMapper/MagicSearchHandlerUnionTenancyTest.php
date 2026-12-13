@@ -65,6 +65,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission
  */
 final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 
@@ -86,6 +88,7 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		array $scope,
 		bool $conditionalBypass = false,
 		bool $holdsGrants = false,
+		bool $admitsOrganisationless = false,
 	): MagicSearchHandler {
 		$connection = $this->createMock(IDBConnection::class);
 		// Quoting is the database's job; here it only has to be visible, so the
@@ -107,6 +110,7 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		$rbac->method('hasConditionalRulesBypassingMultitenancy')->willReturn($conditionalBypass);
 		$rbac->method('currentCallerHoldsObjectGrants')->willReturn($holdsGrants);
 		$rbac->method('publicReadLiftsOrganisationFilter')->willReturn(true);
+		$rbac->method('admitsOrganisationlessRowsThroughCascade')->willReturn($admitsOrganisationless);
 
 		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn($scope);
@@ -416,6 +420,24 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		// The control: without the keys the same builder answers.
 		$this->assertIsArray($handler->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: new Schema()))));
 	}//end testTheUnionBuilderRefusesRelatedRowFilters()
+
+	/**
+	 * Where the list admits organisation-less rows through a cascade rule, the
+	 * related subquery admits them too; an explicit multitenancy request does not.
+	 *
+	 * @return void
+	 */
+	public function testARelatedRowSubqueryAdmitsOrganisationlessRowsWhereTheListDoes(): void {
+		$scope  = ['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']];
+		$method = new \ReflectionMethod(MagicSearchHandler::class, 'organisationScopeForRelated');
+		$table  = new MagicReadTable(schema: new Schema(), registerId: 1);
+
+		$admitted = $method->invoke($this->handler($scope, admitsOrganisationless: true), [], $table);
+		$this->assertSame(['mode' => MagicOrganizationHandler::SCOPE_IN_OR_NULL, 'uuids' => ['org-a']], $admitted);
+
+		$explicit = $method->invoke($this->handler($scope, admitsOrganisationless: true), ['_multitenancy_explicit' => true], $table);
+		$this->assertSame($scope, $explicit);
+	}//end testARelatedRowSubqueryAdmitsOrganisationlessRowsWhereTheListDoes()
 
 	/**
 	 * `_multitenancy=false` waives the boundary for the related subquery as it does for the list.

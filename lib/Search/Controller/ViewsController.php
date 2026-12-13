@@ -29,6 +29,7 @@ use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Exception\InvalidViewAlertException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
@@ -36,7 +37,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\ViewEdit;
@@ -90,7 +90,7 @@ class ViewsController extends Controller {
 	private ViewerReachInterface $viewers;
 
 	/**
-	 * Reads the alert a request body declares.
+	 * Reads the count alert a request body declares.
 	 *
 	 * @var ViewAlertsInterface
 	 */

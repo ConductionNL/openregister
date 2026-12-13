@@ -1131,13 +1131,27 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return $available;
 		}
 
+		$declared = $this->declaredInputsByEdge(annotation: $annotation);
+		$question = (new LifecycleEdgeQuestion(object: $object, userId: $userId))->withDeclared(declared: $declared);
+
+		return $this->edgeVerdicts->mark(available: $available, question: $question);
+	}//end withEdgeVerdicts()
+
+	/**
+	 * The input fields each transition of the annotation declares, by edge id.
+	 *
+	 * @param array<string, mixed> $annotation The lifecycle annotation.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function declaredInputsByEdge(array $annotation): array {
 		$declared = [];
 		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
 			$declared[(string)$action] = array_map('strval', array_keys($this->normaliseDeclaredInputs(inputs: (array)($spec['inputs'] ?? []))));
 		}
 
-		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId, declared: $declared);
-	}//end withEdgeVerdicts()
+		return $declared;
+	}//end declaredInputsByEdge()
 
 	/**
 	 * Ask the app for a provider-mode object's available actions.

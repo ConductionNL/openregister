@@ -2640,6 +2640,47 @@ class RegistersControllerTest extends TestCase {
 	}//end testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged()
 
 	/**
+	 * An editor outside the register's manage rule is refused before anything is judged or stored.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateByANonManagerIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update', 'delete']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')], authorization: ['manage' => ['beheer']]);
+		$this->request->method('getParams')->willReturn(['title' => 'Woo']);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'User does not have permission to manage this register'], $result->getData());
+		$this->assertSame([], $this->askedAbout);
+	}//end testAnUpdateByANonManagerIsRefused()
+
+	/**
+	 * Removing the last administrator of a register is refused with a 409 naming the register,
+	 * by its title, else its slug, else its id.
+	 *
+	 * @return void
+	 */
+	public function testRemovingTheLastAdministratorIsRefused(): void {
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['read' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(409, $result->getStatus());
+		$this->assertSame('last_administrator', $result->getData()['reason']);
+		$this->assertSame('Woo', $result->getData()['name']);
+
+		$register = $this->registerMapper->find(1);
+		$register->setTitle(null);
+		$register->setSlug(null);
+		$this->assertSame('1', $this->controller->update(1)->getData()['name']);
+	}//end testRemovingTheLastAdministratorIsRefused()
+
+	/**
 	 * An administrator may add any right through the register block.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002

@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
  * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewUpdateJudgedByChangeTest extends TestCase {
 

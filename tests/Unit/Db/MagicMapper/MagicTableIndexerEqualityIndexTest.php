@@ -199,4 +199,58 @@ final class MagicTableIndexerEqualityIndexTest extends TestCase {
 			$described
 		);
 	}//end testTheIndexListNamesTheEqualityIndex()
+
+	/**
+	 * An equality index the database refuses (MySQL has no IF NOT EXISTS) is skipped with a debug line,
+	 * and the next required property still gets its own.
+	 *
+	 * @return void
+	 */
+	public function testARefusedEqualityIndexIsSkippedAndTheNextOneIsStillCreated(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
+		$db->method('executeStatement')->willReturnCallback(
+			function (string $sql): int {
+				$this->statements[] = $sql;
+				if (str_contains($sql, '_name_eq_idx') === true) {
+					throw new \Exception('Duplicate key name');
+				}
+
+				return 0;
+			}
+		);
+		$result = $this->createMock(IResult::class);
+		$result->method('fetchOne')->willReturn(0);
+		$prepared = $this->createMock(IPreparedStatement::class);
+		$prepared->method('execute')->willReturn($result);
+		$db->method('prepare')->willReturn($prepared);
+
+		$debug  = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$debug): void {
+				$debug[] = [$message, $context];
+			}
+		);
+
+		$schema = self::schema();
+		$schema->setRequired(['name', 'number']);
+		(new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger)))->create(
+			run: new MagicTableIndexRun(tableName: 'openregister_table_1_2', fullTableName: 'oc_openregister_table_1_2'),
+			schema: $schema
+		);
+
+		$this->assertSame(
+			[
+				'CREATE INDEX openregister_table_1_2_name_eq_idx ON oc_openregister_table_1_2 (`name`(191))',
+				'CREATE INDEX openregister_table_1_2_number_eq_idx ON oc_openregister_table_1_2 (`number`)',
+			],
+			$this->equalityStatements()
+		);
+		$skipped = array_values(array_filter($debug, static fn (array $line): bool => $line[0] === '[MagicMapper] Skipped the equality index of a required property'));
+		$this->assertSame(
+			[['tableName' => 'openregister_table_1_2', 'column' => 'name', 'error' => 'Duplicate key name']],
+			array_column($skipped, 1)
+		);
+	}//end testARefusedEqualityIndexIsSkippedAndTheNextOneIsStillCreated()
 }//end class

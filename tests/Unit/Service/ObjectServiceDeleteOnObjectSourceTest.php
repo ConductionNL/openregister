@@ -137,14 +137,22 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 		);
 
 		$deleteHandler = new DeleteObject(
-			objectEntityMapper: $this->objectMapper,
-			cacheHandler: $this->createMock(CacheHandler::class),
-			audit: new \OCA\OpenRegister\Service\Object\AuditRecording(trail: $this->createMock(AuditTrailMapper::class), logger: $this->createMock(LoggerInterface::class)),
-			settingsService: $this->createMock(SettingsService::class),
-			integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->organisationMapper, $this->createMock(LoggerInterface::class)),
-			objectSourceRegistry: $this->registry,
-			registerMapper: $this->createMock(RegisterMapper::class)
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->objectMapper,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording(trail: $this->createMock(AuditTrailMapper::class), logger: $this->createMock(LoggerInterface::class)),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->organisationMapper, $this->createMock(LoggerInterface::class))
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			),
+			delegates: new \OCA\OpenRegister\Service\Object\DeletionDelegates(
+				objectSourceRegistry: $this->registry,
+				registerMapper: $this->createMock(RegisterMapper::class)
+			)
 		);
 
 		$this->service = new ObjectService(...ObjectServiceFactory::args(

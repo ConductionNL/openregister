@@ -26,14 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\RematerialiseCalculationsCommand;
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
@@ -143,7 +142,7 @@ class RematerialiseStaleSnapshotTest extends TestCase {
 			static fn (array $payload, $expression) => ($payload['@aggregate']['completed'] ?? null)
 		);
 
-		$runner = $this->createMock(AggregationRunner::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturn(['value' => 4]);
 		$aggregates = new AggregateReferenceResolver(aggregationRunner: $runner, logger: $this->createMock(LoggerInterface::class));
 
@@ -176,7 +175,7 @@ class RematerialiseStaleSnapshotTest extends TestCase {
 		);
 
 		$command = new RematerialiseCalculationsCommand(
-			new RematerialiseStorage(new SchemaCatalog($registers, $schemas, $magic), $objects),
+			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation($evaluator, $this->createMock(ReferenceResolver::class), $aggregates),
 			new \OCA\OpenRegister\Service\Object\SchemaTypeConverter()
 		);

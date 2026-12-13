@@ -36,8 +36,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -84,28 +82,22 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
+	 * @param DedupRunSources     $inputs  The object query path, the schema lookup and the pairs already ruled out.
 	 * @param DedupScoringSources $sources Schema and register lookup and the similarity primitives.
-	 * @param SchemaLookupInterface $schemaLookup Resolves a schema inside its register (Core port).
-	 * @param DismissedPairStore $dismissals Pairs a person has already ruled out.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param TextGroupFinder $textGroups Groups files by their text signatures.
-	 * @param ObjectTextSimilarity|null $objectTexts Scores the `text` match rule; without it a text rule counts for nothing.
+	 * @param DedupTextSources    $texts   The file text grouping and the object text similarity.
+	 * @param LoggerInterface     $logger  PSR logger.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-6
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly DedupRunSources $inputs,
 		DedupScoringSources $sources,
-		SchemaLookupInterface $schemaLookup,
-		private readonly DismissedPairStore $dismissals,
+		private readonly DedupTextSources $texts,
 		private readonly LoggerInterface $logger,
-		private readonly TextGroupFinder $textGroups,
-		private readonly ?ObjectTextSimilarity $objectTexts = null,
 	) {
-		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $schemaLookup);
+		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $inputs->schemaLookup);
 		$this->comparator = new PayloadComparator(similarity: $sources->similarity);
 	}//end __construct()
 
@@ -126,7 +118,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function findTextGroups(array $fileIds, ?float $threshold=null): array {
-		return $this->textGroups->find(fileIds: $fileIds, threshold: $threshold);
+		return $this->texts->groups->find(fileIds: $fileIds, threshold: $threshold);
 	}//end findTextGroups()
 
 	/**
@@ -486,7 +478,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 
 		[$registerSlug, $schemaSlug] = $this->ruleResolver->scopeSlugs(register: $run->register, schema: $run->schema);
 
-		return $this->dismissals->activeFor(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
+		return $this->inputs->dismissals->activeFor(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end activeDismissals()
 
 	/**
@@ -513,7 +505,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 */
 	private function loadCandidates(DedupRun $run): array {
 		try {
-			$objects = $this->objectService->findAll(
+			$objects = $this->inputs->objects->findAll(
 				[
 					'filters' => ['register' => $run->register, 'schema' => $run->schema],
 					'limit' => self::MAX_CANDIDATES,
@@ -598,13 +590,13 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
-		if ($this->objectTexts === null || $this->textRules(rules: $run->getRules()) === []) {
+		if ($this->texts->objects === null || $this->textRules(rules: $run->getRules()) === []) {
 			return null;
 		}
 
 		$uuids = array_map(static fn (ObjectEntity $object): string => (string) $object->getUuid(), $run->getObjects());
 		try {
-			return $this->objectTexts->signaturesOf(uuids: $uuids);
+			return $this->texts->objects->signaturesOf(uuids: $uuids);
 		} catch (Throwable $e) {
 			$this->logger->warning('Duplicate detection could not read the text signatures: ' . $e->getMessage());
 			return [];
@@ -688,11 +680,11 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textScores(array $pair, array $rules, ?array $texts): array {
-		if ($texts === null || $this->objectTexts === null) {
+		if ($texts === null || $this->texts->objects === null) {
 			return [];
 		}
 
-		$similarity = $this->objectTexts->similarity(
+		$similarity = $this->texts->objects->similarity(
 			first: ($texts[(string) $pair[0]->getUuid()] ?? []),
 			second: ($texts[(string) $pair[1]->getUuid()] ?? [])
 		);

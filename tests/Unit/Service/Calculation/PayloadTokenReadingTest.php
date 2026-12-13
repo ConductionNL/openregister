@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use OCA\OpenRegister\Service\Calculation\ReferenceResolver;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -89,7 +89,7 @@ class PayloadTokenReadingTest extends TestCase {
 	private function resolvers(): array {
 		return [
 			(new ReflectionClass(ReferenceResolver::class))->newInstanceWithoutConstructor(),
-			new AggregateReferenceResolver($this->createMock(AggregationRunner::class), $this->createMock(LoggerInterface::class)),
+			new AggregateReferenceResolver($this->createMock(AdhocAggregationInterface::class), $this->createMock(LoggerInterface::class)),
 		];
 	}//end resolvers()
 

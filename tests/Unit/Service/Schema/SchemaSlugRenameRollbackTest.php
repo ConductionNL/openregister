@@ -116,4 +116,60 @@ class SchemaSlugRenameRollbackTest extends TestCase {
 		$this->assertSame(['restored' => 0, 'conflicts' => 2], $tally);
 		$this->assertSame('changed-since', $schema->getSlug());
 	}//end testChangedSlugAndGoneReferencesAreConflicts()
+
+	/**
+	 * Each recorded path is restored when it still holds the new slug and counted as a conflict otherwise;
+	 * a reference without a list of paths changes nothing; the slug itself is restored last.
+	 *
+	 * @return void
+	 */
+	public function testRestoredAndEditedPathsAreCountedPerPath(): void {
+		$renamed = new Schema();
+		$renamed->setSlug('meldingen');
+		$holder = new Schema();
+		$holder->setProperties(['a' => ['$ref' => 'meldingen'], 'b' => ['$ref' => 'edited']]);
+		$untouched = new Schema();
+		$untouched->setProperties(['c' => ['$ref' => 'meldingen']]);
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(
+			static fn (string|int $id): Schema => [5 => $renamed, 9 => $holder, 10 => $untouched][$id]
+		);
+		$updated = [];
+		$schemas->method('update')->willReturnCallback(
+			static function (Schema $schema) use (&$updated): Schema {
+				$updated[] = $schema;
+				return $schema;
+			}
+		);
+
+		$tally = $this->rename($schemas)->rollback(
+			$this->schemaRun(
+				[
+					SchemaSlugRename::REPORT_KEY => [
+						'from' => 'melding',
+						'to' => 'meldingen',
+						'formerSlugs' => ['oud'],
+						'references' => [
+							[
+								'schemaId' => 9,
+								'paths' => [
+									['path' => ['a', '$ref'], 'was' => 'melding', 'now' => 'meldingen'],
+									['path' => ['b', '$ref'], 'was' => 'melding', 'now' => 'meldingen'],
+								],
+							],
+							['schemaId' => 10, 'paths' => 'not-a-list'],
+						],
+					],
+				]
+			)
+		);
+
+		$this->assertSame(['restored' => 2, 'conflicts' => 1], $tally);
+		$this->assertSame(['a' => ['$ref' => 'melding'], 'b' => ['$ref' => 'edited']], $holder->getProperties());
+		$this->assertSame(['c' => ['$ref' => 'meldingen']], $untouched->getProperties());
+		$this->assertSame('melding', $renamed->getSlug());
+		$this->assertSame(['oud'], $renamed->getFormerSlugs());
+		$this->assertSame([$holder, $renamed], $updated);
+	}//end testRestoredAndEditedPathsAreCountedPerPath()
 }//end class

@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use Closure;
 use Exception;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -73,6 +74,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @param MagicMapperInterface           $magicMapper     Parent MagicMapper for callback access to helpers
 	 * @param MagicMetadataColumnHealer|null $metadataColumns Adds missing metadata columns on first use of a table
 	 * @param MagicCatalogueCache|null       $catalogue       Keeps the "columns verified" answer across requests
+	 * @param Closure|null                   $buildLocks      Gives the shared memory cache the build lock lives in, or null for the database lock
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
@@ -80,6 +82,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
 		private readonly ?MagicCatalogueCache $catalogue = null,
+		private readonly ?Closure $buildLocks = null,
 	) {
 	}//end __construct()
 
@@ -231,7 +234,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Creating or syncing: one request at a time per table, and whoever
 		// waited decides again from the database, not from what it saw before.
-		return (new MagicTableBuildLock(sql: $this->sql))->hold(
+		return (new MagicTableBuildLock(sql: $this->sql, locks: $this->buildLocks?->__invoke()))->hold(
 			table: $target->tableName,
 			work: function () use ($target, $force): bool {
 				$this->forgetTableState(target: $target);

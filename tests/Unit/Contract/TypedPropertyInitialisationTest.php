@@ -106,7 +106,15 @@ class TypedPropertyInitialisationTest extends TestCase
             // Explicit assignment anywhere in the class body.
             preg_match_all('/\$this->(\w+)\s*=/', $source, $assigned);
 
-            $satisfied = array_flip(array_merge($promoted[1], $assigned[1]));
+            // Assignment through list destructuring: `[$this->a, $this->b] = [...]`.
+            $destructured = [];
+            preg_match_all('/\[([^\[\];]*)\]\s*=(?![=>])/', $source, $lists);
+            foreach ($lists[1] as $list) {
+                preg_match_all('/\$this->(\w+)/', $list, $targets);
+                $destructured = array_merge($destructured, $targets[1]);
+            }
+
+            $satisfied = array_flip(array_merge($promoted[1], $assigned[1], $destructured));
 
             foreach (array_unique($declared[1]) as $property) {
                 if (array_key_exists($property, $satisfied) === true) {
@@ -181,6 +189,48 @@ class TypedPropertyInitialisationTest extends TestCase
         );
 
     }//end testTheDetectorReportsAKnownOffender()
+
+
+    /**
+     * A property assigned through list destructuring in the constructor is assigned.
+     *
+     * `[$this->a, $this->b] = [$x, $y];` initialises both, so the detector must not
+     * report them, while a property the same class leaves unassigned is still reported.
+     *
+     * @return void
+     */
+    public function testAPropertyAssignedThroughListDestructuringIsNotReported(): void
+    {
+        $probe = $this->libDir().'/__typed_property_destructure_probe.php';
+
+        file_put_contents(
+            $probe,
+            "<?php\n\ndeclare(strict_types=1);\n\nnamespace OCA\\OpenRegister;\n\n"
+            ."class TypedPropertyDestructureProbe {\n"
+            ."\tprivate readonly string \$probeFirst;\n"
+            ."\tprivate readonly string \$probeSecond;\n"
+            ."\tprivate readonly string \$probeForgotten;\n"
+            ."\tpublic function __construct(array \$pair) {\n"
+            ."\t\t[\$this->probeFirst, \$this->probeSecond] = \$pair;\n"
+            ."\t}\n"
+            ."}\n"
+        );
+
+        try {
+            $offenders = $this->unassignedTypedProperties();
+        } finally {
+            unlink($probe);
+        }
+
+        $this->assertNotContains('lib/__typed_property_destructure_probe.php::$probeFirst', $offenders);
+        $this->assertNotContains('lib/__typed_property_destructure_probe.php::$probeSecond', $offenders);
+        $this->assertContains(
+            'lib/__typed_property_destructure_probe.php::$probeForgotten',
+            $offenders,
+            'a property the destructuring does not name is still unassigned'
+        );
+
+    }//end testAPropertyAssignedThroughListDestructuringIsNotReported()
 
 
 }//end class

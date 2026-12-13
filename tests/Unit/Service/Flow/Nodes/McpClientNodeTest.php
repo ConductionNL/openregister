@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
@@ -48,6 +49,9 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
+ * @uses \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
+ * @uses \OCA\OpenRegister\Kernel\Contracts\McpToolCall
  */
 class McpClientNodeTest extends TestCase {
 
@@ -98,6 +102,22 @@ class McpClientNodeTest extends TestCase {
 		$this->assertSame('integrations', $this->node->getCategory());
 	}//end testItIsTheMcpClientType()
 
+	public function testThePaletteDescribesTheStepAndUsesTheCoreExternalIcon(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->once())->method('imagePath')
+			->with('core', 'actions/external.svg')
+			->willReturn('/core/img/actions/external.svg');
+		$node = new McpClientNode($this->caller, $l10n, $urls);
+
+		$this->assertSame(
+			'Call a tool on an external MCP server for each item and add its answer to the item.',
+			$node->getDescription()
+		);
+		$this->assertSame('/core/img/actions/external.svg', $node->getIcon());
+	}//end testThePaletteDescribesTheStepAndUsesTheCoreExternalIcon()
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>}>
 	 */
@@ -140,9 +160,9 @@ class McpClientNodeTest extends TestCase {
 	public function testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer(): void {
 		$calls = [];
 		$this->caller->method('callTool')->willReturnCallback(
-			function (string $serverUrl, string $toolName, array $arguments, ?string $credentialId, ?string $actingUserId) use (&$calls): array {
-				$calls[] = [$serverUrl, $toolName, $arguments, $credentialId, $actingUserId];
-				return self::toolAnswer('found '.$arguments['query']);
+			function (McpToolCall $call) use (&$calls): array {
+				$calls[] = [$call->endpoint->url, $call->toolName, $call->arguments, $call->endpoint->credentialId, $call->endpoint->actingUserId];
+				return self::toolAnswer('found '.$call->arguments['query']);
 			}
 		);
 
@@ -168,11 +188,7 @@ class McpClientNodeTest extends TestCase {
 
 	public function testTheCredentialResolvesAsTheRunsCredentialIdentity(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
-			'https://mcp.example.org/mcp',
-			'lookup',
-			$this->anything(),
-			'cred-1',
-			'owner-uid'
+			$this->callTo(url: 'https://mcp.example.org/mcp', toolName: 'lookup', credentialId: 'cred-1', actingUserId: 'owner-uid')
 		)->willReturn(self::toolAnswer('ok'));
 
 		$this->node->execute(new FlowNodeCall(
@@ -184,11 +200,7 @@ class McpClientNodeTest extends TestCase {
 
 	public function testWithoutACredentialIdentityTheRunAsUserIsUsed(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
-			$this->anything(),
-			$this->anything(),
-			$this->anything(),
-			null,
-			'runner-uid'
+			$this->callTo(url: null, toolName: null, credentialId: null, actingUserId: 'runner-uid')
 		)->willReturn(self::toolAnswer('ok'));
 
 		$this->node->execute(new FlowNodeCall(
@@ -197,6 +209,25 @@ class McpClientNodeTest extends TestCase {
 			context: [FlowRunServiceInterface::RUN_AS_CONTEXT_KEY => 'runner-uid']
 		));
 	}//end testWithoutACredentialIdentityTheRunAsUserIsUsed()
+
+	/**
+	 * A tool call to this server and tool (null: any) with this credential and acting user.
+	 *
+	 * @param string|null $url          The server URL, or null for any.
+	 * @param string|null $toolName     The tool, or null for any.
+	 * @param string|null $credentialId The credential.
+	 * @param string|null $actingUserId The acting user.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<McpToolCall>
+	 */
+	private function callTo(?string $url, ?string $toolName, ?string $credentialId, ?string $actingUserId): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			static fn (McpToolCall $call): bool => ($url === null || $call->endpoint->url === $url)
+				&& ($toolName === null || $call->toolName === $toolName)
+				&& $call->endpoint->credentialId === $credentialId
+				&& $call->endpoint->actingUserId === $actingUserId
+		);
+	}//end callTo()
 
 	public function testAToolErrorFailsTheItem(): void {
 		$this->caller->method('callTool')->willReturn(self::toolAnswer('quota exceeded', true));
@@ -231,4 +262,18 @@ class McpClientNodeTest extends TestCase {
 		$keys = array_column($this->node->configForm(), 'key');
 		$this->assertSame($this->node->configKeys(), $keys);
 	}//end testTheFormDescribesEveryKeyItReads()
+
+	public function testTheFormFieldsKeepTheirLabelsTypesHelpAndRequiredFlags(): void {
+		$expected = [
+			['key' => 'serverUrl', 'label' => 'MCP server address', 'type' => 'text', 'required' => true, 'help' => 'The address of the server\'s MCP endpoint, starting with https://.'],
+			['key' => 'toolName', 'label' => 'Tool', 'type' => 'text', 'required' => true, 'help' => 'The name of the tool to call. May use {{ field }} from the item.'],
+			['key' => 'arguments', 'label' => 'Arguments', 'type' => 'textarea', 'help' => 'The tool\'s arguments as a JSON object. Values may use {{ field }} from the item.'],
+			['key' => 'credentialId', 'label' => 'Credential', 'type' => 'text', 'help' => 'The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.'],
+			['key' => 'resultKey', 'label' => 'Result field', 'type' => 'text', 'help' => 'The field on the item that receives the answer. Defaults to mcp.'],
+			['key' => 'continueOnToolError', 'label' => 'Keep going when the tool reports an error', 'type' => 'boolean', 'help' => 'When on, an error the tool reports is added to the item instead of failing it.'],
+		];
+
+		// Field order is the form's order; the order of the keys inside a field is not part of the contract.
+		$this->assertEquals($expected, $this->node->configForm());
+	}//end testTheFormFieldsKeepTheirLabelsTypesHelpAndRequiredFlags()
 }//end class

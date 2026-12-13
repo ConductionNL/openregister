@@ -108,3 +108,43 @@ describe('open branches', () => {
 		expect(rememberedBranches('other')).toEqual([])
 	})
 })
+
+describe('records tree characterisation (unit split)', () => {
+	it('shows detail values as text: lists joined, objects by name, title, id or JSON', () => {
+		const [node] = treeNodes([{
+			'@self': { id: 'r1' },
+			tags: ['a', 2, null],
+			owner: { title: 'Team' },
+			ref: { id: 7 },
+			raw: { x: 1 },
+			empty: '',
+			none: null,
+			flag: false,
+		}], { labelField: 'missing', fields: ['tags', 'owner', 'ref', 'raw', 'empty', 'none', 'flag', 'absent'] })
+		expect(node.details).toEqual([
+			{ field: 'tags', value: 'a, 2, ' },
+			{ field: 'owner', value: 'Team' },
+			{ field: 'ref', value: '7' },
+			{ field: 'raw', value: '{"x":1}' },
+			{ field: 'flag', value: 'false' },
+		])
+		expect(node.label).toBe('r1')
+		expect(node.childCount).toBe(0)
+		expect(node.parentHidden).toBe(false)
+	})
+
+	it('reads no parent from a hierarchy annotation that is not an object', () => {
+		expect(hierarchyParentField({ configuration: { 'x-openregister-hierarchy': 'parent' } })).toBeNull()
+		expect(hierarchyParentField({ configuration: { 'x-openregister-hierarchy': { parentField: ' up ' } } })).toBe('up')
+		expect(hierarchyParentField(null)).toBeNull()
+	})
+
+	it('keeps an unloaded branch and leaves the values alone when the id is not in the tree', () => {
+		const pending = { id: 'p', children: [{ id: PLACEHOLDER_PREFIX + 'p', placeholder: true, children: [] }] }
+		const tree = [pending, { id: 'a', children: [{ id: 'b', children: [] }] }]
+		const next = withChildren(tree, 'zz', [])
+		expect(next[0]).toBe(pending)
+		expect(next).toEqual(tree)
+		expect(withChildren(null, 'a', [])).toEqual([])
+	})
+})

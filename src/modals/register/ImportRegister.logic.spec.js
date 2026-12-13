@@ -136,6 +136,17 @@ describe('ImportRegister import', () => {
 		expect(ctx.error).toBeNull()
 	})
 
+	it('lists only the sheets of an Excel summary, not its importJobId', async () => {
+		const sheets = { personen: { found: 2, created: [1, 2] }, adressen: { found: 1, created: [3] } }
+		registerStore.importRegister.mockResolvedValue({ summary: { ...sheets, importJobId: 'f3b1c2d4-0000-4000-8000-000000000000' } })
+		const ctx = context()
+		ctx.selectedFile = file('gemeente.xlsx')
+		await ctx.importRegister()
+		expect(ctx.importSummary.importJobId).toBe('f3b1c2d4-0000-4000-8000-000000000000')
+		expect(ctx.importResults).toEqual(sheets)
+		expect(Object.keys(ctx.importResults)).toEqual(['personen', 'adressen'])
+	})
+
 	it('shows the heartbeat for a large file while the import runs and passes its status on', async () => {
 		const ctx = context()
 		let during = null

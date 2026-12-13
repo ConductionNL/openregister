@@ -367,6 +367,35 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	}//end testAnOfficeContainerThatCannotBeReadBackFails()
 
 	/**
+	 * A text part the container cannot read (here: encrypted) is skipped and
+	 * left as it was; the readable parts are still rewritten.
+	 */
+	public function testAnUnreadableContainerPartIsSkipped(): void {
+		$path = tempnam(sys_get_temp_dir(), 'n3_odt_');
+		$zip = new ZipArchive();
+		$zip->open($path, ZipArchive::OVERWRITE);
+		$zip->addFromString('styles.xml', '<style>Jan</style>');
+		$zip->setEncryptionName('styles.xml', ZipArchive::EM_AES_256, 'secret');
+		$zip->addFromString('content.xml', '<text>Jan woont hier</text>');
+		$zip->close();
+
+		try {
+			$zip->open($path);
+			$this->call('replaceInContainerParts', [$zip, ['Jan' => '[PERSON: 1]']]);
+			$zip->close();
+
+			$zip->open($path, ZipArchive::RDONLY);
+			$this->assertSame('<text>[PERSON: 1] woont hier</text>', $zip->getFromName('content.xml'));
+			$this->assertFalse($zip->getFromName('styles.xml'));
+			$zip->setPassword('secret');
+			$this->assertSame('<style>Jan</style>', $zip->getFromName('styles.xml'));
+			$zip->close();
+		} finally {
+			unlink($path);
+		}
+	}//end testAnUnreadableContainerPartIsSkipped()
+
+	/**
 	 * Without a temporary file the Word run stops before it touches the document.
 	 */
 	public function testAWordRunWithoutATemporaryFileFails(): void {

@@ -57,4 +57,32 @@ final class RequiredWhenDeclarationScalarsTest extends TestCase {
 		$this->assertSame('7', self::read('text', 7));
 		$this->assertSame('["a","b"]', self::read('text', ['a', 'b']));
 	}//end testTextReadings()
+
+	/**
+	 * Numbers keep their value; whitespace, arrays and objects are no number.
+	 *
+	 * @return void
+	 */
+	public function testNumberReadingsOfOtherTypes(): void {
+		$this->assertSame(7.0, self::read('number', 7));
+		$this->assertSame(-1.5, self::read('number', -1.5));
+		$this->assertSame(3.0, self::read('number', '3'));
+		$this->assertNull(self::read('number', '   '));
+		$this->assertNull(self::read('number', [1]));
+		$this->assertNull(self::read('number', new \stdClass()));
+	}//end testNumberReadingsOfOtherTypes()
+
+	/**
+	 * Only a non-numeric, non-blank, date-like string is a moment.
+	 *
+	 * @return void
+	 */
+	public function testMomentReadings(): void {
+		$this->assertSame((float)strtotime('2026-03-01'), self::read('moment', '2026-03-01'));
+		$this->assertNull(self::read('moment', 20260301));
+		$this->assertNull(self::read('moment', null));
+		$this->assertNull(self::read('moment', '  '));
+		$this->assertNull(self::read('moment', ' 12 '));
+		$this->assertNull(self::read('moment', 'geen datum'));
+	}//end testMomentReadings()
 }//end class

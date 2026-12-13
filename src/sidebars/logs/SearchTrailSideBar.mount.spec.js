@@ -217,6 +217,22 @@ describe('SearchTrailSideBar panels in one read', () => {
 		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
 	})
 
+	it('shows an empty list for a panel the one read answered without data', async () => {
+		withPanels(['statistics'])
+		Object.assign(stores.searchTrailStore, { popularTerms: null, registerSchemaStats: undefined, userAgentStats: null, activity: {} })
+		const wrapper = await mounted()
+
+		expect(stores.searchTrailStore.getStatistics).toHaveBeenCalledTimes(1)
+		for (const read of ['getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+			expect(stores.searchTrailStore[read]).not.toHaveBeenCalled()
+		}
+		expect(wrapper.vm.popularTerms).toEqual([])
+		expect(wrapper.vm.registerSchemaStats).toEqual([])
+		expect(wrapper.vm.userAgentStats).toEqual([])
+		expect(wrapper.vm.currentActivityData).toEqual([])
+		expect(wrapper.vm.panelsActivityPeriod).toBe('daily')
+	})
+
 	it('falls back to the five per-panel reads when the one read fails', async () => {
 		withPanels([])
 		stores.searchTrailStore.fetchSidebarPanels.mockRejectedValue(new Error('down'))

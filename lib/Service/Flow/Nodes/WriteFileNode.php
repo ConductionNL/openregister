@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
+use OCP\Files\File;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -191,41 +192,64 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 */
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'fileName',
-				'label' => $this->l10n->t('File name'),
-				'type' => 'text',
-				'required' => true,
-				'help' => $this->l10n->t('Such as "receipt-{{number}}.pdf". It can use fields of the item.'),
-			],
+			$this->fileNameField(),
 			[
 				'key' => 'content',
 				'label' => $this->l10n->t('Content'),
 				'type' => 'text',
 				'help' => $this->l10n->t('Such as {{document.data}}. Empty uses the item\'s "content" field.'),
 			],
-			[
-				'key' => 'encoding',
-				'label' => $this->l10n->t('The content is'),
-				'type' => 'select',
-				'options' => [
-					['value' => self::ENCODING_TEXT, 'label' => $this->l10n->t('Text, written as it is')],
-					['value' => self::ENCODING_BASE64, 'label' => $this->l10n->t('Base64, decoded first')],
-				],
-			],
-			[
-				'key' => 'uuid',
-				'label' => $this->l10n->t('Object'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Which object gets the file. Leave empty for the object the step receives.'),
-			],
-			[
-				'key' => 'share',
-				'label' => $this->l10n->t('Share a new file by link'),
-				'type' => 'boolean',
-			],
+			$this->encodingField(),
+			$this->objectField(),
+			['key' => 'share', 'label' => $this->l10n->t('Share a new file by link'), 'type' => 'boolean'],
 		];
 	}//end configForm()
+
+	/**
+	 * The required file name field.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function fileNameField(): array {
+		return [
+			'key' => 'fileName',
+			'label' => $this->l10n->t('File name'),
+			'type' => 'text',
+			'required' => true,
+			'help' => $this->l10n->t('Such as "receipt-{{number}}.pdf". It can use fields of the item.'),
+		];
+	}//end fileNameField()
+
+	/**
+	 * The encoding choice: text or base64.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function encodingField(): array {
+		return [
+			'key' => 'encoding',
+			'label' => $this->l10n->t('The content is'),
+			'type' => 'select',
+			'options' => [
+				['value' => self::ENCODING_TEXT, 'label' => $this->l10n->t('Text, written as it is')],
+				['value' => self::ENCODING_BASE64, 'label' => $this->l10n->t('Base64, decoded first')],
+			],
+		];
+	}//end encodingField()
+
+	/**
+	 * The optional object field.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectField(): array {
+		return [
+			'key' => 'uuid',
+			'label' => $this->l10n->t('Object'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Which object gets the file. Leave empty for the object the step receives.'),
+		];
+	}//end objectField()
 
 	/**
 	 * Refuse a config that could never write.
@@ -266,46 +290,76 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			return $items;
 		}
 
-		$config = $call->config;
-		$this->validateConfig(config: $config);
-		$writes = [];
-		foreach ($items as $index => $item) {
-			$writes[$index] = $this->planFor(index: (string)$index, item: $item, config: $config);
-		}
+		$this->validateConfig(config: $call->config);
+		$writes = $this->planAll(items: $items, config: $call->config);
+		$actor  = $this->actingUser(context: $call->context);
 
-		$actor = $this->actingUser(context: $call->context);
-
-		return $this->objects->runAs(
-			$actor,
-			function () use ($items, $writes, $config, $actor): array {
-				foreach ($writes as $index => $write) {
-					$json = (array)($items[$index][FlowItems::JSON] ?? []);
-					$json[self::OUTPUT_KEY] = $this->write(write: $write, share: (($config['share'] ?? false) === true), actor: $actor);
-					$items[$index][FlowItems::JSON] = $json;
-				}
-
-				return $items;
-			}
-		);
+		return $this->objects->runAs($actor, fn (): array => $this->writeAll(items: $items, writes: $writes, actor: $actor));
 	}//end execute()
 
 	/**
-	 * What one item writes: the object, the file name and the decoded content.
+	 * Plan every item before the first write, so one bad item writes nothing.
 	 *
-	 * @param string               $index  The item's position, for messages.
-	 * @param mixed                $item   The item.
+	 * @param array<int, mixed>    $items  The items.
 	 * @param array<string, mixed> $config The node config.
 	 *
-	 * @return array{uuid: string, name: string, content: string}
+	 * @return array<int|string, array{uuid: string, name: string, content: string, share: bool}>
+	 */
+	private function planAll(array $items, array $config): array {
+		$writes = [];
+		foreach ($items as $index => $item) {
+			$writes[$index] = $this->planFor(index: (string)$index, json: self::jsonOf(item: $item), config: $config);
+		}
+
+		return $writes;
+	}//end planAll()
+
+	/**
+	 * Do the planned writes and report each file on its item.
+	 *
+	 * @param array<int, mixed>                                                               $items  The items.
+	 * @param array<int|string, array{uuid: string, name: string, content: string, share: bool}> $writes The planned writes.
+	 * @param IUser                                                                           $actor  The acting user.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function writeAll(array $items, array $writes, IUser $actor): array {
+		foreach ($writes as $index => $write) {
+			$json = (array)($items[$index][FlowItems::JSON] ?? []);
+			$json[self::OUTPUT_KEY] = $this->write(write: $write, actor: $actor);
+			$items[$index][FlowItems::JSON] = $json;
+		}
+
+		return $items;
+	}//end writeAll()
+
+	/**
+	 * The json of one item, or an empty array when it has none.
+	 *
+	 * @param mixed $item The item.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function jsonOf(mixed $item): array {
+		if (is_array($item) === true && is_array($item[FlowItems::JSON] ?? null) === true) {
+			return $item[FlowItems::JSON];
+		}
+
+		return [];
+	}//end jsonOf()
+
+	/**
+	 * What one item writes: the object, the file name, the decoded content and whether a new file is shared.
+	 *
+	 * @param string               $index  The item's position, for messages.
+	 * @param array<string, mixed> $json   The item's json.
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return array{uuid: string, name: string, content: string, share: bool}
 	 *
 	 * @throws RuntimeException When the item names no object, the name or content is empty, or base64 is invalid.
 	 */
-	private function planFor(string $index, mixed $item, array $config): array {
-		$json = [];
-		if (is_array($item) === true && is_array($item[FlowItems::JSON] ?? null) === true) {
-			$json = $item[FlowItems::JSON];
-		}
-
+	private function planFor(string $index, array $json, array $config): array {
 		$uuid = self::targetOf(json: $json, configured: ($config['uuid'] ?? null));
 		if ($uuid === '') {
 			throw new RuntimeException(
@@ -320,7 +374,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 
 		$content = $this->contentFor(json: $json, config: $config, name: $name, uuid: $uuid);
 
-		return ['uuid' => $uuid, 'name' => $name, 'content' => $content];
+		return ['uuid' => $uuid, 'name' => $name, 'content' => $content, 'share' => (($config['share'] ?? false) === true)];
 	}//end planFor()
 
 	/**
@@ -336,56 +390,107 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 * @throws RuntimeException When there is no content or base64 is invalid.
 	 */
 	private function contentFor(array $json, array $config, string $name, string $uuid): string {
-		$content = $json['content'] ?? null;
-		if (is_string($config['content'] ?? null) === true && trim($config['content']) !== '') {
-			$content = FlowValueTemplate::render($config['content'], $json);
-		}
-
+		$content = self::rawContent(json: $json, config: $config);
 		if (is_scalar($content) === false || (string)$content === '') {
 			throw new RuntimeException($this->l10n->t('There is no content to write as "%s" on object %s.', [$name, $uuid]));
 		}
 
-		$content = (string)$content;
 		if (($config['encoding'] ?? self::ENCODING_TEXT) === self::ENCODING_BASE64) {
-			$decoded = base64_decode($content, true);
-			if ($decoded === false || $decoded === '') {
-				throw new RuntimeException($this->l10n->t('The content for "%s" is not valid base64.', [$name]));
-			}
-
-			$content = $decoded;
+			return $this->decodedBase64(content: (string)$content, name: $name);
 		}
 
-		return $content;
+		return (string)$content;
 	}//end contentFor()
+
+	/**
+	 * The step's content template rendered against the item, else the item's own `content`.
+	 *
+	 * @param array<string, mixed> $json   The item's JSON.
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return mixed
+	 */
+	private static function rawContent(array $json, array $config): mixed {
+		if (is_string($config['content'] ?? null) === true && trim($config['content']) !== '') {
+			return FlowValueTemplate::render($config['content'], $json);
+		}
+
+		return $json['content'] ?? null;
+	}//end rawContent()
+
+	/**
+	 * Strictly decoded base64 content.
+	 *
+	 * @param string $content The base64 text.
+	 * @param string $name    The file name, for messages.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the content is not valid base64 or decodes to nothing.
+	 */
+	private function decodedBase64(string $content, string $name): string {
+		$decoded = base64_decode($content, true);
+		if ($decoded === false || $decoded === '') {
+			throw new RuntimeException($this->l10n->t('The content for "%s" is not valid base64.', [$name]));
+		}
+
+		return $decoded;
+	}//end decodedBase64()
 
 	/**
 	 * Write one file, after checking the acting user may change the object.
 	 *
-	 * @param array{uuid: string, name: string, content: string} $write The planned write.
-	 * @param bool                                               $share Whether a new file is shared.
-	 * @param IUser                                              $actor The acting user.
+	 * @param array{uuid: string, name: string, content: string, share: bool} $write The planned write.
+	 * @param IUser                                                           $actor The acting user.
 	 *
 	 * @return array{id: int, name: string}
 	 *
 	 * @throws RuntimeException When the object cannot be found or changed, or the write fails.
 	 */
-	private function write(array $write, bool $share, IUser $actor): array {
+	private function write(array $write, IUser $actor): array {
+		$this->assertMayWrite(uuid: $write['uuid'], actor: $actor);
+		$verdict = $this->scanned(write: $write);
+		$file    = $this->stored(write: $write);
+		$this->malwareCheck?->record(fileId: (int)$file->getId(), verdict: $verdict);
+
+		return ['id' => (int)$file->getId(), 'name' => (string)$file->getName()];
+	}//end write()
+
+	/**
+	 * Refuse when the acting user may not change the object; a failing rights check counts as no right.
+	 *
+	 * @param string $uuid  The object's uuid.
+	 * @param IUser  $actor The acting user.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the acting user may not change the object.
+	 */
+	private function assertMayWrite(string $uuid, IUser $actor): void {
 		try {
-			$mayWrite = $this->rights->mayUpdateObject(uuid: $write['uuid'], userId: $actor->getUID());
+			$mayWrite = $this->rights->mayUpdateObject(uuid: $uuid, userId: $actor->getUID());
 		} catch (Throwable $e) {
 			$mayWrite = false;
 		}
 
 		if ($mayWrite === false) {
-			throw new RuntimeException(
-				$this->l10n->t('This flow run may not change object %s, so it cannot write a file on it.', [$write['uuid']])
-			);
+			throw new RuntimeException($this->l10n->t('This flow run may not change object %s, so it cannot write a file on it.', [$uuid]));
 		}
+	}//end assertMayWrite()
 
-		$verdict = $this->scanned(write: $write);
+	/**
+	 * Write the scanned bytes onto the object.
+	 *
+	 * @param array{uuid: string, name: string, content: string, share: bool} $write The planned write.
+	 *
+	 * @return File The written file.
+	 *
+	 * @throws RuntimeException When the object cannot be found or the write fails.
+	 */
+	private function stored(array $write): File {
 		try {
 			$object = $this->objects->findSilent(id: $write['uuid']);
-			$file = $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $share);
+			return $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $write['share']);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				$this->l10n->t('The file "%s" could not be written on object %s: %s', [$write['name'], $write['uuid'], $e->getMessage()]),
@@ -393,11 +498,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 				$e
 			);
 		}
-
-		$this->malwareCheck?->record(fileId: (int)$file->getId(), verdict: $verdict);
-
-		return ['id' => (int)$file->getId(), 'name' => (string)$file->getName()];
-	}//end write()
+	}//end stored()
 
 	/**
 	 * Scan the bytes as every upload is scanned; a refusal or a missing scanner fails the step.
@@ -462,14 +563,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 * @throws RuntimeException When the run acts as nobody, or as a disabled or unknown account.
 	 */
 	private function actingUser(array $context): IUser {
-		$uid = '';
-		foreach (['runAs', 'triggeredBy'] as $key) {
-			$uid = trim((string)($context[$key] ?? ''));
-			if ($uid !== '') {
-				break;
-			}
-		}
-
+		$uid = self::actingUid(context: $context);
 		if ($uid === '') {
 			throw new RuntimeException(
 				$this->l10n->t('This flow run acts as nobody, so a write-file step cannot write anything. Set who the flow runs as.')
@@ -483,6 +577,24 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 
 		return $user;
 	}//end actingUser()
+
+	/**
+	 * The uid the run acts as: `runAs`, else `triggeredBy`.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return string The uid, or '' when the run acts as nobody.
+	 */
+	private static function actingUid(array $context): string {
+		foreach (['runAs', 'triggeredBy'] as $key) {
+			$uid = trim((string)($context[$key] ?? ''));
+			if ($uid !== '') {
+				return $uid;
+			}
+		}
+
+		return '';
+	}//end actingUid()
 
 	/**
 	 * A service task.

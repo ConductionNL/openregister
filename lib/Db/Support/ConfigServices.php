@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ConfigServices: the app and system configuration readers of a mapper.
+ * ConfigServices: the app and system configuration readers of a mapper, and its shared organisation reads.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Support;
 
+use OCA\OpenRegister\Db\OrganisationReadCache;
 use OCP\IAppConfig;
 use OCP\IConfig;
 
@@ -36,10 +37,12 @@ final readonly class ConfigServices {
 	 *
 	 * @param IAppConfig $appConfig App configuration (app values such as the default organisation).
 	 * @param IConfig    $config    System configuration (system values such as the table prefix).
+	 * @param OrganisationReadCache|null $reads Organisation rows shared across requests, null to read every time.
 	 */
 	public function __construct(
 		public IAppConfig $appConfig,
 		public IConfig $config,
+		public ?OrganisationReadCache $reads = null,
 	) {
 	}//end __construct()
 }//end class

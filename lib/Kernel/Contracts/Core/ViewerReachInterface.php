@@ -63,6 +63,29 @@ interface ViewerReachInterface {
 	public function reaches(array $view, ViewerReach $reach): bool;
 
 	/**
+	 * The access a caller holds on one view: owner, edit or read, or null when it does not reach them.
+	 *
+	 * @param array       $view  The serialised view.
+	 * @param ViewerReach $reach The caller's reach.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function accessOf(array $view, ViewerReach $reach): ?string;
+
+	/**
+	 * Findings for a share list about to be written, against the users and groups that exist.
+	 *
+	 * @param mixed $sharedWith The declared share list.
+	 *
+	 * @return array<int, array{code: string, message: string}> The findings; empty when the list may be stored.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function shareFindings(mixed $sharedWith): array;
+
+	/**
 	 * The fields of an update a reached viewer may not change.
 	 *
 	 * @param ReachedView $reached The view and how it was reached.
@@ -111,18 +134,6 @@ interface ViewerReachInterface {
 	public function redactConfiguration(mixed $data): mixed;
 
 	/**
-	 * The access a caller holds on one view: owner, edit or read, or null when it does not reach them.
-	 *
-	 * @param array<string, mixed> $view  The serialised view.
-	 * @param ViewerReach          $reach The caller's reach.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function accessOf(array $view, ViewerReach $reach): ?string;
-
-	/**
 	 * Whether a recipient, a `user:<uid>` or a group id, may read the view.
 	 *
 	 * @param array<string, mixed> $view      The view.
@@ -133,15 +144,4 @@ interface ViewerReachInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function recipientReads(array $view, string $recipient): bool;
-
-	/**
-	 * Findings for a share list about to be written, against the users and groups that exist.
-	 *
-	 * @param mixed $sharedWith The declared share list.
-	 *
-	 * @return array<int, array{code: string, message: string}> Empty when the list may be stored.
-	 *
-	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
-	 */
-	public function shareFindings(mixed $sharedWith): array;
 }//end interface

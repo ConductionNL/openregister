@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Vectorization;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use Exception;
 use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface as LlphantEmbeddingGenerator;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;

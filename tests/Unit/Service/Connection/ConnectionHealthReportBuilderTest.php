@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * Tests for the connection report's content.
  *
  * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder
+ * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthParts
+ * @covers \OCA\OpenRegister\Service\Connection\ConnectionRunWindow
  * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
  * @uses \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
  */

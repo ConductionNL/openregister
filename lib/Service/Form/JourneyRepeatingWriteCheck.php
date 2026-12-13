@@ -182,38 +182,63 @@ final class JourneyRepeatingWriteCheck {
 	 * @return list<array<string, string>> The findings.
 	 */
 	private function writeFindings(array $write, string $stepId, JourneyDefinition $journey, int $bundles): array {
-		$repeats  = $this->repeats(write: $write);
-		$findings = [];
-		if (array_key_exists('forEach', $write) === true && $repeats === false) {
-			$findings[] = $this->finding(
-				code: self::FOREACH_INVALID,
-				message: $this->l10n->t('A repeating write has to name the list answer it repeats over.')
-			);
-		}
-
-		$list = null;
-		if ($repeats === true) {
-			$forEach = trim((string)$write['forEach']);
-			$list    = $this->listOf(declaration: $journey->fieldDeclarationInScope(stepId: $stepId, name: $forEach));
-			if ($list === null) {
-				$findings[] = $this->finding(
-					code: self::FOREACH_NOT_A_LIST,
-					message: $this->l10n->t(
-						'A write of step %1$s repeats over %2$s, which is not a list answer of this step or an earlier one.',
-						[$stepId, $forEach]
-					)
-				);
-			}
-		}
+		$repeats = $this->repeats(write: $write);
+		$list    = $this->repeatedList(write: $write, stepId: $stepId, journey: $journey);
 
 		return array_merge(
-			$findings,
-			$this->targetShapeFindings(write: $write, repeats: $repeats),
+			$this->forEachFindings(write: $write, stepId: $stepId, list: $list),
+			$this->targetsWithoutForEachFindings(write: $write, repeats: $repeats),
+			$this->targetByMissingFindings(write: $write),
 			$this->invalidTargetFindings(write: $write),
 			$this->missingTargetFindings(write: $write, list: $list),
 			$this->bundleFindings(write: $write, repeats: $repeats, bundles: $bundles)
 		);
 	}//end writeFindings()
+
+	/**
+	 * The list answer a repeating write repeats over, or null when it does not repeat or names no list in scope.
+	 *
+	 * @param array<string, mixed> $write   The write.
+	 * @param string               $stepId  The step id.
+	 * @param JourneyDefinition    $journey The journey.
+	 *
+	 * @return JourneyListField|null The list.
+	 */
+	private function repeatedList(array $write, string $stepId, JourneyDefinition $journey): ?JourneyListField {
+		if ($this->repeats(write: $write) === false) {
+			return null;
+		}
+
+		$declaration = $journey->fieldDeclarationInScope(stepId: $stepId, name: trim((string)$write['forEach']));
+
+		return $this->listOf(declaration: $declaration);
+	}//end repeatedList()
+
+	/**
+	 * A `forEach` that is not a non-empty name, or that names no list answer in scope.
+	 *
+	 * @param array<string, mixed>  $write  The write.
+	 * @param string                $stepId The step id.
+	 * @param JourneyListField|null $list   The list it repeats over, when that is one.
+	 *
+	 * @return list<array<string, string>> The findings.
+	 */
+	private function forEachFindings(array $write, string $stepId, ?JourneyListField $list): array {
+		if (array_key_exists('forEach', $write) === false || $list !== null) {
+			return [];
+		}
+
+		if ($this->repeats(write: $write) === false) {
+			return [$this->finding(code: self::FOREACH_INVALID, message: $this->l10n->t('A repeating write has to name the list answer it repeats over.'))];
+		}
+
+		$message = $this->l10n->t(
+			'A write of step %1$s repeats over %2$s, which is not a list answer of this step or an earlier one.',
+			[$stepId, trim((string)$write['forEach'])]
+		);
+
+		return [$this->finding(code: self::FOREACH_NOT_A_LIST, message: $message)];
+	}//end forEachFindings()
 
 	/**
 	 * The list answer a declaration describes, or null when it is undeclared, a bare name, or not a list.
@@ -236,32 +261,40 @@ final class JourneyRepeatingWriteCheck {
 	}//end listOf()
 
 	/**
-	 * `targets` or `targetBy` on a write that does not repeat, and `targets` without `targetBy`.
+	 * `targets` or `targetBy` on a write that does not repeat.
 	 *
 	 * @param array<string, mixed> $write   The write.
 	 * @param bool                 $repeats Whether it repeats.
 	 *
 	 * @return list<array<string, string>> The findings.
 	 */
-	private function targetShapeFindings(array $write, bool $repeats): array {
-		$findings   = [];
-		$hasTargets = array_key_exists('targets', $write);
-		if (($hasTargets === true || array_key_exists('targetBy', $write) === true) && $repeats === false) {
-			$findings[] = $this->finding(
+	private function targetsWithoutForEachFindings(array $write, bool $repeats): array {
+		if ($repeats === true || (array_key_exists('targets', $write) === false && array_key_exists('targetBy', $write) === false)) {
+			return [];
+		}
+
+		return [
+			$this->finding(
 				code: self::TARGETS_WITHOUT_FOREACH,
 				message: $this->l10n->t('Only a write that repeats over a list can send each item to its own target.')
-			);
+			),
+		];
+	}//end targetsWithoutForEachFindings()
+
+	/**
+	 * `targets` without the `targetBy` item field that picks one.
+	 *
+	 * @param array<string, mixed> $write The write.
+	 *
+	 * @return list<array<string, string>> The findings.
+	 */
+	private function targetByMissingFindings(array $write): array {
+		if (array_key_exists('targets', $write) === false || trim((string)($write['targetBy'] ?? '')) !== '') {
+			return [];
 		}
 
-		if ($hasTargets === true && trim((string)($write['targetBy'] ?? '')) === '') {
-			$findings[] = $this->finding(
-				code: self::TARGET_BY_MISSING,
-				message: $this->l10n->t('Name the item field that picks the target, usually the product.')
-			);
-		}
-
-		return $findings;
-	}//end targetShapeFindings()
+		return [$this->finding(code: self::TARGET_BY_MISSING, message: $this->l10n->t('Name the item field that picks the target, usually the product.'))];
+	}//end targetByMissingFindings()
 
 	/**
 	 * A target without a register or a schema, named by its value.
@@ -303,16 +336,28 @@ final class JourneyRepeatingWriteCheck {
 		$findings = [];
 		foreach ($list->valuesOf(itemField: $targetBy) as $value) {
 			if (array_key_exists($value, $targets) === false) {
-				$findings[] = $this->finding(
-					code: self::TARGET_MISSING,
-					message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
-					product: $value
-				);
+				$findings[] = $this->missingTargetFinding(value: $value, targetBy: $targetBy);
 			}
 		}
 
 		return $findings;
 	}//end missingTargetFindings()
+
+	/**
+	 * The finding of one value the list can hold that has no target.
+	 *
+	 * @param string $value    The value.
+	 * @param string $targetBy The item field it is a value of.
+	 *
+	 * @return array<string, string> The finding.
+	 */
+	private function missingTargetFinding(string $value, string $targetBy): array {
+		return $this->finding(
+			code: self::TARGET_MISSING,
+			message: $this->l10n->t('%1$s can be chosen for %2$s, but the write has no target for it.', [$value, $targetBy]),
+			product: $value
+		);
+	}//end missingTargetFinding()
 
 	/**
 	 * The findings of a write's `bundle`.

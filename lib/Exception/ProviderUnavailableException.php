@@ -51,20 +51,47 @@ class ProviderUnavailableException extends \RuntimeException {
 	private string $cause;
 
 	/**
+	 * The HTTP status the upstream answered, when the failure came from one.
+	 *
+	 * @var integer|null
+	 */
+	private ?int $upstreamStatus;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $message Human-readable explanation.
 	 * @param string $cause One of the CAUSE_* constants.
 	 * @param \Throwable|null $previous Optional wrapped throwable.
+	 * @param int|null $upstreamStatus The HTTP status the upstream answered, when it did.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-exception-all/tasks.md#task-2
 	 */
-	public function __construct(string $message, string $cause, ?\Throwable $previous = null) {
+	public function __construct(string $message, string $cause, ?\Throwable $previous = null, ?int $upstreamStatus = null) {
 		parent::__construct(message: $message, code: 0, previous: $previous);
-		$this->cause = $cause;
+		$this->cause          = $cause;
+		$this->upstreamStatus = $upstreamStatus;
 	}//end __construct()
+
+	/**
+	 * The HTTP status the upstream answered, or null when the failure did not come from an answer.
+	 *
+	 * @return integer|null
+	 */
+	public function getUpstreamStatus(): ?int {
+		return $this->upstreamStatus;
+	}//end getUpstreamStatus()
+
+	/**
+	 * Whether the upstream answered that the requested item does not exist (404 or 410).
+	 *
+	 * @return bool
+	 */
+	public function isUpstreamNotFound(): bool {
+		return $this->upstreamStatus === 404 || $this->upstreamStatus === 410;
+	}//end isUpstreamNotFound()
 
 	/**
 	 * Return the cause classification.

@@ -213,7 +213,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
-		if ($userId === '' || in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {
+		if ($this->isRightInUse(right: $right, userId: $userId) === false) {
 			return false;
 		}
 
@@ -230,6 +230,18 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	}//end mayUse()
 
 	/**
+	 * Whether a signed-in caller asks about a right that is read as a right in use.
+	 *
+	 * @param string $right  The special right's key.
+	 * @param string $userId The caller.
+	 *
+	 * @return bool False for an anonymous caller or a right that is not in {@see OPEN_BY_DEFAULT}.
+	 */
+	private function isRightInUse(string $right, string $userId): bool {
+		return $userId !== '' && in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === true;
+	}//end isRightInUse()
+
+	/**
 	 * Whether a list of a right a caller uses admits the caller: `*`, or one of its groups.
 	 *
 	 * @param array<int|string, mixed> $entries The stored entries.
@@ -239,17 +251,29 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 */
 	private function entriesAdmit(array $entries, string $userId): bool {
 		foreach ($entries as $entry) {
-			if ($entry === self::EVERYONE) {
-				return true;
-			}
-
-			if (is_string($entry) === true && $entry !== '' && $this->groupManager->isInGroup($userId, $entry) === true) {
+			if ($this->entryAdmits(entry: $entry, userId: $userId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end entriesAdmit()
+
+	/**
+	 * Whether one entry of a right a caller uses admits the caller.
+	 *
+	 * @param mixed  $entry  The entry as stored.
+	 * @param string $userId The caller.
+	 *
+	 * @return bool True for `*`, or a group the caller is in.
+	 */
+	private function entryAdmits(mixed $entry, string $userId): bool {
+		if ($entry === self::EVERYONE) {
+			return true;
+		}
+
+		return is_string($entry) === true && $entry !== '' && $this->groupManager->isInGroup($userId, $entry) === true;
+	}//end entryAdmits()
 
 	/**
 	 * The list a right a caller uses is read from, or null when nothing narrows it.
@@ -261,22 +285,26 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *                                       cannot be loaded or the value is not a list.
 	 */
 	private function entriesInUse(string $right, ?string $organisationUuid): ?array {
-		$uuid = $organisationUuid;
-		if (is_string($uuid) === false || $uuid === '') {
-			$uuid = $this->organisations->getDefaultOrganisationFromConfig();
-		}
-
-		if (is_string($uuid) === false || $uuid === '') {
+		$uuid = $this->uuidOrDefault(uuid: $organisationUuid);
+		if ($uuid === null) {
 			return null;
 		}
 
-		try {
-			$authorization = $this->organisations->findByUuid($uuid)->getAuthorization();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OrganisationSpecialRights] Could not load the organisation a special right is read from; refused',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'right' => $right, 'organisation' => $uuid, 'error' => $e->getMessage()]
-			);
+		return $this->entriesInOrganisation(right: $right, uuid: $uuid);
+	}//end entriesInUse()
+
+	/**
+	 * The list a right a caller uses is read from in one named organisation.
+	 *
+	 * @param string $right The special right's key.
+	 * @param string $uuid  The organisation.
+	 *
+	 * @return array<int, mixed>|null The stored entries, null when the key is not carried; empty
+	 *                                when the organisation cannot be loaded or the value is not a list.
+	 */
+	private function entriesInOrganisation(string $right, string $uuid): ?array {
+		$authorization = $this->authorizationInUse(right: $right, uuid: $uuid);
+		if ($authorization === null) {
 			return [];
 		}
 
@@ -284,12 +312,76 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			return null;
 		}
 
-		if (is_array($authorization[$right]) === false) {
+		return $this->entriesUnder(authorization: $authorization, right: $right);
+	}//end entriesInOrganisation()
+
+	/**
+	 * The authorization block of the organisation a right in use is read from.
+	 *
+	 * @param string $right The special right's key, for the log line.
+	 * @param string $uuid  The organisation.
+	 *
+	 * @return array<string, mixed>|null The block, or null when the organisation cannot be loaded.
+	 */
+	private function authorizationInUse(string $right, string $uuid): ?array {
+		try {
+			return $this->organisations->findByUuid($uuid)->getAuthorization();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[OrganisationSpecialRights] Could not load the organisation a special right is read from; refused',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'right' => $right, 'organisation' => $uuid, 'error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end authorizationInUse()
+
+	/**
+	 * The organisation uuid given, or the configured default when none is given.
+	 *
+	 * @param mixed $uuid The uuid a record or a used thing carries.
+	 *
+	 * @return string|null The uuid, or null when neither names an organisation.
+	 */
+	private function uuidOrDefault(mixed $uuid): ?string {
+		if ($this->namesOrganisation(uuid: $uuid) === true) {
+			return $uuid;
+		}
+
+		$default = $this->organisations->getDefaultOrganisationFromConfig();
+		if ($this->namesOrganisation(uuid: $default) === true) {
+			return $default;
+		}
+
+		return null;
+	}//end uuidOrDefault()
+
+	/**
+	 * Whether a value names an organisation: a non-empty string.
+	 *
+	 * @param mixed $uuid The value.
+	 *
+	 * @return bool True when it does.
+	 */
+	private function namesOrganisation(mixed $uuid): bool {
+		return is_string($uuid) === true && $uuid !== '';
+	}//end namesOrganisation()
+
+	/**
+	 * The list stored under a right, or an empty list when the value is not a list.
+	 *
+	 * @param array<string, mixed> $authorization The organisation's authorization block.
+	 * @param string               $right         The special right's key.
+	 *
+	 * @return array<int, mixed> The entries, re-indexed.
+	 */
+	private function entriesUnder(array $authorization, string $right): array {
+		if (is_array($authorization[$right] ?? null) === false) {
 			return [];
 		}
 
-		return $authorization[$right];
-	}//end entriesInUse()
+		return array_values($authorization[$right]);
+	}//end entriesUnder()
 
 	/**
 	 * Give every signed-in user a special right in every organisation that does not already.
@@ -312,34 +404,57 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			throw new InvalidArgumentException(message: 'The special right ' . $right . ' is never given to everybody');
 		}
 
+		return $this->inEveryOrganisation(
+			change: fn (Organisation $organisation): bool => $this->openToEveryoneIn(organisation: $organisation, right: $right)
+		);
+	}//end openToEveryoneInEveryOrganisation()
+
+	/**
+	 * Add `*` to a right's list in one organisation, unless it is already there.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 * @param string       $right        The special right's key.
+	 *
+	 * @return bool True when the organisation was written.
+	 */
+	private function openToEveryoneIn(Organisation $organisation, string $right): bool {
+		$authorization = $organisation->getAuthorization();
+		$entries = $this->entriesUnder(authorization: $authorization, right: $right);
+		if (in_array(needle: self::EVERYONE, haystack: $entries, strict: true) === true) {
+			return false;
+		}
+
+		$entries[] = self::EVERYONE;
+		$authorization[$right] = $entries;
+		$organisation->setAuthorization($authorization);
+		$this->organisations->update($organisation);
+
+		return true;
+	}//end openToEveryoneIn()
+
+	/**
+	 * Apply one change to every organisation of the instance, a page at a time.
+	 *
+	 * @param callable(Organisation): bool $change Changes one organisation; true when it wrote it.
+	 *
+	 * @return array{organisations: int, changed: int} How many organisations were seen and written.
+	 */
+	private function inEveryOrganisation(callable $change): array {
 		$answer = ['organisations' => 0, 'changed' => 0];
 		$offset = 0;
 		do {
 			$page = $this->organisations->findAll(limit: self::PAGE, offset: $offset);
 			$offset += self::PAGE;
-			$read = count($page);
 			foreach ($page as $organisation) {
 				$answer['organisations']++;
-				$authorization = $organisation->getAuthorization();
-				$entries = [];
-				if (is_array($authorization[$right] ?? null) === true) {
-					$entries = array_values($authorization[$right]);
+				if ($change($organisation) === true) {
+					$answer['changed']++;
 				}
-
-				if (in_array(needle: self::EVERYONE, haystack: $entries, strict: true) === true) {
-					continue;
-				}
-
-				$entries[] = self::EVERYONE;
-				$authorization[$right] = $entries;
-				$organisation->setAuthorization($authorization);
-				$this->organisations->update($organisation);
-				$answer['changed']++;
 			}
-		} while ($read === self::PAGE);
+		} while (count($page) === self::PAGE);
 
 		return $answer;
-	}//end openToEveryoneInEveryOrganisation()
+	}//end inEveryOrganisation()
 
 	/**
 	 * Give a group a special right in one organisation, or narrow or widen what it has.
@@ -365,11 +480,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 		$organisation = $this->organisations->findByUuid($organisationUuid);
 		$authorization = $organisation->getAuthorization();
 
-		$before = [];
-		if (is_array($authorization[$grant->right] ?? null) === true) {
-			$before = array_values($authorization[$grant->right]);
-		}
-
+		$before = $this->entriesUnder(authorization: $authorization, right: $grant->right);
 		$after = $this->withEntry(entries: $before, grant: $grant);
 		if ($after === $before) {
 			return false;
@@ -417,21 +528,9 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function giveInEveryOrganisation(SpecialRightGrant $grant): array {
-		$answer = ['organisations' => 0, 'changed' => 0];
-		$offset = 0;
-		do {
-			$page = $this->organisations->findAll(limit: self::PAGE, offset: $offset);
-			$offset += self::PAGE;
-			$read = count($page);
-			foreach ($page as $organisation) {
-				$answer['organisations']++;
-				if ($this->give(organisationUuid: (string)$organisation->getUuid(), grant: $grant) === true) {
-					$answer['changed']++;
-				}
-			}
-		} while ($read === self::PAGE);
-
-		return $answer;
+		return $this->inEveryOrganisation(
+			change: fn (Organisation $organisation): bool => $this->give(organisationUuid: (string)$organisation->getUuid(), grant: $grant)
+		);
 	}//end giveInEveryOrganisation()
 
 	/**
@@ -442,12 +541,8 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 * @return Organisation|null The organisation, or null.
 	 */
 	private function organisationOf(ObjectEntity $object): ?Organisation {
-		$uuid = $object->getOrganisation();
-		if (is_string($uuid) === false || $uuid === '') {
-			$uuid = $this->organisations->getDefaultOrganisationFromConfig();
-		}
-
-		if (is_string($uuid) === false || $uuid === '') {
+		$uuid = $this->uuidOrDefault(uuid: $object->getOrganisation());
+		if ($uuid === null) {
 			return null;
 		}
 
@@ -475,7 +570,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			$entry = ($entry['group'] ?? null);
 		}
 
-		if (is_string($entry) === false || $entry === '' || $entry === '*') {
+		if (is_string($entry) === false || in_array(needle: $entry, haystack: ['', self::EVERYONE], strict: true) === true) {
 			return null;
 		}
 
@@ -565,8 +660,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 */
 	private function names(array $wanted, array $names): bool {
 		foreach ($wanted as $reference) {
-			if ((is_string($reference) === true || is_int($reference) === true)
-				&& (string)$reference !== ''
+			if ($this->isReference(reference: $reference) === true
 				&& in_array(needle: (string)$reference, haystack: $names, strict: true) === true
 			) {
 				return true;
@@ -575,6 +669,17 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 
 		return false;
 	}//end names()
+
+	/**
+	 * Whether a listed value can name a register or schema: a non-empty string or an int.
+	 *
+	 * @param mixed $reference The value an entry lists.
+	 *
+	 * @return bool True when it can.
+	 */
+	private function isReference(mixed $reference): bool {
+		return (is_string($reference) === true && $reference !== '') || is_int($reference) === true;
+	}//end isReference()
 
 	/**
 	 * The id, slug and uuid a record's register or schema answers to.

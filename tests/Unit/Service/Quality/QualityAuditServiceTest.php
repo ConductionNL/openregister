@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -350,6 +351,21 @@ final class QualityAuditServiceTest extends TestCase {
 			"record,rules\naddr-4,\"required:postcode; house number present\"\n",
 			$this->service()->failuresCsv($run)
 		);
+	}
+
+	public function testTheFailuresExportIsEmptyWhenNoTempStreamOpens(): void {
+		$this->runs->expects($this->never())->method('findFailures');
+		$run = new QualityAuditRun();
+		$run->setId(11);
+
+		FunctionShadow::override('fopen', static fn (array $args): bool => false);
+		try {
+			$csv = $this->service()->failuresCsv($run);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame('', $csv);
 	}
 
 	public function testDeletingAnAuditRemovesItsRunsFirst(): void {

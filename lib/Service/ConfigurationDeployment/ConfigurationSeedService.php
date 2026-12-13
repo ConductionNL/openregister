@@ -83,6 +83,16 @@ class ConfigurationSeedService {
 	];
 
 	/**
+	 * An outcome for a key that was drafted.
+	 */
+	private const SEEDED = 'seeded';
+
+	/**
+	 * An outcome for a key that was left alone.
+	 */
+	private const SKIPPED = 'skipped';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConfigurationDraftsInterface $drafts   The draft half of the lifecycle.
@@ -116,41 +126,39 @@ class ConfigurationSeedService {
 			description: 'the defaults this instance would run with, staged for review'
 		);
 
-		$seeded = [];
-		$skipped = [];
+		$outcomes = [];
+		foreach (array_keys(self::DEFAULT_SOURCES) as $configKey) {
+			$outcomes[] = $this->stageDefault(set: $set, configKey: $configKey);
+		}
 
-		foreach (self::DEFAULT_SOURCES as $configKey => $source) {
-			$live = $this->store->read(
-				layer: ConfigurationLayer::INSTANCE,
-				layerRef: null,
-				configKey: $configKey
-			);
-
-			if ($live->present === true) {
-				$skipped[] = ['key' => $configKey, 'reason' => 'this instance already sets it'];
-				continue;
-			}
-
-			$value = $this->defaultFor(getter: $source[0], section: $source[1]);
-			if ($value === null) {
-				$skipped[] = ['key' => $configKey, 'reason' => 'the settings screen answers no default for it'];
-				continue;
-			}
-
-			$this->drafts->draftValue(
-				target: new ConfigurationDraftTarget(
-					setUuid: (string)$set->getUuid(),
-					address: new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $configKey)
-				),
-				value: $value
-			);
-
-			$seeded[] = ['key' => $configKey, 'value' => $value];
-		}//end foreach
-
-		return $this->answer(set: $set, seeded: $seeded, skipped: $skipped);
+		return $this->answerOf(set: $set, outcomes: $outcomes);
 
 	}//end seed()
+
+	/**
+	 * Stage one domain's working default, unless the instance sets it or no default answers.
+	 *
+	 * @param ConfigurationDraftSet $set       The set being filled.
+	 * @param string                $configKey The domain's key, one of DEFAULT_SOURCES.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
+	 */
+	private function stageDefault(ConfigurationDraftSet $set, string $configKey): array {
+		$address = new ConfigurationAddress(layer: ConfigurationLayer::INSTANCE, layerRef: null, configKey: $configKey);
+		if ($this->isSet(address: $address) === true) {
+			return self::skipped(key: $configKey, reason: 'this instance already sets it');
+		}
+
+		[$getter, $section] = self::DEFAULT_SOURCES[$configKey];
+		$value = $this->defaultFor(getter: $getter, section: $section);
+		if ($value === null) {
+			return self::skipped(key: $configKey, reason: 'the settings screen answers no default for it');
+		}
+
+		$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $value);
+
+		return [self::SEEDED, ['key' => $configKey, 'value' => $value]];
+	}//end stageDefault()
 
 	/**
 	 * Stage a leaf app's seed as a draft set: the values its repair seeder
@@ -166,6 +174,30 @@ class ConfigurationSeedService {
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
 	 */
 	public function seedFrom(string $providerId, ?string $name=null): array {
+		$provider = $this->providerOf(providerId: $providerId);
+		$set      = $this->drafts->openSet(
+			name: ($name ?? sprintf('%s seeded on %s', $provider->getLabel(), date('Y-m-d'))),
+			description: sprintf('what %s would write at install, staged for review', $provider->getLabel())
+		);
+
+		$outcomes = [];
+		foreach ($provider->seedEntries() as $entry) {
+			$outcomes[] = $this->stageEntry(set: $set, entry: $entry);
+		}
+
+		return $this->answerOf(set: $set, outcomes: $outcomes);
+	}//end seedFrom()
+
+	/**
+	 * The installed provider with this id.
+	 *
+	 * @param string $providerId The provider (normally the app id).
+	 *
+	 * @return SeedActionProviderInterface The provider.
+	 *
+	 * @throws DeploymentRefusedException 404 when no installed app offers it.
+	 */
+	private function providerOf(string $providerId): SeedActionProviderInterface {
 		$provider = $this->providers?->get(id: $providerId);
 		if ($provider === null) {
 			throw new DeploymentRefusedException(
@@ -175,30 +207,54 @@ class ConfigurationSeedService {
 			);
 		}
 
-		$set = $this->drafts->openSet(
-			name: ($name ?? sprintf('%s seeded on %s', $provider->getLabel(), date('Y-m-d'))),
-			description: sprintf('what %s would write at install, staged for review', $provider->getLabel())
-		);
-		$seeded  = [];
-		$skipped = [];
-		foreach ($provider->seedEntries() as $entry) {
-			$address = self::addressOf(entry: $entry);
-			if ($address === null) {
-				$skipped[] = ['key' => (string) ($entry['configKey'] ?? ''), 'reason' => 'the provider gave no valid layer, reference and key for it'];
-				continue;
-			}
+		return $provider;
+	}//end providerOf()
 
-			if ($this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true) {
-				$skipped[] = ['key' => $address->configKey, 'reason' => 'this instance already sets it'];
-				continue;
-			}
-
-			$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $entry['value']);
-			$seeded[] = ['key' => $address->configKey, 'layer' => $address->layer, 'layerRef' => $address->layerRef, 'value' => $entry['value']];
+	/**
+	 * Stage one provider entry, unless it names no valid address or the instance already sets it.
+	 *
+	 * @param ConfigurationDraftSet $set   The set being filled.
+	 * @param mixed                 $entry The provider's entry.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} Whether it was seeded or skipped, and its row.
+	 */
+	private function stageEntry(ConfigurationDraftSet $set, mixed $entry): array {
+		$address = self::addressOf(entry: $entry);
+		if ($address === null) {
+			return self::skipped(key: (string) ($entry['configKey'] ?? ''), reason: 'the provider gave no valid layer, reference and key for it');
 		}
 
-		return $this->answer(set: $set, seeded: $seeded, skipped: $skipped);
-	}//end seedFrom()
+		if ($this->isSet(address: $address) === true) {
+			return self::skipped(key: $address->configKey, reason: 'this instance already sets it');
+		}
+
+		$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $entry['value']);
+
+		return [self::SEEDED, ['key' => $address->configKey, 'layer' => $address->layer, 'layerRef' => $address->layerRef, 'value' => $entry['value']]];
+	}//end stageEntry()
+
+	/**
+	 * Whether the instance already holds a value at this address.
+	 *
+	 * @param ConfigurationAddress $address The address.
+	 *
+	 * @return bool Whether a live value is present.
+	 */
+	private function isSet(ConfigurationAddress $address): bool {
+		return $this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true;
+	}//end isSet()
+
+	/**
+	 * A skipped outcome.
+	 *
+	 * @param string $key    The key that was left alone.
+	 * @param string $reason Why.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The outcome.
+	 */
+	private static function skipped(string $key, string $reason): array {
+		return [self::SKIPPED, ['key' => $key, 'reason' => $reason]];
+	}//end skipped()
 
 	/**
 	 * The address a provider's entry names, or null when it names none that exists.
@@ -216,7 +272,6 @@ class ConfigurationSeedService {
 
 		$layer     = (string) ($entry['layer'] ?? '');
 		$configKey = trim((string) ($entry['configKey'] ?? ''));
-		$layerRef  = $entry['layerRef'] ?? null;
 		if (in_array($layer, ConfigurationLayer::ORDER, true) === false || $configKey === '') {
 			return null;
 		}
@@ -225,12 +280,25 @@ class ConfigurationSeedService {
 			return new ConfigurationAddress(layer: $layer, layerRef: null, configKey: $configKey);
 		}
 
+		return self::referencedAddress(layer: $layer, layerRef: ($entry['layerRef'] ?? null), configKey: $configKey);
+	}//end addressOf()
+
+	/**
+	 * The address on a layer that needs a reference, or null when the reference is not a non-empty string.
+	 *
+	 * @param string $layer     The layer, not the instance layer.
+	 * @param mixed  $layerRef  The reference as given.
+	 * @param string $configKey The key.
+	 *
+	 * @return ConfigurationAddress|null
+	 */
+	private static function referencedAddress(string $layer, mixed $layerRef, string $configKey): ?ConfigurationAddress {
 		if (is_string($layerRef) === false || trim($layerRef) === '') {
 			return null;
 		}
 
 		return new ConfigurationAddress(layer: $layer, layerRef: trim($layerRef), configKey: $configKey);
-	}//end addressOf()
+	}//end referencedAddress()
 
 	/**
 	 * The working default for one domain, read from the settings facade.
@@ -277,25 +345,51 @@ class ConfigurationSeedService {
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function answer(ConfigurationDraftSet $set, array $seeded, array $skipped): array {
-		$message = sprintf(
-			'%d default%s staged as drafts. Review the set and deploy it to make them live.',
-			count($seeded),
-			match (count($seeded)) {
-				1 => '',
-				default => 's',
-			}
-		);
-
-		if ($seeded === []) {
-			$message = 'this instance already sets every default, so nothing was staged';
-		}
-
 		return [
 			'set' => $set->jsonSerialize(),
 			'seeded' => $seeded,
 			'skipped' => $skipped,
-			'message' => $message,
+			'message' => self::messageFor(seeded: count($seeded)),
 		];
 
 	}//end answer()
+
+	/**
+	 * The answer from the outcomes, seeded and skipped each in the order they came.
+	 *
+	 * @param ConfigurationDraftSet                            $set      The set that was opened.
+	 * @param list<array{0: string, 1: array<string, mixed>}> $outcomes What happened to each key.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function answerOf(ConfigurationDraftSet $set, array $outcomes): array {
+		$rows = [self::SEEDED => [], self::SKIPPED => []];
+		foreach ($outcomes as [$kind, $row]) {
+			$rows[$kind][] = $row;
+		}
+
+		return $this->answer(set: $set, seeded: $rows[self::SEEDED], skipped: $rows[self::SKIPPED]);
+	}//end answerOf()
+
+	/**
+	 * What to tell the administrator about how many defaults were staged.
+	 *
+	 * @param int $seeded How many were staged.
+	 *
+	 * @return string The message.
+	 */
+	private static function messageFor(int $seeded): string {
+		if ($seeded === 0) {
+			return 'this instance already sets every default, so nothing was staged';
+		}
+
+		return sprintf(
+			'%d default%s staged as drafts. Review the set and deploy it to make them live.',
+			$seeded,
+			match ($seeded) {
+				1 => '',
+				default => 's',
+			}
+		);
+	}//end messageFor()
 }//end class

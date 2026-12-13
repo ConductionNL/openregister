@@ -549,7 +549,7 @@ class ObjectServiceDeepTest extends TestCase {
 		$this->permissionHandler->expects($this->never())
 			->method('checkPermission');
 
-		$method->invoke($this->service, null, true);
+		$method->invoke($this->service, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true]));
 
 	}//end testCheckSavePermissionsNoSchema()
 
@@ -574,7 +574,7 @@ class ObjectServiceDeepTest extends TestCase {
 				$this->anything()
 			);
 
-		$method->invoke($this->service, null, true);
+		$method->invoke($this->service, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true]));
 
 	}//end testCheckSavePermissionsCreateForNullUuid()
 
@@ -604,7 +604,7 @@ class ObjectServiceDeepTest extends TestCase {
 				$this->anything()
 			);
 
-		$method->invoke($this->service, 'existing-uuid', true);
+		$method->invoke($this->service, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'existing-uuid', options: ['_rbac' => true, '_multitenancy' => true]));
 
 	}//end testCheckSavePermissionsUpdateForExistingUuid()
 
@@ -631,7 +631,7 @@ class ObjectServiceDeepTest extends TestCase {
 				$this->anything()
 			);
 
-		$method->invoke($this->service, 'new-uuid', true);
+		$method->invoke($this->service, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'new-uuid', options: ['_rbac' => true, '_multitenancy' => true]));
 
 	}//end testCheckSavePermissionsCreateWhenUuidNotFound()
 

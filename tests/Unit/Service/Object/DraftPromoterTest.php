@@ -39,6 +39,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
+use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -67,6 +68,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  */
 final class DraftPromoterTest extends TestCase {
 
@@ -109,12 +112,9 @@ final class DraftPromoterTest extends TestCase {
 		}
 
 		$this->promoter = new DraftPromoter(
-			new DraftService($this->draftVersions, $this->permissions),
-			$this->draftVersions,
-			$this->auditTrails,
-			$this->objects,
-			$this->db,
-			$this->groups
+			drafts: new DraftService($this->draftVersions, $this->permissions),
+			writes: new DraftPromotionWrites(draftVersions: $this->draftVersions, auditTrails: $this->auditTrails, objects: $this->objects, db: $this->db),
+			groups: $this->groups
 		);
 
 		$this->object = new ObjectEntity();
@@ -253,6 +253,15 @@ final class DraftPromoterTest extends TestCase {
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'kees');
+	}
+
+	public function testWithoutACallerNothingIsPromotedNorIsTheBaseRebuilt(): void {
+		$this->objects->expects(self::never())->method('saveObject');
+		$this->auditTrails->expects(self::never())->method('revertObjectWith');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Promoting a draft needs the right to change this object.');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: null, force: true);
 	}
 
 	public function testANonAdministratorMayNotForce(): void {

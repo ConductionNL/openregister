@@ -30,6 +30,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * @covers \OCA\OpenRegister\Command\CredentialSharesToGrantsCommand
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Command\CredentialSharesRun
  */
 class CredentialSharesToGrantsCommandFailuresTest extends TestCase {
 

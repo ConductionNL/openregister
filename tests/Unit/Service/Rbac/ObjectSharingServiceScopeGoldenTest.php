@@ -62,6 +62,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses \OCA\OpenRegister\Service\Rbac\ScopeChange
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

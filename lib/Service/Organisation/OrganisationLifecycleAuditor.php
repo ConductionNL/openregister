@@ -34,6 +34,8 @@ namespace OCA\OpenRegister\Service\Organisation;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\IUserSession;
@@ -166,12 +168,13 @@ class OrganisationLifecycleAuditor implements OrganisationEditAuditorInterface {
 
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: $change->action,
-			user: $actor['id'],
-			userName: $actor['name'],
-			changed: $change->changed,
-			created: new DateTimeImmutable(),
-			objectUuid: $organisation->getUuid(),
+			change: new AuditChange(
+				action: $change->action,
+				changed: $change->changed,
+				created: new DateTimeImmutable(),
+				objectUuid: $organisation->getUuid(),
+			),
+			actor: new AuditActor(user: $actor['id'], userName: $actor['name']),
 		);
 	}//end entryFor()
 
@@ -203,8 +206,8 @@ class OrganisationLifecycleAuditor implements OrganisationEditAuditorInterface {
 			context: [
 				'file'      => __FILE__,
 				'line'      => __LINE__,
-				'action'    => $entry->action,
-				'uuid'      => $entry->objectUuid,
+				'action'    => $entry->change->action,
+				'uuid'      => $entry->change->objectUuid,
 				'exception' => $error->getMessage(),
 			]
 		);

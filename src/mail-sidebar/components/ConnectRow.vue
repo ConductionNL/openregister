@@ -87,6 +87,14 @@ export const SEARCH_DELAY = 300
 /** The shortest typed term that searches on its own. */
 export const MIN_TERM = 2
 
+/** The method that handles each key the field reacts to. */
+const KEY_METHODS = new Map([
+	['ArrowDown', 'onArrow'],
+	['ArrowUp', 'onArrow'],
+	['Enter', 'onEnter'],
+	['Escape', 'onEscape'],
+])
+
 let rows = 0
 
 export default {
@@ -182,29 +190,48 @@ export default {
 		 * @param {KeyboardEvent} event The key.
 		 */
 		onKeydown(event) {
-			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-				if (this.flat.length === 0) return
-				event.preventDefault()
-				this.closed = false
-				const step = event.key === 'ArrowDown' ? 1 : -1
-				this.activeIndex = (this.activeIndex + step + this.flat.length) % this.flat.length
+			const method = KEY_METHODS.get(event.key)
+			if (method) this[method](event)
+		},
+
+		/**
+		 * Down and Up: move the active match, wrapping across the groups.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onArrow(event) {
+			if (this.flat.length === 0) return
+			event.preventDefault()
+			this.closed = false
+			const step = event.key === 'ArrowDown' ? 1 : -1
+			this.activeIndex = (this.activeIndex + step + this.flat.length) % this.flat.length
+		},
+
+		/**
+		 * Enter: connect the active match, or else search now.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onEnter(event) {
+			event.preventDefault()
+			const active = this.open ? this.flat[this.activeIndex] : null
+			if (active) {
+				this.pick(active.entry)
 				return
 			}
-			if (event.key === 'Enter') {
-				event.preventDefault()
-				const active = this.open ? this.flat[this.activeIndex] : null
-				if (active) {
-					this.pick(active.entry)
-					return
-				}
-				this.searchNow()
-				return
-			}
-			if (event.key === 'Escape' && this.open) {
-				event.stopPropagation()
-				this.closed = true
-				this.activeIndex = -1
-			}
+			this.searchNow()
+		},
+
+		/**
+		 * Esc: close the open matches and keep the words.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onEscape(event) {
+			if (!this.open) return
+			event.stopPropagation()
+			this.closed = true
+			this.activeIndex = -1
 		},
 
 		/**

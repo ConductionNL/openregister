@@ -22,6 +22,13 @@ describe('recordAddress', () => {
 		expect(recordAddress({ uuid: 'o2', register: 'r', schema: 's' })).toEqual({ register: 'r', schema: 's', id: 'o2' })
 	})
 
+	it('prefers the record id to its uuid, and lets a null in @self fall through to the record', () => {
+		expect(recordAddress({ id: 'o3', uuid: 'u3', register: 'r', schema: 's' })).toEqual({ register: 'r', schema: 's', id: 'o3' })
+		expect(recordAddress({ '@self': { id: null, register: null, schema: 's' }, id: 'o4', register: 'r' })).toEqual({ register: 'r', schema: 's', id: 'o4' })
+		expect(recordAddress({ '@self': { id: 'o5', register: 'r', schema: { id: 2 } } })).toBeNull()
+		expect(recordAddress({ register: 'r', schema: 's' })).toBeNull()
+	})
+
 	it('has none without a record, a part, or with an expanded register', () => {
 		expect(recordAddress(null)).toBeNull()
 		expect(recordAddress({ '@self': { id: 'o1', register: 'r' } })).toBeNull()

@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Contracts\McpEndpoint;
+use OCA\OpenRegister\Kernel\Contracts\McpToolCall;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
@@ -83,11 +85,7 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * Call one tool; see the interface for the contract.
 	 *
-	 * @param string               $serverUrl    The MCP endpoint.
-	 * @param string               $toolName     The tool to call.
-	 * @param array<string, mixed> $arguments    The tool's arguments.
-	 * @param string|null          $credentialId The credential, or null for none.
-	 * @param string|null          $actingUserId The user the credential resolves as without a session.
+	 * @param McpToolCall $call The server, the credential, the tool and its arguments.
 	 *
 	 * @return array{content: list<mixed>, structuredContent: mixed, isError: bool} The tool's result.
 	 *
@@ -95,42 +93,23 @@ final class McpToolClient implements McpToolCallerInterface {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
-	public function callTool(
-		string $serverUrl,
-		string $toolName,
-		array $arguments,
-		?string $credentialId=null,
-		?string $actingUserId=null,
-	): array {
-		$this->assertServerUrl(serverUrl: $serverUrl);
-		$post = $this->transport(serverUrl: $serverUrl, credentialId: $credentialId, actingUserId: $actingUserId);
+	public function callTool(McpToolCall $call): array {
+		$this->assertServerUrl(serverUrl: $call->endpoint->url);
+		$post = $this->transport(endpoint: $call->endpoint);
 
-		$session     = [];
-		$initialized = $post(
-			$this->message(id: 1, method: 'initialize', params: [
-				'protocolVersion' => self::PROTOCOL_VERSION,
-				'capabilities' => new stdClass(),
-				'clientInfo' => ['name' => self::APP_ID, 'version' => '1'],
-			]),
-			$session
-		);
+		$initialized = $post(new McpPost(message: $this->initializeMessage()));
 		$this->resultOf(answer: $initialized, id: 1);
 
+		$session   = [];
 		$sessionId = $this->header(headers: $initialized['headers'], name: 'Mcp-Session-Id');
 		if ($sessionId !== '') {
 			$session['Mcp-Session-Id'] = $sessionId;
 		}
 
 		$session['MCP-Protocol-Version'] = self::PROTOCOL_VERSION;
-		$post(['jsonrpc' => '2.0', 'method' => 'notifications/initialized'], $session);
+		$post(new McpPost(message: ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'], headers: $session));
 
-		$called = $post(
-			$this->message(id: 2, method: 'tools/call', params: [
-				'name' => $toolName,
-				'arguments' => $this->argumentsObject(arguments: $arguments),
-			]),
-			$session
-		);
+		$called = $post(new McpPost(message: $this->toolsCallMessage(call: $call), headers: $session));
 
 		return $this->toolResult(result: $this->resultOf(answer: $called, id: 2));
 	}//end callTool()
@@ -170,39 +149,35 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * The post function for this call: direct, direct with a bearer secret, or through the broker.
 	 *
-	 * @param string      $serverUrl    The MCP endpoint.
-	 * @param string|null $credentialId The credential, or null.
-	 * @param string|null $actingUserId The user the credential resolves as.
+	 * @param McpEndpoint $endpoint The MCP endpoint, the credential or null, and the user the credential resolves as.
 	 *
-	 * @return callable(array<string, mixed>, array<string, string>): array{status: int, headers: array<string, mixed>, body: string}
+	 * @return callable(McpPost): array{status: int, headers: array<string, mixed>, body: string}
 	 *
 	 * @throws McpToolCallRefused When the broker refuses the credential.
 	 */
-	private function transport(string $serverUrl, ?string $credentialId, ?string $actingUserId): callable {
-		$credentialId = trim((string)$credentialId);
+	private function transport(McpEndpoint $endpoint): callable {
+		$serverUrl    = $endpoint->url;
+		$credentialId = trim((string)$endpoint->credentialId);
 		if ($credentialId === '') {
-			return fn (array $message, array $headers): array => $this->postDirect(url: $serverUrl, message: $message, headers: $headers);
+			return fn (McpPost $post): array => $this->postDirect(url: $serverUrl, post: $post);
 		}
 
 		try {
-			$secret = $this->broker->resolveInjectable(credentialId: $credentialId, appId: self::APP_ID, actingUserId: $actingUserId);
+			$secret = $this->broker->resolveInjectable(credentialId: $credentialId, appId: self::APP_ID, actingUserId: $endpoint->actingUserId);
 		} catch (CredentialAccessDeniedException) {
 			throw new McpToolCallRefused(message: 'The credential for the MCP server may not be used by this flow.');
 		}
 
 		if ($secret !== null) {
 			$auth = ['Authorization' => 'Bearer '.$secret];
-			return fn (array $message, array $headers): array => $this->postDirect(url: $serverUrl, message: $message, headers: [...$headers, ...$auth]);
+			return fn (McpPost $post): array => $this->postDirect(
+				url: $serverUrl,
+				post: new McpPost(message: $post->message, headers: [...$post->headers, ...$auth])
+			);
 		}
 
-		$path = $this->pathOf(serverUrl: $serverUrl);
-		return fn (array $message, array $headers): array => $this->postBrokered(
-			credentialId: $credentialId,
-			path: $path,
-			message: $message,
-			headers: $headers,
-			actingUserId: $actingUserId
-		);
+		$brokered = new McpEndpoint(url: $serverUrl, credentialId: $credentialId, actingUserId: $endpoint->actingUserId);
+		return fn (McpPost $post): array => $this->postBrokered(endpoint: $brokered, post: $post);
 	}//end transport()
 
 	/**
@@ -229,19 +204,18 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * Post one message straight to the server.
 	 *
-	 * @param string                $url     The MCP endpoint.
-	 * @param array<string, mixed>  $message The JSON-RPC message.
-	 * @param array<string, string> $headers The session headers.
+	 * @param string  $url  The MCP endpoint.
+	 * @param McpPost $post The JSON-RPC message and the session headers.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The answer.
 	 *
 	 * @throws McpToolCallRefused When the server cannot be reached or answers with an HTTP error.
 	 */
-	private function postDirect(string $url, array $message, array $headers): array {
+	private function postDirect(string $url, McpPost $post): array {
 		try {
 			$response = $this->clients->newClient()->post($url, [
-				'body' => json_encode($message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-				'headers' => [...$this->baseHeaders(), ...$headers],
+				'body' => json_encode($post->message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+				'headers' => [...$this->baseHeaders(), ...$post->headers],
 				'timeout' => self::TIMEOUT_SECONDS,
 				'http_errors' => false,
 			]);
@@ -264,26 +238,24 @@ final class McpToolClient implements McpToolCallerInterface {
 	/**
 	 * Post one message through the broker's constrained proxy.
 	 *
-	 * @param string                $credentialId The host-locked credential.
-	 * @param string                $path         The provider-relative path.
-	 * @param array<string, mixed>  $message      The JSON-RPC message.
-	 * @param array<string, string> $headers      The session headers.
-	 * @param string|null           $actingUserId The user the credential resolves as.
+	 * @param McpEndpoint $endpoint The MCP endpoint (only its path reaches the broker), the host-locked credential and
+	 *                              the user it resolves as.
+	 * @param McpPost     $post     The JSON-RPC message and the session headers.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The answer.
 	 *
 	 * @throws McpToolCallRefused When the broker refuses or the server cannot be reached.
 	 */
-	private function postBrokered(string $credentialId, string $path, array $message, array $headers, ?string $actingUserId): array {
+	private function postBrokered(McpEndpoint $endpoint, McpPost $post): array {
 		try {
 			$answer = $this->broker->request(
-				credentialId: $credentialId,
+				credentialId: (string)$endpoint->credentialId,
 				appId: self::APP_ID,
 				method: 'POST',
-				path: $path,
-				headers: [...$this->baseHeaders(), ...$headers],
-				body: json_encode($message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
-				actingUserId: $actingUserId
+				path: $this->pathOf(serverUrl: $endpoint->url),
+				headers: [...$this->baseHeaders(), ...$post->headers],
+				body: json_encode($post->message, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+				actingUserId: $endpoint->actingUserId
 			);
 		} catch (CredentialAccessDeniedException) {
 			throw new McpToolCallRefused(message: 'The credential for the MCP server may not be used by this flow.');
@@ -324,17 +296,41 @@ final class McpToolClient implements McpToolCallerInterface {
 	}//end checked()
 
 	/**
-	 * A JSON-RPC request.
-	 *
-	 * @param int                  $id     The request id.
-	 * @param string               $method The method.
-	 * @param array<string, mixed> $params The params.
+	 * The JSON-RPC `initialize` request (id 1).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function message(int $id, string $method, array $params): array {
-		return ['jsonrpc' => '2.0', 'id' => $id, 'method' => $method, 'params' => $params];
-	}//end message()
+	private function initializeMessage(): array {
+		return [
+			'jsonrpc' => '2.0',
+			'id' => 1,
+			'method' => 'initialize',
+			'params' => [
+				'protocolVersion' => self::PROTOCOL_VERSION,
+				'capabilities' => new stdClass(),
+				'clientInfo' => ['name' => self::APP_ID, 'version' => '1'],
+			],
+		];
+	}//end initializeMessage()
+
+	/**
+	 * The JSON-RPC `tools/call` request (id 2).
+	 *
+	 * @param McpToolCall $call The tool and its arguments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function toolsCallMessage(McpToolCall $call): array {
+		return [
+			'jsonrpc' => '2.0',
+			'id' => 2,
+			'method' => 'tools/call',
+			'params' => [
+				'name' => $call->toolName,
+				'arguments' => $this->argumentsObject(arguments: $call->arguments),
+			],
+		];
+	}//end toolsCallMessage()
 
 	/**
 	 * A header's first value, matched without regard to case.

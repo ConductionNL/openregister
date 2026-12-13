@@ -256,7 +256,6 @@ OpenRegister MUST ship with pre-configured n8n workflow templates in `lib/Settin
 - **AND** `DeployedWorkflow` records MUST be created for version tracking with SHA-256 hash comparison
 
 #### Scenario: Re-import detects unchanged templates
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a workflow template was previously imported with a known `sourceHash`
 - **WHEN** the same template file is re-imported
 - **THEN** the import MUST compare SHA-256 hashes and skip re-deployment for unchanged workflows
@@ -347,7 +346,7 @@ All hook executions and their outcomes MUST be traceable for compliance, debuggi
 - **AND** the payload MUST be included in the log context for debugging
 
 #### Scenario: Workflow actor is recorded in object audit trail
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs an external n8n instance calling the API with service-account credentials
 - **GIVEN** a workflow modifies an object via the OpenRegister API (n8n HTTP node calling the API)
 - **WHEN** the workflow uses service account credentials for the API call
 - **THEN** the audit trail entry for the object update MUST indicate the workflow/service account as the actor
@@ -372,7 +371,7 @@ The system MUST support multi-step approval workflows where objects require sign
 - **AND** the rejection reason MUST be stored on the object for audit purposes
 
 #### Scenario: Approval chain with parallel approvers
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the approval chain runs in an external n8n workflow; OpenRegister only receives its writes
 - **GIVEN** a workflow requiring approval from both `juridisch` AND `financieel` before final approval
 - **WHEN** both approvers have approved
 - **THEN** the workflow MUST advance the object to the next status only when all required approvals are received
@@ -464,7 +463,6 @@ Administrators MUST be able to configure event-workflow connections without codi
 - **AND** an "Add hook" form MUST allow selecting: event type (creating/updating/deleting/created/updated/deleted), engine (from registered engines), workflowId (from engine's workflow list), mode (sync/async), order, timeout, onFailure/onTimeout/onEngineDown modes, and optional filterCondition
 
 #### Scenario: View workflow engine health in UI
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the admin navigates to the workflow engines settings page
 - **WHEN** engines are listed via `GET /api/engines/`
 - **THEN** each engine MUST display its name, type, enabled status, health status, and last health check timestamp

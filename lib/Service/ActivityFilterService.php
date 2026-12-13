@@ -40,6 +40,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 
 /**
  * Filtered + paginated read access to NC Activity entries linked to an

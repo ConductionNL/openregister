@@ -57,6 +57,7 @@ use OCA\OpenRegister\Service\OrganisationContext;
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)     Complex business logic requires multiple conditional paths
  * @SuppressWarnings(PHPMD.NPathComplexity)          Query operations have inherently complex execution paths
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)    Query methods handle complex operations that benefit from cohesion
+ * @SuppressWarnings(PHPMD.TooManyMethods)          Each step of one paginated search is its own small private method.
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class QueryHandler implements QueryHandlerInterface {
@@ -411,15 +412,29 @@ class QueryHandler implements QueryHandlerInterface {
 			_multitenancy: $_multitenancy,
 			selection: $options->selection
 		);
+		return self::withRequestEcho(
+			result: $result,
+			echo: ['query' => $query, 'rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
+		);
+	}//end searchObjectsPaginated()
+
+	/**
+	 * Echo the request into the response's `@self`, after the source of the result.
+	 *
+	 * @param array                $result The paginated result.
+	 * @param array<string, mixed> $echo   The query, rbac, multi and deleted switches, in that order.
+	 *
+	 * @return array The result.
+	 */
+	private static function withRequestEcho(array $result, array $echo): array {
 		// Use source from result if available (e.g., magic_mapper for multi-schema), otherwise default to database.
 		$result['@self']['source'] = $result['@self']['source'] ?? 'database';
-		$result['@self']['query'] = $query;
-		$result['@self']['rbac'] = $_rbac;
-		$result['@self']['multi'] = $_multitenancy;
-		$result['@self']['deleted'] = $options->deleted;
+		foreach ($echo as $key => $value) {
+			$result['@self'][$key] = $value;
+		}
 
 		return $result;
-	}//end searchObjectsPaginated()
+	}//end withRequestEcho()
 
 	/**
 	 * Database-based paginated search (extracted from main method).
@@ -461,18 +476,13 @@ class QueryHandler implements QueryHandlerInterface {
 
 		$run->scope      = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy, 'ids' => $selection->ids, 'uses' => $selection->uses] + $window;
 		$run->countQuery = $queries['count'];
-		if ($expansion !== null && $expansion->changed() === true) {
-			// The chunk arm searches what the metadata arm searches (#4038).
-			$run->termGroups = $expansion->groups();
-		}
+		$run->termGroups = self::chunkTermGroups(expansion: $expansion);
 
 		$this->narrowByHistory(run: $run, predicate: $historyPredicate);
 
-		$searchResult = $this->searchDatabase(run: $run, searchQuery: $queries['search']);
-		$searchResult = $this->widenWithContentMatches(run: $run, searchResult: $searchResult);
-		$results      = $this->renderListRows(run: $run, searchResult: $searchResult);
+		$searchResult = $this->searchedPage(run: $run, searchQuery: $queries['search']);
 
-		$paginatedResults = $paging->response(searchResult: (['results' => $results] + $searchResult), window: $window);
+		$paginatedResults = $paging->response(searchResult: $searchResult, window: $window);
 		$paginatedResults['@self'] += $reports->historyReport(historyPredicate: $historyPredicate);
 		$paginatedResults['@self'] += $reports->searchReports(query: $query, expansion: $expansion);
 		$paginatedResults['@self'] += $reports->requestedRegistersAndSchemas(query: $query, searchResult: $searchResult);
@@ -485,6 +495,37 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $paginatedResults;
 	}//end searchObjectsPaginatedDatabase()
+
+	/**
+	 * The term groups the chunk arm searches: the expanded term's, so it searches
+	 * what the metadata arm searches (#4038), or none when nothing was expanded.
+	 *
+	 * @param \OCA\OpenRegister\Service\Search\DictionaryExpansion|null $expansion The expansion of `_search`, if any.
+	 *
+	 * @return array The term groups, empty when the term was not expanded.
+	 */
+	private static function chunkTermGroups(?\OCA\OpenRegister\Service\Search\DictionaryExpansion $expansion): array {
+		if ($expansion !== null && $expansion->changed() === true) {
+			return $expansion->groups();
+		}
+
+		return [];
+	}//end chunkTermGroups()
+
+	/**
+	 * Search the database, widen with content matches and render the rows.
+	 *
+	 * @param SearchPageRun $run         The search: its query, scope and metrics.
+	 * @param array         $searchQuery The query the metadata arm searches.
+	 *
+	 * @return array The mapper's search result with `results` rendered.
+	 */
+	private function searchedPage(SearchPageRun $run, array $searchQuery): array {
+		$searchResult = $this->searchDatabase(run: $run, searchQuery: $searchQuery);
+		$searchResult = $this->widenWithContentMatches(run: $run, searchResult: $searchResult);
+
+		return ['results' => $this->renderListRows(run: $run, searchResult: $searchResult)] + $searchResult;
+	}//end searchedPage()
 
 	/**
 	 * An empty collector for the timings of one search, keyed by step.
@@ -557,19 +598,10 @@ class QueryHandler implements QueryHandlerInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
 	private function searchDatabase(SearchPageRun $run, array $searchQuery): array {
-		$scope        = $run->scope;
 		$searchStart  = microtime(true);
 		$searchResult = self::NO_SEARCH_RESULT;
-		if ($scope['narrowedToNothing'] === false) {
-			$searchResult = $this->objectMapper->searchObjectsPaginated(
-				searchQuery: $searchQuery,
-				countQuery: $run->countQuery,
-				_activeOrgUuid: $scope['activeOrgUuid'],
-				_rbac: $scope['rbac'],
-				_multitenancy: $scope['multitenancy'],
-				ids: $scope['ids'],
-				uses: $scope['uses']
-			);
+		if ($run->scope['narrowedToNothing'] === false) {
+			$searchResult = $this->mapperPage(run: $run, searchQuery: $searchQuery);
 		}
 
 		$run->metrics['search'] = round((microtime(true) - $searchStart) * 1000, 2);
@@ -577,6 +609,27 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $searchResult;
 	}//end searchDatabase()
+
+	/**
+	 * The mapper's combined search and count within the run's scope.
+	 *
+	 * @param SearchPageRun $run         The search: its scope and count query
+	 * @param array         $searchQuery The page query
+	 *
+	 * @return array The mapper's search result
+	 */
+	private function mapperPage(SearchPageRun $run, array $searchQuery): array {
+		$scope = $run->scope;
+		return $this->objectMapper->searchObjectsPaginated(
+			searchQuery: $searchQuery,
+			countQuery: $run->countQuery,
+			_activeOrgUuid: $scope['activeOrgUuid'],
+			_rbac: $scope['rbac'],
+			_multitenancy: $scope['multitenancy'],
+			ids: $scope['ids'],
+			uses: $scope['uses']
+		);
+	}//end mapperPage()
 
 	/**
 	 * Copy the timings a mapper reports into the metrics.
@@ -608,34 +661,14 @@ class QueryHandler implements QueryHandlerInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
 	private function widenWithContentMatches(SearchPageRun $run, array $searchResult): array {
-		$query = $run->query;
-		$scope = $run->scope;
-		if (filter_var($query['_content_search'] ?? false, FILTER_VALIDATE_BOOLEAN) === false) {
+		if (filter_var($run->query['_content_search'] ?? false, FILTER_VALIDATE_BOOLEAN) === false) {
 			return $searchResult;
 		}
 
-		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
-			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
-			$query['_search'] = $run->countQuery['_search'];
-		}
-
 		$contentSearchStart = microtime(true);
-		$page               = new MetadataArmPage(
-			results: $searchResult['results'],
-			total: $searchResult['total'],
-			limit: $scope['limit'],
-			offset: $scope['offset']
-		);
 		$augmented          = $this->contentSearchHandler->widen(
-			widening: new ContentSearchWidening(
-				query: $query,
-				page: $page,
-				activeOrgUuid: $scope['activeOrgUuid'],
-				ids: self::widenedIds(scope: $scope),
-				termGroups: $run->termGroups
-			),
-			_rbac: $scope['rbac'],
-			_multitenancy: $scope['multitenancy']
+			widening: self::contentWidening(run: $run, searchResult: $searchResult),
+			guards: new ContentSearchGuards(rbac: $run->scope['rbac'], multitenancy: $run->scope['multitenancy'])
 		);
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
@@ -644,6 +677,47 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $searchResult;
 	}//end widenWithContentMatches()
+
+	/**
+	 * What the chunk arm widens: the metadata arm's page, scope and searched term.
+	 *
+	 * @param SearchPageRun $run          The search: its query, its scope with the pagination window, and its term groups
+	 * @param array         $searchResult The mapper's search result
+	 *
+	 * @return ContentSearchWidening The widening request.
+	 */
+	private static function contentWidening(SearchPageRun $run, array $searchResult): ContentSearchWidening {
+		$scope = $run->scope;
+		return new ContentSearchWidening(
+			query: self::wideningQuery(run: $run),
+			page: new MetadataArmPage(
+				results: $searchResult['results'],
+				total: $searchResult['total'],
+				limit: $scope['limit'],
+				offset: $scope['offset']
+			),
+			activeOrgUuid: $scope['activeOrgUuid'],
+			ids: self::widenedIds(scope: $scope),
+			termGroups: $run->termGroups
+		);
+	}//end contentWidening()
+
+	/**
+	 * The query the chunk arm widens with: the metadata arm's searched term when it was expanded.
+	 *
+	 * @param SearchPageRun $run The search: its query, count query and term groups
+	 *
+	 * @return array
+	 */
+	private static function wideningQuery(SearchPageRun $run): array {
+		$query = $run->query;
+		if ($run->termGroups !== [] && isset($run->countQuery['_search']) === true) {
+			// The overlap probe asks the metadata arm what it searched: the expanded term (#4038).
+			$query['_search'] = $run->countQuery['_search'];
+		}
+
+		return $query;
+	}//end wideningQuery()
 
 	/**
 	 * The id restriction the chunk arm keeps to: the metadata arm's, or none.
@@ -686,25 +760,38 @@ class QueryHandler implements QueryHandlerInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
 	 */
 	private function renderListRows(SearchPageRun $run, array $searchResult): mixed {
-		$query         = $run->query;
-		$scope         = $run->scope;
-		$results       = $searchResult['results'];
-		$extend        = self::rowExtend(query: $query);
-		$renderNeed    = new SearchRenderNeed();
-		$needsRender   = $renderNeed->asked(query: $query, extend: $extend) || $renderNeed->declaredBy(schemas: ($searchResult['schemas'] ?? []));
+		$results = $searchResult['results'];
 		if (is_array($results) === false) {
 			return $results;
 		}
 
-		if ($needsRender === false) {
+		$renderNeed = new SearchRenderNeed();
+		$extend     = self::rowExtend(query: $run->query);
+		if ($renderNeed->asked(query: $run->query, extend: $extend) === false
+			&& $renderNeed->declaredBy(schemas: ($searchResult['schemas'] ?? [])) === false
+		) {
 			$this->prepareCheapRows(run: $run, results: $results);
 			return $results;
 		}
 
+		return $this->renderRows(run: $run, results: $results);
+	}//end renderListRows()
+
+	/**
+	 * Render the rows through renderEntities(), timed.
+	 *
+	 * @param SearchPageRun $run     The search: its query, scope and timings
+	 * @param array         $results The rows
+	 *
+	 * @return mixed The rendered rows
+	 */
+	private function renderRows(SearchPageRun $run, array $results): mixed {
+		$query       = $run->query;
+		$scope       = $run->scope;
 		$renderStart = microtime(true);
 		$results     = $this->renderHandler->renderEntities(
 			entities: $results,
-			_extend: $extend,
+			_extend: self::rowExtend(query: $query),
 			_filter: $query['_filter'] ?? null,
 			_fields: $query['_fields'] ?? null,
 			_unset: $query['_unset'] ?? null,
@@ -714,7 +801,7 @@ class QueryHandler implements QueryHandlerInterface {
 		$run->metrics['render'] = round((microtime(true) - $renderStart) * 1000, 2);
 
 		return $results;
-	}//end renderListRows()
+	}//end renderRows()
 
 	/**
 	 * The `_extend` list for the rows, without the schema and register the response carries itself.
@@ -785,17 +872,7 @@ class QueryHandler implements QueryHandlerInterface {
 		// handed; the posture is this search's arguments, never a query key.
 		$countQuery = array_merge($run->countQuery, ['_rbac' => $run->scope['rbac'], '_multitenancy' => $run->scope['multitenancy']]);
 		if (empty($query['_facets']) === false) {
-			$response['facets'] = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
-			// A `_content_search` hit only in attachment text is not in the
-			// metadata arm the facets above describe; count those owners too.
-			// The two sets are disjoint, so their buckets add up (#4039).
-			$sum = new FacetBucketSum();
-			foreach ($run->chunkArmGroups as $group) {
-				$response['facets'] = $sum->sum(
-					facets: $response['facets'],
-					more: $this->facetResults(countQuery: $this->contentSearchHandler->chunkArmFacetQuery(countQuery: $countQuery, group: $group), metrics: $run->metrics)
-				);
-			}
+			$response['facets'] = $this->facetsWithChunkArm(run: $run, countQuery: $countQuery);
 		}
 
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {
@@ -806,6 +883,28 @@ class QueryHandler implements QueryHandlerInterface {
 
 		return $response;
 	}//end withFacets()
+
+	/**
+	 * The facets of the metadata arm plus those of the owners found only in attachment text.
+	 *
+	 * @param SearchPageRun $run        The search: its chunk arm groups and timings
+	 * @param array         $countQuery The query without paging, with the access posture
+	 *
+	 * @return array
+	 */
+	private function facetsWithChunkArm(SearchPageRun $run, array $countQuery): array {
+		$facets = $this->facetResults(countQuery: $countQuery, metrics: $run->metrics);
+		// A `_content_search` hit only in attachment text is not in the
+		// metadata arm the facets above describe; count those owners too.
+		// The two sets are disjoint, so their buckets add up (#4039).
+		$sum = new FacetBucketSum();
+		foreach ($run->chunkArmGroups as $group) {
+			$chunkQuery = $this->contentSearchHandler->chunkArmFacetQuery(countQuery: $countQuery, group: $group);
+			$facets     = $sum->sum(facets: $facets, more: $this->facetResults(countQuery: $chunkQuery, metrics: $run->metrics));
+		}
+
+		return $facets;
+	}//end facetsWithChunkArm()
 
 	/**
 	 * The facets of a search, timed.

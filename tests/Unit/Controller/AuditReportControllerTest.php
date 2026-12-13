@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\AuditReportController;
+use OCA\OpenRegister\Controller\Support\AuditReportServices;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
@@ -101,10 +102,12 @@ class AuditReportControllerTest extends TestCase {
 			request: $request,
 			userSession: $session,
 			groupManager: $groups,
-			registers: $registers,
-			report: new AuditReport(trail: $trail, objects: $this->createMock(ObjectOperationsInterface::class)),
-			file: new AuditReportFile(),
-			logger: new NullLogger()
+			services: new AuditReportServices(
+				registers: $registers,
+				report: new AuditReport(trail: $trail, objects: $this->createMock(ObjectOperationsInterface::class)),
+				file: new AuditReportFile(),
+				logger: new NullLogger()
+			)
 		);
 	}
 

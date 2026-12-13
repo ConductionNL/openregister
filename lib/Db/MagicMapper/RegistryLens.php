@@ -86,6 +86,11 @@ final class RegistryLens {
 	private const KEYS = ['state', 'updatedBefore'];
 
 	/**
+	 * The refusal of an `updatedBefore` value that is no date.
+	 */
+	private const MOMENT_REFUSAL = "'_registry[updatedBefore]' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.";
+
+	/**
 	 * The lens a query carries, or null when it carries none.
 	 *
 	 * @param array<string, mixed> $query The request query.
@@ -102,17 +107,7 @@ final class RegistryLens {
 			return null;
 		}
 
-		$lens = $query[self::KEY];
-		if (is_array($lens) === false || $lens === []) {
-			throw new RegistryLensException(message: "'_registry' takes 'state' and/or 'updatedBefore', as _registry[state]=active.");
-		}
-
-		$unknown = array_diff(array_map('strval', array_keys($lens)), self::KEYS);
-		if ($unknown !== []) {
-			throw new RegistryLensException(
-				message: sprintf("'_registry' does not know '%s'; it takes 'state' and 'updatedBefore'.", implode("', '", $unknown))
-			);
-		}
+		$lens = self::lensOf(value: $query[self::KEY]);
 
 		return [
 			'states' => self::states(value: ($lens['state'] ?? null)),
@@ -133,6 +128,56 @@ final class RegistryLens {
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	public function condition(array $lens, string $outerUuid, callable $bind): string {
+		$where = self::clauses(lens: $lens, bind: $bind);
+		if ($where === []) {
+			return '1 = 1';
+		}
+
+		$exists = 'EXISTS (SELECT 1 FROM ' . self::TABLE . ' ' . self::ALIAS
+			. ' WHERE ' . self::ALIAS . '.object_uuid = ' . $outerUuid . ' AND ' . implode(' AND ', $where) . ')';
+
+		// An object without a row is in state `none` and has never been updated.
+		if (self::includesUnsubscribed(lens: $lens) === true) {
+			$none = 'NOT EXISTS (SELECT 1 FROM ' . self::TABLE . ' ' . self::ALIAS . 'n WHERE ' . self::ALIAS . 'n.object_uuid = ' . $outerUuid . ')';
+			return '(' . $exists . ' OR ' . $none . ')';
+		}
+
+		return $exists;
+	}//end condition()
+
+	/**
+	 * The lens value, checked to be a non-empty map of known keys.
+	 *
+	 * @param mixed $value The `_registry` value.
+	 *
+	 * @return array<mixed> The lens.
+	 *
+	 * @throws RegistryLensException When the lens is no map or names an unknown key.
+	 */
+	private static function lensOf(mixed $value): array {
+		if (is_array($value) === false || $value === []) {
+			throw new RegistryLensException(message: "'_registry' takes 'state' and/or 'updatedBefore', as _registry[state]=active.");
+		}
+
+		$unknown = array_diff(array_map('strval', array_keys($value)), self::KEYS);
+		if ($unknown !== []) {
+			throw new RegistryLensException(
+				message: sprintf("'_registry' does not know '%s'; it takes 'state' and 'updatedBefore'.", implode("', '", $unknown))
+			);
+		}
+
+		return $value;
+	}//end lensOf()
+
+	/**
+	 * The conditions on the subscription row a parsed lens asks for.
+	 *
+	 * @param array{states: list<string>|null, updatedBefore: string|null} $lens The parsed lens.
+	 * @param callable(mixed, bool): string                                  $bind Binds a value and returns its placeholder.
+	 *
+	 * @return list<string> The conditions, empty when the lens asks for nothing.
+	 */
+	private static function clauses(array $lens, callable $bind): array {
 		$where = [];
 		if ($lens['states'] !== null) {
 			$where[] = self::ALIAS . '.state IN (' . $bind($lens['states'], true) . ')';
@@ -142,21 +187,19 @@ final class RegistryLens {
 			$where[] = '(' . self::ALIAS . '.last_update_at IS NULL OR ' . self::ALIAS . '.last_update_at < ' . $bind($lens['updatedBefore'], false) . ')';
 		}
 
-		if ($where === []) {
-			return '1 = 1';
-		}
+		return $where;
+	}//end clauses()
 
-		$exists = 'EXISTS (SELECT 1 FROM ' . self::TABLE . ' ' . self::ALIAS
-			. ' WHERE ' . self::ALIAS . '.object_uuid = ' . $outerUuid . ' AND ' . implode(' AND ', $where) . ')';
-
-		// An object without a row is in state `none` and has never been updated.
-		if ($lens['states'] === null || in_array(RegistrySubscription::STATE_NONE, $lens['states'], true) === true) {
-			$none = 'NOT EXISTS (SELECT 1 FROM ' . self::TABLE . ' ' . self::ALIAS . 'n WHERE ' . self::ALIAS . 'n.object_uuid = ' . $outerUuid . ')';
-			return '(' . $exists . ' OR ' . $none . ')';
-		}
-
-		return $exists;
-	}//end condition()
+	/**
+	 * Whether a parsed lens also matches objects without a subscription row (state `none`).
+	 *
+	 * @param array{states: list<string>|null, updatedBefore: string|null} $lens The parsed lens.
+	 *
+	 * @return bool
+	 */
+	private static function includesUnsubscribed(array $lens): bool {
+		return $lens['states'] === null || in_array(RegistrySubscription::STATE_NONE, $lens['states'], true) === true;
+	}//end includesUnsubscribed()
 
 	/**
 	 * The states asked for, or null when none.
@@ -172,32 +215,57 @@ final class RegistryLens {
 			return null;
 		}
 
-		$values = $value;
-		if (is_string($value) === true) {
-			$values = explode(',', $value);
-		}
-
-		if (is_array($values) === false) {
-			throw new RegistryLensException(message: "'_registry[state]' takes a state or a list of states.");
-		}
-
 		$states = [];
-		foreach ($values as $state) {
-			if (is_string($state) === true) {
-				$state = strtolower(trim($state));
-			}
-
-			if (in_array($state, self::STATES, true) === false) {
-				throw new RegistryLensException(
-					message: sprintf("'_registry[state]' takes %s.", implode(', ', self::STATES))
-				);
-			}
-
-			$states[] = $state;
+		foreach (self::stateValues(value: $value) as $state) {
+			$states[] = self::knownState(state: $state);
 		}
 
 		return array_values(array_unique($states));
 	}//end states()
+
+	/**
+	 * The `state` value as a list: a comma-separated string is split.
+	 *
+	 * @param mixed $value The `state` value.
+	 *
+	 * @return array<mixed> The values.
+	 *
+	 * @throws RegistryLensException When the value is neither a string nor a list.
+	 */
+	private static function stateValues(mixed $value): array {
+		if (is_string($value) === true) {
+			return explode(',', $value);
+		}
+
+		if (is_array($value) === false) {
+			throw new RegistryLensException(message: "'_registry[state]' takes a state or a list of states.");
+		}
+
+		return $value;
+	}//end stateValues()
+
+	/**
+	 * One state value, trimmed and lower-cased, checked to be a known state.
+	 *
+	 * @param mixed $state The value.
+	 *
+	 * @return string The state.
+	 *
+	 * @throws RegistryLensException When the value is not a known state.
+	 */
+	private static function knownState(mixed $state): string {
+		if (is_string($state) === true) {
+			$state = strtolower(trim($state));
+		}
+
+		if (in_array($state, self::STATES, true) === false) {
+			throw new RegistryLensException(
+				message: sprintf("'_registry[state]' takes %s.", implode(', ', self::STATES))
+			);
+		}
+
+		return $state;
+	}//end knownState()
 
 	/**
 	 * The moment asked for, as a UTC `Y-m-d H:i:s`, or null when none.
@@ -213,17 +281,30 @@ final class RegistryLens {
 			return null;
 		}
 
-		$refusal = "'_registry[updatedBefore]' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.";
-		if (is_string($value) === false || trim($value) === '' || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($value)) !== 1) {
-			throw new RegistryLensException(message: $refusal);
-		}
-
+		$text = self::dateText(value: $value);
 		try {
-			$moment = new DateTimeImmutable(trim($value), new DateTimeZone('UTC'));
+			$moment = new DateTimeImmutable($text, new DateTimeZone('UTC'));
 		} catch (Exception $e) {
-			throw new RegistryLensException(message: $refusal);
+			throw new RegistryLensException(message: self::MOMENT_REFUSAL);
 		}
 
 		return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 	}//end moment()
+
+	/**
+	 * The `updatedBefore` value trimmed, checked to open with a `Y-m-d` date.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The trimmed text.
+	 *
+	 * @throws RegistryLensException When the value is no string opening with a date.
+	 */
+	private static function dateText(mixed $value): string {
+		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($value)) !== 1) {
+			throw new RegistryLensException(message: self::MOMENT_REFUSAL);
+		}
+
+		return trim($value);
+	}//end dateText()
 }//end class
