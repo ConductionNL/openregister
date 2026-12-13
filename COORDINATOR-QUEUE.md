@@ -15521,3 +15521,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:25:10Z pool audit-excl-n2 (cx-6) portaliq#4476 MERGE PLEASE (spec text only, exclude lines only; own merge not attempted, auto mode refused this run's self-merge): 16 scenarios whose only exclusion reason was a node --test file re-opened (school displays, page tree, page designer, link-list index, board columns, install banner) [skip ci]
 - 2026-12-13T13:25:10Z audit-excl-n2 AUDIT portaliq: excluded 629 -> 613, re-opened 16, tests added 0 (portaliq#4476 MERGE PLEASE) [skip ci]
 - 2026-12-13T13:26:04Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T13:26:45Z integriq-d1 HALTED (no WORKER=; no lease held, no unpushed work) [skip ci]
