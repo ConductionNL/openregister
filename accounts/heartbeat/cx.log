@@ -261,7 +261,17 @@
 2026-12-13T16:17:06Z cx-5 end env-demo-single-create-menu workspace-demo#315 MERGE PLEASE (finished)
 2026-12-13T16:17:59Z cx-5 end env-portaliq-nav-access sized, no PR (out of run time)
 2026-12-13T16:18:54Z cx-8 end env-conduction-shell-chrome-theme waiting for the dialog/shell boards
+2026-12-13T16:30:42Z cx-8 end or-d1 #1904 slice openregister#15604 MERGE PLEASE
 2026-12-13T16:20:50Z cx-5 end env-portaliq-nav-access portaliq#4481 MERGE PLEASE (finished)
 2026-12-13T16:21:11Z cx-5 end env-conduction-shell-chrome-theme waiting for the dialog/shell boards
 2026-12-13T16:21:36Z cx-5 end ovf-d1 humaniq ia-navigation lead closed, no PR
 2026-12-13T16:21:58Z cx-5 run end: live-n1 shillinq#3854, integriq-n1 shillinq#3856, perf-dossiq-n1 dossiq#9915, ovf-n1 humaniq#1534, env-demo-single-create-menu workspace-demo#315 (finished), env-portaliq-nav-access portaliq#4481 (finished), env-conduction-shell-chrome-theme waiting, ovf-d1 humaniq lead closed; merge-c skipped (merges refused by auto mode)
+2026-12-13T16:25:51Z cx-1 start
+2026-12-13T16:26:27Z cx-1 end env-thematiq-notifications waiting for design-system#1510
+2026-12-13T16:35:13Z cx-8 end or-d1 #1904 slice openregister#15605 MERGE PLEASE
+2026-12-13T16:31:41Z cx-1 end ovf-d1 shillinq#3860 MERGE PLEASE
+2026-12-13T16:33:11Z cx-2 start
+2026-12-13T16:34:05Z cx-1 end dossiq-n1 overflow shillinq#3860 dashboard
+2026-12-13T16:34:33Z cx-2 end coordinator decisions + merge stall to FOR-RUBEN
+2026-12-13T16:35:33Z cx-2 end env-conduction-signin-theme waiting for design-system#1509
+2026-12-13T16:35:26Z cx-1 end audit-excl-n1 shillinq#3861 merged
