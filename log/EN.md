@@ -1,3 +1,4 @@
 # Lane EN log
 - 2026-12-13T08:23Z coordinator: lane created. Done before it: ws#296 merged (23d2f27c); ministry published (run 49033511490, ws#300 pin + ws#299 screenshots merged); kvk + frankendesk publish runs dispatched from main ~09:00Z (step 1). App PRs merged 12 Dec: launchpad#4303 (7c2eb43c), #4305 (d033cd32), thematiq#3332 (946eb403), dossiq#9778 (550f202f), openregister#15399 (7a43cf1f), buildiq#2390 (48b2b65e).
 - 2026-12-13T08:25Z step 1: kvk + frankendesk publish runs 49086759125, 49086762045 (dispatched 08:23Z from main) still in progress (build stage); waiting on run 49086759125, 49086762045
+- 2026-12-13T08:46Z step 1 DONE: runs 49086759125 (kvk), 49086762045 (frankendesk) green; start screenshots checked (no error banners, English dates/labels; Dutch job titles left for step 2); merged ws#302 (c1f0ae60), ws#303 (c6f6713c), ws#304 (54ddc6c0), ws#305 (5fea1363).
