@@ -31,3 +31,9 @@
 2026-12-13T12:46:54Z cx-4 start
 2026-12-13T12:47:55Z cx-4 end coordinator MEASURE REQUEST 0fb15836; health lines
 2026-12-13T13:00:42Z cx-4 end merge merged 0; portaliq#4469 needs a composer-capable account
+2026-12-13T12:52:49Z cx-6 start
+2026-12-13T12:53:12Z cx-6 end departed-prs already DONE (queue 09:08Z), marked done
+2026-12-13T12:54:04Z cx-6 end bench DISPATCHED 0fb15836 default+lean (fork push OK now)
+2026-12-13T12:54:02Z cx-5 start
+2026-12-13T12:54:49Z cx-6 end EN waiting on run 49108522229
+2026-12-13T12:55:18Z cx-5 end perf-lean waiting on bench of 0fb15836 (both PRs merged 12:43Z)

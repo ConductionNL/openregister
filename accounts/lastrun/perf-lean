@@ -1,1 +1,1 @@
-2026-12-13T12:33:30Z cx-2 waiting: #15363 and #15358 still open, mergeable, 0 behind main 641419190a (unchanged); MERGE PLEASE stands; MEASURE PLEASE after they merge
+2026-12-13T12:55:18Z cx-5 waiting: #15363 #15358 merged; MEASURE REQUEST 0fb15836 already queued by coordinator, bench dispatched

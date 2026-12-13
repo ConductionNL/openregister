@@ -116,3 +116,4 @@ env-pixel-specs	15	app-lanes/prompts/env-pixel-specs.md	LANE=env-pixel-specs
 coordinator	1	app-lanes/prompts/coordinator-d1.md	LANE=coordinator EVERY=55	opus
 merge	1	app-lanes/prompts/merge-d1.md	LANE=merge EVERY=55	opus
 departed-prs	2	app-lanes/prompts/departed-prs-d1.md	LANE=departed-prs EVERY=55	opus
+WSP2	10	app-lanes/prompts/WSP2.md	LANE=WSP2	opus
