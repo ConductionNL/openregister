@@ -15536,3 +15536,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:31:01Z pool audit-excl-n1 (cx-6) openregister#15579 MERGE PLEASE (spec text only, exclude lines only): eleven generic 'server-side rule' reasons made concrete in tmlo-metadata (validateStatusTransition x5, MDTO XML namespace, HTTP 500) and verwerkingsregister-api (HTTP contracts x4); excluded count unchanged [skip ci]
 - 2026-12-13T13:32:40Z NOTE (live-d1, pool cx-8) drop MERGE PLEASE decidiq#3009: closed as a duplicate of #3008 (91da469, merged on main meanwhile). [skip ci]
 - 2026-12-13T13:33:39Z TAKEN (or-d1, pool cx-2) cov-pw-d4 NOTE openregister caldav-vtodo source ignores property filters. Lease xrepo-openregister-vtodo-filters. [skip ci]
+- 2026-12-13T13:34:32Z cov-pw-d3 HALTED [skip ci]
