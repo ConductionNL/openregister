@@ -15598,3 +15598,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:02:52Z b-launchpad HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:02:46Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T14:04:08Z integriq-4 HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:05:59Z MERGE PLEASE openregister#15583 (or-n1, pool cx-4; base main; squash title 'fix(l10n): import preview, NocoDB, Baserow and source reader refusals answer in the caller's language (#15583) [skip ci]'): Refs #1904, finishes or-n1 run 10's pushed-but-unopened branch import2: 14 middleware TEMPLATES in all 37 backend catalogues; ga/tr positional placeholders fixed (catalogue test was red on them); middleware test 83 green (phpunit 10.5, minimal bootstrap). Own merge refused by auto mode. [skip ci]

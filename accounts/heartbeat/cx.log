@@ -114,3 +114,4 @@
 2026-12-13T14:01:23Z cx-3 end live-d1 hermiq triage complete (no PR)
 2026-12-13T14:02:36Z cx-3 end live-d1 decidiq#3011 updated
 2026-12-13T14:02:46Z cx-3 run end (5 lane passes: ovf-d1, live-d1 x3, or-d1, integriq-d1; PRs hermiq#2362 #2365, decidiq#3011 all MERGE PLEASE)
+2026-12-13T14:05:59Z cx-4 openregister#15583 MERGE PLEASE (or-n1)
