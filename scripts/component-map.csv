@@ -3007,6 +3007,10 @@ Service/Object/ContentSearchHandler.php,267,Service,Service,Service/Object/Conte
 Service/Object/CorrectionService.php,129,Service,Compliance,Compliance/Service/Object/CorrectionService.php,0,,Compliance
 Service/Object/DataManipulationHandler.php,14,Service,Service,Service/Object/DataManipulationHandler.php,0,,Core
 Service/Object/DeleteObject.php,725,Service,Service,Service/Object/DeleteObject.php,0,,Core
+Service/Object/DeletionStore.php,,Service,,,,,Core
+Service/Object/DeletionRecording.php,,Service,,,,,Core
+Service/Object/DeletionChecks.php,,Service,,,,,Core
+Service/Object/DeletionDelegates.php,,Service,,,,,Core
 Service/Object/DeletionGraph/DeletionGraphNode.php,13,Service,Service,Service/Object/DeletionGraph/DeletionGraphNode.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphStep.php,17,Service,Service,Service/Object/DeletionGraph/DeletionGraphStep.php,0,,Core
 Service/Object/DeletionGraph/DeletionGraphWalk.php,42,Service,Service,Service/Object/DeletionGraph/DeletionGraphWalk.php,0,,Core
@@ -4709,8 +4713,11 @@ Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
+Service/File/TiffBytes.php,,Service,,,,,Core
 Service/File/TiffCodec.php,,Service,,,,,Core
 Service/File/TiffLzwDecoder.php,,Service,,,,,Core
+Service/File/TiffPageRows.php,,Service,,,,,Core
+Service/File/TiffPageShape.php,,Service,,,,,Core
 AppHost/Controller/GenericReadinessController.php,,AppHost,,,,,Integrations
 Service/Reference/ReferenceCardDeclaration.php,,Service,,,,,Core
 Service/Task/TaskVerbList.php,152,Service,Work,Work/Service/Task/TaskVerbList.php,0,,Processes
@@ -4867,6 +4874,9 @@ Migration/Version1Date20261114100018.php,88,Migration,,,,,Platform
 Service/File/DocumentStoreMoveGuard.php,132,Service,Service,Service/File/DocumentStoreMoveGuard.php,0,,Kernel
 Service/File/DocumentStoreMoving.php,54,Service,Service,Service/File/DocumentStoreMoving.php,0,,Kernel
 Service/File/DocumentStoreMove.php,1005,Service,Service,Service/File/DocumentStoreMove.php,0,,Core
+Service/File/DocumentShareCarrier.php,283,Service,Service,Service/File/DocumentShareCarrier.php,0,,Core
+Service/File/DocumentMoveLedger.php,192,Service,Service,Service/File/DocumentMoveLedger.php,0,,Core
+Service/File/DocumentColumnRewriter.php,107,Service,Service,Service/File/DocumentColumnRewriter.php,0,,Core
 Service/File/DocumentCopyInto.php,60,Service,Service,Service/File/DocumentCopyInto.php,0,,Core
 Service/File/DocumentCopyRun.php,114,Service,Service,Service/File/DocumentCopyRun.php,0,,Core
 Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMoveOutcome.php,0,,Core
@@ -5630,6 +5640,9 @@ Service/Import/BaseImportExtras.php,,Service,,,,,Configuration
 Service/Schema/SchemaNoticeLookup.php,,Service,,,,,Core
 Controller/Support/FlowWebhookCallReaders.php,,Controller,,,,,Processes
 Controller/Support/FlowWebhookDeliveryStores.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookTargets.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookRunning.php,,Controller,,,,,Processes
+Controller/Support/FlowWebhookControllerServices.php,,Controller,,,,,Processes
 Controller/Support/RecordImportTargets.php,,Controller,,,,,Core
 Db/AuditTrail/ObjectAuditSeal.php,,Db,,,,,Core
 Db/SchemaMapper/SchemaRequestMemo.php,,Db,,,,,Core
