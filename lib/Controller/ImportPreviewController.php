@@ -303,21 +303,9 @@ class ImportPreviewController extends Controller {
 			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
 		}
 
-		$registerParam = $this->request->getParam('register');
-		$register = $this->findRegister(value: $registerParam);
-
-		if ($register === null) {
-			return new JSONResponse(
-				data: ['error' => 'Register "'.(string)$registerParam.'" was not found'],
-				statusCode: 404
-			);
-		}
-
-		if ($this->mayManage(register: $register) === false) {
-			return new JSONResponse(
-				data: ['error' => 'User does not have permission to manage this register'],
-				statusCode: 403
-			);
+		$register = $this->manageableRegister();
+		if ($register instanceof JSONResponse) {
+			return $register;
 		}
 
 		$causeRun = $this->retriedRun();
@@ -335,12 +323,51 @@ class ImportPreviewController extends Controller {
 			'matchKey' => $this->request->getParam('matchKey'),
 			'packSlug' => $this->request->getParam('mapping'),
 		];
-		if ($causeRun !== null) {
-			$params['causeRun'] = $causeRun;
+
+		return $this->runPreview(params: ($params + self::causeRunParam(causeRun: $causeRun)));
+	}//end create()
+
+	/**
+	 * The register named in the request, when the caller may manage it.
+	 *
+	 * @return Register|JSONResponse The register, or 404 / 403.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 */
+	private function manageableRegister(): Register|JSONResponse {
+		$registerParam = $this->request->getParam('register');
+		$register      = $this->findRegister(value: $registerParam);
+		if ($register === null) {
+			return new JSONResponse(
+				data: ['error' => 'Register "'.(string)$registerParam.'" was not found'],
+				statusCode: 404
+			);
 		}
 
-		return $this->runPreview(params: $params);
-	}//end create()
+		if ($this->mayManage(register: $register) === false) {
+			return new JSONResponse(
+				data: ['error' => 'User does not have permission to manage this register'],
+				statusCode: 403
+			);
+		}
+
+		return $register;
+	}//end manageableRegister()
+
+	/**
+	 * The preview parameter naming the run this one retries, when there is one.
+	 *
+	 * @param string|null $causeRun The run retried, or null.
+	 *
+	 * @return array<string, string> `causeRun` => the run, or nothing.
+	 */
+	private static function causeRunParam(?string $causeRun): array {
+		if ($causeRun === null) {
+			return [];
+		}
+
+		return ['causeRun' => $causeRun];
+	}//end causeRunParam()
 
 	/**
 	 * Read a whole base export and propose the register it becomes. Writes nothing (REQ-IPC-006).
@@ -357,17 +384,9 @@ class ImportPreviewController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function proposeBase(): JSONResponse {
-		$uid = $this->currentUid();
-		if ($uid === null) {
-			return $this->authRequired();
-		}
-
-		if ($this->groupManager->isAdmin($uid) === false) {
-			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
-		}
-
-		if ($this->basePlanner === null) {
-			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
+		$refusal = $this->baseImportRefusal(available: ($this->basePlanner !== null));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$source = null;
@@ -406,25 +425,15 @@ class ImportPreviewController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function confirmBase(): JSONResponse {
-		$uid = $this->currentUid();
-		if ($uid === null) {
-			return $this->authRequired();
+		$refusal = $this->baseImportRefusal(available: ($this->baseRun !== null));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		if ($this->groupManager->isAdmin($uid) === false) {
-			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
-		}
+		$uid = (string)$this->currentUid();
 
-		if ($this->baseRun === null) {
-			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
-		}
-
-		$overrides = $this->request->getParam('proposal', []);
-		if (is_string($overrides) === true) {
-			$overrides = json_decode($overrides, true);
-		}
-
-		if (is_array($overrides) === false) {
+		$overrides = $this->proposalOverrides();
+		if ($overrides === null) {
 			return new JSONResponse(data: ['error' => 'The proposal changes are not valid JSON'], statusCode: 400);
 		}
 
@@ -454,6 +463,52 @@ class ImportPreviewController extends Controller {
 	}//end confirmBase()
 
 	/**
+	 * Why a whole-base import is refused for this caller, or null when it may go on.
+	 *
+	 * Importing a whole base creates a register, which only an administrator may do.
+	 *
+	 * @param bool $available Whether the service the endpoint needs is there.
+	 *
+	 * @return JSONResponse|null 401 / 403 / 503, or null.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	private function baseImportRefusal(bool $available): ?JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
+		}
+
+		if ($available === false) {
+			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
+		}
+
+		return null;
+	}//end baseImportRefusal()
+
+	/**
+	 * The administrator's changes to the proposal, from a JSON string or a decoded map.
+	 *
+	 * @return array<mixed>|null The changes, or null when they are not valid JSON.
+	 */
+	private function proposalOverrides(): ?array {
+		$overrides = $this->request->getParam('proposal', []);
+		if (is_string($overrides) === true) {
+			$overrides = json_decode($overrides, true);
+		}
+
+		if (is_array($overrides) === false) {
+			return null;
+		}
+
+		return $overrides;
+	}//end proposalOverrides()
+
+	/**
 	 * Where the base comes from: the uploaded export, or a NocoDB base read with a personal token.
 	 *
 	 * The token is a request parameter only: it is passed to the connection
@@ -467,9 +522,9 @@ class ImportPreviewController extends Controller {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function baseSource(): array|JSONResponse {
-		$uploadedFile = $this->request->getUploadedFile('file');
-		if ($uploadedFile !== null && ($uploadedFile['tmp_name'] ?? '') !== '') {
-			return ['path' => (string)$uploadedFile['tmp_name'], 'temporary' => false];
+		$uploaded = $this->uploadedPath();
+		if ($uploaded !== null) {
+			return ['path' => $uploaded, 'temporary' => false];
 		}
 
 		$token = (string)$this->request->getParam('token', '');
@@ -490,6 +545,20 @@ class ImportPreviewController extends Controller {
 			'temporary' => true,
 		];
 	}//end baseSource()
+
+	/**
+	 * The temporary path of the uploaded `file`, or null when none was uploaded.
+	 *
+	 * @return string|null The path.
+	 */
+	private function uploadedPath(): ?string {
+		$uploadedFile = $this->request->getUploadedFile('file');
+		if ($uploadedFile === null || ($uploadedFile['tmp_name'] ?? '') === '') {
+			return null;
+		}
+
+		return (string)$uploadedFile['tmp_name'];
+	}//end uploadedPath()
 
 	/**
 	 * Remove the temporary file a connection wrote.
