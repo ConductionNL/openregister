@@ -438,14 +438,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function writeBundle(ConfigPublishRequest $request, array $bundle): int {
 		$target = $request->destination->target;
-		$result = $this->transport->broker->request(
-			credentialId: $request->destination->credentialId,
-			appId: $request->destination->identity->appId,
+		$result = $this->brokerCall(
+			destination: $request->destination,
 			method: 'PUT',
 			path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $this->contentsBody(request: $request, bundle: $bundle),
-			actingUserId: $request->destination->identity->actingUserId
+			body: $this->contentsBody(request: $request, bundle: $bundle)
 		);
 
 		$status = (int)($result['status'] ?? 0);
@@ -498,35 +495,67 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	public function publishFiles(RepoFilesPublish $request): array {
 		$destination = $request->destination();
-		$repo        = $destination->target->repo;
-		if ($request->requiresNewRepository() === true) {
-			if ($this->repoExists(destination: $destination) === true) {
-				throw new RuntimeException(sprintf('The repository %s already exists.', $repo));
-			}
-
-			if ($this->createRepo(destination: $destination) === false) {
-				throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
-			}
-		}
-
-		if ($request->requiresNewRepository() === false) {
-			$this->ensureRepo(destination: $destination);
-		}
-
-		if ($request->topics !== []) {
-			$this->setTopics(destination: $destination, topics: $request->topics);
-		}
+		$this->prepareRepository(request: $request, destination: $destination);
+		$this->setTopics(destination: $destination, topics: $request->topics);
 
 		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->files, message: $request->message);
 
 		return [
 			'published' => true,
-			'repo' => $repo,
+			'repo' => $destination->target->repo,
 			'branch' => $destination->target->branch,
 			'commit' => $written['commit'],
 			'files' => $written['files'],
 		];
 	}//end publishFiles()
+
+	/**
+	 * Make sure the target repository is there: create it for a new-only request, else ensure it.
+	 *
+	 * @param RepoFilesPublish      $request     The publish request.
+	 * @param BrokeredPublishTarget $destination Its target and broker credential.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a new-only request meets an existing repository or cannot create one.
+	 */
+	private function prepareRepository(RepoFilesPublish $request, BrokeredPublishTarget $destination): void {
+		if ($request->requiresNewRepository() === false) {
+			$this->ensureRepo(destination: $destination);
+			return;
+		}
+
+		$repo = $destination->target->repo;
+		if ($this->repoExists(destination: $destination) === true) {
+			throw new RuntimeException(sprintf('The repository %s already exists.', $repo));
+		}
+
+		if ($this->createRepo(destination: $destination) === false) {
+			throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
+		}
+	}//end prepareRepository()
+
+	/**
+	 * One GitHub call through the credential broker, as the destination's app and user.
+	 *
+	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
+	 * @param string                $method      The HTTP method.
+	 * @param string                $path        The GitHub API path.
+	 * @param string|null           $body        The request body, null for none.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
+	 */
+	private function brokerCall(BrokeredPublishTarget $destination, string $method, string $path, ?string $body=null): array {
+		return $this->transport->broker->request(
+			credentialId: $destination->credentialId,
+			appId: $destination->identity->appId,
+			method: $method,
+			path: $path,
+			headers: ['Accept' => 'application/vnd.github+json'],
+			body: $body,
+			actingUserId: $destination->identity->actingUserId
+		);
+	}//end brokerCall()
 
 	/**
 	 * The tree committer: the injected one, else one over this service's transport.
@@ -551,7 +580,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return void
 	 */
 	private function ensureRepo(BrokeredPublishTarget $destination): void {
-		$repo = $destination->target->repo;
 		[$owner, $name] = $destination->ownerAndName();
 		if ($owner === '' || $name === '') {
 			return;
@@ -564,7 +592,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		}
 
 		$this->logger->warning(
-			message: '[FederatedConfigService] could not ensure repo ' . $repo . ' exists; relying on the write to report it.',
+			message: '[FederatedConfigService] could not ensure repo ' . $destination->target->repo . ' exists; relying on the write to report it.',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
@@ -580,14 +608,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private function repoExists(BrokeredPublishTarget $destination): bool {
 		[$owner, $name] = $destination->ownerAndName();
 		try {
-			$existing = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: $destination->identity->appId,
-				actingUserId: $destination->identity->actingUserId,
-				method: 'GET',
-				path: sprintf('/repos/%s/%s', $owner, $name),
-				headers: ['Accept' => 'application/vnd.github+json']
-			);
+			$existing = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/%s', $owner, $name));
 			return (int)($existing['status'] ?? 0) === 200;
 		} catch (Throwable $e) {
 			// Fall through to creation.
@@ -629,15 +650,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function tryCreateRepo(string $createPath, BrokeredPublishTarget $destination): bool {
 		try {
-			$created = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: $destination->identity->appId,
-				actingUserId: $destination->identity->actingUserId,
-				method: 'POST',
-				path: $createPath,
-				headers: ['Accept' => 'application/vnd.github+json'],
-				body: $destination->createBody()
-			);
+			$created = $this->brokerCall(destination: $destination, method: 'POST', path: $createPath, body: $destination->createBody());
 			$status = (int)($created['status'] ?? 0);
 			return $status >= 200 && $status < 300;
 		} catch (Throwable $e) {
@@ -662,22 +675,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function setTopics(BrokeredPublishTarget $destination, array $topics): void {
 		$repo = $destination->target->repo;
-		$credentialId = $destination->credentialId;
 		$names = array_values(array_filter(array_map('trim', $topics)));
 		if ($names === []) {
 			return;
 		}
 
 		try {
-			$this->transport->broker->request(
-				credentialId: $credentialId,
-				appId: $destination->identity->appId,
-				actingUserId: $destination->identity->actingUserId,
-				method: 'PUT',
-				path: sprintf('/repos/%s/topics', $repo),
-				headers: ['Accept' => 'application/vnd.github+json'],
-				body: (string)json_encode(['names' => self::mergedTopics(topics: $names, existing: $this->existingTopics(destination: $destination))])
-			);
+			$this->putTopics(destination: $destination, names: $names);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FederatedConfigService] could not set topics on ' . $repo . ': ' . $e->getMessage(),
@@ -688,6 +692,24 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	}//end setTopics()
 
 	/**
+	 * Write the union of the new and the existing topics to the repository.
+	 *
+	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
+	 * @param array<int, string>    $names       The trimmed, non-empty new topics.
+	 *
+	 * @return void
+	 */
+	private function putTopics(BrokeredPublishTarget $destination, array $names): void {
+		$merged = self::mergedTopics(topics: $names, existing: $this->existingTopics(destination: $destination));
+		$this->brokerCall(
+			destination: $destination,
+			method: 'PUT',
+			path: sprintf('/repos/%s/topics', $destination->target->repo),
+			body: (string)json_encode(['names' => $merged])
+		);
+	}//end putTopics()
+
+	/**
 	 * The repository's current topic names, [] when they cannot be read.
 	 *
 	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
@@ -696,14 +718,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function existingTopics(BrokeredPublishTarget $destination): array {
 		try {
-			$answer = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: $destination->identity->appId,
-				actingUserId: $destination->identity->actingUserId,
-				method: 'GET',
-				path: sprintf('/repos/%s/topics', $destination->target->repo),
-				headers: ['Accept' => 'application/vnd.github+json']
-			);
+			$answer = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/topics', $destination->target->repo));
 		} catch (Throwable $e) {
 			return [];
 		}
