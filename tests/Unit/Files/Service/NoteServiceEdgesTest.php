@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * The NoteService paths the reply, lock and version tests do not walk.
  *
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
@@ -97,8 +98,10 @@ class NoteServiceEdgesTest extends TestCase {
 		return new NoteService(
 			commentsManager: $this->manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->users),
-			visibility: $visibility,
-			versions: $this->createMock(NoteVersionService::class)
+			versions: $this->createMock(NoteVersionService::class),
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $visibility
+			)
 		);
 	}//end service()
 
