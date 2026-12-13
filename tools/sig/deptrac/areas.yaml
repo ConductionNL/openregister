@@ -592,7 +592,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SetupStatusReader[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ShellAppReads[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ShellBootReads[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ShellUserReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ShowServices[.]php$'
         - type: directory
