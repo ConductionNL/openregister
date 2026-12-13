@@ -629,3 +629,4 @@
 2026-12-13T21:58:02Z cx-2 end cov-pw-portaliq stack only, nothing covered; run end (build-stackiq done, PRs stackiq#2715 openregister#15711 #15713 #15719, build-opencatalogi done)
 2026-12-13T21:56:43Z cx-8 run end: PRs openregister#15704 #15708 #15714 #15717 #15720; build-pipelinq done; b1/build-openregister/build-dossiq/or-n1 still waiting; only 50-band left free, not started this late in the run
 2026-12-13T21:57:21Z cx-4 end perf-stackiq-n1 still waiting (main 8d0aac42 off the objects path)
+2026-12-13T21:58:28Z cx-1 end unit-lane-u05-frontend 6 PRs 15706-15721; frontend pick NONE
