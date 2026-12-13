@@ -11,7 +11,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | ag | worker | Tue 06:00 |  | to set up |
 | jc | worker | Tue 13:00 |  | to set up |
 | rc | worker | Thu 22:00 |  | to set up |
-| cx | worker | Sat 04:00 |  | to set up |
+| cx | worker | Sat 04:00 |  env_01WK6ZPKD9iWuGcFBHgpKmeN | to set up |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | to set up |
 | cb | worker | Sun 20:00 |  | to set up |
 | cc | worker | Sun 15:00 |  | to set up |
