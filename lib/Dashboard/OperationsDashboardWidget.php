@@ -215,22 +215,27 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 
 		$minutes  = (string) $window['minutes'];
 		$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
-		$average  = $this->l10n->t('no requests');
-		if ($window['averageMs'] !== null) {
-			$average = $window['averageMs'].' ms';
-		}
+		$errors   = $this->l10n->t('Server errors in the last %s minutes', [$minutes]);
+		$average  = $this->l10n->t('Average response time in the last %s minutes', [$minutes]);
 
 		return [
-			new WidgetItem(
-				title: (string) $window['errors'],
-				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),
-				link: $settings
-			),
-			new WidgetItem(
-				title: $average,
-				subtitle: $this->l10n->t('Average response time in the last %s minutes', [$minutes]),
-				link: $dashboard
-			),
+			new WidgetItem(title: (string) $window['errors'], subtitle: $errors, link: $settings),
+			new WidgetItem(title: $this->averageLabel(averageMs: $window['averageMs']), subtitle: $average, link: $dashboard),
 		];
 	}//end windowItems()
+
+	/**
+	 * The average response time as shown, or that there were no requests.
+	 *
+	 * @param int|null $averageMs The average in milliseconds, null without requests.
+	 *
+	 * @return string The label.
+	 */
+	private function averageLabel(?int $averageMs): string {
+		if ($averageMs === null) {
+			return $this->l10n->t('no requests');
+		}
+
+		return $averageMs.' ms';
+	}//end averageLabel()
 }//end class
