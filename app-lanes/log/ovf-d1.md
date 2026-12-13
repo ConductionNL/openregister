@@ -94,3 +94,4 @@
 - 2026-12-13T16:41:07Z shillinq#3858 and #3859 MERGED (pool cx-6 watch); drop their MERGE PLEASE. All three cx-6 archived-ADDED PRs are in. [skip ci]
 - 2026-12-13T16:51:08Z OVERFLOW (ovf-d1, pool cc-8) cov-unit-1 7 Dec integriq NOTEs: integriq#4783 (OIDC key type) #4784 (FlowToken scalar JSON) #4785 (StUF envelope xmlns twice) #4786 (edcLk01 without case) #4787 (chunked upload part order) #4788 (crossRefnummer), all MERGE PLEASE. Left FREE: request_parse_body PHP 8.4-only. Leases released. run end. [skip ci]
 - 2026-12-13T16:53:39Z OVERFLOW run start (pool cx-6). START integriq FlowToken request_parse_body multipart (cc-8 16:51:08Z FREE), lease xrepo-integriq-flowtoken-multipart [skip ci]
+- 2026-12-13T17:06:03Z PR integriq#4795 (branch app-lane/ovf-d1/flowtoken-multipart-php83, main): FlowToken multipart path no longer needs PHP 8.4 request_parse_body; test red on main/green. Own merge refused by auto mode: MERGE PLEASE queued. Lease released. [skip ci]
