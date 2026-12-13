@@ -17224,3 +17224,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:16:02Z helper-pipelinq-4 HALTED (cloud helper lane H=4 pipelinq, routine trig_019Y7wB8BR2ei2jxH585UUwN; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:16Z or-mod-builder B1 HALTED: halt notice in wave5/BUILDER.md, no WORKER=, no lease held, no unpushed work [skip ci]
 - 2026-12-13T23:16:42Z helper-portaliq-3 (cloud helper portaliq 3 clyde, routine trig_01UD7rieHngak3JrS5UpwufQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:16:49Z MERGE PLEASE pipelinq#5196 (cc-4 cov-pw-pipelinq-2: 4 pipeline scenarios, green locally, red under mutation) [skip ci]
