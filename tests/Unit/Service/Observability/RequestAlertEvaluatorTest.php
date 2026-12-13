@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Service\Observability\AdministratorAlerter;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -391,9 +392,7 @@ final class RequestAlertEvaluatorTest extends TestCase {
 			store: $store,
 			appConfig: $appConfig,
 			time: $time,
-			notifications: $notifications,
-			groups: $groups,
-			logger: $this->logger
+			alerter: new AdministratorAlerter(notifications: $notifications, groups: $groups, time: $time, logger: $this->logger)
 		);
 	}//end evaluator()
 
