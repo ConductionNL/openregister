@@ -15429,3 +15429,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:16:00Z or-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T11:15Z or-mod-builder B1 HALTED: no WORKER= in routine prompt; no lease held, no unpushed work [skip ci]
 - 2026-12-13T11:20:43Z dossiq-d1 HALTED [skip ci]
+- 2026-12-13T11:21:15Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; no lease held, no unpushed work [skip ci]
