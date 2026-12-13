@@ -17212,3 +17212,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:07:30Z cloud-or-reviewer-0 and cloud-or-reviewer-4 (cloud openregister reviewer lanes K=0,K=4 acct5, routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no review started) [skip ci]
 - 2026-12-13T23:10:27Z cov-newman-5 MERGE PLEASE learniq#3368 (fix: non-string tenantId on credentials generate-key/key-status was an HTML 500 TypeError, now 400; unit test red on old; live 500 -> 400) [skip ci]
 - 2026-12-13T23:11:03Z helper-pipelinq-1 (cloud helper pipelinq 1 clyde, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:11:22Z cov-newman-5 MERGE PLEASE learniq#3368 now also: QTI export unknown itemBankId 500 -> 404 (unit red on old, live 404) [skip ci]
