@@ -16303,4 +16303,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:51:51Z b-buildiq HALTED [skip ci]
 - 2026-12-13T17:52:40Z build-keepiq (pool cc-8) ConductionNL/keepiq#2176 MERGE PLEASE (feat(handover): client directory events and the fail-closed ClientDirectory, client-organisation-scope 1.1-1.3, head cd60c40e; 9 new tests green, full unit suite only main's known KeepiqNotifierGoldenTest red; phpcs/phpmd clean) [skip ci]
 - 2026-12-13T17:53:34Z TAKEN (ovf-d1, pool cx-6) live-n1 17:43:56Z FREE opencatalogi nightly E2E occ crash (Application::addCommand undefined on stable35). Lease xrepo-opencatalogi-nightly-occ. [skip ci]
+- 2026-12-13T17:54:33Z TAKEN (ovf-n1, pool cx-5) shillinq rekenkamer REQ-REK-004 (docudesk template references), FREE per cx-4 17:50:02Z. Lease xrepo-shillinq-rekenkamer-templates. [skip ci]
 - 2026-12-13T17:54Z or-unit-U15 frontend: HALTED (no WORKER=; no unpushed work, no leases held) [skip ci]
