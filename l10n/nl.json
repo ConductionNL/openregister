@@ -4597,7 +4597,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "De \"runAs\" van de trigger voor inkomende webhooks verwijst naar \"%s\", wat geen bestaand gebruikersaccount is.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "De \"runAs\" van de planningstrigger verwijst naar \"%s\", wat geen bestaand gebruikersaccount is. Een uitvoering die haar handelende identiteit niet kan bepalen, wordt geweigerd in plaats van gestart.",
         "The schema \"%s\" has no property \"%s\".": "Het schema \"%s\" heeft geen eigenschap \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "De webhooktrigger \"%s\" declareert een antwoord, maar de flow wordt asynchroon uitgevoerd, waardoor de aanroeper het nooit zou ontvangen. Stel de uitvoeringsmodus van de flow in op \"sync\" of verwijder het antwoord."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "De webhooktrigger \"%s\" declareert een antwoord, maar de flow wordt asynchroon uitgevoerd, waardoor de aanroeper het nooit zou ontvangen. Stel de uitvoeringsmodus van de flow in op \"sync\" of verwijder het antwoord.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Een objecttrigger moet één \"%s\" opgeven. Een trigger zonder %s komt met niets overeen en gaat nooit af, of komt met alles overeen — en beide gebeuren ongemerkt.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Een \"transition\"-filter is een object met lijsten: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Een leeg object start de flow bij elke overgang.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Een \"transition\"-filter heeft geen lijst \"%s\"; het bevat: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtert alleen %s; deze trigger noemt \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" moet een niet-lege lijst met namen zijn. Laat het weg om elke waarde toe te laten.",
+        "\"%s\" holds only non-blank names.": "\"%s\" mag alleen niet-lege namen bevatten.",
+        "An object trigger must name an \"event\" — one of: %s": "Een objecttrigger moet een \"event\" opgeven — een van: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Onbekende triggergebeurtenis \"%s\". De engine kent: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Een scope van een objecttrigger noemt één \"property\" en één scalaire \"value\", bijvoorbeeld {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "Ongeldige \"visibility\" — verwacht een van: %s",
+        "Invalid chartType — expected one of: %s": "Ongeldig \"chartType\" — verwacht een van: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor bladert op UUID en kan niet worden gecombineerd met %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

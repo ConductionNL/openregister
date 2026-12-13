@@ -485,7 +485,7 @@ export default {
 		 * @return {Array<object>}
 		 */
 		galleryObjects() {
-			return galleryCards(this.normalizedObjects, this.galleryConfig, this.normalizedSchema)
+			return galleryCards(this.normalizedObjects, { gallery: this.galleryConfig, schema: this.normalizedSchema })
 		},
 
 		/**
@@ -641,7 +641,7 @@ export default {
 			// always false and no answer was ever shown.
 			const stillDrawn = () => toRaw(this.mapArea) === area
 			try {
-				const results = await searchWithinArea(objectStore.searchParams, area, this.geoProperty)
+				const results = await searchWithinArea(objectStore.searchParams, { area, property: this.geoProperty })
 				if (stillDrawn()) {
 					this.mapAreaObjects = results
 				}
@@ -1198,12 +1198,11 @@ export default {
 			if (!this.activeViewId) return
 			this.calendarLoading = true
 			try {
-				const result = await viewsStore.fetchCalendarObjects(
-					this.activeViewId,
+				const result = await viewsStore.fetchCalendarObjects(this.activeViewId, {
 					rangeStart,
 					rangeEnd,
-					this.sessionPresentation || null,
-				)
+					presentation: this.sessionPresentation || null,
+				})
 				this.calendarObjects = result?.objects || []
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching calendar range:', e)

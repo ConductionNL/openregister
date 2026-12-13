@@ -127,8 +127,7 @@ final class JourneyRepeatingCommit {
 		[$once, $repeating] = self::partition(writes: $step->writes);
 
 		$lists   = $this->listsOf(repeating: $repeating, answers: $step->answers);
-		$payload = self::withoutItemFields(answers: $step->answers);
-		$first   = $this->commitOnce(once: $once, payload: $payload, step: $step);
+		$first   = $this->commitOnce(once: $once, step: $step);
 		$ids     = self::idsOf(objects: $first['objects']);
 
 		$items = [];
@@ -136,7 +135,10 @@ final class JourneyRepeatingCommit {
 			foreach ($lists[$name] as $index => $item) {
 				$items[] = array_merge(
 					['write' => $name, 'index' => $index],
-					$this->commitItem(write: $write, name: $name, item: new JourneyListItem(index: $index, values: $item), ids: $ids, step: $step)
+					$this->commitItem(
+						repeat: new JourneyRepeatItem(name: $name, write: $write, item: new JourneyListItem(index: $index, values: $item), ids: $ids),
+						step: $step
+					)
 				);
 			}
 		}
@@ -194,15 +196,14 @@ final class JourneyRepeatingCommit {
 	/**
 	 * Commit the writes that do not repeat, together; a previous submit's objects are kept.
 	 *
-	 * @param array<string, array<string, mixed>> $once    The writes by name.
-	 * @param array<string, mixed>                $payload The answers without item fields.
-	 * @param JourneyStepCommit                   $step    The step.
+	 * @param array<string, array<string, mixed>> $once The writes by name.
+	 * @param JourneyStepCommit                   $step The step; its answers without item fields are the payload.
 	 *
 	 * @return array{reference: string|null, id: string|null, objects: list<array<string, mixed>>} The outcome.
 	 *
 	 * @throws FormSubmitRefusedException Any refusal of the submit.
 	 */
-	private function commitOnce(array $once, array $payload, JourneyStepCommit $step): array {
+	private function commitOnce(array $once, JourneyStepCommit $step): array {
 		if ($once === []) {
 			return ['reference' => null, 'id' => null, 'objects' => []];
 		}
@@ -213,7 +214,12 @@ final class JourneyRepeatingCommit {
 		}
 
 		$answer = $this->submits->submit(
-			submission: new FormSubmission(writes: array_values($once), payload: $payload, submitter: $step->submitter, uuids: $uuids)
+			submission: new FormSubmission(
+				writes: array_values($once),
+				payload: self::withoutItemFields(answers: $step->answers),
+				submitter: $step->submitter,
+				uuids: $uuids
+			)
 		);
 
 		return [
@@ -274,21 +280,19 @@ final class JourneyRepeatingCommit {
 	/**
 	 * Commit one item, all or none on its own; a refusal is its outcome, not a throw.
 	 *
-	 * @param array<string, mixed>  $write The repeating write.
-	 * @param string                $name  Its name.
-	 * @param JourneyListItem       $item  The item and its index.
-	 * @param array<string, string> $ids   The first commit's ids by write name.
-	 * @param JourneyStepCommit     $step  The step.
+	 * @param JourneyRepeatItem $repeat The repeating write, its name, the item and the first commit's ids.
+	 * @param JourneyStepCommit $step   The step.
 	 *
 	 * @return array<string, mixed> The outcome: status, and id and reference, or code, message and findings.
 	 */
-	private function commitItem(array $write, string $name, JourneyListItem $item, array $ids, JourneyStepCommit $step): array {
-		$target = $this->targetOf(write: $write, item: $item->values);
+	private function commitItem(JourneyRepeatItem $repeat, JourneyStepCommit $step): array {
+		$name   = $repeat->name;
+		$target = $this->targetOf(write: $repeat->write, item: $repeat->item->values);
 		if ($target === null) {
-			return $this->targetMissing(write: $write);
+			return $this->targetMissing(write: $repeat->write);
 		}
 
-		$uuid = $this->stamp(step: $step, name: $name, index: $item->index);
+		$uuid = $this->stamp(step: $step, name: $name, index: $repeat->item->index);
 		if ($this->isKept(uuid: $uuid) === true) {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}
@@ -301,8 +305,8 @@ final class JourneyRepeatingCommit {
 		try {
 			$answer = $this->submits->submit(
 				submission: new FormSubmission(
-					writes: [self::itemWrite(write: $write, name: $name, target: $target, ids: $ids)],
-					payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $item->values)),
+					writes: [self::itemWrite(repeat: $repeat, target: $target)],
+					payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
 					submitter: $step->submitter,
 					uuids: $uuids
 				)
@@ -362,16 +366,15 @@ final class JourneyRepeatingCommit {
 	/**
 	 * One item's write: the target's destination, the bundle's ids and the type value fixed in.
 	 *
-	 * @param array<string, mixed>  $write  The repeating write.
-	 * @param string                $name   Its name.
-	 * @param array<string, mixed>  $target The item's target `{ register, schema, typeValue?, typeProperty? }`.
-	 * @param array<string, string> $ids    The first commit's ids by write name.
+	 * @param JourneyRepeatItem    $repeat The repeating write, its name and the first commit's ids.
+	 * @param array<string, mixed> $target The item's target `{ register, schema, typeValue?, typeProperty? }`.
 	 *
 	 * @return array<string, mixed> The write `{ register, schema, mapping, as }`.
 	 */
-	private static function itemWrite(array $write, string $name, array $target, array $ids): array {
+	private static function itemWrite(JourneyRepeatItem $repeat, array $target): array {
+		$write   = $repeat->write;
 		$mapping = (array)($write['mapping'] ?? []);
-		$fixed   = self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $ids);
+		$fixed   = self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $repeat->ids);
 
 		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
 		$typeValue    = (string)($target['typeValue'] ?? '');
@@ -387,7 +390,7 @@ final class JourneyRepeatingCommit {
 		$out['register'] = $target['register'];
 		$out['schema']   = $target['schema'];
 		$out['mapping']  = $mapping;
-		$out['as']       = $name;
+		$out['as']       = $repeat->name;
 
 		return $out;
 	}//end itemWrite()

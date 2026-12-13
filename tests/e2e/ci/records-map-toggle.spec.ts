@@ -145,6 +145,9 @@ test.describe('the map is a view beside the table', () => {
 		await expect(page.getByTestId('search-map')).toBeVisible()
 		const listed = page.getByTestId('map-location')
 		await expect(listed).toHaveCount(2, { timeout: 30_000 })
+		// Each record is named by its schema's objectNameField, not its uuid.
+		expect((await listed.locator('.or-map-view__open').allTextContents()).map((text) => text.trim()).sort())
+			.toEqual(RECORDS.filter(([naam]) => naam.startsWith('Gracht')).map(([naam]) => naam).sort())
 		// The list reads each record's point as "lat, lon" with six decimals.
 		expect((await listed.locator('.or-map-view__coords').allTextContents()).map((text) => text.trim()).sort())
 			.toEqual(RECORDS.filter(([naam]) => naam.startsWith('Gracht'))

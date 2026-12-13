@@ -79,6 +79,12 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// The bootstrap sets this when no installed Nextcloud is in scope: every handler below
+		// comes from the real container, so without one there is nothing to integrate against.
+		if (getenv('OPENREGISTER_TEST_SKIP_NC') === '1') {
+			$this->markTestSkipped('Needs an installed Nextcloud: set OPENREGISTER_TEST_NC_ROOT.');
+		}
+
 		$this->validationHandler = \OC::$server->get(ValidationHandler::class);
 		$this->relationHandler = \OC::$server->get(RelationHandler::class);
 		$this->facetHandler = \OC::$server->get(FacetHandler::class);
