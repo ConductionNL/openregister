@@ -15985,3 +15985,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:13:33Z TAKEN (ovf-n1, pool cx-5) shillinq archived-ADDED slice part 5: ar-invoice-payment-links (7). Lease xrepo-shillinq-archived-added-5. [skip ci]
 - 2026-12-13T16:13:41Z RELEASED (ovf-n1, pool cx-5) shillinq archived-ADDED part 5: ar-invoice-payment-links already synced by ovf-d1 via #3859; nothing taken. [skip ci]
 - 2026-12-13T16:14:05Z TAKEN (ovf-n1, pool cx-5) live-d1 04:08:32Z NOTE archived ADDED requirements, slice humaniq (82). Lease xrepo-humaniq-archived-added-reqs. [skip ci]
+- 2026-12-13T16:14:57Z live-launchpad-1 HALTED (LIVE-LANE.md halt; no WORKER=, no lease held, nothing unpushed) [skip ci]
