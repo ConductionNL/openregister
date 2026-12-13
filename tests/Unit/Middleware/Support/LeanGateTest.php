@@ -79,6 +79,26 @@ class LeanGateTest extends TestCase {
 	}//end testReadFallsBack()
 
 	/**
+	 * A read on the normal v1 path needs lean_api_default on top of lean_api_enabled; the v2 path does not.
+	 *
+	 * @return void
+	 */
+	public function testDefaultPathNeedsItsOwnFlag(): void {
+		$this->assertFalse($this->decide(action: 'index', defaultPath: true));
+		$this->assertTrue($this->decide(action: 'index', defaultPath: true, defaultEnabled: true));
+		$this->assertTrue($this->decide(action: 'show', defaultPath: true, defaultEnabled: true));
+		$this->assertFalse($this->decide(action: 'index', enabled: false, defaultPath: true, defaultEnabled: true));
+		$this->assertTrue($this->decide(action: 'index', defaultEnabled: false));
+		$this->assertSame(
+			'lean_api_default off',
+			(new LeanGate())->reason(
+				route: new LeanRoute(action: 'index', urlParams: []),
+				state: ['authorization' => self::JWT, 'enabled' => true, 'instanceAvailable' => true, 'defaultPath' => true]
+			)
+		);
+	}//end testDefaultPathNeedsItsOwnFlag()
+
+	/**
 	 * A create needs its own flag and matching write listeners.
 	 *
 	 * @return void
@@ -153,6 +173,8 @@ class LeanGateTest extends TestCase {
 		bool $createEnabled=false,
 		bool $available=true,
 		bool $listenersMatch=false,
+		bool $defaultPath=false,
+		bool $defaultEnabled=false,
 	): bool {
 		return (new LeanGate())->serves(
 			route: new LeanRoute(action: $action, urlParams: []),
@@ -162,6 +184,8 @@ class LeanGateTest extends TestCase {
 				'createEnabled'     => $createEnabled,
 				'instanceAvailable' => $available,
 				'listenersMatch'    => $listenersMatch,
+				'defaultPath'       => $defaultPath,
+				'defaultEnabled'    => $defaultEnabled,
 			],
 		);
 	}//end decide()
