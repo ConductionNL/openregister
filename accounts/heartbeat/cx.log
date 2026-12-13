@@ -624,3 +624,6 @@
 2026-12-13T21:53:57Z cx-5 start
 2026-12-13T21:54:04Z cx-2 end unit-lane-u04-interfacing PR 15719
 2026-12-13T21:54:49Z cx-2 end build-opencatalogi nothing buildable; lane done
+2026-12-13T21:56:16Z cx-8 end build-pipelinq finished (#5184 merged; only externally blocked change left)
+2026-12-13T21:56:13Z cx-4 end build-pipelinq finished (#5184 merged; only human a11y audit left)
+2026-12-13T21:56:43Z cx-8 run end: PRs openregister#15704 #15708 #15714 #15717 #15720; build-pipelinq done; b1/build-openregister/build-dossiq/or-n1 still waiting; only 50-band left free, not started this late in the run
