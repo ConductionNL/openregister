@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -781,17 +782,16 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * Perform cross-table search across multiple register+schema combinations.
 	 *
-	 * @param array $registers Array of register IDs/slugs.
-	 * @param array $schemas Array of schema IDs/slugs.
+	 * @param CrossTableTargets         $targets       The register and schema ids/slugs searched.
 	 * @param ObjectOperationsInterface $objectService Object service for resolution.
 	 *
 	 * @return JSONResponse Search results from multiple tables.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-cross-table-searches-honour-the-recent-lens-like-one-schema
 	 */
-	private function crossTableSearch(array $registers, array $schemas, ObjectOperationsInterface $objectService): JSONResponse {
+	private function crossTableSearch(CrossTableTargets $targets, ObjectOperationsInterface $objectService): JSONResponse {
 		$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
-		$pairs       = $this->crossTablePairs(registers: $registers, schemas: $schemas, magicMapper: $magicMapper);
+		$pairs       = $this->crossTablePairs(targets: $targets, magicMapper: $magicMapper);
 		if (empty($pairs) === true) {
 			return new JSONResponse(
 				data: ['message' => 'No valid magic-mapped register+schema combinations found', 'results' => [], 'total' => 0],
@@ -829,8 +829,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			'@self' => [
 				'source'         => 'cross_table_magic_mapper',
 				'table_count'    => count($pairs),
-				'register_count' => count($registers),
-				'schema_count'   => count($schemas),
+				'register_count' => count($targets->registers),
+				'schema_count'   => count($targets->schemas),
 			],
 		];
 
@@ -893,17 +893,16 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * existing table the same way. Requiring the configuration refused every
 	 * cross-table search over a register created through the API with a 404.
 	 *
-	 * @param array                    $registers   Register IDs/slugs.
-	 * @param array                    $schemas     Schema IDs/slugs.
+	 * @param CrossTableTargets         $targets     The register and schema ids/slugs searched.
 	 * @param MagicMapperInterface|null $magicMapper The mapper, asked whether a pair's table exists.
 	 *
 	 * @return array<int, array{register: Register, schema: Schema}> The pairs.
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
-	private function crossTablePairs(array $registers, array $schemas, ?MagicMapperInterface $magicMapper=null): array {
-		$registerEntities = $this->crossTableEntities(ids: $registers, kind: 'register');
-		$schemaEntities   = $this->crossTableEntities(ids: $schemas, kind: 'schema');
+	private function crossTablePairs(CrossTableTargets $targets, ?MagicMapperInterface $magicMapper=null): array {
+		$registerEntities = $this->crossTableEntities(ids: $targets->registers, kind: 'register');
+		$schemaEntities   = $this->crossTableEntities(ids: $targets->schemas, kind: 'schema');
 		$pairs            = [];
 		foreach ($registerEntities as $registerEntity) {
 			foreach ($this->crossTableSchemasOf(register: $registerEntity, schemaEntities: $schemaEntities) as $schemaEntity) {
@@ -1437,8 +1436,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$targets = $this->crossTableTargets(params: $params, urlPath: $urlPath);
 		if ($targets !== null) {
 			return $watermark->stamp(response: $this->crossTableSearch(
-				registers: $targets['registers'],
-				schemas: $targets['schemas'],
+				targets: new CrossTableTargets(registers: $targets['registers'], schemas: $targets['schemas']),
 				objectService: $objectService
 			));
 		}
@@ -3014,7 +3012,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
 		if ($scope->spansTables() === true) {
-			return $this->crossTableSearch(registers: $scope->registers, schemas: $scope->schemas, objectService: $objectService);
+			return $this->crossTableSearch(
+				targets: new CrossTableTargets(registers: $scope->registers, schemas: $scope->schemas),
+				objectService: $objectService
+			);
 		}
 
 		$answer = ['register' => null, 'schema' => null];
