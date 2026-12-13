@@ -5803,6 +5803,8 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
+Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core

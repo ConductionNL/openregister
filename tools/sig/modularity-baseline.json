@@ -204,6 +204,7 @@
   "lib/Db/SchemaRunEntryMapperInterface.php",
   "lib/Db/SchemaRunMapperInterface.php",
   "lib/Db/SelectByColumnTrait.php",
+  "lib/Db/ServiceAliases.php",
   "lib/Db/SoftDeletion.php",
   "lib/Db/SourceMapperInterface.php",
   "lib/Db/StateHistoryMapperInterface.php",
@@ -547,6 +548,7 @@
   "lib/Kernel/Contracts/Core/RegisterSchemaLabelsInterface.php",
   "lib/Kernel/Contracts/Core/RequestSecurityInterface.php",
   "lib/Kernel/Contracts/Core/ReservedPermissionNames.php",
+  "lib/Kernel/Contracts/Core/RetainedAuditRowInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityInterface.php",
   "lib/Kernel/Contracts/Core/RetainingActivityResolverInterface.php",
   "lib/Kernel/Contracts/Core/RetentionSettingsInterface.php",
@@ -1296,10 +1298,10 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 534,
-  "Core": 21415,
-  "Files": 279,
+  "Core": 21425,
+  "Files": 280,
   "Integrations": 3143,
-  "Kernel": 11981,
+  "Kernel": 11992,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 693,
@@ -1395,6 +1397,7 @@
   "lib/Db/Schema/TopLevelAnnotationFold.php",
   "lib/Db/SchemaMapper/ParentReference.php",
   "lib/Db/SchemaMapperInterface.php",
+  "lib/Db/ServiceAliases.php",
   "lib/Db/SoftDeletion.php",
   "lib/Db/SourceMapperInterface.php",
   "lib/Db/TypedFieldsJson.php",
@@ -1935,7 +1938,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14102,
- "total_loc": 561894,
+ "kernel_loc": 14113,
+ "total_loc": 561916,
  "violation_degree": 0.0039
 }
