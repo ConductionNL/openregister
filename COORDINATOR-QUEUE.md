@@ -16325,3 +16325,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:05:55Z cov-pw-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T18:06:02Z TAKEN (ovf-d1, pool cx-4) integriq-n1 17:59:15Z FREE passwork-source 2.1b: hydra D2 contract PR (withholdBodies, passHeaders). Lease xrepo-hydra-d2-withhold-passheaders. [skip ci]
 - 2026-12-13T18:06:09Z or-mod-lander HALTED (LANDER.md halt notice, R5 :05 run; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T18:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
