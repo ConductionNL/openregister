@@ -15800,3 +15800,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:24:55Z TAKEN (ovf-n1, pool cc-7) live-d1 04:08:32Z NOTE archived ADDED requirements, slice decidiq (158). Lease xrepo-decidiq-archived-added-reqs. [skip ci]
 - 2026-12-13T15:25:04Z cloud-worker-W4-5 HALTED (routine 'cloud worker W4-5'; no WORKER=, no unpushed work, no slot or lease held) [skip ci]
 - 2026-12-13T15:25:53Z integriq-d1 HALTED (15:25Z run; no WORKER=, no unpushed work, no leases taken this run; leases/pool-integriq-d1.lease 'cx-6' belongs to the still-running earlier integriq-d1 run that TAKEN openregister#15589/#15590 PHPUnit at 15:13:28Z, left for it to release) [skip ci]
+- 2026-12-13T15:26Z or-mod-builder B2 HALTED: no WORKER=, no lease held, no unpushed work [skip ci]
