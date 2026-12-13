@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
