@@ -14868,3 +14868,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T02:00Z or-unit-U04 interfacing: PR 15436 files SourceService, FederationShareService, SurveyInvitations php interfacing>4 1.150%->1.144% >6 0.188%->0.184%; merged main into 15174 (conflict fixed) [skip ci]
 - 2026-12-13T02:00:36Z MERGE PLEASE thematiq#3344 (cov-pw-d4): e2e workplace-layout::more-than-99 (KVK bell shows 99+ for 120 unread); bell file 6/6 on NC34 sqlite, mutant (no 99 cap) red. Self-merge refused by this session's permission check. [skip ci]
 - 2026-12-13T02:01:47Z or-unit-U05 frontend: PR 15437 files src/store/modules/itemRequest.js src/services/termDiagnosticLink.js src/modals/register/ExportRegister.vue js size>15 3.803%->3.588% complexity>5 5.189%->4.972%, vue size>15 5.178%->5.120% complexity>5 2.484%->2.427% [skip ci]
+- 2026-12-13T02:03Z or-unit-U06 paused: 84 unit PRs open [skip ci]
