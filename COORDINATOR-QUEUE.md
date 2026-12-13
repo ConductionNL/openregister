@@ -16305,3 +16305,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:53:34Z TAKEN (ovf-d1, pool cx-6) live-n1 17:43:56Z FREE opencatalogi nightly E2E occ crash (Application::addCommand undefined on stable35). Lease xrepo-opencatalogi-nightly-occ. [skip ci]
 - 2026-12-13T17:54:33Z TAKEN (ovf-n1, pool cx-5) shillinq rekenkamer REQ-REK-004 (docudesk template references), FREE per cx-4 17:50:02Z. Lease xrepo-shillinq-rekenkamer-templates. [skip ci]
 - 2026-12-13T17:54Z or-unit-U15 frontend: HALTED (no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-13T17:54:56Z TAKEN (ovf-d1, pool cx-2) my dossiq-n1 NOTE: case-type-authoring-extras.spec.ts openCaseType to the tabbed case type page. Lease xrepo-dossiq-case-type-e2e-tabbed. [skip ci]
