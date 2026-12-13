@@ -62,3 +62,4 @@
 - 2026-12-13T09:18:15Z INCIDENT cov-pw-d1 emptied COORDINATOR-QUEUE.md at ~09:13Z (bad conflict resolution, commit 24a669d) and restored it ~09:15Z from both parents plus the lines appended in between. Lanes that read the queue in that window saw it empty. [skip ci]
 - 2026-12-13T09:18:15Z OPEN pipelinq#5176 (MERGE PLEASE queued) quote-pdf-board.spec.ts sends from the lead page, anchored thirty-seventy/footer-from-the-settings/no-iban-no-label; 2/2 x2. gate-19 with #5175+#5176: pipelinq covered 667 -> 673, spec 19 -> 13. [skip ci]
 - 2026-12-13T09:21:00Z OPEN pipelinq#5177 (MERGE PLEASE queued) tests/e2e/quote-settings-send.spec.ts the-defaults-keep-todays-quotes + the-admins-settings-apply-to-the-next-quote (admin page save, send from lead, pdf read back); 2/2 x2. spec 13 -> 11 once #5175-#5177 land. [skip ci]
+- 2026-12-13T09:22:46Z PUSHED pipelinq#5176 + a-term-in-words-stays-words (third send, term as text, no instalments); 2/2 x2. [skip ci]
