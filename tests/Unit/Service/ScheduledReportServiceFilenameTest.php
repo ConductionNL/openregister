@@ -60,6 +60,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ScheduledReportOwnerServices
  * @uses   \OCA\OpenRegister\Service\ScheduledReportRun
  * @uses   \OCA\OpenRegister\Service\ScheduledReportStores
+ * @uses \OCA\OpenRegister\Db\ExportProfile
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ScheduledReportServiceFilenameTest extends TestCase {
 

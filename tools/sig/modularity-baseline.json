@@ -151,7 +151,6 @@
   "lib/Db/JsonFieldsTrait.php",
   "lib/Db/LinkColumn.php",
   "lib/Db/LockTerms.php",
-  "lib/Db/MagicMapper/AccentFoldingSetting.php",
   "lib/Db/MagicMapper/LinkedEntityRef.php",
   "lib/Db/MagicMapper/MagicColumnDrift.php",
   "lib/Db/MagicMapper/MagicColumnNameTrait.php",
@@ -159,7 +158,6 @@
   "lib/Db/MagicMapper/MagicObjectFinderInterface.php",
   "lib/Db/MagicMapper/MagicObjectSearchInterface.php",
   "lib/Db/MagicMapper/MagicTableRowReaderInterface.php",
-  "lib/Db/MagicMapper/MagicUnaccentProbe.php",
   "lib/Db/MagicMapper/RelationBatchLookup.php",
   "lib/Db/MagicMapper/StatisticsScope.php",
   "lib/Db/MagicMapperInterface.php",
@@ -436,6 +434,7 @@
   "lib/Kernel/Contracts/ConversationMapperInterface.php",
   "lib/Kernel/Contracts/CopySealerInterface.php",
   "lib/Kernel/Contracts/Core/AbsoluteIriCheckInterface.php",
+  "lib/Kernel/Contracts/Core/AccentFoldingStateInterface.php",
   "lib/Kernel/Contracts/Core/AccessLinkUseRecorderInterface.php",
   "lib/Kernel/Contracts/Core/ActionCheckInterface.php",
   "lib/Kernel/Contracts/Core/ActionRightCheckInterface.php",
@@ -1181,7 +1180,6 @@
   "lib/Service/Rbac/ObjectOwnershipService.php",
   "lib/Service/Rbac/ObjectScopeResolver.php",
   "lib/Service/Rbac/ObjectScopeResolverInterface.php",
-  "lib/Service/Rbac/ObjectSharingService.php",
   "lib/Service/Rbac/OrganisationSpecialRightsInterface.php",
   "lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/Rbac/PermissionCatalogue.php",
@@ -1294,7 +1292,7 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 549,
-  "Core": 21992,
+  "Core": 21560,
   "Files": 279,
   "Integrations": 3140,
   "Kernel": 11971,
@@ -1933,6 +1931,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14092,
- "total_loc": 561099,
+ "total_loc": 561240,
  "violation_degree": 0.0039
 }

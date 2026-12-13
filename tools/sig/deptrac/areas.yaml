@@ -698,6 +698,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingSetting[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/AccentFoldingState[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/AliasedRows[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ArrayElementFilter[.]php$'
