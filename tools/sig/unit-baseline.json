@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.019331, 0.0, 0.0], "unit_interfacing": [0.025449, 0.000195, 0.0], "unit_size": [0.012497, 0.0, 0.0]},
   "php": {"unit_complexity": [0.054217, 0.000842, 0.0], "unit_interfacing": [0.102692, 0.009493, 0.000948], "unit_size": [0.173812, 0.010232, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.010046, 0.0, 0.0], "unit_interfacing": [0.002059, 0.0, 0.0], "unit_size": [0.026589, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.009295, 0.0, 0.0], "unit_interfacing": [0.002058, 0.0, 0.0], "unit_size": [0.024479, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9338,7 +9338,7 @@
   "src/components/tabs/AppTabs.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 159, "s": [0, 0, 0], "sha": "e122d3b7c3a5"},
   "src/components/tabs/SettingsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "69a028c863d7"},
   "src/components/tokens/TokenGrantEditor.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 48, "s": [0, 0, 0], "sha": "1e1826b7e90b"},
-  "src/components/userSettings/BrowserNotificationsSection.vue": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 88, "s": [16, 0, 0], "sha": "3db6f73448db"},
+  "src/components/userSettings/BrowserNotificationsSection.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 92, "s": [0, 0, 0], "sha": "78d0b1df3bb8"},
   "src/components/userSettings/OAuth2ConnectionsSection.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 130, "s": [18, 0, 0], "sha": "17016a8eefb6"},
   "src/components/workflow/StateFieldRulesPanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 79, "s": [0, 0, 0], "sha": "ca010dc31325"},
   "src/components/workflow/TaskSequencePanel.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 16, "s": [0, 0, 0], "sha": "80fa5e7404b3"},
@@ -9483,7 +9483,7 @@
   "src/modals/file/UploadFiles.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 221, "s": [19, 0, 0], "sha": "68ce48d0c0ae"},
   "src/modals/file/UploadNotice.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "3e23ea3bc524"},
   "src/modals/github/PublishToGithub.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 232, "s": [0, 0, 0], "sha": "668aea097b1f"},
-  "src/modals/gitlab/PublishToGitlab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 53, "s": [27, 0, 0], "sha": "286e83f6d08e"},
+  "src/modals/gitlab/PublishToGitlab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [0, 0, 0], "sha": "ce46fcc41689"},
   "src/modals/logs/AuditActionBadge.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "2394e9a36275"},
   "src/modals/logs/AuditTrailChanges.vue": {"c": [12, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 59, "s": [0, 0, 0], "sha": "d80832c038fc"},
   "src/modals/logs/AuditTrailDetails.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 67, "s": [0, 0, 0], "sha": "2954878b7657"},
@@ -9589,7 +9589,7 @@
   "src/modals/source/ViewSource.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [0, 0, 0], "sha": "6e3d441e2dc5"},
   "src/modals/source/sourceForm.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 48, "s": [0, 0, 0], "sha": "d4301aec1e9f"},
   "src/modals/view/DeleteView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 49, "s": [0, 0, 0], "sha": "4b7c75716661"},
-  "src/modals/view/EditView.vue": {"c": [10, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 215, "s": [16, 0, 0], "sha": "0e894d239d91"},
+  "src/modals/view/EditView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 221, "s": [0, 0, 0], "sha": "ced5e94afd6c"},
   "src/modals/view/ViewAccessLinksModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 3, "s": [0, 0, 0], "sha": "5afa5f76dfa6"},
   "src/modals/view/presentationErrors.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 12, "s": [0, 0, 0], "sha": "2e03b16a768d"},
   "src/modals/webhook/EditWebhook.vue": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 77, "s": [0, 0, 0], "sha": "1b07f8765c47"},
