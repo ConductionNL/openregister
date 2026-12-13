@@ -15868,3 +15868,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:42:53Z audit-excl-n2 AUDIT thematiq (cont., pool cc-7, + custom-css-freeform): excluded 772 -> 724 over three specs, re-opened 48, tests added 0; rewritten 15. PRs thematiq#3365 #3366 #3367 (MERGE PLEASE, own merge refused). Next in thematiq: token-sets (54), workplace-layout (40), custom-token-sets (29), token-set-converter (24). [skip ci]
 - 2026-12-13T15:42:43Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T15:42:30Z b-stackiq HALTED (routine 'cloud builder stackiq (acct5)'; no WORKER=, no unpushed work, no lease held by this run; existing stackiq leases belong to other runs, left untouched) [skip ci]
+- 2026-12-13T15:43Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
