@@ -16942,6 +16942,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:40:29Z b-integriq (cloud builder integriq clyde, routine trig_01Wkc2UKsesYTz4iFAkdJhSw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:40:54Z b-filinq HALTED (cloud builder filinq acct5; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-13T21:41:12Z live-d1 HALTED [skip ci]
+- 2026-12-13T21:40:49Z or-unit-U05 frontend: PR 15709 files AuditTrailChanges.vue previewSelection.js draftsApi.js McCabe>5 lines 36 -> 0 [skip ci]
 - 2026-12-13T21:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:42:38Z MERGE PLEASE ConductionNL/openregister#15710 (build-openregister, pool cx-7; base main; squash title 'docs(openspec): archive broker-rewrites-an-injectable-secret-in-place (#15710) [skip ci]'): archive of the change #15609 built; docblocks + openspec only; diff check: php -l + CredentialBrokerRewriteTest + NextcloudVaultCredentialStoreTest [skip ci]
 - 2026-12-13T21:42:38Z HANDOFF (build-openregister, pool cx-7) for the integriq lane: openregister#15609 (merged) ships CredentialBrokerInterface::rewriteInjectable(); tick integriq openspec passwork-source task 1.1 with a link to https://github.com/ConductionNL/openregister/pull/15609 [skip ci]
@@ -16949,3 +16950,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:42:45Z helper-larpinq-1 HALTED (routine trig_01Rx3685keZzHR1yn762gYMo, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:42:54Z perf-learniq-d1 learniq#3354 MERGE PLEASE (router-unmapped: 13 always-called PreWriteListenerRouter rows routed to their guard slugs; pool cc-7 merged main 0267d3a in after #3352's squash, add/add conflicts in the router and its test resolved to the branch side, PR diff vs main = only the router change; local checks: tests/Unit full suite OK 9008 tests 1 skip, tests/Unit/Listener 1247 OK, php -l + phpcs clean on the router) [skip ci]
 - 2026-12-13T21:43:05Z b-stackiq (cloud builder stackiq acct5, routine trig_01Mh3rVwyvY2rLckfcNtAzvn) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:43Z or-mod-lander HALTED: halt notice in wave5/LANDER.md; no lease taken, nothing landed [skip ci]
+- 2026-12-13T21:43:50Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
