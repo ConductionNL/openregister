@@ -17152,3 +17152,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:47:07Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held by this session, no work started) [skip ci]
 - 2026-12-13T22:47:26Z or-unit-U03 complexity (pool cx-7): PR 15737 files NlGovDocumentRules.php RecordFileReader.php FlowRunAuthorization.php ccn>5 lines 120 -> 0, php share 4.986% -> 4.961% [skip ci]
 - 2026-12-13T22:47Z or-mod-builder B4 HALTED: wave5/BUILDER.md halt in effect (no WORKER=), nothing unpushed, no lease held [skip ci]
+- 2026-12-13T22:47:32Z helper-integriq-1 (cloud helper integriq 1 clyde, routine trig_014KKCH5PBK2apuAKe3DdkD3) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
