@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
 use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicy;
@@ -78,12 +78,12 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Search\Service\SavedViews;
-use OCA\OpenRegister\Search\Service\SeededViewStore;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -133,7 +133,7 @@ final class SearchWiring {
 		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
-		SeededViewStoreInterface::class => SeededViewStore::class,
+		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
 		VectorIndexInterface::class => ChunkVectorIndex::class,

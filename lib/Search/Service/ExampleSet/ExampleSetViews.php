@@ -33,11 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\ExampleSet;
 
-use OCA\OpenRegister\Kernel\Contracts\Search\SeededViewStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
-use OCA\OpenRegister\Search\Service\ViewAudience;
-use OCA\OpenRegister\Search\Service\ViewDefinition;
-use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -62,7 +59,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the seeded-view store on first use.
+	 * @param ContainerInterface $container Hands out Search's view writer on first use.
 	 *
 	 * @return void
 	 */
@@ -256,9 +253,7 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 		try {
 			$this->owner()->run(
 				owner: (string) $data['owner'],
-				operation: function () use ($data, $uuid): void {
-					$this->store()->createWithUuid(edit: $this->viewEdit(data: $data), uuid: $uuid);
-				}
+				operation: fn () => $this->seeding()->seed(uuid: $uuid, data: $data)
 			);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
@@ -301,13 +296,13 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 			if ($this->owner()->holds(view: $stored, owner: $owner) === false) {
 				// An earlier install wrote it in the installing context's organisation: write it again as its owner,
 				// under the same uuid, so the owner finds it and every link and menu entry naming it holds.
-				$this->store()->delete($this->store()->findUnscoped(id: $uuid));
+				$this->seeding()->remove(uuid: $uuid);
 				return $this->write(row: $row);
 			}
 
 			$this->owner()->run(
 				owner: $owner,
-				operation: fn (): ViewInterface => $this->store()->revise(id: $uuid, edit: $this->viewEdit(data: $data))
+				operation: fn () => $this->seeding()->reseed(uuid: $uuid, data: $data)
 			);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
@@ -317,33 +312,6 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	}//end update()
 
 	/**
-	 * The edit a declared view's fields describe: its definition, its audience and its alert.
-	 *
-	 * A seeded view is never the owner's default.
-	 *
-	 * @param array<string, mixed> $data The row's filled fields.
-	 *
-	 * @return ViewEdit The edit.
-	 */
-	private function viewEdit(array $data): ViewEdit {
-		return new ViewEdit(
-			definition: new ViewDefinition(
-				name: (string) $data['name'],
-				description: (string) ($data['description'] ?? ''),
-				query: (array) ($data['query'] ?? []),
-				presentation: $this->optional(data: $data, field: 'presentation')
-			),
-			audience: new ViewAudience(
-				owner: (string) $data['owner'],
-				isPublic: ($data['isPublic'] ?? false) === true,
-				isDefault: false,
-				sharedWith: $this->shares(declared: ($data['sharedWith'] ?? []))
-			),
-			alert: $this->optional(data: $data, field: 'alert')
-		);
-	}//end viewEdit()
-
-	/**
 	 * The stored view with this uuid, whatever organisation holds it, or null.
 	 *
 	 * @param string $uuid The uuid.
@@ -351,49 +319,8 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @return ViewInterface|null
 	 */
 	private function stored(string $uuid): ?ViewInterface {
-		try {
-			return $this->store()->findUnscoped(id: $uuid);
-		} catch (Throwable) {
-			return null;
-		}
+		return $this->seeding()->stored(uuid: $uuid);
 	}//end stored()
-
-	/**
-	 * An optional structured field of the view, or null when it is not declared.
-	 *
-	 * @param array<string, mixed> $data  The filled view fields.
-	 * @param string               $field The field.
-	 *
-	 * @return array<mixed>|null
-	 */
-	private function optional(array $data, string $field): ?array {
-		if (isset($data[$field]) === false) {
-			return null;
-		}
-
-		return (array) $data[$field];
-	}//end optional()
-
-	/**
-	 * The declared shares as the view stores them: `{user|group, mode}`.
-	 *
-	 * @param array<int, array<string, mixed>> $declared The checked shares.
-	 *
-	 * @return array<int, array<string, string>>
-	 */
-	private function shares(array $declared): array {
-		$out = [];
-		foreach ($declared as $share) {
-			$target = 'group';
-			if (isset($share['user']) === true) {
-				$target = 'user';
-			}
-
-			$out[]  = [$target => (string) $share[$target], 'mode' => (string) ($share['mode'] ?? 'read')];
-		}
-
-		return $out;
-	}//end shares()
 
 	/**
 	 * Whether a written view is no longer there.
@@ -418,14 +345,14 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-views-a-set-wrote
 	 */
 	public function revert(array $entry): string {
-		try {
-			$view = $this->store()->findUnscoped(id: (string) $entry['uuid']);
-		} catch (Throwable) {
+		$uuid = (string) $entry['uuid'];
+		$view = $this->seeding()->stored(uuid: $uuid);
+		if ($view === null) {
 			return 'removed';
 		}
 
 		try {
-			$this->owner()->run(owner: $this->owner()->deleter(view: $view), operation: fn () => $this->store()->delete($view));
+			$this->owner()->run(owner: $this->owner()->deleter(view: $view), operation: fn () => $this->seeding()->remove(uuid: $uuid));
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -443,11 +370,12 @@ class ExampleSetViews extends ExampleSetEngineRows implements ExampleSetViewRows
 	}//end owner()
 
 	/**
-	 * The seeded-view store: Search's view service and mapper, behind its port.
+	 * Search's view writer, which builds the view edit and writes through the view service and store.
 	 *
-	 * @return SeededViewStoreInterface
+	 * @return ViewSeedInterface
 	 */
-	private function store(): SeededViewStoreInterface {
-		return $this->container->get(SeededViewStoreInterface::class);
-	}//end store()
+	private function seeding(): ViewSeedInterface {
+		return $this->container->get(ViewSeedInterface::class);
+	}//end seeding()
+
 }//end class

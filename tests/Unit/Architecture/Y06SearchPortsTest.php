@@ -38,7 +38,7 @@ final class Y06SearchPortsTest extends TestCase {
 
 	public function testTheExampleSetViewsReachTheViewStoreThroughThePort(): void {
 		$source = (string) file_get_contents(self::LIB . 'Search/Service/ExampleSet/ExampleSetViews.php');
-		$this->assertStringContainsString('SeededViewStoreInterface', $source);
+		$this->assertStringContainsString('ViewSeedInterface', $source);
 		$this->assertDoesNotMatchRegularExpression('/\bViewService\b|\bViewMapperInterface\b/', $source);
 	}//end testTheExampleSetViewsReachTheViewStoreThroughThePort()
 }//end class

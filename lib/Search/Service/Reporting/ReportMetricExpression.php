@@ -73,6 +73,20 @@ final class ReportMetricExpression {
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
 
 	/**
+	 * One token: a number, a quoted string, a name or an operator, each in its own group.
+	 *
+	 * @var string
+	 */
+	private const TOKEN_PATTERN = '/\s*(?:(\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(!=|[-+*\/()=,]))/A';
+
+	/**
+	 * The token kind of each group of TOKEN_PATTERN but the last (an operator).
+	 *
+	 * @var array<int, string>
+	 */
+	private const TOKEN_KINDS = [1 => 'number', 2 => 'string', 3 => 'string', 4 => 'name'];
+
+	/**
 	 * The parsed expression.
 	 *
 	 * @var array<string, mixed>
@@ -136,20 +150,10 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException On a character outside the grammar.
 	 */
 	private static function tokenize(string $expression): array {
-		$pattern = '/\s*(?:(\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(!=|[-+*\/()=,]))/A';
 		$tokens = [];
 		$offset = 0;
-		$length = strlen($expression);
-		while ($offset < $length) {
-			if (trim(substr($expression, $offset)) === '') {
-				break;
-			}
-
-			if (preg_match($pattern, $expression, $match, PREG_UNMATCHED_AS_NULL, $offset) !== 1) {
-				throw new InvalidArgumentException(sprintf('The metric expression cannot be read at "%s"', substr($expression, $offset, 10)));
-			}
-
-			$offset += strlen($match[0]);
+		while (($match = self::nextMatch(expression: $expression, offset: $offset)) !== null) {
+			$offset  += strlen($match[0]);
 			$tokens[] = self::token(match: $match);
 		}
 
@@ -161,6 +165,28 @@ final class ReportMetricExpression {
 	}//end tokenize()
 
 	/**
+	 * The match of the next token at an offset, or null when only whitespace is left.
+	 *
+	 * @param string $expression The expression.
+	 * @param int    $offset     Where the next token starts.
+	 *
+	 * @return array<int, string|null>|null The match, or null at the end.
+	 *
+	 * @throws InvalidArgumentException On a character outside the grammar.
+	 */
+	private static function nextMatch(string $expression, int $offset): ?array {
+		if (trim(substr($expression, $offset)) === '') {
+			return null;
+		}
+
+		if (preg_match(self::TOKEN_PATTERN, $expression, $match, PREG_UNMATCHED_AS_NULL, $offset) !== 1) {
+			throw new InvalidArgumentException(sprintf('The metric expression cannot be read at "%s"', substr($expression, $offset, 10)));
+		}
+
+		return $match;
+	}//end nextMatch()
+
+	/**
 	 * One token from a match of the tokenizer pattern (unmatched groups are null).
 	 *
 	 * @param array<int, string|null> $match The match.
@@ -168,20 +194,10 @@ final class ReportMetricExpression {
 	 * @return array{0: string, 1: string}
 	 */
 	private static function token(array $match): array {
-		if ($match[1] !== null) {
-			return ['number', $match[1]];
-		}
-
-		if ($match[2] !== null) {
-			return ['string', $match[2]];
-		}
-
-		if ($match[3] !== null) {
-			return ['string', $match[3]];
-		}
-
-		if ($match[4] !== null) {
-			return ['name', $match[4]];
+		foreach (self::TOKEN_KINDS as $group => $kind) {
+			if ($match[$group] !== null) {
+				return [$kind, $match[$group]];
+			}
 		}
 
 		return ['op', (string)$match[5]];
@@ -204,14 +220,44 @@ final class ReportMetricExpression {
 	 * @return bool Whether it was taken.
 	 */
 	private function accept(string $operator): bool {
-		$next = $this->peek();
-		if ($next !== null && $next[0] === 'op' && $next[1] === $operator) {
-			$this->position++;
-			return true;
+		if ($this->peek() !== ['op', $operator]) {
+			return false;
 		}
 
-		return false;
+		$this->position++;
+		return true;
 	}//end accept()
+
+	/**
+	 * Take the next token when it is of one of these kinds.
+	 *
+	 * @param array<int, string> $kinds The kinds.
+	 *
+	 * @return string|null The token's text, or null when it was not taken.
+	 */
+	private function acceptKind(array $kinds): ?string {
+		$next = $this->peek();
+		if ($next === null || in_array($next[0], $kinds, true) === false) {
+			return null;
+		}
+
+		$this->position++;
+		return $next[1];
+	}//end acceptKind()
+
+	/**
+	 * Take the next token, which must be of one of these kinds.
+	 *
+	 * @param array<int, string> $kinds   The kinds.
+	 * @param string             $message The refusal when it is something else.
+	 *
+	 * @return string The token's text.
+	 *
+	 * @throws InvalidArgumentException When it is something else.
+	 */
+	private function take(array $kinds, string $message): string {
+		return $this->acceptKind(kinds: $kinds) ?? throw new InvalidArgumentException($message);
+	}//end take()
 
 	/**
 	 * Take the next token, which must be this operator.
@@ -290,18 +336,14 @@ final class ReportMetricExpression {
 			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
 		}
 
-		$next = $this->peek();
-		if ($next !== null && $next[0] === 'number') {
-			$this->position++;
-			return ['number' => (float)$next[1]];
+		$number = $this->acceptKind(kinds: ['number']);
+		if ($number !== null) {
+			return ['number' => (float)$number];
 		}
 
-		if ($next !== null && $next[0] === 'name') {
-			$this->position++;
-			return $this->parseCall(name: $next[1]);
-		}
+		$name = $this->take(kinds: ['name'], message: 'The metric expression ends where a value was expected');
 
-		throw new InvalidArgumentException('The metric expression ends where a value was expected');
+		return $this->parseCall(name: $name);
 	}//end parseFactor()
 
 	/**
@@ -318,36 +360,54 @@ final class ReportMetricExpression {
 			return $this->parseDateDiff();
 		}
 
-		$metric = (self::AGGREGATES[strtoupper($name)] ?? null);
-		if ($metric === null) {
-			throw new InvalidArgumentException(
-				sprintf(
-					'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
-					$name,
-					implode(', ', array_keys(self::AGGREGATES))
-				)
-			);
+		$metric = self::aggregateOf(name: $name);
+		$this->expect(operator: '(');
+		if ($metric === 'count') {
+			return $this->parseCountArguments();
 		}
 
-		$this->expect(operator: '(');
-		if ($metric === 'count' && $this->accept(operator: '*') === true) {
+		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field', strtoupper($name)));
+		$this->expect(operator: ')');
+
+		return ['metric' => $metric, 'field' => $field, 'filter' => []];
+	}//end parseCall()
+
+	/**
+	 * The aggregate metric a function name calls.
+	 *
+	 * @param string $name The function name.
+	 *
+	 * @return string The metric.
+	 *
+	 * @throws InvalidArgumentException For an unknown function.
+	 */
+	private static function aggregateOf(string $name): string {
+		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
+			sprintf(
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+				$name,
+				implode(', ', array_keys(self::AGGREGATES))
+			)
+		);
+	}//end aggregateOf()
+
+	/**
+	 * Parse the arguments of COUNT after its opening bracket: `*`, or a field and its condition.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When neither follows.
+	 */
+	private function parseCountArguments(): array {
+		if ($this->accept(operator: '*') === true) {
 			$this->expect(operator: ')');
 			return ['metric' => 'count', 'field' => null, 'filter' => []];
 		}
 
-		$field = $this->peek();
-		if ($field === null || $field[0] !== 'name') {
-			throw new InvalidArgumentException(sprintf('%s needs a field', strtoupper($name)));
-		}
+		$field = $this->take(kinds: ['name'], message: 'COUNT needs a field');
 
-		$this->position++;
-		if ($metric !== 'count') {
-			$this->expect(operator: ')');
-			return ['metric' => $metric, 'field' => $field[1], 'filter' => []];
-		}
-
-		return $this->parseCountCondition(field: $field[1]);
-	}//end parseCall()
+		return $this->parseCountCondition(field: $field);
+	}//end parseCountArguments()
 
 	/**
 	 * The arguments of DATEDIFF: two date fields and an optional unit.
@@ -358,30 +418,31 @@ final class ReportMetricExpression {
 	 */
 	private function parseDateDiff(): array {
 		$this->expect(operator: '(');
-		$fields = [];
-		foreach ([0, 1] as $index) {
-			if ($index === 1) {
-				$this->expect(operator: ',');
-			}
+		$later = $this->take(kinds: ['name'], message: 'DATEDIFF needs two date fields');
+		$this->expect(operator: ',');
+		$earlier = $this->take(kinds: ['name'], message: 'DATEDIFF needs two date fields');
+		$unit    = $this->parseDateDiffUnit();
+		$this->expect(operator: ')');
 
-			$field = $this->peek();
-			if ($field === null || $field[0] !== 'name') {
-				throw new InvalidArgumentException('DATEDIFF needs two date fields');
-			}
+		return [
+			'metric' => self::DATEDIFF,
+			'field' => null,
+			'filter' => [],
+			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
+		];
+	}//end parseDateDiff()
 
-			$this->position++;
-			$fields[] = $field[1];
-		}
-
+	/**
+	 * The optional quoted unit of DATEDIFF, `days` when none is given.
+	 *
+	 * @return string The unit, a key of DATEDIFF_UNITS.
+	 *
+	 * @throws InvalidArgumentException When the unit is bare or unknown.
+	 */
+	private function parseDateDiffUnit(): string {
 		$unit = 'days';
 		if ($this->accept(operator: ',') === true) {
-			$given = $this->peek();
-			if ($given === null || $given[0] !== 'string') {
-				throw new InvalidArgumentException('DATEDIFF takes its unit quoted, as \'days\'');
-			}
-
-			$this->position++;
-			$unit = strtolower($given[1]);
+			$unit = strtolower($this->take(kinds: ['string'], message: 'DATEDIFF takes its unit quoted, as \'days\''));
 		}
 
 		if (array_key_exists($unit, self::DATEDIFF_UNITS) === false) {
@@ -390,15 +451,8 @@ final class ReportMetricExpression {
 			);
 		}
 
-		$this->expect(operator: ')');
-
-		return [
-			'metric' => self::DATEDIFF,
-			'field' => null,
-			'filter' => [],
-			'dates' => ['later' => $fields[0], 'earlier' => $fields[1], 'unit' => $unit],
-		];
-	}//end parseDateDiff()
+		return $unit;
+	}//end parseDateDiffUnit()
 
 	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.
@@ -415,17 +469,12 @@ final class ReportMetricExpression {
 			$this->expect(operator: '=');
 		}
 
-		$value = $this->peek();
-		if ($value === null || in_array($value[0], ['string', 'number'], true) === false) {
-			throw new InvalidArgumentException('COUNT needs a quoted value after = or !=');
-		}
-
-		$this->position++;
+		$value = $this->take(kinds: ['string', 'number'], message: 'COUNT needs a quoted value after = or !=');
 		$this->expect(operator: ')');
 
-		$filterValue = $value[1];
+		$filterValue = $value;
 		if ($negated === true) {
-			$filterValue = ['ne' => $value[1]];
+			$filterValue = ['ne' => $value];
 		}
 
 		return ['metric' => 'count', 'field' => null, 'filter' => [$field => $filterValue]];
@@ -445,14 +494,38 @@ final class ReportMetricExpression {
 		}
 
 		if (array_key_exists('metric', $node) === true) {
-			$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
-			if ($result === null) {
-				return null;
-			}
-
-			return (float)$result;
+			return self::aggregated(node: $node, aggregate: $aggregate);
 		}
 
+		return self::combined(node: $node, aggregate: $aggregate);
+	}//end value()
+
+	/**
+	 * The value of an aggregation node, as the aggregator answers it.
+	 *
+	 * @param array<string, mixed> $node      The aggregation node.
+	 * @param callable             $aggregate The aggregation callback.
+	 *
+	 * @return float|null The value, or null when the aggregation has none.
+	 */
+	private static function aggregated(array $node, callable $aggregate): ?float {
+		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
+		if ($result === null) {
+			return null;
+		}
+
+		return (float)$result;
+	}//end aggregated()
+
+	/**
+	 * The value of an operator node over its two operands.
+	 *
+	 * @param array<string, mixed> $node      The operator node.
+	 * @param callable             $aggregate The aggregation callback.
+	 *
+	 * @return float|null The value, or null when an operand has none or it divides by zero.
+	 */
+	private static function combined(array $node, callable $aggregate): ?float {
 		$left = self::value(node: $node['left'], aggregate: $aggregate);
 		$right = self::value(node: $node['right'], aggregate: $aggregate);
 		if ($left === null || $right === null) {
@@ -465,7 +538,7 @@ final class ReportMetricExpression {
 			'*' => $left * $right,
 			default => self::divide(left: $left, right: $right),
 		};
-	}//end value()
+	}//end combined()
 
 	/**
 	 * Divide, null for a division by zero.

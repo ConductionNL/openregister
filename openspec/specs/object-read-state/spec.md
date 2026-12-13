@@ -26,14 +26,12 @@ non-computed property SHALL count.
 - **GIVEN** an object whose computed field is re-evaluated on a schedule
 - **WHEN** the recalculation writes a new computed value
 - **THEN** the object stays read for every user who had seen it
-- @e2e exclude {derivation, covered by unit tests}
 
 #### Scenario: a re-save that only changes how values are stored changes nothing
 
 - **GIVEN** an object a user has seen
 - **WHEN** a background save writes it again with an empty value as '' instead of null, a list as its JSON text, 11 instead of 11.0, or a map's keys in another order
 - **THEN** the object stays read for that user
-- @e2e exclude {comparison, covered by unit tests}
 
 #### Scenario: marking back to unread works
 
@@ -62,7 +60,6 @@ map, so a page renders its tab badges without a call per tab.
 - **GIVEN** an object with two unread files and one unread message for this user
 - **WHEN** the object is read
 - **THEN** the response carries counts of 2 for files and 1 for messages
-- @e2e exclude {counts, covered by unit tests}
 
 ### Requirement: Opening a record's page marks it read and badges its tabs (REQ-ORS-005)
 
@@ -73,21 +70,18 @@ OpenRegister's record page SHALL send `PUT .../read-state` once the record's dat
 - **GIVEN** a record changed by a colleague after the user last opened it
 - **WHEN** the user opens the record's page and it renders
 - **THEN** `PUT .../read-state` is sent and the record no longer shows as unread on the Tables page
-- @e2e exclude {specified only; task 3.1 covers it}
 
 #### Scenario: a page that fails to load marks nothing
 
 - **GIVEN** an unread record whose detail read fails
 - **WHEN** the user opens its page
 - **THEN** no `PUT .../read-state` is sent and the record stays unread
-- @e2e exclude {specified only; covered by a unit test on the page's load handler}
 
 #### Scenario: the files tab shows what is new
 
 - **GIVEN** a record with two files added since the user last opened it
 - **WHEN** the user opens the record's page
 - **THEN** the Files tab carries the badge 2
-- @e2e exclude {specified only; task 3.1 covers it}
 
 ### Requirement: The Tables page shows unread records and filters on them (REQ-ORS-006)
 
@@ -98,4 +92,3 @@ The Tables page SHALL draw a row whose `@self.unread` is true in bold with an un
 - **GIVEN** 40 records of which 6 changed since the user last opened them
 - **WHEN** the user turns on Unread
 - **THEN** the list shows the 6 records, each in bold, and the total says 6
-- @e2e exclude {specified only; task 3.1 covers it}
