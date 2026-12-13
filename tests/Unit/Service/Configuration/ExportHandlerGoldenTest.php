@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\Mapping;
@@ -61,6 +62,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
+ * @uses \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ExportHandlerGoldenTest extends TestCase {
 
@@ -326,6 +330,8 @@ class ExportHandlerGoldenTest extends TestCase {
 			}
 		);
 
+		$flowMapper = $this->createMock(FlowMapper::class);
+
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string|\Stringable $message, array $context = []): void {
@@ -341,6 +347,7 @@ class ExportHandlerGoldenTest extends TestCase {
 				configurations: $configurationMapper
 			),
 			mappingMapper: $mappingMapper,
+			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
 			logger: $logger
 		);
 

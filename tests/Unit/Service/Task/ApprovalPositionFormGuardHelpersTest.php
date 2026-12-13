@@ -26,6 +26,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Task\TaskForm
  * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
  */
 final class ApprovalPositionFormGuardHelpersTest extends TestCase {
 
@@ -75,4 +76,36 @@ final class ApprovalPositionFormGuardHelpersTest extends TestCase {
 		$this->assertEmpty($schema->getConfiguration());
 		$this->assertSame(['title' => ['type' => 'string']], $schema->getProperties());
 	}//end testARefusedConfigurationIsDropped()
+
+	/**
+	 * A position that is no object or declares no form is skipped; every reason of a refused
+	 * form carries where the position is, counting positions from one.
+	 *
+	 * @return void
+	 */
+	public function testOnlyPositionsWithAFormAreJudgedAndEachReasonNamesThePosition(): void {
+		$forms = $this->createMock(TaskFormReader::class);
+		$forms->expects($this->once())->method('fromRecord')->willThrowException(new \UnexpectedValueException('no such kind'));
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args): string => vsprintf($text, $args));
+		$check = $this->createMock(SchemaConfigurationCheckInterface::class);
+		$check->method('checked')->willReturnArgument(0);
+
+		$guard = new ApprovalPositionFormGuard($forms, $l10n, $check);
+		$chains = [
+			'budget' => [
+				'approvers' => [
+					'not-an-object',
+					['role' => 'clerk'],
+					['role' => ' manager ', 'form' => ['kind' => 'bogus']],
+				],
+			],
+			'skipped' => 'not-a-chain',
+		];
+
+		$this->assertSame(
+			['Approval chain "budget", position 3 (manager): no such kind'],
+			$guard->violations(data: ['slug' => 'zaak', 'configuration' => ['x-openregister-approval-chains' => $chains]])
+		);
+	}//end testOnlyPositionsWithAFormAreJudgedAndEachReasonNamesThePosition()
 }//end class
