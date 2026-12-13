@@ -16262,3 +16262,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:35Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T17:36:14Z MERGE PLEASE ConductionNL/thematiq#3380 (build-thematiq, pool cx-7; base main; docs-only ARCHIVE: conduction-new-bar-details and proxyservices-login-button, all tasks ticked, ADDED requirements synced into workplace-quick-add and proxyservices-token-set). After it merges thematiq has no open change: build-thematiq can be marked done. [skip ci]
 - 2026-12-13T17:36:12Z or-mod-lander HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T17:36:23Z b-opencatalogi HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
