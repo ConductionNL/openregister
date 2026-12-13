@@ -32,6 +32,7 @@
 2026-12-13T19:53:44Z cb-7 end unit-lane-u01-size-service PR openregister#15642
 2026-12-13T19:57:24Z cb-3 end cov-newman-6 stack proven, portaliq flows green, no PR
 2026-12-13T20:00:07Z cb-5 start
+2026-12-13T20:14:34Z cb-5 end cov-pw-dossiq-2 2 scenarios, PR dossiq#9924 (merge refused by sandbox, MERGE PLEASE queued)
 2026-12-13T20:06:47Z cb-6 start
 2026-12-13T20:21:26Z cb-6 end cov-pw-dossiq-3 dossiq#9925 open (5 scenarios), MERGE PLEASE queued
 2026-12-13T20:13:47Z cb-7 start
