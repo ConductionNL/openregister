@@ -107,6 +107,26 @@ describe('loadLibraryTranslations', () => {
 		expect(warnSpy).not.toHaveBeenCalled()
 	})
 
+	it('treats a reader without a language as English', async () => {
+		getLanguage.mockReturnValue('')
+		const load = jest.fn(() => Promise.resolve(ENGLISH))
+
+		await loadLibraryTranslations(load)
+
+		expect(load.mock.calls).toEqual([['en']])
+		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ 'Task deadline': 'Deadline' }))
+	})
+
+	it('loads the base language of a hyphenated locale', async () => {
+		getLanguage.mockReturnValue('nl-BE')
+		const load = jest.fn((lang) => Promise.resolve(lang === 'nl' ? DUTCH : ENGLISH))
+
+		await loadLibraryTranslations(load)
+
+		expect(load.mock.calls).toEqual([['en'], ['nl']])
+		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ Save: 'Opslaan' }))
+	})
+
 	it('never rejects and warns when the English catalogue cannot be fetched', async () => {
 		getLanguage.mockReturnValue('nl')
 		const err = new Error('offline')
