@@ -15952,3 +15952,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:03:11Z MERGE PLEASE ConductionNL/thematiq#3376 (audit-excl-n2, pool cx-3; base main; squash title 'test(spec): audit the e2e exclusions of the 34 smallest specs: 12 re-opened (#3376) [skip ci]'): spec text only, 34 specs 70 -> 58. Independent of #3373-#3375. [skip ci]
 - 2026-12-13T16:03:11Z audit-excl-n2 AUDIT thematiq (pool cx-3, run total over 60 specs): excluded 218 -> 175, re-opened 43, tests added 0; rewritten 12. PRs thematiq#3373 #3374 #3375 #3376. With cc-7's run every thematiq spec has now been read once. Next: keepiq in the lane's order. [skip ci]
 - 2026-12-13T16:02:57Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T16:03:28Z b-launchpad HALTED [skip ci]
