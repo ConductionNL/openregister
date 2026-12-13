@@ -225,6 +225,16 @@ export default {
 		},
 
 		/**
+		 * The reindex request body for the selection in the form.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
+		 * @return {object} The body.
+		 */
+		reindexRequest() {
+			return reindexBody({ register: this.register, schema: this.schema, ids: this.ids })
+		},
+
+		/**
 		 * Start a reindex of the selection in the form.
 		 *
 		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
@@ -234,10 +244,7 @@ export default {
 			this.starting = true
 			this.error = null
 			try {
-				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/operations/reindex'),
-					reindexBody({ register: this.register, schema: this.schema, ids: this.ids }),
-				)
+				const answer = await axios.post(generateUrl('/apps/openregister/api/operations/reindex'), this.reindexRequest())
 				this.run = answer.data
 				this.runDetails = null
 			} catch (error) {
