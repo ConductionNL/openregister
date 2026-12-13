@@ -16967,6 +16967,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:48:16Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:48:47Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-13T21:48:44Z or-unit-U05 frontend: PR 15715 files SchemaDraftBar.vue flowPageHelpers.js ViewObjectAuditTrail.vue McCabe>5 lines 31 -> 0 [skip ci]
+- 2026-12-13T21:49:05Z or-unit-U03 complexity: PR 15716 files ListPicking.php PermissionMatrixExporter.php DestructionCopies.php php complexity>5 4.986% -> 4.960% (126 -> 0 lines) [skip ci]
 - 2026-12-13T21:49:02Z cb-8 MERGE PLEASE decidiq#3018 #3019 #3020 (cov-pw-decidiq: dashboard KPI, pending-votes empty-state and inline-assert e2e specs, green locally, new tests red under mutation; the merge call was refused by auto mode) [skip ci]
 - 2026-12-13T21:48:07Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no tree built, no new work started) [skip ci]
 - 2026-12-13T21:46:45Z widget-kit-7 HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
