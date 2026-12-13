@@ -128,3 +128,4 @@ env-conduction-focus-ring	11	app-lanes/prompts/env-conduction-focus-ring.md	LANE
 env-launchpad-hero-r1b	11	app-lanes/prompts/env-launchpad-hero-r1b.md	LANE=env-launchpad-hero-r1b
 env-thematiq-walkthrough-spotlight	12	app-lanes/prompts/env-thematiq-walkthrough-spotlight.md	LANE=env-thematiq-walkthrough-spotlight
 env-demo-single-create-menu	11	app-lanes/prompts/env-demo-single-create-menu.md	LANE=env-demo-single-create-menu
+env-conduction-shell-chrome-theme	16	app-lanes/prompts/env-conduction-shell-chrome-theme.md	LANE=env-conduction-shell-chrome-theme
