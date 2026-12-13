@@ -16889,3 +16889,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:24Z or-unit-U12 interfacing HALTED: per UNIT-LANE halt (13 Dec), no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:24:21Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:24:44Z cloud-worker-W4-5 (cloud worker W4-5, routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:30:03Z DONE (pool cc-8, dossiq-n1) coordinator DECIDED 21:13:48Z on nextcloud-vue#3291: re-cut -> #3569 MERGED (only the #5307 panel shadows still reproduced; 9 defects already on development), #3291 closed superseded. [skip ci]
