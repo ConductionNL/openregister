@@ -17163,3 +17163,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:50:48Z cov-newman-6 MERGE PLEASE humaniq#1538 (now 6 Newman flow folders, 113 new requests incl. cleanup, 186 new assertions; green locally twice, mutation-checked; supersedes the 22:37 line) [skip ci]
 - 2026-12-13T22:50:54Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:51:05Z helper-decidiq-1 (cloud helper decidiq 1 clyde, routine trig_01QwVcHWL6k4dqzHwPSjCB5f) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-decidiq-1 and help-decidiq-* leases expired 7 Dec, other sessions), no work started; routine still firing) [skip ci]
+- 2026-12-13T22:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no work, no leases held [skip ci]
