@@ -1656,11 +1656,19 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeletionAttribution[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeletionChecks[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionDelegates[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeletionIntegrity[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionRecording[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionStore[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionTarget[.]php$'
         - type: directory
@@ -3626,7 +3634,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookRunning[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookTargets[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FormsControllerServices[.]php$'
         - type: directory
