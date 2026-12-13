@@ -254,6 +254,36 @@ class ObjectDateEventBuilderTest extends TestCase {
 		$this->assertStringNotContainsString('20261001T140000', implode("\n", $after['lines']));
 	}
 
+	/**
+	 * With the URL generator the feed's URL line is absolute, not a bare path a
+	 * calendar client cannot open.
+	 */
+	public function testTheUrlLineIsAbsoluteThroughTheUrlGenerator(): void {
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(
+			static fn (string $route, array $params): string => 'https://raad.gemeente.nl/apps/openregister/objects/'.$params['register'].'/'.$params['schema'].'/'.$params['id'].'#'.$route
+		);
+
+		$builder = new ObjectDateEventBuilder(
+			deadlines: $this->deadlines,
+			attendees: $this->createMock(AppointmentAttendeeService::class),
+			urlGenerator: $urls
+		);
+
+		$event = $builder->build(new ObjectDateOccurrence(
+			object: $this->object(['hoorzitting' => '2026-10-20T14:00:00+02:00']),
+			schemaId: 9,
+			declaration: $this->declaration('hoorzitting', ['kind' => 'appointment']),
+			timeZone: $this->amsterdam
+		));
+
+		$this->assertNotNull($event);
+		$urlLines = array_values(array_filter($event['lines'], static fn (string $line): bool => str_starts_with($line, 'URL:')));
+		$this->assertCount(1, $urlLines);
+		$this->assertStringStartsWith('URL:https://raad.gemeente.nl/apps/openregister/objects/', $urlLines[0]);
+		$this->assertStringEndsWith('/9/'.$this->object([])->getUuid().'#openregister.ui.objectDetail', $urlLines[0]);
+	}
+
 	public function testAnAppointmentPublishesTheAnswersRecordedOnTheObject(): void {
 		$attendees = $this->createMock(AppointmentAttendeeService::class);
 		$attendees->method('responsesByAttendee')->willReturn(
