@@ -78,6 +78,7 @@
 2026-12-13T21:59:43Z cb-5 start
 2026-12-13T21:46:00Z cb-3 start
 2026-12-13T22:06:49Z cb-6 start
+2026-12-13T22:38:03Z cb-6 end cov-pw-stackiq wizard direction bug fixed on branch, e2e+vitest green, unmerged
 2026-12-13T22:07:12Z cb-3 end cov-pw-larpinq no tests written (git fetch stalls on state branch, stack not built)
 2026-12-13T22:19:05Z cb-5 end cov-newman-1 PR openregister#15727 open, merge denied by auto-mode
 2026-12-13T22:13:57Z cb-7 start
@@ -91,3 +92,20 @@
 2026-12-13T22:33:28Z cb-8 end cov-newman-6 humaniq#1537
 2026-12-13T22:34:34Z cb-7 end unit-lane-u04-interfacing PR openregister#15733
 2026-12-13T22:35:30Z cb-8 start merge-c
+2026-12-13T22:37:17Z cb-8 end merge-c shillinq#3862 unconflicted
+2026-12-13T22:37:33Z cb-8 start cov-pw-launchpad
+2026-12-13T22:37:45Z cb-8 lost race cov-pw-launchpad to cb-1 (lease restored)
+2026-12-13T22:38:57Z cb-2 start
+2026-12-13T22:46:02Z cb-3 start
+2026-12-13T22:46:30Z cb-3 end or-d1 no free item (list thin)
+2026-12-13T22:46:17Z cb-8 end cov-pw-dossiq-3 dossiq#9938
+2026-12-13T22:47:37Z cb-8 start merge-a
+2026-12-13T22:48:00Z cb-3 end env-conduction-signin-theme waiting (board PR open)
+2026-12-13T22:48:13Z cb-3 start cov-pw-filinq
+2026-12-13T22:48:40Z cb-8 lost race merge-a to cx-4
+2026-12-13T22:49:11Z cb-8 start cov-pw-learniq-2
+2026-12-13T22:54:20Z cb-8 end cov-pw-learniq-2 no PR (nav structure differs from manifest groups)
+2026-12-13T22:54:20Z cb-8 run end: build-thematiq done (thematiq#3385 merged), merge-b/merge-c passes (shillinq#3862 unconflicted), humaniq#1537, dossiq#9938
+2026-12-13T22:52:50Z cb-4 start
+2026-12-13T22:53:48Z cb-4 end cov-unit-pipelinq only logic-free DTOs left, no change
+2026-12-13T22:59:48Z cb-5 start

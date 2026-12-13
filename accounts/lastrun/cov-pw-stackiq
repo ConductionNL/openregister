@@ -1,1 +1,1 @@
-2026-12-13T17:18:18Z cc-4 stackiq#2707 open (3 first-time-setup scenarios tagged/deepened; merge blocked by classifier); remaining first-time-setup scenarios are API contracts (Newman) or need config reset
+2026-12-13T22:38:03Z cb-6 stackiq: wizard lacked required direction (fix+e2e on branch app-lane/cov-pw-stackiq/connection-wizard-direction, unmerged); 1 scenario tagged

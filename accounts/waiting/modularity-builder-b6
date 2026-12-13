@@ -1,1 +1,1 @@
-2026-12-13T20:31:56Z pick.py still offers only FIX X49/X52/X61/X86; all 8 PRs (14356 14414 14419 14424 14426 14499 14652 14683) mergeable_state blocked (ruleset, not dirty), last comments finished fix runs; merges ruleset-blocked (FOR-RUBEN 16:44Z)
+2026-12-13T22:36:50Z pick.py offers only FIX X49/X52/X61/X86/X94; X94 #14744 merges cleanly with main (mergeable, ruleset-blocked), last comment is a finished fix run 19:26Z; nothing to fix, waits on merge (checked by cx-2)
