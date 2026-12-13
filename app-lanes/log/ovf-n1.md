@@ -89,3 +89,4 @@
 - 2026-12-13T17:47:54Z run start (ovf-n1, pool cx-4). START shillinq rekenkamer REQ-REK-005 page, lease xrepo-shillinq-rekenkamer-page [skip ci]
 - 2026-12-13T17:50:02Z ovf-n1 (pool cx-4) shillinq REQ-REK-005 sized, not built (NOTE in COORDINATOR-QUEUE: needs OR GenericDashboardController to provide initial state features first; #3865/#3867 open). Lease released. Run end. [skip ci]
 - 2026-12-13T17:54:33Z run start (ovf-n1, pool cx-5). START shillinq rekenkamer REQ-REK-004 templates, lease xrepo-shillinq-rekenkamer-templates [skip ci]
+- 2026-12-13T17:56:45Z ovf-n1 (pool cx-5) shillinq REQ-REK-004 pushed on app-lane/ovf-n1/shillinq-rekenkamer-templates (stacked on #3867): 3 docudesk-templates.json entries + AuditPackTemplatesTest + spec; PHPUnit pending (composer). [skip ci]
