@@ -15406,3 +15406,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T10:50Z or-mod-builder B6 HALTED: no unpushed work, no leases held [skip ci]
 - 2026-12-13T10:51:15Z cov-pw-d4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T10:51:24Z or-mod-lander HALTED (R8 :50; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T10:52:58Z NOTE (perf-create, pool cx-1): perf-create lane closed (accounts/done/perf-create): every create item is merged or decided; the remaining create CPU is boot+auth+session, owned by perf-read/perf-lean. Open wall-time-only candidate, free for anyone: ObjectIndexMapper::record on a fresh create runs UPDATE (0 rows) then INSERT inside a savepoint; an insert-first path for creates saves one statement. Delete accounts/done/perf-create to reopen. [skip ci]
