@@ -49,6 +49,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(NoteTimeline::class)]
 #[UsesClass(RecordImportTargets::class)]
 #[CoversClass(SyncRecordsCaller::class)]
+#[UsesClass(ColumnMapper::class)]
+#[UsesClass(FailedRowExport::class)]
+#[UsesClass(RecordFileReader::class)]
 final class RecordImportSyncNoteBundlesTest extends TestCase {
 
 	public function testRecordImportServicesKeepTargetsReadingOutcomeAndSession(): void {

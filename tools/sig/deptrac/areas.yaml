@@ -1244,6 +1244,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
@@ -1417,6 +1419,10 @@ deptrac:
           value: 'lib/Service/File/ObjectFolderOptions[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfImageBurner[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfImageDecoder[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfImageUnreadableException[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfPageBlanker[.]php$'
         - type: directory
@@ -2156,7 +2162,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SearchQueryHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SearchQueryHandlerServices[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryLensServices[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SearchQueryParts[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQuerySchemaLookup[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryTermServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchReferenceKey[.]php$'
         - type: directory
@@ -2175,6 +2189,8 @@ deptrac:
           value: 'lib/Service/Object/SearchScopeFilters[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchTrailRecorder[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchTrailServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/ServerFilledProperty[.]php$'
         - type: directory
@@ -3032,6 +3048,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/PersonalTokenGrantStore[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/PersonalTokenRef[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/PrincipalDirectory[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PrincipalReach[.]php$'
@@ -3179,6 +3197,8 @@ deptrac:
           value: 'lib/Service/Rbac/TokenGrantUse[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrantValidator[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/TokenGrantWrite[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenNarrowing[.]php$'
         - type: directory
@@ -4297,6 +4317,8 @@ deptrac:
           value: 'lib/Service/Lifecycle/LifecycleGraphBlock[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleGraphCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleGraphMovesCheck[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleGraphMovesValidator[.]php$'
         - type: directory
