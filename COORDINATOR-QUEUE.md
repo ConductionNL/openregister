@@ -16972,3 +16972,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:46:45Z widget-kit-7 HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:49:43Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T21:49:55Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:50:32Z or-unit-U02 size-other: PR 15717 files OriginalRetentionJob size>15 lines 84 -> 26; php size>15 15.882% -> 15.869% [skip ci]
