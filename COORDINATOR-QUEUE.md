@@ -1,0 +1,1 @@
+- 2026-12-13T21:04:55Z or-unit-U01 size-service: PR 15689 files QueryHandler FlowNodeRegistry DmnImportColumns size>15 lines 359 -> 73; php size>15 16.387% -> 16.319% [skip ci]
