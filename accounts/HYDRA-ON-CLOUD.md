@@ -1,5 +1,7 @@
 # Hydra on the Claude cloud stack (plan, Ruben 13 Dec 2026)
 
+**PARKED until after 20 Dec 2026 (Ruben).** To start: add the row `hydra-pilot<TAB>5<TAB>app-lanes/prompts/hydra-pilot.md<TAB>LANE=hydra-pilot<TAB>opus` to accounts/LANES.tsv. Before that, Ruben sets the persona GitHub tokens as `GH_TOKEN` in the cloud environments of al.gorithm, juan.claude and clyde.barcode.
+
 Hydra's pipeline (issue label `build:queued` → builder → quality gates + browser tests → code review → security review → verdict → human merge or `yolo`) moves from OpenRegister flows + local containers to the worker pool. Decisions taken by Ruben: a cloud session starts its own Nextcloud with a browser for tests; the OpenRegister flow control layer is replaced; persona GitHub tokens are supplied as secrets.
 
 ## What replaces what
