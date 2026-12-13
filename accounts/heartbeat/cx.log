@@ -216,3 +216,4 @@
 2026-12-13T15:46:45Z cx-4 start
 2026-12-13T15:47:14Z cx-4 end perf-stackiq-n1 main unchanged, waiting
 2026-12-13T15:47:23Z cx-4 end perf-portaliq-n1 main unchanged, waiting
+2026-12-13T15:47:34Z cx-4 end or-n1 waiting: #1904 chain of 6 PRs still open
