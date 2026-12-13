@@ -15673,3 +15673,6 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:29Z or-unit-U13 HALTED: per wave7/UNIT-LANE.md halt notice (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:30:09Z env-pixel-fix-demo-r1 MERGE PLEASE ConductionNL/workspace-demo#314 base main (stacked on #307, merge that first); diff check: touched tests + lint (bash -n, shellcheck; no docker here) [skip ci]
 - 2026-12-13T14:30:04Z cloud-worker-W4-5 (trig_017TCMPbqvKYfMBAVjssuLUK) HALTED: no WORKER= in routine prompt; nothing unpushed, no slot or task lease claimed [skip ci]
+- 2026-12-13T14:31:11Z env-conduction-signin-board MERGE PLEASE ConductionNL/design-system#1509 base main; diff check: build.py --only conduction-SignIn exit 0, board_fresh fresh [skip ci]
+- 2026-12-13T14:31:29Z cloud-worker-W4-7 (trig_012RbWeojrY2rct19e29g6p3) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:31:16Z b-shillinq (acct5, trig_016hpXbu9uomr69pEzLCQDQ9) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held by this run (leases/help-shillinq-lifecycle-enum-gaps.lease belongs to an expired 30 Nov holder, left as is) [skip ci]
