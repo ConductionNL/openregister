@@ -105,7 +105,9 @@ the step-1 boot (`X-OpenRegister-Entry: lean`); OpenRegister now reads that file
 ### Why a request fell back
 
 Every answer that did not take the minimal boot carries `X-OpenRegister-Lean-Reason`, naming the first check
-that sent it elsewhere. An answer with `X-OpenRegister-Entry: lean-minimal` has no reason header.
+that sent it elsewhere. An answer with `X-OpenRegister-Entry: lean-minimal` has no reason header. An answer
+the normal Nextcloud stack gave (for example because an app that listens to OpenRegister events changed the
+listener counts) carries `X-OpenRegister-Entry: full`, so a fallback is always visible.
 
 | Reason | Meaning |
 |---|---|
@@ -140,7 +142,7 @@ A JWT create is accepted by Nextcloud's CSRF check only as an OCS request, on bo
 Every other request to those paths (another method, a sub-route, a session, Basic or app-password login, no
 credential, maintenance mode) is answered by the normal Nextcloud stack, in the same PHP process, exactly as
 `/apps/openregister/api/v1/objects/...` would answer it. A lean answer carries the header
-`X-OpenRegister-Entry: lean` (or `lean-minimal`); every answer that did not take the minimal boot carries
+`X-OpenRegister-Entry: lean` (or `lean-minimal`), a fallback `X-OpenRegister-Entry: full`; every answer that did not take the minimal boot carries
 `X-OpenRegister-Lean-Reason` (see above).
 
 Answers are the same as on the `v1` path: same permissions (RBAC, multitenancy, purpose binding), same body,

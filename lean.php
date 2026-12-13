@@ -66,6 +66,7 @@ $openRegisterLeanRoot = (static function (): string {
 // Hand the request to Nextcloud's own front controller, in this process, naming why in X-OpenRegister-Lean-Reason.
 $openRegisterLeanFallback = static function (string $root, string $reason): never {
 	header(LeanGate::reasonHeader(reason: $reason));
+	header('X-OpenRegister-Entry: full');
 	chdir($root);
 	require $root . '/index.php';
 	exit();
@@ -191,6 +192,7 @@ if ($openRegisterLeanPreflight === null) {
 		if ($openRegisterLeanMinimal === false) {
 			// Something only the full stack handles: finish OC::init() and let Nextcloud answer.
 			header(LeanGate::reasonHeader(reason: (string)$openRegisterLeanReason));
+			header('X-OpenRegister-Entry: full');
 			LeanBoot::completeAndHandle();
 			exit();
 		}
