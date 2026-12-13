@@ -62,4 +62,14 @@ describe('formatUsageAmount', () => {
 		expect(formatUsageAmount('storage', 512)).toBe('512 B')
 		expect(formatUsageAmount('objects', 18440)).toBe('18,440')
 	})
+
+	it('keeps one decimal below 10 of a unit above bytes, none for bytes', () => {
+		expect(formatUsageAmount('storage', 1536)).toBe('1.5 KB')
+		expect(formatUsageAmount('storage', 1023)).toBe('1,023 B')
+		expect(formatUsageAmount('storage', 12 * 1024 * 1024)).toBe('12 MB')
+	})
+
+	it('stops at TB however large the amount', () => {
+		expect(formatUsageAmount('storage', 2048 * 1024 * GB)).toBe('2,048 TB')
+	})
 })
