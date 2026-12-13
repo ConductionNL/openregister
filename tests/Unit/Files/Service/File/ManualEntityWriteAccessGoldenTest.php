@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -105,7 +106,7 @@ final class ManualEntityWriteAccessGoldenTest extends TestCase {
 				rootFolder: $root,
 				db: $this->createMock(IDBConnection::class)
 			),
-			logger: $logger
+			context: new ManualEntityContext(logger: $logger)
 		);
 	}//end service()
 

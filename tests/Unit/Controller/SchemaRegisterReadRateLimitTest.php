@@ -1,7 +1,12 @@
 <?php
 
 /**
- * The schema and register reads give a signed-in user a limit of their own.
+ * The plain register, schema and object reads carry no OpenRegister rate limit of their own.
+ *
+ * Decided 13 Dec 2026: a `#[UserRateLimit]`/`#[AnonRateLimit]` on a read makes
+ * Nextcloud core's RateLimitingMiddleware write (or re-encode) a counter on every
+ * GET. Plain reads rely on Nextcloud core's own rate limiting and brute-force
+ * protection; writes, sends, exports and token-resolving public endpoints keep theirs.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Controller
@@ -20,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\RegistersController;
 use OCA\OpenRegister\Controller\SchemasController;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -28,15 +34,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * Nextcloud's RateLimitingMiddleware applies the anonymous limit, counted per IP address, to a
- * signed-in user whenever the action declares no UserRateLimit. Every signed-in user behind one
- * address (an office NAT, a CI runner) then shares 120 schema reads a minute, which an app's
- * first page load of a register with 46 schemas uses up. Each read declares a user limit of
- * five times its anonymous one, as ObjectsController's reads do.
- *
- * @spec openspec/specs/api-authorization/spec.md
- */
 class SchemaRegisterReadRateLimitTest extends TestCase {
 
 	/**
@@ -51,11 +48,15 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 			'schemas resolveByImplements' => [SchemasController::class, 'resolveByImplements'],
 			'registers index'             => [RegistersController::class, 'index'],
 			'registers show'              => [RegistersController::class, 'show'],
+			'objects index'               => [ObjectsController::class, 'index'],
+			'objects objects'             => [ObjectsController::class, 'objects'],
+			'objects show'                => [ObjectsController::class, 'show'],
+			'objects showByKey'           => [ObjectsController::class, 'showByKey'],
 		];
 	}
 
 	/**
-	 * A signed-in user gets a limit of their own, five times the anonymous one.
+	 * A plain read declares no rate limit, so core writes no counter for it.
 	 *
 	 * @param class-string $class  The controller.
 	 * @param string       $method The action.
@@ -65,13 +66,25 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 	 * @spec openspec/specs/api-authorization/spec.md
 	 */
 	#[DataProvider('reads')]
-	public function testASignedInUserHasALimitOfTheirOwn(string $class, string $method): void {
+	public function testAPlainReadDeclaresNoRateLimit(string $class, string $method): void {
 		$reflection = new ReflectionMethod($class, $method);
-		$user = $reflection->getAttributes(UserRateLimit::class);
-		$anon = $reflection->getAttributes(AnonRateLimit::class);
 
-		$this->assertCount(1, $user, $method . ' declares no UserRateLimit, so signed-in users share the per-IP anonymous limit.');
-		$this->assertCount(1, $anon);
-		$this->assertSame(5 * $anon[0]->getArguments()['limit'], $user[0]->getArguments()['limit']);
+		$this->assertSame(expected: [], actual: $reflection->getAttributes(UserRateLimit::class), message: $method.' declares a UserRateLimit again.');
+		$this->assertSame(expected: [], actual: $reflection->getAttributes(AnonRateLimit::class), message: $method.' declares an AnonRateLimit again.');
+	}
+
+	/**
+	 * Writes keep their limits.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/api-authorization/spec.md
+	 */
+	public function testWritesKeepTheirLimits(): void {
+		foreach (['create', 'update', 'patch', 'destroy'] as $method) {
+			$reflection = new ReflectionMethod(ObjectsController::class, $method);
+			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(UserRateLimit::class), message: $method);
+			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(AnonRateLimit::class), message: $method);
+		}
 	}
 }

@@ -160,4 +160,14 @@ describe('BrowserNotificationsSection', () => {
 			)
 		})
 	})
+	describe('permission label', () => {
+		it.each([
+			['granted', 'Notification permission: granted'],
+			['denied', 'Notification permission: denied. Re-enable notifications for this site in your browser settings.'],
+			['default', 'Notification permission: not yet requested. Enabling the toggle will ask for permission.'],
+			['unsupported', 'Notification permission: not yet requested. Enabling the toggle will ask for permission.'],
+		])('labels %s', (permission, label) => {
+			expect(callComputed('permissionLabel', { t, permission })).toBe(label)
+		})
+	})
 })

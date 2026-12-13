@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- test method names + arrange/act/assert structure make intent obvious; matches KvkProviderTest convention.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring KvkProviderTest in this repo.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -87,9 +88,7 @@ class BrpPersonProviderTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->provider = new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->appManager,
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->appManager, l10n: $l10n),
 			logger: $logger,
 		);
 	}//end setUp()
