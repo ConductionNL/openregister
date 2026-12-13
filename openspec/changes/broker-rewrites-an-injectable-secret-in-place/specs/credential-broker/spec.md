@@ -37,3 +37,11 @@ change no other property of the credential.
 - **THEN** the second is refused without writing
 - **AND** a resolve after the first finishes returns the first rewrite's value
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
+
+#### Scenario: A personal secret rewritten without the owner's session lands in the owner's vault
+
+- **GIVEN** a personal inject-only credential owned by `alice`, allowed for `integriq`
+- **WHEN** `integriq` rewrites its secret in process with no user signed in, asserting `alice` as the acting user
+- **THEN** the new secret is stored in `alice`'s vault
+- **AND** a later resolve as `alice` returns the new secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest

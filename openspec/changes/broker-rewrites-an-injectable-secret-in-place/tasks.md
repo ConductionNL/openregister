@@ -2,8 +2,10 @@
 
 ## 1. Contract and implementation
 
+- [ ] 1.0 `OwnerVaultSecretWriter::putForOwner()` on `NextcloudVaultCredentialStore` (design D5). Verify: PHPUnit that a write with no session, and one with another user signed in, both land in the owner's vault and `getForOwner()` reads them back.
+
 - [ ] 1.1 `rewriteInjectable()` on `CredentialBrokerInterface` and `CredentialBrokerService`, behind Guard 1 and Guard 2 of `resolveInjectableFor()`, with the proxy, token-set and outside-vault refusals (design D1, D2). Verify: PHPUnit for each refusal.
-- [ ] 1.2 Write under `CredentialLock`, trimmed, under the stored credential's uuid and scope; record the rewrite secret-free (design D3, D4). Verify: a PHPUnit that mints a credential, rewrites its secret and reads it back with `resolveInjectable()` under the same id (this is integriq passwork-source task 1.1's check).
+- [ ] 1.2 Write under `CredentialLock`, trimmed, under the stored credential's uuid and scope, a personal secret through `putForOwner()` with the credential's owner (a personal credential without an owner is refused); record the rewrite secret-free (design D3, D4). Verify: a PHPUnit that mints a credential, rewrites its secret and reads it back with `resolveInjectable()` under the same id (this is integriq passwork-source task 1.1's check).
 
 ## 2. Close out
 
