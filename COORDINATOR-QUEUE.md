@@ -16538,3 +16538,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:34:27Z or-unit-U01 size-service: PR 15632 files FlowProgressService.php RequestMetricsStore.php DraftDiscard.php php size>15 16.387% -> 16.339% (cx-1) [skip ci]
 - 2026-12-13T19:34:23Z or-unit-U08 paused: 48 unit PRs open (pool cb-7) [skip ci]
 - 2026-12-13T19:34:43Z cov-pw-d3 HALTED (routine trig_01JVsj4bpwQHYLMncHrewEr6, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:35:07Z or-unit-unit-lane-u02-size-other size-other: PR 15633 files NotificationContentValidator, PdfTextReplacer, WooComplianceReport; lines in units >15 358 -> 0 (pool cx-7) [skip ci]
