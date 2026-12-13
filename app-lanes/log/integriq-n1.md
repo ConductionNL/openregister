@@ -57,3 +57,4 @@
 - 2026-12-13T18:50:45Z STOP keepiq handover work: Ruben's keepiq#2165 already implements it; #2176-#2184 duplicate it (DECISION NEEDED in queue + FOR-RUBEN). [skip ci]
 - 2026-12-13T19:23:09Z integriq-n1 (pool cx-5) closed own superseded keepiq#2184; keepiq handover labels sized (17 types), handed back FREE. [skip ci]
 - 2026-12-13T19:28:10Z START OVERFLOW openregister facet freshness under defer_object_events (cx-5 19:21:49Z facet NOTE), lease xrepo-openregister-facet-refresh, branch app-lane/integriq-n1/facet-fresh-deferred (pool cc-8) [skip ci]
+- 2026-12-13T19:40:08Z OVERFLOW openregister#15636 MERGE PLEASE (facet freshness under defer_object_events; not run live). Lease released. (pool cc-8) [skip ci]
