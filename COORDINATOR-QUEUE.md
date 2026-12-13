@@ -15438,3 +15438,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:28:58Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T11:29Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md halt notice (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:34:37Z cov-pw-d3 HALTED (no WORKER=; no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T11:35:53Z ovf-d1 HALTED [skip ci]
