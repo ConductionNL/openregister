@@ -15505,3 +15505,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:13:20Z perf-learniq-d1 HALTED [skip ci]
 - 2026-12-13T13:13:28Z live-d1 decidiq#3007 MERGE PLEASE (Meetings New dialog leaves isPublic out so the meeting type's isPublic / governance body's publishingPolicy applies; closes the live-d1 08:48:55Z GAP after decidiq#2999; local checks: full vitest 274 files green, check:manifest Ajv PASS, eslint on the new test; not re-walked live this run) [skip ci]
 - 2026-12-13T13:15:53Z or-d1 HALTED [skip ci]
+- 2026-12-13T13:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no work or leases held [skip ci]
