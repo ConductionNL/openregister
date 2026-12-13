@@ -87,3 +87,4 @@
 - 2026-12-13T12:40:46Z HALTED live-d1 per LANES.md HALT (13 Dec): no leases held, no unpushed work. [skip ci]
 - 2026-12-13T13:13:28Z live-d1 (pool cx-5) START: own-scope CLOUD rows none; took the 08:48Z GAP. PR decidiq#3007 (excludeFields isPublic on the Meetings index + vitest pin), MERGE PLEASE queued; not self-merged (no live walk this run). Lease live-decidiq-meeting-create-ispublic kept until it merges. [skip ci]
 - 2026-12-13T13:27:38Z live-d1 (pool cx-8) START cov-pw-d3 NOTE CnTasksWidget refused-cancel toast, lease xrepo-nextcloud-vue-tasks-widget-notice-toast [skip ci]
+- 2026-12-13T13:29:02Z live-d1 (pool cx-8) nextcloud-vue#3560 opened (CnTasksWidget refusal toast), MERGE PLEASE queued. Lease released. [skip ci]
