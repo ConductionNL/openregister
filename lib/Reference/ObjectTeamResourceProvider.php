@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Reference;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -215,43 +216,43 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 		}
 
 		[$fromSchema, $offset] = self::position(cursor: $cursor);
-		$resources = [];
-		$declared  = $this->declaredSchemas();
+		$declared = $this->declaredSchemasFrom(fromSchema: $fromSchema);
+
+		// The offset belongs to the cursor's schema; any later schema starts at its beginning.
+		if (array_key_first($declared) !== $fromSchema) {
+			$offset = 0;
+		}
+
+		return $this->walk(teamId: $teamId, declared: $declared, offset: $offset, limit: $limit);
+	}//end listPage()
+
+	/**
+	 * Fill one page by walking the declared schemas in id order.
+	 *
+	 * @param string                                $teamId   The team.
+	 * @param array<int, TeamResourceDeclaration> $declared The schemas from the cursor's schema on, by id.
+	 * @param int                                   $offset   Where to start inside the first schema.
+	 * @param int                                   $limit    Objects on the page.
+	 *
+	 * @return TeamResourcePage The page.
+	 */
+	private function walk(string $teamId, array $declared, int $offset, int $limit): TeamResourcePage {
 		$schemaIds = array_keys($declared);
+		$resources = [];
 		foreach ($schemaIds as $index => $schemaId) {
-			if ($schemaId < $fromSchema) {
-				continue;
+			$query = new TeamResourceQuery(teamId: $teamId, schemaId: $schemaId, teamProperty: $declared[$schemaId]->teamProperty);
+			$slice = $this->search(query: $query, limit: ($limit - count($resources)), offset: $offset);
+			$resources = array_merge($resources, array_map(fn (mixed $row): TeamResource => $this->resource(row: $row), $slice->rows));
+			if (count($resources) >= $limit) {
+				return new TeamResourcePage(resources: $resources, nextCursor: $slice->nextCursor(nextSchemaId: ($schemaIds[($index + 1)] ?? null)));
 			}
 
-			if ($schemaId > $fromSchema) {
-				$offset = 0;
-			}
-
-			$wanted = ($limit - count($resources));
-			$found  = $this->search(schemaId: $schemaId, declaration: $declared[$schemaId], teamId: $teamId, limit: $wanted, offset: $offset);
-			foreach ($found['rows'] as $row) {
-				$resources[] = $this->resource(row: $row);
-			}
-
-			$reached = ($offset + count($found['rows']));
-			if (count($resources) < $limit) {
-				continue;
-			}
-
-			if ($reached < $found['total']) {
-				return new TeamResourcePage(resources: $resources, nextCursor: $schemaId . ':' . $reached);
-			}
-
-			$next = ($schemaIds[($index + 1)] ?? null);
-			if ($next === null) {
-				return new TeamResourcePage(resources: $resources, nextCursor: null);
-			}
-
-			return new TeamResourcePage(resources: $resources, nextCursor: $next . ':0');
-		}//end foreach
+			// Only the first schema resumes inside; every later one starts at its beginning.
+			$offset = 0;
+		}
 
 		return new TeamResourcePage(resources: $resources, nextCursor: null);
-	}//end listPage()
+	}//end walk()
 
 	/**
 	 * Whether an object belongs to a team, read from its owning-team property.
@@ -282,32 +283,73 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 */
 	public function getTeamsForResource(string $resourceId): array {
 		try {
-			// Resolving team membership is a lookup, not a person opening the record: no audit read row.
-			$object = $this->objects()->find(
-				id: $resourceId,
-				options: new ObjectFindOptions(audit: false),
-				_rbac: true,
-				_multitenancy: true
-			);
-			if ($object === null || $object->getSchema() === null) {
+			$object = $this->readableObject(resourceId: $resourceId);
+			if ($object === null) {
 				return [];
 			}
 
 			$declaration = TeamResourceDeclaration::of(schema: $this->catalog()->schemas()->find(id: $object->getSchema()));
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'[ObjectTeamResourceProvider] Object {id} is not readable here, so it belongs to no team: {error}',
-				['id' => $resourceId, 'error' => $e->getMessage()]
-			);
+			$this->logUnreadable(resourceId: $resourceId, error: $e);
 			return [];
 		}
 
-		if ($declaration === null) {
-			return [];
-		}
-
-		return $declaration->teamsOf(objectData: $object->getObject());
+		return ($declaration?->teamsOf(objectData: $object->getObject()) ?? []);
 	}//end getTeamsForResource()
+
+	/**
+	 * Log that an object is not readable for the caller, so it belongs to no team.
+	 *
+	 * @param string     $resourceId The object's uuid.
+	 * @param \Throwable $error      Why it could not be read.
+	 *
+	 * @return void
+	 */
+	private function logUnreadable(string $resourceId, \Throwable $error): void {
+		$this->logger->debug(
+			'[ObjectTeamResourceProvider] Object {id} is not readable here, so it belongs to no team: {error}',
+			['id' => $resourceId, 'error' => $error->getMessage()]
+		);
+	}//end logUnreadable()
+
+	/**
+	 * An object read with the caller's access, or null when it does not exist or has no schema.
+	 *
+	 * @param string $resourceId The object's uuid.
+	 *
+	 * @return ObjectEntity|null The object.
+	 *
+	 * @throws \Throwable When the object cannot be read.
+	 */
+	private function readableObject(string $resourceId): ?ObjectEntity {
+		// Resolving team membership is a lookup, not a person opening the record: no audit read row.
+		$object = $this->objects()->find(
+			id: $resourceId,
+			options: new ObjectFindOptions(audit: false),
+			_rbac: true,
+			_multitenancy: true
+		);
+		if ($object === null || $object->getSchema() === null) {
+			return null;
+		}
+
+		return $object;
+	}//end readableObject()
+
+	/**
+	 * The declared schemas from one schema id on, by id in ascending order.
+	 *
+	 * @param int $fromSchema The lowest schema id to keep.
+	 *
+	 * @return array<int, TeamResourceDeclaration> The declarations by schema id.
+	 */
+	private function declaredSchemasFrom(int $fromSchema): array {
+		return array_filter(
+			$this->declaredSchemas(),
+			static fn (int $schemaId): bool => $schemaId >= $fromSchema,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end declaredSchemasFrom()
 
 	/**
 	 * The schemas declaring team-page appearance, by id in ascending order.
@@ -315,18 +357,8 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 * @return array<int, TeamResourceDeclaration> The declarations by schema id.
 	 */
 	private function declaredSchemas(): array {
-		try {
-			$schemas = $this->catalog()->schemas()->findAll();
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'[ObjectTeamResourceProvider] Failed to read the schemas, so no team resources are listed: {error}',
-				['error' => $e->getMessage(), 'exception' => $e]
-			);
-			return [];
-		}
-
 		$declared = [];
-		foreach ($schemas as $schema) {
+		foreach ($this->allSchemas() as $schema) {
 			$declaration = TeamResourceDeclaration::of(schema: $schema);
 			if ($declaration !== null && $schema->getId() !== null) {
 				$declared[(int)$schema->getId()] = $declaration;
@@ -338,44 +370,63 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	}//end declaredSchemas()
 
 	/**
-	 * One schema's objects owned by the team, access applied.
+	 * Every schema the caller may see, or none (logged) when they cannot be read.
 	 *
-	 * @param int                     $schemaId    The schema.
-	 * @param TeamResourceDeclaration $declaration Its declaration.
-	 * @param string                  $teamId      The team.
-	 * @param int                     $limit       How many to fetch.
-	 * @param int                     $offset      Where to start.
-	 *
-	 * @return array{rows: list<mixed>, total: int} The rows and the schema's total for the team.
+	 * @return Schema[] The schemas.
 	 */
-	private function search(int $schemaId, TeamResourceDeclaration $declaration, string $teamId, int $limit, int $offset): array {
+	private function allSchemas(): array {
 		try {
-			// The schema goes as a one-item list: a schema without its register
-			// resolves no single table, while a schema list is a multi-schema
-			// search that finds the owning register itself.
+			return $this->catalog()->schemas()->findAll();
+		} catch (\Throwable $e) {
+			$this->logger->error(
+				'[ObjectTeamResourceProvider] Failed to read the schemas, so no team resources are listed: {error}',
+				['error' => $e->getMessage(), 'exception' => $e]
+			);
+			return [];
+		}
+	}//end allSchemas()
+
+	/**
+	 * One window of one schema's objects owned by the team, access applied.
+	 *
+	 * A failing search is logged and gives no rows, so the other schemas still answer.
+	 *
+	 * @param TeamResourceQuery $query  The team, schema and owning-team property.
+	 * @param int               $limit  How many to fetch.
+	 * @param int               $offset Where to start.
+	 *
+	 * @return TeamResourceSlice The rows, where they end and the schema's total for the team.
+	 */
+	private function search(TeamResourceQuery $query, int $limit, int $offset): TeamResourceSlice {
+		try {
 			$page = $this->objects()->searchObjectsPaginated(
-				query: [
-					'@self' => ['schema' => [$schemaId]],
-					$declaration->teamProperty => $teamId,
-					'_limit' => $limit,
-					'_offset' => $offset,
-				],
+				query: $query->toSearchQuery(limit: $limit, offset: $offset),
 				_rbac: true,
 				_multitenancy: true
 			);
 		} catch (\Throwable $e) {
-			$this->logger->error(
-				'[ObjectTeamResourceProvider] Listing schema {schema} for a team page failed; the other schemas still answer: {error}',
-				['schema' => $schemaId, 'error' => $e->getMessage(), 'exception' => $e]
-			);
-			return ['rows' => [], 'total' => 0];
+			$this->logSearchFailure(schemaId: $query->schemaId, error: $e);
+			$page = [];
 		}
 
-		return [
-			'rows' => array_values(array_slice(($page['results'] ?? []), 0, $limit)),
-			'total' => (int)($page['total'] ?? 0),
-		];
+		$rows = array_values(array_slice(($page['results'] ?? []), 0, $limit));
+		return new TeamResourceSlice(schemaId: $query->schemaId, rows: $rows, reached: ($offset + count($rows)), total: (int)($page['total'] ?? 0));
 	}//end search()
+
+	/**
+	 * Log that one schema could not be listed for a team page.
+	 *
+	 * @param int        $schemaId The schema.
+	 * @param \Throwable $error    Why the search failed.
+	 *
+	 * @return void
+	 */
+	private function logSearchFailure(int $schemaId, \Throwable $error): void {
+		$this->logger->error(
+			'[ObjectTeamResourceProvider] Listing schema {schema} for a team page failed; the other schemas still answer: {error}',
+			['schema' => $schemaId, 'error' => $error->getMessage(), 'exception' => $error]
+		);
+	}//end logSearchFailure()
 
 	/**
 	 * A team resource for one search row: its name, icon and link.

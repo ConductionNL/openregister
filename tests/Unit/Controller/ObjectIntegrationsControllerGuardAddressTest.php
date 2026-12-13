@@ -49,6 +49,7 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectIntegrationsController
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain
  * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute

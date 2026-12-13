@@ -196,6 +196,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The rows.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the listing is that readable object's own relation rows.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -526,6 +529,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The created object and the relation row.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), and the derived child is written by ObjectService::saveObject under the caller's create RBAC; it only
+	 *   inherits values from that readable parent.
 	 */
 	#[NoAdminRequired]
 	public function derive(string $register, string $schema, string $id): JSONResponse {
@@ -728,6 +735,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The graph.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; RelationGraphService loads every node through
+	 *   MagicObjectFinderInterface::find with RBAC on, and purposeScope->narrow drops out-of-purpose nodes.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -765,6 +776,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The affected set.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; the sets are derived from the same RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -862,6 +876,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The tree.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy); ObjectTreeService::tree applies the caller's read access to every node (_rbac true by default).
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -925,6 +942,10 @@ class ObjectRelationsController extends Controller {
 	 * @return DataDownloadResponse|JSONResponse The export, or the refusal.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy), then the export gate refuses a caller without the export right on the schema; the CSV is the
+	 *   RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
