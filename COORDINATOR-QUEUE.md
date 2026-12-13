@@ -15076,3 +15076,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T05:38:06Z DONE (or-d1) launchpad add-widget-modal:: anchors: launchpad#4321 merged (b3a09fb2). launchpad dangling 63 left, FREE. Lease released. [skip ci]
 - 2026-12-13T05:39Z or-unit-U09 paused: 48 unit PRs open [skip ci]
 - 2026-12-13T05:39:49Z DONE (or-d1) launchpad runtime-shell:: anchors: launchpad#4323 merged. launchpad dangling 178 -> 48 this run (#4316-#4323); the 48 left are FREE (title-date-line-parts, widget-context-menu, nc-dashboard-widget, action-authorization, manifest-grants, keyboard-widget-repositioning, ...). [skip ci]
+- 2026-12-13T05:41Z or-unit-U03 complexity: PR 15493 files ChangeGateListener.php AggregationRunner.php ReminderPlan.php php complexity>5 6.117% -> 6.063% (file lines 95/92/52 -> 0/0/0) [skip ci]
