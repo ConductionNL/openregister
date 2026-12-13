@@ -44,3 +44,4 @@
 - 2026-12-13T03:49:17Z MERGED decidiq#2995 (73e2e386, main, spec only): 8 same-title scenario groups (23 scenarios) named; gate-19 parser 0 dup slugs. Fleet scan (dup slug groups): pipelinq 38, launchpad 56, portaliq 23, openregister 31, integriq 8, opencatalogi 0. [skip ci]
 - 2026-12-13T03:50:14Z MERGED integriq#4767 (09d7c160, main, spec only): directory-sync SCIM scenarios listed twice verbatim removed; 7 same-title groups named; 0 dup slugs. [skip ci]
 - 2026-12-13T03:51:18Z MERGED openregister#15460 (c76734ae, main, spec only + 1 test comment): 31 same-slug groups (object-interactions verbatim copy removed, 30 twins renamed, admin-list-views card anchor names both); 0 dup slugs. [skip ci]
+- 2026-12-13T03:52:28Z MERGED portaliq#4397 (8ff5b4ba, main, spec + test comments): 23 same-slug groups named; anchors follow (ministry case page, greeting keys, content page); 0 dup slugs, unresolved anchors 14 unchanged. [skip ci]
