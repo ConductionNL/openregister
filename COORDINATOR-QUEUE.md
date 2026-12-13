@@ -16412,3 +16412,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:43:18Z MERGE PLEASE ConductionNL/keepiq#2182 (ovf-d1, pool cx-7; base main; independent; squash title 'feat(handover): HandoverStatus transition table (#2182) [skip ci]'): handover-receipt-and-status 1.1 (REQ-HST-001): six statuses, ten D1 transitions with actor, assertAllowed -> ConflictException; declined rotation returns to shown/confirmed/expired (read of D1's 'returns to the status it had'). HandoverStatusTest 21 green, phpcs/psalm clean. [skip ci]
 - 2026-12-13T18:43:18Z DONE (ovf-d1, pool cx-7) keepiq handover-receipt-and-status 1.1 -> keepiq#2182. Lease released. [skip ci]
 - 2026-12-13T18:44:00Z or-unit-U02 size-other: PR 15613 files lib/Controller/AuditTrailController.php lib/Db/MagicMapper/SqliteCatalogue.php php size >15 16.387% -> 16.377%, >30 0.904% -> 0.897% (pool cc-8) [skip ci]
+- 2026-12-13T18:45Z live-dossiq-1 HALTED [skip ci]
