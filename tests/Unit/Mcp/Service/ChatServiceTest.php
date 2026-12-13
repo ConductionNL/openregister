@@ -340,6 +340,31 @@ class ChatServiceTest extends TestCase {
 		$this->assertTrue($result['success']);
 	}
 
+	public function testTestChatReturnsTheStaticFacadeResult(): void {
+		$result = $this->service->testChat(new ChatProbe(provider: 'openai', config: ['model' => 'gpt-4']));
+
+		$this->assertSame(
+			[
+				'success' => true,
+				'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
+				'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
+			],
+			$result
+		);
+	}
+
+	/**
+	 * Characterisation: context, llm and total round to 2 decimals, history to 3, each with an "s".
+	 */
+	public function testReplyTimingsAreRoundedSeconds(): void {
+		$timings = new \ReflectionMethod(ChatService::class, 'timings');
+
+		$this->assertSame(
+			['context' => '1.23s', 'history' => '0.457s', 'llm' => '2s', 'total' => '3.69s'],
+			$timings->invoke(null, [1.234, 0.4567, 2.0])
+		);
+	}
+
 	// --- processMessage channel forwarding (regression guard for ai-chat-companion-streaming §3.3) ---
 
 	/**

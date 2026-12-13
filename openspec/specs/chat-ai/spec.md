@@ -127,7 +127,6 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 **Analytics**: `ChatController::getChatStats` returns aggregate counts of agents, conversations, and messages for administrative dashboards. The counts MUST be scoped to the caller's active organisation, and zero when none resolves (see "Usage statistics are organisation-scoped, never instance-wide").
 
 #### Scenario: Duplicate feedback is updated, not duplicated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user A has already submitted negative feedback on message 42
 - **WHEN** user A submits positive feedback on the same message
 - **THEN** the existing feedback record MUST be updated to `type: positive`
@@ -291,7 +290,7 @@ provider override), and `bulkVectorizeObjects` (batch embedding).
 
 When an agent has tools configured (via the agent's `tools` field listing tool IDs the agent may invoke), the system MUST translate each tool's array-shaped function definition into a `LLPhant\Chat\FunctionInfo\FunctionInfo` instance that LLPhant accepts via `setTools()`. `ToolManagementHandler::convertFunctionsToFunctionInfo($functions, $tools)` performs this translation, MUST preserve `name` / `description` / parameters / required fields, MUST resolve each function's source `ToolInterface` instance by scanning the supplied tools (so LLPhant can invoke `$toolInstance->{$func['name']}(...)`), and MUST handle nested `object` and `array` parameter types by carrying their `properties` / `items` schemas through to the `Parameter` constructor's `itemsOrProperties` argument.
 
-#### Scenario: Scalar parameter is converted to a Parameter
+#### Scenario: Scalar parameter is converted to a parameter (Requirement form)
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a function definition `{ name: 'searchObjects', description: 'Search', parameters: { properties: { query: { type: 'string', description: 'q' } }, required: ['query'] } }`
@@ -300,7 +299,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **THEN** the returned `FunctionInfo` MUST have `name === 'searchObjects'`, `description === 'Search'`, exactly one `Parameter` (`name: 'query'`, `type: 'string'`, `description: 'q'`, `enum: []`, `format: null`), `required === ['query']`
 - **AND** the `FunctionInfo`'s instance target MUST be the supplied tool, so LLPhant can call `$tool->searchObjects(...)` directly
 
-#### Scenario: Object and array parameter types carry their nested schemas
+#### Scenario: Object and array parameter types carry their nested schemas (Requirement form)
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a function definition whose `parameters.properties` includes `filters: { type: 'object', properties: { tag: { type: 'string' } } }` and `ids: { type: 'array', items: { type: 'integer' } }`
@@ -309,7 +308,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **AND** the `ids` `Parameter` MUST be constructed with `itemsOrProperties` equal to the `items` schema `{ type: 'integer' }`
 - **AND** when an `object` parameter omits `properties`, or an `array` parameter omits `items`, `itemsOrProperties` MUST default to `[]` rather than `null`
 
-#### Scenario: Tool instance bound by name match across all supplied tools
+#### Scenario: Tool instance bound by name match across all supplied tools (Requirement form)
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** three tools are supplied, and only tool B's `getFunctions()` contains a function named `runReport`
