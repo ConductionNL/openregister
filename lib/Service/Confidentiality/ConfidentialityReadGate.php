@@ -132,49 +132,32 @@ final class ConfidentialityReadGate {
 	/**
 	 * Whether the block refuses this caller this object.
 	 *
-	 * @param Schema               $schema   The object's schema.
-	 * @param string               $action   The action asked.
-	 * @param array<string, mixed> $envelope The object as conditions read it (its data plus `@self`).
-	 * @param string|null          $userId   The caller, null when anonymous.
-	 * @param array<int, string>   $groups   The caller's groups.
-	 * @param string|null          $owner         The object's owner.
-	 * @param bool|null            $administrator Nextcloud's administrator verdict for the caller, or null to read the groups.
+	 * @param ConfidentialityReadAsk $ask The schema, action, object and caller.
 	 *
 	 * @return bool True when the read is refused.
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
-	public function refuses(
-		Schema $schema,
-		string $action,
-		array $envelope,
-		?string $userId,
-		array $groups,
-		?string $owner,
-		?bool $administrator=null
-	): bool {
-		if ($action !== self::READ) {
+	public function refuses(ConfidentialityReadAsk $ask): bool {
+		if ($ask->action !== self::READ) {
 			return false;
 		}
 
-		$rule = self::ruleFor(schema: $schema);
+		$rule = self::ruleFor(schema: $ask->schema);
 		if ($rule === null) {
 			return false;
 		}
 
 		// The bypasses every authored rule has: the administrator and the owner.
-		// A verdict from Nextcloud wins over the group list, so an `admin` member
-		// outside `allowed_admin_ranges` is not let past here.
-		$isAdministrator = ($administrator ?? in_array('admin', $groups, true));
-		if ($isAdministrator === true || ($userId !== null && $owner === $userId)) {
+		if ($ask->byAdministrator() === true || $ask->byOwner() === true) {
 			return false;
 		}
 
-		self::logFailClosed(logger: $this->logger, schema: $schema, rule: $rule);
+		self::logFailClosed(logger: $this->logger, schema: $ask->schema, rule: $rule);
 		foreach ($rule->readRules() as $derived) {
-			if ($this->qualifies(group: $derived['group'], groups: $groups) === true
-				&& $this->matcher->objectMatchesConditions(object: $envelope, match: $derived['match']) === true
+			if ($this->qualifies(group: $derived['group'], groups: $ask->groups) === true
+				&& $this->matcher->objectMatchesConditions(object: $ask->envelope, match: $derived['match']) === true
 			) {
 				return false;
 			}

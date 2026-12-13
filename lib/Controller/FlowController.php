@@ -349,6 +349,8 @@ class FlowController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/visual-flow-builder/specs/flow-builder/spec.md
+	 *
+	 * @no-admin-idor-exempt No object body: the node palette; the admin scope needs callerIsAdmin() and node rights are annotated per caller.
 	 */
 	public function nodeCatalog(): JSONResponse {
 		$results = $this->catalogue->nodes->palette(scope: $this->paletteScope());

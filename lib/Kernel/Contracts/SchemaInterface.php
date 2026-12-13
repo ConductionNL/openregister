@@ -323,6 +323,15 @@ interface SchemaInterface extends JsonSerializable {
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass;
 
 	/**
+	 * The schema object as an associative array, rendered once per distinct schema content.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
+	 *
+	 * @return array<string, mixed> The schema document.
+	 */
+	public function getSchemaArray(IURLGenerator $urlGenerator): array;
+
+	/**
 	 * Set the slug, ensuring it is always lowercase
 	 *
 	 * @param string|null $slug The slug to set

@@ -234,12 +234,21 @@ export default defineConfig({
 		// delete, favorite, list filter, default view). Seeds its own schema,
 		// register, objects and views, removed in afterAll.
 		'spec-coverage/saved-search-views-sidebar.spec.ts',
+		// Admitted 2026-12-12. The save form's "Show as" choices (saved-search-views):
+		// calendar refused without a date field, Board and Calendar field pickers.
+		// Seeds two schemas, a register and two objects, removed in afterAll;
+		// saves nothing. No `test.skip`, no conditional asserts.
+		'spec-coverage/saved-search-views-save-form.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
 		// afterAll. No `test.skip`, no conditional-assert guards (the only
 		// branch steps the list pager until the seeded card is on screen).
 		'spec-coverage/admin-list-views-actions.spec.ts',
+		// Admitted 2026-12-12. Header filter and sort on the schemas and registers
+		// tables (admin-list-views). Writes three schemas and three registers in
+		// beforeAll, removed in afterAll. No `test.skip`, no conditional asserts.
+		'spec-coverage/admin-list-views-header-filter.spec.ts',
 		// Admitted 2026-08-16. The first specs here to take criterion 2's SECOND
 		// branch — they write, and they clean up after themselves. Until now the
 		// CI floor could not fail on a create, an update or a delete at all: the
