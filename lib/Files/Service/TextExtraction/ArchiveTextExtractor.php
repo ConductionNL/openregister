@@ -256,13 +256,13 @@ class ArchiveTextExtractor {
 			return false;
 		}
 
-		$containers = new ArchiveContainers(outer: $zip);
+		$reading = new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction);
 		try {
 			foreach ($listing->members() as $member) {
-				$this->readMember(member: $member, containers: $containers, extraction: $extraction);
+				$this->readMember(member: $member, reading: $reading);
 			}
 		} finally {
-			$containers->close();
+			$reading->containers->close();
 		}
 
 		return true;
@@ -271,48 +271,46 @@ class ArchiveTextExtractor {
 	/**
 	 * Read one listed member into the extraction.
 	 *
-	 * @param array<string, mixed> $member     The listed member.
-	 * @param ArchiveContainers    $containers The open archives.
-	 * @param ArchiveExtraction    $extraction The extraction.
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
 	 *
 	 * @return void
 	 */
-	private function readMember(array $member, ArchiveContainers $containers, ArchiveExtraction $extraction): void {
+	private function readMember(array $member, ArchiveReading $reading): void {
 		$status = (string) $member['status'];
 		if ($status !== ArchiveListing::LISTED) {
-			$extraction->addUnread(path: (string) $member['path'], reason: $status);
+			$reading->extraction->addUnread(path: (string) $member['path'], reason: $status);
 			return;
 		}
 
 		if (self::isZip(mimeType: (string) $member['mimeType']) === true) {
 			// A nested archive is a container: its own members are listed after it.
-			$containers->openNested(path: (string) $member['path']);
+			$reading->containers->openNested(path: (string) $member['path']);
 			return;
 		}
 
-		$this->readLeaf(member: $member, containers: $containers, extraction: $extraction);
+		$this->readLeaf(member: $member, reading: $reading);
 	}//end readMember()
 
 	/**
 	 * Read one listed member that is not a container into the extraction.
 	 *
-	 * @param array<string, mixed> $member     The listed member.
-	 * @param ArchiveContainers    $containers The open archives.
-	 * @param ArchiveExtraction    $extraction The extraction.
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
 	 *
 	 * @return void
 	 */
-	private function readLeaf(array $member, ArchiveContainers $containers, ArchiveExtraction $extraction): void {
+	private function readLeaf(array $member, ArchiveReading $reading): void {
 		$path   = (string) $member['path'];
-		$text   = $this->safeMemberText(bytes: $containers->read(path: $path), mimeType: (string) $member['mimeType']);
+		$text   = $this->safeMemberText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
 		$reason = $this->unreadReason(text: $text);
 		if ($reason !== null) {
-			$extraction->addUnread(path: $path, reason: $reason);
+			$reading->extraction->addUnread(path: $path, reason: $reason);
 			return;
 		}
 
 		if (trim($text) !== '') {
-			$extraction->addText(path: $path, text: $text);
+			$reading->extraction->addText(path: $path, text: $text);
 		}
 	}//end readLeaf()
 
