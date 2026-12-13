@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ListedSeed;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreItem;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
+use OCA\OpenRegister\Service\Deletion\CascadeRelink;
 use OCA\OpenRegister\Service\Deletion\CascadeRestorePlan;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
@@ -90,20 +92,20 @@ final class RequestAndPlanObjectsTest extends TestCase {
 
 	private function plan(): CascadeRestorePlan {
 		return new CascadeRestorePlan('root-uuid', true, [
-			new CascadeRestoreItem('a', 'restore', 'cascade', 'task', true),
-			new CascadeRestoreItem('b', 'relink', 'pointer', 'note', false, 'case'),
-			new CascadeRestoreItem('c', 'forbidden', 'no right', 'secret'),
-			new CascadeRestoreItem('d', 'forbidden', 'no right', 'secret'),
-			new CascadeRestoreItem('e', 'forbidden', 'no right'),
-			new CascadeRestoreItem('f', 'gone', 'purged', 'task', true),
-			new CascadeRestoreItem('g', 'restore', 'cascade', 'task'),
+			new CascadeRestoreItem('restore', 'cascade', new CascadeRestoreSubject('a', 'task', true)),
+			new CascadeRestoreItem('relink', 'pointer', new CascadeRestoreSubject('b', 'note', false), new CascadeRelink('case')),
+			new CascadeRestoreItem('forbidden', 'no right', new CascadeRestoreSubject('c', 'secret')),
+			new CascadeRestoreItem('forbidden', 'no right', new CascadeRestoreSubject('d', 'secret')),
+			new CascadeRestoreItem('forbidden', 'no right', new CascadeRestoreSubject('e')),
+			new CascadeRestoreItem('gone', 'purged', new CascadeRestoreSubject('f', 'task', true)),
+			new CascadeRestoreItem('restore', 'cascade', new CascadeRestoreSubject('g', 'task')),
 		]);
 	}
 
 	public function testItemsByClass(): void {
 		$plan = $this->plan();
 
-		$this->assertSame(['a', 'g'], array_map(static fn (CascadeRestoreItem $item): string => $item->uuid, $plan->ofClass('restore')));
+		$this->assertSame(['a', 'g'], array_map(static fn (CascadeRestoreItem $item): string => $item->subject->uuid, $plan->ofClass('restore')));
 		$this->assertSame([], $plan->ofClass('already'));
 		$this->assertTrue($plan->isForbidden());
 		$this->assertFalse((new CascadeRestorePlan('r', false, []))->isForbidden());
