@@ -16571,3 +16571,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:42:58Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T19:42:48Z b-filinq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T19:43:08Z b-stackiq HALTED (routine trig_01Xhtuyn3iPPJCG62CnHze4e, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:43:29Z or-mod-lander HALTED per LANDER.md halt (13 Dec); no unpushed work, no lease held [skip ci]
