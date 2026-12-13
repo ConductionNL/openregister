@@ -48,3 +48,5 @@
 2026-12-13T20:38:52Z cb-2 start
 2026-12-13T20:40:30Z cb-7 end unit-lane-u01-size-service PR openregister#15673
 2026-12-13T20:40:59Z cb-7 end or-d1 still waiting on #1904 slice merges
+2026-12-13T20:45:58Z cb-3 start
+2026-12-13T20:47:24Z cb-8 end cov-pw-openregister-2 4 scenarios merged (#15676 #15677 #15681)
