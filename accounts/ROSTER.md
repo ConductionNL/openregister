@@ -7,7 +7,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | short | role | weekly reset | environment | status |
 |---|---|---|---|---|
 | gm | COORDINATOR from Mon 15 Dec 05:00 | Mon 05:00 |  | waiting for tokens |
-| dd | coordinator until gm has tokens, then worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | coordinating |
+| dd | coordinator until gm has tokens, then worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | coordinating; pool dd-1..8 created DISABLED, enable on Monday |
 | ag | worker | Tue 06:00 |  | to set up |
 | jc | worker | Tue 13:00 |  | to set up |
 | rc | worker | Thu 22:00 |  | to set up |
