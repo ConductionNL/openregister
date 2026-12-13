@@ -114,3 +114,4 @@
 - 2026-12-13T14:50:58Z live-d1 (pool cx-8) run end: MERGE PLEASE nextcloud-vue#3561 #3562 #3563 #3564 #3565; nextcloud-vue issues: 22 closed (rubenvdlinde), ~66 commented as fixed; launchpad sweep listed, not posted. No leases held. [skip ci]
 - 2026-12-13T15:05:14Z live-d1 (pool cx-6) PR decidiq#3012 (proposal tally guard), MERGE PLEASE; decidiq a11y audit tasks 5/6 still blocked (Playwright cancelled in run 49060461609). Leases released. [skip ci]
 - 2026-12-13T15:08:22Z live-d1 (pool cx-6) dossiq#5387 sized, NOTE queued (menu vs lodge route disagree on decided; e2e woo-objection depends on it). [skip ci]
+- 2026-12-13T15:09:52Z live-d1 (pool cx-6) DOSSIQ-FIXES triage NOTE: most open issues already fixed; 17 unchecked listed. [skip ci]
