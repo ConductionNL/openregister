@@ -66,6 +66,8 @@ use ReflectionMethod;
 #[UsesClass(AuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 class MachineCredentialsControllerTest extends TestCase {
 
 	/** @var array<string, string> User config, keyed "uid/key". */
@@ -361,6 +363,18 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertCount(1, $results[0]['tokens']);
 		$this->assertNotSame('999', $results[0]['tokens'][0]['tokenId']);
 	}//end testATokenInTheIndexWithoutAStoredGrantIsLeftOut()
+
+	public function testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry(): void {
+		$this->controller('admin', true, self::supplier())->create();
+		$index   = json_decode($this->appValues[PersonalTokenGrantStore::INDEX_KEY], true);
+		$tokenId = (string) $index[0]['tokenId'];
+		$this->userValues['svc-leverancier-scan/'.PersonalTokenGrantStore::KEY_PREFIX.$tokenId] = '{not json';
+
+		$tokens = $this->controller('admin', true)->index()->getData()['results'][0]['tokens'];
+
+		$this->assertCount(1, $tokens);
+		$this->assertSame([$tokenId, false, null], [$tokens[0]['tokenId'], $tokens[0]['grant'], $tokens[0]['expiresAt']]);
+	}//end testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry()
 
 	public function testAnAuditFailureThatEscapesTheRecorderIsLoggedAndTheChangeStands(): void {
 		$messages = [];
