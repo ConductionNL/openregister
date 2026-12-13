@@ -12,7 +12,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
+use OCA\OpenRegister\Service\Object\ViewScopeApplier;
+use OCA\OpenRegister\Service\SettingsServiceInterface;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,12 +38,18 @@ final class SearchQueryHandlerHelpersTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function handler(?LanguageServiceInterface $languages=null): SearchQueryHandler {
-		$handler = (new \ReflectionClass(SearchQueryHandler::class))->newInstanceWithoutConstructor();
-		(function (?LanguageServiceInterface $languages): void {
-			$this->requestLanguages = $languages;
-		})->call($handler, $languages);
-
-		return $handler;
+		return new SearchQueryHandler(
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(schemaMapper: $this->createMock(SchemaMapperInterface::class)),
+				lenses: new SearchQueryLensServices(viewScope: $this->createMock(ViewScopeApplier::class)),
+				terms: new SearchQueryTermServices(requestLanguages: $languages),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsServiceInterface::class),
+					searchTrailService: $this->createMock(SearchTrailRecorderInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
+		);
 	}//end handler()
 
 	/**
