@@ -5196,8 +5196,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/MovedJobState[.]php$'
         - type: directory
-          value: 'lib/Service/Operations/MovedJobStateInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Operations/OperationsJobsService[.]php$'
         - type: directory
           value: 'lib/Service/Operations/OperationsJobsServiceInterface[.]php$'
