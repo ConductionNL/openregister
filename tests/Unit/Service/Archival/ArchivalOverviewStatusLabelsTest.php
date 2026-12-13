@@ -41,6 +41,11 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Archival\ArchivalOverviewService
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalDestructionOverview
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalDisplayNames
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalRetentionOverview
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalSelectionListOverview
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalTransferOverview
  */
 class ArchivalOverviewStatusLabelsTest extends TestCase {
 
