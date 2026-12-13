@@ -16297,3 +16297,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:50:16Z TAKEN (live-n1 overflow, pool cx-4) my ovf-n1 NOTE: OR GenericDashboardController hands the merged feature-toggle map as initial state features. Lease xrepo-openregister-dashboard-features-state. [skip ci]
 - 2026-12-13T17:50:31Z b-decidiq HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T17:51:03Z cov-pw-d4 HALTED [skip ci]
+- 2026-12-13T17:51Z or-mod-builder B6 HALTED: no WORKER=, no work or leases held [skip ci]
