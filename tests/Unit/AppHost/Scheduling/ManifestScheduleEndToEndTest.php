@@ -83,6 +83,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {

@@ -70,19 +70,20 @@ class ClassAliasMapTest extends TestCase {
 	}//end testEveryShippedEntryIsAContainerAlias()
 
 	/**
-	 * An eager entry is an alias as soon as the map is applied, so instanceof
-	 * on the old name holds without any autoload.
+	 * An eager entry is an alias once its new class exists, so instanceof on the
+	 * old name holds for every object of it without autoloading the old name.
 	 *
 	 * @return void
 	 */
-	public function testAnEagerEntryIsAliasedAtOnce(): void {
+	public function testAnEagerEntryIsAliasedOnceItsNewClassExists(): void {
 		$map = new ClassAliasMap(entries: [self::OLD_EAGER => ['class' => MovedClassTarget::class, 'eager' => true]]);
 
 		$map->aliasClasses();
+		$object = new MovedClassTarget();
 
 		$this->assertTrue(class_exists(self::OLD_EAGER, false));
-		$this->assertInstanceOf(self::OLD_EAGER, new MovedClassTarget());
-	}//end testAnEagerEntryIsAliasedAtOnce()
+		$this->assertInstanceOf(self::OLD_EAGER, $object);
+	}//end testAnEagerEntryIsAliasedOnceItsNewClassExists()
 
 	/**
 	 * A lazy entry becomes an alias the first time something autoloads the old name.

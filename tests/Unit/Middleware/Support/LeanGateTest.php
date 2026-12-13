@@ -91,6 +91,50 @@ class LeanGateTest extends TestCase {
 	}//end testCreateNeedsFlagAndListenerManifest()
 
 	/**
+	 * The reason names the first check that fails, in a fixed order, and is null when the lean path serves.
+	 *
+	 * @return void
+	 */
+	public function testReasonNamesTheFirstFailedCheck(): void {
+		$gate  = new LeanGate();
+		$state = ['authorization' => self::JWT, 'enabled' => true, 'instanceAvailable' => true];
+		$read  = new LeanRoute(action: 'index', urlParams: []);
+		$write = new LeanRoute(action: 'create', urlParams: []);
+
+		$this->assertNull($gate->reason(route: $read, state: $state));
+		$this->assertSame('lean_api_enabled off', $gate->reason(route: $read, state: ['enabled' => false] + $state));
+		$this->assertSame('instance unavailable', $gate->reason(route: $read, state: ['instanceAvailable' => false] + $state));
+		$this->assertSame('no consumer JWT', $gate->reason(route: $read, state: ['authorization' => ''] + $state));
+		$this->assertSame('lean_api_create off', $gate->reason(route: $write, state: $state));
+		$this->assertSame('listener manifest', $gate->reason(route: $write, state: ['createEnabled' => true] + $state));
+		$this->assertNull($gate->reason(route: $write, state: ['createEnabled' => true, 'listenersMatch' => true] + $state));
+		$this->assertSame('lean_api_enabled off', $gate->reason(route: $write, state: ['enabled' => false]));
+	}//end testReasonNamesTheFirstFailedCheck()
+
+	/**
+	 * firstFailed keeps the order of the checks.
+	 *
+	 * @return void
+	 */
+	public function testFirstFailedKeepsOrder(): void {
+		$this->assertNull(LeanGate::firstFailed(checks: []));
+		$this->assertNull(LeanGate::firstFailed(checks: ['a' => true, 'b' => true]));
+		$this->assertSame('b', LeanGate::firstFailed(checks: ['a' => true, 'b' => false, 'c' => false]));
+	}//end testFirstFailedKeepsOrder()
+
+	/**
+	 * The header line is one line of printable ASCII, capped, never empty.
+	 *
+	 * @return void
+	 */
+	public function testReasonHeaderIsOneSafeLine(): void {
+		$this->assertSame('X-OpenRegister-Lean-Reason: listener manifest', LeanGate::reasonHeader(reason: 'listener manifest'));
+		$this->assertSame('X-OpenRegister-Lean-Reason: a b', LeanGate::reasonHeader(reason: "a\r\nb"));
+		$this->assertSame('X-OpenRegister-Lean-Reason: other', LeanGate::reasonHeader(reason: ''));
+		$this->assertSame(strlen('X-OpenRegister-Lean-Reason: ') + 100, strlen(LeanGate::reasonHeader(reason: str_repeat('x', 300))));
+	}//end testReasonHeaderIsOneSafeLine()
+
+	/**
 	 * Run the gate.
 	 *
 	 * @param string $action         The route action.

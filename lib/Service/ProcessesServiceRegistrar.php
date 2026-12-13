@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds the interfaces of the Processes area's services.
@@ -46,7 +47,7 @@ final class ProcessesServiceRegistrar {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (ProcessesServiceBindings::BINDINGS as $contract => $class) {
-			$context->registerServiceAlias($contract, $class);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $class);
 		}
 	}//end register()
 }//end class

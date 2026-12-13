@@ -35,7 +35,7 @@ class LeanEntryComparisonTest extends TestCase {
 	/**
 	 * Headers that differ per request by nature.
 	 */
-	private const VOLATILE_HEADERS = ['date', 'set-cookie', 'x-request-id', 'x-openregister-entry', 'server-timing', 'content-length'];
+	private const VOLATILE_HEADERS = ['date', 'set-cookie', 'x-request-id', 'x-openregister-entry', 'x-openregister-lean-reason', 'server-timing', 'content-length'];
 
 	/**
 	 * Object fields that differ between two creates by nature.
@@ -121,6 +121,7 @@ class LeanEntryComparisonTest extends TestCase {
 
 		$fallback = $this->send(method: 'GET', url: $this->v2Url(tail: $this->collection()), authorization: '');
 		$this->assertArrayNotHasKey('x-openregister-entry', $fallback['headers'], 'no JWT: the normal stack answers');
+		$this->assertSame('no consumer JWT', $fallback['headers']['x-openregister-lean-reason'] ?? null, 'the fallback names why');
 	}//end testRefusalsAndFallbackAnswerTheSame()
 
 	/**

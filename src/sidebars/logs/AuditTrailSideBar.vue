@@ -187,6 +187,28 @@ function actionOption(byValue, value) {
 	return byValue.get(value) || { value, label: value }
 }
 
+/**
+ * The store filters the sidebar state selects: actions, register and schema
+ * scope, users, date range, object and the only-with-changes switch.
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+ * @param {object} state The sidebar: selectedActions, selectedUsers, dateFrom, dateTo, objectFilter, showOnlyWithChanges
+ * @return {object} The filters
+ */
+function storeFiltersOf(state) {
+	const filters = {}
+	addJoinedValues(filters, ['action', state.selectedActions])
+	addScopeIds(filters, selectedScope())
+	addJoinedValues(filters, ['user', state.selectedUsers])
+	addPresent(filters, [
+		['dateFrom', isoDate(state.dateFrom)],
+		['dateTo', isoDate(state.dateTo)],
+		['object', state.objectFilter],
+	])
+	if (state.showOnlyWithChanges) filters.onlyWithChanges = true
+	return filters
+}
+
 export default {
 	name: 'AuditTrailSideBar',
 	components: {
@@ -458,17 +480,7 @@ export default {
 		 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 		 */
 		applyFiltersToStore() {
-			const filters = {}
-			addJoinedValues(filters, ['action', this.selectedActions])
-			addScopeIds(filters, selectedScope())
-			addJoinedValues(filters, ['user', this.selectedUsers])
-			addPresent(filters, [
-				['dateFrom', isoDate(this.dateFrom)],
-				['dateTo', isoDate(this.dateTo)],
-				['object', this.objectFilter],
-			])
-			if (this.showOnlyWithChanges) filters.onlyWithChanges = true
-
+			const filters = storeFiltersOf(this)
 			// The index loads the list on mount; only a change of filters needs another load.
 			if (
 				JSON.stringify(filters)

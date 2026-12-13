@@ -320,41 +320,38 @@ class DashboardController extends Controller {
 		}
 
 		try {
-			// Get all request parameters.
-			$params = $this->request->getParams();
-
-			// Remove pagination and routing parameters that shouldn't be passed to service.
-			// These are handled by the controller, not the business logic layer.
-			unset($params['id'], $params['_route'], $params['limit'], $params['offset'], $params['page']);
-
-			// Retrieve registers with schemas from dashboard service.
-			// Optional filtering by registerId and schemaId if provided in query parameters.
-			$registerId = $params['registerId'] ?? null;
-			$schemaId   = $params['schemaId'] ?? null;
-
-			// `_totals=1`: only the System Totals and Orphaned Items entries,
-			// for views that show the totals and not every register's entry.
-			if (self::isTotalsOnly(value: (string) ($params['_totals'] ?? '')) === true) {
-				return new JSONResponse(
-					data: ['registers' => $this->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId)]
-				);
-			}
-
-			// `_schemas=stats`: each schema as its id and statistics only; the
-			// caller joins them with the schema list it reads anyway.
-			$registers = $this->dashboardService->getRegistersWithSchemas(
-				registerId: $registerId,
-				schemaId: $schemaId,
-				schemaStatsOnly: self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''))
-			);
-
-			// Return successful response with registers data.
-			return new JSONResponse(data: ['registers' => $registers]);
+			return new JSONResponse(data: ['registers' => $this->dashboardRegisters(params: $this->request->getParams())]);
 		} catch (\Exception $e) {
 			// Return error response if dashboard data retrieval fails.
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
-		}//end try
+		}
 	}//end index()
+
+	/**
+	 * The register entries of the dashboard read, for the request's query parameters.
+	 *
+	 * Only `registerId`, `schemaId`, `_totals` and `_schemas` are read; pagination
+	 * and routing parameters are the controller's, never the service's.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return array<int|string, mixed> The register entries.
+	 */
+	private function dashboardRegisters(array $params): array {
+		$registerId = $params['registerId'] ?? null;
+		$schemaId   = $params['schemaId'] ?? null;
+
+		// `_totals=1`: only the System Totals and Orphaned Items entries,
+		// for views that show the totals and not every register's entry.
+		if (self::isTotalsOnly(value: (string) ($params['_totals'] ?? '')) === true) {
+			return $this->dashboardService->getDashboardTotals(registerId: $registerId, schemaId: $schemaId);
+		}
+
+		// `_schemas=stats`: each schema as its id and statistics only; the
+		// caller joins them with the schema list it reads anyway.
+		$statsOnly = self::isSchemaStatsOnly(value: (string) ($params['_schemas'] ?? ''));
+		return $this->dashboardService->getRegistersWithSchemas(registerId: $registerId, schemaId: $schemaId, schemaStatsOnly: $statsOnly);
+	}//end dashboardRegisters()
 
 	/**
 	 * Whether the `_totals` query parameter asks for the totals entries only.
@@ -420,17 +417,29 @@ class DashboardController extends Controller {
 			// Return successful response with calculation results.
 			return new JSONResponse(data: $result);
 		} catch (\Exception $e) {
-			// Return error response with timestamp for debugging.
-			return new JSONResponse(
-				data: [
-					'status' => 'error',
-					'message' => $e->getMessage(),
-					'timestamp' => (new DateTime('now'))->format('c'),
-				],
-				statusCode: 500
-			);
+			return self::calculationFailure(error: $e);
 		}
 	}//end calculate()
+
+	/**
+	 * The 500 answer of a failed size calculation, with a timestamp for debugging.
+	 *
+	 * @param \Exception $error The failure.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @psalm-return JSONResponse<500, array{status: 'error', message: string, timestamp: string}, array<never, never>>
+	 */
+	private static function calculationFailure(\Exception $error): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'status' => 'error',
+				'message' => $error->getMessage(),
+				'timestamp' => (new DateTime('now'))->format('c'),
+			],
+			statusCode: 500
+		);
+	}//end calculationFailure()
 
 	/**
 	 * Get chart data for audit trail actions
@@ -760,8 +769,18 @@ class DashboardController extends Controller {
 	 * @return array<string, \Closure(): JSONResponse>
 	 */
 	private function panelReads(DashboardPanelRequest $request): array {
-		$window = $request->window;
-		$scope  = $window->scope;
+		return array_merge($this->chartReads(request: $request), $this->statisticReads(window: $request->window));
+	}//end panelReads()
+
+	/**
+	 * The chart panels' reads, by panel key.
+	 *
+	 * @param DashboardPanelRequest $request The scope, window and date range of the panels.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function chartReads(DashboardPanelRequest $request): array {
+		$scope = $request->window->scope;
 
 		return [
 			'auditTrailActions'  => fn (): JSONResponse => $this->getAuditTrailActionChart(
@@ -773,24 +792,23 @@ class DashboardController extends Controller {
 			'objectsByRegister'  => fn (): JSONResponse => $this->getObjectsByRegisterChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
 			'objectsBySchema'    => fn (): JSONResponse => $this->getObjectsBySchemaChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
 			'objectsBySize'      => fn (): JSONResponse => $this->getObjectsBySizeChart(registerId: $scope->registerId, schemaId: $scope->schemaId),
-			'auditTrailStats'    => fn (): JSONResponse => $this->getAuditTrailStatistics(
-				registerId: $scope->registerId,
-				schemaId: $scope->schemaId,
-				hours: $window->hours
-			),
-			'actionDistribution' => fn (): JSONResponse => $this->getAuditTrailActionDistribution(
-				registerId: $scope->registerId,
-				schemaId: $scope->schemaId,
-				hours: $window->hours
-			),
-			'mostActiveObjects'  => fn (): JSONResponse => $this->getMostActiveObjects(
-				registerId: $scope->registerId,
-				schemaId: $scope->schemaId,
-				limit: $window->limit,
-				hours: $window->hours
-			),
 		];
-	}//end panelReads()
+	}//end chartReads()
+
+	/**
+	 * The statistics panels' reads, by panel key.
+	 *
+	 * @param ActivityWindow $window The scope, look-back hours and limit of the panels.
+	 *
+	 * @return array<string, \Closure(): JSONResponse>
+	 */
+	private function statisticReads(ActivityWindow $window): array {
+		return [
+			'auditTrailStats'    => fn (): JSONResponse => $this->auditStatistics(scope: $window->scope, hours: $window->hours),
+			'actionDistribution' => fn (): JSONResponse => $this->auditDistribution(scope: $window->scope, hours: $window->hours),
+			'mostActiveObjects'  => fn (): JSONResponse => $this->mostActive(window: $window),
+		];
+	}//end statisticReads()
 
 	/**
 	 * The status and body of each panel read, by panel key.

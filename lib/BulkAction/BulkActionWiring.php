@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BulkAction;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind BulkActionRegistrar.
@@ -58,7 +59,7 @@ final class BulkActionWiring {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 }//end class

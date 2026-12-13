@@ -45,6 +45,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\SchemaProperty
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
+ * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Support\OrderParameter
  */
 class PropertyReadGuardFilterValueTest extends TestCase {
 
@@ -118,6 +124,18 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 		$plain->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => ['gamemasters']]]]);
 		$this->assertFalse($guard->mayFilterOnValue(schema: $plain, property: 'ownerUid', value: 'anna'));
 	}//end testWhatTheValueCannotDecideIsRefusedUnasked()
+
+	/**
+	 * A read rule written as one string, not a list, has no conditional rule: refused unasked.
+	 *
+	 * @return void
+	 */
+	public function testAReadRuleThatIsNotAListIsRefusedUnasked(): void {
+		$single = new Schema();
+		$single->setProperties(['ownerUid' => ['type' => 'string', 'authorization' => ['read' => 'gamemasters']]]);
+
+		$this->assertFalse($this->guard(asked: 0)->mayFilterOnValue(schema: $single, property: 'ownerUid', value: 'anna'));
+	}//end testAReadRuleThatIsNotAListIsRefusedUnasked()
 
 	/**
 	 * Fails closed without a container or with a handler that throws.

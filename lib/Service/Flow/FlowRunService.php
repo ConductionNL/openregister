@@ -90,6 +90,18 @@ class FlowRunService implements FlowRunServiceInterface {
 	public const SUBJECT_SCHEDULE_DISABLED = 'flow_schedule_disabled';
 
 	/**
+	 * The terminal statuses a flow records as its last run.
+	 *
+	 * @var string[]
+	 */
+	private const LAST_RUN_STATUSES = [
+		FlowRun::STATUS_COMPLETED,
+		FlowRun::STATUS_STOPPED,
+		FlowRun::STATUS_FAILED,
+		FlowRun::STATUS_DEAD_LETTER,
+	];
+
+	/**
 	 * The acting-identity scope handed to every dispatcher this service builds.
 	 *
 	 * Resolved lazily from the container and cached — see {@see identityScope()}.
@@ -173,19 +185,30 @@ class FlowRunService implements FlowRunServiceInterface {
 			return null;
 		}
 
-		$cap = $this->streamCap(flow: $pass->flow);
-
 		return new FlowStreamWalk(
 			run: $pass->run,
 			parts: new FlowStreamWalkParts(claims: $streams->claims, commit: $streams->commit, streamMapper: $streams->streamMapper),
-			limits: new FlowStreamWalkLimits(
-				owner: FlowPlaceClaims::newOwner(),
-				runCap: $cap,
-				onlyStream: $advance?->streamId,
-				budget: $advance?->firings()
-			)
+			limits: $this->streamLimits(pass: $pass, advance: $advance)
 		);
 	}//end streamWalkFor()
+
+	/**
+	 * The limits of one stream walk: a fresh claim owner, the flow's stream cap and,
+	 * for an in-request advance, the one stream and its budget.
+	 *
+	 * @param FlowRunPass            $pass    The run and its resolved flow document.
+	 * @param FlowStreamAdvance|null $advance The stream an advance is restricted to; null for the whole run.
+	 *
+	 * @return FlowStreamWalkLimits The limits.
+	 */
+	private function streamLimits(FlowRunPass $pass, ?FlowStreamAdvance $advance): FlowStreamWalkLimits {
+		return new FlowStreamWalkLimits(
+			owner: FlowPlaceClaims::newOwner(),
+			runCap: $this->streamCap(flow: $pass->flow),
+			onlyStream: $advance?->streamId,
+			budget: $advance?->firings()
+		);
+	}//end streamLimits()
 
 	/**
 	 * Whether every collaborator a stream walk needs was wired.
@@ -267,9 +290,8 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
-		$run = $pass->run;
 		if ($advance->firings() === 0) {
-			return $this->requeue(run: $run);
+			return $this->requeue(run: $pass->run);
 		}
 
 		// 🔴 THE RUN'S PIN OUTRANKS THE CALLER'S DOCUMENT, here as in execute():
@@ -278,35 +300,74 @@ class FlowRunService implements FlowRunServiceInterface {
 		// edited. An unpinned (draft test) run passes its document through.
 		$pinned = $this->pinned(pass: $pass);
 		if ($pinned === null) {
-			return $this->failUnresolvableVersion(run: $run);
+			return $this->failUnresolvableVersion(run: $pass->run);
 		}
 
 		// Resume-after-human-answer must see the subject as it stands: the
 		// answer the task asked for landed on the OBJECT, and the stored items
 		// still hold the trigger-time snapshot of it.
-		$this->refreshSubjectItems(run: $run, subject: $pass->subject);
+		$this->refreshSubjectItems(run: $pass->run, subject: $pass->subject);
 
+		return $this->advancePinnedBranch(pinned: $pinned, advance: $advance);
+	}//end advanceBranch()
+
+	/**
+	 * Walk the completing branch of a pinned run, or leave the whole run queued when
+	 * there is no stream layer to scope the walk to.
+	 *
+	 * @param FlowRunPass       $pinned  The run and the graph it is pinned to.
+	 * @param FlowStreamAdvance $advance The completing branch and its budget.
+	 *
+	 * @return FlowRun The advanced or requeued run.
+	 */
+	private function advancePinnedBranch(FlowRunPass $pinned, FlowStreamAdvance $advance): FlowRun {
 		$walk = $this->streamWalkFor(pass: $pinned, advance: $advance);
 		if ($walk === null) {
 			// Without the stream layer there is no branch to scope to; the
 			// queue advances the whole run on its next pass.
-			return $this->requeue(run: $run);
+			return $this->requeue(run: $pinned->run);
 		}
 
+		return $this->advanceWalk(pinned: $pinned, walk: $walk);
+	}//end advancePinnedBranch()
+
+	/**
+	 * Walk the completing branch of a running run from its stored items and persist the result.
+	 *
+	 * @param FlowRunPass    $pinned The run, its pinned flow document and subject.
+	 * @param FlowStreamWalk $walk   The stream walk scoped to the completing branch.
+	 *
+	 * @return FlowRun The run as it stands after the advance.
+	 */
+	private function advanceWalk(FlowRunPass $pinned, FlowStreamWalk $walk): FlowRun {
+		$run = $pinned->run;
 		$this->setRunning(run: $run);
 
-		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
-		$context = $this->nodeContextFor(run: $run, guard: $guard);
-		$context['resuming'] = true;
-
-		$start = $this->startFor(pass: $pinned, guard: $guard);
+		$start = $this->contextualStart(pass: $pinned, resuming: true);
 		$result = $this->walk->engine->run(
-			start: $start->withContext(context: $context)->withStreams(streams: $walk),
+			start: $start->withStreams(streams: $walk),
 			origin: new FlowRunOrigin(items: ($run->getItems() ?? []))
 		);
 
 		return $this->persistResult(run: $run, result: $result);
-	}//end advanceBranch()
+	}//end advanceWalk()
+
+	/**
+	 * The engine's starting point for a pass with the run's node context attached.
+	 *
+	 * @param FlowRunPass $pass     The run, its pinned flow document and subject.
+	 * @param bool        $resuming Whether the run resumes rather than starts.
+	 *
+	 * @return FlowRunStart The start, before its streams are attached.
+	 */
+	private function contextualStart(FlowRunPass $pass, bool $resuming): FlowRunStart {
+		$guard = $this->guardFor(run: $pass->run, flow: $pass->flow);
+		$context = $this->nodeContextFor(run: $pass->run, guard: $guard);
+		$context['resuming'] = $resuming;
+
+		return $this->startFor(pass: $pass, guard: $guard)->withContext(context: $context);
+	}//end contextualStart()
+
 
 	/**
 	 * Leave a run queued, so the worker advances it on its next pass.
@@ -387,22 +448,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	private function recordUnattributed(FlowUnattributed $refusal): void {
 		$flowId = $refusal->getFlowId();
 		try {
-			$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-			$flow = $mapper->findByUuid($flowId);
-
-			$flow->setStatus(Flow::STATUS_ERROR);
-			$flow->setStatusMessage($refusal->getMessage());
-
-			$switchedOff = ($refusal->getTrigger() === 'schedule' && (bool) $flow->getEnabled() === true);
-			if ($refusal->getTrigger() === 'schedule') {
-				$flow->setEnabled(false);
-			}
-
-			$mapper->update($flow);
-
-			if ($switchedOff === true) {
-				$this->notifyScheduleSwitchedOff(flow: $flow, refusal: $refusal);
-			}
+			$this->markFlowUnattributed(refusal: $refusal);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowRunService] Could not record the unattributed refusal on the flow: ' . $e->getMessage(),
@@ -415,6 +461,35 @@ class FlowRunService implements FlowRunServiceInterface {
 		}//end try
 
 	}//end recordUnattributed()
+
+	/**
+	 * Put the flow in error with the refusal's message, switch off its schedule when a
+	 * schedule started the run, and tell the owner when that switched a live schedule off.
+	 *
+	 * @param FlowUnattributed $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the flow cannot be read or written.
+	 */
+	private function markFlowUnattributed(FlowUnattributed $refusal): void {
+		$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
+		$flow = $mapper->findByUuid($refusal->getFlowId());
+
+		$flow->setStatus(Flow::STATUS_ERROR);
+		$flow->setStatusMessage($refusal->getMessage());
+
+		$switchedOff = ($refusal->getTrigger() === 'schedule' && (bool) $flow->getEnabled() === true);
+		if ($refusal->getTrigger() === 'schedule') {
+			$flow->setEnabled(false);
+		}
+
+		$mapper->update($flow);
+
+		if ($switchedOff === true) {
+			$this->notifyScheduleSwitchedOff(flow: $flow, refusal: $refusal);
+		}
+	}//end markFlowUnattributed()
 
 	/**
 	 * Tell the flow's owner that its schedule was switched off, and why.
@@ -441,16 +516,28 @@ class FlowRunService implements FlowRunServiceInterface {
 		try {
 			$this->sendScheduleSwitchedOff(flow: $flow, refusal: $refusal);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowRunService] Could not tell the flow owner its schedule was switched off: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => $refusal->getFlowId(),
-				]
-			);
+			$this->warnScheduleNoticeFailed(refusal: $refusal, error: $e);
 		}//end try
 	}//end notifyScheduleSwitchedOff()
+
+	/**
+	 * Log that the owner could not be told its schedule was switched off; the switch-off stands.
+	 *
+	 * @param FlowUnattributed $refusal The refusal that switched the schedule off.
+	 * @param Throwable        $error   Why the notification failed.
+	 *
+	 * @return void
+	 */
+	private function warnScheduleNoticeFailed(FlowUnattributed $refusal, Throwable $error): void {
+		$this->logger->warning(
+			message: '[FlowRunService] Could not tell the flow owner its schedule was switched off: ' . $error->getMessage(),
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'flow' => $refusal->getFlowId(),
+			]
+		);
+	}//end warnScheduleNoticeFailed()
 
 	/**
 	 * Send the flow's owner the notification that its schedule was switched off.
@@ -469,14 +556,26 @@ class FlowRunService implements FlowRunServiceInterface {
 			->setObject(type: 'flow', id: $refusal->getFlowId())
 			->setSubject(
 				subject: self::SUBJECT_SCHEDULE_DISABLED,
-				parameters: [
-					'flowId' => $refusal->getFlowId(),
-					'flow' => $this->flowLabel(flow: $flow, refusal: $refusal),
-					'reason' => $refusal->getMessage(),
-				]
+				parameters: $this->scheduleSwitchedOffParameters(flow: $flow, refusal: $refusal)
 			);
 		$manager->notify($notification);
 	}//end sendScheduleSwitchedOff()
+
+	/**
+	 * The subject parameters of the schedule-switched-off notification.
+	 *
+	 * @param Flow             $flow    The flow whose schedule was switched off.
+	 * @param FlowUnattributed $refusal The refusal, carrying the reason.
+	 *
+	 * @return array{flowId: mixed, flow: string, reason: string}
+	 */
+	private function scheduleSwitchedOffParameters(Flow $flow, FlowUnattributed $refusal): array {
+		return [
+			'flowId' => $refusal->getFlowId(),
+			'flow' => $this->flowLabel(flow: $flow, refusal: $refusal),
+			'reason' => $refusal->getMessage(),
+		];
+	}//end scheduleSwitchedOffParameters()
 
 	/**
 	 * The name a flow is called by in a notice: its own name, else its id.
@@ -732,35 +831,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$version = (new FlowRunVersionPin($this->container, $this->logger))
 			->requirePublishedAndSound(flowId: $flowId, trigger: $trigger);
 
-		// A run is only runnable if it names WHOSE RIGHTS it executes with, and
-		// only listable if it names WHICH tenant it belongs to.
-		//
-		// This is the general form of a defect this codebase has now patched
-		// five times one call site at a time (or#2158: FlowMcpToolProvider,
-		// FlowRunService::executePass(), FlowRunController::test(), and
-		// FlowScheduleService::fire(), which spells out that an ownerless run
-		// makes every attribution-requiring node refuse — ObjectWriteNode
-		// answers "this flow run has no owner"). Fixing it HERE covers all six
-		// dispatch paths for the same reason the dead-end refusal lives here,
-		// so the next path added inherits it instead of becoming the sixth.
-		$attribution = (new FlowRunAttribution($this->container, $this->logger))
-			->resolve(flowId: $flowId, user: $options->user, trigger: $trigger);
-
-		// REFUSE, rather than record a run every node will reject one at a time.
-		//
-		// The old behaviour wrote the row and let each attribution-requiring
-		// node fail separately, which surfaced as a per-node PERMISSION error
-		// ("User 'Anonymous' does not have permission to…") for what is actually
-		// a DISPATCH problem. That reads as "this user may not do this" when the
-		// truth is "nobody was named", and the two want opposite fixes — one
-		// sends you to the RBAC config, the other to the trigger.
-		//
-		// Refusing here also means a half-executed run cannot exist: without
-		// this guard the nodes BEFORE the first object write still ran, so a
-		// flow could send mail and then fail to record why.
-		if ($attribution['user'] === null) {
-			$this->refuseUnattributed(refusal: new FlowUnattributed(flowId: $flowId, trigger: $trigger, reason: ($attribution['refusal'] ?? null)));
-		}
+		$attribution = $this->requireAttribution(flowId: $flowId, options: $options);
 
 		// 🔴 RE-RESOLVE, never trust the definition. The save-time check answered
 		// "may this be saved", against the grants that existed then. A grant can
@@ -778,6 +849,50 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()
+
+	/**
+	 * Who a run executes as and which tenant it belongs to, refusing a run that names nobody.
+	 *
+	 * @param string              $flowId  The flow id.
+	 * @param FlowRunQueueOptions $options The dispatch options: trigger and requested user.
+	 *
+	 * @return array<string, mixed> The resolved attribution; its `user` is never null.
+	 *
+	 * @throws FlowUnattributed When nobody is named to run as.
+	 */
+	private function requireAttribution(string $flowId, FlowRunQueueOptions $options): array {
+		// A run is only runnable if it names WHOSE RIGHTS it executes with, and
+		// only listable if it names WHICH tenant it belongs to.
+		//
+		// This is the general form of a defect this codebase has now patched
+		// five times one call site at a time (or#2158: FlowMcpToolProvider,
+		// FlowRunService::executePass(), FlowRunController::test(), and
+		// FlowScheduleService::fire(), which spells out that an ownerless run
+		// makes every attribution-requiring node refuse — ObjectWriteNode
+		// answers "this flow run has no owner"). Fixing it HERE covers all six
+		// dispatch paths for the same reason the dead-end refusal lives here,
+		// so the next path added inherits it instead of becoming the sixth.
+		$attribution = (new FlowRunAttribution($this->container, $this->logger))
+			->resolve(flowId: $flowId, user: $options->user, trigger: $options->trigger);
+
+		// REFUSE, rather than record a run every node will reject one at a time.
+		//
+		// The old behaviour wrote the row and let each attribution-requiring
+		// node fail separately, which surfaced as a per-node PERMISSION error
+		// ("User 'Anonymous' does not have permission to…") for what is actually
+		// a DISPATCH problem. That reads as "this user may not do this" when the
+		// truth is "nobody was named", and the two want opposite fixes — one
+		// sends you to the RBAC config, the other to the trigger.
+		//
+		// Refusing here also means a half-executed run cannot exist: without
+		// this guard the nodes BEFORE the first object write still ran, so a
+		// flow could send mail and then fail to record why.
+		if ($attribution['user'] === null) {
+			$this->refuseUnattributed(refusal: new FlowUnattributed(flowId: $flowId, trigger: $options->trigger, reason: ($attribution['refusal'] ?? null)));
+		}
+
+		return $attribution;
+	}//end requireAttribution()
 
 	/**
 	 * The flow a run is queued for, or null when it cannot be read.
@@ -911,21 +1026,29 @@ class FlowRunService implements FlowRunServiceInterface {
 			return null;
 		}
 
-		return $this->queueRun(
-			flowId: (string)$run->getFlowId(),
-			options: new FlowRunQueueOptions(
-				subject: [
-					'uuid' => $run->getSubjectUuid(),
-					'register' => $run->getSubjectRegister(),
-					'schema' => $run->getSubjectSchema(),
-				],
-				trigger: 'retry',
-				context: ($run->getContext() ?? []),
-				user: ($retriedBy ?? $run->getTriggeredBy())
-			)
-		);
-
+		return $this->queueRun(flowId: (string)$run->getFlowId(), options: $this->retryOptions(run: $run, retriedBy: $retriedBy));
 	}//end retry()
+
+	/**
+	 * The queue options that repeat a finished run: its subject and context, as a retry.
+	 *
+	 * @param FlowRun     $run       The run to repeat.
+	 * @param string|null $retriedBy The uid retrying it; null keeps the original's `triggeredBy`.
+	 *
+	 * @return FlowRunQueueOptions The options.
+	 */
+	private function retryOptions(FlowRun $run, ?string $retriedBy): FlowRunQueueOptions {
+		return new FlowRunQueueOptions(
+			subject: [
+				'uuid' => $run->getSubjectUuid(),
+				'register' => $run->getSubjectRegister(),
+				'schema' => $run->getSubjectSchema(),
+			],
+			trigger: 'retry',
+			context: ($run->getContext() ?? []),
+			user: ($retriedBy ?? $run->getTriggeredBy())
+		);
+	}//end retryOptions()
 
 	/**
 	 * Deliver the external signal a suspended run is waiting for.
@@ -984,21 +1107,8 @@ class FlowRunService implements FlowRunServiceInterface {
 			return null;
 		}
 
-		// Two listeners on one event may each signal the same suspended run.
-		// The signal still waiting is kept and the new payload adds the keys it
-		// lacks. A key both set to different values is refused for the later
-		// signal (the waiting answer stands, and the conflict is logged), so the
-		// stored answer never mixes two signallers' values under one key; a
-		// consumed signal is removed by persistResult(), so nothing left over
-		// from an earlier question can reach here.
 		$context = ($run->getContext() ?? []);
-		$waiting = ($context[self::SIGNAL_CONTEXT_KEY] ?? null);
-		if (is_array($waiting) === true) {
-			$this->warnOnConflicts(run: $run, keys: $this->conflictingKeys(waiting: $waiting, payload: $payload));
-			$payload = ($waiting + $payload);
-		}
-
-		$context[self::SIGNAL_CONTEXT_KEY] = $payload;
+		$context[self::SIGNAL_CONTEXT_KEY] = $this->withWaitingSignal(run: $run, payload: $payload);
 
 		$run->setContext($context);
 		$run->setResumeAt(new DateTime());
@@ -1006,6 +1116,31 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->stores->mapper->update($run);
 	}//end signal()
+
+	/**
+	 * Two listeners on one event may each signal the same suspended run.
+	 * The signal still waiting is kept and the new payload adds the keys it
+	 * lacks. A key both set to different values is refused for the later
+	 * signal (the waiting answer stands, and the conflict is logged), so the
+	 * stored answer never mixes two signallers' values under one key; a
+	 * consumed signal is removed by persistResult(), so nothing left over
+	 * from an earlier question can reach here.
+	 *
+	 * @param FlowRun              $run     The suspended run.
+	 * @param array<string, mixed> $payload What the new signaller wants the run to know.
+	 *
+	 * @return array<string, mixed> The signal to store.
+	 */
+	private function withWaitingSignal(FlowRun $run, array $payload): array {
+		$waiting = (($run->getContext() ?? [])[self::SIGNAL_CONTEXT_KEY] ?? null);
+		if (is_array($waiting) === false) {
+			return $payload;
+		}
+
+		$this->warnOnConflicts(run: $run, keys: $this->conflictingKeys(waiting: $waiting, payload: $payload));
+
+		return ($waiting + $payload);
+	}//end withWaitingSignal()
 
 	/**
 	 * Log a second signal that answered an already-answered key differently; the first answer stands.
@@ -1102,29 +1237,21 @@ class FlowRunService implements FlowRunServiceInterface {
 		$run = $pass->run;
 		$resuming = $this->markRunning(run: $run, subject: $pass->subject);
 
-		$items = $origin->items;
-		$start = $origin->startAt;
 		if ($resuming === true) {
 			// On resume the stored items win: they are what the run was
 			// carrying when it paused. Re-seeding from the subject would throw
 			// away everything the earlier steps produced. A start node is a
 			// fresh-run concern too — the marking already holds where to resume.
-			$items = ($run->getItems() ?? []);
-			$start = null;
+			$origin = new FlowRunOrigin(items: ($run->getItems() ?? []), startAt: null);
 		}
 
-		$guard = $this->guardFor(run: $run, flow: $pass->flow);
-		$context = $this->nodeContextFor(run: $run, guard: $guard);
-		$context['resuming'] = $resuming;
+		$begin = $this->contextualStart(pass: $pass, resuming: $resuming);
 		$walk = $this->streamWalkFor(pass: $pass, advance: null);
 
 		try {
-			$begin = $this->startFor(pass: $pass, guard: $guard);
-			$result = $this->walk->engine->run(
-				start: $begin->withContext(context: $context)->withStreams(streams: $walk),
-				origin: new FlowRunOrigin(items: $items, startAt: $start)
-			);
+			$result = $this->walk->engine->run(start: $begin->withStreams(streams: $walk), origin: $origin);
 		} catch (Throwable $e) {
+
 			$this->releaseWalk(walk: $walk);
 			return $this->failWalk(run: $run, error: $e);
 		}//end try
@@ -1151,16 +1278,7 @@ class FlowRunService implements FlowRunServiceInterface {
 			// Recorded as a first-class outcome rather than folded into the crash
 			// path below: nothing went wrong with the work, and the message has to
 			// say so or every timed-out import reads as a broken flow.
-			$this->logger->warning(
-				message: '[FlowRunService] Flow run stopped at its runtime ceiling',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'run' => $run->getUuid(),
-					'flow' => $run->getFlowId(),
-					'error' => $error->getMessage(),
-				]
-			);
+			$this->logExpired(run: $run, error: $error);
 
 			return $this->failRun(run: $run, error: $error);
 		}
@@ -1175,6 +1293,27 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return $this->failRun(run: $run, error: $error);
 	}//end failWalk()
+
+	/**
+	 * Log a run that stopped at its runtime ceiling, as a warning.
+	 *
+	 * @param FlowRun        $run   The run.
+	 * @param FlowRunExpired $error The expiry.
+	 *
+	 * @return void
+	 */
+	private function logExpired(FlowRun $run, FlowRunExpired $error): void {
+		$this->logger->warning(
+			message: '[FlowRunService] Flow run stopped at its runtime ceiling',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'run' => $run->getUuid(),
+				'flow' => $run->getFlowId(),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logExpired()
 
 	/**
 	 * Mark a run as running, refreshing the subject's fields on a resumed run's items.
@@ -1265,21 +1404,59 @@ class FlowRunService implements FlowRunServiceInterface {
 			return $this->failUnresolvableVersion(run: $run);
 		}
 
-		$nodeId = (string)(($run->getContext() ?? [])[self::NODE_ID_CONTEXT_KEY] ?? '');
+		return $this->runPinnedNode(pinned: $pinned, config: $config);
+	}//end runNode()
+
+	/**
+	 * Run the one published step a queued, pinned run names, with the caller's config overlaid.
+	 *
+	 * @param FlowRunPass          $pinned The queued run and the graph it is pinned to.
+	 * @param array<string, mixed> $config The caller's config.
+	 *
+	 * @return FlowRun The saved run.
+	 */
+	private function runPinnedNode(FlowRunPass $pinned, array $config): FlowRun {
+		$run = $pinned->run;
+		$nodeId = $this->nodeIdOf(run: $run);
 		$step = $this->stepById(pinned: $pinned->flow, nodeId: $nodeId);
 		if ($step === null) {
 			return $this->failMissingNode(run: $run, nodeId: $nodeId);
 		}
 
-		$step = $this->withCallerConfig(step: $step, config: $config);
-
 		$this->setRunning(run: $run);
+		$this->invokeNode(pinned: $pinned, step: $this->withCallerConfig(step: $step, config: $config));
 
-		$items = FlowItems::fromSubject(subject: $pass->subject);
+		return $this->saveTouched(run: $run);
+	}//end runPinnedNode()
+
+	/**
+	 * The node a direct-invoke run targets, from its context.
+	 *
+	 * @param FlowRun $run The run.
+	 *
+	 * @return string The node id, or '' when the context names none.
+	 */
+	private function nodeIdOf(FlowRun $run): string {
+		return (string)(($run->getContext() ?? [])[self::NODE_ID_CONTEXT_KEY] ?? '');
+	}//end nodeIdOf()
+
+	/**
+	 * Dispatch one node of a direct-invoke run on the subject and record its outcome on the run.
+	 *
+	 * @param FlowRunPass $pinned The run, its pinned flow document and subject.
+	 * @param array       $step   The node, with the caller's config applied.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems::fromSubject/normalise are stateless value normalisers.
+	 */
+	private function invokeNode(FlowRunPass $pinned, array $step): void {
+		$run = $pinned->run;
+		$items = FlowItems::fromSubject(subject: $pinned->subject);
 		$guard = $this->guardFor(run: $run, flow: $pinned->flow);
 		$context = $this->nodeContextFor(run: $run, guard: $guard);
 		$dispatcher = new RegistryStepDispatcher(registry: $this->walk->registry, guard: $guard, scope: $this->identityScope());
-		$hop = new FlowNodeHop(nodeId: $nodeId, stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
+		$hop = new FlowNodeHop(nodeId: $this->nodeIdOf(run: $run), stepType: (string)($step['type'] ?? ''), startedAt: microtime(true));
 		$call = new FlowNodeCallRun(run: $run, hop: $hop, context: $context, itemsIn: count($items));
 
 		try {
@@ -1288,9 +1465,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		} catch (Throwable $e) {
 			$this->failNode(call: $call, error: $e);
 		}
-
-		return $this->saveTouched(run: $run);
-	}//end runNode()
+	}//end invokeNode()
 
 	/**
 	 * Mark a run running and save it.
@@ -1400,23 +1575,12 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-run-node/spec.md#scenario-the-callers-config-reaches-the-node
 	 */
 	private function callerConfigFor(string $stepType, array $config): array {
-		try {
-			$node = $this->walk->registry->get(type: $stepType);
-		} catch (Throwable) {
-			// The dispatcher refuses an unknown type itself; nothing of the caller's reaches it.
+		$node = $this->registeredNode(stepType: $stepType);
+		if ($node === null) {
 			return [];
 		}
 
-		$declared = null;
-		if ($node instanceof IFlowNodeConfigKeys) {
-			$declared = array_map(static fn ($key): string => (string)$key, $node->configKeys());
-		} else if ($node instanceof IFlowNodeConfigForm) {
-			$declared = array_map(
-				static fn ($field): string => (string)(((array)$field)['key'] ?? ''),
-				$node->configForm()
-			);
-		}
-
+		$declared = $this->declaredConfigKeys(node: $node);
 		if ($declared === null) {
 			$this->logger->warning(
 				message: '[FlowRunService] A direct-invoke caller sent config to a node that declares no config keys; it was ignored.',
@@ -1428,6 +1592,44 @@ class FlowRunService implements FlowRunServiceInterface {
 
 		return array_intersect_key($config, array_flip($declared));
 	}//end callerConfigFor()
+
+	/**
+	 * The registered node of a step type, or null for a type the registry does not
+	 * know: the dispatcher refuses an unknown type itself; nothing of the caller's reaches it.
+	 *
+	 * @param string $stepType The published step's node type.
+	 *
+	 * @return mixed The node, or null.
+	 */
+	private function registeredNode(string $stepType): mixed {
+		try {
+			return $this->walk->registry->get(type: $stepType);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end registeredNode()
+
+	/**
+	 * The config keys a node declares, through either config interface.
+	 *
+	 * @param mixed $node The registered node.
+	 *
+	 * @return string[]|null The declared keys, or null when the node declares none.
+	 */
+	private function declaredConfigKeys(mixed $node): ?array {
+		if ($node instanceof IFlowNodeConfigKeys) {
+			return array_map(static fn ($key): string => (string)$key, $node->configKeys());
+		}
+
+		if ($node instanceof IFlowNodeConfigForm) {
+			return array_map(
+				static fn ($field): string => (string)(((array)$field)['key'] ?? ''),
+				$node->configForm()
+			);
+		}
+
+		return null;
+	}//end declaredConfigKeys()
 
 	/**
 	 * Fail a run whose named node is not part of the graph it is pinned to.
@@ -1536,22 +1738,34 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	private function failThrownNode(FlowNodeCallRun $call, Throwable $error): void {
+		$this->warnNodeFailed(call: $call, error: $error);
+
 		$run = $call->run;
+		$run->setStatus(FlowRun::STATUS_FAILED);
+		$run->setError($error->getMessage());
+		$run->setLog(array_merge(($run->getLog() ?? []), [$call->hop->logEntry(status: 'failed', detail: ['error' => $error->getMessage()])]));
+	}//end failThrownNode()
+
+	/**
+	 * Log a direct-invoked node that threw.
+	 *
+	 * @param FlowNodeCallRun $call  The run and the node that threw.
+	 * @param Throwable       $error What the node threw.
+	 *
+	 * @return void
+	 */
+	private function warnNodeFailed(FlowNodeCallRun $call, Throwable $error): void {
 		$this->logger->warning(
 			message: '[FlowRunService] Direct-invoked node failed',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'run' => $run->getUuid(),
+				'run' => $call->run->getUuid(),
 				'node' => $call->hop->nodeId,
 				'error' => $error->getMessage(),
 			]
 		);
-
-		$run->setStatus(FlowRun::STATUS_FAILED);
-		$run->setError($error->getMessage());
-		$run->setLog(array_merge(($run->getLog() ?? []), [$call->hop->logEntry(status: 'failed', detail: ['error' => $error->getMessage()])]));
-	}//end failThrownNode()
+	}//end warnNodeFailed()
 
 	/**
 	 * Refresh the subject's fields on a resumed run's stored items, in place.
@@ -1726,17 +1940,49 @@ class FlowRunService implements FlowRunServiceInterface {
 		$status = (string)($result['status'] ?? FlowRun::STATUS_FAILED);
 
 		// A writeOnly action input never reaches storage ({@see self::withoutSecrets()}).
-		$secretRef = (((array)($result['context'] ?? []))[ObjectActionSecrets::CONTEXT_KEY] ?? null);
+		$secretRef = $this->secretRefOf(result: $result);
 		$result = $this->withoutSecrets(result: $result, secretRef: $secretRef);
 
-		// The log is appended, not replaced: a resumed run's history is the
-		// whole run, not just the segment since it last woke up.
-		$log = array_merge(($run->getLog() ?? []), $result['log']);
-
 		// Promote THIS segment's entries to step rows. Only the new entries —
-		// `$result['log']`, not the merged `$log` — or every resume would
+		// `$result['log']`, not the merged log — or every resume would
 		// re-record the whole history it had already written.
 		$this->stepHistory()->record(run: $run, entries: $result['log']);
+
+		$context = $this->storedContext(run: $run, result: $result);
+		$this->applyResult(run: $run, result: $result);
+		$run->setContext($context);
+		$this->applyCorrelationKey(run: $run, secretRef: $secretRef);
+
+		$persisted = $this->stores->mapper->update($run);
+
+		$this->recordLastRun(run: $persisted, status: $status);
+
+		return $persisted;
+	}//end persistResult()
+
+	/**
+	 * The secret reference a walk's context carries, naming the writeOnly inputs to redact.
+	 *
+	 * @param array<string, mixed> $result The engine result.
+	 *
+	 * @return mixed The reference, or null when the walk carried no secrets.
+	 */
+	private function secretRefOf(array $result): mixed {
+		return (((array)($result['context'] ?? []))[ObjectActionSecrets::CONTEXT_KEY] ?? null);
+	}//end secretRefOf()
+
+	/**
+	 * The context a run row stores after a walk: the token serialised, flow state
+	 * persisted to its own table and removed, resume slots kept per status, the
+	 * consumed signal dropped, and copies of secrets redacted.
+	 *
+	 * @param FlowRun              $run    The run the walk belonged to.
+	 * @param array<string, mixed> $result The engine result, its log and items already redacted.
+	 *
+	 * @return array<string, mixed> The context to store.
+	 */
+	private function storedContext(FlowRun $run, array $result): array {
+		$secretRef = $this->secretRefOf(result: $result);
 
 		// The token travels as an object so steps can write to it; the column
 		// holds JSON. Serialising here — on the suspended path as much as the
@@ -1761,7 +2007,7 @@ class FlowRunService implements FlowRunServiceInterface {
 		$this->flowState()->persist(run: $run, context: $context);
 		$context = $this->withoutLiveEntries(context: $context);
 
-		$this->keepResumeSlots(context: $context, status: $status);
+		$this->keepResumeSlots(context: $context, status: (string)($result['status'] ?? FlowRun::STATUS_FAILED));
 
 		// A signal is consumed by the walk it woke. Kept, it would still be
 		// sitting there the NEXT time this run suspends on a signal, and that
@@ -1770,28 +2016,45 @@ class FlowRunService implements FlowRunServiceInterface {
 		// second one the moment the first was granted.
 		unset($context[self::SIGNAL_CONTEXT_KEY]);
 
+		return (array)ObjectActionSecrets::redactCopies(data: $context, ref: $secretRef);
+	}//end storedContext()
+
+	/**
+	 * Copy a walk's outcome onto its run: status, items, the appended log, the
+	 * error and, while suspended, when to wake.
+	 *
+	 * @param FlowRun              $run    The run, mutated in place.
+	 * @param array<string, mixed> $result The engine result, already redacted.
+	 *
+	 * @return void
+	 */
+	private function applyResult(FlowRun $run, array $result): void {
+		$status = (string)($result['status'] ?? FlowRun::STATUS_FAILED);
 		$run->setStatus($status);
 		$run->setItems($result['items']);
-		$context = (array)ObjectActionSecrets::redactCopies(data: $context, ref: $secretRef);
-		$run->setContext($context);
-		$run->setLog($log);
+		// The log is appended, not replaced: a resumed run's history is the
+		// whole run, not just the segment since it last woke up.
+		$run->setLog(array_merge(($run->getLog() ?? []), $result['log']));
 		$run->setError(($result['error'] ?? null));
 		$run->setUpdated(new DateTime());
-
 		$run->setResumeAt($this->resumeAtFor(result: $result, status: $status));
+	}//end applyResult()
 
-		// The correlation key mirrors `resumeAt`: meaningful only while
-		// suspended, cleared on every other outcome so a finished run can
-		// never be the addressee of a business-key signal (design D-7).
-		$correlationKey = $this->correlationKeyFrom(context: $context, suspended: ($status === FlowRun::STATUS_SUSPENDED));
+	/**
+	 * The correlation key mirrors `resumeAt`: meaningful only while suspended,
+	 * cleared on every other outcome so a finished run can never be the addressee
+	 * of a business-key signal (design D-7).
+	 *
+	 * @param FlowRun $run       The run, its status and stored context already set; mutated in place.
+	 * @param mixed   $secretRef The walk's secret reference.
+	 *
+	 * @return void
+	 */
+	private function applyCorrelationKey(FlowRun $run, mixed $secretRef): void {
+		$suspended = ($run->getStatus() === FlowRun::STATUS_SUSPENDED);
+		$correlationKey = $this->correlationKeyFrom(context: (array)$run->getContext(), suspended: $suspended);
 		$run->setCorrelationKey(ObjectActionSecrets::redactCopies(data: $correlationKey, ref: $secretRef));
-
-		$persisted = $this->stores->mapper->update($run);
-
-		$this->recordLastRun(run: $persisted, status: $status);
-
-		return $persisted;
-	}//end persistResult()
+	}//end applyCorrelationKey()
 
 	/**
 	 * The context with its token serialised: the token travels as an object, the column holds JSON.
@@ -1977,32 +2240,13 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function recordLastRun(FlowRun $run, string $status): void {
-		$terminal = [
-			FlowRun::STATUS_COMPLETED,
-			FlowRun::STATUS_STOPPED,
-			FlowRun::STATUS_FAILED,
-			FlowRun::STATUS_DEAD_LETTER,
-		];
-
-		if (in_array($status, $terminal, true) === false) {
-			return;
-		}
-
 		$flowId = trim((string)$run->getFlowId());
-		if ($flowId === '') {
+		if (in_array($status, self::LAST_RUN_STATUSES, true) === false || $flowId === '') {
 			return;
 		}
 
 		try {
-			$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
-			$flow = $mapper->findByUuid($flowId);
-
-			$flow->setLastRunUuid($run->getUuid());
-			$flow->setLastRunStatus($status);
-			$flow->setLastRunMessage($run->getError());
-			$flow->setLastRunAt(new DateTime());
-
-			$mapper->update($flow);
+			$this->writeLastRun(run: $run, status: $status);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FlowRunService] Could not record the last run on its flow: ' . $e->getMessage(),
@@ -2011,6 +2255,29 @@ class FlowRunService implements FlowRunServiceInterface {
 		}//end try
 
 	}//end recordLastRun()
+
+	/**
+	 * Write a run's uuid, status, message and time onto its flow.
+	 *
+	 * @param FlowRun $run    The run that just reached a terminal state, with a flow id.
+	 * @param string  $status That terminal status.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the flow cannot be read or written.
+	 */
+	private function writeLastRun(FlowRun $run, string $status): void {
+		$mapper = $this->container->get('OCA\OpenRegister\Db\FlowMapper');
+		$flow = $mapper->findByUuid(trim((string)$run->getFlowId()));
+
+		$flow->setLastRunUuid($run->getUuid());
+		$flow->setLastRunStatus($status);
+		$flow->setLastRunMessage($run->getError());
+		$flow->setLastRunAt(new DateTime());
+
+		$mapper->update($flow);
+	}//end writeLastRun()
+
 
 	/**
 	 * The items a run starts from, read from a seed exactly as a caller sent it.

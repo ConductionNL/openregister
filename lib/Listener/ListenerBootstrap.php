@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers the event listeners of OpenRegister, in their fixed order.
@@ -66,7 +67,7 @@ final class ListenerBootstrap {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $listener) {
-			$context->registerServiceAlias($contract, $listener);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $listener);
 		}
 
 		ListenerRegistrar::register(context: $context);
