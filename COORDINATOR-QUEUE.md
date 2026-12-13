@@ -17145,3 +17145,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:43:23Z or-mod-lander (routine trig_013nJdppCPxXuzWgBfJXgaN6 'R3 :42') HALTED (LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:43:09Z perf-thematiq-d1 HALTED (22:42Z run) [skip ci]
 - 2026-12-13T22:43:38Z b-stackiq (routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-13T22:46:05Z cov-newman-5 MERGE PLEASE integriq#4816 (test-only Newman collection integriq-api-create-validation: 37 admin POST routes with an empty body answer their own 400/422 problem details; 111 asserts green x2 on NC34 + OR main, 2 mutations red; own merge refused in this session) [skip ci]
