@@ -16440,3 +16440,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:01:02Z or-unit-U07 size-service: PR 15620 files lib/Service/Flow/Nodes/UserTaskConfig.php php size >30 0.904% -> 0.896% (pool cc-8) [skip ci]
 - 2026-12-13T19:01:41Z or-unit-U05 frontend: PR 15621 files src/views/application/ApplicationsIndex.vue src/sidebars/register/RegistersSideBar.vue src/modals/register/PublishRegister.vue vue size >15 1.921% -> 1.730%. NOTE: src/sidebars/register/scopePickers.golden.spec.js has 2 red snapshots on main (import submit small/large, importResults now {}) (pool cx-4) [skip ci]
 - 2026-12-13T19:02:22Z helper-dossiq-4 HALTED (routine trig_01PW2NGS4R6xjut7sZD6m5zf, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:02:48Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
