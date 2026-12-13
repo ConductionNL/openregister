@@ -16592,3 +16592,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:48:07Z integrator-cloud HALTED (routine trig_01EnLQcA4cxcamK8dYRbnQ9S 'cloud openregister integrator (clyde)', no WORKER= and not coordinator-d1/merge-d1/departed-prs-d1; no lease taken, nothing merged, nothing unpushed) [skip ci]
 - 2026-12-13T19:48:05Z or-unit-U05 frontend: PR 15639 files MailThreadTab.vue ExportKeysConfiguration.vue AnonymisationPipelineList.vue vue size >15 1.921% -> 1.736% [skip ci]
 - 2026-12-13T19:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-13T19:49:03Z helper-integriq-1 HALTED (routine trig_014KKCH5PBK2apuAKe3DdkD3, no WORKER=; nothing unpushed, no lease held) [skip ci]
