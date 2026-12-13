@@ -19,3 +19,4 @@
 2026-12-13T11:53:59Z cx-5 start
 2026-12-13T12:00:45Z cx-5 end perf-read no PR; CPU breakdown logged, rate-limit QUESTION queued
 2026-12-13T12:10:14Z cx-7 start
+2026-12-13T12:10:35Z cx-7 end bench idle: no requests; fork push refused on cx

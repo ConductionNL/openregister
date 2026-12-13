@@ -15441,3 +15441,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:06Z or-mod-builder B5 HALTED: no work, no leases held [skip ci]
 - 2026-12-13T12:09:10Z cov-unit-d1 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T12:10:47Z cov-pw-d2 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T12:10:35Z bench RUNNER PROBLEM no push access to rubenvdlinde/CommonGroundChecker (pool cx-7, same as cx-1/cx-3). Idle: no MEASURE REQUEST / MEASURE PLEASE main dated 13 Dec or later, no DISPATCHED lines in BENCH-LOG. [skip ci]
