@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.036108, 0.0, 0.0], "unit_interfacing": [0.032191, 0.001437, 0.0], "unit_size": [0.024616, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.030865, 0.0, 0.0], "unit_interfacing": [0.031387, 0.001436, 0.0], "unit_size": [0.0246, 0.0, 0.0]},
   "php": {"unit_complexity": [0.059403, 0.001022, 0.0], "unit_interfacing": [0.103836, 0.010348, 0.001242], "unit_size": [0.185224, 0.013876, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.014152, 0.0, 0.0], "unit_interfacing": [0.002702, 0.0, 0.0], "unit_size": [0.03609, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.014156, 0.0, 0.0], "unit_interfacing": [0.002703, 0.0, 0.0], "unit_size": [0.0345, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9208,7 +9208,7 @@
   "src/components/WebhooksSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 28, "s": [19, 0, 0], "sha": "917b7f0a7a49"},
   "src/components/access-links/LinkJourneyForm.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [19, 0, 0], "sha": "3215a47bd48f"},
   "src/components/access-links/ObjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "1fe3ad6a5f02"},
-  "src/components/access-links/SubjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 165, "s": [27, 0, 0], "sha": "969cbc820e09"},
+  "src/components/access-links/SubjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 168, "s": [27, 0, 0], "sha": "9d67ceeea6dd"},
   "src/components/access-links/refusalMessage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 4, "s": [0, 0, 0], "sha": "0f7a4d67d6e2"},
   "src/components/audit/EntityChangesList.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [17, 0, 0], "sha": "d583695acb31"},
   "src/components/cards/ConfigurationCard.vue": {"c": [22, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 366, "s": [0, 0, 0], "sha": "35a67086c895"},
@@ -9551,7 +9551,7 @@
   "src/reference/shims-vue.d.ts": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "typescript", "loc": 0, "s": [0, 0, 0], "sha": "18ee177a9ee3"},
   "src/registry.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 55, "s": [0, 0, 0], "sha": "32419927a648"},
   "src/services/AppInitializationService.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 86, "s": [0, 0, 0], "sha": "460d7dd6167a"},
-  "src/services/accessLinks.js": {"c": [39, 0, 0], "i": [12, 0, 0], "lang": "javascript", "loc": 154, "s": [0, 0, 0], "sha": "9d620944a0fa"},
+  "src/services/accessLinks.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 161, "s": [0, 0, 0], "sha": "e7e8292a1213"},
   "src/services/apiSamples.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 69, "s": [0, 0, 0], "sha": "01a00092c7a7"},
   "src/services/attachTargets.js": {"c": [17, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 28, "s": [17, 0, 0], "sha": "1069d34ddc18"},
   "src/services/auditTrailModal.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 45, "s": [0, 0, 0], "sha": "91b2ca45f657"},
@@ -9660,7 +9660,7 @@
   "src/store/modules/quality.js": {"c": [0, 0, 0], "i": [41, 0, 0], "lang": "javascript", "loc": 345, "s": [0, 0, 0], "sha": "e98ac1769d33"},
   "src/store/modules/register.js": {"c": [0, 0, 0], "i": [11, 0, 0], "lang": "javascript", "loc": 337, "s": [0, 0, 0], "sha": "3e2358f0f271"},
   "src/store/modules/registerSchemaJoin.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 50, "s": [0, 0, 0], "sha": "3f88983a36de"},
-  "src/store/modules/reports.js": {"c": [41, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 152, "s": [0, 0, 0], "sha": "6ee6929f6ab4"},
+  "src/store/modules/reports.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 155, "s": [0, 0, 0], "sha": "c5930c6bdd44"},
   "src/store/modules/schema.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 306, "s": [0, 0, 0], "sha": "30a9301925c8"},
   "src/store/modules/search.ts": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "typescript", "loc": 142, "s": [0, 0, 0], "sha": "b2db1b09d0f5"},
   "src/store/modules/searchTrail.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 302, "s": [0, 0, 0], "sha": "b192e6e66d75"},
@@ -9791,7 +9791,7 @@
   "src/views/settings/Settings.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 26, "s": [0, 0, 0], "sha": "3a503b9ab50a"},
   "src/views/settings/UserSettings.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "c82cb1315b69"},
   "src/views/settings/adminTabFragment.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 103, "s": [0, 0, 0], "sha": "596211da4512"},
-  "src/views/settings/sections/ActionRights.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 129, "s": [45, 0, 0], "sha": "ac8a0f388803"},
+  "src/views/settings/sections/ActionRights.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 118, "s": [0, 0, 0], "sha": "13b32ba2024e"},
   "src/views/settings/sections/AnonymisationPipelineList.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 56, "s": [17, 0, 0], "sha": "3f0bdf2da882"},
   "src/views/settings/sections/ApiTokenConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 241, "s": [0, 0, 0], "sha": "b23d229e2e24"},
   "src/views/settings/sections/CacheManagement.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 52, "s": [0, 0, 0], "sha": "43f772676655"},
