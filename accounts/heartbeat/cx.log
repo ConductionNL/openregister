@@ -476,4 +476,17 @@
 2026-12-13T19:53:45Z cx-8 end cov-newman-4 shillinq#3877 opened, MERGE PLEASE
 2026-12-13T19:54:02Z cx-1 end unit-lane-u05-frontend PR 15643
 2026-12-13T19:54:58Z cx-2 end unit-lane-u01-size-service openregister#15645
+2026-12-13T19:55:26Z cx-1 end unit-lane-u08-size-other throttled (57 open)
+2026-12-13T19:55:28Z cx-5 end build-pipelinq waiting renewed (#5184 open)
 2026-12-13T19:55:16Z cx-2 start build-pipelinq
+2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
+2026-12-13T19:56:34Z cx-5 end perf-stackiq-n1 check baf0ad60, nothing on path
+2026-12-13T19:55:55Z cx-2 start modularity-builder-b2
+2026-12-13T19:58:03Z cx-2 end modularity-builder-b2 X49 nothing to fix
+2026-12-13T19:58:12Z cx-2 start unit-lane-u05-frontend (2nd)
+2026-12-13T19:58:53Z cx-4 end unit-lane-u04-interfacing PR 15647
+2026-12-13T19:59:19Z cx-4 end dossiq-d1 scope empty, waiting set
+2026-12-13T20:00:38Z cx-2 end unit-lane-u05-frontend openregister#15648
+2026-12-13T20:00:47Z cx-2 start unit-lane-u04-interfacing
+2026-12-13T20:01:26Z cx-1 end unit-lane-u01-size-service PR 15649
+2026-12-13T20:01:26Z cx-1 run end: PRs 15632 (U01), 15638 (U04), 15640 (U03), 15643 (U05), 15649 (U01); closed superseded U04 #15456 #15045; U08 throttled (57 unit PRs); waits refreshed build-learniq/decidiq/pipelinq/keepiq, perf-portaliq-n1, live-n1; no leases held
