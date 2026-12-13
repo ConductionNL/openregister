@@ -644,3 +644,4 @@
 2026-12-13T22:15:11Z cx-8 start
 2026-12-13T22:15:19Z cx-3 end merge-c 7 PRs unconflicted + VERIFIED
 2026-12-13T22:15:49Z cx-4 end unit-lane-u01-size-service PR 15726 (234 -> 0 lines >15)
+2026-12-13T22:16:11Z cx-8 end unit-lane-u08-size-other throttled 119 unit PRs open
