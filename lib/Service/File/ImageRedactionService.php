@@ -112,38 +112,93 @@ class ImageRedactionService {
 	public function detectImage(File $file): ImageDetection {
 		$fileId = (int)$file->getId();
 		$ocr = $this->ocrWordsOf(fileId: $fileId);
-		$words = $ocr['words'];
 		$mimeType = (string)$file->getMimeType();
 		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
-		if ($ocr['chunkId'] === null || $words === []) {
-			// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
-			if ($ocr['anchorChunkId'] === null || $mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
-				return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
-			}
-
-			$ocr['chunkId'] = $ocr['anchorChunkId'];
+		$chunkId = $this->detectionChunkId(ocr: $ocr, mimeType: $mimeType, pages: $pages);
+		if ($chunkId === null) {
+			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 		}
 
-		$regions = $this->textRegions(fileId: $fileId, words: $words);
+		$regions = $this->textRegions(fileId: $fileId, words: $ocr['words']);
 		$statuses = [];
 		foreach ($this->detectors->all() as $name => $detector) {
 			$run = $this->runDetector(detector: $detector, pages: $pages);
-			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
-			if ($run['classes'] !== null) {
-				$statuses[$name]['classes'] = $run['classes'];
-			}
+			$statuses[$name] = $this->detectorStatus(run: $run);
 			foreach ($run['regions'] as $region) {
 				$regions[] = $this->storeDetectorRegion(
 					region: $region,
 					fileId: $fileId,
-					chunkId: $ocr['chunkId'],
-					organisation: $this->entityOrganisation?->forSource(sourceOrganisation: $ocr['organisation']) ?? $ocr['organisation']
+					chunkId: $chunkId,
+					organisation: $this->regionOrganisation(sourceOrganisation: $ocr['organisation'])
 				);
 			}
 		}
 
 		return $this->recordRun(file: $file, detection: new ImageDetection(detected: true, regions: $regions, detectors: $statuses));
 	}//end detectImage()
+
+	/**
+	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
+	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
+	 *
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words, from ocrWordsOf().
+	 * @param string                                                                                         $mimeType The file's MIME type.
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages    The images, from pagesOf().
+	 *
+	 * @return int|null
+	 */
+	private function detectionChunkId(array $ocr, string $mimeType, array $pages): ?int {
+		if ($ocr['chunkId'] !== null && $ocr['words'] !== []) {
+			return $ocr['chunkId'];
+		}
+
+		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], mimeType: $mimeType, pages: $pages);
+	}//end detectionChunkId()
+
+	/**
+	 * The anchor chunk of a born-digital PDF whose page images the detectors can look at; null otherwise.
+	 *
+	 * @param int|null                                                                 $anchorChunkId The file's anchor chunk.
+	 * @param string                                                                   $mimeType      The file's MIME type.
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages         The images, from pagesOf().
+	 *
+	 * @return int|null
+	 */
+	private function pageImagesChunkId(?int $anchorChunkId, string $mimeType, array $pages): ?int {
+		// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
+		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
+			return null;
+		}
+
+		return $anchorChunkId;
+	}//end pageImagesChunkId()
+
+	/**
+	 * The status a detector run reports: its status and reason, and its classes when it said them.
+	 *
+	 * @param array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} $run The run, from runDetector().
+	 *
+	 * @return array{status: string, reason: ?string, classes?: list<string>}
+	 */
+	private function detectorStatus(array $run): array {
+		$status = ['status' => $run['status'], 'reason' => $run['reason']];
+		if ($run['classes'] !== null) {
+			$status['classes'] = $run['classes'];
+		}
+
+		return $status;
+	}//end detectorStatus()
+
+	/**
+	 * The organisation a detector's new entity belongs to: the resolver's answer, else the chunks' own.
+	 *
+	 * @param string|null $sourceOrganisation The organisation of the file's chunks.
+	 *
+	 * @return string|null
+	 */
+	private function regionOrganisation(?string $sourceOrganisation): ?string {
+		return $this->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
+	}//end regionOrganisation()
 
 	/**
 	 * Whether detection hands a PDF's page images to the detectors.
@@ -470,8 +525,20 @@ class ImageRedactionService {
 			return ['reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType)];
 		}
 
+		return $this->pdfPagesOf(file: $file, pdfImages: $this->pdfImages);
+	}//end pagesOf()
+
+	/**
+	 * The page images of a PDF, by page, or why there are none.
+	 *
+	 * @param File                   $file      The PDF.
+	 * @param PdfPageImagesInterface $pdfImages Reads its page images.
+	 *
+	 * @return array{images?: array<int, string>, reason?: string}
+	 */
+	private function pdfPagesOf(File $file, PdfPageImagesInterface $pdfImages): array {
 		try {
-			$pages = $this->pdfImages->pageImages(bytes: (string)$file->getContent(), fileName: (string)$file->getName());
+			$pages = $pdfImages->pageImages(bytes: (string)$file->getContent(), fileName: (string)$file->getName());
 		} catch (Throwable $e) {
 			return ['reason' => $e->getMessage()];
 		}
@@ -481,7 +548,7 @@ class ImageRedactionService {
 		}
 
 		return ['images' => $pages['images']];
-	}//end pagesOf()
+	}//end pdfPagesOf()
 
 	/**
 	 * The classes every page's detector looked for so far: the first page's, then their intersection.
@@ -529,33 +596,60 @@ class ImageRedactionService {
 			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => [], 'classes' => null];
 		}
 
+		try {
+			$found = $this->detectPages(detector: $detector, images: $images);
+		} catch (Throwable $e) {
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
+		}
+
+		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $found['regions'], 'classes' => $found['classes']];
+	}//end runDetector()
+
+	/**
+	 * Hand every image to a detector and gather its regions and the classes it checked on every page.
+	 *
+	 * @param IImageRegionDetector $detector The detector.
+	 * @param array<int, string>   $images   Image bytes by page (0: a standalone image).
+	 *
+	 * @return array{regions: list<ImageRegion>, classes: list<string>|null} `classes`: null as soon as one page does not say.
+	 *
+	 * @throws Throwable When the detector fails on a page.
+	 */
+	private function detectPages(IImageRegionDetector $detector, array $images): array {
 		$regions = [];
 		// Classes checked on every page: the intersection; unknown as soon as one page does not say.
 		$classes = null;
 		$classesKnown = true;
-		try {
-			foreach ($images as $page => $bytes) {
-				$onPage = null;
-				if ($page > 0) {
-					$onPage = $page;
-				}
-
-				$answer       = $detector->detect(imageBytes: $bytes, page: $onPage);
-				$offered      = ($answer['detector']['classes'] ?? null);
-				$classesKnown = ($classesKnown === true && $offered !== null);
-				$classes      = $this->sharedClasses(known: $classes, offered: $offered);
-				array_push($regions, ...$this->answerRegions(answer: $answer, onPage: $onPage));
-			}
-		} catch (Throwable $e) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
+		foreach ($images as $page => $bytes) {
+			$onPage       = $this->pageNumber(page: $page);
+			$answer       = $detector->detect(imageBytes: $bytes, page: $onPage);
+			$offered      = ($answer['detector']['classes'] ?? null);
+			$classesKnown = ($classesKnown === true && $offered !== null);
+			$classes      = $this->sharedClasses(known: $classes, offered: $offered);
+			array_push($regions, ...$this->answerRegions(answer: $answer, onPage: $onPage));
 		}
 
 		if ($classesKnown === false) {
 			$classes = null;
 		}
 
-		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions, 'classes' => $classes];
-	}//end runDetector()
+		return ['regions' => $regions, 'classes' => $classes];
+	}//end detectPages()
+
+	/**
+	 * The page a detector is told about: a PDF page's number, none for a standalone image (0).
+	 *
+	 * @param int $page The image's key.
+	 *
+	 * @return int|null
+	 */
+	private function pageNumber(int $page): ?int {
+		if ($page > 0) {
+			return $page;
+		}
+
+		return null;
+	}//end pageNumber()
 
 	/**
 	 * The images a detector reads: the standalone image, else the pages' images.
