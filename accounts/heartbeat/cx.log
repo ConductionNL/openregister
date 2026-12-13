@@ -200,6 +200,7 @@
 2026-12-13T15:30:05Z cx-1 end integriq-n1 overflow pipelinq archived-ADDED slice, pipelinq#5186 merged
 2026-12-13T15:33:17Z cx-1 end ovf-d1 pipelinq#5187 merged (xwiki specs from code)
 2026-12-13T15:32:57Z cx-2 start
+2026-12-13T15:54:00Z cx-1 end or-d1 #1904 slice openregister#15601 merged
 2026-12-13T15:36:34Z cx-8 end coordinator #5313 decided, OR docs re-dispatched
 2026-12-13T15:35:56Z cx-7 end env-launchpad-hero-r1b launchpad#4335 MERGE PLEASE, lane finished
 2026-12-13T15:37:49Z cx-2 end env-thematiq-walkthrough-spotlight thematiq#3364 queued MERGE PLEASE
@@ -229,3 +230,6 @@
 2026-12-13T15:52:59Z cx-2 end integriq-d1 integriq#4777 MERGE PLEASE
 2026-12-13T15:54:03Z cx-5 start
 2026-12-13T15:54:48Z cx-4 end dossiq-n1 overflow shillinq#3853 MERGE PLEASE
+2026-12-13T15:55:35Z cx-1 end perf-lean released untouched (short slot), waiting file removed
+2026-12-13T15:55:25Z cx-4 end ovf-n1 vat-btw-filing archived reqs superseded, no PR
+2026-12-13T15:55:25Z cx-4 run end (perf-stackiq/perf-portaliq unchanged -> waiting; or-n1 waiting on #1904 chain; integriq-n1 pipelinq#5189; ovf-n1 shillinq#3851 ZZP deduction fix + #3852 spec sync; dossiq-n1 overflow shillinq#3853; all MERGE PLEASE)
