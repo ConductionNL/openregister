@@ -82,6 +82,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
 class OrganisationSlugConflictTest extends TestCase {
 
