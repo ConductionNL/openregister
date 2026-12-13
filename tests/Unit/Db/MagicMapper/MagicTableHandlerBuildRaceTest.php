@@ -33,6 +33,15 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock
+ * @uses \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  *
  * @spec openspec/specs/magic-table-columns/spec.md
  */

@@ -5250,19 +5250,11 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function applicationRegisterDetails(array $data, string $appId): ?array {
+		if ($this->wantsApplicationRegister(data: $data, appId: $appId) === false) {
+			return null;
+		}
+
 		$xOpenregister = $data['x-openregister'] ?? [];
-		if (($xOpenregister['type'] ?? null) !== 'application') {
-			return null;
-		}
-
-		if (self::declaresOwnRegisters(data: $data) === true) {
-			$this->logger->debug(
-				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
-			);
-			return null;
-		}
-
 		$slug = $xOpenregister['app'] ?? $appId;
 		if (is_string($slug) === false || $slug === '') {
 			$this->logger->warning(
@@ -5272,13 +5264,55 @@ class ImportHandler {
 			return null;
 		}
 
+		return ['slug' => $slug] + self::applicationRegisterLabels(data: $data, appId: $appId);
+	}//end applicationRegisterDetails()
+
+	/**
+	 * Whether a configuration asks for an application register: it is of type
+	 * `application` and declares no registers of its own (which is logged).
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier.
+	 *
+	 * @return bool True when the application register is wanted.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function wantsApplicationRegister(array $data, string $appId): bool {
+		if (($data['x-openregister']['type'] ?? null) !== 'application') {
+			return false;
+		}
+
+		if (self::declaresOwnRegisters(data: $data) === true) {
+			$this->logger->debug(
+				message: '[ImportHandler] Skipping auto-Register: the configuration declares its own registers',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $appId]
+			);
+			return false;
+		}
+
+		return true;
+	}//end wantsApplicationRegister()
+
+	/**
+	 * The title and description of the application register: the document's info first, then x-openregister.
+	 *
+	 * @param array  $data  The full OAS document.
+	 * @param string $appId The app identifier, the fallback title.
+	 *
+	 * @return array{title: mixed, description: mixed}
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function applicationRegisterLabels(array $data, string $appId): array {
 		$info = $data['info'] ?? [];
+		$xOpenregister = $data['x-openregister'] ?? [];
+
 		return [
-			'slug' => $slug,
 			'title' => $info['title'] ?? $xOpenregister['title'] ?? $appId,
 			'description' => $info['description'] ?? $xOpenregister['description'] ?? null,
 		];
-	}//end applicationRegisterDetails()
+	}//end applicationRegisterLabels()
 
 	/**
 	 * Whether a configuration declares at least one register under `components.registers`.
@@ -5754,6 +5788,36 @@ class ImportHandler {
 	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
 	 */
 	private function findSuffixedSeed(SeedDataObject $object, Register $register): ?ObjectEntity {
+		$candidate = $this->suffixedSeedCandidate(object: $object);
+		if ($candidate === null) {
+			return null;
+		}
+
+		// `<base>-` of a suffixed variant, the base being cut to fit the column.
+		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
+		$table  = new RegisterSchema(register: $register, schema: $object->schema);
+		foreach ($this->routingMapper->findSlugsByPrefix(table: $table, prefix: $prefix) as $match) {
+			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
+				continue;
+			}
+
+			$found = $this->findLiveSeed(uuid: $match['uuid'], table: $table);
+			if ($found !== null) {
+				return $found;
+			}
+		}
+
+		return null;
+	}//end findSuffixedSeed()
+
+	/**
+	 * The slug a uuid-less seed would have been stored under before its suffix, when its schema suffixes slugs.
+	 *
+	 * @param SeedDataObject $object The seed object, with the schema it is imported into.
+	 *
+	 * @return string|null The candidate slug, or null when the schema does not manage suffixed slugs or the seed has no slug source.
+	 */
+	private function suffixedSeedCandidate(SeedDataObject $object): ?string {
 		$objectData = $object->data;
 		$schema = $object->schema;
 		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
@@ -5762,38 +5826,35 @@ class ImportHandler {
 			return null;
 		}
 
-		$candidate = $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
+		return $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
 			?? $this->slugHandler->candidate(
 				objectData: $this->withoutSeedMetadataKeys(objectData: $objectData, schema: $schema),
 				schema: $schema
 			);
-		if ($candidate === null) {
+	}//end suffixedSeedCandidate()
+
+	/**
+	 * The live object with this uuid in a register's schema table, whatever the caller may see.
+	 *
+	 * @param string         $uuid  The object's uuid.
+	 * @param RegisterSchema $table The register and schema it is stored in.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is gone.
+	 */
+	private function findLiveSeed(string $uuid, RegisterSchema $table): ?ObjectEntity {
+		try {
+			return $this->routingMapper->find(
+				identifier: $uuid,
+				register: $table->register,
+				schema: $table->schema,
+				includeDeleted: false,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return null;
 		}
-
-		// `<base>-` of a suffixed variant, the base being cut to fit the column.
-		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
-		foreach ($this->routingMapper->findSlugsByPrefix(table: new RegisterSchema(register: $register, schema: $schema), prefix: $prefix) as $match) {
-			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
-				continue;
-			}
-
-			try {
-				return $this->routingMapper->find(
-					identifier: $match['uuid'],
-					register: $register,
-					schema: $schema,
-					includeDeleted: false,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				continue;
-			}
-		}
-
-		return null;
-	}//end findSuffixedSeed()
+	}//end findLiveSeed()
 
 	/**
 	 * The slug to look a uuid-less seed object up by.
