@@ -491,3 +491,4 @@
 2026-12-13T20:00:47Z cx-2 start unit-lane-u04-interfacing
 2026-12-13T20:01:26Z cx-1 end unit-lane-u01-size-service PR 15649
 2026-12-13T20:01:26Z cx-1 run end: PRs 15632 (U01), 15638 (U04), 15640 (U03), 15643 (U05), 15649 (U01); closed superseded U04 #15456 #15045; U08 throttled (57 unit PRs); waits refreshed build-learniq/decidiq/pipelinq/keepiq, perf-portaliq-n1, live-n1; no leases held
+2026-12-13T20:02:36Z cx-2 end unit-lane-u04-interfacing no PR (picks need cross-caller parameter objects); run end: PRs openregister#15635 #15637 #15639 #15645 #15648, b2 X49 nothing to fix, lost build-dossiq/build-pipelinq races

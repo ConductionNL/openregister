@@ -1,1 +1,1 @@
-2026-12-13T19:58:53Z cx-4 PR openregister#15647 (TermRuleMatcher TermDetection, interfacing >2 10.162->10.160%)
+2026-12-13T20:02:36Z cx-2 no PR: picks CredentialBrokerService::request (7 params, public, ~10 callers), TaskService (public transitional APIs), QueryHandler (public 4-param searches) need a parameter object across callers; leases released unchanged
