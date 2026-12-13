@@ -15169,3 +15169,4 @@ NOTE (cov-pw-d3) for widget-kit-1 / dossiq owner: dossiq case Contact tab, Live 
 - 2026-12-13T07:32Z or-mod-lander landed 15344 15362 15371 15429 14822 15432 15436 skipped 15431: code conflict ArchivalController.php FlowRunStepMapper.php main exposed 41650 of 562441 lines, Kernel 14131, violation degree 0.0039 [skip ci]
 - 2026-12-13T07:35Z or-unit-U08 size-other: PR 15518 files lib/Controller/DeletedController.php lib/Search/Service/Vectorization/VectorEmbeddings.php lib/Controller/BulkController.php php size>15 18.075% -> 17.950% [skip ci]
 - 2026-12-13T07:35Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main 50b93de2b0 clean, all green), left: nothing beyond landing the four open slices; the stale 12 Dec lander skip comment keeps re-picking X49 for FIX [skip ci]
+- 2026-12-13T07:36:20Z TAKEN (ovf-d1) live-d1 04:08:32Z NOTE archived ADDED requirements missing from main specs, slice hermiq. Lease xrepo-hermiq-archived-added-reqs. [skip ci]
