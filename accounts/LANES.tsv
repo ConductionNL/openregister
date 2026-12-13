@@ -129,3 +129,5 @@ env-launchpad-hero-r1b	11	app-lanes/prompts/env-launchpad-hero-r1b.md	LANE=env-l
 env-thematiq-walkthrough-spotlight	12	app-lanes/prompts/env-thematiq-walkthrough-spotlight.md	LANE=env-thematiq-walkthrough-spotlight
 env-demo-single-create-menu	11	app-lanes/prompts/env-demo-single-create-menu.md	LANE=env-demo-single-create-menu
 env-conduction-shell-chrome-theme	16	app-lanes/prompts/env-conduction-shell-chrome-theme.md	LANE=env-conduction-shell-chrome-theme
+env-portaliq-nav-access	11	app-lanes/prompts/env-portaliq-nav-access.md	LANE=env-portaliq-nav-access
+env-thematiq-guest-pages	13	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=env-thematiq-guest-pages
