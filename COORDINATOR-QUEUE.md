@@ -17205,3 +17205,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:06:30Z or-unit paused (pool cx-5): U06 U07 U09 U10 U11 U12 U13 U14 U15: 134 unit PRs open [skip ci]
 - 2026-12-13T23:06Z or-mod-builder B5 HALTED: per BUILDER.md halt, no unpushed work, no leases held [skip ci]
 - 2026-12-13T23:06:50Z helper-pipelinq-2 (cloud helper H=2 APP=pipelinq, routine trig_01TKtS2bJVjHANT4Ng1rVVSS) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:07:31Z or-unit-U03 complexity (pool cx-4): PR 15746 files RowSchemaRefsInRegister.php ObjectAccessHistory.php RenameReferenceWarnings.php (McCabe>5 lines 114 -> 24) [skip ci]
