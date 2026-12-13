@@ -4166,6 +4166,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyPaymentStepCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyRepeatItem[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyRepeatingCommit[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatingWriteCheck[.]php$'
