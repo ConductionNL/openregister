@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -31,6 +30,7 @@ use OCP\Files\NotPermittedException;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 
 /**
  * Handles file creation operations with Single Responsibility.
@@ -86,9 +86,9 @@ class CreateFileHandler {
 	/**
 	 * Object entity mapper.
 	 *
-	 * @var MagicMapperInterface
+	 * @var ObjectReaderInterface
 	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
+	private readonly ObjectReaderInterface $objectEntityMapper;
 
 	/**
 	 * Logger for logging operations.

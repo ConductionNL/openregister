@@ -40,5 +40,37 @@ Because a pinned step is not dispatched, it SHALL neither stop, suspend nor fail
 - **WHEN** the flow runs
 - **THEN** the run completes using the pinned output
 
-@e2e exclude engine-level — covered by FlowEngineTest and live-verified on 8080;
 the authoring UI that captures pins is a separate change
+
+### Requirement: An author keeps pinned step output on the draft (REQ-PIN-003)
+
+A flow SHALL store the author's pins on its draft (the flow row), set with
+`PUT /api/flows/{id}/pins` and body `{pins: {<step id>: [items]}}`, under the
+`flow.update` right and only by someone who may edit the flow. An empty map
+SHALL clear every pin. A key that names no step of the flow, a value that is not
+a list of items or a record, or a map over 256 KiB SHALL refuse the whole write
+(400) and store nothing. The dry run (`POST /api/flows/{id}/dry-run`) SHALL walk
+with the stored pins, so a pinned step is not walked or previewed and reports as
+`pinned`. Stored pins SHALL NOT be part of the definition a version names, nor
+of the document a live run walks: no live run reads them.
+
+#### Scenario: The dry run uses the draft's pins
+
+- **GIVEN** a flow whose draft pins step "tell"
+- **WHEN** the author tries the flow with an example payload
+- **THEN** "tell" reports as `pinned` with the pinned items as its output
+- **AND** "tell" is not previewed
+- @e2e exclude API-only, no screen sends a pin yet (the builder surface is nextcloud-vue's CnFlowDetail); PHPUnit FlowDryRunServiceTest::testAStepPinnedOnTheDraftIsNotWalkedAndReportsAsPinned
+
+#### Scenario: A pin on a step the flow does not have is refused
+
+- **GIVEN** a flow without a step "ghost"
+- **WHEN** the author stores pins for "ghost"
+- **THEN** the answer is 400 and the stored pins are unchanged
+- @e2e exclude API-only; PHPUnit FlowDraftPinsTest::testAPinOnAStepTheFlowDoesNotHaveIsRefused, FlowPinControllerTest
+
+#### Scenario: A live run never reads the draft's pins
+
+- **GIVEN** a flow whose draft pins a step
+- **WHEN** a trigger runs the flow
+- **THEN** the step runs, because the document the run walks carries no pins

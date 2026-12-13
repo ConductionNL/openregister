@@ -254,6 +254,57 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	}//end testARefusedEnqueueAnswersFalse()
 
 	/**
+	 * Characterisation: the refusal log names the per-target delivery, its webhook,
+	 * event and error, and carries no payload length.
+	 *
+	 * @return void
+	 */
+	public function testARefusedEnqueueLogsWhichDelivery(): void {
+		$this->jobList->method('add')->willThrowException(new \Exception('argument too long'));
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$this->service->dispatchTo(
+			webhook: $this->webhook(perTarget: true),
+			event: new WebhookEvent(name: self::EVENT, payload: ['a' => 1]),
+			url: self::PEER
+		);
+
+		$this->assertCount(1, $logged);
+		$this->assertSame('[WebhookService] A per-target webhook delivery could not be enqueued and was not sent', $logged[0][0]);
+		$this->assertSame(['file', 'line', 'webhook_id', 'event', 'error'], array_keys($logged[0][1]));
+		$this->assertSame(7, $logged[0][1]['webhook_id']);
+		$this->assertSame(self::EVENT, $logged[0][1]['event']);
+		$this->assertSame('argument too long', $logged[0][1]['error']);
+	}//end testARefusedEnqueueLogsWhichDelivery()
+
+	/**
+	 * Characterisation: an administrator's per-target webhook with allowPrivateTargets
+	 * may send to a private address; an owned one with the same setting may not.
+	 *
+	 * @return void
+	 */
+	public function testAllowPrivateTargetsHoldsOnlyForAnAdministratorsWebhook(): void {
+		$admin = $this->webhook(perTarget: true);
+		$admin->setConfigurationArray(configuration: [Webhook::PER_TARGET_DELIVERY => true, 'allowPrivateTargets' => true]);
+		$this->jobList->expects($this->once())->method('add');
+
+		$this->assertTrue(
+			$this->service->dispatchTo(webhook: $admin, event: new WebhookEvent(name: self::EVENT, payload: []), url: 'http://10.0.0.5/hook')
+		);
+
+		$owned = $this->webhook(perTarget: true);
+		$owned->setConfigurationArray(configuration: [Webhook::PER_TARGET_DELIVERY => true, 'allowPrivateTargets' => true]);
+		$owned->setOwner('alice');
+		$this->expectException(RuntimeException::class);
+		$this->service->dispatchTo(webhook: $owned, event: new WebhookEvent(name: self::EVENT, payload: []), url: 'http://10.0.0.5/hook');
+	}//end testAllowPrivateTargetsHoldsOnlyForAnAdministratorsWebhook()
+
+	/**
 	 * The event fan-out never queues a delivery for a per-target webhook.
 	 *
 	 * @return void
