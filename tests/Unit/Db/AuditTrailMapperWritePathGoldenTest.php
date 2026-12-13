@@ -34,12 +34,12 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
@@ -63,14 +63,14 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ExportOutcome
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\Audit\AuditAggregationService
