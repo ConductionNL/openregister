@@ -140,6 +140,45 @@ class LeanListenerManifestTest extends TestCase {
 	}//end testSnapshotCountsListenersPerEvent()
 
 	/**
+	 * Listener owners: a closure counts by its scope, an array callable by its object, a wrapped service
+	 * listener by the class it names.
+	 *
+	 * @return void
+	 */
+	public function testOwnerNamesTheListenerClass(): void {
+		$this->assertSame(self::class, LeanListenerManifest::owner(listener: static fn () => null));
+		$this->assertSame(self::class, LeanListenerManifest::owner(listener: [$this, 'testOwnerNamesTheListenerClass']));
+		$this->assertSame('Some\\Func', LeanListenerManifest::owner(listener: 'Some\\Func'));
+		$this->assertSame('', LeanListenerManifest::owner(listener: 42));
+
+		$wrapped = new class ('\\OCA\\Other\\Listener\\OnCreated') {
+			/**
+			 * @param string $class The listener class it stands for.
+			 */
+			public function __construct(private string $class) {
+			}
+		};
+		$this->assertSame('OCA\\Other\\Listener\\OnCreated', LeanListenerManifest::owner(listener: $wrapped));
+		$this->assertSame(\ArrayObject::class, LeanListenerManifest::owner(listener: new \ArrayObject()));
+	}//end testOwnerNamesTheListenerClass()
+
+	/**
+	 * A wrapped listener whose class property is not a string names no owner.
+	 *
+	 * @return void
+	 */
+	public function testAWrappedListenerWithoutAClassNameHasNoOwner(): void {
+		$wrapped = new class (42) {
+			/**
+			 * @param int $class Not a class name.
+			 */
+			public function __construct(public int $class) {
+			}
+		};
+		$this->assertSame('', LeanListenerManifest::owner(listener: $wrapped));
+	}//end testAWrappedListenerWithoutAClassNameHasNoOwner()
+
+	/**
 	 * An in-memory ICache.
 	 *
 	 * @return ICache The cache.

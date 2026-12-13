@@ -118,6 +118,28 @@ final class ScheduledFilterPosition {
 	}//end message()
 
 	/**
+	 * One structured error whose field and message are derived from this position.
+	 *
+	 * @param string                                                $code    Machine-readable error code.
+	 * @param array{suffix?: string, value: mixed, diagnosis: string} $finding Field suffix, offending value and diagnosis.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	public function failure(string $code, array $finding): array {
+		return $this->error(
+			code: $code,
+			issue: [
+				'field'   => $this->field(suffix: ($finding['suffix'] ?? '')),
+				'value'   => $finding['value'],
+				'message' => $this->message(diagnosis: $finding['diagnosis']),
+			]
+		);
+
+	}//end failure()
+
+	/**
 	 * One structured error in the shape the validator reports.
 	 *
 	 * @param string                                          $code  Machine-readable error code.

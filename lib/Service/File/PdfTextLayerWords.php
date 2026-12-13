@@ -86,22 +86,32 @@ class PdfTextLayerWords {
 
 		$words = [];
 		foreach (array_values($pages) as $index => $page) {
-			try {
-				$size = $this->pageSize(page: $page);
-				if ($size === null || (new PdfScanPage())->isScan(page: $page, size: $size) === false) {
-					continue;
-				}
-
-				$pageWords = $this->pageWords(rows: $page->getDataTm(), page: ($index + 1), size: $size);
-			} catch (Throwable) {
-				continue;
-			}
-
-			array_push($words, ...$pageWords);
+			array_push($words, ...$this->scanPageWords(page: $page, number: ($index + 1)));
 		}
 
 		return $words;
 	}//end words()
+
+	/**
+	 * The words of one page when it is a scan; none for any other page or one that cannot be read.
+	 *
+	 * @param Page $page   The page.
+	 * @param int  $number The 1-based page.
+	 *
+	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words.
+	 */
+	private function scanPageWords(Page $page, int $number): array {
+		try {
+			$size = $this->pageSize(page: $page);
+			if ($size === null || (new PdfScanPage())->isScan(page: $page, size: $size) === false) {
+				return [];
+			}
+
+			return $this->pageWords(rows: $page->getDataTm(), page: $number, size: $size);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end scanPageWords()
 
 	/**
 	 * The page's width and height in points, from its MediaBox.
@@ -111,12 +121,12 @@ class PdfTextLayerWords {
 	 * @return array{0: float, 1: float, 2: float, 3: float}|null Left, bottom, width and height, or null without a usable box.
 	 */
 	private function pageSize(Page $page): ?array {
-		$box = ($page->getDetails()['MediaBox'] ?? null);
-		if (is_array($box) === false || count($box) !== 4) {
+		$box = $this->mediaBox(page: $page);
+		if ($box === null) {
 			return null;
 		}
 
-		[$left, $bottom, $right, $top] = array_map('floatval', array_values($box));
+		[$left, $bottom, $right, $top] = $box;
 		$width = ($right - $left);
 		$height = ($top - $bottom);
 		if ($width <= 0.0 || $height <= 0.0) {
@@ -125,6 +135,22 @@ class PdfTextLayerWords {
 
 		return [$left, $bottom, $width, $height];
 	}//end pageSize()
+
+	/**
+	 * The page's MediaBox as four floats: left, bottom, right and top.
+	 *
+	 * @param Page $page The page.
+	 *
+	 * @return list<float>|null The box, or null when the page has no four-number MediaBox.
+	 */
+	private function mediaBox(Page $page): ?array {
+		$box = ($page->getDetails()['MediaBox'] ?? null);
+		if (is_array($box) === false || count($box) !== 4) {
+			return null;
+		}
+
+		return array_map('floatval', array_values($box));
+	}//end mediaBox()
 
 	/**
 	 * The words of one page from its text matrices.
@@ -139,8 +165,8 @@ class PdfTextLayerWords {
 		$runs = $this->runs(rows: $rows);
 		$words = [];
 		foreach ($runs as $index => $run) {
-			$width = $this->widthOf(runs: $runs, index: $index);
-			if ($run['size'] <= 0.0 || $width <= 0.0) {
+			$width = $this->measurableWidth(runs: $runs, index: $index);
+			if ($width <= 0.0) {
 				continue;
 			}
 
@@ -151,7 +177,7 @@ class PdfTextLayerWords {
 			foreach ($this->split(run: $run, width: $width) as [$token, $tokenRun, $tokenWidth]) {
 				$tokenRun['x'] -= $lead;
 				$box = $this->box(run: $tokenRun, width: ($tokenWidth + $lead), size: $size);
-				if ($box['w'] > 0.0 && $box['h'] > 0.0) {
+				if ($this->hasArea(box: $box) === true) {
 					$words[] = ['text' => $token, 'page' => $page, 'box' => $box];
 				}
 			}
@@ -159,6 +185,33 @@ class PdfTextLayerWords {
 
 		return $words;
 	}//end pageWords()
+
+	/**
+	 * A run's width, or 0.0 when the run has no font size to measure it by.
+	 *
+	 * @param list<array{text: string, x: float, y: float, size: float}> $runs  The page's runs.
+	 * @param int                                                        $index The run.
+	 *
+	 * @return float The width in points; 0.0 or less when the run cannot be placed.
+	 */
+	private function measurableWidth(array $runs, int $index): float {
+		if ($runs[$index]['size'] <= 0.0) {
+			return 0.0;
+		}
+
+		return $this->widthOf(runs: $runs, index: $index);
+	}//end measurableWidth()
+
+	/**
+	 * Whether a box covers any of the page.
+	 *
+	 * @param array{x: float, y: float, w: float, h: float} $box The box.
+	 *
+	 * @return bool True when it has a width and a height.
+	 */
+	private function hasArea(array $box): bool {
+		return ($box['w'] > 0.0 && $box['h'] > 0.0);
+	}//end hasArea()
 
 	/**
 	 * The text runs of a page: text, origin and font size in points.
@@ -170,27 +223,52 @@ class PdfTextLayerWords {
 	private function runs(array $rows): array {
 		$runs = [];
 		foreach ($rows as $row) {
-			$text = trim((string)($row[1] ?? ''));
-			$matrix = ($row[0] ?? null);
-			if ($text === '' || is_array($matrix) === false || count($matrix) !== 6) {
-				continue;
+			$run = $this->runOf(row: $row);
+			if ($run !== null) {
+				$runs[] = $run;
 			}
-
-			$scaleY = abs((float)$matrix[3]);
-			if ($scaleY <= 0.0) {
-				$scaleY = 1.0;
-			}
-
-			$runs[] = [
-				'text' => $text,
-				'x' => (float)$matrix[4],
-				'y' => (float)$matrix[5],
-				'size' => (abs((float)($row[3] ?? 0.0)) * $scaleY),
-			];
 		}
 
 		return $runs;
 	}//end runs()
+
+	/**
+	 * One text run from a getDataTm() row, or null when it has no text or no six-number matrix.
+	 *
+	 * @param array<int, mixed> $row The row: matrix, text, font id, font size.
+	 *
+	 * @return array{text: string, x: float, y: float, size: float}|null The run.
+	 */
+	private function runOf(array $row): ?array {
+		$text = trim((string)($row[1] ?? ''));
+		$matrix = ($row[0] ?? null);
+		if ($text === '' || is_array($matrix) === false || count($matrix) !== 6) {
+			return null;
+		}
+
+		return [
+			'text' => $text,
+			'x' => (float)$matrix[4],
+			'y' => (float)$matrix[5],
+			'size' => (abs((float)($row[3] ?? 0.0)) * $this->verticalScale(matrix: $matrix)),
+		];
+	}//end runOf()
+
+	/**
+	 * The vertical scale of a text matrix, 1.0 when it is zero.
+	 *
+	 * @param array<int, mixed> $matrix The six-number text matrix.
+	 *
+	 * @return float The scale.
+	 */
+	private function verticalScale(array $matrix): float {
+		$scaleY = abs((float)$matrix[3]);
+		if ($scaleY <= 0.0) {
+			return 1.0;
+		}
+
+		return $scaleY;
+	}//end verticalScale()
 
 	/**
 	 * The words of a run, each with its own start and width.
@@ -252,8 +330,8 @@ class PdfTextLayerWords {
 		$perChar = ($run['size'] * self::FALLBACK_CHAR_WIDTH);
 		foreach ($runs as $other => $candidate) {
 			$following = ($runs[($other + 1)] ?? null);
-			if ($following === null || $this->sameLine(one: $run, other: $candidate) === false
-				|| $this->sameLine(one: $candidate, other: $following) === false || $following['x'] <= $candidate['x']
+			if ($this->sameLine(one: $run, other: $candidate) === false
+				|| $this->spacedOnLine(candidate: $candidate, following: $following) === false
 			) {
 				continue;
 			}
@@ -264,6 +342,19 @@ class PdfTextLayerWords {
 
 		return $perChar;
 	}//end charWidthOf()
+
+	/**
+	 * Whether a run is followed, further right on its own line, by another run.
+	 *
+	 * @param array{text: string, x: float, y: float, size: float}      $candidate The run.
+	 * @param array{text: string, x: float, y: float, size: float}|null $following The run after it, if any.
+	 *
+	 * @return bool True when the gap between them measures the run's width.
+	 */
+	private function spacedOnLine(array $candidate, ?array $following): bool {
+		return ($following !== null && $this->sameLine(one: $candidate, other: $following) === true
+			&& $following['x'] > $candidate['x']);
+	}//end spacedOnLine()
 
 	/**
 	 * Whether two runs sit on one line.
