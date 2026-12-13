@@ -82,6 +82,35 @@ final class ExportSelectionActionFailuresTest extends TestCase {
 		self::assertStringContainsString('needs a fileName of letters, digits, dashes and underscores', (string)$result->getReason());
 	}
 
+	public function testAJobWithNoActorIsRefusedBeforeItsFileNameIsChecked(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('zaak-1');
+		$object->setSchema('19');
+
+		$result = (new ExportSelectionAction($this->writer, $this->createMock(ExportRightService::class), $this->schemas, $this->rootFolder))
+			->apply(step: new BulkStep(object: $object, parameters: ['fileName' => '../config'], commit: true, actor: null));
+
+		self::assertSame(BulkJobMember::OUTCOME_REFUSED, $result->getOutcome());
+		self::assertSame('not-authenticated', $result->getReason());
+	}
+
+	public function testANonNumericSchemaIsNotReadAndOnlyTheUuidIsExported(): void {
+		$this->schemas->expects(self::never())->method('find');
+		$seen = null;
+		$this->writer->method('csvLineFor')->willReturnCallback(
+			static function (\OCA\OpenRegister\Service\Export\ProfileProjection $projection) use (&$seen): string {
+				$seen = $projection;
+				return "zaak-1\n";
+			}
+		);
+
+		$result = $this->apply(commit: false, schemaId: 'zaken');
+
+		self::assertSame(BulkJobMember::OUTCOME_APPLIED, $result->getOutcome());
+		self::assertNull($seen->schema);
+		self::assertSame('["@self.uuid"]', $seen->profile->getFields());
+	}
+
 	public function testARecordWithNothingToExportIsSkipped(): void {
 		$this->writer->method('csvLineFor')->willReturn('');
 		$this->rootFolder->expects(self::never())->method('getUserFolder');

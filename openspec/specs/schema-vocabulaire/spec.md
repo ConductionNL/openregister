@@ -34,7 +34,6 @@ SHALL be refused.
 - **GIVEN** a property declaring a mode the platform does not know
 - **WHEN** the schema is saved
 - **THEN** it is refused rather than read as the default
-- @e2e exclude {schema save refusal, covered by unit tests}
 
 #### Scenario: the two source keys are not interchangeable
 

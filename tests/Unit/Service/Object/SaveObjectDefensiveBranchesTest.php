@@ -152,7 +152,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
  * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
@@ -165,6 +165,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 
@@ -373,6 +375,53 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 			new SharedMasterDataWriteException(holderUuid: 'holder-org'),
 			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: 'source-org')
 		);
+	}
+
+	public function testAnAnonymousRefusalRecordCarriesTheTargetAndTheRedactedContext(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->auditTrailMapper->expects($this->once())
+			->method('recordSharedMasterDataRefusal')
+			->with(
+				$this->callback(
+					static fn (SharedMasterDataRefusal $refusal): bool => $refusal->options->actor->id === null
+						&& $refusal->options->target->register === 1
+						&& $refusal->options->target->schema === 2
+						&& $refusal->options->target->objectUuid === 'u-1'
+						&& $refusal->holderOrganisation === 'holder-org'
+						&& $refusal->sourceOrganisation === ''
+						&& $refusal->resourceType === 'schema'
+						&& ($refusal->options->context['type'] ?? null) === 'shared_master_data_write_denied'
+						&& ($refusal->options->context['resourceType'] ?? null) === 'schema'
+				)
+			);
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$this->call(
+			'recordSharedMasterDataRefusal',
+			new SharedMasterDataWriteException(holderUuid: 'holder-org', resourceType: 'schema'),
+			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: null)
+		);
+	}
+
+	public function testARefusalRecordTheAuditTrailCannotStoreIsLoggedNotThrown(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->auditTrailMapper->method('recordSharedMasterDataRefusal')->willThrowException(new \RuntimeException('db down'));
+
+		$messages = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+			}
+		);
+
+		$this->call(
+			'recordSharedMasterDataRefusal',
+			new SharedMasterDataWriteException(holderUuid: 'holder-org'),
+			new SharedWriteAttempt(target: new ObjectWriteTarget(registerId: 1, schemaId: 2, uuid: 'u-1'), sourceOrganisation: 'source-org')
+		);
+
+		$this->assertContains('[SaveObject] Could not record a shared master data refusal on the audit trail', $messages);
 	}
 
 	public function testAnExpressionDefaultsPortBoundToTheWrongClassIsALogicError(): void {
@@ -594,7 +643,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$entity->setSchema('2');
 
 		try {
-			$this->call('prepareObjectForCreation', $entity, self::schema(2, ['title' => ['type' => 'string']]), new ObjectPayload(data: ['title' => 'a']), new ObjectSaveFlags());
+			$this->call('prepareObjectForCreation', $entity, new \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation(schema: self::schema(2, ['title' => ['type' => 'string']]), payload: new ObjectPayload(data: ['title' => 'a']), flags: new ObjectSaveFlags()));
 			$this->fail('A hydration failure must be rethrown.');
 		} catch (\Exception $e) {
 			$this->assertSame('Object metadata hydration failed: no such field. This indicates a mismatch between object data and schema configuration.', $e->getMessage());

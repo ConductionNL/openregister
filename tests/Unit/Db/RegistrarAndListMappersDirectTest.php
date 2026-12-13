@@ -67,6 +67,22 @@ class RegistrarAndListMappersDirectTest extends TestCase
         $this->assertSame(['A\\Contract' => 'A\\Impl', 'B\\Contract' => 'B\\Impl'], $aliases);
     }
 
+    public function testRegisterAliasesEveryCoreBinding(): void
+    {
+        $aliases = [];
+        $context = $this->createStub(IRegistrationContext::class);
+        $context->method('registerServiceAlias')->willReturnCallback(
+            static function (string $alias, string $target) use (&$aliases): void {
+                $aliases[$alias] = $target;
+            }
+        );
+
+        DbRegistrar::register($context);
+
+        $this->assertNotSame([], DbRegistrar::BINDINGS);
+        $this->assertSame(DbRegistrar::BINDINGS, $aliases);
+    }
+
     public function testFindBySyncEnabled(): void
     {
         $mapper = new SourceMapper(

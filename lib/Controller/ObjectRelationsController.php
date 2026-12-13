@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
 use OCA\OpenRegister\Service\Relation\Derivation;
 use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
@@ -130,6 +132,13 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectReadAccessInterface $access;
 
 	/**
+	 * Asks the object's update right before a relation row is written onto it or withdrawn from it.
+	 *
+	 * @var PermissionCheckInterface
+	 */
+	private readonly PermissionCheckInterface $permissions;
+
+	/**
 	 * The bounded walk along a schema's parent property.
 	 *
 	 * @var ObjectTreeServiceInterface
@@ -166,6 +175,7 @@ class ObjectRelationsController extends Controller {
 		$this->objectService = $services->graph->objectService;
 		$this->exportGate = $services->graph->exportGate;
 		$this->access = $services->guards->access;
+		$this->permissions = $services->guards->permissions;
 		$this->trees = $services->guards->trees;
 		$this->purposeScope = self::purposeScopeOf(services: $services);
 		$this->params = new ObjectRelationsRequest(request: $request);
@@ -196,6 +206,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The rows.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the listing is that readable object's own relation rows.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -244,6 +257,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The row or rows, or the refusal.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), mayUpdate() answers 403 unless they also hold its update right (a row hangs off the object), and a prose
+	 *   reference's far object must be readable to the caller too.
 	 */
 	#[NoAdminRequired]
 	public function addLink(string $register, string $schema, string $id): JSONResponse {
@@ -261,6 +278,10 @@ class ObjectRelationsController extends Controller {
 		$object = $this->readableObject(ref: $ref);
 		if ($object === null) {
 			return $this->access->notReadable();
+		}
+
+		if ($this->mayUpdate(object: $object) === false) {
+			return $this->notChangeable();
 		}
 
 		$target = $this->params->stringParam(name: 'target');
@@ -421,6 +442,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse How many rows went.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), and mayUpdate() answers 403 unless they also hold its update right: withdrawing the text's references
+	 *   changes the object, whoever wrote the text.
 	 */
 	#[NoAdminRequired]
 	public function removeReferences(string $register, string $schema, string $id, string $anchor): JSONResponse {
@@ -439,6 +464,10 @@ class ObjectRelationsController extends Controller {
 		$object = $this->readableObject(ref: $ref);
 		if ($object === null) {
 			return $this->access->notReadable();
+		}
+
+		if ($this->mayUpdate(object: $object) === false) {
+			return $this->notChangeable();
 		}
 
 		return new JSONResponse(
@@ -526,6 +555,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The created object and the relation row.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), and the derived child is written by ObjectService::saveObject under the caller's create RBAC; it only
+	 *   inherits values from that readable parent.
 	 */
 	#[NoAdminRequired]
 	public function derive(string $register, string $schema, string $id): JSONResponse {
@@ -728,6 +761,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The graph.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; RelationGraphService loads every node through
+	 *   MagicObjectFinderInterface::find with RBAC on, and purposeScope->narrow drops out-of-purpose nodes.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -765,6 +802,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The affected set.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; the sets are derived from the same RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -862,6 +902,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The tree.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy); ObjectTreeService::tree applies the caller's read access to every node (_rbac true by default).
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -925,6 +968,10 @@ class ObjectRelationsController extends Controller {
 	 * @return DataDownloadResponse|JSONResponse The export, or the refusal.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy), then the export gate refuses a caller without the export right on the schema; the CSV is the
+	 *   RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -1010,4 +1057,44 @@ class ObjectRelationsController extends Controller {
 	private function readableObject(ObjectRef $ref): ?ObjectEntity {
 		return $this->access->readable(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
 	}//end readableObject()
+
+	/**
+	 * Whether the caller holds the update right on an object they can already read.
+	 *
+	 * Reading an object is not enough to change what hangs off it: a relation
+	 * row written onto it, or a prose reference withdrawn from it, is a change
+	 * to that object. A schema that does not resolve refuses.
+	 *
+	 * @param ObjectEntity $object The object, already read under the caller's RBAC.
+	 *
+	 * @return bool True when the caller may update it.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function mayUpdate(ObjectEntity $object): bool {
+		$schema = $this->access->schemaOf(object: $object);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
+	}//end mayUpdate()
+
+	/**
+	 * The answer to a caller who can read the object but may not change it.
+	 *
+	 * 403, not 404: the caller can already see the object, so the refusal
+	 * confirms nothing they do not know.
+	 *
+	 * @return JSONResponse The refusal.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function notChangeable(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'You may not change this object'], statusCode: 403);
+	}//end notChangeable()
 }//end class

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
 use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewIds;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
@@ -20,6 +21,7 @@ use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -55,6 +57,7 @@ use Psr\Container\ContainerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(ViewSeeding::class)]
 final class ExampleSetViewsWriteFailuresTest extends TestCase {
 
 	private ViewService&MockObject $service;
@@ -86,8 +89,7 @@ final class ExampleSetViewsWriteFailuresTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match ($id) {
-				ViewService::class => $this->service,
-				ViewMapperInterface::class => $this->mapper,
+				ViewSeedInterface::class => new ViewSeeding(service: $this->service, mapper: $this->mapper),
 				// A web request: the set does not act as the owner, so every call runs in the current context.
 				ExampleSetActingAs::class => new ExampleSetActingAs(
 					userSession: $this->createMock(IUserSession::class),

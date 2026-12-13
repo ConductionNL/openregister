@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The share ports Integrations callers reach Core through: bound in Core's map, and answering as before.
+ * The share expiry port Integrations callers reach Core through: bound in Core's map, and answering as before.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -16,36 +16,16 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use DateTime;
 use OCA\OpenRegister\Command\FederationSharesExpiringCommand;
-use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareListGrantsInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Federation\ShareLifetime;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
-use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 final class SharePortsTest extends TestCase {
-
-	public function testTheShareListPortIsImplementedByTheDeriverAndBoundToTheSameClass(): void {
-		$this->assertTrue(is_subclass_of(SharePrincipalDeriver::class, ShareListGrantsInterface::class));
-		$this->assertTrue(is_subclass_of(SharePrincipalDeriverInterface::class, ShareListGrantsInterface::class));
-		$this->assertSame(SharePrincipalDeriver::class, CoreServiceBindings::BINDINGS[ShareListGrantsInterface::class] ?? null);
-		$this->assertSame(CoreServiceBindings::BINDINGS[SharePrincipalDeriverInterface::class], CoreServiceBindings::BINDINGS[ShareListGrantsInterface::class]);
-	}
-
-	public function testThePortConstantsAreTodaysPropertyNames(): void {
-		$this->assertSame('sharedWith', ShareListGrantsInterface::PROP_SHARED_WITH);
-		$this->assertSame('sharedUsers', ShareListGrantsInterface::PROP_SHARED_USERS);
-		$this->assertSame('sharedGroups', ShareListGrantsInterface::PROP_SHARED_GROUPS);
-		$this->assertSame(SharePrincipalDeriverInterface::PROP_SHARED_WITH, ShareListGrantsInterface::PROP_SHARED_WITH);
-		$this->assertSame(SharePrincipalDeriverInterface::PROP_SHARED_USERS, ShareListGrantsInterface::PROP_SHARED_USERS);
-		$this->assertSame(SharePrincipalDeriverInterface::PROP_SHARED_GROUPS, ShareListGrantsInterface::PROP_SHARED_GROUPS);
-	}
 
 	public function testTheExpiryPortIsImplementedByTheLifetimeAndBoundToIt(): void {
 		$this->assertTrue(is_subclass_of(ShareLifetime::class, ShareExpiryInterface::class));
@@ -66,13 +46,9 @@ final class SharePortsTest extends TestCase {
 		$this->assertTrue($port->expiresWithin(share: $none, days: 0));
 	}
 
-	public function testTheIntegrationsCallersTypeAgainstThePorts(): void {
+	public function testTheExpiringSharesCommandTypesAgainstThePort(): void {
 		$params = (new ReflectionClass(FederationSharesExpiringCommand::class))->getConstructor()->getParameters();
 		$this->assertSame(ShareExpiryInterface::class, (string)$params[1]->getType());
-
-		$source = (string)file_get_contents((string)(new ReflectionClass(CredentialController::class))->getFileName());
-		$this->assertStringNotContainsString('Service\\Sharing\\', $source);
-		$this->assertStringContainsString('->grantsAnyOf(', $source);
 	}
 
 	private function share(?DateTime $expiresAt): FederatedShareInterface {
