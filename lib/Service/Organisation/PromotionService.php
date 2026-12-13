@@ -30,6 +30,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
@@ -396,13 +398,12 @@ class PromotionService implements PromotionServiceInterface {
 
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: self::ACTION_PROMOTED,
-			user: ($user?->getUID() ?? 'system'),
-			userName: ($user?->getDisplayName() ?? 'System'),
-			changed: $changed,
-			created: new DateTimeImmutable(),
-			objectUuid: $organisation->getUuid(),
-			organisationId: $organisation->getUuid(),
+			change: new AuditChange(action: self::ACTION_PROMOTED, changed: $changed, created: new DateTimeImmutable(), objectUuid: $organisation->getUuid()),
+			actor: new AuditActor(
+				user: ($user?->getUID() ?? 'system'),
+				userName: ($user?->getDisplayName() ?? 'System'),
+				organisationId: $organisation->getUuid(),
+			),
 		);
 
 	}//end entryFor()
