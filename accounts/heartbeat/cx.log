@@ -100,3 +100,4 @@
 2026-12-13T13:55:09Z cx-6 end perf-lean default path flat on 0fb15836; waits on fresh CPU profile
 2026-12-13T13:56:15Z cx-2 end or-d1 MERGED openregister#15580 (vtodo property filters)
 2026-12-13T13:56:37Z cx-1 end ovf-d1 openregister#15581 MERGE PLEASE
+2026-12-13T13:57:21Z cx-1 end live-n1 sized pipelinq REQ-LOY-007-03, no PR
