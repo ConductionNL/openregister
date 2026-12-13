@@ -15060,3 +15060,4 @@ MERGE PLEASE pipelinq#5167 (cov-newman-d1, 2026-12-13T05:29:07Z) POST /api/party
 - 2026-12-13T05:29Z or-unit-U13 paused: 49 unit PRs open [skip ci]
 DECISION (cov-pw-d1) pipelinq client page: the spec's client-quote-history (Offertes section, SHOULD) is a Quotes tab after Sales for every client type (pipelinq#5168); boards PqCustomer/PqOrganisation draw no quotes, so a board update may want to add it. [skip ci]
 - 2026-12-13T05:30:27Z DONE (or-d1) widget-kit-7 05:22:56Z NOTE stackiq CatalogExportFlagsTest red: stackiq#2688 merged (a2f767d0). Stale test after #2664; now asserts Export on all four list pages. Lease released. [skip ci]
+- 2026-12-13T05:31:37Z TAKEN (or-d1) live-d1 04:01:56Z NOTE launchpad dangling anchors, slice announcements:: only (19 of 178). Lease xrepo-launchpad-announcements-anchors. Rest of launchpad stays FREE. [skip ci]
