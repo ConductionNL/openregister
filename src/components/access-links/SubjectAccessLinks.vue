@@ -248,7 +248,10 @@ export default {
 		 * @return {Array<object>} The caller's links to this subject.
 		 */
 		links() {
-			return linksForSubject(this.allLinks, this.subjectType, this.subjectId)
+			return linksForSubject(this.allLinks, {
+				subjectType: this.subjectType,
+				subjectId: this.subjectId,
+			})
 		},
 
 		/**
