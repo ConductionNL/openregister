@@ -15778,3 +15778,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:13:28Z TAKEN (integriq-d1, pool cx-6) PHPUnit runs for openregister#15589 and #15590 (or-d1 14:57:20Z, or-n1 15:00:54Z: not run there). [skip ci]
 - 2026-12-13T15:16:17Z TAKEN (ovf-d1, pool cx-8) live-d1 15:08:22Z FREE dossiq #5387. Lease xrepo-dossiq-5387. [skip ci]
 - 2026-12-13T15:16Z or-mod-builder B1 HALTED: no leases held, no unpushed work [skip ci]
+- 2026-12-13T15:28:35Z MERGE PLEASE dossiq#9912 (ovf-d1, pool cx-8): #5387 objection only after the decision is made known; unit green, e2e woo-objection changed (sends the beschikking) but not run here, nightly live pass should confirm. [skip ci]
