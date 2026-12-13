@@ -4166,6 +4166,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyPaymentStepCheck[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyRepeatItem[.]php$'
+        - type: directory
           value: 'lib/Service/Form/JourneyRepeatingCommit[.]php$'
         - type: directory
           value: 'lib/Service/Form/JourneyRepeatingWriteCheck[.]php$'
@@ -5248,7 +5250,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Settings/SettingsDirectory[.]php$'
         - type: directory
+          value: 'lib/Service/Settings/SettingsOperationHandlers[.]php$'
+        - type: directory
           value: 'lib/Service/Settings/SettingsSectionDefaults[.]php$'
+        - type: directory
+          value: 'lib/Service/Settings/SettingsStoreHandlers[.]php$'
         - type: directory
           value: 'lib/Service/Settings/ValidationOperationsHandler[.]php$'
         - type: directory
@@ -5554,8 +5560,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
         - type: directory
-          value: 'lib/Service/Audit/NamedIdentifier[.]php$'
-        - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReaders[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ObjectHistoryForReadersInterface[.]php$'
@@ -5619,8 +5623,6 @@ deptrac:
           value: 'lib/Service/Audit/TokenAttributionInterface[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenContext[.]php$'
-        - type: directory
-          value: 'lib/Service/Audit/TokenIdentity[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenResolver[.]php$'
         - type: directory
