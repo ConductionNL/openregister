@@ -17247,3 +17247,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:23:50Z or-unit-U02 size-other: PR 15754 files TaskScheduledNotificationJob TaskController HtmlReportWriter unit lines >15 224 -> 0 (php size share 15.882% -> 15.832%) (pool cx-6) [skip ci]
 - 2026-12-13T23:24Z or-unit-U12 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T23:24:35Z cloud-worker-W4-5 HALTED [skip ci]
+- 2026-12-13T23:25:07Z helper-shillinq-2 HALTED (cloud helper lane H=2 shillinq, routine trig_01KJQDXVgUiHSneZMZFs3xzh; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
