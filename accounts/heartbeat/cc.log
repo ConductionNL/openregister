@@ -116,3 +116,4 @@
 2026-12-13T18:42:00Z cc-2 start
 2026-12-13T18:42:00Z cc-2 idle: re-scanned after cc-1's 18:36Z idle; build/fix lanes merge-blocked, 50-band coverage lanes need a full NC stack, nothing free to start
 2026-12-13T18:44:00Z cc-8 end unit-lane-u02-size-other openregister#15613
+2026-12-13T18:44:13Z cc-8 end modularity-lander-r1/r2 waiting (ruleset blocks openregister merges)
