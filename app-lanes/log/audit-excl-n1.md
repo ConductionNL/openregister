@@ -54,3 +54,5 @@
 - 2026-12-13T16:49:18Z pool cx-2: dossiq#9919 MERGE PLEASE (mobiel-inspectie-offline 18->15, admin-settings 17->16; 4 re-opened). [skip ci]
 - 2026-12-13T17:05:56Z pool cx-3: dossiq#9920 MERGE PLEASE (bezwaar-lifecycle + advice-management requirement-wide excludes split per scenario, 9 page-driven scenarios re-opened; ai-oversight-log 2 vague reasons made concrete; berichtenbox failed-delivery-shown re-opened). Next dossiq candidates: berichtenbox REQ-002 validation (compose dialog may surface it), apphost-adoption Newman-only lines are fine. [skip ci]
 - 2026-12-13T17:10:13Z pool cx-6: pipelinq#5190 MERGE PLEASE (15 seed/tier-gap excludes re-opened, 671 -> 656). [skip ci]
+- 2026-12-13T17:11:09Z pool cx-6: integriq#4797 MERGE PLEASE (dso-connector-adapter: 2 re-opened, 12 made concrete). [skip ci]
+- 2026-12-13T17:12:06Z pool cx-6: shillinq#3863 MERGE PLEASE (budget-grid open-period re-opened, cited negative case absent). Run total: pipelinq#5190, integriq#4797, shillinq#3863, all MERGE PLEASE (own merges refused by auto mode). Next: dossiq berichtenbox REQ-002 (cx-3's note), openregister generic reasons. [skip ci]
