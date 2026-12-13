@@ -17297,3 +17297,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:39:02Z helper-integriq-1 (cloud helper integriq 1 clyde, routine trig_014KKCH5PBK2apuAKe3DdkD3) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:39:27Z or-unit-U02 size-other: PR 15762 files EmptyTables MagicJsonColumnNarrower unit lines >15 140 -> 0 (php size share 15.882% -> 15.850%); EntityRelationsController leased and released untouched (pool cx-6) [skip ci]
 - 2026-12-13T23:39:41Z helper-larpinq-H1 (cloud helper larpinq 1 clyde, routine trig_01Rx3685keZzHR1yn762gYMo) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:40:26Z or-unit-U03 complexity: PR 15763 files GroupedLabels.php OrganisationAnnotation.php OasIssueLog.php php complexity>5 4.986% -> 4.964% (109 -> 0 lines) [skip ci]
