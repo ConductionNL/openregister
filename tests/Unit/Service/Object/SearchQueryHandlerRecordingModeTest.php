@@ -43,6 +43,11 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
  * @uses \OCA\OpenRegister\Service\SearchMeasurement
  * @uses   \OCA\OpenRegister\Db\SearchTrail
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
  */
 final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	/**

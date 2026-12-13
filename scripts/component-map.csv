@@ -5795,6 +5795,7 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ShareExpiryInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
 Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core
 Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php,,Kernel,,,,,Core
@@ -5867,6 +5868,11 @@ Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
+Service/File/PdfImageDecoder.php,,Service,,,,,Core
+Service/File/PdfImageUnreadableException.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
+Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core
+Service/Lifecycle/LifecycleGraphMovesCheck.php,,Service,,,,,Processes
 Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
 Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
