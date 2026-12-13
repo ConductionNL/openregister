@@ -112,7 +112,7 @@ query as its own count (filters, RBAC and multi-tenancy included). A table whose
 count cannot be combined, or whose statement fails, SHALL be counted on its own
 with the failure handling of before. The answers SHALL be the same as before.
 
-#### Scenario: a fleet install
+#### Scenario: A fleet install counts its tables in a few statements
 - **GIVEN** 573 register/schema tables
 - **WHEN** an administrator reads `GET /api/dashboard` or `GET /api/dashboard/panels`
 - **THEN** the tables SHALL be counted in 6 statements, not 573
@@ -260,7 +260,7 @@ unchanged. The dashboard store SHALL read `_schemas=stats` and put back each sch
 from the schema list with its `stats`; when a register lists a schema the list does
 not hold, or a read fails, it SHALL read the full answer.
 
-#### Scenario: a fleet install
+#### Scenario: A fleet install carries schema ids with their statistics
 - **GIVEN** 32 registers listing 405 schema entries
 - **WHEN** the dashboard store loads its registers
 - **THEN** the answer SHALL carry each schema as `{ id, stats }`

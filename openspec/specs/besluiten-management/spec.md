@@ -71,7 +71,6 @@ The system MUST calculate and track the appeal period (bezwaartermijn) for each 
 Each decision MUST support one or more linked documents (the formal decision letter, attachments).
 
 #### Scenario: Link decision document
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a decision `besluit-1`
 - WHEN the user uploads the formal decision letter `beschikking.pdf`
 - THEN the document MUST be linked to the decision with type `besluitdocument`

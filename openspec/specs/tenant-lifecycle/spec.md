@@ -386,7 +386,6 @@ reader's active organisation SHALL stay the badge in the name column. Suspended 
 warning, being removed as an error.
 
 #### Scenario: Oostwold is suspended
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Werkvoorzieningsschap Oostwold suspended over PUT /api/organisations/{uuid}/suspend
 - **WHEN** an administrator opens Organisations

@@ -122,7 +122,7 @@ Objects MUST store archival metadata in the existing `retention` JSON field with
   - `classificatie`: selection list category code
 - AND `archiefnominatie` defaults to `nog_niet_bepaald` if not set
 
-#### Scenario: Calculate archiefactiedatum from selection list
+#### Scenario: Calculate archiefactiedatum from the retention field
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN a selection list entry with category `B1`, bewaartermijn 5 years, action `vernietigen`
 - AND an object with classificatie `B1` and a close date of 2026-03-01
@@ -150,14 +150,14 @@ Administrators MUST be able to manage selection list entries that map categories
 ### Requirement: Destruction list generation and approval
 Objects past their archiefactiedatum with archiefnominatie `vernietigen` MUST be processable through a destruction workflow.
 
-#### Scenario: Generate destruction list
+#### Scenario: Generate destruction list through the API
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN 15 objects with archiefactiedatum before today and archiefnominatie `vernietigen`
 - WHEN `POST /api/archival/destruction-lists/generate` is called
 - THEN a destruction list MUST be created containing all 15 object references
 - AND the list status is `pending_review`
 
-#### Scenario: Approve destruction list
+#### Scenario: Approve destruction list through the API
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - GIVEN a destruction list with status `pending_review`
 - WHEN an archivist calls `POST /api/archival/destruction-lists/{id}/approve`
@@ -363,7 +363,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** the audit trail entry MUST record: destruction list UUID, approving archivist, timestamp, selectielijst category
 - **AND** the destruction list itself MUST be retained permanently as an archival record (verklaring van vernietiging)
 
-#### Scenario: Partially reject destruction list
+#### Scenario: Partially reject destruction list in the multi-step workflow
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist removes 3 objects from the list (marking them as `uitgezonderd`) and approves the remaining 12
@@ -590,7 +590,6 @@ Administrators MUST be able to perform archival operations (set nominatie, updat
 - **AND** a summary audit trail entry MUST record the bulk operation
 
 #### Scenario: Bulk extend archiefactiedatum
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 30 objects are approaching their `archiefactiedatum`
 - **AND** a policy change requires extending retention by 2 years
 - **WHEN** the admin selects the 30 objects and extends their `archiefactiedatum` by `P2Y`
@@ -677,7 +676,7 @@ Every archival lifecycle action MUST be recorded in the existing AuditTrail syst
 ### Requirement: NEN-ISO 16175-1:2020 compliance MUST be verifiable
 The system MUST support generating a compliance report showing which requirements of NEN-ISO 16175-1:2020 (the successor to NEN 2082) are met, enabling organisations to demonstrate archival compliance to auditors and oversight bodies.
 
-#### Scenario: Generate compliance report
+#### Scenario: Generate NEN-ISO 16175-1 compliance report
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the system is configured with archival metadata, selectielijsten, and destruction workflows
 - **WHEN** an admin requests a NEN-ISO 16175-1:2020 compliance report

@@ -74,13 +74,17 @@ final class FilesControllerFactory {
 					l10n: $l10n,
 				),
 				guards: new \OCA\OpenRegister\Files\Controller\Support\FileGuards(
-					objectFileAccess: $objectFileAccess,
-					fileWriteGuard: $fileWriteGuard,
-					fileRestrictions: $fileRestrictions,
-					fileAuditHandler: $fileAuditHandler,
-					publishedDigests: $publishedDigests,
-					publishedDownloads: $publishedDownloads,
-					malwareCheck: ($malwareCheck ?? new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					access: new \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards(
+						objectFileAccess: $objectFileAccess,
+						fileWriteGuard: $fileWriteGuard,
+						fileRestrictions: $fileRestrictions,
+						fileAuditHandler: $fileAuditHandler,
+					),
+					transfer: new \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards(
+						publishedDigests: $publishedDigests,
+						publishedDownloads: $publishedDownloads,
+						malwareCheck: ($malwareCheck ?? new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					),
 				),
 				editing: new \OCA\OpenRegister\Files\Controller\Support\FileEditing(
 					officeSessionService: $officeSessionService,

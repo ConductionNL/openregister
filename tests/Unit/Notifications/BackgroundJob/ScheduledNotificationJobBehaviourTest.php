@@ -201,6 +201,25 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
     }//end testCacheWriteFailureDoesNotUndoTheDispatch()
 
 
+    /**
+     * The sweep reads every object without caller scoping: under webcron the job
+     * runs in an anonymous web request, where RBAC and multitenancy hid every row.
+     */
+    public function testTheSweepReadsObjectsWithoutCallerScoping(): void
+    {
+        $this->schemaMapper->method('findAll')->willReturn([$this->schema(rules: $this->rule())]);
+        $this->appConfig->method('getValueString')->willReturnArgument(2);
+        $this->stateCache->method('get')->willReturn(null);
+
+        $this->objectMapper->expects($this->once())->method('findBySchema')
+            ->with(7, null, null, ['_rbac' => false, '_multitenancy' => false])
+            ->willReturn([]);
+
+        $this->runJob();
+
+    }//end testTheSweepReadsObjectsWithoutCallerScoping()
+
+
     public function testStringLastFireTimeInTheFutureIsNotDue(): void
     {
         $this->schemaMapper->method('findAll')->willReturn([$this->schema(rules: $this->rule())]);
