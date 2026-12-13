@@ -109,9 +109,9 @@ describe('AppTabs', () => {
 		expect(panel(wrapper)).toBe(['first', 'second', 'third'][to])
 	})
 
-	it('leaves other keys alone', async () => {
+	it.each(['a', 'Enter', 'constructor', 'toString'])('leaves the %s key alone', async (key) => {
 		const wrapper = await mountTabs()
-		const event = new KeyboardEvent('keydown', { key: 'a', cancelable: true })
+		const event = new KeyboardEvent('keydown', { key, cancelable: true })
 		wrapper.find('[role="tablist"]').element.dispatchEvent(event)
 		expect(event.defaultPrevented).toBe(false)
 		expect(wrapper.emitted('update:modelValue')).toBeUndefined()

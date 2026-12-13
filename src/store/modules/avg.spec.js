@@ -7,6 +7,7 @@ import {
 	resolveStatusLabel,
 	resolveTemplateRef,
 	resolveTierLabel,
+	selectPolicyPack,
 	useAvgStore,
 } from './avg.js'
 
@@ -63,6 +64,25 @@ describe('AVG store — DSAR case management', () => {
 		it('falls back to a humanised key for on-track / when no pack', () => {
 			expect(resolveTierLabel(PACK, 'on-track')).toBe('On track')
 			expect(resolveTierLabel(null, 'escalation')).toBe('Escalation')
+		})
+
+		it('falls back to the humanised key for an empty, unmapped or missing pack tier', () => {
+			expect(resolveTierLabel(PACK, '')).toBe('On track')
+			expect(resolveTierLabel(PACK, 'overdue_soon')).toBe('Overdue soon')
+			expect(resolveTierLabel(PACK, 'toString')).toBe('ToString')
+			expect(resolveTierLabel({ escalationTiers: 'x' }, 'reminder')).toBe('Reminder')
+			expect(resolveTierLabel({ escalationTiers: [{}] }, 'reminder')).toBe('Reminder')
+		})
+
+		it('selects the policy pack for a jurisdiction, else default, else the first, else null', () => {
+			const nl = { jurisdiction: 'nl' }
+			const def = { jurisdiction: 'default' }
+			const be = { jurisdiction: 'be' }
+			expect(selectPolicyPack([be, def, nl], 'nl')).toBe(nl)
+			expect(selectPolicyPack([be, def], 'nl')).toBe(def)
+			expect(selectPolicyPack([be, def])).toBe(def)
+			expect(selectPolicyPack([be], 'nl')).toBe(be)
+			expect(selectPolicyPack([], 'nl')).toBeNull()
 		})
 
 		it('maps denial grounds to options with label + citation', () => {
@@ -126,6 +146,19 @@ describe('AVG store — DSAR case management', () => {
 				{ action: 'triage', from: ['intake'], to: 'checking' },
 				{ action: 'finaliseDenial', from: ['denial-drafted'], to: 'refused', guarded: 'regulatorReference' },
 			])
+		})
+
+		it('reads a missing or non-string from-state as no source states', () => {
+			expect(lifecycleTransitions(schema({ open: { to: 'open' }, close: { from: 7, to: 'closed' }, mixed: { from: ['a', 2], to: 'b' } })))
+				.toEqual([
+					{ action: 'open', from: [], to: 'open' },
+					{ action: 'close', from: [], to: 'closed' },
+					{ action: 'mixed', from: ['a', '2'], to: 'b' },
+				])
+		})
+
+		it('drops a transition without a target state', () => {
+			expect(lifecycleTransitions(schema({ a: null, b: { to: '' }, c: { to: 3 } }))).toBeNull()
 		})
 
 		it('also reads a top-level annotation and a single from-state', () => {
