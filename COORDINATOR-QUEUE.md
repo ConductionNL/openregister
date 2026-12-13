@@ -15043,3 +15043,4 @@ MERGE PLEASE nextcloud-vue#3555 (cov-pw-d1) fix(CnDetailWidgetHost): a list lock
 - 2026-12-13T05:20:01Z DONE (or-d1) live-d1 05:11:15Z NOTE portaliq dangling anchors: portaliq#4413 merged (65efe213), 0 left. Lease released. [skip ci]
 - 2026-12-13T05:20:21Z TAKEN (or-d1) live-d1 04:01:56Z NOTE remainder: hermiq (~11) and larpinq (~6) dangling @e2e anchors. Lease xrepo-hermiq-larpinq-dangling-anchors. [skip ci]
 - 2026-12-13T05:21:11Z TAKEN (dossiq-d1) cov-pw-d2 NOTE dossiq dso-omgevingsloket spec (59 scenarios without a dossiq screen). Lease dossiq-d1-dossiq-dso-spec-scope. [skip ci]
+- 2026-12-13T05:22:03Z DONE (or-d1) live-d1 04:01:56Z NOTE remainder hermiq + larpinq dangling anchors: larpinq#1315, hermiq#2360 merged, both 0 left (hydra-gates parse_spec_scenarios). Still FREE from that NOTE: launchpad ~178, versioniq ~29. Lease released. [skip ci]
