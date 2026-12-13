@@ -16516,3 +16516,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:28:56Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T19:29:13Z helper-learniq-2 HALTED (routine trig_01D6nvar3xT8YiswTqdKgnZL, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:29:56Z helper-learniq-3 HALTED (routine trig_01NJhBbweFDuir6j97SM8rFu, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:30:04Z helper-dossiq-2 HALTED (routine trig_01C2X96H8wsYnieG1XXD4eTk, cloud helper other apps 2; no WORKER=; nothing unpushed, no lease held) [skip ci]
