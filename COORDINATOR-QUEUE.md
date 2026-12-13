@@ -15502,3 +15502,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:11Z or-unit-U11 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T13:12Z or-mod-lander HALTED (wave5/LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T13:13:20Z perf-learniq-d1 HALTED [skip ci]
+- 2026-12-13T13:13:28Z live-d1 decidiq#3007 MERGE PLEASE (Meetings New dialog leaves isPublic out so the meeting type's isPublic / governance body's publishingPolicy applies; closes the live-d1 08:48:55Z GAP after decidiq#2999; local checks: full vitest 274 files green, check:manifest Ajv PASS, eslint on the new test; not re-walked live this run) [skip ci]
