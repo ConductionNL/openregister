@@ -31,6 +31,8 @@ namespace OCA\OpenRegister\Service\Organisation;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -385,13 +387,8 @@ class ObjectGraphTransfer {
 		foreach ([self::ACTION_OUT => $plan['source'], self::ACTION_IN => $plan['target']] as $action => $organisation) {
 			$entries[] = new AuditEntry(
 				uuid: Uuid::v4()->toRfc4122(),
-				action: $action,
-				user: $user?->getUID() ?? 'system',
-				userName: $user?->getDisplayName() ?? 'system',
-				changed: $changed,
-				created: new DateTimeImmutable(),
-				objectUuid: $plan['root'],
-				organisationId: $organisation,
+				change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable(), objectUuid: $plan['root']),
+				actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'system', organisationId: $organisation),
 			);
 		}
 
