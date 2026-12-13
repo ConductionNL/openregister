@@ -1,1 +1,1 @@
-2026-12-13T17:30:23Z modularity lander/merges: pick.py returns only FIX items (X49 #14414-#14426, X52 #14356, X61 #14499, X86) whose last comments are finished fix runs (merged main, no new edges); nothing to fix until the lander lands them or comments a new reason (merges ruleset-blocked, FOR-RUBEN)
+2026-12-13T19:33:36Z modularity lander/merges: FIX items X49/X52/X61/X86 still only finished fix runs (X61 fix run 18:53Z), no new lander reason; merges ruleset-blocked (re-checked by cb-7)
