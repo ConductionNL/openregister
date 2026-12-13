@@ -41,6 +41,13 @@ final class LeanGate {
 	public const FLAG_CREATE = 'lean_api_create';
 
 	/**
+	 * App config key that lets the lean entry point also serve reads on the normal `/api/v1/objects/` path
+	 * (`'1'`), for a web-server rule that routes those GETs to `lean.php`. Off by default: the switch that
+	 * makes the lean entry the default for API reads, one setting to flip and to flip back.
+	 */
+	public const FLAG_DEFAULT = 'lean_api_default';
+
+	/**
 	 * Debug response header naming why a request did not take the minimal boot (or the lean path at all).
 	 * Set on every answer the lean entry point hands to a fuller boot; absent on a `lean-minimal` answer.
 	 */
@@ -144,6 +151,8 @@ final class LeanGate {
 				'lean_api_enabled off' => ($state['enabled'] ?? false) === true,
 				'instance unavailable' => ($state['instanceAvailable'] ?? false) === true,
 				'no consumer JWT'      => self::isBearerJwt(authorization: (string)($state['authorization'] ?? '')),
+				'lean_api_default off' => ($state['defaultPath'] ?? false) === false
+					|| ($state['defaultEnabled'] ?? false) === true,
 				'lean_api_create off'  => $route->writes() === false || ($state['createEnabled'] ?? false) === true,
 				'listener manifest'    => $route->writes() === false || ($state['listenersMatch'] ?? false) === true,
 			]

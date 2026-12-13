@@ -63,41 +63,37 @@ class DeepLinkRegistrationEvent extends Event {
 	/**
 	 * Convenience method to register a deep link pattern directly on the event.
 	 *
-	 * @param string $appId The consuming app ID (e.g., "procest")
-	 * @param string $registerSlug The register slug
-	 * @param string $schemaSlug The schema slug
-	 * @param string $urlTemplate URL template with placeholders (e.g., "/apps/procest/#/cases/{uuid}")
-	 * @param string $icon Optional icon identifier
-	 * @param string|null $displayName Optional human-readable label for the app's
-	 *                                 unified-search results (defaults to null → app id)
-	 * @param string|null $taskUrlTemplate Optional route of the app's own task view, e.g. "/apps/dossiq/#/tasks/{uuid}"
+	 * Takes either a built {@see DeepLinkRegistration}, or the released separate
+	 * arguments (by position or by name, exactly as before): `appId`, then
+	 * `registerSlug`, `schemaSlug`, `urlTemplate`, and the optional `icon`,
+	 * `displayName` and `taskUrlTemplate`. Those go to the registration's own
+	 * constructor, so a missing, unknown or mistyped argument fails as it did.
+	 *
+	 * @param DeepLinkRegistration|string $appId     The registration, or the consuming app ID (e.g., "procest").
+	 * @param string|null                 ...$fields The remaining released arguments when `$appId` is an app ID:
+	 *                                               registerSlug, schemaSlug, urlTemplate (e.g. "/apps/procest/#/cases/{uuid}"),
+	 *                                               icon, displayName (unified-search label, null means the app id) and
+	 *                                               taskUrlTemplate (e.g. "/apps/dossiq/#/tasks/{uuid}").
 	 *
 	 * @return void
+	 *
+	 * @throws \ArgumentCountError When a built registration comes with further arguments.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-payloads-for-webhook-delivery-must-include-register-and-schema-context-for-object-events
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
-	public function register(
-		string $appId,
-		string $registerSlug,
-		string $schemaSlug,
-		string $urlTemplate,
-		string $icon = '',
-		?string $displayName = null,
-		?string $taskUrlTemplate = null,
-	): void {
-		$this->registry->add(
-			registration: new DeepLinkRegistration(
-				appId: $appId,
-				registerSlug: $registerSlug,
-				schemaSlug: $schemaSlug,
-				urlTemplate: $urlTemplate,
-				icon: $icon,
-				displayName: $displayName,
-				taskUrlTemplate: $taskUrlTemplate
-			)
-		);
+	public function register(DeepLinkRegistration|string $appId, ?string ...$fields): void {
+		if ($appId instanceof DeepLinkRegistration) {
+			if ($fields !== []) {
+				throw new \ArgumentCountError('register() takes no further arguments with a DeepLinkRegistration');
+			}
+
+			$this->registry->add(registration: $appId);
+			return;
+		}
+
+		$this->registry->add(registration: new DeepLinkRegistration($appId, ...$fields));
 	}//end register()
 }//end class
