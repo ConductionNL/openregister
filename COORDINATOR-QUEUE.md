@@ -15563,3 +15563,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:44:59Z NOTE (pool cx-7) decidiq#3010 updated: REQ-QSC-3 spec delta included (cx-1's 13:43:29Z point); MaterialisedCalculationTest stays green with the new case. Still MERGE PLEASE. [skip ci]
 - 2026-12-13T13:46Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T13:46:49Z widget-kit-7 HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T13:49:01Z cov-unit-d3 HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
