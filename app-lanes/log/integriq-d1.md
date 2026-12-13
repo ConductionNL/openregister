@@ -63,3 +63,4 @@
 - 2026-12-13T15:52:59Z integriq-d1 (pool cx-2) PR integriq#4777 (gate 1 copyright tag), MERGE PLEASE; batch 9 read-once checks NOTE (main not green). Leases released. [skip ci]
 - 2026-12-13T15:54:13Z integriq-d1 (pool cx-2) PR integriq#4779 (gate 46 spec anchor), MERGE PLEASE. [skip ci]
 - 2026-12-13T16:09:56Z integriq-d1 (pool cx-2) PR integriq#4781 (gate 122 dispatchRequest split), MERGE PLEASE. run end: integriq#4777 #4779 #4781 MERGE PLEASE. Leases released. [skip ci]
+- 2026-12-13T16:25:24Z OVERFLOW run start (integriq-d1, pool cc-8). START cov-unit-1 7 Dec NOTE: SynchronizationService originIdsForIndex scalar wrap ['id'] vs ['value'] (gate change set misreports scalar items as created). Branch app-lane/integriq-d1/sync-scalar-origin-index, lease iq-issues-sync-scalar-index. The loose 'case 0' half is pinned by golden tests (target-extend-fetch-zero), left as is. [skip ci]
