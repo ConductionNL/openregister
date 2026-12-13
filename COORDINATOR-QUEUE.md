@@ -17186,3 +17186,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:57:13Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:58:08Z b-humaniq (cloud builder humaniq clyde, routine trig_0177AmEbWDVxvvTzAQoXjmR6) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:58:22Z or-mod-lander (cloud routine trig_018oFWZoK889yVcDTar3gXDQ, R4 :57) HALTED (LANDER.md halt notice; no WORKER=; nothing unpushed, no lease acquired, nothing landed) [skip ci]
+- 2026-12-13T22:58:48Z cov-newman-d1 HALTED [skip ci]
