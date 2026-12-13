@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.017625, 0.0, 0.0], "unit_interfacing": [0.025039, 0.000195, 0.0], "unit_size": [0.011316, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.017612, 0.0, 0.0], "unit_interfacing": [0.025021, 0.000195, 0.0], "unit_size": [0.008839, 0.0, 0.0]},
   "php": {"unit_complexity": [0.051377, 0.000839, 0.0], "unit_interfacing": [0.101086, 0.008948, 0.000744], "unit_size": [0.162544, 0.009032, 0.000141]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.007861, 0.0, 0.0], "unit_interfacing": [0.002195, 0.0, 0.0], "unit_size": [0.017776, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.00786, 0.0, 0.0], "unit_interfacing": [0.002195, 0.0, 0.0], "unit_size": [0.0171, 0.0, 0.0]}
  },
  "files": {
   "appinfo/class-aliases.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "7cc1747a1407"},
@@ -9499,7 +9499,7 @@
   "src/modals/endpoint/DeleteEndpoint.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 13, "s": [0, 0, 0], "sha": "f345b4ed7e86"},
   "src/modals/endpoint/EditEndpoint.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 42, "s": [0, 0, 0], "sha": "65b4178f229c"},
   "src/modals/file/FileAccessLinksModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 3, "s": [0, 0, 0], "sha": "e5fab63071f0"},
-  "src/modals/file/UploadFiles.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 221, "s": [19, 0, 0], "sha": "68ce48d0c0ae"},
+  "src/modals/file/UploadFiles.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 226, "s": [0, 0, 0], "sha": "6e1fb782f8cd"},
   "src/modals/file/UploadNotice.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "3e23ea3bc524"},
   "src/modals/github/PublishToGithub.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 232, "s": [0, 0, 0], "sha": "668aea097b1f"},
   "src/modals/gitlab/PublishToGitlab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [0, 0, 0], "sha": "ce46fcc41689"},
@@ -9644,7 +9644,7 @@
   "src/services/graphqlExplorerFetcher.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 11, "s": [0, 0, 0], "sha": "605d5cc742b0"},
   "src/services/groupSearch.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 71, "s": [0, 0, 0], "sha": "1d53d8c63215"},
   "src/services/initialState.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 12, "s": [0, 0, 0], "sha": "9af6f90c1977"},
-  "src/services/libraryTranslations.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 140, "s": [19, 0, 0], "sha": "58aae29073e6"},
+  "src/services/libraryTranslations.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 148, "s": [0, 0, 0], "sha": "94d679026535"},
   "src/services/listDateTime.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 5, "s": [0, 0, 0], "sha": "c2d3c97bdb08"},
   "src/services/listFilter.js": {"c": [0, 0, 0], "i": [19, 0, 0], "lang": "javascript", "loc": 106, "s": [0, 0, 0], "sha": "8ce2c441d76d"},
   "src/services/listPage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 219, "s": [0, 0, 0], "sha": "7eded48e037b"},
@@ -9720,7 +9720,7 @@
   "src/store/modules/itemRequest.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 29, "s": [0, 0, 0], "sha": "49a36fd6763e"},
   "src/store/modules/listState.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 21, "s": [0, 0, 0], "sha": "6a652d4a2e1b"},
   "src/store/modules/loadingState.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 16, "s": [0, 0, 0], "sha": "219be01bc465"},
-  "src/store/modules/navigation.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 43, "s": [19, 0, 0], "sha": "ffd3ef09e99d"},
+  "src/store/modules/navigation.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 46, "s": [0, 0, 0], "sha": "052f212613c7"},
   "src/store/modules/object-relations/contacts.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 2, "s": [0, 0, 0], "sha": "53f5768c7ba5"},
   "src/store/modules/object-relations/deck.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 2, "s": [0, 0, 0], "sha": "0b9eee178786"},
   "src/store/modules/object-relations/emails.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 4, "s": [0, 0, 0], "sha": "c59dbb1ce716"},
