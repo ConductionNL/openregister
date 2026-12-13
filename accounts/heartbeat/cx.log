@@ -581,5 +581,4 @@
 2026-12-13T21:17:29Z cx-3 end unit-lane-u03-complexity PR openregister#15695 complexity>5 lines 43 -> 0
 2026-12-13T21:17:29Z cx-3 run end: 6 PRs (openregister#15683 #15685 #15688 #15693 #15695 unit lanes), WSP3 DONE, waiting renewed for signin-theme/lander/ovf-d1/perf lanes
 2026-12-13T21:20:00Z cx-5 end unit-lane-u05-frontend PR openregister#15697 McCabe>5 lines 42 -> 0
-2026-12-13T21:20:40Z cx-5 MOV nothing new (waiting refreshed); bench idle
-2026-12-13T21:20:44Z cx-5 start unit-lane-u05-frontend (2nd)
+2026-12-13T21:21:12Z cx-4 end modularity-lander-r1 landed 12 (15518 15525-15528 15530 14814 15531-15534 15543), skipped 4 (14781 15523 15537 14896)
