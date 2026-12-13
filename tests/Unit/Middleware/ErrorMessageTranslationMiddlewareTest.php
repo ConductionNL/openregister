@@ -67,6 +67,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'A halt carries a reason.' => 'Een stilzetting heeft een reden.',
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
+					'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.' => 'Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.',
 					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
@@ -2658,6 +2659,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheApiCallersAndVocabularyRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 409 SchemaImportController returns for unresolved conflicts reads Dutch and keeps its conflicts (#1904).
+	 *
+	 * @return void
+	 */
+	public function testASchemaImportConflictRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.', 'conflicts' => ['c']], 409)
+		);
+		$this->assertSame('Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.', $out->getData()['error']);
+		$this->assertSame(['c'], $out->getData()['conflicts']);
+	}//end testASchemaImportConflictRefusalIsTranslated()
+
+	/**
+	 * The schema import and object action refusals (4xx) are keys in every backend locale,
+	 * translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaImportAndObjectActionRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'A "reference" (type IRI / bare name / objecttype id) is required.',
+			'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.',
+			'Send the inputs as an object "inputs".',
+			'Send the selection as a non-empty list "ids" and the inputs as an object "inputs".',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheSchemaImportAndObjectActionRefusalsAreInEveryCatalogue()
 
 	/**
 	 * A series visibility/chartType or cursor-conflict refusal reads Dutch, with the value it carries (#1904).
