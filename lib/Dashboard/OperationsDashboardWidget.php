@@ -172,41 +172,65 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 		}
 
 		$dashboard = $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
-		$items     = [];
+		$items     = array_merge($this->countItems(dashboard: $dashboard), $this->windowItems(dashboard: $dashboard));
 
-		$objects = $this->figures->objectTotal();
-		if ($objects !== null) {
-			$items[] = new WidgetItem(title: (string) $objects, subtitle: $this->l10n->t('Objects'), link: $dashboard);
-		}
+		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
+	}//end getItemsV2()
+	/**
+	 * The object, register and schema totals, each only when it could be counted.
+	 *
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
+	 */
+	private function countItems(string $dashboard): array {
+		$counts = [
+			[$this->l10n->t('Objects'), $this->figures->objectTotal()],
+			[$this->l10n->t('Registers'), $this->figures->rowCount(table: 'openregister_registers')],
+			[$this->l10n->t('Schemas'), $this->figures->rowCount(table: 'openregister_schemas')],
+		];
 
-		foreach (['openregister_registers' => $this->l10n->t('Registers'), 'openregister_schemas' => $this->l10n->t('Schemas')] as $table => $label) {
-			$count = $this->figures->rowCount(table: $table);
+		$items = [];
+		foreach ($counts as [$label, $count]) {
 			if ($count !== null) {
 				$items[] = new WidgetItem(title: (string) $count, subtitle: $label, link: $dashboard);
 			}
 		}
 
+		return $items;
+	}//end countItems()
+
+	/**
+	 * The server errors and the average response time of the last monitoring window, when one was recorded.
+	 *
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
+	 */
+	private function windowItems(string $dashboard): array {
 		$window = $this->figures->lastWindow();
-		if ($window !== null) {
-			$minutes  = (string) $window['minutes'];
-			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
-			$items[]  = new WidgetItem(
+		if ($window === null) {
+			return [];
+		}
+
+		$minutes  = (string) $window['minutes'];
+		$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
+		$average  = $this->l10n->t('no requests');
+		if ($window['averageMs'] !== null) {
+			$average = $window['averageMs'].' ms';
+		}
+
+		return [
+			new WidgetItem(
 				title: (string) $window['errors'],
 				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),
 				link: $settings
-			);
-			$average  = $this->l10n->t('no requests');
-			if ($window['averageMs'] !== null) {
-				$average = $window['averageMs'].' ms';
-			}
-
-			$items[] = new WidgetItem(
+			),
+			new WidgetItem(
 				title: $average,
 				subtitle: $this->l10n->t('Average response time in the last %s minutes', [$minutes]),
 				link: $dashboard
-			);
-		}
-
-		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
-	}//end getItemsV2()
+			),
+		];
+	}//end windowItems()
 }//end class
