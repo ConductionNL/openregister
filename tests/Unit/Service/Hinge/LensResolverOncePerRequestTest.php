@@ -122,4 +122,46 @@ final class LensResolverOncePerRequestTest extends TestCase {
 		$this->assertNull($resolver->apply(schema: $this->schema(), data: ['besluit' => 'gone'])['besluitDatum']);
 		$this->assertNull($resolver->apply(schema: $this->schema(), data: ['besluit' => 'gone'])['besluitDatum']);
 	}
+
+	public function testBothMemosAreFlushedOncePastTheirLimit(): void {
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->expects($this->exactly(258))->method('find')->willReturnCallback(
+			fn (string $identifier): ObjectEntity => $this->besluit($identifier, 'd-' . $identifier)
+		);
+		$permissionHandler = $this->createMock(PermissionHandler::class);
+		$permissionHandler->expects($this->exactly(258))->method('hasPermission')->willReturn(true);
+
+		$resolver = $this->resolver($magicMapper, $permissionHandler, ...array_fill(0, 258, 'anna'));
+		for ($n = 0; $n <= 256; $n++) {
+			$this->assertSame('d-b-' . $n, $resolver->apply(schema: $this->schema(), data: ['besluit' => 'b-' . $n])['besluitDatum']);
+		}
+
+		// The 257th reference emptied both memos, so the first one is read and checked again.
+		$this->assertSame('d-b-0', $resolver->apply(schema: $this->schema(), data: ['besluit' => 'b-0'])['besluitDatum']);
+	}
+
+	public function testAPathThatLeadsNowhereResolvesToNull(): void {
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->method('find')->willReturn($this->besluit('b-1', '2026-01-01'));
+		$permissionHandler = $this->createMock(PermissionHandler::class);
+		$permissionHandler->method('hasPermission')->willReturn(true);
+
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setConfiguration(
+			[
+				'x-openregister-lenses' => [
+					'jaar'     => ['through' => 'besluit', 'property' => 'datum.jaar'],
+					'onbekend' => ['through' => 'besluit', 'property' => 'kenmerk'],
+					'datum'    => ['through' => 'besluit', 'property' => 'datum'],
+				],
+			]
+		);
+
+		$resolved = $this->resolver($magicMapper, $permissionHandler, 'anna', 'anna', 'anna')->apply(schema: $schema, data: ['besluit' => 'b-1']);
+
+		$this->assertNull($resolved['jaar'], 'a segment below a scalar');
+		$this->assertNull($resolved['onbekend'], 'a property the record lacks');
+		$this->assertSame('2026-01-01', $resolved['datum']);
+	}
 }

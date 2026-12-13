@@ -123,7 +123,7 @@ class EntityChangesEndpointTest extends TestCase {
 	}
 
 	public function testBothActionsAreRouted(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$urls = [];
 		foreach ($routes['routes'] as $route) {
 			$urls[$route['name']][] = $route['verb'] . ' ' . $route['url'];
