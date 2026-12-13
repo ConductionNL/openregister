@@ -16099,3 +16099,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:46:37Z MERGE PLEASE ConductionNL/filinq#2853 (audit-excl-n2, pool cx-1; base main): spec text only, 2 exclusions removed. [skip ci]
 - 2026-12-13T16:46:37Z audit-excl-n2 AUDIT filinq: excluded 967 -> 965, re-opened 2, tests added 0 (filinq#2853; 106 page-worded 'covered by a test' candidates read, nearly all concrete) [skip ci]
 - 2026-12-13T16:46:39Z widget-kit-7 HALTED [skip ci] (routine trig_01EUPWMvusJmeHNrXQSXc8Lk, no WORKER=; no leases or unpushed work held)
+- 2026-12-13T16:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no package leased, no unpushed work [skip ci]
