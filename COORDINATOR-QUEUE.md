@@ -15539,3 +15539,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:34:32Z cov-pw-d3 HALTED [skip ci]
 - 2026-12-13T13:35Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt (no WORKER=), no lease held, no unpushed work [skip ci]
 - 2026-12-13T13:36:07Z ovf-d1 HALTED [skip ci]
+- 2026-12-13T13:36Z or-mod-lander HALTED (LANDER.md halt 13 Dec; not a WORKER= run; no lease taken, no unpushed work) [skip ci]
