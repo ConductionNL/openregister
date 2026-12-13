@@ -1,0 +1,1 @@
+2026-12-13T20:14:34Z cb-5 2 scenarios (CT-05d, CM-06b) PR dossiq#9924 awaiting merge; spec drift noted CT-02e/07e/10b/11a; stack recipe: CI=true NEXTCLOUD_ROOT, PLAYWRIGHT_BROWSERS_PATH symlinks 1243->1255

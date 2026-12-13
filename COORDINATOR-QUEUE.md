@@ -16632,6 +16632,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:58:53Z or-unit-U04 interfacing: PR 15647 files lib/Service/RedactionPolicy/TermRuleMatcher.php (+TermDetection) php interfacing >2 10.162->10.160%, >4 0.909->0.905% (pool cx-4; CredentialBrokerService, McpTool, DeepLinkRegistration skipped: public cross-app API) [skip ci]
 - 2026-12-13T19:59:50Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:00:26Z or-unit-U05 frontend: PR 15648 files MailSidebar.vue TextDisclosureList.vue EntityChangesList.vue vue size >15: 51 unit lines -> 0 [skip ci]
+- 2026-12-13T20:14:34Z cb-5 MERGE PLEASE dossiq#9924 (cov-pw-dossiq-2: CT-05d + CM-06b e2e specs, green locally, mutation-checked) [skip ci]
 - 2026-12-13T20:01:04Z b-versioniq (cloud builder versioniq, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:01:26Z or-unit-U01 size-service: PR 15649 files LifecycleOffEdgeMove.php php size>15 16.387% -> 16.377% (cx-1) [skip ci]
 - 2026-12-13T20:01:26Z live-dossiq-1 (cloud live lane, routine trig_01LpwvtJpnYk1S1fPAiC4CZr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
