@@ -63,6 +63,13 @@ final class RequiredWhenDeclaration {
 	private const VALUELESS = ['empty', 'notEmpty'];
 
 	/**
+	 * The non-string types a value converts from to a number, as get_debug_type() names them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const NUMBER_LIKE = ['null', 'bool', 'int', 'float'];
+
+	/**
 	 * The refusal for a block that is neither a condition nor a list of them: annotation, path.
 	 */
 	private const MSG_NOT_A_CONDITION = '\'%s\' at \'%s\' must be a condition {field, op, value} or a non-empty list of them.';
@@ -252,11 +259,41 @@ final class RequiredWhenDeclaration {
 			throw self::refusal(format: self::MSG_NOT_A_CONDITION, values: [$path]);
 		}
 
+		$operator = self::validOperator(condition: $condition, path: $path);
+
+		return ['field' => self::validField(condition: $condition, path: $path), 'op' => $operator, 'value' => ($condition['value'] ?? null)];
+	}//end validCondition()
+
+	/**
+	 * The field a condition names, trimmed.
+	 *
+	 * @param array<string, mixed> $condition The raw condition.
+	 * @param string               $path      Where the property sits, for the message.
+	 *
+	 * @return string The field.
+	 *
+	 * @throws PropertyVocabularyException When the condition names no field.
+	 */
+	private static function validField(array $condition, string $path): string {
 		$field = ($condition['field'] ?? null);
 		if (is_string($field) === false || trim($field) === '') {
 			throw self::refusal(format: self::MSG_NO_FIELD, values: [$path]);
 		}
 
+		return trim($field);
+	}//end validField()
+
+	/**
+	 * The operator a condition uses (eq when omitted), with a value to compare against unless it takes none.
+	 *
+	 * @param array<string, mixed> $condition The raw condition.
+	 * @param string               $path      Where the property sits, for the message.
+	 *
+	 * @return string The operator.
+	 *
+	 * @throws PropertyVocabularyException When the operator is unknown or its value is missing.
+	 */
+	private static function validOperator(array $condition, string $path): string {
 		$operator = ($condition['op'] ?? 'eq');
 		if (is_string($operator) === false || in_array($operator, self::OPERATORS, true) === false) {
 			throw self::refusal(format: self::MSG_BAD_OP, values: [$path, self::text(value: $operator), implode(', ', self::OPERATORS)]);
@@ -266,8 +303,8 @@ final class RequiredWhenDeclaration {
 			throw self::refusal(format: self::MSG_NO_VALUE, values: [$path, $operator]);
 		}
 
-		return ['field' => trim($field), 'op' => $operator, 'value' => ($condition['value'] ?? null)];
-	}//end validCondition()
+		return $operator;
+	}//end validOperator()
 
 	/**
 	 * Read a dotted field path off the object, the way the form does.
@@ -305,8 +342,7 @@ final class RequiredWhenDeclaration {
 		}
 
 		if ($operator === 'eq' || $operator === 'neq') {
-			$equal = ($actual === $expected || self::text(value: $actual) === self::text(value: $expected));
-			return $equal === ($operator === 'eq');
+			return self::equals(actual: $actual, expected: $expected) === ($operator === 'eq');
 		}
 
 		$pair = self::orderable(actual: $actual, expected: $expected);
@@ -314,6 +350,30 @@ final class RequiredWhenDeclaration {
 			return false;
 		}
 
+		return self::ordered(operator: $operator, pair: $pair);
+	}//end compare()
+
+	/**
+	 * Whether two values are equal the loose way the form compares them: through their string form.
+	 *
+	 * @param mixed $actual   The object's value.
+	 * @param mixed $expected The condition's value.
+	 *
+	 * @return bool True when they are equal.
+	 */
+	private static function equals(mixed $actual, mixed $expected): bool {
+		return $actual === $expected || self::text(value: $actual) === self::text(value: $expected);
+	}//end equals()
+
+	/**
+	 * Whether an ordering operator holds between two orderable sides.
+	 *
+	 * @param string                   $operator The ordering operator: gt, gte, lt or lte.
+	 * @param array{0: float, 1: float} $pair     The object's side and the condition's side.
+	 *
+	 * @return bool Whether the ordering holds.
+	 */
+	private static function ordered(string $operator, array $pair): bool {
 		[$left, $right] = $pair;
 		return match ($operator) {
 			'gt' => $left > $right,
@@ -321,7 +381,7 @@ final class RequiredWhenDeclaration {
 			'lt' => $left < $right,
 			default => $left <= $right,
 		};
-	}//end compare()
+	}//end ordered()
 
 	/**
 	 * Both sides as numbers, or as moments when both are dates; null when they cannot be ordered.
@@ -332,20 +392,26 @@ final class RequiredWhenDeclaration {
 	 * @return array{0: float, 1: float}|null The two sides, or null.
 	 */
 	private static function orderable(mixed $actual, mixed $expected): ?array {
-		$left  = self::number(value: $actual);
-		$right = self::number(value: $expected);
-		if ($left !== null && $right !== null) {
-			return [$left, $right];
-		}
-
-		$leftMoment  = self::moment(value: $actual);
-		$rightMoment = self::moment(value: $expected);
-		if ($leftMoment !== null && $rightMoment !== null) {
-			return [$leftMoment, $rightMoment];
-		}
-
-		return null;
+		return self::pair(left: self::number(value: $actual), right: self::number(value: $expected))
+			?? self::pair(left: self::moment(value: $actual), right: self::moment(value: $expected));
 	}//end orderable()
+
+	/**
+	 * Two sides as a pair, or null when either is missing.
+	 *
+	 * @param float|null $left  The object's side.
+	 * @param float|null $right The condition's side.
+	 *
+	 * @return array{0: float, 1: float}|null The pair, or null.
+	 */
+	private static function pair(float|null $left, float|null $right): array|null {
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		return [$left, $right];
+	}//end pair()
+
 
 	/**
 	 * A value as a number the way JavaScript's `Number()` reads it, or null when it is none.
@@ -355,24 +421,36 @@ final class RequiredWhenDeclaration {
 	 * @return float|null The number.
 	 */
 	private static function number(mixed $value): ?float {
-		if ($value === null || $value === '' || $value === false) {
-			return 0.0;
+		if (is_string($value) === true) {
+			return self::numericString(value: $value);
 		}
 
-		if ($value === true) {
-			return 1.0;
-		}
-
-		if (is_int($value) === true || is_float($value) === true) {
+		// Null, booleans and numbers convert the way Number() does: null and false to 0, true to 1.
+		if (in_array(get_debug_type($value), self::NUMBER_LIKE, true) === true) {
 			return (float)$value;
-		}
-
-		if (is_string($value) === true && is_numeric(trim($value)) === true) {
-			return (float)trim($value);
 		}
 
 		return null;
 	}//end number()
+
+	/**
+	 * A string as a number the way the form reads it: the empty string as 0, a numeric one as its number.
+	 *
+	 * @param string $value The string.
+	 *
+	 * @return float|null The number, or null when the string is not numeric.
+	 */
+	private static function numericString(string $value): float|null {
+		if ($value === '') {
+			return 0.0;
+		}
+
+		if (is_numeric(trim($value)) === false) {
+			return null;
+		}
+
+		return (float)trim($value);
+	}//end numericString()
 
 	/**
 	 * A date-like string as a timestamp, or null.
@@ -382,7 +460,23 @@ final class RequiredWhenDeclaration {
 	 * @return float|null The moment.
 	 */
 	private static function moment(mixed $value): ?float {
-		if (is_string($value) === false || trim($value) === '' || is_numeric(trim($value)) === true) {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		return self::stringMoment(value: $value);
+	}//end moment()
+
+	/**
+	 * A string as a timestamp when it reads as a date and not as a number, or null.
+	 *
+	 * @param string $value The string.
+	 *
+	 * @return float|null The moment.
+	 */
+	private static function stringMoment(string $value): float|null {
+		$trimmed = trim($value);
+		if ($trimmed === '' || is_numeric($trimmed) === true) {
 			return null;
 		}
 
@@ -392,7 +486,7 @@ final class RequiredWhenDeclaration {
 		}
 
 		return (float)$time;
-	}//end moment()
+	}//end stringMoment()
 
 	/**
 	 * A value in the string form JavaScript's `String()` gives it.
