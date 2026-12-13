@@ -232,6 +232,41 @@ class PermissionMatrixExporterTest extends TestCase {
 	}//end testObjectGrantsAreRows()
 
 	/**
+	 * Rows come register by register, then the object grants, under one running key.
+	 *
+	 * @return void
+	 */
+	public function testRowsRunRegisterByRegisterThenObjectGrantsUnderOneKey(): void {
+		$besluit = $this->schema(id: 1, slug: 'besluit', authorization: null);
+		$document = $this->schema(id: 2, slug: 'document', authorization: null);
+
+		$rows = iterator_to_array(
+			$this->exporter->rows(
+				request: new PermissionMatrixRequest(
+					registers: [$this->register(slug: 'woo', schemas: [1]), $this->register(slug: 'archief', schemas: [2])],
+					schemas: [$besluit, $document],
+					subjects: [PermissionMatrixSubject::group('redactie')],
+					objectGrants: [
+						['register' => 'woo', 'schema' => 'besluit', 'object' => 'uuid-1', 'principal' => 'sanne', 'principalType' => 'user', 'action' => 'read'],
+					]
+				)
+			)
+		);
+
+		// 3 verbs per register, then the grant; keys run 0..6 without repeats.
+		self::assertSame(range(0, 6), array_keys($rows));
+		self::assertSame(
+			[
+				'woo/besluit/read', 'woo/besluit/update', 'woo/besluit/delete',
+				'archief/document/read', 'archief/document/update', 'archief/document/delete',
+				'woo/besluit/read',
+			],
+			array_map(static fn (array $row): string => $row['register'].'/'.$row['schema'].'/'.$row['action'], $rows)
+		);
+		self::assertSame('object-grant', $rows[6]['rule']);
+	}//end testRowsRunRegisterByRegisterThenObjectGrantsUnderOneKey()
+
+	/**
 	 * The header carries the count and the hash of the rows, and altering a row breaks it.
 	 *
 	 * @return void
