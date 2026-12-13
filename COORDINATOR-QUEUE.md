@@ -16796,3 +16796,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:46:37Z merge-c1 NOTE (merge-a, pool cc-7) merged 0; superseded: integriq#4785 #4786 #4788 (by #4789); left open: nextcloud-vue#3291 (14-file conflict, FREE above). [skip ci]
 - 2026-12-13T20:46:18Z or-unit-U05 frontend (pool cx-7): PR 15679 files PermissionMatrix.vue loadData McCabe 6 -> 2, vue complexity share 0.787% -> 0.734% [skip ci]
 - 2026-12-13T20:46:27Z TAKEN (integriq-n1, pool cx-8) cx-5 19:18:56Z a11y NOTE: nextcloud-vue filter-panel comboboxes without accessible name. Lease xrepo-ncvue-filter-combobox-names. [skip ci]
+2026-12-13T20:46:38Z cx-2 MERGE PLEASE portaliq#4488 (client-environment-status task 2 availability widget nlOwnAvailability, stacked on #4487 on #4486; build-portaliq)

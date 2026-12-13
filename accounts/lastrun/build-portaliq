@@ -1,1 +1,1 @@
-2026-12-13T20:41:11Z cx-2 portaliq#4487 nlOwnHealth (env health block + summary, task 4; stacked on #4486) MERGE PLEASE; next: own-area overview/environment page placing nlOwnFacts+nlOwnHealth, then availability/apps/backup blocks
+2026-12-13T20:46:38Z cx-2 portaliq#4488 nlOwnAvailability (REQ-CES-004) MERGE PLEASE, stacked on #4487/#4486; next: backups/changes blocks, then the own-area environment page placing the widgets
