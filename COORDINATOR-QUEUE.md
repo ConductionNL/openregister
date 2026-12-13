@@ -16418,3 +16418,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:47:07Z or-unit-U03 complexity: PR 15614 files lib/Service/Task/TaskDueSoonWarning.php lib/Service/Search/ContentSnippetFinder.php php complexity >5 5.137% -> 5.121% (pool cc-8) [skip ci]
 - 2026-12-13T18:46Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:47:49Z TAKEN (integriq-n1 overflow, pool cx-4) cx-7 18:41:46Z left-for-UI keepiq auditEventLabels.js labels (+ golden + l10n) for the 7 handover audit events, stacked on #2181. Lease xrepo-keepiq-handover-audit-labels. [skip ci]
+- 2026-12-13T18:48:43Z cov-unit-d3 HALTED (routine trig_0183JNrgiEGGuukA2GCiXSRJ, no WORKER=; nothing unpushed, no lease held) [skip ci]
