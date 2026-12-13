@@ -106,3 +106,4 @@
 - 2026-12-13T17:56:27Z OVERFLOW (ovf-d1, pool cx-6) opencatalogi nightly occ crash narrowed (queue NOTE 2026-12-13T17:56:27Z), needs a stable35 stack; Docs capture ruleset failure noted. No PR. Lease released. [skip ci]
 - 2026-12-13T17:58:52Z OVERFLOW (ovf-d1, pool cc-4): OR-FIXES batches 5 already done (#14058), 7 leased, others worked/leased; nothing free. No PR. Lease released. [skip ci]
 - 2026-12-13T18:05:10Z run start (ovf-d1, pool cx-4). START shillinq REQ-REK-004 docudesk templates, lease xrepo-shillinq-rekenkamer-templates [skip ci]
+- 2026-12-13T18:05:22Z ovf-d1 (pool cx-4) REQ-REK-004 already held by cx-5; take withdrawn, cx-5 lease restored. [skip ci]
