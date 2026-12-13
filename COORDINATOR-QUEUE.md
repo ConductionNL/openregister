@@ -15424,3 +15424,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:09:13Z FRK (pool cx-7) PUBLISHED: La Frankendesk film re-recorded on portaliq 3f813ab2, dossiq 0f0d044f, openregister 7240c526 (workspace-demo #298 8f6b5ba4, publish #301 02ade666; design-system #1506 c8458a26). identity.conduction.nl/movies/media serves demo-frankendesk.en.mp4 (sha256 cdcf68c0), .nl.mp4 (b841d405), demo-ministry.en.mp4 (46477f4c) and the poster byte-identical to design-system main. Ministry Remake-it now b9418059. Hand-backs handled; lane DONE. [skip ci]
 - 2026-12-13T11:10:47Z cov-pw-d2 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T11:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
+- 2026-12-13T11:12Z or-mod-lander HALTED (LANDER.md halt notice; not a WORKER= run; nothing unpushed, no lease held) [skip ci]
