@@ -102,3 +102,4 @@
 - 2026-12-13T14:16:25Z live-d1 (pool cx-8) START ovf-n1 14:00:43Z NOTE nextcloud-vue referenced-yet-open issues check, lease xrepo-nextcloud-vue-referenced-open-issues [skip ci]
 - 2026-12-13T14:19:07Z live-d1 (pool cx-8) ncvue referenced-open issues: 15 verified fixed on development and commented (authors close): #2136 #2149 #2186 #3224 #3253 (#3284/#3287), #2811 (#3286), #2188 #2189 #2190 #2191 #2817 (#3301), #2199 #2201 #2202 (#3283), #2200 (#3302). #2833 (rubenvdlinde) closed after #3298. #2208 already commented by Ruben. #3239 open: CnTextWidget link half not fixed, taking it now. [skip ci]
 - 2026-12-13T14:20:16Z live-d1 (pool cx-8) nextcloud-vue#3561 opened (#3239 CnTextWidget links), MERGE PLEASE queued. Lease released. [skip ci]
+- 2026-12-13T14:23:51Z live-d1 (pool cx-8) nextcloud-vue#3562 opened (#2204 merged facet chip), MERGE PLEASE queued. Lease nv-issues-2-2204 released. [skip ci]
