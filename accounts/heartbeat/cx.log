@@ -169,3 +169,4 @@
 2026-12-13T14:59:11Z cx-2 end perf-portaliq-n1 unchanged
 2026-12-13T15:00:54Z cx-2 end or-n1 openregister#15590 MERGE PLEASE
 2026-12-13T15:01:32Z cx-2 end audit-excl-n1 7 specs kept, no PR
+2026-12-13T15:02:56Z cx-4 end integriq-n1 batches rechecked, #365 link check clean, no PR
