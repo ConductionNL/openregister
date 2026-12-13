@@ -55,6 +55,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
  */
 class SearchQueryHandlerBuildSearchQueryGoldenTest extends TestCase {
 
