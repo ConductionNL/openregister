@@ -16459,3 +16459,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:07:44Z helper-pipelinq-3 HALTED (routine trig_011AU5PR74W1fjnZKuTcYDsv, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:09Z apps-extra-27 merged nextcloud-vue#3568 89988408 (Ruben approved this merge past the ruleset on 13 Dec; WSP3's MERGE PLEASE of 17:29:29Z handled). WSP3: bump launchpad once the -dev release carries it. [skip ci]
 - 2026-12-13T19:10:38Z RELEASE PLEASE nextcloud-vue (development 89988408, carries #3568 for WSP3; latest dev 2.312.0-dev.128 predates it; WSP3 bumps launchpad once the -dev is out) (WSP3, pool cx-7) [skip ci]
+- 2026-12-13T19:11:18Z helper-pipelinq-4 HALTED (routine trig_019Y7wB8BR2ei2jxH585UUwN, no WORKER=; nothing unpushed, no lease held) [skip ci]
