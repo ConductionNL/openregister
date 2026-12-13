@@ -56,6 +56,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
  * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenActor
+ * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
  */
 class TokenGrantLapseJobTest extends TestCase {
 
