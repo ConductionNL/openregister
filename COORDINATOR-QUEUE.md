@@ -17157,3 +17157,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:48:56Z helper-larpinq-1 (cloud helper larpinq 1 clyde, routine trig_01Rx3685keZzHR1yn762gYMo) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:49:13Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-13T22:49:39Z or-unit-U01 size-service: PR 15738 files CalculationRematerialiser ExtendInputNode HierarchyGrantExpander unit lines >15 272 -> 21 (php size share 15.882% -> 15.825%) [skip ci]
+- 2026-12-13T22:49:37Z cov-newman-5 MERGE PLEASE integriq#4817 (fix: POST /api/mappings/test with a string/number inputObject was an HTML 500 TypeError, now 400 naming the field; unit test red on old, green new; live 400 on NC34 + OR main) [skip ci]
