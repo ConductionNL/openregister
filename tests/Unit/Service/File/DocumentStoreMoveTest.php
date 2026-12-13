@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(DocumentStoreMove::class)]
 #[CoversClass(DocumentCopyRun::class)]
 #[CoversClass(DocumentMoveOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 #[UsesClass(DocumentStoreMoveOptions::class)]
 #[UsesClass(DocumentStoreMovePlatform::class)]
 #[UsesClass(DocumentStore::class)]
