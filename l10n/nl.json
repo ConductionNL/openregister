@@ -4617,7 +4617,7 @@
         "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Kolomkoppeling \"%s\" verwijst naar een eigenschap die het schema niet heeft: %s.",
         "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Kolomkoppeling \"%s\" verwijst naar eigenschappen die het schema niet heeft: %s.",
         "Column mapping \"%s\" was not found.": "Kolomkoppeling \"%s\" is niet gevonden.",
-        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "De NocoDB-base \"%s\" bevat meer dan %s rijen; importeer haar via haar export.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "De NocoDB-base \"%s\" bevat meer dan %s rijen; importeer deze in plaats daarvan via de export.",
         "NocoDB answered %s while the base \"%s\" was read.": "NocoDB antwoordde %s bij het lezen van base \"%s\".",
         "The Baserow database \"%s\" holds no tables.": "De Baserow-database \"%s\" bevat geen tabellen.",
         "The Baserow export \"%s\" cannot be read.": "De Baserow-export \"%s\" kan niet worden gelezen.",

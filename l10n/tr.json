@@ -4338,7 +4338,7 @@
         "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "\"%s\" sütun eşlemesi şemada olmayan özelliklere işaret ediyor: %s.",
         "Column mapping \"%s\" was not found.": "\"%s\" sütun eşlemesi bulunamadı.",
         "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "\"%s\" NocoDB tabanı %s satırdan fazlasını içeriyor; bunun yerine dışa aktarımından içe aktarın.",
-        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB, \"%2$s\" tabanı okunurken %1$s yanıtı verdi.",
+        "NocoDB answered %s while the base \"%s\" was read.": "NocoDB %s yanıtını verdi (\"%s\" tabanı okunurken).",
         "The Baserow database \"%s\" holds no tables.": "\"%s\" Baserow veritabanı hiç tablo içermiyor.",
         "The Baserow export \"%s\" cannot be read.": "\"%s\" Baserow dışa aktarımı okunamıyor.",
         "The Baserow export holds %s databases (%s); export the one base to import.": "Baserow dışa aktarımı %s veritabanı içeriyor (%s); içe aktarılacak tek tabanı dışa aktarın.",

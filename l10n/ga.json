@@ -4346,7 +4346,7 @@
         "Column mapping \"%s\" maps onto a property the schema does not have: %s.": "Díríonn mapáil na gcolún \"%s\" ar airí nach bhfuil ag an scéimre: %s.",
         "Column mapping \"%s\" maps onto properties the schema does not have: %s.": "Díríonn mapáil na gcolún \"%s\" ar airíonna nach bhfuil ag an scéimre: %s.",
         "Column mapping \"%s\" was not found.": "Níor aimsíodh mapáil na gcolún \"%s\".",
-        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Tá níos mó ná %2$s ró sa bhonn NocoDB \"%1$s\"; iompórtáil óna easpórtáil é ina ionad sin.",
+        "The NocoDB base \"%s\" holds more than %s rows; import it from its export instead.": "Sa bhonn NocoDB \"%s\", tá níos mó ná %s ró; iompórtáil óna easpórtáil é ina ionad sin.",
         "NocoDB answered %s while the base \"%s\" was read.": "D'fhreagair NocoDB %s nuair a léadh an bonn \"%s\".",
         "The Baserow database \"%s\" holds no tables.": "Níl aon táblaí sa bhunachar sonraí Baserow \"%s\".",
         "The Baserow export \"%s\" cannot be read.": "Ní féidir an easpórtáil Baserow \"%s\" a léamh.",
