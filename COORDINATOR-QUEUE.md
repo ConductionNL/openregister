@@ -17043,3 +17043,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:12:17Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:13:07Z helper-portaliq-2 HALTED [skip ci]
 - 2026-12-13T22:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (move to coordinator + worker pool); no unpushed work, no leases held [skip ci]
+- 2026-12-13T22:13Z or-mod-lander HALTED (LANDER.md halt; not a WORKER= run, no unpushed work, no lease held) [skip ci]
