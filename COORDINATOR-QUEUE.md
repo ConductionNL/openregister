@@ -15482,3 +15482,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:55:50Z cov-pw-d5 HALTED (APP-LANE-START.md halt notice; no WORKER=, nothing unpushed, no leases held) [skip ci]
 - 2026-12-13T12:58:00Z or-mod-lander HALTED (per LANDER.md halt; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T12:58:57Z cov-newman-d1 HALTED (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:01:16Z env-demo-conduction MERGE PLEASE ConductionNL/workspace-demo#307 base main; diff check: the repo's own checks (sh -n seed, bash -n smoke, YAML parse, ./demo help lists it); no Docker boot in the lane, the coordinator boots it locally (./demo build conduction && ./demo up conduction && ./demo check conduction); portaliq pinned at #4469 head 9c3e26f9 until it merges [skip ci]
