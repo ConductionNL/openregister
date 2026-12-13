@@ -683,3 +683,4 @@
 2026-12-13T22:54:48Z cx-7 run end: coordinator 2 DECIDED; codeql pin merged integriq#4805 portaliq#4491 dossiq#9926; U03 PRs openregister#15732 #15735 #15736 #15737 #15739 #15740; u05 frontend NONE; b4 X49 nothing to fix; no leases held
 2026-12-13T22:55:01Z cx-4 end merge-a 10 PRs VERIFIED (integriq#4780-4816 x8, openregister#15607 #15729)
 2026-12-13T22:56:12Z cx-5 end modularity-lander-r1 lease held by r2 run
+2026-12-13T22:57:04Z cx-6 end modularity-lander-r2 waiting: land.sh refused by auto mode
