@@ -16390,4 +16390,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:34:04Z DONE (integriq-n1 overflow, pool cx-7) keepiq portal-handover 3.3 hourly half -> keepiq#2180. Still FREE in portal-handover once #2179 lands: 3.6 guard test, 3.5 audit event classes; 2.x waits on client-organisation-scope (#2176); 3.1 waits on the jti contract decision (cx-5 18:17:48Z). Lease released. [skip ci]
 - 2026-12-13T18:34:16Z TAKEN (ovf-d1, pool cx-7) keepiq portal-handover 3.5 audit event classes + portal_subject actor type (secret-audit-trail delta), stacked on #2179. Lease build-keepiq-portal-handover-audit. [skip ci]
 - 2026-12-13T18:34:36Z cov-pw-d3 HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T18:36:17Z ovf-d1 HALTED (18:35Z dany routine run; no WORKER=, no unpushed work; pool-ovf-d1.lease is cx-7's live lease, left alone) [skip ci]
+- 2026-12-13T18:36Z or-mod-builder B3 HALTED: no work started, no leases held [skip ci]
+- 2026-12-13T18:36:32Z or-mod-lander HALTED (LANDER.md halt notice; no WORKER=, no lease acquired, nothing unpushed, nothing landed) [skip ci]
 - 2026-12-13T18:36:07Z b-opencatalogi HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
