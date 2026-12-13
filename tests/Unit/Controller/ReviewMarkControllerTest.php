@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RedactionReviewMarkController;
+use OCA\OpenRegister\Controller\Support\RedactionReviewMarkControllerServices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\RedactionReviewMark;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
@@ -96,11 +97,13 @@ class ReviewMarkControllerTest extends TestCase {
 		return new RedactionReviewMarkController(
 			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
-			userSession: $userSession,
-			session: $session,
-			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
-			relations: $relations,
-			marks: $marks
+			services: new RedactionReviewMarkControllerServices(
+				userSession: $userSession,
+				session: $session,
+				fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
+				relations: $relations,
+				marks: $marks
+			)
 		);
 	}//end controller()
 

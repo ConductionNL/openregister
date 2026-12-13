@@ -318,13 +318,17 @@ class FlowShareableConfigTypeTest extends TestCase {
 	private function typeOver(FlowMapper $mapper, FlowService $flows, FlowCaller $caller): FlowShareableConfigType {
 		return new FlowShareableConfigType(
 			definitions: new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
-				mapper: $mapper,
-				flows: $flows,
-				versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
-				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
-				caller: $caller,
-				active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
-				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+				services: new \OCA\OpenRegister\Service\Flow\FlowDefinitionsServices(
+					mapper: $mapper,
+					flows: $flows,
+					versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
+					published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+				),
+				ownership: new \OCA\OpenRegister\Service\Flow\FlowDefinitionsOwnership(
+					caller: $caller,
+					active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
+					defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+				)
 			)
 		);
 	}//end typeOver()

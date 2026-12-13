@@ -31,6 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsOwnership;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsServices;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -93,13 +95,17 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 		$active = $this->createMock(ActiveOrganisationReaderInterface::class);
 		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisations->getOrganisationForNewEntity());
 		$definitions = new FlowDefinitions(
-			mapper: $this->mapper,
-			flows: $this->flowService,
-			versions: $this->versions,
-			published: $this->createMock(FlowVersionMapperInterface::class),
-			caller: $this->createMock(FlowCaller::class),
-			active: $active,
-			defaults: $this->createMock(DefaultOrganisationInterface::class)
+			services: new FlowDefinitionsServices(
+				mapper: $this->mapper,
+				flows: $this->flowService,
+				versions: $this->versions,
+				published: $this->createMock(FlowVersionMapperInterface::class)
+			),
+			ownership: new FlowDefinitionsOwnership(
+				caller: $this->createMock(FlowCaller::class),
+				active: $active,
+				defaults: $this->createMock(DefaultOrganisationInterface::class)
+			)
 		);
 		$container->method('get')->willReturnMap([[FlowDefinitionsInterface::class, $definitions]]);
 		return new ExampleSetFlows($container);

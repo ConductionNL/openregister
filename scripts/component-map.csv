@@ -5840,3 +5840,7 @@ Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
+Controller/Support/RedactionReviewMarkControllerServices.php,,Controller,,,,,Files
+Service/Flow/FlowDefinitionsServices.php,,Service,,,,,Processes
+Service/AvgRetentionServices.php,,Service,,,,,Compliance
+Service/Flow/FlowDefinitionsOwnership.php,,Service,,,,,Processes

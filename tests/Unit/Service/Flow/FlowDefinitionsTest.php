@@ -18,6 +18,8 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsOwnership;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsServices;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -96,13 +98,17 @@ final class FlowDefinitionsTest extends TestCase {
 		$this->active        = $this->createMock(ActiveOrganisationReaderInterface::class);
 		$this->defaults      = $this->createMock(DefaultOrganisationInterface::class);
 		$this->definitions   = new FlowDefinitions(
-			mapper: $this->mapper,
-			flows: $this->flows,
-			versions: $this->versions,
-			published: $this->published,
-			caller: $this->caller,
-			active: $this->active,
-			defaults: $this->defaults
+			services: new FlowDefinitionsServices(
+				mapper: $this->mapper,
+				flows: $this->flows,
+				versions: $this->versions,
+				published: $this->published
+			),
+			ownership: new FlowDefinitionsOwnership(
+				caller: $this->caller,
+				active: $this->active,
+				defaults: $this->defaults
+			)
 		);
 	}//end setUp()
 

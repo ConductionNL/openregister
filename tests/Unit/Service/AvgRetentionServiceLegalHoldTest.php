@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionServices;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -131,10 +132,12 @@ class AvgRetentionServiceLegalHoldTest extends TestCase {
 		$guard = new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 
 		return new AvgRetentionService(
-			$db,
-			$activityMapper,
-			$this->objects,
-			$this->writer,
+			new AvgRetentionServices(
+				$db,
+				$activityMapper,
+				$this->objects,
+				$this->writer
+			),
 			$this->createMock(LoggerInterface::class),
 			$guard
 		);

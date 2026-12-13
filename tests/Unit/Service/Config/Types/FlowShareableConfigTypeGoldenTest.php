@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowDefinitions;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsOwnership;
+use OCA\OpenRegister\Service\Flow\FlowDefinitionsServices;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCA\OpenRegister\Service\Flow\FlowService;
@@ -118,13 +120,17 @@ class FlowShareableConfigTypeGoldenTest extends TestCase {
 		});
 
 		$definitions = new FlowDefinitions(
-			mapper: $mapper,
-			flows: $flows,
-			versions: $this->createMock(FlowVersionServiceInterface::class),
-			published: $this->createMock(FlowVersionMapperInterface::class),
-			caller: $caller,
-			active: $this->createMock(ActiveOrganisationReaderInterface::class),
-			defaults: $this->createMock(DefaultOrganisationInterface::class)
+			services: new FlowDefinitionsServices(
+				mapper: $mapper,
+				flows: $flows,
+				versions: $this->createMock(FlowVersionServiceInterface::class),
+				published: $this->createMock(FlowVersionMapperInterface::class)
+			),
+			ownership: new FlowDefinitionsOwnership(
+				caller: $caller,
+				active: $this->createMock(ActiveOrganisationReaderInterface::class),
+				defaults: $this->createMock(DefaultOrganisationInterface::class)
+			)
 		);
 
 		return new FlowShareableConfigType(definitions: $definitions);

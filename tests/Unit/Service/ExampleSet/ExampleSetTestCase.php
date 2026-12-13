@@ -854,13 +854,17 @@ abstract class ExampleSetTestCase extends TestCase {
 		$active->method('activeOrganisationUuid')->willReturnCallback(fn (): ?string => $this->organisationService()->getOrganisationForNewEntity());
 
 		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
-			mapper: $this->flowMapper(),
-			flows: $this->flowService(),
-			versions: $this->flowVersions(),
-			published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
-			caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
-			active: $active,
-			defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			services: new \OCA\OpenRegister\Service\Flow\FlowDefinitionsServices(
+				mapper: $this->flowMapper(),
+				flows: $this->flowService(),
+				versions: $this->flowVersions(),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+			),
+			ownership: new \OCA\OpenRegister\Service\Flow\FlowDefinitionsOwnership(
+				caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+				active: $active,
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
 		);
 	}
 
