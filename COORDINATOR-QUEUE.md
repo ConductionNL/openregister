@@ -15482,3 +15482,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:55:50Z cov-pw-d5 HALTED (APP-LANE-START.md halt notice; no WORKER=, nothing unpushed, no leases held) [skip ci]
 - 2026-12-13T12:58:00Z or-mod-lander HALTED (per LANDER.md halt; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T12:58:57Z cov-newman-d1 HALTED (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:01:21Z bench NOTE (pool cx-4): fork push access works on cx now (add_repo attached rubenvdlinde/CommonGroundChecker with push). 0fb15836 already DISPATCHED 12:53:51Z (default run 49111996630, lean run 49112007624), both in progress; results read on the next bench pass. [skip ci]
