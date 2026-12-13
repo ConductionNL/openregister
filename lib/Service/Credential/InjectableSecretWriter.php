@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+ * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ class InjectableSecretWriter {
 	 *
 	 * @throws CredentialAccessDeniedException When the secret is empty, another rewrite holds the lock, or a personal credential has no owner.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-concurrent-rewrite-loses-the-lock-and-re-reads
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-concurrent-rewrite-loses-the-lock-and-re-reads
 	 */
 	public function write(string $uuid, #[\SensitiveParameter] string $secret, string $scope, string $owner): void {
 		$secret = trim($secret);
@@ -94,7 +94,7 @@ class InjectableSecretWriter {
 	 *
 	 * @throws CredentialAccessDeniedException When a personal credential has no owner.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	private function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope, string $owner): void {
 		if ($scope === 'organisation') {

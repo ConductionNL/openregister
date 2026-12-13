@@ -137,7 +137,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @throws CredentialAccessDeniedException When the owner is blank.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
 	 */
 	public function putForOwner(string $uuid, #[\SensitiveParameter] string $secret, string $ownerUid): void {
 		// A blank owner is the system identity, which holds organisation secrets only.

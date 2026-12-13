@@ -110,7 +110,7 @@ interface CredentialBrokerInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard or the write refuses.
 	 *
-	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void;
 
