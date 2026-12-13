@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.047525, 0.00059, 0.0], "unit_interfacing": [0.034808, 0.002557, 0.0], "unit_size": [0.035267, 0.0, 0.0]},
   "php": {"unit_complexity": [0.065456, 0.001076, 0.0], "unit_interfacing": [0.105946, 0.011205, 0.001598], "unit_size": [0.196414, 0.017549, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.022816, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.04638, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.020138, 0.0, 0.0], "unit_interfacing": [0.003451, 0.0, 0.0], "unit_size": [0.043692, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9328,7 +9328,7 @@
   "src/mail-sidebar/MailSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 82, "s": [17, 0, 0], "sha": "38fd0688e827"},
   "src/mail-sidebar/components/ActionsTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 62, "s": [18, 0, 0], "sha": "c88a1b9a7ad5"},
   "src/mail-sidebar/components/ConnectResults.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 13, "s": [0, 0, 0], "sha": "80c079e9a74b"},
-  "src/mail-sidebar/components/ConnectRow.vue": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 78, "s": [25, 0, 0], "sha": "b3ac673e7cfc"},
+  "src/mail-sidebar/components/ConnectRow.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 79, "s": [0, 0, 0], "sha": "4f0eaad50c75"},
   "src/mail-sidebar/components/ConnectedCard.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 3, "s": [0, 0, 0], "sha": "7a6d57dc58cd"},
   "src/mail-sidebar/components/EntitiesTab.vue": {"c": [10, 0, 0], "i": [8, 0, 0], "lang": "vue", "loc": 65, "s": [0, 0, 0], "sha": "1714750e2cde"},
   "src/mail-sidebar/components/ObjectRow.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 3, "s": [0, 0, 0], "sha": "8839486be26b"},
@@ -9385,7 +9385,7 @@
   "src/modals/logs/deletionAnswer.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 7, "s": [0, 0, 0], "sha": "ae46cd682fb5"},
   "src/modals/mdm/MdmConflictResolutionModal.vue": {"c": [8, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 88, "s": [0, 0, 0], "sha": "02131c04806f"},
   "src/modals/mdm/MdmMergeWizardModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 115, "s": [0, 0, 0], "sha": "d80710f3f2aa"},
-  "src/modals/object/BulkRecomputeDialog.vue": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 52, "s": [25, 0, 0], "sha": "0a2d41b47f4c"},
+  "src/modals/object/BulkRecomputeDialog.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 58, "s": [0, 0, 0], "sha": "44e2acea8d4c"},
   "src/modals/object/BulkTransitionDialog.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 98, "s": [0, 0, 0], "sha": "d1abf1a0d049"},
   "src/modals/object/CopyObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 90, "s": [0, 0, 0], "sha": "a6f42a3be579"},
   "src/modals/object/DeleteObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 63, "s": [17, 0, 0], "sha": "62920df94f37"},
@@ -9476,7 +9476,7 @@
   "src/modals/shared/TimestampProperties.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "ad6d61ef0c13"},
   "src/modals/shared/ViewDialogTabs.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "3e5199eeec88"},
   "src/modals/shared/confirmDialogState.js": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "javascript", "loc": 43, "s": [0, 0, 0], "sha": "56ff92b2cc10"},
-  "src/modals/source/DatabaseTablePicker.vue": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 42, "s": [25, 0, 0], "sha": "48d015f59441"},
+  "src/modals/source/DatabaseTablePicker.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [0, 0, 0], "sha": "50d08501aa19"},
   "src/modals/source/DeleteSource.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 8, "s": [0, 0, 0], "sha": "3ad289a8745d"},
   "src/modals/source/EditSource.vue": {"c": [26, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 152, "s": [16, 0, 0], "sha": "a7782741ee85"},
   "src/modals/source/ViewSource.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [0, 0, 0], "sha": "6e3d441e2dc5"},
