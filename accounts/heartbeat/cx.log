@@ -127,3 +127,5 @@
 2026-12-13T14:16:38Z cx-4 end or-n1 openregister#15583 #15585 MERGE PLEASE
 2026-12-13T14:16:53Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
 2026-12-13T14:18:15Z cx-5 end audit-excl-n1 openregister#15584 extended
+2026-12-13T14:19:37Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
+2026-12-13T14:19:37Z cx-5 end run: integriq-d1 (hermiq#2363), ovf-d1 (hermiq#2364), perf-dossiq-n1 (dossiq#9910), or-d1 (decidiq tally guard sized), perf-opencatalogi/stackiq/portaliq rechecks (nothing), audit-excl-n1 (openregister#15584); all MERGE PLEASE, no leases held
