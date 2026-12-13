@@ -37,6 +37,9 @@ use ReflectionNamedType;
  *
  * @covers \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  * @covers \OCA\OpenRegister\BackgroundJob\Support\ViewAlertCheck
+ * @uses \OCA\OpenRegister\Service\View\ViewAlert
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  */
 final class ViewsControllerCorePortsTest extends TestCase {
 
