@@ -17075,3 +17075,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:24:23Z or-unit-U12 HALTED (UNIT-LANE.md halt notice; no WORKER=; nothing unpushed, released lease or-unit-f39b0b63b859, no new work started) [skip ci]
 - 2026-12-13T22:24:40Z cloud-worker-W4-5 (routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-13T22:24:56Z helper-portaliq-3 (cloud helper portaliq 3 clyde, routine trig_01UD7rieHngak3JrS5UpwufQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T22:25:23Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
