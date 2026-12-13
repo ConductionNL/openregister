@@ -112,3 +112,4 @@ modularity-lander-r1	25	app-lanes/prompts/moved/modularity-lander-r1.md	LANE=mod
 modularity-lander-r2	25	app-lanes/prompts/moved/modularity-lander-r2.md	LANE=modularity-lander-r2 (reads modularity/packages)	opus
 bench-fleet	20	app-lanes/prompts/bench-fleet.md	LANE=bench-fleet	opus
 env-demo-conduction	15	app-lanes/prompts/env-demo-conduction.md	LANE=env-demo-conduction
+env-pixel-specs	15	app-lanes/prompts/env-pixel-specs.md	LANE=env-pixel-specs
