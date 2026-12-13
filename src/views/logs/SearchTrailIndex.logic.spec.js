@@ -312,6 +312,17 @@ describe('rerunSearch', () => {
 			[{ name: 'search', query: { q: 'b', register: 1, schema: 2 } }],
 		])
 	})
+
+	it('keeps the term, register and schema for absent, null or non-object parameters', () => {
+		const ctx = page()
+		for (const parameters of [undefined, '', 'null', 7, true]) {
+			ctx.rerunSearch({ searchTerm: 'c', register: 1, schema: 2, parameters })
+		}
+		expect(ctx.$router.push.mock.calls.map(([to]) => to.query)).toEqual(
+			Array(5).fill({ q: 'c', register: 1, schema: 2 }),
+		)
+		expect(console.error).not.toHaveBeenCalled()
+	})
 })
 
 describe('display helpers', () => {
@@ -324,6 +335,10 @@ describe('display helpers', () => {
 		[{ parameters: {} }, false],
 		[{ parameters: { a: 1 } }, true],
 		[{ parameters: 5 }, false],
+		[{ parameters: 'null' }, false],
+		[{ parameters: '[]' }, false],
+		[{ parameters: '[1]' }, true],
+		[{ parameters: true }, false],
 	])('%j has parameters: %s', (trail, expected) => {
 		expect(methods.hasParameters(trail)).toBe(expected)
 	})

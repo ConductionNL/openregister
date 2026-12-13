@@ -123,4 +123,51 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 		$this->assertTrue($report['success']);
 		$this->assertSame('installed', $report['components'][0]['status']);
 	}//end testASucceedingConfigWriteIsInstalledAndLogsNothing()
+
+	/**
+	 * An object write that throws is logged with the slug, the app and the cause,
+	 * and reported with the exact generic row; refusals keep their exact rows.
+	 *
+	 * @return void
+	 */
+	public function testObjectRowsAndFailureLogAreExact(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())
+			->method('saveObject')
+			->willThrowException(new RuntimeException('unique constraint'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with('[AppHost\\Store] installing catalog_item for integriq failed: unique constraint');
+
+		$installer = new GenericStoreInstaller($objects, $this->createMock(IAppConfig::class), $logger);
+
+		$store  = StoreManifest::fromManifest(
+			'integriq',
+			['store' => ['schema' => 'catalog_item', 'installable' => ['catalog_item'], 'configurable' => ['enableSoapAdapter']]]
+		);
+		$report = $installer->install(
+			$store,
+			['components' => [
+				['schema' => 'catalog_item', 'object' => ['title' => 'x']],
+				['schema' => 'other', 'object' => ['title' => 'y']],
+				['schema' => 'catalog_item'],
+				['op' => 'dropTable', 'schema' => 'catalog_item'],
+				['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => ['a']],
+			]]
+		);
+
+		$this->assertFalse($report['success']);
+		$this->assertSame(
+			[
+				['schema' => 'catalog_item', 'status' => 'error', 'message' => 'The component could not be written.'],
+				['schema' => 'other', 'status' => 'refused', 'message' => 'This app does not allow the store to write into that schema.'],
+				['schema' => 'catalog_item', 'status' => 'refused', 'message' => 'The component declares no object to install.'],
+				['schema' => 'catalog_item', 'status' => 'refused', 'message' => 'This server does not understand that install operation.'],
+				['schema' => 'enableSoapAdapter', 'status' => 'refused', 'message' => 'A setting must be a boolean, string or number.'],
+			],
+			$report['components']
+		);
+	}//end testObjectRowsAndFailureLogAreExact()
 }//end class

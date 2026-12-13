@@ -20,14 +20,26 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
- * Resolves the placeholder strings (`$now`, `$startOfMonth-1`, `$currentUser`, ...) inside a filter map.
+ * Resolves the placeholder strings (`$now`, `$startOfMonth-1`, `$currentUser`, ...) in a value or a filter map.
  *
- * The aggregation runner (Core) asks before it filters; Search keeps the resolver
- * and binds it to this contract in its own wiring.
+ * The aggregation runner (Core) asks before it filters, the calculation evaluator
+ * (Processes) for a literal string; Core binds the resolver to this contract in its
+ * own map.
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
 interface FilterPlaceholdersInterface {
+
+	/**
+	 * Resolve a single value. Strings are parsed for placeholders; non-strings are passed through.
+	 *
+	 * @param mixed $value The value to resolve (typically a string placeholder).
+	 *
+	 * @return mixed DateTimeImmutable for date placeholders, string for $currentUser, the value otherwise.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	public function resolve(mixed $value): mixed;
 
 	/**
 	 * Recursively resolve placeholders inside an array.
