@@ -720,3 +720,4 @@
 2026-12-13T23:31:25Z cx-4 run end: merge-a (10 VERIFIED: integriq x8, openregister#15607 #15729); coordinator (1 DECIDED integriq duplicates); bench idle; U03 6 PRs openregister#15746 #15748 #15750 #15753 #15756 #15759; no leases held
 2026-12-13T23:32:43Z cx-2 start
 2026-12-13T23:34:29Z cx-6 end unit-lane-u02-size-other PR #15760
+2026-12-13T23:34:58Z cx-5 end unit-lane-u01-size-service PR 15761; run over (U01 PRs 15744 15749 15752 15758 15761, humaniq#1538 unconflicted, 7 PRs VERIFIED, dossiq MEASURE PLEASE)

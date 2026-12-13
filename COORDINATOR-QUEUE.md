@@ -17282,3 +17282,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:34:09Z helper-learniq-1 (cloud helper learniq 1 clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:34:25Z or-unit-U02 size-other: PR 15760 files ReportSectionQuery ObjectsSharedWithMeController PdfPayloadStripper unit lines >15 215 -> 0 (php size share 15.882% -> 15.834%) (pool cx-6) [skip ci]
 - 2026-12-13T23:34:36Z cov-pw-d3 (routine trig_01JVsj4bpwQHYLMncHrewEr6) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:34:48Z or-unit-U01 size-service: PR 15761 files FlowRunCommit php size>15 15.882% -> 15.864% (PollLinkService picked, released untouched) [skip ci]
