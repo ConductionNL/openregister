@@ -15666,6 +15666,7 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no leases held, no unpushed work [skip ci]
 - 2026-12-13T14:26:54Z cloud-worker-W4-6 (trig_01WaWft5DRojkbUKArCpnqdb) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held; paused own routine per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-13T14:28:10Z or-mod-lander R2 (trig_01NJhJ4wyaErrhWwGtzHZUeE) HALTED: per wave5/LANDER.md halt notice, no WORKER= in routine prompt; nothing unpushed, no lease held; routine left enabled (gate ends it at start) [skip ci]
+- 2026-12-13T14:30:22Z env-pixel-fix-specs-r1 MERGE PLEASE ConductionNL/design-system#1508 base main (after #1507, which it builds on); diff check: touched tests + lint (steps.test.mjs 19 pass; all 16 --steps rows parse; no lint script in design-system) [skip ci]
 - 2026-12-13T14:29:01Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T14:28:33Z b-portaliq (acct5, trig_012RtEGewrirewkdXK3S4XZH) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held by this run [skip ci]
 - 2026-12-13T14:29:05Z integrator-cloud (acct5, trig_015CWk15jbzwBk6bAm6vKhdP) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (integrator.lease belongs to an expired 11 Dec holder, left as is) [skip ci]
