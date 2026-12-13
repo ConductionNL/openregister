@@ -725,7 +725,7 @@ matches `(from, to)` (the field was changed in violation of the
 lifecycle), the listener MUST have already rejected the save —
 `ObjectTransitionedEvent` MUST NOT fire for invalid transitions.
 
-#### Scenario: A direct lifecycle PATCH dispatches the event with the resolved action
+#### Scenario: A direct lifecycle patch dispatches the transitioned event
 @e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a schema with `open: {from: ["draft"], to: "opened"}` (the unique transition matching that pair)
 - AND a client PATCHes `lifecycle = "opened"` on a draft object
