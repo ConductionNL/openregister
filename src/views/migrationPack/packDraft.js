@@ -140,12 +140,13 @@ function str(value) {
  * `values` leaves out are dropped: the editor removed them. Keys `values` adds
  * come last.
  *
- * @param {object} base The stored object.
- * @param {object} values The values the editor produced.
- * @param {Array<string>} known The keys the editor models.
+ * @param {object} edit The edit.
+ * @param {object} edit.base The stored object.
+ * @param {object} edit.values The values the editor produced.
+ * @param {Array<string>} edit.known The keys the editor models.
  * @return {object} The rebuilt object.
  */
-function ordered(base, values, known) {
+function ordered({ base, values, known }) {
 	const out = {}
 	for (const key of Object.keys(isPlainObject(base) ? base : {})) {
 		if (has(values, key)) {
@@ -435,7 +436,7 @@ export function transformPayload(draft) {
 	}
 	const valuesOf = TRANSFORM_VALUES[type]
 	const values = { type, ...(valuesOf ? valuesOf(draft, base) : {}) }
-	return ordered(base, values, TRANSFORM_KEYS)
+	return ordered({ base, values, known: TRANSFORM_KEYS })
 }
 
 /**
@@ -512,20 +513,21 @@ function mappingPayload(row) {
 	if (row.transform) {
 		values.transform = transformPayload(row.transform)
 	}
-	return ordered(base, values, MAPPING_KEYS)
+	return ordered({ base, values, known: MAPPING_KEYS })
 }
 
 /**
  * Move a row up or down. Order matters: the later row wins for the same target.
  *
  * @param {Array<object>} rows The rows.
- * @param {number} index The row to move.
- * @param {number} delta -1 for up, 1 for down.
+ * @param {object} move The move.
+ * @param {number} move.index The row to move.
+ * @param {number} move.delta -1 for up, 1 for down.
  * @return {Array<object>} A new array; the same order when the move is out of range.
  *
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
-export function moveRow(rows, index, delta) {
+export function moveRow(rows, { index, delta }) {
 	const to = index + delta
 	if (index < 0 || index >= rows.length || to < 0 || to >= rows.length) {
 		return rows.slice()
@@ -545,19 +547,21 @@ export function moveRow(rows, index, delta) {
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function parseSkipRows(text) {
-	const rows = []
-	const invalid = []
-	for (const part of String(text || '').split(/[\s,;]+/)) {
-		if (part === '') {
-			continue
-		}
-		if (/^\d+$/.test(part) && Number(part) >= 1) {
-			rows.push(Number(part))
-		} else {
-			invalid.push(part)
-		}
+	const parts = String(text || '').split(/[\s,;]+/).filter((part) => part !== '')
+	return {
+		rows: parts.filter(isRowNumber).map(Number),
+		invalid: parts.filter((part) => !isRowNumber(part)),
 	}
-	return { rows, invalid }
+}
+
+/**
+ * Whether one part of the "rows to skip" text is a positive whole number.
+ *
+ * @param {string} part The part.
+ * @return {boolean} True for a row number.
+ */
+function isRowNumber(part) {
+	return /^\d+$/.test(part) && Number(part) >= 1
 }
 
 /**
@@ -635,7 +639,7 @@ function idStrategyPayload(draft, base) {
 	if (draft.idStrategyType === 'sourceField' || has(idBase, 'field')) {
 		idValues.field = draft.idStrategyField
 	}
-	return ordered(idBase, idValues, ID_STRATEGY_KEYS)
+	return ordered({ base: idBase, values: idValues, known: ID_STRATEGY_KEYS })
 }
 
 /**
@@ -660,7 +664,7 @@ export function payloadFromDraft(draft) {
 		...skipRowsPayload(draft, base),
 		idStrategy: idStrategyPayload(draft, base),
 	}
-	return ordered(base, values, TOP_LEVEL_KEYS)
+	return ordered({ base, values, known: TOP_LEVEL_KEYS })
 }
 
 /**
@@ -834,11 +838,11 @@ export function sampleRowFrom(columns, sample) {
 	for (const column of columns) {
 		const value = sample[column] ?? ''
 		if (!column.startsWith('/')) {
-			setOwn(row, column, value)
+			setOwn(row, [column, value])
 			continue
 		}
 		const segments = pointerSegments(column)
-		setOwn(parentAt(row, segments), segments[segments.length - 1], value)
+		setOwn(parentAt(row, segments), [segments[segments.length - 1], value])
 	}
 	return row
 }
@@ -869,7 +873,7 @@ function parentAt(row, segments) {
 	segments.slice(0, -1).forEach((segment) => {
 		const next = Object.hasOwn(cursor, segment) ? cursor[segment] : null
 		if (next === null || typeof next !== 'object') {
-			setOwn(cursor, segment, {})
+			setOwn(cursor, [segment, {}])
 		}
 		cursor = cursor[segment]
 	})
@@ -885,12 +889,12 @@ function parentAt(row, segments) {
  * is also how the server reads it.
  *
  * @param {object} target The object.
- * @param {string} key The key.
- * @param {unknown} value The value.
+ * @param {Array} entry The key and the value, as Object.entries gives them.
  *
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
-function setOwn(target, key, value) {
+function setOwn(target, entry) {
+	const [key, value] = entry
 	Object.defineProperty(target, key, {
 		value,
 		enumerable: true,
@@ -1015,6 +1019,33 @@ function concatErrors(draft) {
 }
 
 /**
+ * Problems in a fixed-value transform draft.
+ *
+ * @param {object} draft The transform draft.
+ * @return {Array<string>} The message when the value is not valid JSON.
+ */
+function constErrors(draft) {
+	return cellIsValid(draft.valueCell) ? [] : [t('openregister', 'The fixed value is not valid JSON.')]
+}
+
+/**
+ * No problems: a transform type without checks of its own.
+ *
+ * @return {Array<string>} Empty.
+ */
+function noErrors() {
+	return []
+}
+
+// The checks per transform type; a type without an entry has none.
+const TRANSFORM_CHECKS = {
+	lookup: mapTableErrors,
+	'bool-map': mapTableErrors,
+	concat: concatErrors,
+	const: constErrors,
+}
+
+/**
  * Problems in one transform draft that would make the server refuse the pack.
  *
  * @param {object} draft The transform draft.
@@ -1023,16 +1054,8 @@ function concatErrors(draft) {
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function validateTransform(draft) {
-	if (draft.type === 'lookup' || draft.type === 'bool-map') {
-		return mapTableErrors(draft)
-	}
-	if (draft.type === 'concat') {
-		return concatErrors(draft)
-	}
-	if (draft.type === 'const' && !cellIsValid(draft.valueCell)) {
-		return [t('openregister', 'The fixed value is not valid JSON.')]
-	}
-	return []
+	const check = has(TRANSFORM_CHECKS, draft.type) ? TRANSFORM_CHECKS[draft.type] : noErrors
+	return check(draft)
 }
 
 // The checks of the pack's own fields, in the order their messages are shown.

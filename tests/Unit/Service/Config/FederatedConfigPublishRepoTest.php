@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigPublishRepoTest extends TestCase {
 
 	/**

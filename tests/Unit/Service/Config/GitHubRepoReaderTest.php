@@ -51,6 +51,7 @@ use RuntimeException;
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**

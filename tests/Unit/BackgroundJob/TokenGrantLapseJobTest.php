@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Service\Consumer\ConsumerGrantListing;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
@@ -54,6 +56,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
  * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenActor
+ * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
  */
 class TokenGrantLapseJobTest extends TestCase {
 
@@ -202,7 +206,7 @@ class TokenGrantLapseJobTest extends TestCase {
 
 		$store = new PersonalTokenGrantStore(config: $config);
 		foreach ($grants as [$uid, $tokenId, $grant]) {
-			$store->write(uid: $uid, tokenId: $tokenId, grant: $grant, actor: $uid, now: new DateTimeImmutable(self::NOW));
+			$store->write(token: new PersonalTokenRef(uid: $uid, tokenId: $tokenId), issue: new TokenGrantWrite(grant: $grant, actor: $uid, now: new DateTimeImmutable(self::NOW)));
 		}
 
 		return $store;

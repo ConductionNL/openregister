@@ -47,6 +47,7 @@ use RuntimeException;
 #[CoversClass(ConfigPublishTarget::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class GitHubTreeCommitterTest extends TestCase {
 
 	private const REPO = '/repos/acme/pack';

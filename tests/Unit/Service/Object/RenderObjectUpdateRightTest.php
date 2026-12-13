@@ -70,7 +70,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return array The serialised object.
 	 */
-	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null, ?string $organisation = null, ?bool $callerOrganisationsHold = null): array {
+	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null, ?string $organisation = null, ?bool $callerOrganisationsHold = null, bool $anonymous = false): array {
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setSlug('case');
@@ -84,7 +84,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession = $this->createMock(IUserSession::class);
-		$userSession->method('getUser')->willReturn($user);
+		$userSession->method('getUser')->willReturn($anonymous === true ? null : $user);
 		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
@@ -291,6 +291,29 @@ class RenderObjectUpdateRightTest extends TestCase {
 		// Skipped on purpose, not by a failure the marker step had to swallow.
 		$this->assertSame([], preg_grep('/update right marker skipped/', $debug));
 	}//end testNoMarkerWithoutAContainer()
+
+	/**
+	 * An anonymous reader may neither update nor manage, also on an ownerless
+	 * object, and the manage decision is taken (not swallowed as a failure).
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousReaderMayNotManage(): void {
+		foreach (['owned' => 'bob', 'ownerless' => null] as $label => $owner) {
+			$debug  = [];
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->method('debug')->willReturnCallback(
+				static function (string|\Stringable $message) use (&$debug): void {
+					$debug[] = (string)$message;
+				}
+			);
+
+			$rendered = $this->renderAs([], ['@self.can'], owner: $owner, logger: $logger, anonymous: true);
+
+			$this->assertSame(['update' => false, 'manage' => false], $rendered['@self']['can'] ?? null, $label);
+			$this->assertSame([], preg_grep('/manage right marker false/', $debug), $label);
+		}
+	}//end testAnAnonymousReaderMayNotManage()
 
 	/**
 	 * An object without an owner is judged on the caller's groups alone: an

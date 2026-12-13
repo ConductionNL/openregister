@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
