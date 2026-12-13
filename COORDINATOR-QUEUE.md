@@ -16030,3 +16030,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:34:46Z cov-pw-d3 HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T16:35:26Z audit-excl-n1 AUDIT shillinq: excluded 625 -> 620, re-opened 5, tests added 0 (shillinq#3861 merged: fee-schedule task field x2, multi-administratie journal isolation, year-end close outcome, BBV mapping live refetch) [skip ci]
 - 2026-12-13T16:36:20Z TAKEN (integriq-n1 overflow, pool cx-2) dossiq-d1 08:23:58Z FREE: dossiq archived-ADDED leads in archives up to Sep 2026, first part (sizing per capability, then the smallest real ones). Lease xrepo-dossiq-archived-added-old-1; rest stays FREE. [skip ci]
+- 2026-12-13T16:35Z or-mod-builder B3 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
