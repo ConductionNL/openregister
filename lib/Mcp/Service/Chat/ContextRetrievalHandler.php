@@ -194,35 +194,46 @@ class ContextRetrievalHandler {
 	 */
 	private function resolveViewFilters(?Agent $agent, array $selectedViews): ?array {
 		$agentViews = $agent?->getViews();
-		if (empty($agentViews) === false && empty($selectedViews) === false) {
-			$viewFilters = array_values(array_intersect($agentViews, $selectedViews));
-			$this->logViews(
-				message: '[ContextRetrievalHandler] Using filtered views',
-				counts: [
-					'agentViews' => count($agentViews),
-					'selectedViews' => count($selectedViews),
-					'filteredViews' => count($viewFilters),
-				]
-			);
-			return $viewFilters;
+		if (empty($agentViews) === true) {
+			return $this->selectedViewsOnly(selectedViews: $selectedViews);
 		}
 
-		if (empty($agentViews) === false) {
+		if (empty($selectedViews) === true) {
 			$this->logViews(message: '[ContextRetrievalHandler] Using all agent views', counts: ['views' => count($agentViews)]);
 			return $agentViews;
 		}
 
-		if (empty($selectedViews) === false) {
-			// User selected views but agent has no views configured - use selected ones.
-			$this->logViews(
-				message: '[ContextRetrievalHandler] Using user-selected views (agent has none)',
-				counts: ['views' => count($selectedViews)]
-			);
-			return $selectedViews;
+		$viewFilters = array_values(array_intersect($agentViews, $selectedViews));
+		$this->logViews(
+			message: '[ContextRetrievalHandler] Using filtered views',
+			counts: [
+				'agentViews' => count($agentViews),
+				'selectedViews' => count($selectedViews),
+				'filteredViews' => count($viewFilters),
+			]
+		);
+		return $viewFilters;
+	}//end resolveViewFilters()
+
+	/**
+	 * The views the chat selected when the agent has none configured, or null when it selected none.
+	 *
+	 * @param array $selectedViews The views the chat selected.
+	 *
+	 * @return array|null The selected view ids, or null when no view bounds the search.
+	 */
+	private function selectedViewsOnly(array $selectedViews): ?array {
+		if (empty($selectedViews) === true) {
+			return null;
 		}
 
-		return null;
-	}//end resolveViewFilters()
+		// User selected views but agent has no views configured - use selected ones.
+		$this->logViews(
+			message: '[ContextRetrievalHandler] Using user-selected views (agent has none)',
+			counts: ['views' => count($selectedViews)]
+		);
+		return $selectedViews;
+	}//end selectedViewsOnly()
 
 	/**
 	 * Log which views bound the search.
@@ -514,6 +525,19 @@ class ContextRetrievalHandler {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-reads-only-the-views-it-is-granted
 	 */
 	private function limitObjectsToViews(array $results, array $views): array {
+		$allowed = $this->uuidsInsideViews(uuids: $this->objectUuidsOf(results: $results), views: $views);
+
+		return $this->resultsAllowed(results: $results, allowed: $allowed);
+	}//end limitObjectsToViews()
+
+	/**
+	 * The distinct object uuids of the results that are objects.
+	 *
+	 * @param array $results The search results.
+	 *
+	 * @return string[]
+	 */
+	private function objectUuidsOf(array $results): array {
 		$uuids = [];
 		foreach ($results as $result) {
 			$uuid = $this->resultObjectUuid(result: $result);
@@ -522,8 +546,18 @@ class ContextRetrievalHandler {
 			}
 		}
 
-		$allowed = $this->uuidsInsideViews(uuids: array_values(array_unique($uuids)), views: $views);
+		return array_values(array_unique($uuids));
+	}//end objectUuidsOf()
 
+	/**
+	 * The results that are no object, or an object whose uuid is allowed.
+	 *
+	 * @param array    $results The search results.
+	 * @param string[] $allowed The object uuids inside the views.
+	 *
+	 * @return array
+	 */
+	private function resultsAllowed(array $results, array $allowed): array {
 		$kept = [];
 		foreach ($results as $result) {
 			$uuid = $this->resultObjectUuid(result: $result);
@@ -533,7 +567,7 @@ class ContextRetrievalHandler {
 		}
 
 		return $kept;
-	}//end limitObjectsToViews()
+	}//end resultsAllowed()
 
 	/**
 	 * The uuids among the given ones that lie inside the views.
@@ -553,23 +587,8 @@ class ContextRetrievalHandler {
 			return [];
 		}
 
-		$allowed = [];
 		try {
-			$found = $this->objectService->searchObjects(
-				query: ['_limit' => count($uuids)],
-				options: new SearchOptions(
-					selection: new ObjectSelection(ids: $uuids),
-					views: array_values($views),
-					viewScopeRequired: true
-				)
-			);
-			if (is_array($found) === false) {
-				$found = [];
-			}
-
-			foreach ($found as $object) {
-				$allowed[] = $object->getUuid();
-			}
+			return $this->foundUuids(uuids: $uuids, views: $views);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[ContextRetrievalHandler] Agent views could not be applied; objects withheld',
@@ -577,8 +596,39 @@ class ContextRetrievalHandler {
 			);
 		}
 
-		return $allowed;
+		return [];
 	}//end uuidsInsideViews()
+
+	/**
+	 * The uuids the view-scoped object search finds among the given ones.
+	 *
+	 * @param string[] $uuids The object uuids of the hits.
+	 * @param string[] $views The view ids that bound the search.
+	 *
+	 * @return string[] The uuids found; none when the search answers something other than a list.
+	 *
+	 * @throws Exception When the search fails.
+	 */
+	private function foundUuids(array $uuids, array $views): array {
+		$found = $this->objectService->searchObjects(
+			query: ['_limit' => count($uuids)],
+			options: new SearchOptions(
+				selection: new ObjectSelection(ids: $uuids),
+				views: array_values($views),
+				viewScopeRequired: true
+			)
+		);
+		if (is_array($found) === false) {
+			return [];
+		}
+
+		$allowed = [];
+		foreach ($found as $object) {
+			$allowed[] = $object->getUuid();
+		}
+
+		return $allowed;
+	}//end foundUuids()
 
 	/**
 	 * The object uuid of a search result, or null when the result is not an object.
@@ -594,18 +644,25 @@ class ContextRetrievalHandler {
 			return null;
 		}
 
+		// A hit without a uuid is an object that matches no uuid, so it is withheld.
+		return (string) (self::resultMetadata(result: $result)['uuid'] ?? $result['entity_id'] ?? '');
+	}//end resultObjectUuid()
+
+	/**
+	 * The metadata of a search result, decoded when it is stored as JSON.
+	 *
+	 * @param array $result One search result.
+	 *
+	 * @return mixed The metadata.
+	 */
+	private static function resultMetadata(array $result): mixed {
 		$metadata = ($result['metadata'] ?? []);
 		if (is_string($metadata) === true) {
 			$metadata = (json_decode($metadata, true) ?? []);
 		}
 
-		$uuid = ($metadata['uuid'] ?? $result['entity_id'] ?? null);
-		if ($uuid === null) {
-			return '';
-		}
-
-		return (string) $uuid;
-	}//end resultObjectUuid()
+		return $metadata;
+	}//end resultMetadata()
 
 	/**
 	 * Search using keyword only (database)

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend OAS generation service — covered by PHPUnit
 
 OAS Generation provides on-demand OpenAPI Specification (OAS 3.x) documents derived from the live register and schema configuration. Callers can retrieve a combined specification covering all registers, or a scoped specification for a single register. The endpoint is publicly accessible without authentication — OAS is treated as self-describing public API documentation.
 ## Requirements
@@ -18,6 +17,7 @@ The system SHALL expose a public HTTP endpoint that generates and returns an Ope
 The specification is built by loading the base OAS template (`Resources/BaseOas.json`), then iterating every register and its schemas to populate `components/schemas`, `paths`, `tags`, OAuth2 scopes, and the `servers` block with the absolute API base URL. RBAC and multi-tenancy filters are bypassed during generation — all registers and schemas are included regardless of the requesting user's group membership.
 
 #### Scenario: All-register OAS is generated and returned
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an OpenRegister installation with one or more configured registers and schemas
 - **WHEN** `GET /api/oas` is requested (no register ID provided)
@@ -27,6 +27,7 @@ The specification is built by loading the base OAS template (`Resources/BaseOas.
 - **AND** the `servers` block contains the absolute URL of the OpenRegister API
 
 #### Scenario: OAS generation fails with a readable error
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the base OAS template file is missing or unparseable
 - **WHEN** `GET /api/oas` is requested
@@ -47,6 +48,7 @@ The system SHALL expose a public HTTP endpoint that generates and returns an Ope
 When scoped to a specific register, the `info` section of the specification is updated with the register's title (as API title), version, and description. Only the schemas associated with that register appear in `components/schemas` and `paths`. All other generation logic (RBAC bypass, sanitization, integrity validation) is identical to REQ-001.
 
 #### Scenario: Single-register OAS is generated with register-specific info
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a register with slug `vergunningen` and title `Vergunningen` and two associated schemas
 - **WHEN** `GET /api/oas/vergunningen` is requested
@@ -55,12 +57,14 @@ When scoped to a specific register, the `info` section of the specification is u
 - **AND** schemas from other registers are absent from `components.schemas`
 
 #### Scenario: Register with empty description gets a generated description
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a register with no description set
 - **WHEN** the OAS for that register is generated
 - **THEN** `info.description` is auto-generated as `"API for {register title} register providing CRUD operations, filtering, and search capabilities."`
 
 #### Scenario: Request for non-existent register ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a register ID that does not exist in the database
 - **WHEN** `GET /api/oas/{id}` is requested
@@ -94,6 +98,7 @@ The endpoint MAY accept `path`, `branch` (default `main`), and
 `{error}` body rather than leaking the underlying exception trace.
 
 #### Scenario: Publish and depublish a register
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a register with a known id
 - **WHEN** `POST /api/registers/{id}/publish` is called
 - **THEN** the register MUST be marked published and the updated entity returned
@@ -101,11 +106,13 @@ The endpoint MAY accept `path`, `branch` (default `main`), and
 - **AND** an unknown id MUST return HTTP 404 with an `{error}` body
 
 #### Scenario: Publish a schema
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema with a known id
 - **WHEN** `POST /api/schemas/{id}/publish` is called
 - **THEN** the schema MUST be marked published and the updated entity returned
 
 #### Scenario: Publish a register OAS to GitHub requires owner and repo
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a register with a known id
 - **WHEN** `POST /api/registers/{id}/publish/github` is called without `owner` or `repo`
 - **THEN** the response MUST be HTTP 400 with an `{error}` body
