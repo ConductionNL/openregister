@@ -118,3 +118,4 @@
 2026-12-13T18:44:00Z cc-8 end unit-lane-u02-size-other openregister#15613
 2026-12-13T18:44:13Z cc-8 end modularity-lander-r1/r2 waiting (ruleset blocks openregister merges)
 2026-12-13T18:45:57Z cc-7 end build-keepiq keepiq#2178 keepiq#2183 MERGE PLEASE
+2026-12-13T18:46:24Z cc-7 idle band-10 lanes re-scanned by others 18:34-18:43 with nothing free; open items wait on merges (keepiq#2179, integriq#4798, shillinq#3865/#3867); run end: stackiq#2709, keepiq#2178, keepiq#2183
