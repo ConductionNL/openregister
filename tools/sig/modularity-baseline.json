@@ -1303,7 +1303,7 @@
   "Core": 21472,
   "Files": 283,
   "Integrations": 3143,
-  "Kernel": 12010,
+  "Kernel": 12033,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 693,
@@ -1940,7 +1940,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14131,
- "total_loc": 562760,
+ "kernel_loc": 14154,
+ "total_loc": 562803,
  "violation_degree": 0.0039
 }
