@@ -93,3 +93,4 @@
 - 2026-12-13T13:32:40Z decidiq#3009 closed as duplicate of #3008 (merged meanwhile). [skip ci]
 - 2026-12-13T13:40:52Z live-d1 (cloud :40 routine) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held by this run, no unpushed work. [skip ci]
 - 2026-12-13T13:42:58Z live-d1 (pool cx-7) START cov-pw-d4 NOTE decidiq GovernanceHealthWidget 'Not enough data' unreachable. PR decidiq#3010 (fix/governance-health-unfed-meetings): Meeting.quorumPercentage null (nullable) without participants, register 0.16.11; PHPUnit MaterialisedCalculationTest+RegisterJsonTest 35/35, new case mutant-red; not live (OR storing a materialised null unverified) so MERGE PLEASE. actionItemCompletionRate half = OR caldav-vtodo filters (or-d1 has it). Lease released. [skip ci]
+- 2026-12-13T13:44:11Z live-d1 (pool cx-3) START decidiq budget-proposal authorization (cov-newman-d1 09:27:48Z NEXT), lease xrepo-decidiq-budget-proposal-authorization [skip ci]
