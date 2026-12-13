@@ -767,7 +767,7 @@
   },
   "src/store/modules/quality.js": {
     "no-console": {
-      "count": 17
+      "count": 7
     }
   },
   "src/store/modules/register.js": {
@@ -847,31 +847,6 @@
   },
   "src/views/Views.vue": {
     "vue/multi-word-component-names": {
-      "count": 1
-    }
-  },
-  "src/views/account/sections/ActivitySection.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/account/sections/AvatarSection.vue": {
-    "@nextcloud/no-deprecated-library-props": {
-      "count": 1
-    }
-  },
-  "src/views/account/sections/ExportSection.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/account/sections/NotificationsSection.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/account/sections/TokensSection.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }
   },

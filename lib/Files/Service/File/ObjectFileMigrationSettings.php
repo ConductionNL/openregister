@@ -22,12 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
 
 /**
- * The app config, server config and encryption manager the object file migration consults.
+ * The app config, server config, encryption manager and document store the object file migration consults.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -35,9 +36,10 @@ final class ObjectFileMigrationSettings {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IAppConfig         $appConfig         Keeps the refusal message for the admin.
-	 * @param IEncryptionManager $encryptionManager Tells whether server-side encryption is on.
-	 * @param IConfig            $config            Reads whether an admin set the account's quota.
+	 * @param IAppConfig             $appConfig         Keeps the refusal message for the admin.
+	 * @param IEncryptionManager     $encryptionManager Tells whether server-side encryption is on.
+	 * @param IConfig                $config            Reads whether an admin set the account's quota.
+	 * @param DocumentStoreInterface $documentStore     Names the configured root the moved trees land under.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -45,6 +47,7 @@ final class ObjectFileMigrationSettings {
 		public readonly IAppConfig $appConfig,
 		public readonly IEncryptionManager $encryptionManager,
 		public readonly IConfig $config,
+		public readonly DocumentStoreInterface $documentStore,
 	) {
 	}//end __construct()
 }//end class

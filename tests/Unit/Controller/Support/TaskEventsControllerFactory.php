@@ -22,7 +22,7 @@ final class TaskEventsControllerFactory {
 	 * @param IRequest $request Constructor argument.
 	 * @param TaskManagerInterface $tasks Constructor argument.
 	 * @param TaskAuthorizationService $authorization Constructor argument.
-	 * @param CalendarLinkService $links Constructor argument.
+	 * @param ObjectCalendarEventLinksInterface $links Constructor argument.
 	 * @param ObjectCalendarEventsInterface $events Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 *
@@ -33,7 +33,7 @@ final class TaskEventsControllerFactory {
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface $tasks,
 		\OCA\OpenRegister\Service\Task\TaskAuthorizationService $authorization,
-		\OCA\OpenRegister\Service\CalendarLinkService $links,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface $links,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface $events,
 		\OCP\IUserSession $userSession,
 	): array {

@@ -20,8 +20,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
-use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -57,7 +57,7 @@ final class ConnectionRegistryReaderTailTest extends TestCase {
 				return ['status' => 'failed'];
 			}
 		};
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('findAll')->willReturn([$row]);

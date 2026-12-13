@@ -91,12 +91,11 @@ services:
 
         echo "Nextcloud installed, configuring..."
 
-        # Add trusted domains for WOO UI proxy
+        # Add trusted domains
         php /var/www/html/occ config:system:set trusted_domains 0 --value="localhost"
         php /var/www/html/occ config:system:set trusted_domains 1 --value="localhost:8080"
-        php /var/www/html/occ config:system:set trusted_domains 2 --value="localhost:3003"
-        php /var/www/html/occ config:system:set trusted_domains 3 --value="openregister-demo-nextcloud"
-        php /var/www/html/occ config:system:set trusted_domains 4 --value="host.docker.internal"
+        php /var/www/html/occ config:system:set trusted_domains 2 --value="openregister-demo-nextcloud"
+        php /var/www/html/occ config:system:set trusted_domains 3 --value="host.docker.internal"
 
         # Enable beta/experimental apps from app store
         php /var/www/html/occ config:system:set appstore.experimental.enabled --value=true --type=boolean
@@ -139,40 +138,6 @@ services:
     entrypoint: /cron.sh
     depends_on:
       - nextcloud
-
-  # Tilburg WOO UI - Public interface for WOO documents
-  tilburg-woo-ui:
-    image: ghcr.io/conductionnl/tilburg-woo-ui:performance
-    container_name: openregister-demo-woo-ui
-    restart: always
-    ports:
-      - "3003:81"
-    environment:
-      # Nginx proxy configuration
-      - NGINX_ROOT_DIR=/usr/share/nginx/html
-      - NGINX_NEXTCLOUD_UPSTREAM=http://openregister-demo-nextcloud:80
-      - NGINX_TARGET_HOST=openregister-demo-nextcloud
-      # Runtime configuration
-      - SITE_TITLE=OpenRegister Demo
-      - SITE_DESCRIPTION=Demo environment for OpenRegister WOO publications
-      - SITE=localhost:3003
-      - MODE=development
-      - THEME_VARIANT=development
-      - ENVIRONMENT_NAME=demo
-      - BASE_URL=/api/apps
-      - PROVIDER=nextcloud
-      - ENABLE_AUTHENTICATION=false
-      - ENABLE_GEMMA=true
-      - ENABLE_DIRECTORY=true
-      - FOOTER_STYLE=vng
-    depends_on:
-      - nextcloud
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:81/ || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
 
   # n8n Workflow Automation
   n8n:

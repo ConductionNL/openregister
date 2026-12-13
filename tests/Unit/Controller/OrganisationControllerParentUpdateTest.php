@@ -42,7 +42,8 @@ use ReflectionMethod;
 /**
  * Pins the parent step of an organisation update: no `parent` key leaves the
  * parent alone, an empty or null parent clears it, a valid parent is set, a
- * parent the caller holds no right on is refused with 403, and a parent the
+ * parent the caller holds no right on is refused with 403, an unchanged
+ * parent needs no right on it (the edit forms send the stored parent), and a parent the
  * mapper refuses (a cycle, another tenant) is logged, left unset and answered
  * with 400.
  */
@@ -136,6 +137,16 @@ class OrganisationControllerParentUpdateTest extends TestCase {
 		$response = $this->handle($organisation, ['parent' => 'other-tenant']);
 
 		$this->assertSame(403, $response->getStatus());
+		$this->assertSame('old-parent', $organisation->getParent());
+	}
+
+	public function testAnUnchangedParentNeedsNoRightOnIt(): void {
+		$this->administersParent = false;
+		$organisation = $this->organisation();
+		$this->service->expects($this->never())->method('isOrganisationAdmin');
+		$this->mapper->expects($this->never())->method('validateParentAssignment');
+
+		$this->assertNull($this->handle($organisation, ['name' => 'Renamed', 'parent' => 'old-parent']));
 		$this->assertSame('old-parent', $organisation->getParent());
 	}
 

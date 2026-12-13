@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\HandoffQueueDrainListener;
-use OCA\OpenRegister\Service\Handoff\HandoffService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 use OCP\App\Events\AppEnableEvent;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +52,7 @@ class HandoffQueueDrainListenerGoldenTest extends TestCase {
 	private array $trace = [];
 
 	private function act(Event $event, mixed $summary): array {
-		$service = $this->createMock(HandoffService::class);
+		$service = $this->createMock(ParkedHandoffDrainInterface::class);
 		$service->method('drainParked')->willReturnCallback(
 			function (...$args) use ($summary): array {
 				$this->trace[] = ['drainParked', $args];

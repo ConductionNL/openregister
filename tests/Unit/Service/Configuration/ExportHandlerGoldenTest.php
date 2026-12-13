@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -60,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
 class ExportHandlerGoldenTest extends TestCase {
 
@@ -335,10 +337,12 @@ class ExportHandlerGoldenTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objectMapper,
-			configurationMapper: $configurationMapper,
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objectMapper,
+				configurations: $configurationMapper
+			),
 			mappingMapper: $mappingMapper,
 			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
 			logger: $logger

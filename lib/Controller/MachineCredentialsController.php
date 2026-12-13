@@ -31,10 +31,14 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Service\Authorization\ServiceAccountRequest;
 use OCA\OpenRegister\Service\Rbac\AuditEntryRecorder;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenRef;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
+use OCA\OpenRegister\Service\Rbac\TokenGrantWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -76,7 +80,7 @@ class MachineCredentialsController extends Controller {
 	 *
 	 * @param IRequest                   $request     The request.
 	 * @param IUserSession               $userSession The calling administrator.
-	 * @param MachineCredentialsServices $services    Accounts, passwords, grants, validator and audit.
+	 * @param MachineCredentialsServices $services    Accounts, passwords, grants and platform.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -102,25 +106,51 @@ class MachineCredentialsController extends Controller {
 			return self::refusal(status: Http::STATUS_FORBIDDEN, message: 'Only an administrator manages machine credentials');
 		}
 
-		$tokensByUser = [];
-		foreach ($this->services->grants->all() as $entry) {
-			$tokensByUser[$entry['uid']][] = $entry['tokenId'];
-		}
-
-		$results = [];
+		$tokensByUser = $this->tokenIdsByUser();
+		$results      = [];
 		foreach ($this->services->accounts->serviceAccounts() as $uid) {
-			$account = $this->services->accounts->describe(uid: $uid);
-			if ($account === []) {
-				continue;
+			$account = $this->listedAccount(uid: $uid, tokenIds: ($tokensByUser[$uid] ?? []));
+			if ($account !== null) {
+				$results[] = $account;
 			}
-
-			$account['enabled'] = ($this->services->users->get($uid)?->isEnabled() ?? false);
-			$account['tokens']  = $this->tokensOf(uid: $uid, tokenIds: ($tokensByUser[$uid] ?? []));
-			$results[]          = $account;
 		}
 
 		return new JSONResponse(data: ['results' => $results]);
 	}//end index()
+
+	/**
+	 * The ids of every stored token grant, per user.
+	 *
+	 * @return array<string, list<string>>
+	 */
+	private function tokenIdsByUser(): array {
+		$tokensByUser = [];
+		foreach ($this->services->grants->store->all() as $entry) {
+			$tokensByUser[$entry['uid']][] = $entry['tokenId'];
+		}
+
+		return $tokensByUser;
+	}//end tokenIdsByUser()
+
+	/**
+	 * One service account as the list shows it: its description, whether it is enabled, and its tokens.
+	 *
+	 * @param string       $uid      The service account
+	 * @param list<string> $tokenIds The ids of its stored token grants
+	 *
+	 * @return array<string, mixed>|null Null when the account is no longer described
+	 */
+	private function listedAccount(string $uid, array $tokenIds): ?array {
+		$account = $this->services->accounts->describe(uid: $uid);
+		if ($account === []) {
+			return null;
+		}
+
+		$account['enabled'] = ($this->services->platform->users->get($uid)?->isEnabled() ?? false);
+		$account['tokens']  = $this->tokensOf(uid: $uid, tokenIds: $tokenIds);
+
+		return $account;
+	}//end listedAccount()
 
 	/**
 	 * Provision a service account and issue its token.
@@ -144,45 +174,80 @@ class MachineCredentialsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: 'A machine credential needs a grant');
 		}
 
-		$now     = new DateTimeImmutable();
-		$refusal = $this->services->validator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->catalogue->verbs(), now: $now)
+		return $this->createFor(
+			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->services->grants->catalogue->verbs(), now: new DateTimeImmutable())
 		);
+	}//end create()
+
+	/**
+	 * Validate the grant, provision the service account and issue its credential.
+	 *
+	 * @param TokenGrantIssue $issue The grant being issued, with the issuer's verbs and the moment of issue
+	 *
+	 * @return JSONResponse 201 with the credential, or 422 when the grant or the account is refused
+	 */
+	private function createFor(TokenGrantIssue $issue): JSONResponse {
+		$refusal = $this->services->grants->validator->refusalFor(issue: $issue);
 		if ($refusal !== null) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
 		}
 
-		$admin = (string)$this->userSession->getUser()?->getUID();
 		try {
-			$account = $this->services->accounts->provision(request: $this->accountRequest(), createdBy: $admin);
+			$account = $this->services->accounts->provision(request: $this->accountRequest(), createdBy: $this->currentUid());
 		} catch (InvalidArgumentException $invalid) {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $invalid->getMessage());
 		}
 
-		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
-		$this->services->grants->write(
-			uid: $account['uid'],
-			tokenId: $issued['tokenId'],
-			grant: $grant,
-			actor: $admin,
-			now: $now,
-			label: $account['name']
-		);
+		return $this->issueTo(account: $account, issue: $issue);
+	}//end createFor()
+
+	/**
+	 * Issue the credential of a provisioned account, audit it and answer it once.
+	 *
+	 * @param array<string, mixed> $account The provisioned service account
+	 * @param TokenGrantIssue      $issue   The validated grant being issued
+	 *
+	 * @return JSONResponse 201 with the account, the token and its grant
+	 */
+	private function issueTo(array $account, TokenGrantIssue $issue): JSONResponse {
+		$issued = $this->storeToken(account: $account, issue: $issue);
 		$this->audit(
 			action: self::ACTION_ISSUED,
-			changed: ['account' => $account['uid'], 'ownerGroup' => $account['ownerGroup'], 'tokenId' => $issued['tokenId'], 'grant' => $grant]
+			changed: ['account' => $account['uid'], 'ownerGroup' => $account['ownerGroup'], 'tokenId' => $issued['tokenId'], 'grant' => $issue->grant]
 		);
 
 		return new JSONResponse(
-			data: [
-				'account' => $account,
-				'tokenId' => $issued['tokenId'],
-				'token'   => $issued['token'],
-				'grant'   => $grant,
-			],
+			data: ['account' => $account, 'tokenId' => $issued['tokenId'], 'token' => $issued['token'], 'grant' => $issue->grant],
 			statusCode: Http::STATUS_CREATED
 		);
-	}//end create()
+	}//end issueTo()
+
+	/**
+	 * Issue the account's app password and keep the grant on the issued token.
+	 *
+	 * @param array<string, mixed> $account The provisioned service account
+	 * @param TokenGrantIssue      $issue   The validated grant being issued
+	 *
+	 * @return array{tokenId: string, token: string} The issued token
+	 */
+	private function storeToken(array $account, TokenGrantIssue $issue): array {
+		$issued = $this->services->passwords->issue(uid: $account['uid'], name: 'OpenRegister machine credential');
+		$this->services->grants->store->write(
+			token: new PersonalTokenRef(uid: $account['uid'], tokenId: $issued['tokenId']),
+			issue: new TokenGrantWrite(grant: $issue->grant, actor: $this->currentUid(), now: $issue->now, label: $account['name'])
+		);
+
+		return $issued;
+	}//end storeToken()
+
+	/**
+	 * The signed-in user's id, or an empty string when nobody is signed in.
+	 *
+	 * @return string
+	 */
+	private function currentUid(): string {
+		return (string)$this->userSession->getUser()?->getUID();
+	}//end currentUid()
 
 	/**
 	 * Revoke a service account's credentials with immediate effect.
@@ -209,17 +274,27 @@ class MachineCredentialsController extends Controller {
 		}
 
 		$this->services->passwords->revokeAll(uid: $id);
-		foreach ($this->services->grants->all() as $entry) {
-			if ($entry['uid'] === $id) {
-				$this->services->grants->remove(uid: $id, tokenId: $entry['tokenId']);
-			}
-		}
-
-		$this->services->users->get($id)?->setEnabled(false);
+		$this->removeGrantsOf(uid: $id);
+		$this->services->platform->users->get($id)?->setEnabled(false);
 		$this->audit(action: self::ACTION_REVOKED, changed: ['account' => $id]);
 
 		return new JSONResponse(data: ['id' => $id, 'revoked' => true]);
 	}//end destroy()
+
+	/**
+	 * Remove every stored token grant of one user.
+	 *
+	 * @param string $uid The user whose grants go
+	 *
+	 * @return void
+	 */
+	private function removeGrantsOf(string $uid): void {
+		foreach ($this->services->grants->store->all() as $entry) {
+			if ($entry['uid'] === $uid) {
+				$this->services->grants->store->remove(uid: $uid, tokenId: $entry['tokenId']);
+			}
+		}
+	}//end removeGrantsOf()
 
 	/**
 	 * The tokens of one account, with grant, expiry and last use.
@@ -232,28 +307,54 @@ class MachineCredentialsController extends Controller {
 	private function tokensOf(string $uid, array $tokenIds): array {
 		$tokens = [];
 		foreach ($tokenIds as $tokenId) {
-			$record = $this->services->grants->read(uid: $uid, tokenId: $tokenId);
-			if ($record === null) {
-				continue;
+			$token = $this->tokenOf(uid: $uid, tokenId: $tokenId);
+			if ($token !== null) {
+				$tokens[] = $token;
 			}
-
-			$grant     = $record['grant'] ?? null;
-			$expiresAt = null;
-			if (is_array($grant) === true) {
-				$expiresAt = ($grant['expiresAt'] ?? null);
-			}
-
-			$tokens[] = [
-				'tokenId'   => $tokenId,
-				'label'     => ($record['label'] ?? null),
-				'grant'     => $grant,
-				'expiresAt' => $expiresAt,
-				'lastUsed'  => $this->services->passwords->lastUsed(tokenId: $tokenId),
-			];
 		}
 
 		return $tokens;
 	}//end tokensOf()
+
+	/**
+	 * One token as the list shows it, or null when no grant is stored for it.
+	 *
+	 * @param string $uid     The service account
+	 * @param string $tokenId The token
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function tokenOf(string $uid, string $tokenId): ?array {
+		$record = $this->services->grants->store->read(uid: $uid, tokenId: $tokenId);
+		if ($record === null) {
+			return null;
+		}
+
+		$grant = $record['grant'] ?? null;
+
+		return [
+			'tokenId'   => $tokenId,
+			'label'     => ($record['label'] ?? null),
+			'grant'     => $grant,
+			'expiresAt' => self::expiryOf(grant: $grant),
+			'lastUsed'  => $this->services->passwords->lastUsed(tokenId: $tokenId),
+		];
+	}//end tokenOf()
+
+	/**
+	 * The expiry a stored grant names, or null when the grant is not readable.
+	 *
+	 * @param mixed $grant The stored grant
+	 *
+	 * @return mixed
+	 */
+	private static function expiryOf(mixed $grant): mixed {
+		if (is_array($grant) === false) {
+			return null;
+		}
+
+		return ($grant['expiresAt'] ?? null);
+	}//end expiryOf()
 
 	/**
 	 * The account details from the request.
@@ -261,23 +362,30 @@ class MachineCredentialsController extends Controller {
 	 * @return ServiceAccountRequest The name, owner group, contact and purpose.
 	 */
 	private function accountRequest(): ServiceAccountRequest {
-		$read = function (string $key): string {
-			$value = $this->request->getParam($key);
-			if (is_string($value) === false) {
-				return '';
-			}
-
-			return $value;
-		};
-
 		return new ServiceAccountRequest(
-			name: $read('name'),
-			ownerGroup: $read('ownerGroup'),
-			contactName: $read('contactName'),
-			contactEmail: $read('contactEmail'),
-			purpose: $read('purpose')
+			name: $this->textParam(key: 'name'),
+			ownerGroup: $this->textParam(key: 'ownerGroup'),
+			contactName: $this->textParam(key: 'contactName'),
+			contactEmail: $this->textParam(key: 'contactEmail'),
+			purpose: $this->textParam(key: 'purpose')
 		);
 	}//end accountRequest()
+
+	/**
+	 * A request parameter as text; anything that is not a string reads as empty.
+	 *
+	 * @param string $key The parameter name
+	 *
+	 * @return string
+	 */
+	private function textParam(string $key): string {
+		$value = $this->request->getParam($key);
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return $value;
+	}//end textParam()
 
 	/**
 	 * Whether the caller is an administrator.
@@ -287,7 +395,7 @@ class MachineCredentialsController extends Controller {
 	private function isAdministrator(): bool {
 		$uid = $this->userSession->getUser()?->getUID();
 
-		return $uid !== null && $this->services->groups->isAdmin($uid) === true;
+		return $uid !== null && $this->services->platform->groups->isAdmin($uid) === true;
 	}//end isAdministrator()
 
 	/**
@@ -299,25 +407,34 @@ class MachineCredentialsController extends Controller {
 	 * @return void
 	 */
 	private function audit(string $action, array $changed): void {
-		$user = $this->userSession->getUser();
-		$row  = new AuditEntry(
-			uuid: Uuid::v4()->toRfc4122(),
-			action: $action,
-			user: (string)$user?->getUID(),
-			userName: (string)$user?->getDisplayName(),
-			changed: $changed,
-			created: new DateTimeImmutable()
-		);
-
+		$row = $this->auditEntry(action: $action, changed: $changed);
 		try {
-			(new AuditEntryRecorder(trail: $this->services->trail, logger: $this->services->logger))->record(
+			(new AuditEntryRecorder(trail: $this->services->platform->trail, logger: $this->services->platform->logger))->record(
 				entries: [$row],
 				failure: '[MachineCredentialsController] Could not record a machine credential change; the change itself was made'
 			);
 		} catch (Throwable $unexpected) {
-			$this->services->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
+			$this->services->platform->logger->error(message: $unexpected->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end audit()
+
+	/**
+	 * The audit row of a machine credential change, by the signed-in user.
+	 *
+	 * @param string               $action  The audited action
+	 * @param array<string, mixed> $changed What changed
+	 *
+	 * @return AuditEntry
+	 */
+	private function auditEntry(string $action, array $changed): AuditEntry {
+		$user = $this->userSession->getUser();
+
+		return new AuditEntry(
+			uuid: Uuid::v4()->toRfc4122(),
+			change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+			actor: new AuditActor(user: (string)$user?->getUID(), userName: (string)$user?->getDisplayName()),
+		);
+	}//end auditEntry()
 
 	/**
 	 * A refusal response.

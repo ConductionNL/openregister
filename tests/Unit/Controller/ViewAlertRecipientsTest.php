@@ -66,6 +66,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
  * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewAlertRecipientsTest extends TestCase {
 
@@ -125,7 +126,8 @@ class ViewAlertRecipientsTest extends TestCase {
 				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
-				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groups), logger: $logger)
+				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groups), logger: $logger),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controllerAs()

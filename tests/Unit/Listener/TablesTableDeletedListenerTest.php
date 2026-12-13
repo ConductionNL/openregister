@@ -5,7 +5,7 @@
  *
  * Covers that a Tables `TableDeletedEvent` (represented here by a synthetic event
  * object, since the real Tables event class is absent under the CI runner) causes
- * the bound managed schema to be retired via {@see TablesSchemaSyncService}, and
+ * the bound managed schema to be retired via {@see TablesSchemaRetirementInterface}, and
  * that an event carrying no resolvable table id is a no-op.
  *
  * @category Tests
@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -44,7 +44,7 @@ class TablesTableDeletedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleRetiresSchema(): void {
-		$syncService = $this->createMock(TablesSchemaSyncService::class);
+		$syncService = $this->createMock(TablesSchemaRetirementInterface::class);
 		$syncService->expects($this->once())->method('retireByTableId')->with(5)->willReturn(true);
 
 		$listener = new TablesTableDeletedListener($syncService, new NullLogger());
@@ -57,7 +57,7 @@ class TablesTableDeletedListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandleIgnoresUnresolvableEvent(): void {
-		$syncService = $this->createMock(TablesSchemaSyncService::class);
+		$syncService = $this->createMock(TablesSchemaRetirementInterface::class);
 		$syncService->expects($this->never())->method('retireByTableId');
 
 		$listener = new TablesTableDeletedListener($syncService, new NullLogger());

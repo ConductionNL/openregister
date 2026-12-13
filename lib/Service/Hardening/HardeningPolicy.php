@@ -132,9 +132,6 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 		'session.secondFactorEnforced' => [0, 'atLeast'],
 		'bruteForce.platformThrottlerEnabled' => [1, 'atLeast'],
 		'bruteForce.throttledSurfaces' => [6, 'atLeast'],
-		'login.rateLimit.attempts' => [5, 'atMost'],
-		'login.rateLimit.windowSeconds' => [900, 'atLeast'],
-		'login.lockoutSeconds' => [3600, 'atLeast'],
 		'upload.ceilingBytes' => [1073741824, 'atMost'],
 	];
 

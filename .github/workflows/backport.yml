@@ -17,5 +17,6 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-    uses: ConductionNL/.github/.github/workflows/backport.yml@main
-    secrets: inherit
+    uses: ConductionNL/.github/.github/workflows/backport.yml@99340c318acfb51e8d3ec31a2eb1ce571fbac9cf # main 2026-12-11
+    secrets:
+      FLEET_DISPATCH_TOKEN: ${{ secrets.FLEET_DISPATCH_TOKEN }}

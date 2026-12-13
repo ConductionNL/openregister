@@ -43,6 +43,7 @@ use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Import\RefusedRowNumbers;
 use OCA\OpenRegister\Service\Import\BundleObjectRouting;
 use OCA\OpenRegister\Service\Import\CsvControlBytes;
 use OCA\OpenRegister\Service\Import\DryRunBatch;
@@ -106,6 +107,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class ImportService implements ObjectImporterInterface {
+
+	/**
+	 * The summary of a sheet before any row is read.
+	 *
+	 * @var array{found: int, created: array, updated: array, unchanged: array, errors: array}
+	 */
+	private const EMPTY_SHEET_SUMMARY = [
+		'found' => 0,
+		'created' => [],
+		'updated' => [],
+		'unchanged' => [],
+		'errors' => [],
+	];
 
 	/**
 	 * Cache for schema properties during import operations
@@ -175,39 +189,62 @@ class ImportService implements ObjectImporterInterface {
 	 */
 	public function softDeleteByImportJobId(string $importJobId): array {
 		$objectUuids = $this->stores->auditTrailMapper->objectUuidsOfImportJob(importJobId: $importJobId, action: 'create');
-		$report      = [
+
+		return [
 			'importJobId' => $importJobId,
 			'candidates' => count($objectUuids),
-			'softDeleted' => [],
-			'errors' => [],
-		];
+		] + $this->rollbackOutcomes(importJobId: $importJobId, objectUuids: $objectUuids);
+	}//end softDeleteByImportJobId()
 
+	/**
+	 * Soft-delete each object an import job created and say how each went.
+	 *
+	 * @param string                  $importJobId The import job UUID.
+	 * @param array<int, string|null> $objectUuids The objects the job created; empty entries are skipped.
+	 *
+	 * @return array{softDeleted: list<string>, errors: list<array{uuid: string, error: string}>}
+	 */
+	private function rollbackOutcomes(string $importJobId, array $objectUuids): array {
+		$outcomes = ['softDeleted' => [], 'errors' => []];
 		foreach ($objectUuids as $objectUuid) {
 			if ($objectUuid === null || $objectUuid === '') {
 				continue;
 			}
 
-			try {
-				$this->stores->objectService->deleteObject(deletion: new ObjectDeletion(uuid: $objectUuid));
-				$report['softDeleted'][] = $objectUuid;
-			} catch (\Throwable $e) {
-				$report['errors'][] = [
-					'uuid' => $objectUuid,
-					'error' => $e->getMessage(),
-				];
-				$this->runtime->logger->warning(
-					message: '[ImportService] Failed to soft-delete object during import rollback',
-					context: [
-						'importJobId' => $importJobId,
-						'objectUuid' => $objectUuid,
-						'error' => $e->getMessage(),
-					]
-				);
+			$error = $this->softDeleteImported(importJobId: $importJobId, objectUuid: $objectUuid);
+			if ($error === null) {
+				$outcomes['softDeleted'][] = $objectUuid;
+				continue;
 			}
-		}//end foreach
 
-		return $report;
-	}//end softDeleteByImportJobId()
+			$outcomes['errors'][] = $error;
+		}
+
+		return $outcomes;
+	}//end rollbackOutcomes()
+
+	/**
+	 * Soft-delete one object an import created, logging a failure instead of throwing.
+	 *
+	 * @param string $importJobId The import job being rolled back.
+	 * @param string $objectUuid  The object to soft-delete.
+	 *
+	 * @return array{uuid: string, error: string}|null Null when deleted, else the rollback error entry.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#import-must-support-rollback-on-critical-failure
+	 */
+	private function softDeleteImported(string $importJobId, string $objectUuid): ?array {
+		try {
+			$this->stores->objectService->deleteObject(deletion: new ObjectDeletion(uuid: $objectUuid));
+			return null;
+		} catch (\Throwable $e) {
+			$this->runtime->logger->warning(
+				message: '[ImportService] Failed to soft-delete object during import rollback',
+				context: ['importJobId' => $importJobId, 'objectUuid' => $objectUuid, 'error' => $e->getMessage()]
+			);
+			return ['uuid' => $objectUuid, 'error' => $e->getMessage()];
+		}
+	}//end softDeleteImported()
 
 	/**
 	 * Check if the given user is in the admin group
@@ -448,33 +485,68 @@ class ImportService implements ObjectImporterInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importCsvFile(string $filePath, array $import): array {
-		$reader = new Csv();
-		$reader->setReadDataOnly(true);
-		$reader->setDelimiter(',');
-		$reader->setEnclosure('"');
+		$sheet = $this->loadCsvSheet(filePath: $filePath);
+		$sheetSummary = $this->processCsvSheet(sheet: $sheet, import: $import);
+		$sheetSummary['schema'] = self::schemaSummary(schema: $import['schema']);
 
-		// Control bytes make the reader refuse the whole file; read a cleaned copy instead (#2725).
+		return [$sheet->getTitle() => $sheetSummary];
+	}//end importCsvFile()
+
+	/**
+	 * The active sheet of a CSV file, read from a copy without control bytes when it has any.
+	 *
+	 * Control bytes make the reader refuse the whole file; a cleaned copy is read instead (#2725).
+	 *
+	 * @param string $filePath The path to the CSV file.
+	 *
+	 * @return Worksheet The sheet.
+	 */
+	private function loadCsvSheet(string $filePath): Worksheet {
 		$clean = CsvControlBytes::cleanCopy(filePath: $filePath);
 		try {
-			$sheet = $reader->load($clean['path'] ?? $filePath)->getActiveSheet();
+			$sheet = self::csvReader()->load($clean['path'] ?? $filePath)->getActiveSheet();
 		} finally {
 			if ($clean !== null) {
 				unlink($clean['path']);
 			}
 		}
 
-		if ($clean !== null) {
-			$this->runtime->logger->info(
-				message: '[ImportService] Removed control bytes from the CSV file before import',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'removed' => $clean['removed']]
-			);
+		$this->logRemovedControlBytes(clean: $clean);
+
+		return $sheet;
+	}//end loadCsvSheet()
+
+	/**
+	 * Log that control bytes were removed, when a cleaned copy was read.
+	 *
+	 * @param array{path: string, removed: int}|null $clean The cleaned copy, null when the file was clean.
+	 *
+	 * @return void
+	 */
+	private function logRemovedControlBytes(?array $clean): void {
+		if ($clean === null) {
+			return;
 		}
 
-		$sheetSummary = $this->processCsvSheet(sheet: $sheet, import: $import);
-		$sheetSummary['schema'] = self::schemaSummary(schema: $import['schema']);
+		$this->runtime->logger->info(
+			message: '[ImportService] Removed control bytes from the CSV file before import',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'removed' => $clean['removed']]
+		);
+	}//end logRemovedControlBytes()
 
-		return [$sheet->getTitle() => $sheetSummary];
-	}//end importCsvFile()
+	/**
+	 * A data-only CSV reader for comma-separated, double-quoted files.
+	 *
+	 * @return Csv The reader.
+	 */
+	private static function csvReader(): Csv {
+		$reader = new Csv();
+		$reader->setReadDataOnly(true);
+		$reader->setDelimiter(',');
+		$reader->setEnclosure('"');
+
+		return $reader;
+	}//end csvReader()
 
 	/**
 	 * Import objects of a single schema from a JSON document
@@ -759,31 +831,56 @@ class ImportService implements ObjectImporterInterface {
 	 * @return list<string> The distinct slugs.
 	 */
 	private static function bundleSchemaSlugs(array $decoded): array {
-		$slugs = [];
-		foreach (($decoded['components']['schemas'] ?? []) as $key => $schema) {
+		$candidates = array_merge(
+			self::schemaEntrySlugs(schemas: ($decoded['components']['schemas'] ?? [])),
+			self::objectSchemaSlugs(objects: ($decoded['components']['objects'] ?? []))
+		);
+		$slugs      = array_filter(
+			$candidates,
+			static fn (mixed $candidate): bool => is_string($candidate) === true && $candidate !== ''
+		);
+
+		return array_values(array_unique($slugs));
+	}//end bundleSchemaSlugs()
+
+	/**
+	 * The slug each schema entry of a bundle names: its `slug`, else its key.
+	 *
+	 * @param iterable<mixed> $schemas The bundle's `components.schemas`.
+	 *
+	 * @return list<mixed> One candidate per entry, not yet checked to be a non-empty string.
+	 */
+	private static function schemaEntrySlugs(iterable $schemas): array {
+		$candidates = [];
+		foreach ($schemas as $key => $schema) {
 			$slug = $key;
 			if (is_array($schema) === true && isset($schema['slug']) === true) {
 				$slug = $schema['slug'];
 			}
 
-			if (is_string($slug) === true && $slug !== '') {
-				$slugs[$slug] = true;
-			}
+			$candidates[] = $slug;
 		}
 
-		foreach (($decoded['components']['objects'] ?? []) as $object) {
-			$named = null;
+		return $candidates;
+	}//end schemaEntrySlugs()
+
+	/**
+	 * The schema each bundled object names in its `@self.schema`.
+	 *
+	 * @param iterable<mixed> $objects The bundle's `components.objects`.
+	 *
+	 * @return list<mixed> One candidate per object, not yet checked to be a non-empty string.
+	 */
+	private static function objectSchemaSlugs(iterable $objects): array {
+		$candidates = [];
+		foreach ($objects as $object) {
 			if (is_array($object) === true) {
-				$named = ($object['@self']['schema'] ?? null);
-			}
-
-			if (is_string($named) === true && $named !== '') {
-				$slugs[$named] = true;
+				$candidates[] = ($object['@self']['schema'] ?? null);
 			}
 		}
 
-		return array_keys($slugs);
-	}//end bundleSchemaSlugs()
+		return $candidates;
+	}//end objectSchemaSlugs()
 
 	/**
 	 * Whether a decoded JSON document is a register bundle: an object (not a
@@ -1031,59 +1128,66 @@ class ImportService implements ObjectImporterInterface {
 
 		foreach ($spreadsheet->getWorksheetIterator() as $worksheet) {
 			$schemaSlug = $worksheet->getTitle();
-
 			// Initialize sheet summary even if no schema found.
-			$summary[$schemaSlug] = [
-				'found' => 0,
-				'created' => [],
-				'updated' => [],
-				// TODO: Renamed from 'skipped' - more descriptive (objects skipped because content was unchanged).
-				'errors' => [],
-				'schema' => null,
-				'debug' => [
-					'headers' => [],
-					'schemaProperties' => [],
-					'processableHeaders' => [],
-				],
-			];
+			$summary[$schemaSlug] = self::emptySheetSummary();
 
-			// Skip sheets that don't correspond to a valid schema.
-			// Note: getSchemaBySlug() returns Schema (non-nullable) or throws exception.
+			// Skip sheets that don't correspond to a valid schema: getSchemaBySlug() throws for those.
 			try {
 				$schema = $this->getSchemaBySlug(slug: $schemaSlug, register: $register);
-				// Schema is guaranteed to be non-null if we reach here (exception thrown otherwise).
-				// Add schema information to the summary.
-				$summary[$schemaSlug]['schema'] = self::schemaSummary(schema: $schema);
 			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				$summary[$schemaSlug]['errors'][] = [
-					'sheet' => $schemaSlug,
-					'register' => [
-						'id' => $register->getId(),
-						'name' => $register->getTitle(),
-					],
-					'schema' => null,
-					'error' => 'No matching schema found for sheet: ' . $schemaSlug,
-					'type' => 'SchemaNotFoundException',
-				];
+				$summary[$schemaSlug]['errors'][] = self::missingSchemaError(schemaSlug: $schemaSlug, register: $register);
 				continue;
-			}//end try
+			}
 
-			// Update debug information with schema properties.
-			$schemaProperties = $schema->getProperties();
-			$propertyKeys = array_keys($schemaProperties);
-			$summary[$schemaSlug]['debug']['schemaProperties'] = $propertyKeys;
+			$summary[$schemaSlug]['schema'] = self::schemaSummary(schema: $schema);
+			$summary[$schemaSlug]['debug']['schemaProperties'] = array_keys($schema->getProperties());
 
-			// Set the worksheet as active and process using batch saving for better performance.
+			// Set the worksheet as active and process using batch saving; the merge keeps the debug info.
 			$spreadsheet->setActiveSheetIndex($spreadsheet->getIndex($worksheet));
 			$import['schema'] = $schema;
-			$sheetSummary = $this->processSpreadsheetBatch(spreadsheet: $spreadsheet, import: $import);
-
-			// Merge the sheet summary with the existing summary (preserve debug info).
-			$summary[$schemaSlug] = array_merge($summary[$schemaSlug], $sheetSummary);
+			$summary[$schemaSlug] = array_merge($summary[$schemaSlug], $this->processSpreadsheetBatch(spreadsheet: $spreadsheet, import: $import));
 		}//end foreach
 
 		return $summary;
 	}//end processMultiSchemaSpreadsheetAsync()
+
+	/**
+	 * The summary a sheet of a multi-schema spreadsheet starts with, before its schema is known.
+	 *
+	 * @return array<string, mixed> Nothing found, no schema, empty debug lists.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function emptySheetSummary(): array {
+		return [
+			'found' => 0,
+			'created' => [],
+			'updated' => [],
+			'errors' => [],
+			'schema' => null,
+			'debug' => ['headers' => [], 'schemaProperties' => [], 'processableHeaders' => []],
+		];
+	}//end emptySheetSummary()
+
+	/**
+	 * The error entry for a sheet whose title names no schema in the register.
+	 *
+	 * @param string   $schemaSlug The sheet title, read as a schema slug.
+	 * @param Register $register   The register the import targets.
+	 *
+	 * @return array<string, mixed> The SchemaNotFoundException error.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function missingSchemaError(string $schemaSlug, Register $register): array {
+		return [
+			'sheet' => $schemaSlug,
+			'register' => ['id' => $register->getId(), 'name' => $register->getTitle()],
+			'schema' => null,
+			'error' => 'No matching schema found for sheet: ' . $schemaSlug,
+			'type' => 'SchemaNotFoundException',
+		];
+	}//end missingSchemaError()
 
 	/**
 	 * Process spreadsheet with single schema using batch saving for better performance
@@ -1191,37 +1295,43 @@ class ImportService implements ObjectImporterInterface {
 	 */
 	private function processSpreadsheetBatch(Spreadsheet $spreadsheet, array $import): array {
 		$sheet = $spreadsheet->getActiveSheet();
-		$summary = [
-			'found' => 0,
-			'created' => [],
-			'updated' => [],
-			'unchanged' => [],
-			'errors' => [],
-		];
-
 		$mapped = new MappedSheet(sheet: $sheet, columnMapping: $this->buildColumnMapping(sheet: $sheet));
 		$sheetError = $this->spreadsheetSheetError(sheet: $sheet, columnMapping: $mapped->columnMapping);
 		if ($sheetError !== null) {
+			$summary = self::EMPTY_SHEET_SUMMARY;
 			$summary['errors'][] = ['sheet' => $sheet->getTitle(), 'row' => 1, 'object' => [], 'error' => $sheetError];
 			return $summary;
 		}
 
-		// Row errors are not suppressed: they bubble up.
+		return $this->batchSheetRows(mapped: $mapped, import: $import);
+	}//end processSpreadsheetBatch()
+
+	/**
+	 * Map every row of a sheet whose columns are usable and bulk-save the objects.
+	 *
+	 * Row errors are not suppressed: they bubble up. Nothing is saved without both a register and a schema.
+	 *
+	 * @param MappedSheet $mapped The sheet with its column mapping.
+	 * @param array       $import The register, schema, current user and save flags.
+	 *
+	 * @return array Batch processing results.
+	 */
+	private function batchSheetRows(MappedSheet $mapped, array $import): array {
+		$summary = self::EMPTY_SHEET_SUMMARY;
 		$allObjects = $this->spreadsheetRowObjects(
 			sheet: $mapped,
 			target: new ImportTarget(register: $import['register'], schema: $import['schema'], currentUser: $import['currentUser'])
 		);
 		$summary['found'] = count($allObjects);
-
-		if (empty($allObjects) === false && $import['register'] !== null && $import['schema'] !== null) {
-			$summary = $this->saveImportedObjects(
-				objects: $allObjects,
-				import: $import + ['summary' => $summary, 'sheetTitle' => $sheet->getTitle()]
-			);
+		if (empty($allObjects) === true || $import['register'] === null || $import['schema'] === null) {
+			return $summary;
 		}
 
-		return $summary;
-	}//end processSpreadsheetBatch()
+		return $this->saveImportedObjects(
+			objects: array_values($allObjects),
+			import: $import + ['summary' => $summary, 'sheetTitle' => $mapped->sheet->getTitle(), 'rows' => array_keys($allObjects)]
+		);
+	}//end batchSheetRows()
 
 	/**
 	 * Why a sheet has nothing to import: no usable headers, or no rows below them.
@@ -1249,7 +1359,7 @@ class ImportService implements ObjectImporterInterface {
 	 * @param MappedSheet  $sheet  The sheet and its column mapping
 	 * @param ImportTarget $target The register, schema and importing user
 	 *
-	 * @return list<array> The parsed objects
+	 * @return array<int, array> The parsed objects, keyed by their sheet row
 	 */
 	private function spreadsheetRowObjects(MappedSheet $sheet, ImportTarget $target): array {
 		$objects = [];
@@ -1260,7 +1370,7 @@ class ImportService implements ObjectImporterInterface {
 				continue;
 			}
 
-			$objects[] = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
+			$objects[$row] = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
 		}
 
 		return $objects;
@@ -1287,30 +1397,57 @@ class ImportService implements ObjectImporterInterface {
 			throw new InvalidArgumentException('CSV import requires a register');
 		}
 
-		$summary = [
-			'found' => 0,
-			'created' => [],
-			'updated' => [],
-			'unchanged' => [],
-			'errors' => [],
-		];
+		$summary = ['found' => 0, 'created' => [], 'updated' => [], 'unchanged' => [], 'errors' => []];
 		$startTime = microtime(true);
 
 		$mapped = new MappedSheet(sheet: $sheet, columnMapping: $this->buildColumnMapping(sheet: $sheet));
-		if (empty($mapped->columnMapping) === true) {
-			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => 'No valid headers found in CSV file'];
-			return $summary;
-		}
-
-		if ($sheet->getHighestRow() <= 1) {
-			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => 'No data rows found in CSV file'];
+		$refusal = self::csvSheetRefusal(mapped: $mapped);
+		if ($refusal !== null) {
+			$summary['errors'][] = ['row' => 1, 'object' => [], 'error' => $refusal];
 			return $summary;
 		}
 
 		$parsed = $this->parseCsvRows(sheet: $mapped, parse: $import);
 		$summary['errors'] = $parsed['errors'];
 		$summary['found'] = count($parsed['objects']);
+		return $this->csvSheetOutcome(parsed: $parsed, import: $import + ['summary' => $summary, 'startTime' => $startTime]);
+	}//end processCsvSheet()
 
+	/**
+	 * Why a CSV sheet cannot be imported at all: no header maps to a property, or no row under the header.
+	 *
+	 * @param MappedSheet $mapped The sheet with its column mapping.
+	 *
+	 * @return string|null The error message, or null when the sheet has rows to import.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function csvSheetRefusal(MappedSheet $mapped): ?string {
+		if (empty($mapped->columnMapping) === true) {
+			return 'No valid headers found in CSV file';
+		}
+
+		if ($mapped->sheet->getHighestRow() <= 1) {
+			return 'No data rows found in CSV file';
+		}
+
+		return null;
+	}//end csvSheetRefusal()
+
+	/**
+	 * Validate (dry run) or save the parsed rows of a CSV sheet and add the timing.
+	 *
+	 * @param array{objects: array, errors: array, rows: array} $parsed The parsed rows.
+	 * @param array                                             $import The import options, with `summary` and `startTime`.
+	 *
+	 * @return array The sheet summary.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/migration-mapping-packs/spec.md
+	 */
+	private function csvSheetOutcome(array $parsed, array $import): array {
+		$summary   = $import['summary'];
+		$startTime = $import['startTime'];
 		// Dry-run: map + validate every row, save NOTHING, so an operator can see
 		// exactly what would happen before committing to a real import.
 		// ValidateObject::validateObject() only issues read-only lookups, and no
@@ -1323,12 +1460,12 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		if (empty($parsed['objects']) === false) {
-			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: $import + ['summary' => $summary]);
+			$summary = $this->saveCsvObjects(objects: $parsed['objects'], import: ['rows' => $parsed['rows']] + $import);
 		}
 
 		$summary['performance'] = $this->importPerformance(summary: $summary, startTime: $startTime);
 		return $summary;
-	}//end processCsvSheet()
+	}//end csvSheetOutcome()
 
 	/**
 	 * Parse every data row of a CSV sheet into an object, through the migration pack when one is given.
@@ -1441,7 +1578,9 @@ class ImportService implements ObjectImporterInterface {
 	 * when `$import['sheetTitle']` is set.
 	 *
 	 * @param list<array> $objects The parsed objects
-	 * @param array       $import  The import options with the summary so far and the sheetTitle (null for CSV)
+	 * @param array       $import  The import options with the summary so far, the sheetTitle (null for CSV)
+	 *                             and, when known, `rows`: the spreadsheet row of each object, so a
+	 *                             refused object's error names its row
 	 *
 	 * @return array The summary with created, updated, unchanged and validation errors
 	 */
@@ -1450,12 +1589,52 @@ class ImportService implements ObjectImporterInterface {
 
 		$saveResult = $this->bulkSaveWithNotifyPush(objects: $objects, import: $import);
 		$summary = $this->withSaveOutcome(summary: $import['summary'], saveResult: $saveResult);
+		$rowNumbers = new RefusedRowNumbers(objects: $objects, rows: ($import['rows'] ?? []));
 		foreach (($saveResult['invalid'] ?? []) as $invalidItem) {
-			$summary['errors'][] = $this->validationError(invalidItem: $invalidItem, sheetTitle: $import['sheetTitle']);
+			$error = $this->validationError(invalidItem: $invalidItem, sheetTitle: $import['sheetTitle']);
+			$summary['errors'][] = self::rowNumbered(error: $error, row: self::refusedRow(rows: $rowNumbers, invalidItem: $invalidItem));
 		}
 
 		return $summary;
 	}//end saveImportedObjects()
+
+	/**
+	 * The spreadsheet row of an object the bulk save refused, when it can be told.
+	 *
+	 * @param RefusedRowNumbers $rows        The row of each saved object.
+	 * @param mixed             $invalidItem The rejected item from the save result.
+	 *
+	 * @return int|null The row; null when the refused object is not an array or its row is unknown.
+	 */
+	private static function refusedRow(RefusedRowNumbers $rows, mixed $invalidItem): ?int {
+		$refused = $invalidItem['object'] ?? $invalidItem;
+		if (is_array($refused) === false) {
+			return null;
+		}
+
+		$index = $invalidItem['index'] ?? null;
+		if (is_int($index) === false) {
+			$index = null;
+		}
+
+		return $rows->rowOf(refused: $refused, index: $index);
+	}//end refusedRow()
+
+	/**
+	 * An error with its row first, when the row is known.
+	 *
+	 * @param array<string, mixed> $error The error.
+	 * @param int|null             $row   The row, null when unknown.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowNumbered(array $error, ?int $row): array {
+		if ($row === null) {
+			return $error;
+		}
+
+		return ['row' => $row] + $error;
+	}//end rowNumbered()
 
 	/**
 	 * One summary error for an object the bulk save rejected, with the sheet title first when there is one.
@@ -1498,32 +1677,57 @@ class ImportService implements ObjectImporterInterface {
 		$this->runtime->pushBatch->setBatchMode(true);
 		$saveResult = null;
 		try {
-			$saveResult = $this->stores->objectService->saveObjects(
-				objects: $objects,
-				options: new BulkSaveOptions(
-					defaults: new BulkBatchDefaults(register: $import['register'], schema: $import['schema']),
-					validation: $import['validation'],
-					events: $import['events']
-				),
-				_rbac: $import['_rbac'],
-				_multitenancy: $import['_multitenancy']
-			);
+			$saveResult = $this->bulkSave(objects: $objects, import: $import);
 		} finally {
-			// Null result = save threw; partial saves may have landed, so hint conservatively.
-			$collectionChanged = $saveResult === null
-				|| empty($saveResult['saved'] ?? []) === false
-				|| empty($saveResult['updated'] ?? []) === false;
-			if ($collectionChanged === true) {
-				$this->queueNotifyPushCollectionHint(table: new RegisterSchema(register: $import['register'], schema: $import['schema']));
-			}
-
-			// Flush BEFORE disabling batch mode — setBatchMode(false) clears the accumulator.
-			$this->flushNotifyPushBatch();
-			$this->runtime->pushBatch->setBatchMode(false);
-		}//end try
+			$this->endNotifyPushBatch(saveResult: $saveResult, import: $import);
+		}
 
 		return $saveResult;
 	}//end bulkSaveWithNotifyPush()
+
+	/**
+	 * Bulk-save objects into the import's register and schema with its save flags.
+	 *
+	 * @param list<array> $objects The objects to save
+	 * @param array       $import  The register, schema and save flags
+	 *
+	 * @return array The saveObjects() result: saved, updated, unchanged and invalid
+	 */
+	private function bulkSave(array $objects, array $import): array {
+		return $this->stores->objectService->saveObjects(
+			objects: $objects,
+			options: new BulkSaveOptions(
+				defaults: new BulkBatchDefaults(register: $import['register'], schema: $import['schema']),
+				validation: $import['validation'],
+				events: $import['events']
+			),
+			_rbac: $import['_rbac'],
+			_multitenancy: $import['_multitenancy']
+		);
+	}//end bulkSave()
+
+	/**
+	 * Queue the collection hint when the save may have changed the collection, flush, and leave batch mode.
+	 *
+	 * A null result means the save threw; partial saves may have landed, so the hint is queued conservatively.
+	 *
+	 * @param array|null $saveResult The saveObjects() result, null when the save threw
+	 * @param array      $import     The register and schema
+	 *
+	 * @return void
+	 */
+	private function endNotifyPushBatch(?array $saveResult, array $import): void {
+		$collectionChanged = $saveResult === null
+			|| empty($saveResult['saved'] ?? []) === false
+			|| empty($saveResult['updated'] ?? []) === false;
+		if ($collectionChanged === true) {
+			$this->queueNotifyPushCollectionHint(table: new RegisterSchema(register: $import['register'], schema: $import['schema']));
+		}
+
+		// Flush BEFORE disabling batch mode — setBatchMode(false) clears the accumulator.
+		$this->flushNotifyPushBatch();
+		$this->runtime->pushBatch->setBatchMode(false);
+	}//end endNotifyPushBatch()
 
 	/**
 	 * Fill created, updated and unchanged from a bulk save result, with the deduplication efficiency.
@@ -1629,48 +1833,66 @@ class ImportService implements ObjectImporterInterface {
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
 	 */
 	private function buildDryRunSummary(array $summary, DryRunBatch $batch): array {
-		$summary['dryRun'] = true;
-		$summary['rows'] = [];
-		$summary['validRows'] = 0;
-		$summary['invalidRows'] = 0;
-
-		foreach ($batch->objects as $index => $object) {
-			$result = $this->stores->validator->validate(object: $object, schema: $batch->schema);
-			$isValid = $result->isValid();
-
-			$tally = 'invalidRows';
-			if ($isValid === true) {
-				$tally = 'validRows';
+		$summary = array_merge($summary, ['dryRun' => true, 'rows' => [], 'validRows' => 0, 'invalidRows' => 0]);
+		foreach (array_keys($batch->objects) as $index) {
+			$row = $this->dryRunRow(batch: $batch, index: $index);
+			$summary['rows'][] = $row;
+			if ($row['valid'] === true) {
+				$summary['validRows']++;
+				continue;
 			}
 
-			$summary[$tally]++;
+			$summary['invalidRows']++;
+			// A row that would be refused is an error of the check too, so the
+			// import dialog's Errors column counts it and names its row.
+			$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $row['errors'][0]);
+		}
 
-			$rowErrors = [];
-			if ($isValid === false) {
-				$rowErrors = [$this->stores->validator->generateErrorMessage(result: $result)];
-				// A row that would be refused is an error of the check too, so the
-				// import dialog's Errors column counts it and names its row.
-				$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $rowErrors[0]);
-			}
-
-			$summary['rows'][] = [
-				'index' => $index,
-				'valid' => $isValid,
-				'errors' => $rowErrors,
-				'preview' => $object,
-			];
-		}//end foreach
-
-		$totalTime = microtime(true) - $batch->startTime;
-		$summary['performance'] = [
-			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
-			'totalProcessed' => count($batch->objects),
-			'totalFound' => $summary['found'],
-		];
+		$summary['performance'] = self::dryRunPerformance(batch: $batch, found: $summary['found']);
 
 		return $summary;
 	}//end buildDryRunSummary()
+
+	/**
+	 * The timing of a dry run.
+	 *
+	 * @param DryRunBatch $batch The objects that would be saved and the start time.
+	 * @param mixed       $found The number of rows found.
+	 *
+	 * @return array{totalTime: float, totalTimeMs: float, totalProcessed: int, totalFound: mixed}
+	 */
+	private static function dryRunPerformance(DryRunBatch $batch, mixed $found): array {
+		$totalTime = microtime(true) - $batch->startTime;
+
+		return [
+			'totalTime' => round($totalTime, 3),
+			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalProcessed' => count($batch->objects),
+			'totalFound' => $found,
+		];
+	}//end dryRunPerformance()
+
+	/**
+	 * Validate one row of a dry run against the target schema, read-only.
+	 *
+	 * @param DryRunBatch $batch The batch the row is in.
+	 * @param int         $index The row's index in the batch.
+	 *
+	 * @return array{index: int, valid: bool, errors: list<string>, preview: mixed} The row verdict.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
+	 */
+	private function dryRunRow(DryRunBatch $batch, int $index): array {
+		$object  = $batch->objects[$index];
+		$result  = $this->stores->validator->validate(object: $object, schema: $batch->schema);
+		$isValid = $result->isValid();
+		$errors  = [];
+		if ($isValid === false) {
+			$errors = [$this->stores->validator->generateErrorMessage(result: $result)];
+		}
+
+		return ['index' => $index, 'valid' => $isValid, 'errors' => $errors, 'preview' => $object];
+	}//end dryRunRow()
 
 	/**
 	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.

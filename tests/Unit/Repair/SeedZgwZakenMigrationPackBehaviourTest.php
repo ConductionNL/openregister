@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Configuration\BuiltinMigrationPacksInterface;
 use OCA\OpenRegister\Repair\SeedZgwZakenMigrationPack;
-use OCA\OpenRegister\Service\MigrationPackServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,12 +34,12 @@ use RuntimeException;
  */
 class SeedZgwZakenMigrationPackBehaviourTest extends TestCase {
 
-	private MigrationPackServiceInterface&MockObject $packs;
+	private BuiltinMigrationPacksInterface&MockObject $packs;
 	private LoggerInterface&MockObject $logger;
 	private IOutput&MockObject $output;
 
 	protected function setUp(): void {
-		$this->packs = $this->createMock(MigrationPackServiceInterface::class);
+		$this->packs = $this->createMock(BuiltinMigrationPacksInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->output = $this->createMock(IOutput::class);
 	}

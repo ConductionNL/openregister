@@ -26,7 +26,11 @@ use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
@@ -37,7 +41,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @spec openspec/specs/audit-hash-chain/spec.md
  */
-final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLineInterface {
+final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLineInterface, ObjectAuditLineInterface {
 
 	/**
 	 * Constructor.
@@ -80,15 +84,44 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 			entries: [
 				new AuditEntry(
 					uuid: Uuid::v4()->toRfc4122(),
-					action: $action,
-					user: 'system',
-					userName: $userName,
-					changed: $changed,
-					created: new DateTimeImmutable(),
+					change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+					actor: new AuditActor(user: 'system', userName: $userName),
 				),
 			]
 		);
 	}//end recordSystemLine()
+
+	/**
+	 * Write one audit line on an object, by the given user, dated now.
+	 *
+	 * The row is built, given the object's retention expiry and inserted
+	 * through the mapper, in that order; a database failure is thrown.
+	 *
+	 * @param ObjectEntity         $object  The object the line is on.
+	 * @param string               $action  What happened.
+	 * @param string               $user    The user the line names.
+	 * @param array<string, mixed> $changed What changed.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard symfony/uid factory.
+	 *
+	 * @spec openspec/specs/apphost-scheduling/spec.md
+	 */
+	public function recordObjectLine(ObjectEntity $object, string $action, string $user, array $changed): void {
+		$row = new AuditTrail();
+		$row->setUuid((string)Uuid::v4());
+		$row->setObject($object->getId());
+		$row->setObjectUuid($object->getUuid());
+		$row->setRegister((int)$object->getRegister());
+		$row->setSchema((int)$object->getSchema());
+		$row->setAction($action);
+		$row->setUser($user);
+		$row->setCreated(new DateTime());
+		$row->setChanged($changed);
+		$this->mapper->applyRetentionExpiry(auditTrail: $row, objectEntity: $object);
+		$this->mapper->insert($row);
+	}//end recordObjectLine()
 
 	/**
 	 * The unsealed row for one entry.
@@ -104,23 +137,23 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 
 		$row = new AuditTrail();
 		$row->setUuid($entry->uuid);
-		$row->setAction($entry->action);
-		$row->setUser($entry->user);
-		$row->setUserName($entry->userName);
-		$row->setChanged($entry->changed);
-		$row->setCreated(DateTime::createFromInterface($entry->created));
-		if ($entry->objectUuid !== null) {
-			$row->setObjectUuid($entry->objectUuid);
+		$row->setAction($entry->change->action);
+		$row->setUser($entry->actor->user);
+		$row->setUserName($entry->actor->userName);
+		$row->setChanged($entry->change->changed);
+		$row->setCreated(DateTime::createFromInterface($entry->change->created));
+		if ($entry->change->objectUuid !== null) {
+			$row->setObjectUuid($entry->change->objectUuid);
 		}
 
-		if ($entry->organisationId !== null) {
-			$row->setOrganisationId($entry->organisationId);
+		if ($entry->actor->organisationId !== null) {
+			$row->setOrganisationId($entry->actor->organisationId);
 		}
 
 		// A flow hop is filed under its run, node and step; the row is inserted as built.
-		$row->setFlowRun($entry->flowRun ?? $row->getFlowRun());
-		$row->setFlowNode($entry->flowNode ?? $row->getFlowNode());
-		$row->setFlowStep($entry->flowStep ?? $row->getFlowStep());
+		$row->setFlowRun($entry->flowHop->run ?? $row->getFlowRun());
+		$row->setFlowNode($entry->flowHop->node ?? $row->getFlowNode());
+		$row->setFlowStep($entry->flowHop->step ?? $row->getFlowStep());
 
 		return $row;
 	}//end rowFor()

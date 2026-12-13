@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversal;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
@@ -530,5 +531,6 @@ final class ProcessesServiceBindings {
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
 		OperationsRunsInterface::class                   => OperationsRuns::class,
 		ReviewPolicySettingsInterface::class             => ReviewPolicyResolver::class,
+		TrustedObjectReadInterface::class                => PartyService::class,
 	];
 }//end class

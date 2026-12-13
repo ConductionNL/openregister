@@ -163,6 +163,14 @@ use JsonSerializable;
 interface TaskInterface extends JsonSerializable {
 
 	/**
+	 * The plan-item state a task starts in (ADR-098 D4): the first of the six states the entity lists in `STATES`.
+	 * Declared here so a caller above Processes reads it through the contract; the entity inherits it.
+	 *
+	 * @var string
+	 */
+	public const STATE_AVAILABLE = 'available';
+
+	/**
 	 * Performer types (ADR-098 D3).
 	 *
 	 * DELIBERATELY NOT A CLOSED SET at the storage level: the column is a

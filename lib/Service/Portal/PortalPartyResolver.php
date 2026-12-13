@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Portal;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Exception\PortalPartyNotFoundException;
 use Throwable;
 
@@ -89,15 +89,15 @@ class PortalPartyResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface|null $objects Reads the case object. Nullable
-	 *                                           so the resolver stays
-	 *                                           constructible bare; ABSENT, a
-	 *                                           resolution by uuid throws, so
-	 *                                           the firing fails rather than
-	 *                                           matching nobody quietly.
+	 * @param ObjectReaderInterface|null $objects Reads the case object. Nullable
+	 *                                            so the resolver stays
+	 *                                            constructible bare; ABSENT, a
+	 *                                            resolution by uuid throws, so
+	 *                                            the firing fails rather than
+	 *                                            matching nobody quietly.
 	 */
 	public function __construct(
-		private readonly ?MagicMapperInterface $objects = null,
+		private readonly ?ObjectReaderInterface $objects = null,
 	) {
 
 	}//end __construct()

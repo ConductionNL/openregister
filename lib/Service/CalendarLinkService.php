@@ -31,6 +31,8 @@ use Exception;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use Sabre\VObject\Component;
@@ -55,7 +57,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess)             Sabre\VObject\Reader::read() is a static factory with
  *   no injectable alternative in the Sabre VObject library.
  */
-class CalendarLinkService implements CalendarLinkServiceInterface {
+class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalendarEventLinksInterface {
 
 	/**
 	 * Constructor.
@@ -97,36 +99,74 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 
 		// Linking is idempotent: the same object, event and calendar return the
 		// row that is already there (REQ-CAL-INB-003).
-		$existing = $this->linkMapper->findLink(
-			objectUuid: $target->objectUuid,
-			eventUid: $key->eventUid,
-			calendarUri: $key->calendarUri
-		);
+		$existing = $this->existingLink(objectUuid: $target->objectUuid, key: $key);
 		if ($existing !== null) {
 			return $existing;
 		}
 
 		// Locate the VEVENT on the named calendar so we can cache summary/dtstart/etc.
-		$located = $this->locateEventOnCalendar(userId: $user->getUID(), key: $key);
-
-		if ($located === null) {
-			throw new Exception('Calendar event ' . $key->eventUid . ' not found on calendar ' . $key->calendarUri);
-		}
+		$located = $this->locateOrFail(userId: $user->getUID(), key: $key);
 
 		$link = $this->newLink(target: $target);
 		$link->setCalendarUri($key->calendarUri);
-		$link->setCalendarId((int)$located['calendarId']);
 		$link->setEventUid($key->eventUid);
+		$this->applyLocatedEvent(link: $link, located: $located);
+		$this->stampLinkedBy(link: $link, uid: $user->getUID());
+
+		return $this->linkMapper->insert(entity: $link);
+	}//end linkLocatedEvent()
+
+	/**
+	 * The link row already stored for this object and calendar event, if any.
+	 *
+	 * @param string           $objectUuid The object UUID.
+	 * @param CalendarEventKey $key        The calendar URI and event UID.
+	 *
+	 * @return CalendarLink|null The existing row, or null.
+	 */
+	private function existingLink(string $objectUuid, CalendarEventKey $key): ?CalendarLink {
+		return $this->linkMapper->findLink(
+			objectUuid: $objectUuid,
+			eventUid: $key->eventUid,
+			calendarUri: $key->calendarUri
+		);
+	}//end existingLink()
+
+	/**
+	 * Locate the VEVENT on the named calendar, or refuse.
+	 *
+	 * @param string           $userId The user who owns the calendar.
+	 * @param CalendarEventKey $key    The calendar URI and event UID.
+	 *
+	 * @return array{calendarId: int, eventUri: string, summary: ?string, dtstart: ?DateTime, dtend: ?DateTime, location: ?string}
+	 *
+	 * @throws Exception When the event is not on that calendar.
+	 */
+	private function locateOrFail(string $userId, CalendarEventKey $key): array {
+		$located = $this->locateEventOnCalendar(userId: $userId, key: $key);
+		if ($located === null) {
+			throw new Exception('Calendar event ' . $key->eventUid . ' not found on calendar ' . $key->calendarUri);
+		}
+		return $located;
+	}//end locateOrFail()
+
+	/**
+	 * Copy the located VEVENT's cached fields onto a link we do not tag with X-OR-*.
+	 *
+	 * @param CalendarLink $link    The link to fill.
+	 * @param array        $located The located event fields.
+	 *
+	 * @return void
+	 */
+	private function applyLocatedEvent(CalendarLink $link, array $located): void {
+		$link->setCalendarId((int)$located['calendarId']);
 		$link->setEventUri((string)$located['eventUri']);
 		$link->setSummary($located['summary']);
 		$link->setDtstart($located['dtstart']);
 		$link->setDtend($located['dtend']);
 		$link->setLocation($located['location']);
-		$this->stampLinkedBy(link: $link, uid: $user->getUID());
 		$link->setTaggedWithXor(false);
-
-		return $this->linkMapper->insert(entity: $link);
-	}//end linkLocatedEvent()
+	}//end applyLocatedEvent()
 
 	/**
 	 * The logged-in user.
@@ -187,7 +227,37 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 */
 	public function createLinkedEvent(LinkTarget $target, array $eventData): CalendarLink {
 		$user = $this->requireUser();
+		$event = $this->createEventFor(target: $target, eventData: $eventData);
 
+		$link = $this->newLink(target: $target);
+		$this->applyCreatedEvent(link: $link, event: $event);
+		$calendarUri = $this->resolveCalendarUriForId(userId: $user->getUID(), calendarId: (int)$link->getCalendarId());
+		$link->setCalendarUri($calendarUri ?? '');
+		$this->stampLinkedBy(link: $link, uid: $user->getUID());
+
+		// A row for this object, event and calendar may already exist (another
+		// writer linked it first): return it instead of a second row (REQ-CAL-INB-003).
+		$key = new CalendarEventKey(calendarUri: (string)$link->getCalendarUri(), eventUid: (string)$link->getEventUid());
+		$existing = $this->existingLink(objectUuid: $target->objectUuid, key: $key);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		return $this->linkMapper->insert(entity: $link);
+	}//end createLinkedEvent()
+
+	/**
+	 * Create the VEVENT (with its X-OR-* properties) for the target object.
+	 *
+	 * @param LinkTarget $target    The object, register and schema.
+	 * @param array      $eventData The event data.
+	 *
+	 * @return array The created event in CalendarEventService's veventToArray shape
+	 *               (id=eventUri, calendarId stringified).
+	 *
+	 * @throws Exception When the event could not be created.
+	 */
+	private function createEventFor(LinkTarget $target, array $eventData): array {
 		$event = $this->calendarEventService->createEvent(
 			registerId: $target->registerId,
 			schemaId: $target->schemaId(),
@@ -195,36 +265,58 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 			objectTitle: (string)($eventData['objectTitle'] ?? $target->objectUuid),
 			data: $eventData
 		);
-
 		if ($event === null) {
 			throw new Exception('Failed to create calendar event');
 		}
+		return $event;
+	}//end createEventFor()
 
-		// CalendarEventService::createEvent returns the veventToArray
-		// shape with id=eventUri and calendarId stringified.
-		$calendarId = (int)($event['calendarId'] ?? 0);
-		$calendarUri = $this->resolveCalendarUriForId(userId: $user->getUID(), calendarId: $calendarId);
+	/**
+	 * Create an event in the user's calendar and link it to an object named by reference.
+	 *
+	 * @param ObjectRef $object    The object: register id, schema id and uuid.
+	 * @param array     $eventData The event fields, as the request gave them.
+	 *
+	 * @return array<string, mixed> The stored link, serialised.
+	 *
+	 * @throws Exception When the event cannot be created or linked.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function createLinkedEventOn(ObjectRef $object, array $eventData): array {
+		return $this->createLinkedEvent(target: self::targetOf(object: $object), eventData: $eventData)->jsonSerialize();
+	}//end createLinkedEventOn()
 
-		$link = $this->newLink(target: $target);
-		$link->setCalendarUri($calendarUri ?? '');
-		$link->setCalendarId($calendarId);
-		$this->applyCreatedEvent(link: $link, event: $event);
-		$this->stampLinkedBy(link: $link, uid: $user->getUID());
-		$link->setTaggedWithXor(true);
+	/**
+	 * Link an existing calendar event to an object named by reference.
+	 *
+	 * @param ObjectRef $object      The object: register id, schema id and uuid.
+	 * @param string    $calendarUri The calendar's uri.
+	 * @param string    $eventUid    The event's uid.
+	 *
+	 * @return array<string, mixed> The stored link, serialised.
+	 *
+	 * @throws Exception When the event cannot be found or linked.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md
+	 */
+	public function linkLocatedEventOn(ObjectRef $object, string $calendarUri, string $eventUid): array {
+		return $this->linkLocatedEvent(
+			target: self::targetOf(object: $object),
+			key: new CalendarEventKey(calendarUri: $calendarUri, eventUid: $eventUid)
+		)->jsonSerialize();
+	}//end linkLocatedEventOn()
 
-		// A row for this object, event and calendar may already exist (another
-		// writer linked it first): return it instead of a second row (REQ-CAL-INB-003).
-		$existing = $this->linkMapper->findLink(
-			objectUuid: $target->objectUuid,
-			eventUid: (string)$link->getEventUid(),
-			calendarUri: (string)$link->getCalendarUri()
-		);
-		if ($existing !== null) {
-			return $existing;
-		}
-
-		return $this->linkMapper->insert(entity: $link);
-	}//end createLinkedEvent()
+	/**
+	 * The link target of an object reference.
+	 *
+	 * @param ObjectRef $object The object: register id, schema id and uuid.
+	 *
+	 * @return LinkTarget The target.
+	 */
+	private static function targetOf(ObjectRef $object): LinkTarget {
+		return (new LinkTarget(objectUuid: $object->id, registerId: (int)$object->register))->inSchema(schemaId: (int)$object->schema);
+	}//end targetOf()
 
 	/**
 	 * The link rows attached to a VEVENT, and so the objects it belongs to.
@@ -248,7 +340,8 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	}//end getObjectsForEvent()
 
 	/**
-	 * Copy the uid, uri, summary, dates and location of a created event onto its link row.
+	 * Copy the calendar id, uid, uri, summary, dates and location of a created event onto
+	 * its link row, which carries the X-OR-* tags.
 	 *
 	 * @param CalendarLink        $link  The link row.
 	 * @param array<string,mixed> $event The created event, in veventToArray shape.
@@ -256,12 +349,14 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 * @return void
 	 */
 	private function applyCreatedEvent(CalendarLink $link, array $event): void {
+		$link->setCalendarId((int)($event['calendarId'] ?? 0));
 		$link->setEventUid((string)($event['uid'] ?? ''));
 		$link->setEventUri((string)($event['id'] ?? ''));
 		$link->setSummary((string)($event['summary'] ?? ''));
 		$link->setDtstart($this->parseEventDateTime(value: $event['dtstart'] ?? null));
 		$link->setDtend($this->parseEventDateTime(value: $event['dtend'] ?? null));
 		$link->setLocation($this->locationOf(event: $event));
+		$link->setTaggedWithXor(true);
 	}//end applyCreatedEvent()
 
 	/**
@@ -406,15 +501,12 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 */
 	private function unlinkLegacyXorEvent(string $objectUuid, string $eventUid): void {
 		try {
-			$events = $this->calendarEventService->getEventsForObject(objectUuid: $objectUuid);
-			foreach ($events as $event) {
-				if (($event['uid'] ?? null) === $eventUid) {
-					$this->calendarEventService->unlinkEvent(
-						calendarId: (string)$event['calendarId'],
-						eventUri: (string)$event['id']
-					);
-					break;
-				}
+			$event = $this->legacyXorEvent(objectUuid: $objectUuid, eventUid: $eventUid);
+			if ($event !== null) {
+				$this->calendarEventService->unlinkEvent(
+					calendarId: (string)$event['calendarId'],
+					eventUri: (string)$event['id']
+				);
 			}
 		} catch (Throwable $e) {
 			$this->runtime->logger->info(
@@ -422,6 +514,23 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 			);
 		}
 	}//end unlinkLegacyXorEvent()
+
+	/**
+	 * The first X-OR-* tagged event of the object that carries the UID.
+	 *
+	 * @param string $objectUuid OR object UUID.
+	 * @param string $eventUid   VEVENT UID.
+	 *
+	 * @return array|null The event in veventToArray shape, or null.
+	 */
+	private function legacyXorEvent(string $objectUuid, string $eventUid): ?array {
+		foreach ($this->calendarEventService->getEventsForObject(objectUuid: $objectUuid) as $event) {
+			if (($event['uid'] ?? null) === $eventUid) {
+				return $event;
+			}
+		}
+		return null;
+	}//end legacyXorEvent()
 
 	/**
 	 * Get all events linked to an object as the UNION of link-table rows
@@ -446,22 +555,13 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 		$merged = new LinkedEventMerge();
 
 		// 1. Link-table rows
-		foreach ($this->linkMapper->findByObjectUuid(objectUuid: $objectUuid) as $link) {
-			$key = $link->getCalendarUri() . '|' . $link->getEventUid();
-			$payload = $link->jsonSerialize();
-			$payload['source'] = 'link-table';
-			$payload['attendees'] = $this->attendeesOf(link: $link);
-			$merged->addLinkRow(key: $key, payload: $payload);
-		}
+		$this->addLinkRows(merged: $merged, objectUuid: $objectUuid);
 
 		// 2. Legacy X-OR-* scan (best-effort; degrade to empty list)
 		$xorEvents = $this->scanXorEvents(objectUuid: $objectUuid);
 
 		$userId = $this->runtime->userSession->getUser()?->getUID();
-		$calendarMap = [];
-		if ($userId !== null) {
-			$calendarMap = $this->buildCalendarMapForUser(userId: $userId);
-		}
+		$calendarMap = $this->calendarMapOrEmpty(userId: $userId);
 
 		foreach ($xorEvents as $event) {
 			$merged->addXorEvent(event: $event, calendarUri: $calendarMap[(int)($event['calendarId'] ?? 0)] ?? '');
@@ -473,6 +573,37 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 
 		return $this->visibleToUser(rows: $merged->rows(), calendarMap: $calendarMap);
 	}//end getLinkedEvents()
+
+	/**
+	 * Add the object's link-table rows, with their attendees, to the merge.
+	 *
+	 * @param LinkedEventMerge $merged     The merge being built.
+	 * @param string           $objectUuid OR object UUID.
+	 *
+	 * @return void
+	 */
+	private function addLinkRows(LinkedEventMerge $merged, string $objectUuid): void {
+		foreach ($this->linkMapper->findByObjectUuid(objectUuid: $objectUuid) as $link) {
+			$payload = $link->jsonSerialize();
+			$payload['source'] = 'link-table';
+			$payload['attendees'] = $this->attendeesOf(link: $link);
+			$merged->addLinkRow(key: $link->getCalendarUri() . '|' . $link->getEventUid(), payload: $payload);
+		}
+	}//end addLinkRows()
+
+	/**
+	 * The user's calendar id => uri map, or an empty map without a user.
+	 *
+	 * @param string|null $userId The user id, or null.
+	 *
+	 * @return array<int,string>
+	 */
+	private function calendarMapOrEmpty(?string $userId): array {
+		if ($userId === null) {
+			return [];
+		}
+		return $this->buildCalendarMapForUser(userId: $userId);
+	}//end calendarMapOrEmpty()
 
 	/**
 	 * Leave out the link-table rows on a calendar the user cannot see.
@@ -583,10 +714,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
 	public function getAvailableCalendars(): array {
-		$user = $this->runtime->userSession->getUser();
-		if ($user === null) {
-			throw new Exception('No user logged in');
-		}
+		$user = $this->requireUser();
 
 		$principal = 'principals/users/' . $user->getUID();
 		$calendars = $this->calDavBackend->getCalendarsForUser($principal);
@@ -597,21 +725,32 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 				continue;
 			}
 
-			$color = null;
-			if (isset($calendar['{http://apple.com/ns/ical/}calendar-color']) === true) {
-				$color = (string)$calendar['{http://apple.com/ns/ical/}calendar-color'];
-			}
-
-			$results[] = [
-				'id' => (int)$calendar['id'],
-				'uri' => (string)$calendar['uri'],
-				'displayName' => (string)($calendar['{DAV:}displayname'] ?? $calendar['uri']),
-				'color' => $color,
-			];
+			$results[] = $this->calendarSummary(calendar: $calendar);
 		}
 
 		return $results;
 	}//end getAvailableCalendars()
+
+	/**
+	 * The picker row of one VEVENT calendar: id, uri, display name and colour.
+	 *
+	 * @param array $calendar A calendar as CalDavBackend::getCalendarsForUser returns it.
+	 *
+	 * @return array{id: int, uri: string, displayName: string, color: string|null}
+	 */
+	private function calendarSummary(array $calendar): array {
+		$color = null;
+		if (isset($calendar['{http://apple.com/ns/ical/}calendar-color']) === true) {
+			$color = (string)$calendar['{http://apple.com/ns/ical/}calendar-color'];
+		}
+
+		return [
+			'id' => (int)$calendar['id'],
+			'uri' => (string)$calendar['uri'],
+			'displayName' => (string)($calendar['{DAV:}displayname'] ?? $calendar['uri']),
+			'color' => $color,
+		];
+	}//end calendarSummary()
 
 	/**
 	 * List recent events on a named calendar — picker step 2.
@@ -789,10 +928,22 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 			return null;
 		}
 
+		return $this->locateInCalendar(calendarId: $calendarId, eventUid: $key->eventUid);
+	}//end locateEventOnCalendar()
+
+	/**
+	 * Walk the objects of one calendar for the VEVENT with the UID.
+	 *
+	 * @param int    $calendarId The calendar id.
+	 * @param string $eventUid   The VEVENT UID.
+	 *
+	 * @return array{calendarId:int, eventUri:string, summary:?string, dtstart:?DateTime, dtend:?DateTime, location:?string}|null
+	 */
+	private function locateInCalendar(int $calendarId, string $eventUid): ?array {
 		foreach ($this->calDavBackend->getCalendarObjects($calendarId) as $object) {
 			$located = $this->locateInObject(
 				ref: new CalendarObjectRef(calendarId: $calendarId, uri: (string)$object['uri']),
-				eventUid: $key->eventUid
+				eventUid: $eventUid
 			);
 			if ($located !== null) {
 				return $located;
@@ -800,7 +951,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 		}
 
 		return null;
-	}//end locateEventOnCalendar()
+	}//end locateInCalendar()
 
 	/**
 	 * The located fields of one calendar object when it holds the VEVENT with the UID.
@@ -858,18 +1009,29 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 				return null;
 			}
 
-			return [
-				'summary' => $this->veventText(vevent: $vevent, name: 'SUMMARY'),
-				'dtstart' => $this->veventDateTime(vevent: $vevent, name: 'DTSTART'),
-				'dtend' => $this->veventDateTime(vevent: $vevent, name: 'DTEND'),
-				'location' => $this->veventText(vevent: $vevent, name: 'LOCATION'),
-			];
+			return $this->locatedFields(vevent: $vevent);
 		} catch (Throwable $e) {
 			$this->runtime->logger->warning('Failed to parse VEVENT while locating event ' . $expectedUid . ': ' . $e->getMessage());
 		}
 
 		return null;
 	}//end parseVeventObjectForLocate()
+
+	/**
+	 * The cacheable fields of a VEVENT: summary, start, end and location.
+	 *
+	 * @param Component $vevent The VEVENT.
+	 *
+	 * @return array{summary:?string, dtstart:?DateTime, dtend:?DateTime, location:?string}
+	 */
+	private function locatedFields(Component $vevent): array {
+		return [
+			'summary' => $this->veventText(vevent: $vevent, name: 'SUMMARY'),
+			'dtstart' => $this->veventDateTime(vevent: $vevent, name: 'DTSTART'),
+			'dtend' => $this->veventDateTime(vevent: $vevent, name: 'DTEND'),
+			'location' => $this->veventText(vevent: $vevent, name: 'LOCATION'),
+		];
+	}//end locatedFields()
 
 	/**
 	 * Whether the parsed VEVENT exists and carries the expected UID.

@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(DocumentStoreMove::class)]
 #[CoversClass(DocumentCopyRun::class)]
 #[CoversClass(DocumentMoveOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 #[UsesClass(DocumentStoreMoveOptions::class)]
 #[UsesClass(DocumentStoreMovePlatform::class)]
 #[UsesClass(DocumentStore::class)]
@@ -60,6 +61,12 @@ use RuntimeException;
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -309,6 +316,28 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame([], $this->deleted);
 		$this->assertSame('Old', $this->config[DocumentStoreMove::MOVED_FROM_KEY]);
 	}//end testPurgeDeletesNothingWithAnUnmappedFile()
+
+	public function testPurgeNamesAnUnmappedFolderBeforeItsChildren(): void {
+		$this->move()->move(options: $this->options());
+		$inner = $this->fakeFile(id: 161, path: '/openregister/files/Open Registers/extra/inner.txt', bytes: 'inner');
+		$extra = $this->fakeFolder(id: 160, path: '/openregister/files/Open Registers/extra', children: [$inner]);
+		$after = $this->fakeFile(id: 162, path: '/openregister/files/Open Registers/after.txt', bytes: 'after');
+		$this->state[2]['children'] = array_merge($this->state[2]['children'], [$extra, $after]);
+		$this->state[2]['name'] = 'Old';
+		$this->config[DocumentStoreMove::MOVED_FROM_KEY] = 'Old';
+
+		$result = $this->move()->purge();
+
+		$this->assertFalse($result['deleted']);
+		$this->assertSame(
+			[
+				'/openregister/files/Open Registers/extra',
+				'/openregister/files/Open Registers/extra/inner.txt',
+				'/openregister/files/Open Registers/after.txt',
+			],
+			$result['unmapped']
+		);
+	}//end testPurgeNamesAnUnmappedFolderBeforeItsChildren()
 
 	public function testPurgeDeletesAFullyMappedTree(): void {
 		$this->move()->move(options: $this->options());

@@ -101,16 +101,6 @@ final class PersonalStateReaderTest extends TestCase {
 	}//end testOwnedViewsAreReadByOwner()
 
 	/**
-	 * The watches of the user, read by the user column.
-	 */
-	public function testWatchesAreReadByUser(): void {
-		$watches = $this->reader(rows: [['id' => 4, 'user_id' => 'alice', 'object_uuid' => 'obj-1', 'register' => '3', 'schema' => '9']])->watches(userId: 'alice');
-
-		$this->assertSame(['table' => 'openregister_watchers', 'column' => 'user_id', 'value' => 'alice', 'order' => 'id ASC'], $this->sorted());
-		$this->assertSame('obj-1', $watches[0]->getObjectUuid());
-	}//end testWatchesAreReadByUser()
-
-	/**
 	 * The calendar feed tokens of the user, read by the user column.
 	 */
 	public function testFeedTokensAreReadByUser(): void {

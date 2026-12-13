@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\StoredEntity
  * @uses \OCA\OpenRegister\Exception\NoteEditForbiddenException
@@ -61,6 +62,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
  */
 class NoteServiceLockTest extends TestCase {
 
@@ -92,15 +95,17 @@ class NoteServiceLockTest extends TestCase {
 		$this->service = new NoteService(
 			commentsManager: $this->comments,
 			accounts: new NoteAccounts(userSession: $this->session, userManager: $users),
-			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
-				new TimelineVisibilityService(
-					new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->session, $logger),
-					$this->createMock(PermissionHandler::class),
-					$this->createMock(AuditTrailMapper::class)
-				),
-				$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
-			),
-			versions: $this->versions
+			versions: $this->versions,
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+					new TimelineVisibilityService(
+						new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->session, $logger),
+						$this->createMock(PermissionHandler::class),
+						$this->createMock(AuditTrailMapper::class)
+					),
+					$this->createMock(\Psr\Container\ContainerInterface::class)
+				)
+			)
 		);
 	}//end setUp()
 

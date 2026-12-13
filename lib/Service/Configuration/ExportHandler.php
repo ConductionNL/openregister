@@ -27,18 +27,14 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use Psr\Log\LoggerInterface;
 
@@ -54,41 +50,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.LongVariable)
  */
 class ExportHandler {
-
-	/**
-	 * Schema mapper instance for handling schema operations.
-	 *
-	 * @var SchemaMapperInterface The schema mapper instance.
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Register mapper instance for handling register operations.
-	 *
-	 * @var RegisterMapperInterface The register mapper instance.
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Object mapper instance for handling object operations.
-	 *
-	 * @var MagicMapperInterface The object mapper instance.
-	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
-
-	/**
-	 * Configuration mapper instance for handling configuration operations.
-	 *
-	 * @var ConfigurationMapper The configuration mapper instance.
-	 */
-	private readonly ConfigurationMapper $configurationMapper;
-
-	/**
-	 * Logger instance for logging operations.
-	 *
-	 * @var LoggerInterface The logger instance.
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Map of registers indexed by ID during export.
@@ -118,51 +79,22 @@ class ExportHandler {
 		'objects' => [],
 	];
 
-
-	/**
-	 * Mapping mapper instance for handling mapping operations.
-	 *
-	 * @var MappingMapper The mapping mapper instance.
-	 */
-	private readonly MappingMapper $mappingMapper;
-
-	/**
-	 * The flow engine's export side.
-	 *
-	 * @var ConfigurationFlowTransferInterface Exports a configuration's flows.
-	 */
-	private readonly ConfigurationFlowTransferInterface $flowTransfer;
-
-
 	/**
 	 * Constructor for ExportHandler.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper The schema mapper.
-	 * @param RegisterMapperInterface $registerMapper The register mapper.
-	 * @param MagicMapperInterface $objectEntityMapper The object entity mapper.
-	 * @param ConfigurationMapper $configurationMapper The configuration mapper.
-	 * @param MappingMapper $mappingMapper The mapping mapper.
+	 * @param ExportHandlerMappers       $mappers         The schema, register, object and configuration stores.
+	 * @param MappingMapper              $mappingMapper   The mapping mapper.
 	 * @param ConfigurationFlowTransferInterface $flowTransfer Exports a configuration's flows.
-	 * @param LoggerInterface $logger The logger interface.
+	 * @param LoggerInterface            $logger          The logger interface.
 	 * @param ReadableExportObjects|null $readableObjects Projects exported objects to what the caller may read.
 	 */
 	public function __construct(
-		SchemaMapperInterface $schemaMapper,
-		RegisterMapperInterface $registerMapper,
-		MagicMapperInterface $objectEntityMapper,
-		ConfigurationMapper $configurationMapper,
-		MappingMapper $mappingMapper,
-		ConfigurationFlowTransferInterface $flowTransfer,
-		LoggerInterface $logger,
+		private readonly ExportHandlerMappers $mappers,
+		private readonly MappingMapper $mappingMapper,
+		private readonly ConfigurationFlowTransferInterface $flowTransfer,
+		private readonly LoggerInterface $logger,
 		private readonly ?ReadableExportObjects $readableObjects = null,
 	) {
-		$this->schemaMapper = $schemaMapper;
-		$this->registerMapper = $registerMapper;
-		$this->objectEntityMapper = $objectEntityMapper;
-		$this->configurationMapper = $configurationMapper;
-		$this->mappingMapper = $mappingMapper;
-		$this->flowTransfer = $flowTransfer;
-		$this->logger = $logger;
 	}//end __construct()
 
 
@@ -340,7 +272,7 @@ class ExportHandler {
 	 */
 	private function registerToExport(mixed $register): mixed {
 		if ($register instanceof Register === false && is_int($register) === true) {
-			return $this->registerMapper->find($register);
+			return $this->mappers->registers->find($register);
 		}
 
 		return $register;
@@ -353,7 +285,8 @@ class ExportHandler {
 	 *
 	 * @return Configuration|null The configuration, or null for a register export.
 	 *
-	 * @throws \OCP\DB\Exception If the configuration lookup fails.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the configuration does not exist.
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If the id is not unique.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -366,7 +299,7 @@ class ExportHandler {
 			return null;
 		}
 
-		return $this->configurationMapper->find($input['id']);
+		return $this->mappers->configurations->find($input['id']);
 	}//end configurationToExport()
 
 	/**
@@ -512,10 +445,10 @@ class ExportHandler {
 		// The register lists its schemas by slug, filled below.
 		$openApiSpec['components']['registers'][$registerSlug]['schemas'] = [];
 
-		$schemas = $this->registerMapper->getSchemasByRegisterId($register->getId());
+		$schemas = $this->mappers->registers->getSchemasByRegisterId($register->getId());
 		$slugs = new ExportSlugMaps(
-			schemaSlugs: $this->schemaMapper->getIdToSlugMap(),
-			registerSlugs: $this->registerMapper->getIdToSlugMap()
+			schemaSlugs: $this->mappers->schemas->getIdToSlugMap(),
+			registerSlugs: $this->mappers->registers->getIdToSlugMap()
 		);
 
 		foreach ($schemas as $schema) {
@@ -598,9 +531,9 @@ class ExportHandler {
 	 */
 	private function registerObjects(Register $register): array {
 		$objects = [];
-		foreach ($this->registerMapper->getSchemasByRegisterId($register->getId()) as $schema) {
+		foreach ($this->mappers->registers->getSchemasByRegisterId($register->getId()) as $schema) {
 			$table   = new RegisterSchema(register: $register, schema: $schema);
-			$objects = array_merge($objects, $this->objectEntityMapper->findAllInRegisterSchemaTable(table: $table));
+			$objects = array_merge($objects, $this->mappers->objects->findAllInRegisterSchemaTable(table: $table));
 		}
 
 		return $objects;

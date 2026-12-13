@@ -88,7 +88,7 @@ final class SchemaExpiryValidationTest extends TestCase {
 	 */
 	public function testAnUnknownActionIsRefused(): void {
 		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('x-openregister: expiry.action "remove" is not allowed; use one of: delete, anonymise.');
+		$this->expectExceptionMessage('x-openregister: expiry.action "remove" is not allowed; use one of: delete, anonymise, archive, keep_indefinite.');
 
 		$this->refusals()->checkExpiry(schema: self::schema(['action' => 'remove']));
 
@@ -121,7 +121,7 @@ final class SchemaExpiryValidationTest extends TestCase {
 			ExpiryDeclaration::faults(block: ['action' => 'delete', 'actionField' => 'method'], properties: $properties)
 		);
 		$this->assertSame(
-			['expiry.action "NULL" is not allowed; use one of: delete, anonymise.', 'expiry.keep names "3", which is not a property of this schema.'],
+			['expiry.action "NULL" is not allowed; use one of: delete, anonymise, archive, keep_indefinite.', 'expiry.keep names "3", which is not a property of this schema.'],
 			ExpiryDeclaration::faults(block: ['keep' => [3]], properties: $properties)
 		);
 		$this->assertSame([], ExpiryDeclaration::faults(block: null, properties: $properties));
