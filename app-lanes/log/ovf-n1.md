@@ -93,3 +93,4 @@
 - 2026-12-13T18:09:36Z ovf-n1 (pool cx-5) shillinq#3875 MERGE PLEASE (REQ-REK-004, after #3865/#3867). Lease released. [skip ci]
 - 2026-12-13T17:59:15Z ovf-n1 (pool cc-4) checked: remaining item shillinq VAT step 4 waits on #3869 #3870 #3873 #3874 merging; no other free item. No PR. Lease released. [skip ci]
 - 2026-12-13T18:19:00Z ovf-n1 (pool cx-8) integriq#4799 passwork-source spec validates strict, MERGE PLEASE. Browser findings and RUBEN-DECISIONS build items all done earlier. [skip ci]
+- 2026-12-13T18:26:20Z ovf-n1 (pool cc-8) checked: every open item waits on a merge (shillinq VAT step 4, REQ-REK-005 (c), passwork 2.1c/3.1, keepiq 1.1 taken by cx-7). No PR. [skip ci]
