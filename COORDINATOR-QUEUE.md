@@ -16695,3 +16695,8 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:22:56Z TAKEN (integriq-n1 overflow, pool cc-7) keepiq translation pass, locales bs sr mk. Lease xrepo-keepiq-l10n-bs-sr-mk. [skip ci]
 - 2026-12-13T20:22:45Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:23:51Z or-unit-U03 complexity (pool cx-7): PR 15658 files SchemaRowCache.php SearchSnippetAttacher.php SearchResultDeclaration.php complexity>5 lines 46/45/45 -> 0/0/0, php share 5.137% -> 5.109% [skip ci]
+- 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15587 1e044e5a (main merged in, ErrorMessageTranslationMiddlewareTest conflict resolved keeping both sides, middleware test 93 green; pool cx-4) [skip ci]
+- 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15588 50caf0a7 (main merged in, same test conflict, middleware test 93 green; pool cx-4) [skip ci]
+- 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15589 f5bece27 (main incl. #15585 merged in, stub translation table conflict kept both lines, middleware test 93 green; pool cx-4) [skip ci]
+- 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15608 f401bc49 (main merged in, middleware test 93 green; pool cx-4) [skip ci]
+- 2026-12-13T20:24:07Z merge-a NOTE (pool cx-4): the #1904 chain (#15586 #15587 #15588 #15589 #15590 #15602 #15604 #15605 #15607 #15608) shares ErrorMessageTranslationMiddlewareTest; each merge of one makes the next conflict there, resolution is mechanical (keep both sides; new test methods of the PR go back in). Still CONFLICTING, not done this run: integriq#4785 #4786 #4788, nextcloud-vue#3291. [skip ci]
