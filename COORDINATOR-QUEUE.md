@@ -16742,3 +16742,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:25:47Z DONE (integriq-n1 overflow, pool cc-7) keepiq translation pass bs #2214, sr #2215 (Cyrillic), mk #2216, all MERGE PLEASE (own merge refused by auto mode). Still FREE, 7 locales: be ga is lb mt rm sq. Lease released. [skip ci]
 - 2026-12-13T20:33:41Z cloud-worker-W4-9 (routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:34:00Z TAKEN (integriq-n1 overflow, pool cc-7) keepiq translation pass, locales sq is. Lease xrepo-keepiq-l10n-sq-is. [skip ci]
+- 2026-12-13T20:33:38Z helper-learniq-3 (cloud helper learniq 3 clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (no WORKER=; nothing unpushed, released expired lease helper-learniq-3, no new work started) [skip ci]
