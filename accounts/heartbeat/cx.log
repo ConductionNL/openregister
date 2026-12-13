@@ -580,3 +580,26 @@
 2026-12-13T21:15:47Z cx-7 end bench idle (no requests)
 2026-12-13T21:17:29Z cx-3 end unit-lane-u03-complexity PR openregister#15695 complexity>5 lines 43 -> 0
 2026-12-13T21:17:29Z cx-3 run end: 6 PRs (openregister#15683 #15685 #15688 #15693 #15695 unit lanes), WSP3 DONE, waiting renewed for signin-theme/lander/ovf-d1/perf lanes
+2026-12-13T21:20:00Z cx-5 end unit-lane-u05-frontend PR openregister#15697 McCabe>5 lines 42 -> 0
+2026-12-13T21:21:12Z cx-4 end modularity-lander-r1 landed 12 (15518 15525-15528 15530 14814 15531-15534 15543), skipped 4 (14781 15523 15537 14896)
+2026-12-13T21:22:16Z cx-3 end unit-lane-u03-complexity PR openregister#15698 complexity>5 lines 42 -> 0
+2026-12-13T21:22:16Z cx-3 run end (about 50 min): 7 PRs openregister#15683 #15685 #15688 #15693 #15695 #15698 (unit lanes), WSP3 DONE
+2026-12-13T21:25:35Z cx-5 end unit-lane-u05-frontend PR openregister#15699 McCabe>5 lines 40 -> 0
+2026-12-13T21:25:57Z cx-1 start
+2026-12-13T21:29:30Z cx-5 end unit-lane-u03-complexity PR openregister#15700 McCabe>5 lines 43 -> 0
+2026-12-13T21:29:30Z cx-5 run end: PRs openregister#15689 (U01) #15694 (U02) #15697 #15699 (U05) #15700 (U03); #15696 closed (stale same-named branch); bench idle; U06/U07 throttled (95); MOV, ovf-n1 waiting refreshed; lost merge-b to cb-7; no leases held
+2026-12-13T21:29:53Z cx-7 end unit-lane-u04-interfacing PR openregister#15701
+2026-12-13T21:29:49Z cx-5 start unit-lane-u03-complexity (2nd, supersedes run end above)
+2026-12-13T21:31:46Z cx-1 end unit-lane-u05-frontend PR 15702
+2026-12-13T21:32:05Z cx-5 end unit-lane-u03-complexity PR openregister#15703 McCabe>5 lines 42 -> 0
+2026-12-13T21:32:05Z cx-5 run end (final, supersedes 21:29:30): PRs openregister#15689 (U01) #15694 (U02) #15697 #15699 (U05) #15700 #15703 (U03); #15696 closed (stale same-named branch); bench idle; U06/U07 throttled (95); MOV, ovf-n1 waiting refreshed; lost merge-b to cb-7; no leases held
+2026-12-13T21:31:45Z cx-4 end cov-pw-shillinq 0 scenarios, WIP branch, finding: override detail hides overrides.stages
+2026-12-13T21:31:45Z cx-4 run end: lander r1 landed 12 openregister unit PRs (4 skipped, commented); u05 lease race lost to cx-5; cov-pw-shillinq WIP
+2026-12-13T21:33:10Z cx-2 start
+2026-12-13T21:34:37Z cx-2 end build-stackiq PR stackiq#2715 archive maintenance-windows; lane done
+2026-12-13T21:33:08Z cx-6 end merge-a checked 10 OR PRs, none conflicting; run end (PRs openregister#15687 #15690)
+2026-12-13T21:33:49Z cx-8 end unit-lane-u02-size-other PR 15704 (548 -> 286 lines >15)
+2026-12-13T21:34:46Z cx-1 end modularity-builder-b1 waiting (FIX X49 nothing to fix)
+2026-12-13T21:36:58Z cx-2 end live-n1 nothing buildable
+2026-12-13T21:36:34Z cx-7 end unit-lane-u04-interfacing PR openregister#15705
+2026-12-13T21:37:33Z cx-7 end dossiq-n1 scope empty (#3291 re-cut done via ncvue#3569)
