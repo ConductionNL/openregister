@@ -16346,3 +16346,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:11Z or-unit-U11 HALTED: lane stopped per UNIT-LANE halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:13Z or-mod-lander HALTED: lane stopped per LANDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:15:26Z live-launchpad-1 HALTED (no WORKER=, no unpushed work, no lease held; expired live-launchpad-* leases left as found) [skip ci]
+- 2026-12-13T18:16Z or-mod-builder B1 HALTED: no WORKER= in prompt; no unpushed work, no leases held [skip ci]
