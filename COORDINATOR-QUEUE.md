@@ -16873,3 +16873,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:13:55Z or-unit-U02 size-other: PR 15694 files FlowRunMapper DsarCaseController MigrationPacksController size>15 lines 299 -> 0; php size>15 16.387% -> 16.317% [skip ci]
 - 2026-12-13T21:15:25Z helper-pipelinq-3 (cloud helper pipelinq 3 clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:15:58Z helper-pipelinq-2 (cloud helper pipelinq 2 clyde, routine trig_01TKtS2bJVjHANT4Ng1rVVSS) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
