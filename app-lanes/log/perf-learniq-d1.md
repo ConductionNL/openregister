@@ -36,3 +36,4 @@
 - 2026-12-13T11:13:17Z perf-learniq-d1 HALTED per Ruben's 13 Dec halt notice; nothing started this run [skip ci]
 - 2026-12-13T12:12:55Z perf-learniq-d1 HALTED (halt notice still in APP-LANE-START.md; no WORKER=; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T13:12:58Z perf-learniq-d1 HALTED (halt notice still in APP-LANE-START.md; no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:24:51Z perf-learniq-d1 (pool cx-5) refreshed learniq#3352 (f03ed3cd) and #3354 (e528ea35) onto main after the #3351 squash: conflicts only in the five registrars, branch side kept (main's #3351 content was already on the branch; merged trees identical to the green heads); both mergeable; MERGE PLEASE in order. Next: nothing new until they merge. [skip ci]
