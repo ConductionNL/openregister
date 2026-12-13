@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use UnexpectedValueException;
  * Who may: a caller holding `flow.code`, the right a flow save with a code
  * step already needs. Egress is always empty here: a try-out reaches no host.
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
  */
 class FlowCodeTestController extends Controller {
 
@@ -91,7 +91,7 @@ class FlowCodeTestController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {
