@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,7 +43,7 @@ final class ObjectTrailRedactionTailTest extends TestCase {
 		$chain = $this->createMock(AuditResealInterface::class);
 		$chain->expects($this->never())->method($this->anything());
 
-		(new ObjectTrailRedaction($store, $chain, $this->createMock(LoggerInterface::class)))->redactTrail(new ObjectEntity(), 'profile');
+		(new ObjectTrailRedaction($store, $chain, $this->createMock(LoggerInterface::class)))->redactTrail(new ObjectEntity(), new TrailRedactionRequest(profile: 'profile'));
 
 	}//end testAnObjectWithoutAUuidReadsNoTrail()
 }//end class
