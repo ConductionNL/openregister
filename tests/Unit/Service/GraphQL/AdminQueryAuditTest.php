@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/admin-query-console/spec.md
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class AdminQueryAuditTest extends TestCase {
 

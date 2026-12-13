@@ -5,7 +5,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend Nextcloud Context Chat integration — covered by PHPUnit
 
 Registers OpenRegister as a Nextcloud Context Chat (`OCP\ContextChat`) content provider so opted-in, published register objects become searchable/reasonable-over by the NC Assistant's RAG pipeline — the same way OpenRegister already surfaces objects to unified search, notifications, and activity. Registration is soft-gated on `isContextChatAvailable()` (zero hard dependency on the `context_chat` app). Content is submitted on object create/update and removed on delete via the existing object-lifecycle events, is scoped by an explicit, default-OFF per-schema opt-in (`configuration['x-openregister-contextchat']`), and is further restricted to objects satisfying the same published predicate unified search already enforces. `getItemUrl()` reuses the existing `DeepLinkRegistryService::resolveUrl()` fleet-wide deep-link mechanism (no bespoke URL-template config). An `occ openregister:contextchat:reindex` command and `triggerInitialImport()` provide batched backfill.
 
@@ -41,6 +40,7 @@ Content submission to Context Chat SHALL be scoped by two independent gates: (1)
 `getItemUrl($id)` SHALL resolve via the existing `DeepLinkRegistryService::resolveUrl()`, falling back to the `openregister.objects.show` route — no new URL-template configuration surface is introduced. `triggerInitialImport()` and the `openregister:contextchat:reindex` occ command SHALL walk opted-in (register, schema) pairs in bounded batches, submitting every qualifying published object, with the occ command additionally supporting optional register/schema scoping. The full normative behaviour is defined by the `context-chat-provider` change delta.
 
 #### Scenario: Item URL and backfill reuse fleet-wide mechanisms
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an opted-in schema with a mix of published objects, some claimed by a registered deep link and some not
 - **WHEN** `getItemUrl()` is resolved for those objects, and `triggerInitialImport()` or the reindex occ command is run
 - **THEN** each URL matches the deep-link registry result (or the `openregister.objects.show` fallback), and every published object of every opted-in schema is submitted
