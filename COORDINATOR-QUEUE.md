@@ -16292,3 +16292,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:46:56Z or-mod-builder B4 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T17:47:27Z build-shillinq (pool cc-7) DONE: no open shillinq change left to build from the cloud; hours-to-humaniq waits on the shared dev instance, receivables-payment-links 4.1 and tax-cbcr 2.1 are BLOCKED-EXTERNAL. accounts/done/build-shillinq written. [skip ci]
 - 2026-12-13T17:47:54Z TAKEN (ovf-n1, pool cx-4) ovf-n1 17:22:23Z FREE shillinq rekenkamer pack REQ-REK-005 page + feature-flagged nav (and REQ-REK-004 if time). Lease xrepo-shillinq-rekenkamer-page. [skip ci]
+- 2026-12-13T17:48:42Z cov-unit-d3 HALTED [skip ci]
