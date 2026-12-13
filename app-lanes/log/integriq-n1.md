@@ -34,3 +34,4 @@
 - 2026-12-13T14:40:46Z OVERFLOW run start (integriq-n1, pool cx-3). Own list empty (bbrands02 PRs closed 13 Dec). START OVERFLOW nextcloud-vue #1949 CnObjectDataWidget expand, lease xrepo-nextcloud-vue-objectdata-expand, branch app-lane/integriq-n1/objectdata-expand [skip ci]
 - 2026-12-13T14:41:41Z OVERFLOW nextcloud-vue #1949: not built; static reading says development already scrolls the expanded fields inside the card (no --expanded overflow:visible, content + detail-page cell overflow:auto); needs a live 1366x768 check, NOTE in COORDINATOR-QUEUE. Lease released. [skip ci]
 - 2026-12-13T15:02:56Z integriq-n1 (pool cx-4) own list: batches 9-11 rechecked, nothing small and unblocked left; #365 link check clean on main (NOTE in queue). No PR. [skip ci]
+- 2026-12-13T15:27:00Z OVERFLOW run start (integriq-n1, pool cx-1). Own list empty. TAKEN live-d1 04:08:32Z archived-ADDED NOTE pipelinq slice, lease xrepo-pipelinq-archived-added-reqs [skip ci]
