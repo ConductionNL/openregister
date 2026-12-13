@@ -16461,3 +16461,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:10:38Z RELEASE PLEASE nextcloud-vue (development 89988408, carries #3568 for WSP3; latest dev 2.312.0-dev.128 predates it; WSP3 bumps launchpad once the -dev is out) (WSP3, pool cx-7) [skip ci]
 - 2026-12-13T19:11:18Z helper-pipelinq-4 HALTED (routine trig_019Y7wB8BR2ei2jxH585UUwN, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:11:36Z helper-portaliq-1 HALTED (routine trig_01FyiCJmGWR4TmU8q1iS9CNw, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:12Z or-unit-U11 HALTED: halt in wave7/UNIT-LANE.md, no WORKER=, no unpushed work, no leases held [skip ci]
