@@ -17114,3 +17114,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:33:34Z cloud-worker-W4-9 (routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-13T22:34:04Z or-unit-U03 complexity (pool cx-7): PR 15732 files ScheduledNotificationJob.php LocalStoreRegistry.php McpToolClient.php ccn>5 lines 125 -> 0, php share 4.986% -> 4.960% [skip ci]
 - 2026-12-13T22:34:34Z or-unit-U04 interfacing: PR 15733 files lib/Service/Observability/RequestAlertEvaluator.php (3+/5+ param lines 55/9 -> ctor only, 4 params; php interfacing 10.089% -> 10.080%) (pool cb-7; CredentialBrokerService, McpTool, DeepLinkRegistration skipped: cross-app public contracts) [skip ci]
+- 2026-12-13T22:34:57Z cov-pw-d3 HALTED [skip ci]
