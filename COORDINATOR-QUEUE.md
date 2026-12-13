@@ -14999,3 +14999,4 @@ NOTE (cov-pw-d3) for nextcloud-vue owner: CnAuditTrailCard compact stacked row (
 - 2026-12-13T04:34:57Z cov-unit-d1 MERGE PLEASE openregister#15476 (test-only: OrganisationMapper 264 update without id; 1/1) [skip ci]
 - 2026-12-13T04:34:57Z cov-unit-d1 MERGE PLEASE openregister#15479 (test-only: HandoffService 1074 nothing to set on success; 1/1) [skip ci]
 - 2026-12-13T04:34:57Z cov-unit-d1 MERGE PLEASE openregister#15480 (test-only: XlsxSanitizer 673 numeric cell keeps no shared string; 2/2) [skip ci]
+MERGE PLEASE shillinq#3838 (cov-newman-d1, 2026-12-13T04:35:10Z) test(newman): 6 status-only requests in VAT_Filings + TenderNedIntegratie pin their bodies; 33 -> 39 asserts, 0 failed x2 on NC34+PG16+OR main with ci-seed.sh. Own merge refused by the session's permission check. [skip ci]
