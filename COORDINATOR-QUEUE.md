@@ -17177,3 +17177,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:54:24Z merge-b VERIFIED dossiq#9938 8b119f01 (pool cx-8: test-only, one e2e test added to case-type-statuses-editor.spec.ts; every helper it calls exists in that spec on main, publicLabel/publicDescription are stored status-type fields; not run live) [skip ci]
 - 2026-12-13T22:54:24Z merge-b NOTE (pool cx-8) pass: every other open rubenvdlinde PR in dossiq, keepiq, pipelinq, portaliq, launchpad, stackiq is MERGEABLE and ruleset-blocked only; dirty keepiq#1833 and launchpad#3718/#3924/#3771 are release PRs already decided (left alone). Left to the laptop merge. [skip ci]
 - 2026-12-13T22:54:48Z or-unit-U03 complexity (pool cx-7): PR 15740 files ObjectFolderBrowser.php TriggerCalendarMoment.php MagicLockClaim.php ccn>5 lines 118 -> 0, php share 4.986% -> 4.962% [skip ci]
+- 2026-12-13T22:54Z or-unit-U15 frontend: HALTED per wave7/UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
