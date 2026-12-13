@@ -82,3 +82,4 @@
 - 2026-12-13T17:46:48Z live-n1 (pool cc-7) overflow path-drift portaliq/thematiq: thematiq#3381 MERGE PLEASE, portaliq none real. Leases released. [skip ci]
 - 2026-12-13T17:50:16Z run start (live-n1, pool cx-4). START openregister GenericDashboardController features initial state, branch app-lane/live-n1/dashboard-features-state [skip ci]
 - 2026-12-13T18:04:50Z live-n1 (pool cx-4) openregister#15610 MERGE PLEASE (GenericDashboardController initial state features). Lease released. Run end. [skip ci]
+- 2026-12-13T18:10:30Z run (pool cc-6): own CLOUD rows re-read; only opencatalogi SPARQL endpoint and hermiq hydra leaves remain, both need a full stack build. No PR, no leases held. [skip ci]
