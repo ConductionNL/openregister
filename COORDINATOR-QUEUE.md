@@ -17027,3 +17027,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:09:20Z merge-a VERIFIED nextcloud-vue#3567 e81361e3 (pool cx-6: merged onto development 131a1d82 clean, jest lookBoardNoticeWarningTint + themeGrounds 10 green) [skip ci]
 - 2026-12-13T22:09:20Z merge-a VERIFIED openregister#15605 18aa0906 (pool cx-6: went dirty after #15587 landed; main 6f980773 merged in, stub translation table conflict kept both lines, ErrorMessageTranslationMiddlewareTest 97 OK, l10n/*.json parse) [skip ci]
 - 2026-12-13T22:09:35Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; 4th hourly halt, routine still firing) [skip ci]
+- 2026-12-13T22:10:16Z b-dossiq (cloud builder dossiq acct5, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
