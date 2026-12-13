@@ -89,14 +89,21 @@ final class RegisterFilesSharePolicy {
 			return ['the register has no schemas, so nothing proves the group may read its files'];
 		}
 
-		$verbs = ['read'];
-		if ($setting['permission'] === 'edit') {
-			$verbs[] = 'update';
-		}
+		return $this->conditionalGrants(setting: $setting, schemas: $schemas);
+	}//end refusals()
 
+	/**
+	 * One refusal per schema and verb that does not grant the group the verb without a condition.
+	 *
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 * @param array<string, array<string, mixed>|null> $schemas Authorization block per schema label.
+	 *
+	 * @return list<string> The refusals, in plain words.
+	 */
+	private function conditionalGrants(array $setting, array $schemas): array {
 		$refusals = [];
 		foreach ($schemas as $label => $authorization) {
-			foreach ($verbs as $verb) {
+			foreach (self::verbsOf(setting: $setting) as $verb) {
 				if ($this->grantsUnconditionally(authorization: $authorization ?? [], verb: $verb, group: $setting['group']) === false) {
 					$refusals[] = 'schema ' . $label . ' does not grant ' . $verb . ' to ' . $setting['group'] . ' without a condition';
 				}
@@ -104,7 +111,22 @@ final class RegisterFilesSharePolicy {
 		}
 
 		return $refusals;
-	}//end refusals()
+	}//end conditionalGrants()
+
+	/**
+	 * The verbs a share with this permission needs: read, plus update for edit.
+	 *
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 *
+	 * @return list<string> The verbs.
+	 */
+	private static function verbsOf(array $setting): array {
+		if ($setting['permission'] === 'edit') {
+			return ['read', 'update'];
+		}
+
+		return ['read'];
+	}//end verbsOf()
 
 	/**
 	 * Whether a schema's authorization block grants a verb to the group without any condition.
@@ -129,18 +151,28 @@ final class RegisterFilesSharePolicy {
 
 		$accepted = array_merge([$group], self::EVERYONE);
 		foreach ($entries as $entry) {
-			if (is_string($entry) === true && in_array($entry, $accepted, true) === true) {
-				return true;
-			}
-
-			if (is_array($entry) === true
-				&& array_keys($entry) === ['group']
-				&& in_array($entry['group'], $accepted, true) === true
-			) {
+			if (self::acceptsEntry(entry: $entry, accepted: $accepted) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end grantsUnconditionally()
+
+	/**
+	 * Whether one authorization entry names an accepted group without a condition:
+	 * the bare group id, or `{group: <id>}` with no other key.
+	 *
+	 * @param mixed        $entry    The authorization entry.
+	 * @param list<string> $accepted The group ids that count.
+	 *
+	 * @return bool
+	 */
+	private static function acceptsEntry(mixed $entry, array $accepted): bool {
+		if (is_array($entry) === true && array_keys($entry) === ['group']) {
+			$entry = $entry['group'];
+		}
+
+		return is_string($entry) === true && in_array($entry, $accepted, true) === true;
+	}//end acceptsEntry()
 }//end class
