@@ -385,17 +385,30 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 					$qb->createNamedParameter($importJobId, IQueryBuilder::PARAM_STR)
 				)
 			);
-
-		if ($action !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq('action', $qb->createNamedParameter($action, IQueryBuilder::PARAM_STR))
-			);
-		}
+		self::andActionIs(qb: $qb, action: $action);
 
 		$qb->orderBy('created', 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findByImportJobId()
+
+	/**
+	 * Narrow a query to one action; null leaves it on every action.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param string|null   $action The action, or null for all.
+	 *
+	 * @return void
+	 */
+	private static function andActionIs(IQueryBuilder $qb, ?string $action): void {
+		if ($action === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->eq('action', $qb->createNamedParameter($action, IQueryBuilder::PARAM_STR))
+		);
+	}//end andActionIs()
 
 	/**
 	 * Count the audit rows tagged with an import-job UUID.
@@ -550,8 +563,19 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			->groupBy('object_uuid')
 			->setMaxResults($limit);
 
+		return self::horizonsByUuid(rows: self::allRows(qb: $qb));
+	}//end findPurgedHorizons()
+
+	/**
+	 * The purge horizon per object UUID, leaving out rows without a UUID.
+	 *
+	 * @param iterable<array<string, mixed>> $rows The `object_uuid`/`horizon` rows.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function horizonsByUuid(iterable $rows): array {
 		$horizons = [];
-		foreach (self::allRows(qb: $qb) as $row) {
+		foreach ($rows as $row) {
 			$uuid = (string)($row['object_uuid'] ?? '');
 			if ($uuid !== '') {
 				$horizons[$uuid] = (string)($row['horizon'] ?? '');
@@ -559,7 +583,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		return $horizons;
-	}//end findPurgedHorizons()
+	}//end horizonsByUuid()
 
 	/**
 	 * Finds an audit trail by id
@@ -2044,6 +2068,20 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $entry->changed));
 		$auditTrail->setUser($entry->userId);
 		$auditTrail->setCreated(new DateTime());
+		self::scopeIntegrityRow(auditTrail: $auditTrail, entry: $entry);
+
+		return $auditTrail;
+	}//end integrityRow()
+
+	/**
+	 * Set the schema and register of an integrity row, where the entry names them.
+	 *
+	 * @param AuditTrail          $auditTrail The row.
+	 * @param IntegrityAuditEntry $entry      The entry.
+	 *
+	 * @return void
+	 */
+	private static function scopeIntegrityRow(AuditTrail $auditTrail, IntegrityAuditEntry $entry): void {
 		if ($entry->schemaId !== null) {
 			$auditTrail->setSchema((int)$entry->schemaId);
 		}
@@ -2051,9 +2089,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		if ($entry->registerId !== null) {
 			$auditTrail->setRegister((int)$entry->registerId);
 		}
-
-		return $auditTrail;
-	}//end integrityRow()
+	}//end scopeIntegrityRow()
 
 	/**
 	 * Push a finite expiry out to the given moment, so the evidence of a cleared
@@ -3405,16 +3441,27 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$oldest = $result->fetchOne();
 		$result->closeCursor();
 
-		if (is_string($oldest) === false || $oldest === '') {
+		return self::utcMoment(value: $oldest);
+	}//end oldestDestruction()
+
+	/**
+	 * A stored `created` value as a UTC moment; null when it is empty or unreadable.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private static function utcMoment(mixed $value): ?DateTimeImmutable {
+		if (is_string($value) === false || $value === '') {
 			return null;
 		}
 
 		try {
-			return new DateTimeImmutable($oldest, new DateTimeZone('UTC'));
+			return new DateTimeImmutable($value, new DateTimeZone('UTC'));
 		} catch (Exception $e) {
 			return null;
 		}
-	}//end oldestDestruction()
+	}//end utcMoment()
 
 	/**
 	 * Restrict a query to the destruction entries a destruction query names.
