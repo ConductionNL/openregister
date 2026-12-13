@@ -298,33 +298,36 @@ class VectorSearchHandler {
 	 */
 	private function scoreVectorRow(array $queryEmbedding, array $vector): ?array {
 		try {
-			return $this->scoredVectorResult(queryEmbedding: $queryEmbedding, vector: $vector);
+			$similarity = $this->similarityTo(queryEmbedding: $queryEmbedding, vector: $vector);
+			if ($similarity === null) {
+				return null;
+			}
+
+			return $this->vectorResult(vector: $vector, similarity: $similarity);
 		} catch (Exception $e) {
 			$this->logUnusableVector(vector: $vector, error: $e);
 			return null;
-		}
+		}//end try
 	}//end scoreVectorRow()
 
 	/**
-	 * The search result of one stored vector row, scored against the query.
+	 * The cosine similarity of a stored vector row to the query.
 	 *
 	 * @param array                $queryEmbedding Query embedding vector.
 	 * @param array<string, mixed> $vector         Stored vector row.
 	 *
-	 * @return array<string, mixed>|null The result, or null when the row holds no embedding.
+	 * @return float|null The similarity, or null when the row holds no usable embedding.
 	 *
-	 * @throws InvalidArgumentException When the row's embedding has other dimensions than the query.
+	 * @throws InvalidArgumentException When the dimensions differ.
 	 */
-	private function scoredVectorResult(array $queryEmbedding, array $vector): ?array {
+	private function similarityTo(array $queryEmbedding, array $vector): ?float {
 		$storedEmbedding = $this->storedEmbedding(vector: $vector);
 		if ($storedEmbedding === null) {
 			return null;
 		}
 
-		$similarity = $this->cosineSimilarity(vector1: $queryEmbedding, vector2: $storedEmbedding);
-
-		return $this->vectorResult(vector: $vector, similarity: $similarity);
-	}//end scoredVectorResult()
+		return $this->cosineSimilarity(vector1: $queryEmbedding, vector2: $storedEmbedding);
+	}//end similarityTo()
 
 	/**
 	 * The search result for one scored vector row.
@@ -433,18 +436,19 @@ class VectorSearchHandler {
 	}//end knnSearch()
 
 	/**
-	 * The KNN statement of a query: its embedding as `qvec`, its entity filters as WHERE clauses.
+	 * The index-backed KNN statement for a query: its SQL, parameters and types.
 	 *
 	 * @param VectorQuery $query The query embedding, limit and filters.
 	 *
-	 * @return KnnStatement The SQL, parameters and parameter types.
+	 * @return KnnStatement The statement.
 	 */
 	private function knnStatement(VectorQuery $query): KnnStatement {
+		$qvec    = $this->pgVector->formatVector($query->embedding);
 		$clauses = $this->knnClauses(filters: $query->filters);
 
 		return new KnnStatement(
 			sql: $this->knnSql(where: $clauses['where'], limit: $query->limit),
-			params: ['qvec' => $this->pgVector->formatVector($query->embedding)] + $clauses['params'],
+			params: ['qvec' => $qvec] + $clauses['params'],
 			types: $clauses['types']
 		);
 	}//end knnStatement()
@@ -535,6 +539,7 @@ class VectorSearchHandler {
 			$result->closeCursor();
 		} catch (Exception $e) {
 			$this->logKnnFailure(error: $e);
+
 			return null;
 		}
 
@@ -542,9 +547,9 @@ class VectorSearchHandler {
 	}//end knnRows()
 
 	/**
-	 * Log a failed KNN query; the search falls back to the PHP scan.
+	 * Log a failed KNN query; the caller falls back to the PHP scan.
 	 *
-	 * @param Exception $error Why the query failed.
+	 * @param Exception $error The failure.
 	 *
 	 * @return void
 	 */
@@ -576,11 +581,26 @@ class VectorSearchHandler {
 			'chunk_index' => $row['chunk_index'],
 			'total_chunks' => $row['total_chunks'],
 			'chunk_text' => $row['chunk_text'],
-			'metadata' => $this->decodedMetadata(vector: $row),
+			'metadata' => $this->knnMetadata(row: $row),
 			'model' => $row['embedding_model'],
 			'dimensions' => $row['embedding_dimensions'],
 		];
 	}//end knnResult()
+
+	/**
+	 * The decoded metadata of a KNN row, empty when it has none.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 */
+	private function knnMetadata(array $row): array {
+		if (empty($row['metadata']) === true) {
+			return [];
+		}
+
+		return json_decode($row['metadata'], true) ?? [];
+	}//end knnMetadata()
 
 	/**
 	 * Perform hybrid search combining keyword and semantic (vectors)
@@ -614,33 +634,40 @@ class VectorSearchHandler {
 		$startTime = microtime(true);
 
 		try {
+			$weight = $this->normalisedWeights(keyword: $keyword);
+
 			// Return top N results.
 			$finalResults = array_slice($this->fusedResults(query: $query, keyword: $keyword), 0, $query->limit);
 
-			return [
-				'results' => $finalResults,
-				'total' => count($finalResults),
-				'search_time_ms' => round((microtime(true) - $startTime) * 1000, 2),
-			] + $this->fusionSummary(results: $finalResults, keyword: $keyword);
+			$response = $this->hybridResponse(results: $finalResults, weights: $weight);
+			$response['search_time_ms'] = round((microtime(true) - $startTime) * 1000, 2);
+
+			return $response;
 		} catch (Exception $e) {
 			$this->failHybridSearch(error: $e, startTime: $startTime);
 		}//end try
 	}//end hybridSearch()
 
 	/**
-	 * Where the returned hybrid results came from, and the normalised weights they were fused with.
+	 * The hybrid search response for the final results; the caller stamps `search_time_ms`.
 	 *
-	 * @param array<int, array<string, mixed>> $results The returned results.
-	 * @param KeywordFusion                    $keyword The keyword side carrying the requested weights.
+	 * @param array<int, array<string, mixed>>     $results The fused, limited results.
+	 * @param array{keyword: float, vector: float} $weights The normalised weights.
 	 *
-	 * @return array{source_breakdown: array<string, int>, weights: array{keyword: mixed, vector: mixed}} The summary.
+	 * @return array{results: array<int, array<string, mixed>>, total: int<0, max>,
+	 *     search_time_ms: float, source_breakdown: array{vector_only: int<0, max>,
+	 *     keyword_only: int<0, max>, both: int<0, max>},
+	 *     weights: array{keyword: float, vector: float}} The response.
 	 */
-	private function fusionSummary(array $results, KeywordFusion $keyword): array {
+	private function hybridResponse(array $results, array $weights): array {
 		return [
+			'results' => $results,
+			'total' => count($results),
+			'search_time_ms' => 0.0,
 			'source_breakdown' => $this->sourceBreakdown(results: $results),
-			'weights' => $this->normalisedWeights(keyword: $keyword),
+			'weights' => $weights,
 		];
-	}//end fusionSummary()
+	}//end hybridResponse()
 
 	/**
 	 * The vector and keyword results fused with Reciprocal Rank Fusion, best first.
@@ -823,6 +850,7 @@ class VectorSearchHandler {
 	private function addVectorRanks(array $combinedScores, RankedResults $vector): array {
 		foreach ($vector->results as $rank => $result) {
 			$key = $result['entity_type'] . '_' . $result['entity_id'];
+
 			$combinedScores[$key] ??= $this->vectorEntry(result: $result);
 
 			$combinedScores[$key]['combined_score'] += $vector->weight / (self::RRF_K + (int)$rank + 1);
@@ -844,6 +872,7 @@ class VectorSearchHandler {
 	private function addKeywordRanks(array $combinedScores, RankedResults $keyword): array {
 		foreach ($keyword->results as $rank => $result) {
 			$key = $result['entity_type'] . '_' . $result['entity_id'];
+
 			$combinedScores[$key] ??= $this->keywordEntry(result: $result);
 
 			$combinedScores[$key]['combined_score'] += $keyword->weight / (self::RRF_K + (int)$rank + 1);
@@ -856,7 +885,7 @@ class VectorSearchHandler {
 	}//end addKeywordRanks()
 
 	/**
-	 * The fused entry of an entity the vector side found first, not yet ranked.
+	 * A fused-score entry first seen in the vector results, not yet ranked.
 	 *
 	 * @param array<string, mixed> $result The vector result.
 	 *
@@ -875,7 +904,7 @@ class VectorSearchHandler {
 	}//end vectorEntry()
 
 	/**
-	 * The fused entry of an entity only the keyword side found, not yet ranked.
+	 * A fused-score entry first seen in the keyword results, not yet ranked.
 	 *
 	 * @param array<string, mixed> $result The keyword result.
 	 *
@@ -906,7 +935,7 @@ class VectorSearchHandler {
 	 */
 	private function fetchVectors(array $filters = []): array {
 		try {
-			return $this->vectorFetch(filters: $filters)->executeQuery()->fetchAll();
+			return $this->queryVectors(filters: $filters);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[VectorSearchHandler] Failed to fetch vectors',
@@ -921,18 +950,18 @@ class VectorSearchHandler {
 	}//end fetchVectors()
 
 	/**
-	 * The fallback fetch: every vector column, narrowed by the entity filters,
-	 * at most `max_vectors` (500) rows in primary-key order.
+	 * Read the vector rows for the PHP fallback, filtered and capped.
 	 *
-	 * @param array<string, mixed> $filters Filters (entity_type, entity_id, max_vectors).
+	 * @param array $filters Filters (entity_type, entity_id, max_vectors).
 	 *
-	 * @return IQueryBuilder The fetch, ready to execute.
+	 * @return array<int, array> Vector records from database
 	 */
-	private function vectorFetch(array $filters): IQueryBuilder {
+	private function queryVectors(array $filters): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from('openregister_vectors');
 
+		// Apply filters.
 		$this->applyFetchFilters(qb: $qb, filters: $filters);
 
 		// Approximate-fallback bound (hybrid-document-search, decision 4):
@@ -942,11 +971,14 @@ class VectorSearchHandler {
 		// (stable, non-biasing) instead of the former `created_at DESC`,
 		// which silently substituted "newest" for "most relevant" past the
 		// cap. The index-backed pgvector KNN path has no such cap.
-		$qb->setMaxResults($filters['max_vectors'] ?? 500);
+		$maxVectors = $filters['max_vectors'] ?? 500;
+		$qb->setMaxResults($maxVectors);
 		$qb->orderBy('id', 'ASC');
 
-		return $qb;
-	}//end vectorFetch()
+		$result = $qb->executeQuery();
+
+		return $result->fetchAll();
+	}//end queryVectors()
 
 	/**
 	 * Narrow the fallback fetch on each entity column (entity_type, entity_id):
@@ -996,25 +1028,25 @@ class VectorSearchHandler {
 	}//end cosineSimilarity()
 
 	/**
-	 * The dot product of two equally long vectors and the magnitude of each.
+	 * The dot product of two equal-length vectors and the magnitude of each.
 	 *
 	 * @param array<float> $vector1 First vector
 	 * @param array<float> $vector2 Second vector
 	 *
-	 * @return array{0: float, 1: float, 2: float} The dot product and the two magnitudes.
+	 * @return array{0: float, 1: float, 2: float} The dot product, the first magnitude and the second.
 	 */
 	private function dotAndMagnitudes(array $vector1, array $vector2): array {
 		$dotProduct = 0.0;
-		$squares1   = 0.0;
-		$squares2   = 0.0;
+		$magnitude1 = 0.0;
+		$magnitude2 = 0.0;
 		$vectorLength = count($vector1);
 
 		for ($i = 0; $i < $vectorLength; $i++) {
 			$dotProduct += $vector1[$i] * $vector2[$i];
-			$squares1   += $vector1[$i] ** 2;
-			$squares2   += $vector2[$i] ** 2;
+			$magnitude1 += $vector1[$i] ** 2;
+			$magnitude2 += $vector2[$i] ** 2;
 		}
 
-		return [$dotProduct, sqrt($squares1), sqrt($squares2)];
+		return [$dotProduct, sqrt($magnitude1), sqrt($magnitude2)];
 	}//end dotAndMagnitudes()
 }//end class

@@ -191,99 +191,98 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function runFlowNamed(string $name, ObjectEntity $object): void {
-		$flow = $this->dispatchableFlowNamed(name: $name);
+		$flow = $this->uniqueFlowNamed(name: $name);
 		if ($flow === null) {
 			return;
 		}
 
-		try {
-			$this->flowRuns->runner->queueRun(flowId: (string) $flow->getUuid(), options: $this->queueOptions(flow: $flow, object: $object));
-		} catch (\Throwable $e) {
-			$this->logger->warning('RunFlowOperation: could not queue flow "' . $name . '": ' . $e->getMessage());
+		if ($flow->canDispatch() === false) {
+			$this->logger->warning(
+				'RunFlowOperation: flow "' . $name . '" is disabled or has no owner, so it was not dispatched.'
+			);
+			return;
 		}
+
+		$this->queueFlowRun(flow: $flow, object: $object);
 	}//end runFlowNamed()
 
 	/**
-	 * The one dispatchable flow with this name, or null (with a warning) when
-	 * the flows cannot be listed, the name is missing or ambiguous, or the flow
-	 * is disabled or has no owner.
+	 * The one flow with this name, or null (logged) when it cannot be listed or the name is ambiguous or unknown.
 	 *
 	 * @param string $name The flow's name, as configured on the rule.
 	 *
-	 * @return Flow|null The flow to queue.
+	 * @return Flow|null The flow.
 	 */
-	private function dispatchableFlowNamed(string $name): ?Flow {
+	private function uniqueFlowNamed(string $name): ?Flow {
+		$matches = $this->flowsNamed(name: $name);
+		if ($matches === null) {
+			return null;
+		}
+
+		if (count($matches) !== 1) {
+			$this->logger->warning(
+				'RunFlowOperation: flow "' . $name . '" resolved to ' . count($matches)
+				. ' flows; refusing to guess which one the rule meant.'
+			);
+			return null;
+		}
+
+		return $matches[0];
+	}//end uniqueFlowNamed()
+
+	/**
+	 * Queue an engine run of the flow, as its owner, with the object as subject.
+	 *
+	 * @param Flow         $flow   The dispatchable flow.
+	 * @param ObjectEntity $object The object the event carried.
+	 *
+	 * @return void
+	 */
+	private function queueFlowRun(Flow $flow, ObjectEntity $object): void {
 		try {
-			$matches = $this->flowsNamed(name: $name);
+			$this->flowRuns->runner->queueRun(
+				flowId: (string)$flow->getUuid(),
+				options: new FlowRunQueueOptions(
+					subject: $this->subjectOf(object: $object),
+					trigger: 'nextcloud-flow',
+					user: $flow->getOwner()
+				)
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning('RunFlowOperation: could not queue flow "' . $flow->getName() . '": ' . $e->getMessage());
+		}
+	}//end queueFlowRun()
+
+	/**
+	 * Every stored flow (first 500) carrying this name, or null (logged) when the flows cannot be listed.
+	 *
+	 * @param string $name The flow's name, as configured on the rule.
+	 *
+	 * @return array<int, Flow>|null The flows with that name.
+	 */
+	private function flowsNamed(string $name): ?array {
+		try {
+			$flows = $this->flowRuns->flows->findAllFlows(query: new ListQuery(limit: 500));
 		} catch (\Throwable $e) {
 			$this->logger->warning('RunFlowOperation: could not resolve flow "' . $name . '": ' . $e->getMessage());
 			return null;
 		}
 
-		$refusal = $this->refusalOf(name: $name, matches: $matches);
-		if ($refusal !== null) {
-			$this->logger->warning($refusal);
-			return null;
-		}
-
-		return $matches[0];
-	}//end dispatchableFlowNamed()
-
-	/**
-	 * Why the flows with this name cannot be dispatched: none or several share
-	 * it, or the one flow is disabled or has no owner. Null when it can.
-	 *
-	 * @param string     $name    The flow's name, as configured on the rule.
-	 * @param list<Flow> $matches The flows with that name.
-	 *
-	 * @return string|null The refusal, or null.
-	 */
-	private function refusalOf(string $name, array $matches): ?string {
-		if (count($matches) !== 1) {
-			return 'RunFlowOperation: flow "' . $name . '" resolved to ' . count($matches)
-				. ' flows; refusing to guess which one the rule meant.';
-		}
-
-		if ($matches[0]->canDispatch() === false) {
-			return 'RunFlowOperation: flow "' . $name . '" is disabled or has no owner, so it was not dispatched.';
-		}
-
-		return null;
-	}//end refusalOf()
-
-	/**
-	 * Every flow (of the first 500) whose label is exactly this name.
-	 *
-	 * @param string $name The flow's name, as configured on the rule.
-	 *
-	 * @return list<Flow> The flows with that name.
-	 */
-	private function flowsNamed(string $name): array {
-		return array_values(
-			array_filter(
-				$this->flowRuns->flows->findAllFlows(query: new ListQuery(limit: 500)),
-				static fn ($f): bool => $f->getName() === $name
-			)
-		);
+		return array_values(array_filter($flows, static fn ($f): bool => $f->getName() === $name));
 	}//end flowsNamed()
 
 	/**
-	 * The queue options of a rule-triggered run: the object as subject, run as the flow's owner.
+	 * The run subject for the object the event carried.
 	 *
-	 * @param Flow         $flow   The flow to run.
-	 * @param ObjectEntity $object The object the event carried.
+	 * @param ObjectEntity $object The object.
 	 *
-	 * @return FlowRunQueueOptions The options.
+	 * @return array{uuid: string|null, register: string, schema: string} The subject.
 	 */
-	private function queueOptions(Flow $flow, ObjectEntity $object): FlowRunQueueOptions {
-		return new FlowRunQueueOptions(
-			subject: [
-				'uuid' => $object->getUuid(),
-				'register' => (string) $object->getRegister(),
-				'schema' => (string) $object->getSchema(),
-			],
-			trigger: 'nextcloud-flow',
-			user: $flow->getOwner()
-		);
-	}//end queueOptions()
+	private function subjectOf(ObjectEntity $object): array {
+		return [
+			'uuid' => $object->getUuid(),
+			'register' => (string)$object->getRegister(),
+			'schema' => (string)$object->getSchema(),
+		];
+	}//end subjectOf()
 }//end class
