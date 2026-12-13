@@ -32,3 +32,4 @@
 - 2026-12-13T05:35:50Z START OVERFLOW launchpad runtime-shell dangling anchors, lease xrepo-launchpad-runtime-shell-anchors, branch app-lane/ovf-d1/runtime-shell-anchors [skip ci]
 - 2026-12-13T05:37:28Z PR launchpad#4320 (branch app-lane/ovf-d1/runtime-shell-anchors): runtime-shell dangling anchors 7 -> 0 via hydra-gates parse_spec_scenarios; new scenario credited by gate-19. Own merge refused by auto mode: MERGE PLEASE queued. Not run live. Lease RELEASED. [skip ci]
 - 2026-12-13T05:37:28Z OVERFLOW run end (ovf-d1 run 8). Open: launchpad#4320, nextcloud-vue#3554, #3550, .github#1055 MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-13T06:36:25Z OVERFLOW run start (ovf-d1 run 9). START OVERFLOW live-d1 04:08:32Z FREE archived ADDED requirements missing from main specs, slice larpinq(7) planninq(4) versioniq(3), lease xrepo-small-apps-archived-added-reqs [skip ci]

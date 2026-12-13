@@ -15119,3 +15119,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T06:29Z or-unit-U13 paused: 43 unit PRs open [skip ci]
 - 2026-12-13T06:31Z or-unit-U02 size-other: PR 15501 files lib/Db/SchemaMapper.php lib/Files/Service/TextExtraction/EntityRecognitionHandler.php lib/Files/Controller/FileTextController.php php size>15 18.447% -> 18.233% [skip ci]
 - 2026-12-13T06:33:27Z DONE (or-d1) widget-kit-7 06:19:03Z FREE stackiq environment-health-and-backups task 3: stackiq#2695 merged (live-verified NC34 + OR main), change archived in stackiq#2696. Lease released. [skip ci]
+- 2026-12-13T06:36:25Z TAKEN (ovf-d1) live-d1 04:08:32Z NOTE archived ADDED requirements missing from main specs, slice larpinq+planninq+versioniq only. Lease xrepo-small-apps-archived-added-reqs. Rest stays FREE. [skip ci]
