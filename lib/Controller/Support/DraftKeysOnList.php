@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use Closure;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -62,19 +63,68 @@ final class DraftKeysOnList {
 	}//end asked()
 
 	/**
+	 * Loads a row's live object under the caller's access: fn (string $uuid): ?ObjectEntity.
+	 *
+	 * @var Closure
+	 */
+	private readonly Closure $load;
+
+	/**
+	 * Bind the annotation to one listing.
+	 *
+	 * @param DraftService $drafts The drafts.
+	 * @param Schema       $schema The listed schema.
+	 * @param string|null  $caller The calling user.
+	 * @param callable     $load   fn (string $uuid): ?ObjectEntity, the live object under the caller's access.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 */
+	public function __construct(
+		private readonly DraftService $drafts,
+		private readonly Schema $schema,
+		private readonly ?string $caller,
+		callable $load,
+	) {
+		$this->load = Closure::fromCallable($load);
+	}//end __construct()
+
+	/**
 	 * The rows with `@self.drafts` set to the visible draft keys (empty when none).
 	 *
 	 * @param array<int|string, mixed> $results The list's rows, as rendered.
-	 * @param DraftService             $drafts  The drafts.
-	 * @param Schema                   $schema  The listed schema.
-	 * @param string|null              $caller  The calling user.
-	 * @param callable                 $load    fn (string $uuid): ?ObjectEntity, the live object under the caller's access.
 	 *
 	 * @return array<int|string, mixed> The same rows in the same order.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
 	 */
-	public static function annotate(array $results, DraftService $drafts, Schema $schema, ?string $caller, callable $load): array {
+	public function annotate(array $results): array {
+		$byObject = $this->draftsByObject(results: $results);
+
+		foreach ($results as $index => $row) {
+			$uuid = self::uuidOf(row: $row);
+			if ($uuid === null) {
+				continue;
+			}
+
+			$keys = $this->visibleKeys(own: ($byObject[$uuid] ?? []), uuid: $uuid);
+			$results[$index]['@self'] = self::selfWithDrafts(row: $row, keys: $keys);
+		}
+
+		return $results;
+	}//end annotate()
+
+	/**
+	 * The drafts of the page's objects, by object uuid; none without a caller.
+	 *
+	 * @param array<int|string, mixed> $results The list's rows.
+	 *
+	 * @return array<string, array<int, DraftVersion>>
+	 */
+	private function draftsByObject(array $results): array {
+		if ($this->caller === null) {
+			return [];
+		}
+
 		$uuids = [];
 		foreach ($results as $row) {
 			$uuid = self::uuidOf(row: $row);
@@ -83,64 +133,51 @@ final class DraftKeysOnList {
 			}
 		}
 
-		$byObject = [];
-		if ($caller !== null) {
-			$byObject = $drafts->draftsOf(objectUuids: $uuids);
+		return $this->drafts->draftsOf(objectUuids: $uuids);
+	}//end draftsByObject()
+
+	/**
+	 * A row's `@self` with its draft keys set.
+	 *
+	 * @param array<string, mixed> $row  The row.
+	 * @param array<int, string>   $keys The visible draft keys.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function selfWithDrafts(array $row, array $keys): array {
+		$self = ($row['@self'] ?? []);
+		if (is_array($self) === false) {
+			$self = [];
 		}
 
-		foreach ($results as $index => $row) {
-			$uuid = self::uuidOf(row: $row);
-			if ($uuid === null) {
-				continue;
-			}
-
-			$keys = self::visibleKeys(
-				own: ($byObject[$uuid] ?? []),
-				drafts: $drafts,
-				schema: $schema,
-				caller: $caller,
-				object: fn (): ?ObjectEntity => self::loaded(load: $load, uuid: $uuid)
-			);
-
-			$self = ($row['@self'] ?? []);
-			if (is_array($self) === false) {
-				$self = [];
-			}
-
-			$self['drafts']         = $keys;
-			$results[$index]['@self'] = $self;
-		}
-
-		return $results;
-	}//end annotate()
+		$self['drafts'] = $keys;
+		return $self;
+	}//end selfWithDrafts()
 
 	/**
 	 * The keys of the drafts of one object the caller may see.
 	 *
-	 * @param array<int, DraftVersion> $own    The object's drafts.
-	 * @param DraftService             $drafts The drafts.
-	 * @param Schema                   $schema The schema.
-	 * @param string|null              $caller The caller.
-	 * @param callable                 $object fn (): ?ObjectEntity.
+	 * @param array<int, DraftVersion> $own  The object's drafts.
+	 * @param string                   $uuid The object's uuid, to load it when write access decides.
 	 *
 	 * @return array<int, string>
 	 */
-	private static function visibleKeys(array $own, DraftService $drafts, Schema $schema, ?string $caller, callable $object): array {
-		if ($own === [] || $caller === null) {
+	private function visibleKeys(array $own, string $uuid): array {
+		if ($own === [] || $this->caller === null) {
 			return [];
 		}
 
 		$live = null;
 		foreach ($own as $draft) {
-			if ($draft->getCreatedBy() !== $caller) {
-				$live = $object();
+			if ($draft->getCreatedBy() !== $this->caller) {
+				$live = self::loaded(load: $this->load, uuid: $uuid);
 				break;
 			}
 		}
 
 		return array_map(
 			static fn (DraftVersion $draft): string => (string)$draft->getDraftKey(),
-			$drafts->visibleAmong(drafts: $own, object: $live, schema: $schema, caller: $caller)
+			$this->drafts->visibleAmong(drafts: $own, object: $live, schema: $this->schema, caller: $this->caller)
 		);
 	}//end visibleKeys()
 
