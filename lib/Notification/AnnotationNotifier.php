@@ -483,14 +483,12 @@ class AnnotationNotifier implements INotifier {
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function buildObjectLink(array $params): ?string {
-		$registerId = (string)($params['registerId'] ?? '');
-		$schemaId = (string)($params['schemaId'] ?? '');
-		$objectUuid = (string)($params['objectUuid'] ?? '');
-		if ($registerId === '' || $schemaId === '' || $objectUuid === '') {
+		$ref = self::objectRefOf(params: $params);
+		if ($ref === null) {
 			return null;
 		}
 
-		$owned = $this->resolveOwnedLink(ref: new ObjectRef(register: $registerId, schema: $schemaId, id: $objectUuid));
+		$owned = $this->resolveOwnedLink(ref: $ref);
 		if ($owned !== null) {
 			return $owned;
 		}
@@ -499,8 +497,40 @@ class AnnotationNotifier implements INotifier {
 		// objects/{register}/{schema}/{uuid}. The old #/registers/... hash
 		// opened the dashboard (cloud check, 9 October 2026).
 		return $this->links->urls->linkToRouteAbsolute('openregister.dashboard.page')
-			. sprintf('objects/%s/%s/%s', rawurlencode($registerId), rawurlencode($schemaId), rawurlencode($objectUuid));
+			. sprintf('objects/%s/%s/%s', rawurlencode((string)$ref->register), rawurlencode((string)$ref->schema), rawurlencode($ref->id));
 	}//end buildObjectLink()
+
+	/**
+	 * The object a notification names, or null when it lacks the register, the schema or the object.
+	 *
+	 * @param array<string,mixed> $params Subject parameters from the notification.
+	 *
+	 * @return ObjectRef|null
+	 */
+	private static function objectRefOf(array $params): ?ObjectRef {
+		$ref = new ObjectRef(
+			register: self::paramText(params: $params, key: 'registerId'),
+			schema: self::paramText(params: $params, key: 'schemaId'),
+			id: self::paramText(params: $params, key: 'objectUuid')
+		);
+		if (in_array('', [$ref->register, $ref->schema, $ref->id], true) === true) {
+			return null;
+		}
+
+		return $ref;
+	}//end objectRefOf()
+
+	/**
+	 * One subject parameter as text, empty when absent.
+	 *
+	 * @param array<string,mixed> $params Subject parameters from the notification.
+	 * @param string              $key    The parameter.
+	 *
+	 * @return string
+	 */
+	private static function paramText(array $params, string $key): string {
+		return (string)($params[$key] ?? '');
+	}//end paramText()
 
 	/**
 	 * The owning app's absolute detail link from the deep link registry, or null.
@@ -512,10 +542,37 @@ class AnnotationNotifier implements INotifier {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function resolveOwnedLink(ObjectRef $ref): ?string {
-		if ($this->links->resolver === null || is_numeric($ref->register) === false || is_numeric($ref->schema) === false) {
+		if ($this->canResolve(ref: $ref) === false) {
 			return null;
 		}
 
+		$owned = $this->claimedUrl(ref: $ref);
+		if ((string)$owned === '' || $this->hasPlaceholder(url: $owned) === true) {
+			return null;
+		}
+
+		return $this->absolute(url: $owned);
+	}//end resolveOwnedLink()
+
+	/**
+	 * Whether the deep link registry can be asked: it is wired and the register and schema are ids.
+	 *
+	 * @param ObjectRef $ref The object.
+	 *
+	 * @return bool
+	 */
+	private function canResolve(ObjectRef $ref): bool {
+		return $this->links->resolver !== null && is_numeric($ref->register) === true && is_numeric($ref->schema) === true;
+	}//end canResolve()
+
+	/**
+	 * The detail route the owning app claims for the object, resolved on the object's own data when it names a property.
+	 *
+	 * @param ObjectRef $ref The object.
+	 *
+	 * @return string|null The route, or null when no app claimed the schema.
+	 */
+	private function claimedUrl(ObjectRef $ref): ?string {
 		$owned = $this->links->resolver->resolveUrl(
 			registerId: (int)$ref->register,
 			schemaId: (int)$ref->schema,
@@ -531,16 +588,23 @@ class AnnotationNotifier implements INotifier {
 			);
 		}
 
-		if ((string)$owned === '' || $this->hasPlaceholder(url: $owned) === true) {
-			return null;
+		return $owned;
+	}//end claimedUrl()
+
+	/**
+	 * A link made absolute, unless it already is.
+	 *
+	 * @param string $url The link.
+	 *
+	 * @return string
+	 */
+	private function absolute(string $url): string {
+		if (preg_match('#^https?://#', $url) === 1) {
+			return $url;
 		}
 
-		if (preg_match('#^https?://#', $owned) === 1) {
-			return $owned;
-		}
-
-		return $this->links->urls->getAbsoluteURL($owned);
-	}//end resolveOwnedLink()
+		return $this->links->urls->getAbsoluteURL($url);
+	}//end absolute()
 
 	/**
 	 * Whether a resolved route still holds a `{placeholder}`.
