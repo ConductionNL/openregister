@@ -84,6 +84,36 @@ import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass']
 
 /**
+ * The value when it is an array, an empty array otherwise.
+ *
+ * @param {unknown} value The value
+ * @return {Array} The array
+ */
+function asArray(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The rules of a report per result, in the order the results first occur,
+ * each rule with a findings array.
+ *
+ * @param {Array<object>} rules The report's rules
+ * @return {Map<string, Array<object>>} The rules per result
+ */
+function rulesByResult(rules) {
+	const byResult = new Map()
+	for (const rule of asArray(rules)) {
+		const result = String(rule?.result ?? '')
+		if (!byResult.has(result)) {
+			byResult.set(result, [])
+		}
+		byResult.get(result).push({ ...rule, findings: asArray(rule?.findings) })
+	}
+
+	return byResult
+}
+
+/**
  * The rules of a report grouped by result, in RESULT_ORDER, empty groups left
  * out; a result outside the order is grouped after the known ones.
  *
@@ -92,18 +122,7 @@ export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass'
  * @spec openspec/specs/oas-validation/spec.md
  */
 export function groupRules(rules) {
-	const byResult = new Map()
-	for (const rule of Array.isArray(rules) ? rules : []) {
-		const result = String(rule?.result ?? '')
-		if (!byResult.has(result)) {
-			byResult.set(result, [])
-		}
-		byResult.get(result).push({
-			...rule,
-			findings: Array.isArray(rule?.findings) ? rule.findings : [],
-		})
-	}
-
+	const byResult = rulesByResult(rules)
 	const known = RESULT_ORDER.filter((result) => byResult.has(result))
 	const unknown = [...byResult.keys()].filter((result) => !RESULT_ORDER.includes(result))
 
