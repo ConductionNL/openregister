@@ -464,7 +464,6 @@ Administrators MUST be able to configure event-workflow connections without codi
 - **AND** an "Add hook" form MUST allow selecting: event type (creating/updating/deleting/created/updated/deleted), engine (from registered engines), workflowId (from engine's workflow list), mode (sync/async), order, timeout, onFailure/onTimeout/onEngineDown modes, and optional filterCondition
 
 #### Scenario: View workflow engine health in UI
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** the admin navigates to the workflow engines settings page
 - **WHEN** engines are listed via `GET /api/engines/`
 - **THEN** each engine MUST display its name, type, enabled status, health status, and last health check timestamp

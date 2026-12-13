@@ -16,7 +16,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SetupStatusReader;
+use OCA\OpenRegister\Controller\Support\ShellAppReads;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
+use OCA\OpenRegister\Controller\Support\ShellUserReads;
 use OCA\OpenRegister\Controller\UiController;
 use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
@@ -70,14 +72,13 @@ class ShellBootReadsTest extends TestCase {
 		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'gemeente', 'label' => 'Gemeente']]);
 
+		$logger = $this->createMock(LoggerInterface::class);
+
 		return new ShellBootReads(
 			$this->initialState,
 			$this->userSession,
-			$this->groupManager,
-			$this->config,
-			new SetupStatusReader($this->appConfig, $demo),
-			$organisations,
-			$this->createMock(LoggerInterface::class)
+			new ShellUserReads($this->config, $this->groupManager, new SetupStatusReader($this->appConfig, $demo)),
+			new ShellAppReads($this->config, $organisations, $logger)
 		);
 	}
 

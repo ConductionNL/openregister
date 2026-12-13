@@ -98,21 +98,21 @@ server's configured timezone.
 User-supplied datetime input values of `null`, the empty string `""`, or a string consisting only of whitespace characters SHALL normalize to `null` when passed through the datetime normalization helper. No value SHALL be synthesized (no defaulting to "now" or any other timestamp).
 
 #### Scenario: Null input
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer unit rule; no screen passes a raw null to the helper
 
 - **WHEN** the normalizer receives `null`
 - **THEN** it SHALL return `null`
 - **AND** no `DateTime` object SHALL be constructed
 
 #### Scenario: Empty-string input
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer unit rule; no screen passes a raw string to the helper
 
 - **WHEN** the normalizer receives the empty string `""`
 - **THEN** it SHALL return `null`
 - **AND** no `DateTime` object SHALL be constructed
 
 #### Scenario: Whitespace-only input
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer unit rule; the UI date picker never submits whitespace-only text
 
 - **WHEN** the normalizer receives a string containing only whitespace (e.g. `"   "`, `"\t"`, `"\n"`)
 - **THEN** it SHALL return `null`
@@ -123,31 +123,31 @@ User-supplied datetime input values of `null`, the empty string `""`, or a strin
 User-supplied datetime input that is a non-empty, parseable string SHALL be normalized into a `DateTimeImmutable` (or the equivalent formatted string for the requested output format).
 
 #### Scenario: ISO 8601 with timezone
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer parse rule asserted by PHPUnit; no screen exposes the returned DateTimeImmutable
 
 - **WHEN** the normalizer receives `"2026-04-20T14:00:00+02:00"`
 - **THEN** it SHALL return a `DateTimeImmutable` representing that instant
 
 #### Scenario: ISO 8601 UTC Zulu
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer parse rule asserted by PHPUnit; no screen exposes the returned DateTimeImmutable
 
 - **WHEN** the normalizer receives `"2026-04-20T14:00:00Z"`
 - **THEN** it SHALL return a `DateTimeImmutable` representing that instant
 
 #### Scenario: Database datetime format
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer parse rule asserted by PHPUnit; no screen exposes the returned DateTimeImmutable
 
 - **WHEN** the normalizer receives `"2026-04-20 14:00:00"`
 - **THEN** it SHALL return a `DateTimeImmutable` representing that instant (local/default timezone)
 
 #### Scenario: Date-only format
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP DateTimeNormalizer parse rule asserted by PHPUnit; no screen exposes the returned DateTimeImmutable
 
 - **WHEN** the normalizer receives `"2026-04-20"`
 - **THEN** it SHALL return a `DateTimeImmutable` at midnight of that date
 
 #### Scenario: Existing DateTime instance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP-internal call with a DateTime object; a browser can only send strings
 
 - **WHEN** the normalizer receives an existing `DateTimeInterface` instance
 - **THEN** it SHALL return a `DateTimeImmutable` equal to that instant
@@ -157,14 +157,14 @@ User-supplied datetime input that is a non-empty, parseable string SHALL be norm
 Input that is a non-empty string but cannot be parsed as a datetime SHALL normalize to `null`. The normalizer SHALL NOT throw; it SHALL log at debug level for traceability.
 
 #### Scenario: Garbled string
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the outcome is a debug-level server log entry; the UI date picker cannot submit unparseable text
 
 - **WHEN** the normalizer receives `"not-a-date"`
 - **THEN** it SHALL return `null`
 - **AND** a debug-level log entry SHALL be emitted referencing the input
 
 #### Scenario: Numeric input (not accepted)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the outcome is a debug-level server log entry; the UI date picker cannot submit a number
 
 - **WHEN** the normalizer receives a number (e.g. `1745150400`)
 - **THEN** it SHALL return `null`
@@ -175,14 +175,14 @@ Input that is a non-empty string but cannot be parsed as a datetime SHALL normal
 For callers that need a formatted string rather than a `DateTimeImmutable`, the normalizer SHALL expose deterministic formatters.
 
 #### Scenario: Database format
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a PHP formatter return value asserted by PHPUnit; no screen shows the raw column string
 
 - **WHEN** a caller requests the database format for a valid input
 - **THEN** the result SHALL be `"Y-m-d H:i:s"`-formatted
 - **AND** empty or invalid input SHALL produce `null` (not the empty string)
 
 #### Scenario: ISO 8601 format
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a PHP formatter return value asserted by PHPUnit; no screen calls the formatter with empty input
 
 - **WHEN** a caller requests the ISO 8601 format for a valid input
 - **THEN** the result SHALL be an ISO 8601 string with timezone offset
@@ -193,16 +193,12 @@ For callers that need a formatted string rather than a `DateTimeImmutable`, the 
 When OpenRegister renders an object whose user-defined property is declared with JSON Schema `format: "date"` or `format: "date-time"`, and the stored value is `null`, `""`, or whitespace-only, the rendered value SHALL be `null`. The backend SHALL NOT substitute the current date-time or any other synthesized value.
 
 #### Scenario: Empty stored date-time on read
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
-
 - **WHEN** an object has a user-defined property `publishedAt` with `format: "date-time"` whose stored value is `""`
 - **AND** the object is rendered via the standard read path
 - **THEN** the rendered `publishedAt` SHALL be `null`
 - **AND** the response SHALL NOT contain the current date-time for that field
 
 #### Scenario: Null stored date on read
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
-
 - **WHEN** an object has a user-defined property `birthDate` with `format: "date"` whose stored value is `null`
 - **AND** the object is rendered via the standard read path
 - **THEN** the rendered `birthDate` SHALL be `null`
@@ -212,13 +208,11 @@ When OpenRegister renders an object whose user-defined property is declared with
 When writing an object, if the caller explicitly provides `""` or a whitespace-only string for a metadata field that accepts a datetime (e.g. `expires`), the field SHALL be persisted as `null`, not as the current date-time. The existing behavior of defaulting `created`/`updated` to the current date-time when the field is absent (key not present) is preserved.
 
 #### Scenario: Absent created field (unchanged)
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
-
 - **WHEN** an object is written without a `created` field in the incoming data
 - **THEN** `created` SHALL be populated with the current date-time (existing behavior preserved)
 
 #### Scenario: Empty-string expires field
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the object form has no expires field; only an API write can send expires as an empty string
 
 - **WHEN** an object is written with `expires: ""`
 - **THEN** `expires` SHALL be persisted as `null`
@@ -229,7 +223,7 @@ When writing an object, if the caller explicitly provides `""` or a whitespace-o
 The MariaDB search path's date normalization SHALL treat `null`, empty-string, and whitespace-only input as "no constraint" by returning `null`, enabling callers to drop the predicate rather than injecting a bogus filter value.
 
 #### Scenario: Empty-string date search parameter
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the object search UI has no free-text date filter that can send an empty value; only the API query string can
 
 - **WHEN** a search filter is invoked with `value = ""` for a date field
 - **THEN** the normalization helper SHALL return `null`
@@ -240,7 +234,7 @@ The MariaDB search path's date normalization SHALL treat `null`, empty-string, a
 All OpenRegister code paths that convert user-supplied datetime strings to `DateTime`/`DateTimeImmutable` or to a database datetime string SHALL delegate to the shared datetime normalization helper. Direct use of `new DateTime($value)` with user-supplied values SHALL be removed from the identified sites.
 
 #### Scenario: No unguarded DateTime construction on user input
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a code-audit and code-review property of the PHP source, not runtime behaviour
 
 - **WHEN** the codebase is audited for `new DateTime(` on user-supplied values
 - **THEN** every call site SHALL either delegate to the normalizer or demonstrably operate on values already produced by the normalizer
@@ -251,7 +245,7 @@ All OpenRegister code paths that convert user-supplied datetime strings to `Date
 A controller that reads a date from a request parameter (a cleanup cut-off, a revert point in time) SHALL treat `""` or a whitespace-only value as an absent parameter, never as the current date-time. An unparseable non-blank value keeps its existing refusal.
 
 #### Scenario: Blank cleanup cut-off
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the Search Trails cleanup button always sends a 30-day cut-off; a blank before= is only reachable via the API
 - **WHEN** an admin calls the search trail cleanup with `before=""` or `before="   "`
 - **THEN** the cleanup SHALL run with no cut-off (its default retention)
 - **AND** it SHALL NOT remove every trail up to now
