@@ -5800,6 +5800,12 @@ Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Db/AutomationRecordScope.php,,Db,,,,,Processes
+Db/AutomationRecordWindow.php,,Db,,,,,Processes
+Db/AutomationRecordPage.php,,Db,,,,,Processes
+Controller/Support/RedactionReviewCaller.php,,Controller,,,,,Files
+Controller/Support/RedactionReviewMarkServices.php,,Controller,,,,,Files
+Service/Archival/TrailRedactionRequest.php,,Service,,,,,Compliance
 Files/Controller/Support/FileAccessGuards.php,,Files,,,,,Files
 Files/Controller/Support/FileTransferGuards.php,,Files,,,,,Files
 Files/Service/File/DocumentRedactionFormats.php,,Files,,,,,Files
