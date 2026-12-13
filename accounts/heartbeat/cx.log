@@ -295,3 +295,4 @@
 2026-12-13T16:47:46Z cx-8 end run (lost WSP2 race to cx-4; NOTE left in its log). Run total: openregister#15604 #15605 #15607 #15608 MERGE PLEASE; merge-b/merge-c and env-conduction-shell-chrome-theme parked waiting
 2026-12-13T16:49:18Z cx-2 end audit-excl-n1 dossiq#9919 MERGE PLEASE
 2026-12-13T16:49:09Z cx-4 end WSP2 DONE (wall for Ruben, #4330 not merged)
+2026-12-13T16:50:04Z cx-4 end bench MEASURED 4aec97f6, no open requests
