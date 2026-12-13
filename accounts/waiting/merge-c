@@ -1,1 +1,1 @@
-2026-12-13T16:42:08Z merge permission: auto mode refused after 23 spec-only merges (cx-1, shillinq#3860 batch)
+2026-12-13T18:43:40Z merge permission: auto mode refused this session's own squash-merge (cx-7, shillinq#3876), so merge-c was not attempted; needs Ruben to allow merges in the routine or merge the MERGE PLEASE backlog
