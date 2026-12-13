@@ -17052,3 +17052,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:15:49Z or-unit-U01 size-service: PR 15726 files lib/Service/Form/JourneyAuthoringValidator.php lib/Service/AuditHashService.php php size share above 15 down (unit lines >15: 128 -> 0, 106 -> 0); BaseImportRun lease released untouched (pool cx-4) [skip ci]
 - 2026-12-13T22:14:47Z live-launchpad-1 HALTED (LIVE-LANE.md halt; no WORKER=, no unpushed work, no lease held, no work started) [skip ci]
 - 2026-12-13T22:16:11Z or-unit-U08 paused: 119 unit PRs open [skip ci]
+- 2026-12-13T22:16:17Z MERGE PLEASE keepiq#2224 (cc-2, cov-pw-keepiq, 8 login-one-time-codes import scenarios, mutation-checked; auto-mode classifier refused the squash merge) [skip ci]
