@@ -100,6 +100,20 @@ interface CredentialBrokerInterface {
 	): ?string;
 
 	/**
+	 * Replace the stored secret of an inject-only credential under the same id, after the broker admitted the caller.
+	 *
+	 * @param \OCA\OpenRegister\Service\Credential\InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
+	 * @param string $secret The new secret.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard refuses, the credential is not a plain inject-only secret, or the write is refused.
+	 *
+	 * @spec openspec/changes/broker-rewrites-an-injectable-secret-in-place/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
+	 */
+	public function rewriteInjectable(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void;
+
+	/**
 	 * Persist a credential object and store its secret.
 	 *
 	 * @param CredentialMint        $mint    The name, provider, owner and connection metadata.
