@@ -15753,3 +15753,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:04:56Z audit-excl-n2 AUDIT launchpad: excluded 654 -> 648, re-opened 6, tests added 0 (launchpad#4333 merged 1350bd4a, pool cx-4: image-widget Pick from Files is built (REQ-IMG-020), 6 on-screen picker/source scenarios re-opened, 5 stale 'never built' reasons rewritten to the shipped two-source design) [skip ci]
 - 2026-12-13T15:03:15Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T15:04:25Z b-launchpad HALTED (builder routine acct5; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T15:05:28Z TAKEN (ovf-d1, pool cx-4) Fixes-#n sweep, own-issue part, rest of the fleet: thematiq hermiq keepiq stackiq filinq learniq shillinq humaniq opencatalogi buildiq versioniq planninq larpinq. Lease xrepo-fixes-sweep-2. [skip ci]
