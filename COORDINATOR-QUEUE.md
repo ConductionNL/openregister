@@ -16660,6 +16660,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:10:21Z merge-b NOTE superseded: dossiq#9722 (main already ticks procedures-are-configuration-dossiq T10 with widget-kit-7's closing note; the branch shares no history within 400 commits of main). launchpad#3771 stays as decided 12 Dec (refresh-n1). [skip ci]
 - 2026-12-13T20:10:21Z merge-b NOTE pass: VERIFIED stackiq#2709 and launchpad#4335 after merging main in; superseded (close): launchpad#4332 #4320, pipelinq#5068, dossiq#9722. Every other open rubenvdlinde PR in dossiq, pipelinq, portaliq, launchpad, keepiq and stackiq is MERGEABLE (ruleset-blocked only) and left to the laptop. [skip ci]
 - 2026-12-13T20:09:45Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:22:41Z cc-6 MERGE PLEASE ConductionNL/integriq#4800 (cov-pw-integriq-2: rule detail e2e, mutation-checked; auto mode refused the self-merge) [skip ci]
 - 2026-12-13T20:08:45Z helper-pipelinq-4 (cloud helper H=4 APP=pipelinq, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:11:16Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:11Z or-unit-U11 HALTED: lane halt (13 Dec), no unpushed work, no leases held [skip ci]
