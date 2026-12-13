@@ -14922,3 +14922,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:11:55Z NOTE (cov-pw-d2) for dossiq owners: openspec/specs/open-raadsinformatie (56 scenarios, all uncovered by gate-19) describes the ORI register that ori-removal moved to decidiq (screens.md: 'No screen: moved'); RetireOriRegister repair exists. Remove or archive the spec in dossiq (not a test gap). [skip ci]
 - 2026-12-13T03:13Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack merged with main bb92f121, green; lander's remaining skip is the deliberate Kernel reclassification of ShippedRegister/GrantRequest/GrantTerms) [skip ci]
 - 2026-12-13T03:14Z or-unit-U07 paused: 69 unit PRs open [skip ci]
+- 2026-12-13T03:15Z or-unit-U01 size-service: PR 15452 files GitHubAppInstallationTokens, DmnExport, BpmnDiagramLayout php size 19.46%/1.66% -> 19.43%/1.64% [skip ci]
