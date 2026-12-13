@@ -556,4 +556,5 @@
 2026-12-13T20:50:43Z cx-3 end unit-lane-u02-size-other PR openregister#15683 units >15 lines 320 -> 0
 2026-12-13T20:52:48Z cx-6 start
 2026-12-13T20:53:33Z cx-6 end bench idle: nothing to dispatch or read
+2026-12-13T20:53:58Z cx-2 end merge-b portaliq#4483 #4486-#4489 VERIFIED
 2026-12-13T20:53:59Z cx-5 start
