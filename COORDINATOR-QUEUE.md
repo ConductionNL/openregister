@@ -16505,3 +16505,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:24:54Z b-hermiq HALTED (routine trig_01CCoRi4mqh355eTxFogiXKb, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:24:54Z b-hermiq HALTED (routine trig_01CCoRi4mqh355eTxFogiXKb, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:25:52Z or-unit-U03 complexity: PR 15629 files lib/Search/FileHitSearch.php lib/Notifications/Controller/ScheduledReportsController.php lib/Files/Service/File/Sanitizer/PptxSanitizer.php php complexity >5 5.137% -> 5.111% (pool cx-4) [skip ci]
+- 2026-12-13T19:26:00Z b-other-apps-clyde (cloud builder other apps, routine trig_013x93djGX6QEXZsmYz8rHHq) HALTED (no WORKER=; nothing unpushed, no lease held) [skip ci]
