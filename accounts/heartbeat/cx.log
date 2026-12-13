@@ -645,3 +645,5 @@
 2026-12-13T22:15:19Z cx-3 end merge-c 7 PRs unconflicted + VERIFIED
 2026-12-13T22:15:49Z cx-4 end unit-lane-u01-size-service PR 15726 (234 -> 0 lines >15)
 2026-12-13T22:16:11Z cx-8 end unit-lane-u08-size-other throttled 119 unit PRs open
+2026-12-13T22:18:08Z cx-3 end unit-lane-u04-interfacing no PR (top picks are cross-app public APIs)
+2026-12-13T22:18:08Z cx-3 run end: u03 PR 15716, EN DONE, u02 PR 15723, merge-b 3 PRs re-mergeable, merge-c 7 PRs re-mergeable, live-d1/dossiq-n1 waiting, u08 paused

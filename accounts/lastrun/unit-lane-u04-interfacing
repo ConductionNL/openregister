@@ -1,1 +1,1 @@
-2026-12-13T22:08:32Z cx-5 PR openregister#15724 (CmmnExport+FileService 3+param lines 215 -> 108)
+2026-12-13T22:18:08Z cx-3 no PR: picker's top files (CredentialBrokerService::request, ObjectEventSubscription::register/subscribe, McpTool attribute, DeepLinkRegistration, LeafDescriptor) are cross-app public signatures; not changed in the run's remaining time
