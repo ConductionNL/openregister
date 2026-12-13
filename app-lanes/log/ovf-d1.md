@@ -28,3 +28,5 @@
 - 2026-12-13T04:36:09Z OVERFLOW run start (ovf-d1 run 7). .github#1055 + nextcloud-vue#3550 still open (MERGE PLEASE). START OVERFLOW portaliq designer remove menu popover stays open over the remove dialog (cov-pw-d4 04:28Z NOTE), lease xrepo-portaliq-designer-remove-menu [skip ci]
 - 2026-12-13T04:41:46Z PR nextcloud-vue#3554 (branch app-lane/ovf-d1/page-editor-menu-closes): CnPageEditor widget menu items closeAfterClick; jest red/green, components 15590 green. MERGE PLEASE queued (nextcloud-vue merges are the coordinators'). Not run live. Lease xrepo-portaliq-designer-remove-menu RELEASED. [skip ci]
 - 2026-12-13T04:41:46Z OVERFLOW run end (ovf-d1 run 7). Open: nextcloud-vue#3554, #3550, .github#1055 MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-13T05:35:39Z OVERFLOW run start (ovf-d1 run 8). [skip ci]
+- 2026-12-13T05:35:50Z START OVERFLOW launchpad runtime-shell dangling anchors, lease xrepo-launchpad-runtime-shell-anchors, branch app-lane/ovf-d1/runtime-shell-anchors [skip ci]
