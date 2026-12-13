@@ -342,15 +342,28 @@ class ObjectFolderBrowser {
 
 		$segments = explode('/', $trimmed);
 		foreach ($segments as $segment) {
-			if ($segment === '' || $segment === '.' || $segment === '..'
-				|| str_contains($segment, '\\') === true || str_contains($segment, "\0") === true
-			) {
+			if (self::isPlainSegment(segment: $segment) === false) {
 				throw new InvalidArgumentException(message: 'The path is not a folder of this object', code: self::BAD_PATH);
 			}
 		}
 
 		return $segments;
 	}//end segments()
+
+	/**
+	 * Whether a path segment is a plain name: not empty, `.` or `..`, and without a backslash or NUL.
+	 *
+	 * @param string $segment The segment.
+	 *
+	 * @return bool
+	 */
+	private static function isPlainSegment(string $segment): bool {
+		if (in_array($segment, ['', '.', '..'], true) === true) {
+			return false;
+		}
+
+		return str_contains($segment, '\\') === false && str_contains($segment, "\0") === false;
+	}//end isPlainSegment()
 
 	/**
 	 * A single name, trimmed, or a refusal.
@@ -367,14 +380,29 @@ class ObjectFolderBrowser {
 			throw new InvalidArgumentException(message: 'A name is required', code: self::BAD_NAME);
 		}
 
-		foreach (self::FORBIDDEN_IN_NAME as $character) {
-			if (str_contains($name, $character) === true) {
-				throw new InvalidArgumentException(message: 'A name cannot contain / \\ : * ? " < > |', code: self::BAD_NAME);
-			}
+		if (self::holdsForbiddenCharacter(name: $name) === true) {
+			throw new InvalidArgumentException(message: 'A name cannot contain / \\ : * ? " < > |', code: self::BAD_NAME);
 		}
 
 		return $name;
 	}//end validName()
+
+	/**
+	 * Whether a name holds a character of FORBIDDEN_IN_NAME.
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return bool
+	 */
+	private static function holdsForbiddenCharacter(string $name): bool {
+		foreach (self::FORBIDDEN_IN_NAME as $character) {
+			if (str_contains($name, $character) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end holdsForbiddenCharacter()
 
 	/**
 	 * Refuse a name that is already taken in a folder.
@@ -411,16 +439,41 @@ class ObjectFolderBrowser {
 		}
 
 		$node = $root->getFirstNodeById($nodeId);
-		if ($node === null || str_starts_with($node->getPath(), rtrim($root->getPath(), '/') . '/') === false) {
+		if ($node === null || self::isBelow(root: $root, node: $node) === false) {
 			throw new NotFoundException('Not found in this object');
 		}
 
-		if ($this->restrictions?->mayRead(fileId: $nodeId) === false) {
-			throw new NotFoundException('Not found in this object');
-		}
+		$this->assertMayRead(nodeId: $nodeId);
 
 		return $node;
 	}//end nodeIn()
+
+	/**
+	 * Refuse a node the caller's file restrictions do not let them read.
+	 *
+	 * @param int $nodeId The node id.
+	 *
+	 * @return void
+	 *
+	 * @throws NotFoundException When the restrictions refuse it.
+	 */
+	private function assertMayRead(int $nodeId): void {
+		if ($this->restrictions?->mayRead(fileId: $nodeId) === false) {
+			throw new NotFoundException('Not found in this object');
+		}
+	}//end assertMayRead()
+
+	/**
+	 * Whether a node lies below a folder's path.
+	 *
+	 * @param Folder $root The folder.
+	 * @param Node   $node The node.
+	 *
+	 * @return bool
+	 */
+	private static function isBelow(Folder $root, Node $node): bool {
+		return str_starts_with($node->getPath(), rtrim($root->getPath(), '/') . '/');
+	}//end isBelow()
 
 	/**
 	 * Refuse a folder change when someone else holds a lock on a file below it.
