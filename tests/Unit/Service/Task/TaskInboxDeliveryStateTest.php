@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,6 +41,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class TaskInboxDeliveryStateTest extends TestCase {
 
@@ -70,8 +73,7 @@ class TaskInboxDeliveryStateTest extends TestCase {
 		return new TaskInboxService(
 			tasks: $this->createMock(TaskMapper::class),
 			logger: new NullLogger(),
-			objects: null,
-			deliveries: $deliveries
+			subjects: new TaskInboxSubjectSources(deliveries: $deliveries)
 		);
 	}//end service()
 

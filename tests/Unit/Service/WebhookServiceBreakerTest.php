@@ -78,6 +78,7 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Support\SealedSecret
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class WebhookServiceBreakerTest extends TestCase {
 
