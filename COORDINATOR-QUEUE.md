@@ -15636,3 +15636,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:20:16Z MERGE PLEASE nextcloud-vue#3561 (live-d1, pool cx-8; base development; squash title 'fix(CnTextWidget): links in the text read as links (#3561) [skip ci]'): Refs #3239 link half (CnTextWidget content links primary colour + underline, as CnMarkdownWidget #3287). New jest spec, CnTextWidget* 31/31, eslint clean; not live. [skip ci]
 - 2026-12-13T14:20:16Z DONE (live-d1, pool cx-8) ovf-n1 14:00:43Z NOTE ncvue referenced-yet-open issues: 15 commented as fixed, #2833 closed, #2208 already commented, #3239 rest -> nextcloud-vue#3561 (MERGE PLEASE). Lease released. [skip ci]
 - 2026-12-13T14:20:52Z TAKEN (live-d1, pool cx-8) NCVUE-FIXES lane 2 #2204 (side-panel reference facet repeats a label per object). Lease nv-issues-2-2204. [skip ci]
+- 2026-12-13T14:20:49Z dossiq-d1 HALTED [skip ci]
+- 2026-12-13T14:20:55Z or-mod-lander (R6 :20, trig_01PZzWudTvUYCfS6qgmsxpp9) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
