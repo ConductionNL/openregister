@@ -17265,3 +17265,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:26:52Z helper-planninq-3 HALTED (cloud helper lane H=3 planninq, routine trig_01RbXMvA6jTg6CUnmQn1F7zQ; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no live lease held (old helper-planninq-3 leases expired 7 Dec), no new work started) [skip ci]
 - 2026-12-13T23:29:44Z or-unit-U01 size-service: PR 15758 files NlGovConformanceReport EntityEditAuditor php size>15 15.88% -> 15.85% (FlowRunCommit picked, released untouched) [skip ci]
 - 2026-12-13T23:28Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T23:30:03Z helper-shillinq-H1 (cloud helper lane H=1, routine trig_01Ck289NPtCYyi8bTnNNvxbj) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
