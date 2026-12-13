@@ -6088,6 +6088,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Capability/[^/]*$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionHealthParts[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReport[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReportBuilder[.]php$'
@@ -6101,6 +6103,8 @@ deptrac:
           value: 'lib/Service/Connection/ConnectionReporter[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionReporterInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Connection/ConnectionRunWindow[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionStatusReport[.]php$'
         - type: directory
