@@ -1,0 +1,45 @@
+#!/bin/bash
+# Setup script for the Conduction cloud environment (paste into the environment's setup script).
+# Gives every lane what LIVE-LANE.md needs, once and cached: PHP modules, MariaDB, nginx, Redis,
+# a Nextcloud 34 tarball unpacked at /opt/nextcloud-34, Playwright's Chromium and gitleaks.
+# Each block is independent: one that fails does not stop the others.
+
+export DEBIAN_FRONTEND=noninteractive
+PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || echo 8.4)
+
+# 1. Packages: PHP modules for Nextcloud, the reference stack, tools the gates use.
+#    Ubuntu's PHP 8.3.6 is too old for psalm 7.16 (needs >= 8.3.16): take PHP 8.3 from the ondrej PPA.
+apt-get update -q >/dev/null 2>&1
+apt-get install -y -q software-properties-common >/dev/null 2>&1 && add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1 && apt-get install -y -q --only-upgrade 'php8.3*' >/dev/null 2>&1
+PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || echo 8.3)
+apt-get install -y -q \
+	php$PHPV-fpm php$PHPV-mysql php$PHPV-pgsql php$PHPV-sqlite3 php$PHPV-gd php$PHPV-zip php$PHPV-intl \
+	php$PHPV-mbstring php$PHPV-xml php$PHPV-curl php$PHPV-bcmath php$PHPV-gmp php$PHPV-apcu php$PHPV-redis \
+	mariadb-server postgresql nginx redis-server qpdf jq >/dev/null 2>&1 || echo "setup: apt install had errors"
+
+# 2. pcov makes php -S and php-fpm about 5x slower and is only needed for coverage runs;
+#    keep the module installed but off by default (phpunit --coverage can still pass -d pcov.enabled=1).
+for d in /etc/php/$PHPV/cli/conf.d /etc/php/$PHPV/fpm/conf.d; do
+	[ -d "$d" ] && echo "pcov.enabled=0" > "$d/99-pcov-off.ini"
+done
+echo "apc.enable_cli=1" > /etc/php/$PHPV/cli/conf.d/99-apcu-cli.ini 2>/dev/null
+# nginx must serve .mjs as JavaScript, or module scripts fail to load.
+grep -q "text/javascript mjs" /etc/nginx/nginx.conf 2>/dev/null ||
+	sed -i 's#include /etc/nginx/mime.types;#include /etc/nginx/mime.types;\n\ttypes { text/javascript mjs; }#' /etc/nginx/nginx.conf
+
+# 3. Nextcloud 34, unpacked once; lanes copy it: cp -a /opt/nextcloud-34 ~/nextcloud
+if [ ! -f /opt/nextcloud-34/occ ]; then
+	mkdir -p /opt && curl -sL https://download.nextcloud.com/server/releases/latest-34.tar.bz2 | tar xj -C /opt &&
+		mv /opt/nextcloud /opt/nextcloud-34 || echo "setup: Nextcloud download failed"
+fi
+
+# 4. Playwright's Chromium with its system libraries (e2e and perf specs).
+npx -y playwright@1 install --with-deps chromium >/dev/null 2>&1 || echo "setup: playwright install failed"
+
+# 5. gitleaks 8.30.0 for the merge gate's secret scan: the release binary, else go install.
+if ! command -v gitleaks >/dev/null; then
+	curl -sL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks 2>/dev/null ||
+		{ command -v go >/dev/null && GOBIN=/usr/local/bin go install github.com/zricethezav/gitleaks/v8@v8.30.0 >/dev/null 2>&1; } || echo "setup: gitleaks install failed"
+fi
+
+echo "setup: php $(php -r 'echo PHP_VERSION;'), $(ls -d /opt/nextcloud-34 2>/dev/null || echo 'no nextcloud'), gitleaks $(command -v gitleaks || echo missing)"
