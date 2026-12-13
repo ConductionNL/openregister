@@ -16344,3 +16344,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:11:13Z TAKEN (ovf-d1, pool cx-7) cx-4 18:04:50Z FREE shillinq REQ-REK-005 parts (a)+(b): server-side gov-rekenkamer feature declaration + initial state features for shillinq's dashboard, manifest features + visibleIf on the audit-pack entry. Page (c) waits on #3865/#3867. Lease xrepo-shillinq-rekenkamer-nav. [skip ci]
 - 2026-12-13T18:11Z or-unit-U11 HALTED: lane stopped per UNIT-LANE halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T18:13Z or-mod-lander HALTED: lane stopped per LANDER.md halt notice; no unpushed work, no leases held [skip ci]
+- 2026-12-13T18:15:26Z live-launchpad-1 HALTED (no WORKER=, no unpushed work, no lease held; expired live-launchpad-* leases left as found) [skip ci]
