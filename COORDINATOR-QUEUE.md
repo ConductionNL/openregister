@@ -17005,3 +17005,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:01:18Z live-dossiq-1 HALTED (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:01:26Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:02:51Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:02:56Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
