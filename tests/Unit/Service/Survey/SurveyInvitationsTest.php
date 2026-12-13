@@ -142,10 +142,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$this->invitations = new SurveyInvitations(
 			records: $this->records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $appConfig,
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $appConfig),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 	}//end setUp()
@@ -372,10 +370,8 @@ class SurveyInvitationsTest extends TestCase {
 
 		$invitations = new SurveyInvitations(
 			records: $records,
-			rules: new SurveyRules(),
-			objects: $this->objects,
-			links: $this->links,
-			appConfig: $this->createMock(IAppConfig::class),
+			fatigue: new \OCA\OpenRegister\Service\Survey\SurveyFatigueConfig(rules: new SurveyRules(), appConfig: $this->createMock(IAppConfig::class)),
+			outlets: new \OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets(objects: $this->objects, links: $this->links),
 			clock: $clock
 		);
 

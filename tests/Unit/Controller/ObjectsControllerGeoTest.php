@@ -5,7 +5,7 @@
  *
  * Closes geo-metadata-kaart REQ-GEO-005. The geo-search, GeoJSON and WFS
  * endpoints moved to the Search GeoController (GeoControllerTest); they read
- * their rows through scopedListing(), which is index() with the geo-search
+ * their rows through renderScopedListing(), which is index() with the geo-search
  * body withheld.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -164,7 +164,7 @@ class ObjectsControllerGeoTest extends TestCase {
 			}
 		);
 
-		$answer = $controller->scopedListing('reg', 'sch', $service, ['geometry', 'property']);
+		$answer = $controller->renderScopedListing('reg', 'sch', $service, ['geometry', 'property']);
 
 		$this->assertInstanceOf(JSONResponse::class, $answer);
 		$this->assertSame(['results' => [], 'total' => 0], $answer->getData());

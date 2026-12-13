@@ -29,17 +29,19 @@ export function declaredAttachTargets(manifest) {
 	if (!Array.isArray(declared)) {
 		return null
 	}
-	const slugs = []
-	for (const entry of declared) {
-		const slug = typeof entry === 'string' ? entry : entry?.schema
-		if (typeof slug !== 'string' || slug.trim() === '') {
-			continue
-		}
-		if (!slugs.includes(slug.trim())) {
-			slugs.push(slug.trim())
-		}
-	}
+	const slugs = [...new Set(declared.map(attachTargetSlug).filter((slug) => slug !== ''))]
 	return slugs.length > 0 ? slugs : null
+}
+
+/**
+ * The trimmed schema slug of one `attachTargets` entry.
+ *
+ * @param {string|object|null} entry A slug, or a `{ register, schema }` pair
+ * @return {string} The slug, or '' when the entry names none
+ */
+function attachTargetSlug(entry) {
+	const slug = typeof entry === 'string' ? entry : entry?.schema
+	return typeof slug === 'string' ? slug.trim() : ''
 }
 
 /**

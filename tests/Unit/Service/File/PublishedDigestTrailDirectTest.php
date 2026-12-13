@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
  * @uses \OCA\OpenRegister\Db\FileDigest
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class PublishedDigestTrailDirectTest extends TestCase {
 

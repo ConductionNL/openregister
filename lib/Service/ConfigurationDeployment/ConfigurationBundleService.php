@@ -338,11 +338,9 @@ class ConfigurationBundleService {
 	 * copy harder. Nothing here writes a live value, so the target's live
 	 * matrix is unchanged until the set is deployed.
 	 *
-	 * @param string      $setUuid  The draft set to copy into.
-	 * @param string      $prefix   The key prefix naming the matrix.
-	 * @param string      $fromRef  The subject or bundle to copy from.
-	 * @param string      $toRef    The subject or bundle to copy onto.
-	 * @param string|null $layer    The layer both addresses live at; the subject layer when null.
+	 * @param string                  $setUuid The draft set to copy into.
+	 * @param ConfigurationMatrixCopy $copy    The key prefix naming the matrix, the subject or bundle to copy
+	 *                                         from and onto, and the layer both live at.
 	 *
 	 * @return array<int, array<string, mixed>> The keys drafted onto the target.
 	 *
@@ -350,19 +348,14 @@ class ConfigurationBundleService {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	public function copyMatrix(
-		string $setUuid,
-		string $prefix,
-		string $fromRef,
-		string $toRef,
-		?string $layer = null
-	): array {
-		$layer = ($layer ?? ConfigurationLayer::SUBJECT);
-		$this->requireCopyable(prefix: $prefix, fromRef: $fromRef, toRef: $toRef, layer: $layer);
+	public function copyMatrix(string $setUuid, ConfigurationMatrixCopy $copy): array {
+		self::requireCopyable(copy: $copy);
 
-		$rows = $this->values->findAtLayer(layer: $layer, layerRef: $fromRef, prefix: $prefix);
+		$layer  = $copy->layer;
+		$toRef  = $copy->toRef;
+		$rows   = $this->values->findAtLayer(layer: $layer, layerRef: $copy->fromRef, prefix: $copy->prefix);
 		if ($rows === []) {
-			throw self::nothingToCopy(fromRef: $fromRef, prefix: $prefix);
+			throw self::nothingToCopy(fromRef: $copy->fromRef, prefix: $copy->prefix);
 		}
 
 		$copied = [];
@@ -399,10 +392,7 @@ class ConfigurationBundleService {
 	/**
 	 * Refuse a copy that cannot be addressed.
 	 *
-	 * @param string $prefix  The key prefix.
-	 * @param string $fromRef The source reference.
-	 * @param string $toRef   The target reference.
-	 * @param string $layer   The layer.
+	 * @param ConfigurationMatrixCopy $copy The copy.
 	 *
 	 * @return void
 	 *
@@ -410,8 +400,8 @@ class ConfigurationBundleService {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	private function requireCopyable(string $prefix, string $fromRef, string $toRef, string $layer): void {
-		$refusal = $this->copyRefusal(prefix: $prefix, fromRef: $fromRef, toRef: $toRef, layer: $layer);
+	private static function requireCopyable(ConfigurationMatrixCopy $copy): void {
+		$refusal = self::copyRefusal(copy: $copy);
 		if ($refusal === null) {
 			return;
 		}
@@ -432,17 +422,14 @@ class ConfigurationBundleService {
 	 * ways of being unaddressable, and a reader checking one of them should
 	 * not have to hold the other four in their head.
 	 *
-	 * @param string $prefix  The key prefix.
-	 * @param string $fromRef The source reference.
-	 * @param string $toRef   The target reference.
-	 * @param string $layer   The layer.
+	 * @param ConfigurationMatrixCopy $copy The copy.
 	 *
 	 * @return string|null The reason, or null when the copy is addressable.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
-	private function copyRefusal(string $prefix, string $fromRef, string $toRef, string $layer): ?string {
-		return (self::layerRefusal(layer: $layer) ?? self::addressRefusal(prefix: $prefix, fromRef: $fromRef, toRef: $toRef));
+	private static function copyRefusal(ConfigurationMatrixCopy $copy): ?string {
+		return (self::layerRefusal(layer: $copy->layer) ?? self::addressRefusal(copy: $copy));
 
 	}//end copyRefusal()
 
@@ -468,13 +455,14 @@ class ConfigurationBundleService {
 	/**
 	 * Why a copy's prefix, source or target cannot be addressed, when they cannot.
 	 *
-	 * @param string $prefix  The key prefix.
-	 * @param string $fromRef The source reference.
-	 * @param string $toRef   The target reference.
+	 * @param ConfigurationMatrixCopy $copy The copy.
 	 *
 	 * @return string|null The reason, or null when the copy is addressable.
 	 */
-	private static function addressRefusal(string $prefix, string $fromRef, string $toRef): ?string {
+	private static function addressRefusal(ConfigurationMatrixCopy $copy): ?string {
+		$prefix  = $copy->prefix;
+		$fromRef = $copy->fromRef;
+		$toRef   = $copy->toRef;
 		// Without a prefix ending in a dot, "permission" would also match
 		// "permissions_legacy", and a copy that takes more than it was asked
 		// for is a copy nobody can review against what they asked.
