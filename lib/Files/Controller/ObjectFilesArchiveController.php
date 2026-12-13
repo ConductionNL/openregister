@@ -109,54 +109,68 @@ class ObjectFilesArchiveController extends Controller {
 
 			// DOELBINDING (#3976), before any file is read: the archive answers the
 			// object's content in bulk, so it needs the purpose the object GET needs.
-			$purposeRefusal = $this->purposeRefusal(objectService: $objectService);
-			if ($purposeRefusal !== null) {
-				return $purposeRefusal;
-			}
-
-			// Get the object to ensure it exists and we have access.
-			$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
-
-			// Optional: get custom filename from query parameters.
-			$customFilename = $this->request->getParam(key: 'filename');
-
-			// Create the ZIP archive, with the same file set as GET .../files
-			// (FilesController: sharedFilesOnly for anonymous callers): published
-			// files only without a user. A signed-in caller already passed the
-			// object read check above and may list and download each file one by
-			// one, so the ZIP holds them too.
-			$publishedOnly = ($this->userSession->getUser() === null);
-			$zipInfo       = $this->archive->createZip(object: $object, zipName: $customFilename, publishedOnly: $publishedOnly);
-
-			$zipContent = self::takeZipContent(path: $zipInfo['path']);
-
-			$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
-
-			// Return the ZIP file as a download response.
-			return new DataDownloadResponse(
-				$zipContent,
-				$zipInfo['filename'],
-				$zipInfo['mimeType']
-			);
-		} catch (DoesNotExistException $exception) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		} catch (MultipleObjectsReturnedException $exception) {
-			return new JSONResponse(
-				data: [
-					'message' => sprintf('Identifier "%s" matches more than one object in this register and schema', $id),
-					'error' => 'ambiguous-identifier',
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->purposeRefusal(objectService: $objectService) ?? $this->archiveDownload(id: $id, objectService: $objectService);
 		} catch (\Exception $exception) {
-			return new JSONResponse(
-				data: [
-					'error' => 'Internal server error',
-				],
-				statusCode: 500
-			);
+			return self::failure(exception: $exception, id: $id);
 		}//end try
 	}//end downloadFiles()
+
+	/**
+	 * Build the archive of the object's files, audit it, and answer it as a download.
+	 *
+	 * @param string                    $id            The identifier of the object.
+	 * @param ObjectOperationsInterface $objectService The object service, register and schema set.
+	 *
+	 * @return DataDownloadResponse The ZIP file.
+	 *
+	 * @throws \Exception When the object cannot be found or the archive cannot be built.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function archiveDownload(string $id, ObjectOperationsInterface $objectService): DataDownloadResponse {
+		// Get the object to ensure it exists and we have access.
+		$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+
+		// Create the ZIP archive, with the same file set as GET .../files
+		// (FilesController: sharedFilesOnly for anonymous callers): published
+		// files only without a user. A signed-in caller already passed the
+		// object read check above and may list and download each file one by
+		// one, so the ZIP holds them too. The optional custom filename comes
+		// from the query parameters.
+		$zipInfo = $this->archive->createZip(
+			object: $object,
+			zipName: $this->request->getParam(key: 'filename'),
+			publishedOnly: ($this->userSession->getUser() === null)
+		);
+
+		$zipContent = self::takeZipContent(path: $zipInfo['path']);
+		$this->auditBulkDownload(object: $object, zipInfo: $zipInfo);
+
+		return new DataDownloadResponse($zipContent, $zipInfo['filename'], $zipInfo['mimeType']);
+	}//end archiveDownload()
+
+	/**
+	 * The error answer for a download that failed.
+	 *
+	 * @param \Exception $exception What went wrong.
+	 * @param string     $id        The identifier of the object, named in an ambiguity.
+	 *
+	 * @return JSONResponse 404 for an unknown object, 409 for an ambiguous identifier, 500 otherwise.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private static function failure(\Exception $exception, string $id): JSONResponse {
+		if ($exception instanceof DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
+		}
+
+		if ($exception instanceof MultipleObjectsReturnedException) {
+			$message = sprintf('Identifier "%s" matches more than one object in this register and schema', $id);
+			return new JSONResponse(data: ['message' => $message, 'error' => 'ambiguous-identifier'], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		return new JSONResponse(data: ['error' => 'Internal server error'], statusCode: 500);
+	}//end failure()
 
 	/**
 	 * The refusal of a download whose schema asks for a purpose the request does not carry, or null.

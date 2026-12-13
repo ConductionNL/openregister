@@ -25,9 +25,11 @@ use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
+use OCA\OpenRegister\Service\File\DocumentStoreMoveContent;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use OCA\OpenRegister\Service\File\DocumentStoreMovePlatform;
+use OCA\OpenRegister\Service\File\DocumentStoreMoveRecords;
 use OCA\OpenRegister\Service\File\DocumentStoreObjects;
 use OCA\OpenRegister\Service\File\DocumentVersions;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -150,13 +152,13 @@ trait DocumentStoreMoveFixtureTrait {
 		);
 
 		return new DocumentStoreMove(
-			store: new DocumentStore(appConfig: $appConfig, rootFolder: $rootFolder),
-			moves: $this->recordingMapper(),
-			guard: new DocumentStoreMoveGuard(appConfig: $appConfig),
-			map: new DocumentReferenceMap(),
-			versions: $versions,
-			objects: $this->objects,
-			registers: $registers,
+			records: new DocumentStoreMoveRecords(
+				store: new DocumentStore(appConfig: $appConfig, rootFolder: $rootFolder),
+				moves: $this->recordingMapper(),
+				guard: new DocumentStoreMoveGuard(appConfig: $appConfig),
+				registers: $registers,
+			),
+			content: new DocumentStoreMoveContent(map: new DocumentReferenceMap(), versions: $versions, objects: $this->objects),
 			platform: new DocumentStoreMovePlatform(
 				rootFolder: $rootFolder,
 				appConfig: $appConfig,
