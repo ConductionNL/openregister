@@ -76,3 +76,4 @@
 - 2026-12-13T07:49:53Z START OVERFLOW cov-newman-d1 NOTE decidiq write-guard empty bodies, lease xrepo-decidiq-write-guard-bodies, branch app-lane/live-d1/write-guard-bodies. [skip ci]
 - 2026-12-13T07:55:30Z LIVE decidiq write-guards (NC34.0.7 sqlite + OR main): 496 requests, 1310/1314 assertions; 0 framework-only 400s, so the NOTE's decidiq 4 are already gone; 4 reds = sqlite JSON_UNQUOTE (sandbox). No PR. [skip ci]
 - 2026-12-13T07:55:30Z RUN END live-d1 (scheduled 07:40Z). PR portaliq#4444 (topic page + search picker miniatures read nothing; node tests red/green, check:specs 0, build:site ok; own merge refused by auto mode -> MERGE PLEASE). decidiq write-guard slice: nothing left (live). Own-scope CLOUD rows: none. Leases released, stack stopped. [skip ci]
+- 2026-12-13T07:55:42Z START OVERFLOW (same run, time left) cov-newman-d1 NOTE integriq write-guard bodies, lease xrepo-integriq-write-guard-bodies. [skip ci]
