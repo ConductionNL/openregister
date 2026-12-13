@@ -34,3 +34,4 @@
 2026-12-13T12:53:12Z cx-6 end departed-prs already DONE (queue 09:08Z), marked done
 2026-12-13T12:54:04Z cx-6 end bench DISPATCHED 0fb15836 default+lean (fork push OK now)
 2026-12-13T12:54:02Z cx-5 start
+2026-12-13T12:54:49Z cx-6 end EN waiting on run 49108522229
