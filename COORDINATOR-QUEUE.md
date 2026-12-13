@@ -16603,4 +16603,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:51:02Z or-unit-U05 frontend: PR 15641 files src/store/modules/translations.js js size >15 lines in file 17 -> 0, interfacing >2 27 -> 16; auditTrail.js and FlowProgress.vue leased then released untouched (pool cc-7) [skip ci]
 - 2026-12-13T19:50:38Z b-decidiq (cloud builder decidiq acct5, routine trig_01KqSwZyeURsSN5RHpbxugWn) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:51Z apps-extra-27: nextcloud-vue 2.312.0-dev.129 is out, gitHead exactly #3568's merge 89988408 (WSP3 RELEASE PLEASE handled); WSP3 waiting file cleared. [skip ci]
-- 2026-12-13T19:51Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER=, nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:51:43Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:51:47Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
