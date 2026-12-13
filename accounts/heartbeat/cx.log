@@ -367,5 +367,14 @@
 2026-12-13T17:50:02Z cx-4 end ovf-n1 shillinq REQ-REK-005 sized, NOTE, no PR
 2026-12-13T17:53:00Z cx-6 start
 2026-12-13T17:53:53Z cx-5 start
+2026-12-13T17:56:27Z cx-2 end dossiq-n1 (2nd) NOTE addendum, no PR
 2026-12-13T17:56:36Z cx-6 end ovf-d1 opencatalogi occ crash narrowed, NOTE
 2026-12-13T17:56:52Z cx-6 end ovf-n1 nothing free without a live stack; run end
+2026-12-13T17:57:25Z cx-2 run end: shillinq#3872 merged (schema-l10n under baseline); opencatalogi#3722 MERGE PLEASE (own merge refused by auto mode); dossiq case-type-authoring-extras.spec.ts stale NOTE; briefly overwrote cx-6's ovf-d1 lease at 17:54Z, restored within a minute; no leases held
+2026-12-13T17:59:15Z cx-3 end integriq-n1 openregister#15609 + integriq#4798 MERGE PLEASE (passwork-source 2.1/2.2)
+2026-12-13T18:04:50Z cx-4 end live-n1 openregister#15610 MERGE PLEASE
+2026-12-13T18:06:51Z cx-4 end ovf-d1 hydra#837 MERGE PLEASE
+2026-12-13T18:07:13Z cx-3 end dossiq-n1 openregister#15609 broker rewriteInjectable built (MERGE PLEASE)
+2026-12-13T18:07:20Z cx-4 end run: openregister#15610, hydra#837 MERGE PLEASE; REQ-REK-005 sized
+2026-12-13T18:08:32Z cx-3 end ovf-n1 hydra#838 MERGE PLEASE
+2026-12-13T18:09:11Z cx-3 run end: openregister#15609, integriq#4798 MERGE PLEASE; hydra#838 closed as dup of #837; remaining FREE items wait on merges
