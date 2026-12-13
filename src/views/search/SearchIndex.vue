@@ -778,6 +778,29 @@ export default {
 		},
 
 		/**
+		 * Apply a column-header filter and re-run the search. The table's
+		 * header filter speaks the sidebar's query language, so its values
+		 * go into the same filter map the facet selects write; without this
+		 * listener Apply in a header filter did nothing on this page.
+		 *
+		 * @param {object} root0 The filter event payload.
+		 * @param {string} root0.key The property the filter is on.
+		 * @param {Array|undefined} root0.values The chosen values; empty clears it.
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-field-level-filtering-with-comparison-operators
+		 * @return {void}
+		 */
+		handleColumnFilter({ key, values }) {
+			const filters = { ...(objectStore.searchParams?.filters || {}) }
+			if (Array.isArray(values) && values.length > 0) {
+				filters[key] = values
+			} else {
+				delete filters[key]
+			}
+			objectStore.updateSearchParams({ filters })
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
 		 * Apply a personal lens (Following, Recent, Unread) from the quick
 		 * filters and re-run the search from the first page.
 		 *
@@ -1304,6 +1327,7 @@ export default {
 			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
+			@filterChange="handleColumnFilter"
 			@pageChanged="handlePageChanged"
 			@pageSizeChanged="handlePageSizeChanged"
 			@select="handleSelect">
