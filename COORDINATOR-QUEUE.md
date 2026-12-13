@@ -16245,3 +16245,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:31:46Z audit-excl-n2 AUDIT filinq (pool cx-7, 'covered by/second session' reasons on page-action scenarios): excluded 967 -> 965, re-opened 2, tests added 0 (filinq#2855) [skip ci]
 - 2026-12-13T17:31:46Z audit-excl-n2 AUDIT portaliq (pool cx-7, same sweep): excluded 599 -> 597, re-opened 2, 1 reason made concrete, tests added 0 (portaliq#4485) [skip ci]
 - 2026-12-13T17:31:46Z audit-excl-n2 AUDIT keepiq (pool cx-7, same sweep): no page-action scenario with a 'backend/covered by' reason; no change [skip ci]
+- 2026-12-13T17:32:27Z cloud-worker-W4-9 HALTED (per WORKER.md halt; no WORKER=, no slot claimed, no unpushed work, no lease held) [skip ci]
