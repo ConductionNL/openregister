@@ -300,3 +300,4 @@
 2026-12-13T16:50:04Z cx-4 end bench MEASURED 4aec97f6, no open requests
 2026-12-13T16:51:26Z cx-4 end perf-read no PR (measurement read, NEXT data-path profile)
 2026-12-13T16:52:08Z cx-4 end perf-lean waiting (#15606 merge)
+2026-12-13T16:53:02Z cx-6 start
