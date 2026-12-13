@@ -5325,6 +5325,7 @@ Service/File/ShareLinkRequest.php,,Service,,,,,Files
 Service/File/UpdateFileGuards.php,,Service,,,,,Files
 Service/File/UpdateFileLocator.php,,Service,,,,,Files
 Service/File/UploadMalwareCheck.php,153,Service,Service,Service/File/UploadMalwareCheck.php,0,,Files
+Service/File/UploadPlace.php,65,Service,Service,Service/File/UploadPlace.php,0,,Files
 Db/AuditTrail/RevertOptions.php,,Db,,,,,Core
 Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
