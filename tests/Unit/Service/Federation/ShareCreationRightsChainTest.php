@@ -155,7 +155,7 @@ class ShareCreationRightsChainTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('t', 48));
 
-		return new FederationShareService($mapper, $grantor, $random, $this->createMock(LoggerInterface::class), $this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class), (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime());
+		return new FederationShareService($mapper, $grantor, new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class), lifetime: (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()), new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $random, logger: $this->createMock(LoggerInterface::class)));
 	}
 
 	private function assertRefused(FederationShareService $service, array $params): void {

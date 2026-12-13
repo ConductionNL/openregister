@@ -106,7 +106,7 @@ describe('PreviewConfiguration', () => {
 	it('leaves an unpicked row out of the import', async () => {
 		const wrapper = modal()
 		await settle()
-		wrapper.vm.setPicked('registers', 'zaken', false)
+		wrapper.vm.setPicked({ kind: 'registers', key: 'zaken' }, false)
 		await wrapper.find('[data-testid="preview-configuration-import"]').trigger('click')
 		await settle()
 		expect(axios.post.mock.calls[0][1].selection.registers).toEqual([])
@@ -117,6 +117,39 @@ describe('PreviewConfiguration', () => {
 		const wrapper = modal()
 		await settle()
 		expect(wrapper.find('[data-testid="preview-configuration-error"]').text()).toBe('Remote unreachable')
+	})
+
+	it('shows the import failure, keeps the modal open and lowers the busy flag', async () => {
+		axios.post.mockRejectedValue({ response: { data: { error: 'Import refused' } } })
+		const wrapper = modal()
+		await settle()
+		await wrapper.find('[data-testid="preview-configuration-import"]').trigger('click')
+		await settle()
+		expect(wrapper.find('[data-testid="preview-configuration-error"]').text()).toBe('Import refused')
+		expect(wrapper.vm.importing).toBe(false)
+		expect(navigationStore.setModal).not.toHaveBeenCalled()
+		expect(configurationStore.refreshConfigurationList).not.toHaveBeenCalled()
+	})
+
+	it('asks for nothing without a selected configuration', async () => {
+		configurationStore.configurationItem = null
+		const wrapper = modal()
+		await settle()
+		expect(axios.get).not.toHaveBeenCalled()
+		expect(wrapper.vm.error).toBe('Error')
+		expect(wrapper.vm.loading).toBe(false)
+		await wrapper.vm.importSelection()
+		expect(axios.post).not.toHaveBeenCalled()
+	})
+
+	it('picks a row again after it was unpicked, once', async () => {
+		const wrapper = modal()
+		await settle()
+		wrapper.vm.setPicked({ kind: 'registers', key: 'zaken' }, false)
+		wrapper.vm.setPicked({ kind: 'registers', key: 'zaken' }, true)
+		wrapper.vm.setPicked({ kind: 'registers', key: 'zaken' }, true)
+		expect(wrapper.vm.isPicked('registers', 'zaken')).toBe(true)
+		expect(wrapper.vm.picked.registers).toEqual(['zaken'])
 	})
 
 	it('renders nothing while another modal is open', () => {

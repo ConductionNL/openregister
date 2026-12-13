@@ -31,9 +31,6 @@ use Cron\CronExpression;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
-use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
-use OCP\IUserManager;
 use OCP\IUserSession;
 
 /**
@@ -58,22 +55,16 @@ class SourceService {
 	/**
 	 * Constructor.
 	 *
-	 * @param SourceMapperInterface<Source>        $sources   The source table.
-	 * @param SourceFetcherLookupInterface $fetchers  The fetcher per type, with its config schema.
-	 * @param IUserManager                 $users     Resolves `runAs`.
-	 * @param IUserSession                 $session   The user saving, who owns the source's flow.
-	 * @param SourceHarvestFlow            $flows     Writes and removes the source's flow.
-	 * @param DecisionTableValidatorInterface $tables  Checks `conflictRules`.
-	 * @param OasRequestValidatorInterface    $schemas Checks `config` against the fetcher's JSON Schema.
+	 * @param SourceMapperInterface<Source> $sources    The source table.
+	 * @param IUserSession                  $session    The user saving, who owns the source's flow.
+	 * @param SourceHarvestFlow             $flows      Writes and removes the source's flow.
+	 * @param SourceValidators              $validators The fetcher lookup, users, decision tables and JSON Schema a write is checked against.
 	 */
 	public function __construct(
 		private readonly SourceMapperInterface $sources,
-		private readonly SourceFetcherLookupInterface $fetchers,
-		private readonly IUserManager $users,
 		private readonly IUserSession $session,
 		private readonly SourceHarvestFlow $flows,
-		private readonly DecisionTableValidatorInterface $tables,
-		private readonly OasRequestValidatorInterface $schemas,
+		private readonly SourceValidators $validators,
 	) {
 	}//end __construct()
 
@@ -265,7 +256,7 @@ class SourceService {
 			return;
 		}
 
-		$errors = $this->schemas->validate(body: (object)$config, schema: $schema);
+		$errors = $this->validators->schemas->validate(body: (object)$config, schema: $schema);
 		if ($errors === []) {
 			return;
 		}
@@ -281,7 +272,7 @@ class SourceService {
 	 * @return array<string, mixed>|null The schema; null for a type without a fetcher or with an empty schema.
 	 */
 	private function configSchemaOf(string $type): ?array {
-		$fetcher = $this->fetchers->get($type);
+		$fetcher = $this->validators->fetchers->get($type);
 		if ($fetcher === null) {
 			return null;
 		}
@@ -381,7 +372,7 @@ class SourceService {
 	 * @throws SourceRefused When the account is missing or disabled.
 	 */
 	private function validateRunAs(string $runAs): void {
-		$user = $this->users->get($runAs);
+		$user = $this->validators->users->get($runAs);
 		if ($user === null || $user->isEnabled() === false) {
 			throw new SourceRefused(field: 'runAs', message: 'runAs must name an existing, enabled account');
 		}
@@ -405,7 +396,7 @@ class SourceService {
 			throw new SourceRefused(field: 'conflictRules', message: 'conflictRules must be a decision table');
 		}
 
-		$problems = $this->tables->validate(table: $rules);
+		$problems = $this->validators->tables->validate(table: $rules);
 		if ($problems !== []) {
 			throw new SourceRefused(field: 'conflictRules', message: implode('; ', $problems));
 		}
