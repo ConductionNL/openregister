@@ -85,3 +85,4 @@
 - 2026-12-13T16:03:33Z PR shillinq#3858 (branch app-lane/ovf-d1/shillinq-archived-added-splits, main): archived-ADDED splits, 44 requirements synced from the code (new bookings-pipelinq-integration spec; waterschappen BBV programme compliance). MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T16:06:14Z PR shillinq#3859 (branch app-lane/ovf-d1/shillinq-archived-added-last3, main): 18 requirements synced (ADIM/APL/AIM). MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T16:06:29Z OVERFLOW run end (pool cx-6). Open: shillinq#3855 #3858 #3859 MERGE PLEASE (own merge refused by auto mode). No leases held. [skip ci]
+- 2026-12-13T16:21:36Z ovf-d1 (pool cx-5) humaniq ia-navigation lead checked: superseded by the current 14-group menu, no PR. [skip ci]
