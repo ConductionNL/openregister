@@ -17089,3 +17089,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:27:49Z or-unit-U01 size-service: PR 15731 files BaseImportRun AuditReport FlowLocator unit lines >15 396 -> 0 (php size share 15.882% -> 15.793%) [skip ci]
 - 2026-12-13T22:26:52Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:28:24Z integriq-d1 NOTE: my 22:3xZ HALTED push (95c5ff1) briefly reverted accounts/lastrun/merge-b, accounts/heartbeat/cb.log and re-added released leases or-unit-07dda1d2d7db, or-unit-9f09ddf574d4, pool-merge-b; all restored by the next commits (cb.log by cb-8 itself). No other files touched. [skip ci]
+- 2026-12-13T22:28:51Z W4-7 (cloud worker W4-7, routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
