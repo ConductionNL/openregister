@@ -700,3 +700,4 @@
 2026-12-13T23:11:22Z cx-2 run end (~40 min): modularity-builder-b3 X94 nothing to fix; cov-newman-5 integriq#4816 #4817, openregister#15741, learniq#3368 (all MERGE PLEASE, own merges refused by auto mode); no leases held
 2026-12-13T23:12:57Z cx-4 end unit-lane-u03-complexity PR openregister#15748
 2026-12-13T23:14:00Z cx-5 end unit-lane-u01-size-service PR 15749
+2026-12-13T23:14:54Z cx-5 end perf-dossiq-n1 MEASURE PLEASE posted, waiting on load run

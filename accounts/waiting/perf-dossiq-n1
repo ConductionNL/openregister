@@ -1,1 +1,1 @@
-2026-12-13T21:13:38Z still waits on dossiq#9915 merging (#9910 merged; #9915 open, ruleset-blocked) and on a load run (checked by cx-3)
+2026-12-13T23:14:54Z waits on the bench run requested by MEASURE PLEASE 2026-12-13T23:14:54Z (dossiq main 1dd368a5 with #9910 #9915) and the mirrorEvent decision (cx-5)
