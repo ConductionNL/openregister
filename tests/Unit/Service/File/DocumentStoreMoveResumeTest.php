@@ -44,6 +44,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\File\DocumentCopyInto
  * @uses   \OCA\OpenRegister\Db\DocumentMove
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\File\DocumentColumnRewriter
+ * @uses \OCA\OpenRegister\Service\File\DocumentMoveLedger
+ * @uses \OCA\OpenRegister\Service\File\DocumentShareCarrier
  */
 final class DocumentStoreMoveResumeTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
