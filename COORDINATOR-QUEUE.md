@@ -16852,3 +16852,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:06:13Z helper-dossiq-5 (cloud helper dossiq 5 clyde, routine trig_01195NAwjS5pPL8MHAmqJtXB) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:06:36Z b-thematiq (cloud builder thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt notice, no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T21:23:44Z cov-pw-shillinq-3 MERGE PLEASE shillinq#3879 (2 Playwright scenarios, mutation-checked; merge refused: protected ref) [skip ci]
+- 2026-12-13T21:23:44Z cov-pw-shillinq-3 FINDING shillinq: an executed DunningRun can be amended via OR object API and its detail page shows Edit; spec 'Dunning-run is immutable post-execution' needs an app fix before a test can pass. BIK/rente scenarios of bookkeeping-credit-control-dunning have no UI (Newman). [skip ci]
