@@ -203,7 +203,8 @@ class DocumentStoreMove {
 			allowWithoutVersions: $target->options->withoutVersions,
 			outcome: $outcome,
 		);
-		if ($this->isForeign(source: $source, target: $target->root, run: $run) === true) {
+		$into = new DocumentCopyInto(parent: $target->root, run: $run);
+		if ($this->isForeign(source: $source, target: $into) === true) {
 			$outcome->refuse(
 				reason: sprintf(
 					'%s: the target already holds a folder "%s" this installation did not copy there; it may hold another installation\'s documents.',
@@ -214,7 +215,7 @@ class DocumentStoreMove {
 			return $copy;
 		}
 
-		$this->copyFolder(folder: $source, parent: $target->root, run: $run);
+		$this->copyFolder(folder: $source, into: $into);
 
 		return ['moved' => $run->moved, 'kinds' => $run->kinds, 'pairs' => $run->pairs, 'withoutVersions' => $run->withoutVersions];
 	}//end copyRegister()
@@ -357,7 +358,7 @@ class DocumentStoreMove {
 		$switched = $this->records->moves->switchedOldIds();
 		$unmapped = [];
 		if ($tree instanceof Folder === true) {
-			$this->collectUnmapped(folder: $tree, switched: $switched, unmapped: $unmapped);
+			$unmapped = $this->collectUnmapped(folder: $tree, switched: $switched);
 		}
 
 		if ($unmapped !== []) {
@@ -409,41 +410,31 @@ class DocumentStoreMove {
 	/**
 	 * Whether the target holds a folder of the register's name that no earlier run of this move made.
 	 *
-	 * @param Folder          $source The register's folder.
-	 * @param Folder          $target The target root.
-	 * @param DocumentCopyRun $run    The register's run.
+	 * @param Folder           $source The register's folder.
+	 * @param DocumentCopyInto $target The target root, in the register's run.
 	 *
 	 * @return bool
 	 */
-	private function isForeign(Folder $source, Folder $target, DocumentCopyRun $run): bool {
-		if ($target->nodeExists($source->getName()) === false) {
+	private function isForeign(Folder $source, DocumentCopyInto $target): bool {
+		if ($target->parent->nodeExists($source->getName()) === false) {
 			return false;
 		}
 
-		$row = ($run->rows[DocumentCopyRun::key(kind: DocumentMove::KIND_FOLDER, oldId: (int)$source->getId())] ?? null);
-		return $row === null || (int)$row->getNewId() !== (int)$target->get($source->getName())->getId();
+		$row = ($target->run->rows[DocumentCopyRun::key(kind: DocumentMove::KIND_FOLDER, oldId: (int)$source->getId())] ?? null);
+		return $row === null || (int)$row->getNewId() !== (int)$target->parent->get($source->getName())->getId();
 	}//end isForeign()
 
 	/**
 	 * Copy one folder into a parent and walk its children.
 	 *
-	 * @param Folder          $folder The source folder.
-	 * @param Folder          $parent Where its copy goes.
-	 * @param DocumentCopyRun $run    The register's run.
+	 * @param Folder           $folder The source folder.
+	 * @param DocumentCopyInto $into   Where its copy goes, in the register's run.
 	 *
 	 * @return void
 	 */
-	private function copyFolder(Folder $folder, Folder $parent, DocumentCopyRun $run): void {
-		$name = $folder->getName();
-		$copy = null;
-		if ($parent->nodeExists($name) === true) {
-			$copy = $parent->get($name);
-		}
-
-		if ($copy instanceof Folder === false) {
-			$copy = $parent->newFolder($name);
-		}
-
+	private function copyFolder(Folder $folder, DocumentCopyInto $into): void {
+		$run = $into->run;
+		$copy = $this->folderCopy(name: $folder->getName(), parent: $into->parent);
 		$this->record(
 			run: $run,
 			entry: [
@@ -458,28 +449,49 @@ class DocumentStoreMove {
 
 		foreach ($folder->getDirectoryListing() as $child) {
 			if ($child instanceof Folder === true) {
-				$this->copyFolder(folder: $child, parent: $copy, run: $run);
+				$this->copyFolder(folder: $child, into: $into->in(parent: $copy));
 				continue;
 			}
 
 			if ($child instanceof File === true) {
-				$this->copyFile(file: $child, parent: $copy, run: $run);
+				$this->copyFile(file: $child, into: $into->in(parent: $copy));
 			}
 		}
 	}//end copyFolder()
 
 	/**
+	 * The folder of that name in the parent, created when there is none.
+	 *
+	 * @param string $name   The folder's name.
+	 * @param Folder $parent Where it goes.
+	 *
+	 * @return Folder
+	 */
+	private function folderCopy(string $name, Folder $parent): Folder {
+		$copy = null;
+		if ($parent->nodeExists($name) === true) {
+			$copy = $parent->get($name);
+		}
+
+		if ($copy instanceof Folder === false) {
+			$copy = $parent->newFolder($name);
+		}
+
+		return $copy;
+	}//end folderCopy()
+
+	/**
 	 * Copy one file with its earlier versions and verify it.
 	 *
-	 * @param File            $file   The source file.
-	 * @param Folder          $parent Where its copy goes.
-	 * @param DocumentCopyRun $run    The register's run.
+	 * @param File             $file The source file.
+	 * @param DocumentCopyInto $into Where its copy goes, in the register's run.
 	 *
 	 * @return void
 	 */
-	private function copyFile(File $file, Folder $parent, DocumentCopyRun $run): void {
+	private function copyFile(File $file, DocumentCopyInto $into): void {
+		$run = $into->run;
 		$fileId = (int)$file->getId();
-		$done = $this->verifiedCopy(file: $file, parent: $parent, run: $run);
+		$done = $this->verifiedCopy(file: $file, into: $into);
 		if ($done !== null) {
 			$run->map(old: $file, new: $done, kind: DocumentReferenceMap::KIND_FILE);
 			return;
@@ -500,7 +512,7 @@ class DocumentStoreMove {
 				return;
 			}
 
-			$copy = $this->writeCopy(file: $file, parent: $parent, versions: $versions, run: $run);
+			$copy = $this->writeCopy(file: $file, versions: $versions, into: $into);
 			$sha = DocumentStreamHash::sha256(stream: $file->fopen('r'));
 			if ($sha !== DocumentStreamHash::sha256(stream: $copy->fopen('r'))) {
 				throw new RuntimeException('the copy does not match its source (SHA-256)');
@@ -539,19 +551,18 @@ class DocumentStoreMove {
 	/**
 	 * The copy an earlier run verified, when it is still there.
 	 *
-	 * @param File            $file   The source file.
-	 * @param Folder          $parent Where its copy goes.
-	 * @param DocumentCopyRun $run    The register's run.
+	 * @param File             $file The source file.
+	 * @param DocumentCopyInto $into Where its copy goes, in the register's run.
 	 *
 	 * @return File|null
 	 */
-	private function verifiedCopy(File $file, Folder $parent, DocumentCopyRun $run): ?File {
-		$row = ($run->rows[DocumentCopyRun::key(kind: DocumentMove::KIND_FILE, oldId: (int)$file->getId())] ?? null);
+	private function verifiedCopy(File $file, DocumentCopyInto $into): ?File {
+		$row = ($into->run->rows[DocumentCopyRun::key(kind: DocumentMove::KIND_FILE, oldId: (int)$file->getId())] ?? null);
 		if ($row === null || $row->getState() !== DocumentMove::STATE_VERIFIED || $row->getNewId() === null) {
 			return null;
 		}
 
-		$copy = $parent->getFirstNodeById((int)$row->getNewId());
+		$copy = $into->parent->getFirstNodeById((int)$row->getNewId());
 		if ($copy instanceof File === false) {
 			return null;
 		}
@@ -590,14 +601,15 @@ class DocumentStoreMove {
 	/**
 	 * Write the earlier versions oldest first, then the current bytes.
 	 *
-	 * @param File            $file     The source file.
-	 * @param Folder          $parent   Where the copy goes.
-	 * @param list<object>    $versions The earlier versions, oldest first.
-	 * @param DocumentCopyRun $run      The register's run.
+	 * @param File             $file     The source file.
+	 * @param list<object>     $versions The earlier versions, oldest first.
+	 * @param DocumentCopyInto $into     Where the copy goes, in the register's run.
 	 *
 	 * @return File The copy.
 	 */
-	private function writeCopy(File $file, Folder $parent, array $versions, DocumentCopyRun $run): File {
+	private function writeCopy(File $file, array $versions, DocumentCopyInto $into): File {
+		$parent = $into->parent;
+		$run = $into->run;
 		$copy = null;
 		if ($parent->nodeExists($file->getName()) === true) {
 			$copy = $parent->get($file->getName());
@@ -715,7 +727,9 @@ class DocumentStoreMove {
 			}
 
 			if ($target->keepsVersions === true) {
-				$this->surveyVersions(file: $child, versions: $versions, outcome: $outcome);
+				foreach ($this->unreadableVersions(file: $child, versions: $versions) as $reason) {
+					$outcome->refuse(reason: $reason);
+				}
 			}
 
 			$this->surveyShares(node: $child, outcome: $outcome);
@@ -725,22 +739,24 @@ class DocumentStoreMove {
 	/**
 	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.
 	 *
-	 * @param File                $file     The file.
-	 * @param list<object>        $versions Its earlier versions.
-	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 * @param File         $file     The file.
+	 * @param list<object> $versions Its earlier versions.
 	 *
-	 * @return void
+	 * @return list<string> One refusal per unreadable version, in order.
 	 */
-	private function surveyVersions(File $file, array $versions, DocumentMoveOutcome $outcome): void {
+	private function unreadableVersions(File $file, array $versions): array {
+		$reasons = [];
 		foreach ($versions as $version) {
 			try {
 				$stream = $this->content->versions->read(version: $version);
 				fclose($stream);
 			} catch (\Throwable $e) {
-				$outcome->refuse(reason: sprintf('%s: %s', $file->getPath(), $e->getMessage()));
+				$reasons[] = sprintf('%s: %s', $file->getPath(), $e->getMessage());
 			}
 		}
-	}//end surveyVersions()
+
+		return $reasons;
+	}//end unreadableVersions()
 
 	/**
 	 * Count a node's shares in a dry run and name a password-protected link.
@@ -937,24 +953,26 @@ class DocumentStoreMove {
 	}//end isSwitched()
 
 	/**
-	 * Collect the paths of the nodes in a tree that have no switched copy.
+	 * Collect the paths of the nodes in a tree that have no switched copy, each before its children.
 	 *
 	 * @param Folder           $folder   The tree.
 	 * @param array<int, true> $switched Old node ids with a switched copy.
-	 * @param list<string>     $unmapped The paths found so far.
 	 *
-	 * @return void
+	 * @return list<string>
 	 */
-	private function collectUnmapped(Folder $folder, array $switched, array &$unmapped): void {
+	private function collectUnmapped(Folder $folder, array $switched): array {
+		$unmapped = [];
 		foreach ($folder->getDirectoryListing() as $child) {
 			if (isset($switched[(int)$child->getId()]) === false) {
 				$unmapped[] = $child->getPath();
 			}
 
 			if ($child instanceof Folder === true) {
-				$this->collectUnmapped(folder: $child, switched: $switched, unmapped: $unmapped);
+				array_push($unmapped, ...$this->collectUnmapped(folder: $child, switched: $switched));
 			}
 		}
+
+		return $unmapped;
 	}//end collectUnmapped()
 
 	/**

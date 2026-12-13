@@ -197,4 +197,55 @@ class AuthorizationBlockTest extends TestCase {
 		$this->assertNull((new AuthorizationBlock())->normalise(authorization: null));
 		$this->assertSame([], (new AuthorizationBlock())->normalise(authorization: []));
 	}
+
+	/**
+	 * A scalar value that is not text is kept as it is, and a padded field is trimmed.
+	 *
+	 * @return void
+	 */
+	public function testAScalarValueIsKeptAndTheFieldTrimmed(): void {
+		$this->assertSame(
+			[
+				'read' => [
+					['group' => 'authenticated', 'match' => ['jaar' => 2026]],
+					['group' => 'authenticated', 'match' => ['actief' => true]],
+				],
+			],
+			(new AuthorizationBlock())->normalise(
+				authorization: [
+					'conditions' => [
+						'read' => [
+							['field' => ' jaar ', 'operator' => 'equals', 'value' => 2026],
+							['field' => 'actief', 'operator' => 'equals', 'value' => true],
+						],
+					],
+				]
+			)
+		);
+	}
+
+	/**
+	 * Only unreadable conditions leave the action untouched, and a `conditions` value that is
+	 * not a map, a blank action or a condition that is not a map adds nothing.
+	 *
+	 * @return void
+	 */
+	public function testNothingReadableLeavesTheBlockAlone(): void {
+		$block = new AuthorizationBlock();
+
+		$this->assertSame(
+			['update' => ['redactie']],
+			$block->normalise(
+				authorization: [
+					'update' => ['redactie'],
+					'conditions' => [
+						'read' => [['field' => 'a', 'operator' => 'equals', 'value' => null], 'not a condition'],
+						'' => ['field' => 'a', 'operator' => 'equals', 'value' => 'b'],
+						'delete' => 'not a condition',
+					],
+				]
+			)
+		);
+		$this->assertSame(['read' => ['redactie']], $block->normalise(authorization: ['read' => ['redactie', '@creator'], 'conditions' => 'x']));
+	}
 }

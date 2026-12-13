@@ -395,6 +395,16 @@ class VectorSearchHandlerTest extends TestCase {
 		$this->assertEqualsWithDelta(0.5, $result['weights']['vector'], 0.001);
 	}//end testHybridSearchNormalisesWeights()
 
+	public function testHybridSearchAnswersItsKeysInAFixedOrder(): void {
+		$qb = $this->buildQueryBuilderMock([]);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
+
+		$result = $this->handler->hybridSearch(new VectorQuery(embedding: [1.0, 0.0], limit: 10), new KeywordFusion(results: [], weights: ['keyword' => 1.0, 'vector' => 1.0]));
+
+		$this->assertSame(['results', 'total', 'search_time_ms', 'source_breakdown', 'weights'], array_keys($result));
+		$this->assertIsFloat($result['search_time_ms']);
+	}//end testHybridSearchAnswersItsKeysInAFixedOrder()
+
 	public function testHybridSearchSourceBreakdownCategorisesResults(): void {
 		// One vector result, one solr-only result -- same entity for "both".
 		$embedding = $this->serialiseEmbedding([1.0, 0.0]);

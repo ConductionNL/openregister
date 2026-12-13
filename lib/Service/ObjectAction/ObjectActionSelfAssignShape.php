@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReservedPermissionNames;
 
 /**
  * Reads and shape-checks `selfAssign` bodies.
@@ -48,10 +48,12 @@ final class ObjectActionSelfAssignShape {
 	 *
 	 * @return list<string> The refusals.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReservedPermissionNames is a constant reader with no instance to inject.
+	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	public static function refusals(string $key, array $definition): array {
-		if (isset(PermissionCatalogue::CANONICAL[$key]) === true || in_array($key, PermissionCatalogue::CONTROL_KEYS, true) === true) {
+		if (ReservedPermissionNames::isReserved(key: $key) === true) {
 			return [sprintf('Action "%s": a self-assign action needs its own name, not a verb or a control key.', $key)];
 		}
 

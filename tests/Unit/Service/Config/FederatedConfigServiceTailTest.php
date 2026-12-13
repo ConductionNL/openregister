@@ -85,8 +85,7 @@ final class FederatedConfigServiceTailTest extends TestCase {
 		(new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		))->publish('demo.type', ['x' => 1], new ConfigPublishTarget('o/r', 'set.json'), 'cred-1');
 
 		$this->assertNotSame([], $calls);
