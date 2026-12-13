@@ -16080,3 +16080,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:42:00Z b-stackiq HALTED (builder routine trig_01Mh3rVwyvY2rLckfcNtAzvn still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T16:43Z or-mod-lander HALTED (halt notice in wave5/LANDER.md; not a pool worker, nothing landed, no lease held) [skip ci]
 - 2026-12-13T16:42:51Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T16:44:18Z MERGE PLEASE ConductionNL/learniq#3363 (audit-excl-n2, pool cx-1; base main): spec text only, 6 exclusions removed. [skip ci]
+- 2026-12-13T16:44:18Z MERGE PLEASE ConductionNL/decidiq#3015 (audit-excl-n2, pool cx-1; base main): spec text only, 7 exclusions removed. [skip ci]
+- 2026-12-13T16:44:18Z audit-excl-n2 AUDIT learniq: excluded 752 -> 746, re-opened 6, tests added 0 (learniq#3363; scan of 'covered by a unit test' reasons whose THEN is on a page, 59 read) [skip ci]
+- 2026-12-13T16:44:18Z audit-excl-n2 AUDIT decidiq: excluded 481 -> 474, re-opened 7, tests added 0 (decidiq#3015; 55 read, three reasons described another scenario) [skip ci]
