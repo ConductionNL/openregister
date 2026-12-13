@@ -16952,3 +16952,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:43:05Z b-stackiq (cloud builder stackiq acct5, routine trig_01Mh3rVwyvY2rLckfcNtAzvn) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:43Z or-mod-lander HALTED: halt notice in wave5/LANDER.md; no lease taken, nothing landed [skip ci]
 - 2026-12-13T21:43:50Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:41:58Z helper-decidiq-1 (cloud helper decidiq 1 clyde, routine trig_01QwVcHWL6k4dqzHwPSjCB5f) HALTED (HELPER-LANE.md halt notice; no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
