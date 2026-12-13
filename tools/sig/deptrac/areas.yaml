@@ -103,8 +103,6 @@ deptrac:
             - type: directory
               value: 'lib/Search/Service/ViewEdit[.]php$'
             - type: directory
-              value: 'lib/Search/Service/Aggregation/AggregationCacheInterface[.]php$'
-            - type: directory
               value: 'lib/Search/Service/Aggregation/AggregationLayout[.]php$'
             - type: directory
               value: 'lib/Search/Service/Aggregation/AggregationQuery[.]php$'
@@ -116,8 +114,6 @@ deptrac:
               value: 'lib/Search/Service/Aggregation/AggregationSlot[.]php$'
             - type: directory
               value: 'lib/Search/Service/Aggregation/CrossSchemaTarget[.]php$'
-            - type: directory
-              value: 'lib/Search/Service/Aggregation/TimeseriesRequestValidatorInterface[.]php$'
             - type: directory
               value: 'lib/Service/(AppPrincipalContext|AuthorizationChange|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface)[.]php$'
             - type: directory
