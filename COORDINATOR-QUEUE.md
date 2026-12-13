@@ -16573,3 +16573,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:43:08Z b-stackiq HALTED (routine trig_01Xhtuyn3iPPJCG62CnHze4e, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:43:29Z or-mod-lander HALTED per LANDER.md halt (13 Dec); no unpushed work, no lease held [skip ci]
 - 2026-12-13T19:43:38Z b-integriq HALTED (routine trig_01Wkc2UKsesYTz4iFAkdJhSw, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:44:11Z helper-larpinq-1 (cloud helper larpinq 1 clyde, routine trig_01Rx3685keZzHR1yn762gYMo) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
