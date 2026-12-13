@@ -16987,3 +16987,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:52:36Z b-buildiq HALTED (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-13T21:52:49Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:53:12Z perf-2 (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)') HALTED (PERF-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held by this run, no new work started) [skip ci]
+- 2026-12-13T21:54:04Z or-unit-U04 interfacing (pool cx-2): PR 15719 files lib/Service/Config/FederatedConfigService.php (+GitHubApiCall) php interfacing >2 10.089% -> 10.087% [skip ci]
