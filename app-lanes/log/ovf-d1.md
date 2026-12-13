@@ -38,3 +38,6 @@
 - 2026-12-13T07:36:20Z OVERFLOW run start (ovf-d1 run 10). START OVERFLOW live-d1 04:08:32Z NOTE archived ADDED requirements, slice hermiq (integriq-d1 07:28Z lists it FREE), lease xrepo-hermiq-archived-added-reqs [skip ci]
 - 2026-12-13T07:44:29Z PR hermiq#2361 (branch app-lane/ovf-d1/hermiq-tool-discovery-spec-sync, 0c23b9e): tool-discovery-and-access-requests built half synced into a main spec, checked against code. Own merge refused by auto mode: MERGE PLEASE queued. Rest of hermiq slice noted FREE (mail-read, native-write, speech, engine-port leads untriaged). Lease xrepo-hermiq-archived-added-reqs RELEASED. [skip ci]
 - 2026-12-13T07:44:29Z OVERFLOW run end (ovf-d1 run 10). Open: hermiq#2361, larpinq#1316, launchpad#4320, nextcloud-vue#3554, #3550, .github#1055 MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-13T08:36:10Z nextcloud-vue#3554 merged by a coordinator (CnPageEditor widget menu closes after click); portaliq needs the next -dev bump to get it. [skip ci]
+- 2026-12-13T08:36:08Z OVERFLOW run start (ovf-d1 run 11). START OVERFLOW pipelinq nextcloud-vue bump for #3547 (cov-pw-d1 NOTE), lease xrepo-pipelinq-ncvue-bump-3547, branch app-lane/ovf-d1/pipelinq-ncvue-bump-3547 [skip ci]
+- 2026-12-13T08:36:53Z MERGED hermiq#2361 (9aa3ab88, coordinator merge, main): tool-discovery-and-access-requests main spec. [skip ci]

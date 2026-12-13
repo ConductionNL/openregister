@@ -44,4 +44,6 @@
 - 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3329 version-bundle-lazy [skip ci]
 - 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3330 catalogue-css-fingerprint [skip ci]
 - 2026-12-13T08:26:10Z perf-thematiq-d1 MERGED thematiq#3333 openapi-doc-cache and thematiq#3334 catalogue-wcag-store (merged by the coordinator 2026-12-13T08:25Z) [skip ci]
+- 2026-12-13T08:35:44Z perf-thematiq-d1 MERGED thematiq#3343 shell-declarations-store (merged by the coordinator) [skip ci]
 - 2026-12-13T08:26:56Z perf-thematiq-d1 MERGED thematiq#3335 css-scanner-runs and thematiq#3336 reference-contrast-summary (merged by the coordinator) [skip ci]
+- 2026-12-13T08:37:19Z perf-thematiq-d1 MERGED thematiq#3345 metrics-count [skip ci]
