@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
 use OCA\OpenRegister\Service\Integration\ActivityFeedReader;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipSources;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -87,9 +88,11 @@ class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
     private function resolver(SchemaMapperInterface $schemas): PartyRelationshipGrantResolver
     {
         return new PartyRelationshipGrantResolver(
-            $schemas,
-            $this->createMock(PartyRelationshipRecordsInterface::class),
-            $this->createMock(PartyRoleSlotResolver::class),
+            new PartyRelationshipSources(
+                $schemas,
+                $this->createMock(PartyRelationshipRecordsInterface::class),
+                $this->createMock(PartyRoleSlotResolver::class)
+            ),
             $this->createMock(ITimeFactory::class),
             new NullLogger()
         );

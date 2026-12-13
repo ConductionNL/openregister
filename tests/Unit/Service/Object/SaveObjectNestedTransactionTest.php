@@ -126,4 +126,24 @@ final class SaveObjectNestedTransactionTest extends TestCase {
 
 		$this->assertSame(['3_1', '3_2', '9_4'], $this->healed);
 	}//end testEveryTableTheCascadesWriteToIsHealedOnceBeforeTheSave()
+
+	public function testAPropertyThatCascadesNowhereIsSkippedWhileHealing(): void {
+		$handler = $this->handler();
+		$this->parent->setProperties(
+			array_merge(
+				$this->parent->getProperties(),
+				[
+					'loose' => ['type' => 'array', 'items' => ['type' => 'object']],
+					'plain' => 'not a definition',
+				]
+			)
+		);
+
+		(new ReflectionClass(SaveObject::class))->getMethod('healNestedSaveTables')->invoke(
+			$handler,
+			$this->call(data: ['notes' => [['text' => 'a']]])
+		);
+
+		$this->assertSame(['3_1', '3_2', '9_4'], $this->healed);
+	}//end testAPropertyThatCascadesNowhereIsSkippedWhileHealing()
 }//end class

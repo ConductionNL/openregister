@@ -158,6 +158,16 @@ import {
 } from './draftsApi.js'
 
 /**
+ * The message a failed draft call shows: the server's own, else the error's.
+ *
+ * @param {Error} err The failure.
+ * @return {string} The message; empty when there is none.
+ */
+function failureMessage(err) {
+	return err.response?.data?.error || err.message || ''
+}
+
+/**
  * DraftsTab — the named drafts of an object beside its published version.
  *
  * Lists the drafts the caller may see with their key, name, creator and
@@ -243,10 +253,7 @@ export default {
 			this.loading = true
 			this.clearFailure()
 			try {
-				const [drafts, template] = await Promise.all([
-					listDrafts(this.target),
-					schemaPreviewUrl(this.schema),
-				])
+				const [drafts, template] = await this.readDraftsAndTemplate()
 				this.drafts = drafts
 				this.previewTemplate = template
 			} catch (err) {
@@ -254,6 +261,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The object's drafts and the schema's preview template, read together.
+		 *
+		 * @spec exclude read plumbing of load()
+		 * @return {Promise<Array>} The drafts and the template.
+		 */
+		readDraftsAndTemplate() {
+			return Promise.all([
+				listDrafts(this.target),
+				schemaPreviewUrl(this.schema),
+			])
 		},
 
 		/**
@@ -324,18 +344,29 @@ export default {
 		 */
 		async promote(draft, force) {
 			this.conflicts = { ...this.conflicts, [draft.key]: null }
-			const saved = await this.run(draft, () => promoteDraft(this.target, draft.key, force), (err) => {
-				if (err.response?.status === 409) {
-					this.conflicts = { ...this.conflicts, [draft.key]: err.response.data?.conflicts || [] }
-					return true
-				}
-
-				return false
-			})
+			const saved = await this.run(draft, () => promoteDraft(this.target, draft.key, force)
+				.catch((err) => this.keepConflict(draft, err)))
 			if (saved !== undefined) {
 				this.drafts = this.drafts.filter((d) => d.key !== draft.key)
 				this.$emit('promoted', saved)
 			}
+		},
+
+		/**
+		 * Keep the conflicting fields of a refused promotion; any other refusal is passed on.
+		 *
+		 * @param {object} draft The draft.
+		 * @param {Error} err The refusal.
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @return {undefined} Nothing: the draft was not promoted.
+		 */
+		keepConflict(draft, err) {
+			if (err.response?.status !== 409) {
+				throw err
+			}
+
+			this.conflicts = { ...this.conflicts, [draft.key]: err.response.data?.conflicts || [] }
+			return undefined
 		},
 
 		/**
@@ -374,21 +405,17 @@ export default {
 		 * Run one call for a draft: mark it busy, keep its failure message.
 		 *
 		 * @param {object} draft The draft.
-		 * @param {() => Promise<(object|boolean)>} call The call.
-		 * @param {(err: Error) => boolean} [handled] Returns true for an error it dealt with itself.
+		 * @param {() => Promise<(object|boolean|undefined)>} call The call; it may settle a refusal itself.
 		 * @spec exclude per-draft busy and error state, UI plumbing
 		 * @return {Promise<(object|boolean|undefined)>} The call's answer, or undefined on a failure.
 		 */
-		async run(draft, call, handled = () => false) {
+		async run(draft, call) {
 			this.busy = draft.key
 			this.failures = { ...this.failures, [draft.key]: '' }
 			try {
 				return await call()
 			} catch (err) {
-				if (!handled(err)) {
-					this.failures = { ...this.failures, [draft.key]: err.response?.data?.error || err.message || '' }
-				}
-
+				this.failures = { ...this.failures, [draft.key]: failureMessage(err) }
 				return undefined
 			} finally {
 				this.busy = ''

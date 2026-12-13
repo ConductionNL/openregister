@@ -30,17 +30,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders;
-use OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores;
-use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
-use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
 use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
-use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
 use OCP\AppFramework\Controller;
@@ -50,7 +45,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -110,26 +104,14 @@ class FlowWebhookController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                  $appName  App id.
-	 * @param IRequest                $request  The call.
-	 * @param FlowWebhookCallReaders  $call     Reads the call's raw body, bounded, and its headers and query.
-	 * @param FlowWebhookSecrets      $secrets  Finds the trigger and its secret by token.
-	 * @param FlowMapperInterface     $flows    Loads the addressed flow.
-	 * @param FlowRunServiceInterface $runs     The run queue.
-	 * @param FlowWebhookDeliveryStores $deliveries Remembers delivery ids: the distributed cache, else the durable store.
-	 * @param LoggerInterface         $logger   Logs a refused run.
-	 * @param FlowRunAdvancerInterface $advancer Runs a call inline when its trigger declares a response.
+	 * @param string                        $appName  App id.
+	 * @param IRequest                      $request  The call.
+	 * @param FlowWebhookControllerServices $services The call readers, delivery-id stores, trigger lookup and run starters.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly FlowWebhookCallReaders $call,
-		private readonly FlowWebhookSecrets $secrets,
-		private readonly FlowMapperInterface $flows,
-		private readonly FlowRunServiceInterface $runs,
-		private readonly FlowWebhookDeliveryStores $deliveries,
-		private readonly LoggerInterface $logger,
-		private readonly ?FlowRunAdvancerInterface $advancer=null,
+		private readonly FlowWebhookControllerServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -149,7 +131,7 @@ class FlowWebhookController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function receive(string $token, string $path=''): JSONResponse {
-		$raw = $this->call->body->read(max: (self::MAX_BODY + 1));
+		$raw = $this->services->call->body->read(max: (self::MAX_BODY + 1));
 		if (strlen($raw) > self::MAX_BODY) {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
@@ -186,22 +168,23 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse|array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>}
 	 */
 	private function admitted(string $token, string $raw): JSONResponse|array {
-		$trigger = $this->secrets->find(token: $token);
+		$trigger = $this->services->targets->secrets->find(token: $token);
 		if ($trigger === null) {
 			return self::notFound();
 		}
 
-		$node = $this->liveNode(flowUuid: $trigger['flow'], nodeId: $trigger['node'], token: $token);
+		$node = $this->liveNode(trigger: $trigger, token: $token);
 		if ($node === null) {
 			return self::notFound();
 		}
 
-		$refusal = $this->refusal(config: (array)($node['config'] ?? []), raw: $raw, secret: $trigger['secret']);
+		$target  = ['trigger' => $trigger, 'node' => $node];
+		$refusal = $this->refusal(target: $target, raw: $raw);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return ['trigger' => $trigger, 'node' => $node];
+		return $target;
 	}//end admitted()
 
 	/**
@@ -213,7 +196,7 @@ class FlowWebhookController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function boundRequest(string $path, mixed $input): array {
-		$parts = ($this->call->parts ?? new IncomingRequestParts());
+		$parts = ($this->services->call->parts ?? new IncomingRequestParts());
 
 		return FlowWebhookRequest::bind(parts: $parts, path: $path, body: $input);
 	}//end boundRequest()
@@ -284,12 +267,12 @@ class FlowWebhookController extends Controller {
 	 */
 	private function startRun(string $flowId, array $context): ?FlowRun {
 		try {
-			return $this->runs->queueRun(
+			return $this->services->running->runs->queueRun(
 				flowId: $flowId,
 				options: new FlowRunQueueOptions(subject: [], trigger: self::TRIGGER, context: $context)
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->services->running->logger->warning(
 				message: '[FlowWebhookController] A signed call was not run: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
 			);
@@ -306,11 +289,11 @@ class FlowWebhookController extends Controller {
 	 * @return mixed The stored run id, or null.
 	 */
 	private function rememberedRunId(string $token, string $deliveryKey): mixed {
-		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
-			return $this->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
+		if ($this->services->deliveries->caches->isAvailable() === true || $this->services->deliveries->durable === null) {
+			return $this->services->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
 		}
 
-		$found = $this->deliveries->durable->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+		$found = $this->services->deliveries->durable->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
 		return ($found['answer']['runId'] ?? null);
 	}//end rememberedRunId()
 
@@ -350,20 +333,20 @@ class FlowWebhookController extends Controller {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	private function rememberDelivery(string $token, string $deliveryKey, string $runId): void {
-		if ($this->deliveries->caches->isAvailable() === true || $this->deliveries->durable === null) {
-			$this->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
+		if ($this->services->deliveries->caches->isAvailable() === true || $this->services->deliveries->durable === null) {
+			$this->services->deliveries->caches->createDistributed('openregister-flow-hooks')->set($deliveryKey, $runId, self::DELIVERY_TTL);
 			return;
 		}
 
 		try {
-			$this->deliveries->durable->remember(
+			$this->services->deliveries->durable->remember(
 				scope: self::DELIVERY_SCOPE,
 				key: $deliveryKey,
 				binding: self::deliveryBinding(token: $token),
 				answer: ['runId' => $runId]
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->services->running->logger->warning(
 				message: '[FlowWebhookController] Could not remember a delivery id; a repeat will start a new run: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -407,11 +390,11 @@ class FlowWebhookController extends Controller {
 	 */
 	private function answer(array $response, FlowRun $run): JSONResponse {
 		$answer = FlowWebhookResponse::failed(run: $run);
-		if ($this->advancer !== null) {
+		if ($this->services->running->advancer !== null) {
 			try {
-				$answer = FlowWebhookResponse::render(response: $response, run: $this->advancer->advance(run: $run, rethrow: true));
+				$answer = FlowWebhookResponse::render(response: $response, run: $this->services->running->advancer->advance(run: $run, rethrow: true));
 			} catch (Throwable $e) {
-				$this->logger->warning(
+				$this->services->running->logger->warning(
 					message: '[FlowWebhookController] A call that expects an answer failed: ' . $e->getMessage(),
 					context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $run->getUuid()]
 				);
@@ -440,15 +423,15 @@ class FlowWebhookController extends Controller {
 	/**
 	 * Whether the flow is enabled and still carries this trigger with this token.
 	 *
-	 * @param string $flowUuid The flow.
-	 * @param string $nodeId   The trigger node.
-	 * @param string $token    The address token.
+	 * @param array{flow: string, node: string, secret: string} $trigger The trigger: its flow and node.
+	 * @param string                                            $token   The address token.
 	 *
 	 * @return array<string, mixed>|null The trigger node, or null when it is not live.
 	 */
-	private function liveNode(string $flowUuid, string $nodeId, string $token): ?array {
+	private function liveNode(array $trigger, string $token): ?array {
+		$nodeId = $trigger['node'];
 		try {
-			$flow = $this->flows->findByUuid(uuid: $flowUuid);
+			$flow = $this->services->targets->flows->findByUuid(uuid: $trigger['flow']);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -477,16 +460,18 @@ class FlowWebhookController extends Controller {
 	 * only when the trigger declares it. A bad signature answers the same 404 as an
 	 * unknown address, as it always has; a missing or wrong shared secret answers 401.
 	 *
-	 * @param array<string, mixed> $config The trigger node's config.
-	 * @param string               $raw    The raw body.
-	 * @param string               $secret The trigger's secret.
+	 * @param array{trigger: array{flow: string, node: string, secret: string}, node: array<string, mixed>} $target The trigger, whose secret
+	 *                                                                                                            is checked, and its live node,
+	 *                                                                                                            whose config declares the check.
+	 * @param string                                                                                         $raw    The raw body.
 	 *
 	 * @return JSONResponse|null
 	 *
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
-	private function refusal(array $config, string $raw, string $secret): ?JSONResponse {
-		$method = WebhookAuthentication::of(config: $config);
+	private function refusal(array $target, string $raw): ?JSONResponse {
+		$secret = $target['trigger']['secret'];
+		$method = WebhookAuthentication::of(config: (array)($target['node']['config'] ?? []));
 		if ($method === TriggerWebhookNode::AUTH_NONE) {
 			return null;
 		}

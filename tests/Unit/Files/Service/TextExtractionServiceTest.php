@@ -291,6 +291,13 @@ class TextExtractionServiceTest extends TestCase {
 		$this->assertSame('', $result);
 	}
 
+	public function testAnObjectWhoseTextSanitizesToNothingIsRefused(): void {
+		$this->expectException(\Exception::class);
+		$this->expectExceptionMessage('Text extraction resulted in an empty payload for object.');
+
+		$this->invokePrivate('objectPayload', [7, ['text' => " \0\t \n "]]);
+	}
+
 	public function testSanitizeTextHandlesEmptyString(): void {
 		$result = $this->invokePrivate('sanitizeText', ['']);
 		$this->assertSame('', $result);

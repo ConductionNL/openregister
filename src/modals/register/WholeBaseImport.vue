@@ -336,6 +336,52 @@ import {
  */
 const POLL_EVERY = 2000
 
+/**
+ * The state of the source form: the product, its file or address, base and token.
+ *
+ * @return {object} The initial source state
+ */
+function initialSourceState() {
+	return {
+		product: BASE_PRODUCTS[0].id,
+		file: null,
+		address: 'https://app.nocodb.com',
+		baseId: '',
+		token: '',
+	}
+}
+
+/**
+ * The state of the import plan: what was read and the choices made on it.
+ *
+ * @return {object} The initial plan state
+ */
+function initialPlanState() {
+	return {
+		plan: null,
+		readAt: null,
+		updateExisting: true,
+		takeViews: true,
+		scope: 'all',
+	}
+}
+
+/**
+ * The state of the import job: its progress, a pending rollback and errors.
+ *
+ * @return {object} The initial job state
+ */
+function initialJobState() {
+	return {
+		job: null,
+		startedAt: null,
+		confirmingRollback: false,
+		busy: false,
+		error: null,
+		timer: null,
+	}
+}
+
 export default {
 	name: 'WholeBaseImport',
 	components: {
@@ -353,22 +399,9 @@ export default {
 	 */
 	data() {
 		return {
-			product: BASE_PRODUCTS[0].id,
-			file: null,
-			address: 'https://app.nocodb.com',
-			baseId: '',
-			token: '',
-			plan: null,
-			readAt: null,
-			updateExisting: true,
-			takeViews: true,
-			scope: 'all',
-			job: null,
-			startedAt: null,
-			confirmingRollback: false,
-			busy: false,
-			error: null,
-			timer: null,
+			...initialSourceState(),
+			...initialPlanState(),
+			...initialJobState(),
 		}
 	},
 
