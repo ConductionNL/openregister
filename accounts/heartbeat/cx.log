@@ -728,3 +728,4 @@
 2026-12-13T23:41:12Z cx-3 end merge-a hermiq#2373 VERIFIED, nothing conflicting
 2026-12-13T23:40:38Z cx-2 end unit-lane-u03-complexity PR openregister#15763
 2026-12-13T23:41:47Z cx-3 end live-n1 nothing buildable, waiting refreshed
+2026-12-13T23:42:35Z cx-3 end unit-lane-u08-size-other throttled 151

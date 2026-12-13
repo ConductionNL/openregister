@@ -17305,3 +17305,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:40:51Z live-d1 (cloud :40 routine trig_01BGs2K2VFQ6N36MC3NR36of) HALTED per LANES.md HALT 13 Dec; no WORKER=, no leases held, no unpushed work, no new work started. [skip ci]
 - 2026-12-13T23:41:12Z perf-2 (cloud perf lane K=2 acct5, routine trig_01WWCC6uCgnT76hSZBUtGFNe) HALTED (PERF-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:41:39Z helper-learniq-3 (cloud helper lane H=3 clyde, routine trig_01NJhBbweFDuir6j97SM8rFu) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:42:35Z or-unit-U08 paused: 151 unit PRs open; own #15622 #15547 mergeable, no lander comment (pool cx-3) [skip ci]
