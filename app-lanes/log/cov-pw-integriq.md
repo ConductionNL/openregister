@@ -1,0 +1,1 @@
+- 2026-12-13T21:33:55Z RUN START cov-pw-integriq (cc-8) AXIS=playwright. gate-19 before: integriq main fba0fbd covered 280 of 3143. Lease cov-playwright-integriq-endpoint-job-editor-ui (13 uncovered). [skip ci]
