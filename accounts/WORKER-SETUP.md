@@ -3,7 +3,7 @@
 Ruben opens a terminal, runs `CLAUDE_CONFIG_DIR=~/.claude-<short> claude`, logs in with `/login` as that account, and pastes:
 "Set up this account as worker <short>: follow accounts/WORKER-SETUP.md on ConductionNL/openregister branch sig-pipeline/state."
 
-The session then does:
+The session then does (it MUST be interactive: creating a routine asks Ruben for approval, and no permission setting or headless run can give it; tested 13 Dec):
 1. Clone the state branch (`git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st-<short>`), read accounts/ROSTER.md and find its row.
 2. `RemoteTrigger list`: disable (`update enabled:false`) every enabled routine that is not `pool <short>-*`. Record id, schedule and name under a `## <short>` heading in accounts/HALT-2026-12-13.md.
 3. Environment: use the environment_id those routines used, or the one in ROSTER.md. If there is none, stop and ask Ruben to create a cloud environment at claude.ai/code first.
