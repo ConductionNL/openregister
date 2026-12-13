@@ -61,6 +61,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\UploadCaller;
 use OCA\OpenRegister\Service\File\UploadPart;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(UploadCaller::class)]
 #[CoversClass(UploadPart::class)]
+#[UsesClass(ObjectEntity::class)]
 final class ChunkedUploadPartsTest extends TestCase {
 	public function testTheCallerAndPartCarryTheirValues(): void {
 		$object = new ObjectEntity();

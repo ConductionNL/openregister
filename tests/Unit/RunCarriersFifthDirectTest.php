@@ -66,6 +66,10 @@ class RunCarriersFifthDirectTest extends TestCase
 
         self::assertSame([$object, $schema, 'alice'], [$target->object, $target->schema, $target->caller]);
         self::assertSame([$draft, $target], [$pair->draft, $pair->target]);
+
+        $access = $target->access();
+        self::assertInstanceOf(\OCA\OpenRegister\Service\Object\DraftAccess::class, $access);
+        self::assertSame([$object, $schema, 'alice'], [$access->object, $access->schema, $access->caller]);
     }
 
     public function testAnMcpToolCallKeepsItsEndpointToolAndArgumentsAndDefaultsToNoArguments(): void

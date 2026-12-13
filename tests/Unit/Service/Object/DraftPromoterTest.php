@@ -69,6 +69,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  */
 final class DraftPromoterTest extends TestCase {
 

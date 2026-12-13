@@ -73,24 +73,79 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function refusal(?string $policyMatch, array $fields, ?string $note, string $actorId, ReviewPolicyInterface $policy): ?array {
-		$ruleUuid = (string) $policyMatch;
+		$rule = $this->releasedAlwaysRule(ruleUuid: (string) $policyMatch, fields: $fields);
+		if ($rule === null) {
+			return null;
+		}
+
+		$needs = self::needs(mayOverride: $this->mayOverride(actorId: $actorId, policy: $policy), note: (string) $note);
+
+		return self::refusalOf(rule: $rule, needs: $needs);
+	}//end refusal()
+
+	/**
+	 * The always rule whose match these fields release, or null when they release none.
+	 *
+	 * @param string               $ruleUuid The uuid of the rule that pre-set the relation, '' when none did.
+	 * @param array<string, mixed> $fields   The decision fields of the body.
+	 *
+	 * @return TermRule|null
+	 */
+	private function releasedAlwaysRule(string $ruleUuid, array $fields): ?TermRule {
 		if ($ruleUuid === '' || self::releases(fields: $fields) === false) {
 			return null;
 		}
 
-		$rule = $this->cache->index()->find(uuid: $ruleUuid);
+		return $this->alwaysRule(uuid: $ruleUuid);
+	}//end releasedAlwaysRule()
+
+	/**
+	 * The rule with this uuid when it is (still) on the always list, else null.
+	 *
+	 * @param string $uuid The rule's uuid.
+	 *
+	 * @return TermRule|null
+	 */
+	private function alwaysRule(string $uuid): ?TermRule {
+		$rule = $this->cache->index()->find(uuid: $uuid);
 		if ($rule === null || $rule->list !== TermRule::LIST_ALWAYS) {
 			return null;
 		}
 
-		$mayOverride = $this->mayOverride(actorId: $actorId, policy: $policy);
-		if ($mayOverride === true && $note !== null && $note !== '') {
-			return null;
+		return $rule;
+	}//end alwaysRule()
+
+	/**
+	 * What a release still needs: 'supervisor', 'reason', or '' when it may go ahead.
+	 *
+	 * @param bool   $mayOverride Whether the actor is an administrator or a supervisor.
+	 * @param string $note        The decider's note, trimmed; '' when none.
+	 *
+	 * @return string
+	 */
+	private static function needs(bool $mayOverride, string $note): string {
+		if ($mayOverride === false) {
+			return 'supervisor';
 		}
 
-		$needs = 'reason';
-		if ($mayOverride === false) {
-			$needs = 'supervisor';
+		if ($note === '') {
+			return 'reason';
+		}
+
+		return '';
+	}//end needs()
+
+	/**
+	 * The refusal naming the rule and what the release needs, or null when it needs nothing.
+	 *
+	 * @param TermRule $rule  The always rule.
+	 * @param string   $needs What the release needs, '' for nothing.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function refusalOf(TermRule $rule, string $needs): ?array {
+		if ($needs === '') {
+			return null;
 		}
 
 		return [
@@ -100,7 +155,7 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 			'needs' => $needs,
 			'message' => 'This occurrence matches an always-redact rule; only a supervisor or administrator may release it, with a reason.',
 		];
-	}//end refusal()
+	}//end refusalOf()
 
 	/**
 	 * Whether the fields set the relation to release.

@@ -50,6 +50,11 @@ class GitHubTreeCommitter {
 	private const MAX_PATH_LENGTH = 200;
 
 	/**
+	 * The headers of every GitHub API call.
+	 */
+	private const HEADERS = ['Accept' => 'application/vnd.github+json', 'Content-Type' => 'application/json'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport $transport The broker.
@@ -80,18 +85,69 @@ class GitHubTreeCommitter {
 			throw new RuntimeException('GitHub publish: no file with a publishable path.');
 		}
 
-		$branch = rawurlencode($destination->target->branch);
-		$repo   = '/repos/' . $destination->target->repo;
+		$repo = '/repos/' . $destination->target->repo;
+		$tip  = $this->branchTip(destination: $destination, repo: $repo);
 
-		$ref = $this->json(destination: $destination, method: 'GET', path: $repo . '/git/ref/heads/' . $branch);
-		$tip = (string)($ref['object']['sha'] ?? '');
+		$treeSha = $this->uploadTree(destination: $destination, entries: $entries, baseTree: $this->baseTreeOf(destination: $destination, tip: $tip));
+
+		$commitBody   = ['message' => $message, 'tree' => $treeSha, 'parents' => [$tip]];
+		$commitAnswer = $this->json(destination: $destination, method: 'POST', path: $repo . '/git/commits', body: $commitBody);
+		$commit       = $this->requiredSha(answer: $commitAnswer, what: 'commit creation');
+
+		$branch = rawurlencode($destination->target->branch);
+		$this->json(destination: $destination, method: 'PATCH', path: $repo . '/git/refs/heads/' . $branch, body: ['sha' => $commit]);
+
+		return ['commit' => $commit, 'files' => count($entries)];
+	}//end commit()
+
+	/**
+	 * The sha of the target branch's tip, or a failure naming the branch.
+	 *
+	 * @param BrokeredPublishTarget $destination The repository, branch and broker credential.
+	 * @param string                $repo        The repository's API path.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the branch has no tip.
+	 */
+	private function branchTip(BrokeredPublishTarget $destination, string $repo): string {
+		$branch = rawurlencode($destination->target->branch);
+		$ref    = $this->json(destination: $destination, method: 'GET', path: $repo . '/git/ref/heads/' . $branch);
+		$tip    = (string)($ref['object']['sha'] ?? '');
 		if ($tip === '') {
 			throw new RuntimeException(sprintf('GitHub publish: the branch %s has no tip to commit on.', $destination->target->branch));
 		}
 
-		$tipCommit = $this->json(destination: $destination, method: 'GET', path: $repo . '/git/commits/' . rawurlencode($tip));
-		$baseTree  = (string)($tipCommit['tree']['sha'] ?? '');
+		return $tip;
+	}//end branchTip()
 
+	/**
+	 * The tree sha of a commit, or '' when GitHub names none.
+	 *
+	 * @param BrokeredPublishTarget $destination The repository and broker credential.
+	 * @param string                $tip         The commit sha.
+	 *
+	 * @return string
+	 */
+	private function baseTreeOf(BrokeredPublishTarget $destination, string $tip): string {
+		$path      = '/repos/' . $destination->target->repo . '/git/commits/' . rawurlencode($tip);
+		$tipCommit = $this->json(destination: $destination, method: 'GET', path: $path);
+
+		return (string)($tipCommit['tree']['sha'] ?? '');
+	}//end baseTreeOf()
+
+	/**
+	 * Upload every file as a blob and build one tree of them on the base tree.
+	 *
+	 * @param BrokeredPublishTarget $destination The repository and broker credential.
+	 * @param array<string, string> $entries     Repository path => contents.
+	 * @param string                $baseTree    The tree to build on, or '' for none.
+	 *
+	 * @return string The new tree's sha.
+	 *
+	 * @throws RuntimeException When a blob or the tree comes back without a sha.
+	 */
+	private function uploadTree(BrokeredPublishTarget $destination, array $entries, string $baseTree): string {
 		$tree = [];
 		foreach ($entries as $path => $contents) {
 			$sha    = $this->blob(destination: $destination, path: $path, contents: $contents);
@@ -103,17 +159,11 @@ class GitHubTreeCommitter {
 			$treeBody['base_tree'] = $baseTree;
 		}
 
-		$treeAnswer = $this->json(destination: $destination, method: 'POST', path: $repo . '/git/trees', body: $treeBody);
-		$treeSha    = $this->requiredSha(answer: $treeAnswer, what: 'tree creation');
+		$path       = '/repos/' . $destination->target->repo . '/git/trees';
+		$treeAnswer = $this->json(destination: $destination, method: 'POST', path: $path, body: $treeBody);
 
-		$commitBody   = ['message' => $message, 'tree' => $treeSha, 'parents' => [$tip]];
-		$commitAnswer = $this->json(destination: $destination, method: 'POST', path: $repo . '/git/commits', body: $commitBody);
-		$commit       = $this->requiredSha(answer: $commitAnswer, what: 'commit creation');
-
-		$this->json(destination: $destination, method: 'PATCH', path: $repo . '/git/refs/heads/' . $branch, body: ['sha' => $commit]);
-
-		return ['commit' => $commit, 'files' => count($tree)];
-	}//end commit()
+		return $this->requiredSha(answer: $treeAnswer, what: 'tree creation');
+	}//end uploadTree()
 
 	/**
 	 * Upload one file as a blob and return its sha, failing on the file's own path when none comes back.
@@ -174,24 +224,7 @@ class GitHubTreeCommitter {
 	 * @throws RuntimeException When the broker refuses or GitHub answers outside 2xx.
 	 */
 	private function json(BrokeredPublishTarget $destination, string $method, string $path, ?array $body = null): array {
-		$encoded = null;
-		if ($body !== null) {
-			$encoded = (string)json_encode($body);
-		}
-
-		try {
-			$answer = $this->transport->broker->request(
-				credentialId: $destination->credentialId,
-				appId: $destination->identity->appId,
-				method: $method,
-				path: $path,
-				headers: ['Accept' => 'application/vnd.github+json', 'Content-Type' => 'application/json'],
-				body: $encoded,
-				actingUserId: $destination->identity->actingUserId
-			);
-		} catch (Throwable $e) {
-			throw new RuntimeException(sprintf('GitHub publish: %s %s was refused: %s', $method, $path, $e->getMessage()), 0, $e);
-		}
+		$answer = $this->send(destination: $destination, method: $method, path: $path, body: $body);
 
 		$status = (int)($answer['status'] ?? 0);
 		if ($status < 200 || $status >= 300) {
@@ -207,6 +240,49 @@ class GitHubTreeCommitter {
 	}//end json()
 
 	/**
+	 * Make one brokered call and return the broker's raw answer.
+	 *
+	 * @param BrokeredPublishTarget     $destination The broker credential and identity.
+	 * @param string                    $method      The HTTP method.
+	 * @param string                    $path        The API path.
+	 * @param array<string, mixed>|null $body        The JSON body, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the broker refuses.
+	 */
+	private function send(BrokeredPublishTarget $destination, string $method, string $path, ?array $body): array {
+		try {
+			return $this->transport->broker->request(
+				credentialId: $destination->credentialId,
+				appId: $destination->identity->appId,
+				method: $method,
+				path: $path,
+				headers: self::HEADERS,
+				body: self::encoded(body: $body),
+				actingUserId: $destination->identity->actingUserId
+			);
+		} catch (Throwable $e) {
+			throw new RuntimeException(sprintf('GitHub publish: %s %s was refused: %s', $method, $path, $e->getMessage()), 0, $e);
+		}
+	}//end send()
+
+	/**
+	 * A request body as JSON, or null for none.
+	 *
+	 * @param array<string, mixed>|null $body The body.
+	 *
+	 * @return string|null
+	 */
+	private static function encoded(?array $body): ?string {
+		if ($body === null) {
+			return null;
+		}
+
+		return (string)json_encode($body);
+	}//end encoded()
+
+	/**
 	 * The files whose paths stay inside the repository, sorted by path; others are skipped with a warning.
 	 *
 	 * @param array<mixed, mixed> $files  Path => contents.
@@ -219,10 +295,7 @@ class GitHubTreeCommitter {
 		foreach ($files as $path => $contents) {
 			$path = (string)$path;
 			if (self::isSafePath(path: $path) === false) {
-				$logger->warning(
-					message: '[GitHubTreeCommitter] skipped a file whose path leaves the repository.',
-					context: ['path' => substr($path, 0, self::MAX_PATH_LENGTH), 'file' => __FILE__, 'line' => __LINE__]
-				);
+				self::warnSkipped(path: $path, logger: $logger);
 				continue;
 			}
 
@@ -232,6 +305,21 @@ class GitHubTreeCommitter {
 		ksort($safe, SORT_STRING);
 		return $safe;
 	}//end safeFiles()
+
+	/**
+	 * Report a file skipped because its path leaves the repository.
+	 *
+	 * @param string          $path   The skipped path.
+	 * @param LoggerInterface $logger Where it is reported.
+	 *
+	 * @return void
+	 */
+	private static function warnSkipped(string $path, LoggerInterface $logger): void {
+		$logger->warning(
+			message: '[GitHubTreeCommitter] skipped a file whose path leaves the repository.',
+			context: ['path' => substr($path, 0, self::MAX_PATH_LENGTH), 'file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end warnSkipped()
 
 	/**
 	 * Whether a path is relative, named segment by segment, and not too long.
