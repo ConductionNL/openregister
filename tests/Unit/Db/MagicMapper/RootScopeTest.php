@@ -215,6 +215,18 @@ final class RootScopeTest extends TestCase {
 		$this->assertCount(2, $this->asked);
 	}
 
+	public function testWithoutAnyParentTheParentsAreNotLookedUp(): void {
+		$handler = $this->handler();
+		$this->raw->executeStatement('DELETE FROM t WHERE parent_department IS NOT NULL');
+
+		[$hidden, $uuids] = $this->rootPage($handler, ['_roots' => true], self::schema());
+
+		$this->assertSame([], $hidden);
+		$this->assertSame(['root-a'], $uuids);
+		// Only the referenced-parents read: with none referenced, no readable-parents read follows.
+		$this->assertCount(1, $this->asked);
+	}
+
 	public function testNothingChangesUnlessAskedOrWithoutAHierarchy(): void {
 		$handler = $this->handler();
 		$all     = ['a-1', 'a-1-x', 'b-1', 'ghost-1', 'root-a'];

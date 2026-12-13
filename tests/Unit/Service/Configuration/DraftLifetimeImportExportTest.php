@@ -145,6 +145,7 @@ class DraftLifetimeImportExportTest extends TestCase {
 				configurations: $configurationMapper
 			),
 			mappingMapper: $mappingMapper,
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: $logger
 		);
 	}//end setUp()

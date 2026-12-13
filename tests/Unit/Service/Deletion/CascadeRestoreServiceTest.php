@@ -53,9 +53,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeVerdict
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeVerdict
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
  * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  * @uses \OCA\OpenRegister\Db\AuditTrail
