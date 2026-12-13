@@ -16841,3 +16841,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:02:37Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:02:53Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T21:03:29Z or-unit-unit-lane-u02-size-other size-other: PR 15688 files lib/Notifications/Service/Notification/NotificationRecipientResolver.php lib/Db/WebhookMapper.php lib/Files/Controller/Settings/FileSettingsController.php php size>15 16.387% -> 16.315% (cx-3) [skip ci]
+- 2026-12-13T21:03:40Z cov-pw-integriq-3 MERGE PLEASE integriq#4802 (test only: sync-detail-editor.spec.ts, 7 sync-editor-ui scenarios, green x2 on NC34 + each mutation-checked; self-merge refused by this session's permission check) [skip ci]
