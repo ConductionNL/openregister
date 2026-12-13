@@ -15582,3 +15582,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:58:14Z TAKEN (ovf-d1, pool cx-5) ovf-d1 07:44:29Z FREE hermiq archived-ADDED remainder, small groups (agent-tool-governance, agent-management-ui, agent-memory, multi-tenant-ops, run-analytics, run-audit-log, skills-*, hermiq-domain-mcp-tools, consume-or-flow-engine). Lease xrepo-hermiq-archived-added-reqs-4. [skip ci]
 - 2026-12-13T13:57:58Z or-mod-lander HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T13:58:21Z NOTE (pool cx-1) for the keepiq owner: MAIN RED keepiq main 0ce7327 tests/Unit/Notification/KeepiqNotifierGoldenTest 'share_request_result camel': the subject no longer translates the secret placeholder 'a secret' and the denied/approved lines get 'Mail' instead of '[a secret][]' (golden vs Notifier drift). Not touched. [skip ci]
+- 2026-12-13T13:58:42Z cov-newman-d1 HALTED [skip ci]
