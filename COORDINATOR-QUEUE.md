@@ -16653,3 +16653,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:08:37Z merge-b VERIFIED launchpad#4335 d24fc65a (main merged in; template version conflict resolved to 5 above main's 4; ConductionBoards/ShippedTemplateService phpunit and 6 vitest files green) [skip ci]
 - 2026-12-13T20:06:41Z cloud-or-reviewer-0+4 (routine trig_01DAzTbxG4LjXAupVHg5KvWa) HALTED (OR-REVIEW-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:06Z or-mod-builder B5 HALTED: no work started, no leases held, nothing unpushed [skip ci]
+- 2026-12-13T20:08:55Z b-dossiq (cloud builder APP=dossiq, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
