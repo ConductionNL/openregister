@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
@@ -48,6 +49,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
 final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -68,7 +72,7 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	public function testCopyRegisterCopiesTheTreeAndSwitchesNothing(): void {
 		$outcome = new DocumentMoveOutcome(registerId: 5, name: 'Woo', state: DocumentMoveOutcome::SWITCHED);
 
-		$copy = $this->move()->copyRegister(register: $this->registers[0], target: $this->target, keepsVersions: true, withoutVersions: false, outcome: $outcome);
+		$copy = $this->move()->copyRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
 
 		$this->assertFalse($outcome->isRefused(), implode("\n", $outcome->refusals));
 		$this->assertSame(['moved', 'kinds', 'pairs', 'withoutVersions'], array_keys($copy));
@@ -89,7 +93,7 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	public function testCopyRegisterOfARegisterWithoutDocumentsCopiesNothing(): void {
 		$outcome = new DocumentMoveOutcome(registerId: 6, name: 'Leeg');
 
-		$copy = $this->move()->copyRegister(register: self::register(id: 6, folder: ''), target: $this->target, keepsVersions: true, withoutVersions: false, outcome: $outcome);
+		$copy = $this->move()->copyRegister(register: self::register(id: 6, folder: ''), target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
 
 		$this->assertSame(['moved' => [], 'kinds' => [], 'pairs' => [], 'withoutVersions' => []], $copy);
 		$this->assertFalse($this->target->nodeExists('Woo'));
@@ -101,7 +105,7 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testMoveRegisterSwitchesTheOneRegister(): void {
-		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: $this->target, keepsVersions: true, options: $this->options());
+		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()));
 
 		$this->assertSame(DocumentMoveOutcome::SWITCHED, $outcome->state, implode("\n", $outcome->refusals));
 		$this->assertSame(5, $outcome->registerId);
@@ -117,7 +121,7 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testMoveRegisterDryRunWritesNothing(): void {
-		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: $this->target, keepsVersions: true, options: $this->options(dryRun: true));
+		$outcome = $this->move()->moveRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options(dryRun: true)));
 
 		$this->assertSame(DocumentMoveOutcome::DRY_RUN, $outcome->state);
 		$this->assertFalse($this->target->nodeExists('Woo'));
@@ -130,7 +134,7 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testMoveRegisterWithoutDocumentsSaysSo(): void {
-		$outcome = $this->move()->moveRegister(register: self::register(id: 6, folder: ''), target: $this->target, keepsVersions: true, options: $this->options());
+		$outcome = $this->move()->moveRegister(register: self::register(id: 6, folder: ''), target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()));
 
 		$this->assertSame(['The register holds no documents.'], $outcome->notes);
 		$this->assertFalse($outcome->isRefused());
