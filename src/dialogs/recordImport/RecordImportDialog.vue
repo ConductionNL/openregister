@@ -174,6 +174,23 @@ function errorText(failure) {
 	return failure?.message || t('openregister', 'The request failed.')
 }
 
+/**
+ * The import result's counts as labelled rows; a count the result lacks reads 0.
+ *
+ * @param {object} result The import result
+ * @return {Array<{label: string, value: number}>} The rows
+ */
+function countRows(result) {
+	return [
+		{ label: t('openregister', 'Created'), key: 'createdCount' },
+		{ label: t('openregister', 'Updated'), key: 'updatedCount' },
+		{ label: t('openregister', 'Unchanged'), key: 'unchangedCount' },
+		{ label: t('openregister', 'Failed'), key: 'failedCount' },
+		{ label: t('openregister', 'Reference cache hits'), key: 'referenceCacheHits' },
+		{ label: t('openregister', 'Reference cache misses'), key: 'referenceCacheMisses' },
+	].map(({ label, key }) => ({ label, value: result[key] ?? 0 }))
+}
+
 export default {
 	name: 'RecordImportDialog',
 	components: { NcButton, CnDialog, NcNoteCard, NcProgressBar },
@@ -229,14 +246,7 @@ export default {
 		 */
 		resultRows() {
 			const result = this.result ?? {}
-			const rows = [
-				{ label: t('openregister', 'Created'), value: result.createdCount ?? 0 },
-				{ label: t('openregister', 'Updated'), value: result.updatedCount ?? 0 },
-				{ label: t('openregister', 'Unchanged'), value: result.unchangedCount ?? 0 },
-				{ label: t('openregister', 'Failed'), value: result.failedCount ?? 0 },
-				{ label: t('openregister', 'Reference cache hits'), value: result.referenceCacheHits ?? 0 },
-				{ label: t('openregister', 'Reference cache misses'), value: result.referenceCacheMisses ?? 0 },
-			]
+			const rows = countRows(result)
 			if (typeof result.durationSeconds === 'number') {
 				rows.push({ label: t('openregister', 'Duration (seconds)'), value: result.durationSeconds.toFixed(2) })
 			}
