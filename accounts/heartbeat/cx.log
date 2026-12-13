@@ -28,3 +28,4 @@
 2026-12-13T12:33:30Z cx-2 end perf-lean waiting: #15363 and #15358 still open, mergeable, 0 behind main 641419190a (unchanged); MERGE PLEASE stands; MEASURE PLEASE after they merge
 2026-12-13T12:39:51Z cx-3 start
 2026-12-13T12:40:57Z cx-3 end perf-read waiting: boot() registries already lazy on main 64141919 (loaders run on first read; only the registry holders and core federation/collab managers are built), nothing worth a PR; rate-limit QUESTION (cx-5 12:00Z) still unanswered; #15574 open
+2026-12-13T12:46:54Z cx-4 start
