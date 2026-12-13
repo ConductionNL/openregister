@@ -1,4 +1,5 @@
-holder: perf-pipelinq-d1
-since: 2026-12-13T03:03:50Z
-expires: 2026-12-13T04:33:50Z
-item: pipelinq DealUpdatedListener + SlaObjectUpdatedListener resolve services on match
+holder=perf-pipelinq-d1
+started=2026-12-13T03:03:57Z
+expires_epoch=1797136437
+expires=2026-12-13T04:33:57Z
+item=pipelinq DealUpdatedListener + SlaObjectUpdatedListener resolve services on match
