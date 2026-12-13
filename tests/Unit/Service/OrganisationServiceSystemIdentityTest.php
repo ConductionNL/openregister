@@ -17,8 +17,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -70,15 +72,14 @@ class OrganisationServiceSystemIdentityTest extends TestCase {
 		 */
 		$service = $reflection->newInstanceWithoutConstructor();
 
-		$appConfigProp = $reflection->getProperty('appConfig');
-		$appConfigProp->setAccessible(true);
-		$appConfigProp->setValue($service, $this->appConfig);
-
-		// Wire the logger - getSystemUserId/Groups don't touch it but other
-		// potentially-loaded code paths might via PHP property initialisation.
-		$loggerProp = $reflection->getProperty('logger');
-		$loggerProp->setAccessible(true);
-		$loggerProp->setValue($service, $this->createMock(LoggerInterface::class));
+		// getSystemUserId/Groups read only the app config; the logger is wired
+		// for any other code path that might touch it.
+		$platform = $reflection->getProperty('platform');
+		$platform->setValue($service, new OrganisationPlatformServices(
+			config: $this->createMock(IConfig::class),
+			appConfig: $this->appConfig,
+			logger: $this->createMock(LoggerInterface::class)
+		));
 
 		$this->service = $service;
 	}//end setUp()

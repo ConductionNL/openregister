@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -69,7 +70,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return array The serialised object.
 	 */
-	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null): array {
+	private function renderAs(array $groups, array|string $extend, array $actions = [], ?string $owner = 'bob', bool $wireManage = true, ?array $authorization = null, ?array $sourceCan = null, bool $withContainer = true, ?LoggerInterface $logger = null, ?string $organisation = null, ?bool $callerOrganisationsHold = null): array {
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setSlug('case');
@@ -114,7 +115,13 @@ class RenderObjectUpdateRightTest extends TestCase {
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($permissions, $actionList, $userSession, $groupManager, $wireManage) {
+			function (string $id) use ($permissions, $actionList, $userSession, $groupManager, $wireManage, $callerOrganisationsHold) {
+				if ($id === MagicAccessPredicateInterface::class && $callerOrganisationsHold !== null) {
+					$predicate = $this->createMock(MagicAccessPredicateInterface::class);
+					$predicate->method('callerOrganisationsHold')->willReturn($callerOrganisationsHold);
+					return $predicate;
+				}
+
 				if ($id === PermissionHandlerInterface::class) {
 					return $permissions;
 				}
@@ -183,6 +190,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$entity->setSchema('7');
 		$entity->setRegister('3');
 		$entity->setOwner($owner);
+		$entity->setOrganisation($organisation);
 		$entity->setObject(['reference' => 'Z-1']);
 		$entity->setAuthorization($authorization);
 		$entity->setCan($sourceCan);
@@ -395,4 +403,50 @@ class RenderObjectUpdateRightTest extends TestCase {
 		$granted = $this->renderAs(['readers'], ['@self.can'], sourceCan: ['update' => true, 'manage' => true]);
 		$this->assertSame(['update' => false, 'manage' => false], $granted['@self']['can'] ?? null, 'a source grant never widens the schema rules');
 	}//end testASourceDenialIsKept()
+
+	/**
+	 * 🔴 An editor reading another organisation's row through a cross-organisation read rule is not offered update.
+	 *
+	 * The save refuses that change (no update rule marked `crossOrganisation`), so the marker says so too.
+	 *
+	 * @return void
+	 */
+	public function testAnEditorOfAnotherOrganisationMayNotUpdate(): void {
+		$rendered = $this->renderAs(['editors'], ['@self.can'], organisation: 'org-owner', callerOrganisationsHold: false);
+
+		$this->assertFalse($rendered['@self']['can']['update']);
+	}//end testAnEditorOfAnotherOrganisationMayNotUpdate()
+
+	/**
+	 * 🔴 An editor of the row's own organisation still may update it.
+	 *
+	 * @return void
+	 */
+	public function testAnEditorOfTheRowsOrganisationMayUpdate(): void {
+		$rendered = $this->renderAs(['editors'], ['@self.can'], organisation: 'org-owner', callerOrganisationsHold: true);
+
+		$this->assertTrue($rendered['@self']['can']['update']);
+	}//end testAnEditorOfTheRowsOrganisationMayUpdate()
+
+	/**
+	 * 🔴 When the organisation question cannot be asked, the marker keeps the update rule's answer.
+	 *
+	 * @return void
+	 */
+	public function testTheUpdateRuleDecidesWhenTheOrganisationCheckIsUnavailable(): void {
+		$rendered = $this->renderAs(['editors'], ['@self.can'], organisation: 'org-owner');
+
+		$this->assertTrue($rendered['@self']['can']['update']);
+	}//end testTheUpdateRuleDecidesWhenTheOrganisationCheckIsUnavailable()
+
+	/**
+	 * 🔴 An editor without the update rule stays refused, whatever the organisation.
+	 *
+	 * @return void
+	 */
+	public function testAReaderOfTheRowsOrganisationStillMayNotUpdate(): void {
+		$rendered = $this->renderAs(['readers'], ['@self.can'], organisation: 'org-owner', callerOrganisationsHold: true);
+
+		$this->assertFalse($rendered['@self']['can']['update']);
+	}//end testAReaderOfTheRowsOrganisationStillMayNotUpdate()
 }
