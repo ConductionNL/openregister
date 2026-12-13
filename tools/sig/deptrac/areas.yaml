@@ -129,6 +129,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
             - type: directory
+              value: 'lib/Service/Deferral/DeferralOptions[.]php$'
+            - type: directory
               value: 'lib/Service/Deferral/DeferredEntryObjectResolverInterface[.]php$'
             - type: directory
               value: 'lib/Service/Dmn/DecisionEvaluationException[.]php$'
@@ -1322,13 +1324,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Decision/ReviewDeclarationException[.]php$'
         - type: directory
-          value: 'lib/Service/Deferral/DeferralOptions[.]php$'
-        - type: directory
           value: 'lib/Service/Deferral/DeferralQueueServices[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
-        - type: directory
-          value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
@@ -3103,6 +3101,8 @@ deptrac:
           value: 'lib/Service/Rbac/RuleColumns[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RuleOrigin[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/SchemaAuthorizationRules[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/SchemaManageGate[.]php$'
         - type: directory
@@ -6088,6 +6088,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Capability/[^/]*$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionHealthParts[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReport[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReportBuilder[.]php$'
@@ -6101,6 +6103,8 @@ deptrac:
           value: 'lib/Service/Connection/ConnectionReporter[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionReporterInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Connection/ConnectionRunWindow[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionStatusReport[.]php$'
         - type: directory
