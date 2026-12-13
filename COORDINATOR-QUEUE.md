@@ -16011,9 +16011,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:27:02Z TAKEN (ovf-d1, pool cx-1) dossiq-n1 15:54:48Z FREE (a): shillinq RetentionPolicy / RetentionSchedule / DocumentRetention manifest pages + RetentionGuard @spec tags. Lease xrepo-shillinq-retention-pages; (b) rekenkamer pack stays FREE. [skip ci]
 - 2026-12-13T16:26:54Z b-portaliq HALTED (builder routine acct5 still firing; no WORKER=, no unpushed work, no lease held; existing help-/live-portaliq leases left to their holders) [skip ci]
 - 2026-12-13T16:28:13Z or-mod-lander HALTED (lander routine R2 :27 still firing; no WORKER=, no unpushed work, no lease held; nothing landed) [skip ci]
-<<<<<<< HEAD
 - 2026-12-13T16:28:55Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
-=======
 - 2026-12-13T16:28:52Z cloud-worker-W4-7 HALTED (routine 'cloud worker W4-7' still firing; no WORKER=, no slot or lease claimed, nothing unpushed) [skip ci]
->>>>>>> 5e32cc9d39df2ec0ab72c14f3bc764552acbbf04
-- 2026-12-13T16:29:03Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
