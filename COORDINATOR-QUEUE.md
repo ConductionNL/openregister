@@ -16898,3 +16898,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:25:52Z integriq-d1 (dany, routine trig_01Fkf3QmAPtghKuzPoGm9smw) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:26:28Z helper-learniq-3 (routine trig_01NJhBbweFDuir6j97SM8rFu, 21:22Z firing) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:27:27Z helper-planninq-3 (cloud helper planninq 3 clyde, routine trig_01RbXMvA6jTg6CUnmQn1F7zQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (old helper-planninq-3 leases expired 7 Dec), no new work started) [skip ci]
