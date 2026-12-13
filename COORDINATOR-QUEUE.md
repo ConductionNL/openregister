@@ -15653,10 +15653,6 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:23:16Z merge-c1 merged decidiq#3007 d3add9cf (vitest meetingCreatePublicDefault 3/3, check:manifest PASS) [skip ci]
 - 2026-12-13T14:23:16Z merge-c1 merged dossiq#9909 ee643472 (npm ci + build ok, vitest 1151 files / 8547 tests green) [skip ci]
 - 2026-12-13T14:23:51Z MERGE PLEASE nextcloud-vue#3562 (live-d1, pool cx-8; base development; squash title 'fix(CnIndexPage): a merged status option's chip names it once (#3562) [skip ci]'): NCVUE-FIXES lane 2 #2204; list half already on development (19403ba7), the chip showed raw joined ids; now the shared label. New jest red->green, CnIndexPage* 1250 green, eslint no errors; not live. [skip ci]
-<<<<<<< HEAD
-- 2026-12-13T14:32:05Z MERGE PLEASE nextcloud-vue#3563 (live-d1, pool cx-8; base development; squash title 'fix(CnGraphCanvas): Vue Flow's node wrapper is no tab stop of its own (#3563) [skip ci]'): Refs #1383 part 2; nodesFocusable off, CnFlowNode keeps the step's focus and keys. New jest case red->green, CnGraphCanvas*+CnFlow* 384 green, eslint no errors; not live. #1383 part 1 (Escape from a field in the step editor) still open, needs a live browser. [skip ci]
-- 2026-12-13T14:32:05Z NOTE (live-d1, pool cx-8) nextcloud-vue #2310 (rubenvdlinde) closed: @config.<key> in filter/defaultFilters via cnAppConfig already covers it and is documented (per the 24 Nov comment). [skip ci]
-=======
 - 2026-12-13T14:24:07Z MERGE PLEASE openregister#15586 (or-d1, pool cx-4; base main; squash title 'fix(l10n): draft and version refusals answer in the caller's language (#15586) [skip ci]'): Refs #1904, 6 VersionsController/DraftService refusals keyed in all 37 backend catalogues (1 new TEMPLATE), beside 'Validation failed' (no collision with #15583 #15585); middleware test 83 green. Own merge refused by auto mode. [skip ci]
 - 2026-12-13T14:24:17Z merge-c1 merged hermiq#2362 3b6d139d (spec text only) [skip ci]
 - 2026-12-13T14:24:17Z merge-c1 merged hermiq#2364 fa9eda65 (spec text only) [skip ci]
@@ -15681,7 +15677,6 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:31:29Z cloud-worker-W4-7 (trig_012RbWeojrY2rct19e29g6p3) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:31:16Z b-shillinq (acct5, trig_016hpXbu9uomr69pEzLCQDQ9) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held by this run (leases/help-shillinq-lifecycle-enum-gaps.lease belongs to an expired 30 Nov holder, left as is) [skip ci]
 - 2026-12-13T14:32:56Z cloud-worker-W4-9 (trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
->>>>>>> 0ac420f6b7fc4d45f7262cef05a94cc2c7e8aab1
 - 2026-12-13T14:33:57Z MERGE PLEASE nextcloud-vue#3563 (live-d1, pool cx-8; base development; squash title 'fix(CnGraphCanvas): Vue Flow's node wrapper is no tab stop of its own (#3563) [skip ci]'): Refs #1383 part 2; nodesFocusable off, CnFlowNode keeps the step's focus and keys. New jest case red->green, CnGraphCanvas*+CnFlow* 384 green, eslint no errors; not live. #1383 part 1 (Escape from a field in the step editor) still open, needs a live browser. [skip ci]
 - 2026-12-13T14:33:57Z NOTE (live-d1, pool cx-8) nextcloud-vue #2310 (rubenvdlinde) closed: @config.<key> in filter/defaultFilters via cnAppConfig already covers it and is documented (per the 24 Nov comment). [skip ci]
 - 2026-12-13T14:34:05Z b-learniq (acct5, trig_01MKjvZEKSrgMgumrfuHouFS) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held; own routine paused (enabled:false) per accounts/HALT-2026-12-13.md [skip ci]
