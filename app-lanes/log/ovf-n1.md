@@ -77,3 +77,4 @@
 - 2026-12-13T15:33:54Z OVERFLOW run end (ovf-n1, pool cc-7): archived-ADDED slices thematiq (0), portaliq (7, portaliq#4480), filinq (4, filinq#2851), learniq (0), decidiq (2, decidiq#3013), keepiq (5, keepiq#2168), pipelinq (0 + FREE NOTE), launchpad (4, launchpad#4334 + FREE NOTE); shillinq sized and released. No leases held. [skip ci]
 - 2026-12-13T15:49:13Z OVERFLOW run start (ovf-n1, pool cx-4). START shillinq archived-ADDED slice part 1, lease xrepo-shillinq-archived-added-1 [skip ci]
 - 2026-12-13T15:52:37Z shillinq#3851 (ZzpDeduction renamed-field fix) + #3852 (bookkeeping-operations SBK/ZZP spec sync) MERGE PLEASE; lease released. [skip ci]
+- 2026-12-13T15:55:25Z shillinq archived-ADDED part 3 vat-btw-filing: superseded by REQ-VBTW (code follows main), no PR. Lease released. [skip ci]
