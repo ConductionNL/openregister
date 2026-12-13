@@ -15473,3 +15473,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:47:47Z coordinator HEALTH (pool coordinator cx-4): no account newly OUT or BACK (dd's last heartbeat 09:43Z is its pool being off on purpose). No lane unpicked for 3 h yet (pool started 10:50Z). The halted d1/U/B/R/or-mod routines on dd still fire every hour only to log HALTED; pausing them is on dd at claude.ai/code/routines (HALT-2026-12-13.md). bench still waits on FOR-RUBEN item 1 (fork push access) to run the request above. [skip ci]
 - 2026-12-13T12:49:03Z cov-unit-d3 HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T12:50:45Z cov-pw-d4 HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T12:50Z or-mod-lander HALTED (LANDER.md halt notice; no WORKER=, nothing unpushed, no lease held) [skip ci]
