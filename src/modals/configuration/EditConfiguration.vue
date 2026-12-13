@@ -607,18 +607,19 @@ function isEmptyList(list) {
  */
 function newConfiguration() {
 	return {
-		...blankConfigurationContent(),
+		...blankConfigurationDescription(),
+		...emptyEntityLists(),
 		// Management tab defaults
 		...localManagementDefaults(),
 	}
 }
 
 /**
- * What a blank configuration describes and holds: nothing yet, at 1.0.0.
+ * What a blank configuration describes: nothing yet, at 1.0.0.
  *
- * @return {object} The content fields
+ * @return {object} The descriptive fields
  */
-function blankConfigurationContent() {
+function blankConfigurationDescription() {
 	return {
 		title: '',
 		description: null,
@@ -628,6 +629,16 @@ function blankConfigurationContent() {
 		application: '',
 		owner: '',
 		organisation: null,
+	}
+}
+
+/**
+ * What a blank configuration holds: no entities of any kind.
+ *
+ * @return {object} One empty list per entity kind
+ */
+function emptyEntityLists() {
+	return {
 		registers: [],
 		schemas: [],
 		objects: [],
@@ -1203,27 +1214,49 @@ export default {
 		 * @spec exclude Hydrates the settings and management select-models from a configurationItem; modal init plumbing.
 		 */
 		loadSettingsSelections(item) {
+			this.loadApplicationSelection(item)
+			// Organisation is automatically set by backend based on active organisation
+			this.loadTypeSelection(item)
+			this.loadSourceTypeSelection(item)
+			if (Array.isArray(item.notificationGroups)) {
+				this.selectedNotificationGroups = this.notificationGroupsOf(
+					item.notificationGroups,
+				)
+			}
+		},
+
+		/**
+		 * @param {object} item The configuration being edited.
+		 * @spec exclude Hydrates the application select-model from a configurationItem; modal init plumbing.
+		 */
+		loadApplicationSelection(item) {
 			if (item.application) {
 				this.selectedApplication =
 					applicationStore.applicationList.find(
 						(a) => a.uuid === item.application,
 					) || null
 			}
-			// Organisation is automatically set by backend based on active organisation
+		},
 
+		/**
+		 * @param {object} item The configuration being edited.
+		 * @spec exclude Hydrates the type select-model from a configurationItem, defaulting to the first type; modal init plumbing.
+		 */
+		loadTypeSelection(item) {
 			this.selectedType =
 				(item.type && this.typeOptions.find((t) => t.value === item.type))
 				|| this.typeOptions[0] // Default to 'default'
+		},
 
+		/**
+		 * @param {object} item The configuration being edited.
+		 * @spec exclude Hydrates the source-type select-model from a configurationItem; modal init plumbing.
+		 */
+		loadSourceTypeSelection(item) {
 			if (item.sourceType) {
 				this.selectedSourceType =
 					this.sourceTypeOptions.find((st) => st.value === item.sourceType)
 					|| null
-			}
-			if (Array.isArray(item.notificationGroups)) {
-				this.selectedNotificationGroups = this.notificationGroupsOf(
-					item.notificationGroups,
-				)
 			}
 		},
 
