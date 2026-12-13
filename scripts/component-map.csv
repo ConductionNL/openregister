@@ -5854,6 +5854,7 @@ Service/Integration/McpPost.php,,Service,,,,,Integrations
 Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
+Service/Rbac/BreakGlassAsk.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
