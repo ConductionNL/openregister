@@ -14983,3 +14983,4 @@ NOTE (cov-pw-d3) for nextcloud-vue owner: CnAuditTrailCard compact stacked row (
 - 2026-12-13T04:24:12Z cov-unit-d1 MERGE PLEASE openregister#15468 (test-only: MigrateApprovalChainsToTasks 568 role-less step, PropertyReadGuard 140 non-list read rule; pcov-verified, 2/2 mutants killed) [skip ci]
 - 2026-12-13T04:24:12Z cov-unit-d1 MERGE PLEASE openregister#15469 (fix: ObjectVectorizationStrategy::objectDataOf crashed on array object data, jsonSerialize() before is_array; new test red on old code, green now; covers 256) [skip ci]
 - 2026-12-13T04:25Z or-unit-U01 size-service: PR 15470 files DocumentStoreMove.php OrganisationService.php Object/QueryHandler.php php size>15 19.220% -> 19.084%, >30 1.564% -> 1.513% [skip ci]
+- 2026-12-13T04:26:07Z TAKEN (integriq-d1) cov-pw-d3 NOTE nextcloud-vue CnAuditTrailCard compact stacked row 58px (board 56px). Lease xrepo-nextcloud-vue-audit-card-compact-56. [skip ci]
