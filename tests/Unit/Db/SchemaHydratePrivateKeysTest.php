@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,9 +57,8 @@ class SchemaHydratePrivateKeysTest extends TestCase {
 	 * @param mixed  $value The value it carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider internalKeys
 	 */
+	#[DataProvider('internalKeys')]
 	public function testAKeyNamingInternalStateIsDroppedAndTheRestHydrates(string $key, mixed $value): void {
 		$schema = (new Schema())->hydrate(['title' => 'Kept', $key => $value]);
 

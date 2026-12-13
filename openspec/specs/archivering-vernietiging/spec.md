@@ -590,7 +590,6 @@ Administrators MUST be able to perform archival operations (set nominatie, updat
 - **AND** a summary audit trail entry MUST record the bulk operation
 
 #### Scenario: Bulk extend archiefactiedatum
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** 30 objects are approaching their `archiefactiedatum`
 - **AND** a policy change requires extending retention by 2 years
 - **WHEN** the admin selects the 30 objects and extends their `archiefactiedatum` by `P2Y`

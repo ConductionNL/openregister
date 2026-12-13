@@ -293,9 +293,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			);
 		}
 
-		if ($selection->viewer !== null) {
-			$this->applyViewer(qb: $qb, viewer: $selection->viewer, sharedOnly: $selection->sharedOnly);
-		}
+		$this->applyViewer(qb: $qb, selection: $selection);
 	}//end applySelection()
 
 	/**
@@ -305,26 +303,24 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * whose `,a,b,` share columns name the caller or one of their groups, and,
 	 * for a caller who may adopt, flows nobody owns yet.
 	 *
-	 * @param IQueryBuilder $qb         The query.
-	 * @param FlowViewer    $viewer     The caller.
-	 * @param bool          $sharedOnly Leave out the caller's own and the unowned flows.
+	 * No viewer on the selection leaves the query as it is; `sharedOnly` on the
+	 * selection leaves out the caller's own and the unowned flows.
+	 *
+	 * @param IQueryBuilder $qb        The query.
+	 * @param FlowSelection $selection Which flows, with the caller as its viewer.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A fact about the listing, read from the selection.
-	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
-	private function applyViewer(IQueryBuilder $qb, FlowViewer $viewer, bool $sharedOnly): void {
-		$admits = [];
-		if ($viewer->uid !== '') {
-			$admits[] = $qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'));
-			foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
-				$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
-			}
+	private function applyViewer(IQueryBuilder $qb, FlowSelection $selection): void {
+		$viewer = $selection->viewer;
+		if ($viewer === null) {
+			return;
 		}
 
-		if ($sharedOnly === true) {
+		$admits = $this->sharedAdmits(qb: $qb, viewer: $viewer);
+		if ($selection->sharedOnly === true) {
 			if ($admits === []) {
 				$qb->andWhere('1 = 0');
 				return;
@@ -351,6 +347,27 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 
 		$qb->andWhere($qb->expr()->orX(...$admits));
 	}//end applyViewer()
+
+	/**
+	 * The conditions that admit a flow shared with the caller: by name, or with one of their groups or everyone.
+	 *
+	 * @param IQueryBuilder $qb     The query.
+	 * @param FlowViewer    $viewer The caller.
+	 *
+	 * @return array<int, mixed> The conditions; none for a caller without a uid.
+	 */
+	private function sharedAdmits(IQueryBuilder $qb, FlowViewer $viewer): array {
+		if ($viewer->uid === '') {
+			return [];
+		}
+
+		$admits = [$qb->expr()->like('shared_users', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($viewer->uid) . ',%'))];
+		foreach (FlowShares::withEveryone(groupIds: $viewer->groupIds) as $group) {
+			$admits[] = $qb->expr()->like('shared_groups', $qb->createNamedParameter('%,' . $this->db->escapeLikeParameter($group) . ',%'));
+		}
+
+		return $admits;
+	}//end sharedAdmits()
 
 	/**
 	 * Count flows matching the same scoping as findAllFlows().

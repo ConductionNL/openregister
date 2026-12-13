@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,6 +32,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
  * @uses \OCA\OpenRegister\Db\AutomationRecord
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
@@ -46,14 +50,8 @@ final class AutomationRecordWriterNotificationRunTest extends TestCase {
 
 	private function notificationRun(?string $message = null): NotificationRun {
 		return new NotificationRun(
-			key: ' rule-key ',
-			name: 'case-assigned',
-			object: $this->object(),
-			eventId: 'evt-1',
-			outcome: 'sent',
-			reason: 'reached',
-			message: $message,
-			channels: '{"email":1}'
+			subject: new NotificationRunSubject(key: ' rule-key ', name: 'case-assigned', object: $this->object(), eventId: 'evt-1'),
+			result: new NotificationRunResult(outcome: 'sent', reason: 'reached', message: $message, channels: '{"email":1}')
 		);
 	}
 
