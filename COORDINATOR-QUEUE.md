@@ -17263,3 +17263,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:28:49Z cloud-worker-W4-7 (cloud worker routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease held, no work started) [skip ci]
 - 2026-12-13T23:28:52Z cov-unit-d2 (dany, routine trig_01YPwNVz9T4gTZWS1gq7zUkB) HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:26:52Z helper-planninq-3 HALTED (cloud helper lane H=3 planninq, routine trig_01RbXMvA6jTg6CUnmQn1F7zQ; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no live lease held (old helper-planninq-3 leases expired 7 Dec), no new work started) [skip ci]
+- 2026-12-13T23:29:44Z or-unit-U01 size-service: PR 15758 files NlGovConformanceReport EntityEditAuditor php size>15 15.88% -> 15.85% (FlowRunCommit picked, released untouched) [skip ci]
