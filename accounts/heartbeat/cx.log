@@ -44,3 +44,4 @@
 2026-12-13T13:03:59Z cx-4 end env-demo-conduction already finished by cx-5 (#307), marked done
 2026-12-13T13:04:28Z cx-4 end env-launchpad-leads finished, launchpad#4328 MERGE PLEASE
 2026-12-13T13:04:59Z cx-4 end env-keepiq-build finished, keepiq#2165 MERGE PLEASE
+2026-12-13T13:05:55Z cx-4 end env-stackiq-build (main merged into #2705) + env-integriq-feeds (#4773) finished, MERGE PLEASE
