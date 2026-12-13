@@ -41,6 +41,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\File\ChunkedUploadService
  * @uses   \OCA\OpenRegister\Db\UploadSession
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
  */
 class UploadSessionCleanupJobTest extends TestCase {
 

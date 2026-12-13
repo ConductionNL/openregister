@@ -195,4 +195,39 @@ class GrantHoldTest extends TestCase {
 			array_map(static fn (HardeningFact $fact): string => $fact->fact, $this->facts)
 		);
 	}//end testOnlyASecondAdministratorSettlesTheGrant()
+	/**
+	 * A held grant carries its fields in a fixed order, and the audit fact names the authorization before.
+	 *
+	 * @return void
+	 */
+	public function testAHeldGrantKeepsItsFieldOrderAndTheAuthorizationBefore(): void {
+		$this->config[GrantHold::THRESHOLD_KEY] = '10';
+		$held = $this->hold(share: 40.0)->hold(
+			target: $this->schema(),
+			document: ['authorization' => ['read' => ['afdeling-a', 'iedereen']]],
+			requestedBy: 'anna'
+		);
+
+		$this->assertSame(
+			['id', 'kind', 'targetId', 'name', 'authorization', 'actions', 'share', 'threshold', 'requestedBy', 'requestedAt'],
+			array_keys($held)
+		);
+		$this->assertSame('Medewerkers', $held['name']);
+		$this->assertSame(['read' => ['afdeling-a', 'iedereen']], $held['authorization']);
+		$this->assertSame(10.0, $held['threshold']);
+		$this->assertSame(['read' => ['afdeling-a'], 'manage' => ['beheer']], $this->facts[0]->before);
+		$this->assertSame($held, $this->facts[0]->after);
+	}//end testAHeldGrantKeepsItsFieldOrderAndTheAuthorizationBefore()
+
+	/**
+	 * An edit without an authorization key is never held, whatever the share.
+	 *
+	 * @return void
+	 */
+	public function testAnEditWithoutAnAuthorizationIsNotHeld(): void {
+		$this->config[GrantHold::THRESHOLD_KEY] = '10';
+
+		$this->assertNull($this->hold(share: 100.0)->hold(target: $this->schema(), document: ['title' => 'x'], requestedBy: 'anna'));
+		$this->assertSame([], $this->facts);
+	}//end testAnEditWithoutAnAuthorizationIsNotHeld()
 }//end class

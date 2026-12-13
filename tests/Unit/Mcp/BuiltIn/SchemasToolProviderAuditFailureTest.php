@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
+ * @uses \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemasToolProviderAuditFailureTest extends TestCase {
@@ -84,7 +85,7 @@ class SchemasToolProviderAuditFailureTest extends TestCase {
 			['schemaId' => 5, 'exception' => 'audit table locked']
 		);
 
-		$provider = new SchemasToolProvider($service, $this->rights(), $audit, $logger);
+		$provider = new SchemasToolProvider($service, $this->rights(), $audit, $logger, new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules());
 		$result   = $provider->invokeTool(
 			SchemasToolProvider::TOOL_ID,
 			['action' => 'update', 'id' => 5, 'data' => ['authorization' => ['manage' => ['beheer'], 'read' => ['hr']]]]

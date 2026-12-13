@@ -132,6 +132,20 @@ class DeclaredProviderResolverEdgesTest extends TestCase {
 	}//end testAnIdentifierOutsideTheDeclaredSpaceIsUnknownWithoutALookup()
 
 	/**
+	 * The listing, like the review, names a declaration with a blank or missing title by its identifier,
+	 * and trims a padded title.
+	 *
+	 * @return void
+	 */
+	public function testTheListingNamesAnUntitledDeclarationByItsIdentifier(): void {
+		$blank   = $this->resolver(decisions: [], entry: ['title' => '   '])->listing()[0];
+		$trimmed = $this->resolver(decisions: [], entry: ['title' => '  Forge  '])->listing()[0];
+
+		$this->assertSame(expected: 'alpha:forge', actual: $blank['title']);
+		$this->assertSame(expected: 'Forge', actual: $trimmed['title']);
+	}//end testTheListingNamesAnUntitledDeclarationByItsIdentifier()
+
+	/**
 	 * The review trims the title, falls back to the identifier for a blank or non-string one,
 	 * reads no host from a non-string base URL, and keeps only well-formed rules as a list.
 	 *

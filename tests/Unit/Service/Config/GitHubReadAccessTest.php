@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(GitHubReadAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
 final class GitHubReadAccessTest extends TestCase {
 
 	public function testACredentialMakesTheReadBrokered(): void {

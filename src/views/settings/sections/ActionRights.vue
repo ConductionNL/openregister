@@ -142,6 +142,22 @@ export function groupByArea(actions) {
 }
 
 /**
+ * The picker option for one group id; an unknown id is kept as its own label.
+ *
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @param {string} id The group id.
+ * @param {Array<object>} options The known options.
+ * @return {object} The option.
+ */
+function optionFor(id, options) {
+	const known = options.find((option) => option.id === id)
+	if (known) {
+		return known
+	}
+	return { id, label: id }
+}
+
+/**
  * The picker options for the groups of a right. A group the instance no
  * longer has is kept under its id, so saving does not drop it unseen.
  *
@@ -151,9 +167,37 @@ export function groupByArea(actions) {
  * @return {Array<object>} The chosen options.
  */
 export function chosenOptions(ids, options) {
-	return (ids || []).map(
-		(id) => options.find((option) => option.id === id) || { id, label: id },
-	)
+	return (ids || []).map((id) => optionFor(id, options))
+}
+
+/**
+ * The group ids chosen per right, as `PUT /api/settings/action-rights` takes
+ * them. A right with nothing chosen gets an empty list: administrators alone.
+ *
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @param {Array<object>} actions The rights.
+ * @param {object} selected Per right, the chosen options.
+ * @return {object} Per right, the group ids.
+ */
+export function chosenGroups(actions, selected) {
+	const groups = {}
+	for (const action of actions) {
+		groups[action.action] = (selected[action.action] || []).map((option) => option.id)
+	}
+	return groups
+}
+
+/**
+ * The message shown when storing the rights fails: the server's refusal, or
+ * a general one when there is no answer.
+ *
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @param {object} error The failed request.
+ * @return {string} The message.
+ */
+export function saveError(error) {
+	return error?.response?.data?.error
+		|| t('openregister', 'The action rights could not be saved.')
 }
 
 export default {
@@ -259,21 +303,14 @@ export default {
 		async save() {
 			this.saving = true
 			this.saved = false
-			const groups = {}
-			for (const action of this.actions) {
-				groups[action.action] = (this.selected[action.action] || []).map(
-					(option) => option.id,
-				)
-			}
+			const groups = chosenGroups(this.actions, this.selected)
 			try {
 				const { data } = await axios.put(rightsUrl(), { groups })
 				this.applyRights(data)
 				this.error = null
 				this.saved = true
 			} catch (error) {
-				this.error =
-					error?.response?.data?.error
-					|| t('openregister', 'The action rights could not be saved.')
+				this.error = saveError(error)
 			} finally {
 				this.saving = false
 			}

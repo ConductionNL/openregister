@@ -855,10 +855,24 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return;
 		}
 
+		$readable = $this->readableUuids(source: $source, uuids: $unknown);
+		foreach ($unknown as $uuid) {
+			$run->memo[$uuid] = in_array($uuid, $readable, true);
+		}
+	}//end memoiseReadability()
+
+	/**
+	 * The UUIDs of one name source the caller may read; none when that cannot be established.
+	 *
+	 * @param string   $source The name source ("<registerId>:<schemaId>")
+	 * @param string[] $uuids  The UUIDs to check.
+	 *
+	 * @return string[] The readable UUIDs.
+	 */
+	private function readableUuids(string $source, array $uuids): array {
 		[$registerId, $schemaId] = array_map('intval', explode(':', $source, 2) + [1 => '0']);
-		$readable = [];
 		try {
-			$readable = $this->getObjectMapper()->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $unknown);
+			return $this->getObjectMapper()->filterReadableUuids(registerId: $registerId, schemaId: $schemaId, uuids: $uuids);
 		} catch (\Throwable $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Read access for names could not be established; disclosing none',
@@ -866,10 +880,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			);
 		}
 
-		foreach ($unknown as $uuid) {
-			$run->memo[$uuid] = in_array($uuid, $readable, true);
-		}
-	}//end memoiseReadability()
+		return [];
+	}//end readableUuids()
 
 	/**
 	 * Bulk preload objects to warm the cache
@@ -1526,10 +1538,19 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		unset($this->nameOrganisations[$key]);
 		unset($this->nameSources[$key]);
 
-		if ($this->nameDistributedCache === null) {
-			return;
+		if ($this->nameDistributedCache !== null) {
+			$this->removeDistributedName(key: $key);
 		}
+	}//end forgetCachedName()
 
+	/**
+	 * Drop one cached name from the distributed cache (a failure is logged, never thrown).
+	 *
+	 * @param string $key The name-cache key (object id or uuid)
+	 *
+	 * @return void
+	 */
+	private function removeDistributedName(string $key): void {
 		try {
 			$this->nameDistributedCache->remove('name_' . $key);
 		} catch (\Exception $e) {
@@ -1543,7 +1564,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				]
 			);
 		}
-	}//end forgetCachedName()
+	}//end removeDistributedName()
+
 
 	/**
 	 * Clear all caches (Administrative Operation)
@@ -2648,17 +2670,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		}
 
 		$run = new MagicNameLoadRun(uuidList: $uuidList);
+		$this->batchLoadNamesOrWarn(run: $run, uuidCount: count($uuids));
+
+		return $run->results;
+	}//end batchLoadNamesFromMagicTables()
+
+	/**
+	 * Walk the magic tables for a run's UUIDs; a failure is logged and keeps the names found so far.
+	 *
+	 * @param MagicNameLoadRun $run       The UUID-like identifiers to look up; the names found are added to its results.
+	 * @param int              $uuidCount How many identifiers the caller asked for (logged on failure).
+	 *
+	 * @return void
+	 */
+	private function batchLoadNamesOrWarn(MagicNameLoadRun $run, int $uuidCount): void {
 		try {
 			$this->batchLoadNamesFromRegisters(run: $run);
 		} catch (\Exception $e) {
 			$this->runtime->logger->warning(
 				message: '[CacheHandler] Failed to batch load names from magic tables',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage(), 'uuid_count' => count($uuids)]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage(), 'uuid_count' => $uuidCount]
 			);
 		}//end try
-
-		return $run->results;
-	}//end batchLoadNamesFromMagicTables()
+	}//end batchLoadNamesOrWarn()
 
 	/**
 	 * Whether the optional magic-table collaborators were all injected.
@@ -2720,18 +2754,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$tableResults = $this->queryTableForNames(
-				query: new NameTableQuery(
-					tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
-					uuids: array_values($remainingUuids),
-					source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
-				)
-			);
+			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(register: $register, schemaId: $schemaId, uuids: $remainingUuids));
 			$run->results = array_merge($run->results, $tableResults);
 		}//end foreach
 
 		return false;
 	}//end batchLoadNamesFromRegister()
+
+	/**
+	 * The name query on one schema's magic table in a register.
+	 *
+	 * @param Register   $register The register.
+	 * @param int|string $schemaId The schema id, as the register lists it.
+	 * @param string[]   $uuids    The UUIDs not resolved yet.
+	 *
+	 * @return NameTableQuery The query.
+	 */
+	private function nameTableQuery(Register $register, int|string $schemaId, array $uuids): NameTableQuery {
+		return new NameTableQuery(
+			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
+			uuids: array_values($uuids),
+			source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
+		);
+	}//end nameTableQuery()
 
 	/**
 	 * Load every schema the registers list in one query, keyed by schema id.

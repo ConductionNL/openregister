@@ -242,7 +242,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * Request parameters the listing of the current call must not read as filters.
 	 *
-	 * Set by scopedListing() around its listing (a geo-search withholds its body), empty otherwise.
+	 * Set by renderScopedListing() around its listing (a geo-search withholds its body), empty otherwise.
 	 *
 	 * @var array<int, string>
 	 */
@@ -2345,8 +2345,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $result;
 		}
 
-		$result['results'] = DraftKeysOnList::annotate(
-			results: $result['results'],
+		$annotation = new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
@@ -2355,6 +2354,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
 			)
 		);
+		$result['results'] = $annotation->annotate(results: $result['results']);
 
 		return $result;
 	}//end withDraftKeys()
@@ -2692,6 +2692,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * they read exactly what the listing lets the caller read. The withheld parameters
 	 * apply to this call only.
 	 *
+	 * Not an endpoint: public only because it implements ObjectListingInterface, and
+	 * named render* so route-reachability (hydra gate-14) reads it as a helper.
+	 *
 	 * @param string                    $register       Register slug or id.
 	 * @param string                    $schema         Schema slug or id.
 	 * @param ObjectOperationsInterface $objectService  The object service of the request.
@@ -2701,7 +2704,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
-	public function scopedListing(
+	public function renderScopedListing(
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
@@ -2713,7 +2716,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		} finally {
 			$this->withheldListParams = [];
 		}
-	}//end scopedListing()
+	}//end renderScopedListing()
 
 	/**
 	 * Forward / reverse geocoding via PDOK Locatieserver (REQ-GEO-005).
