@@ -82,19 +82,12 @@ final class BagExtractReader {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public function rows(string $path): Generator {
-		$handle = false;
-		if (is_file($path) === true && is_readable($path) === true) {
-			$handle = fopen($path, 'rb');
-		}
-
-		if ($handle === false) {
-			throw new InvalidArgumentException('The BAG extract cannot be read: ' . basename($path));
-		}
+		$handle = self::open(path: $path);
 
 		try {
 			$first = self::firstCharacter(handle: $handle);
 			rewind($handle);
-			if ($first === '[' || $first === '{') {
+			if (in_array($first, ['[', '{'], true) === true) {
 				yield from self::jsonRows(handle: $handle, path: $path);
 				return;
 			}
@@ -106,6 +99,28 @@ final class BagExtractReader {
 	}//end rows()
 
 	/**
+	 * Open an extract file for reading.
+	 *
+	 * @param string $path The extract file.
+	 *
+	 * @return resource The open file.
+	 *
+	 * @throws InvalidArgumentException When the file cannot be read.
+	 */
+	private static function open(string $path) {
+		$handle = false;
+		if (is_file($path) === true && is_readable($path) === true) {
+			$handle = fopen($path, 'rb');
+		}
+
+		if ($handle === false) {
+			throw new InvalidArgumentException('The BAG extract cannot be read: ' . basename($path));
+		}
+
+		return $handle;
+	}//end open()
+
+	/**
 	 * One record of the extract as nummeraanduiding data, or null when it has no identificatie.
 	 *
 	 * @param array<array-key, mixed> $record The record, by column name.
@@ -115,31 +130,72 @@ final class BagExtractReader {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
 	public static function mapRecord(array $record): ?array {
+		$data          = self::properties(record: $record);
+		$identificatie = self::identificatie(data: $data);
+		if ($identificatie === null) {
+			return null;
+		}
+
+		$data['identificatie'] = $identificatie;
+		return $data;
+	}//end mapRecord()
+
+	/**
+	 * The non-empty values of a record by schema property; the first column for a property wins.
+	 *
+	 * @param array<array-key, mixed> $record The record, by column name.
+	 *
+	 * @return array<string, mixed> The values.
+	 */
+	private static function properties(array $record): array {
 		$data = [];
 		foreach ($record as $column => $value) {
 			$property = (self::COLUMNS[strtolower(trim((string) $column))] ?? null);
-			if ($property === null || array_key_exists($property, $data) === true) {
-				continue;
-			}
-
-			if (is_string($value) === true) {
-				$value = trim($value);
-			}
-
-			if ($value === '' || $value === null) {
+			$value    = self::cellValue(value: $value);
+			if ($property === null || $value === null || array_key_exists($property, $data) === true) {
 				continue;
 			}
 
 			$data[$property] = $value;
 		}
 
-		if (is_scalar($data['identificatie'] ?? null) === false || (string) $data['identificatie'] === '') {
+		return $data;
+	}//end properties()
+
+	/**
+	 * A cell value, trimmed when it is a string, or null when it is empty.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return mixed The value, or null for an empty cell.
+	 */
+	private static function cellValue(mixed $value): mixed {
+		if (is_string($value) === true) {
+			$value = trim($value);
+		}
+
+		if ($value === '') {
 			return null;
 		}
 
-		$data['identificatie'] = (string) $data['identificatie'];
-		return $data;
-	}//end mapRecord()
+		return $value;
+	}//end cellValue()
+
+	/**
+	 * The identificatie of mapped data as a string, or null when it has none.
+	 *
+	 * @param array<string, mixed> $data The mapped data.
+	 *
+	 * @return string|null The identificatie.
+	 */
+	private static function identificatie(array $data): ?string {
+		$identificatie = ($data['identificatie'] ?? null);
+		if (is_scalar($identificatie) === false || (string) $identificatie === '') {
+			return null;
+		}
+
+		return (string) $identificatie;
+	}//end identificatie()
 
 	/**
 	 * The first non-blank character of a file, past a byte order mark.
@@ -169,24 +225,46 @@ final class BagExtractReader {
 		}
 
 		$header    = str_replace("\xEF\xBB\xBF", '', rtrim($header, "\r\n"));
-		$delimiter = ',';
-		if (substr_count($header, ';') > substr_count($header, ',')) {
-			$delimiter = ';';
-		}
-
-		$columns = str_getcsv($header, $delimiter, '"', '');
-		$count   = count($columns);
+		$delimiter = self::delimiter(header: $header);
+		$columns   = str_getcsv($header, $delimiter, '"', '');
 		while (($values = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
-			if ($values === [null] || count($values) !== $count) {
-				continue;
-			}
-
-			$row = self::mapRecord(record: array_combine($columns, $values));
+			$row = self::csvRow(columns: $columns, values: $values);
 			if ($row !== null) {
 				yield $row;
 			}
 		}
 	}//end csvRows()
+
+	/**
+	 * The delimiter of a CSV extract: a semicolon when the header has more of them than commas.
+	 *
+	 * @param string $header The header row.
+	 *
+	 * @return string The delimiter.
+	 */
+	private static function delimiter(string $header): string {
+		if (substr_count($header, ';') > substr_count($header, ',')) {
+			return ';';
+		}
+
+		return ',';
+	}//end delimiter()
+
+	/**
+	 * One CSV line as a row, or null for a blank line, a line of the wrong width or one without an identificatie.
+	 *
+	 * @param array<int, string|null> $columns The header columns.
+	 * @param array<int, string|null> $values  The line's values.
+	 *
+	 * @return array<string, mixed>|null The row.
+	 */
+	private static function csvRow(array $columns, array $values): ?array {
+		if ($values === [null] || count($values) !== count($columns)) {
+			return null;
+		}
+
+		return self::mapRecord(record: array_combine($columns, $values));
+	}//end csvRow()
 
 	/**
 	 * The rows of a JSON extract: a FeatureCollection, a list, or one object per line.
@@ -202,8 +280,7 @@ final class BagExtractReader {
 		$first = fgets($handle);
 		$next  = fgets($handle);
 		rewind($handle);
-		$line = json_decode(trim((string) $first), true);
-		if ($next !== false && is_array($line) === true && array_is_list($line) === false && self::isFeatureCollection(document: $line) === false) {
+		if ($next !== false && self::isRecordLine(line: (string) $first) === true) {
 			yield from self::lineRows(handle: $handle);
 
 			return;
@@ -214,16 +291,40 @@ final class BagExtractReader {
 			throw new InvalidArgumentException('The BAG extract is not valid JSON: ' . basename($path));
 		}
 
+		yield from self::recordRows(records: self::documentRecords(document: $document));
+	}//end jsonRows()
+
+	/**
+	 * The records of a decoded JSON document: the features of a FeatureCollection, a list as is, or one object.
+	 *
+	 * @param array<array-key, mixed> $document The document.
+	 *
+	 * @return array<array-key, mixed> The records.
+	 */
+	private static function documentRecords(array $document): array {
 		if (self::isFeatureCollection(document: $document) === true) {
 			$document = $document['features'];
 		}
 
 		if (array_is_list($document) === false) {
-			$document = [$document];
+			return [$document];
 		}
 
-		yield from self::recordRows(records: $document);
-	}//end jsonRows()
+		return $document;
+	}//end documentRecords()
+
+	/**
+	 * Whether a line is one JSON record on its own: an object that is no FeatureCollection.
+	 *
+	 * @param string $line The line.
+	 *
+	 * @return bool True when the file holds one object per line.
+	 */
+	private static function isRecordLine(string $line): bool {
+		$decoded = json_decode(trim($line), true);
+
+		return is_array($decoded) === true && array_is_list($decoded) === false && self::isFeatureCollection(document: $decoded) === false;
+	}//end isRecordLine()
 
 	/**
 	 * The rows of a JSON extract with one object per line; a line that is not an object is skipped.

@@ -6,7 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend text extraction service — covered by PHPUnit
 TBD - created by archiving change retrofit-2026-05-25-bw-svc-mid2. Update Purpose after archive.
 
 ## Requirements
@@ -25,6 +24,7 @@ across all handlers, including the keys `source_type`, `source_id`, `text`,
 be resolved.
 
 #### Scenario: Handler conforms to the interface contract
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a concrete handler such as `FileHandler` or `ObjectHandler`
 - **WHEN** it is registered with the orchestrating `TextExtractionService`
 - **THEN** it MUST implement `TextExtractionHandlerInterface`
@@ -34,6 +34,7 @@ be resolved.
   `language_confidence`, `detection_method`, `metadata`)
 
 #### Scenario: Missing source metadata raises a typed exception
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source ID that does not resolve to a stored source
 - **WHEN** `getSourceMetadata($sourceId)` is called
 - **THEN** the handler MUST throw `DoesNotExistException`
@@ -50,6 +51,7 @@ for objects). Object extraction MUST recursively flatten nested object data
 into `key: value` lines with a bounded recursion depth.
 
 #### Scenario: File extraction returns normalised result with checksum
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a Nextcloud file resolvable by ID with extractable text content
 - **WHEN** `FileHandler::extractText($fileId, $meta, false)` is called
 - **THEN** the result `source_type` MUST be `"file"` and `method` MUST be
@@ -59,6 +61,7 @@ into `key: value` lines with a bounded recursion depth.
   `file_size`
 
 #### Scenario: Object extraction flattens nested data within a depth bound
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a register object whose `object` payload contains nested arrays
 - **WHEN** `ObjectHandler::extractText($objectId, $meta, false)` is called
 - **THEN** the `text` MUST include the object UUID, resolved schema/register
@@ -66,6 +69,7 @@ into `key: value` lines with a bounded recursion depth.
 - **AND** recursion into nested arrays MUST stop beyond a fixed depth bound
 
 #### Scenario: No extractable text throws rather than returning empty
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source from which no text can be derived
 - **WHEN** `extractText()` is called
 - **THEN** the handler MUST throw an exception naming the source ID rather than
@@ -82,23 +86,27 @@ latest chunk timestamp predates the supplied source timestamp.
 falling back to the current time when the source cannot be resolved.
 
 #### Scenario: Force always triggers re-extraction
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any source with up-to-date chunks
 - **WHEN** `needsExtraction($sourceId, $ts, true)` is called
 - **THEN** it MUST return `true`
 
 #### Scenario: Stale chunks trigger re-extraction
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source whose latest chunk timestamp is older than the source's
   current modification timestamp
 - **WHEN** `needsExtraction($sourceId, $sourceTimestamp, false)` is called
 - **THEN** it MUST return `true`
 
 #### Scenario: Up-to-date chunks skip re-extraction
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source whose latest chunk timestamp is at or after the source's
   modification timestamp
 - **WHEN** `needsExtraction($sourceId, $sourceTimestamp, false)` is called
 - **THEN** it MUST return `false`
 
 #### Scenario: Timestamp falls back to now on unresolved source
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a source ID that does not resolve
 - **WHEN** `getSourceTimestamp($sourceId)` is called
 - **THEN** it MUST return the current Unix timestamp instead of throwing
@@ -109,16 +117,19 @@ The system MUST extract a file or object into stored chunks, MUST skip re-extrac
 `TextExtractionService::extractFile()` MUST resolve the NC file, determine whether stored chunks are up to date relative to the source modification time, and skip extraction when up to date and not forced; a missing file MUST raise `NotFoundException`. `extractObject()` MUST extract an object's content the same way. `chunkDocument()` MUST split raw text into bounded chunks per the supplied options. `discoverUntrackedFiles()`, `extractPendingFiles()`, and `retryFailedExtractions()` MUST each operate over a bounded batch (`limit`) and return a per-run summary. `getStats()` MUST report aggregate extraction state (e.g. tracked / pending / failed counts).
 
 #### Scenario: Unchanged file skips re-extraction
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file whose stored chunks are current relative to its modification time
 - **WHEN** `extractFile()` is called without forcing re-extraction
 - **THEN** extraction MUST be skipped and the existing chunks left intact
 
 #### Scenario: Forced re-extraction overrides up-to-date chunks
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file whose chunks are current
 - **WHEN** `extractFile()` is called with re-extraction forced
 - **THEN** the file MUST be re-extracted regardless of the modification time
 
 #### Scenario: Pending queue drains within the batch limit
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** more pending files than the requested batch limit
 - **WHEN** `extractPendingFiles($limit)` runs
 - **THEN** at most `$limit` files MUST be processed and a per-run summary returned
@@ -132,12 +143,14 @@ spreadsheet, EML) and the chunking algorithm live in their own class, mirroring
 the handler decomposition already used under `lib/Service/File/`.
 
 #### Scenario: Extraction routes to a format handler
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **WHEN** a file of a supported type is extracted
 - **THEN** the orchestrating service dispatches to the handler for that format
 - **AND** the extraction output is unchanged from the pre-refactor behaviour
 
 #### Scenario: Behaviour is preserved across the refactor
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the same file is extracted before and after the handler split
 - **THEN** the extracted text and chunk boundaries are identical
@@ -147,11 +160,13 @@ the handler decomposition already used under `lib/Service/File/`.
 `TextExtractionService::extractFromProvidedText($fileId, $text, $entityTypes, $method)` SHALL index text that another app extracted itself, such as OCR of a scan, for an existing Nextcloud file. The text MUST take the same path as extracted text: sanitised, chunked, stored for the file (replacing its chunks), then entity recognition and the risk level when entity recognition is on. The file content MUST NOT be read. The metadata chunk MUST record the method as `extraction_method` (`ocr` by default, `llphant` for text this service extracted), so a reader can tell provided text from extracted text. Source: issue #2033 (filinq ocr-trigger-surface).
 
 #### Scenario: Provided text is indexed for the file without reading it
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an existing file and text another app read from it by OCR
 - **WHEN** `extractFromProvidedText()` is called
 - **THEN** the text MUST be stored as the file's chunks, the file content MUST NOT be read, and the metadata chunk MUST carry `extraction_method` `ocr`
 
 #### Scenario: Text for a missing file is refused
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file id that does not resolve
 - **WHEN** `extractFromProvidedText()` is called
 - **THEN** it MUST raise `NotFoundException` and store nothing
@@ -161,24 +176,28 @@ the handler decomposition already used under `lib/Service/File/`.
 When file text extraction is enabled, the system MUST extract text from uploaded files asynchronously via a one-time `QueuedJob` (`FileTextExtractionJob`) rather than blocking the user request that created or modified the file. The job MUST be a no-op when extraction is disabled in configuration, MUST validate that a `file_id` argument is present, and MUST delegate the actual extraction to `TextExtractionService::extractFile()`. Failures MUST be logged and MUST NOT propagate as uncaught exceptions out of the job.
 
 #### Scenario: Extraction is skipped when disabled
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the `fileManagement` app-config either has no value or declares `extractionScope === 'none'`
 - **WHEN** `FileTextExtractionJob::run()` executes
 - **THEN** the job MUST log an info message that extraction is disabled
 - **AND** it MUST return without calling `TextExtractionService`
 
 #### Scenario: Missing file_id is rejected
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the job is queued without a `file_id` argument
 - **WHEN** `run()` executes
 - **THEN** it MUST log an error naming the missing argument
 - **AND** it MUST return without attempting extraction
 
 #### Scenario: Text is extracted for a valid file id
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** extraction is enabled and the job argument carries a valid `file_id`
 - **WHEN** `run()` executes
 - **THEN** it MUST call `TextExtractionService::extractFile(fileId: <id>, forceReExtract: false)`
 - **AND** it MUST log start and successful-completion entries including a processing-time metric
 
 #### Scenario: Extraction failure is contained
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `TextExtractionService::extractFile()` throws an exception
 - **WHEN** `run()` executes
 - **THEN** the exception MUST be caught and logged at error level with the file id and the error message
@@ -212,32 +231,38 @@ detected entities, leaving the original unchanged, and MUST reject files that
 are already anonymised or have no detected entities.
 
 #### Scenario: Force per-file text extraction
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file management is enabled with an extraction scope other than `none`
 - **WHEN** a POST request is sent to extract text for a file id
 - **THEN** the controller MUST force re-extraction via the extraction service and return success
 
 #### Scenario: Extraction disabled yields 501
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file management is absent or its `extractionScope` is `none`
 - **WHEN** per-file extraction is requested
 - **THEN** the response MUST be HTTP `501` with `{success:false, message:"Text extraction disabled"}`
 
 #### Scenario: Bulk extraction is bounded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a bulk-extract request with a `limit` above the cap
 - **WHEN** the controller invokes the extraction service
 - **THEN** the processed batch MUST be capped (at most 500 files) and the response MUST report `processed`/`failed`/`total`
 
 #### Scenario: No chunk-indexing endpoint is routed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** extracted file chunks in the database
 - **WHEN** a client calls a former chunk process-and-index endpoint
 - **THEN** the response MUST be HTTP 404
 - **AND** the chunks MUST remain searchable through the file search endpoints
 
 #### Scenario: Semantic file search rejects empty query
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a semantic-search request with an empty `query`
 - **WHEN** the endpoint is invoked
 - **THEN** the response MUST be HTTP `400` with `{success:false, message:"Query parameter is required"}`
 
 #### Scenario: Anonymisation guards already-anonymised files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file whose name already contains `_anonymized`
 - **WHEN** the anonymise endpoint is invoked
 - **THEN** the response MUST be HTTP `400` and no new anonymised copy MUST be created
@@ -258,6 +283,7 @@ its own fixed sentence.
 - @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: another user's file stays closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a file owned by another user and not shared with the maker
 - **WHEN** buildiq asks for its text as the maker
@@ -274,12 +300,14 @@ spreadsheet and mail files with the extraction readers and SHALL write
 nothing: no chunk, index, entity or mail header row.
 
 #### Scenario: hermiq hands an attached PDF to a model without PDF support
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a person who attached `offerte-2026.pdf` from their own Files
 - **WHEN** hermiq calls `extractText(<fileId>, <their uid>)`
 - **THEN** the answer is the PDF's text, and no chunk of that file is stored
 
 #### Scenario: another user's file stays closed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file owned by another user and not shared with the person
 - **WHEN** hermiq calls `extractText(<that fileId>, <their uid>)`
@@ -298,11 +326,13 @@ not an empty text.
 - **THEN** the extracted text contains "Aanvraag kapvergunning"
 
 #### Scenario: A Word attachment is read
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a record with an attached DOCX whose body reads "Besluit op bezwaar"
 - **WHEN** the file's text is extracted
 - **THEN** the extracted text contains "Besluit op bezwaar"
 
 #### Scenario: A mail attachment is read
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a record with an attached EML whose subject is "Vraag over mijn melding" and whose body reads "Wanneer komt u langs?"
 - **WHEN** the file's text is extracted
 - **THEN** the extracted text contains the subject and the body
@@ -312,12 +342,14 @@ not an empty text.
 `ArchiveMemberEnumerator::enumerate(File $file): ArchiveListing` SHALL list the members of a zip archive and of zip archives nested one level inside it, each with `path`, `size`, `compressedSize` and detected MIME type. It SHALL stop and report when a bound is exceeded: `archive.maxMembers` (default 2,000), `archive.maxTotalBytes` (default 1 GiB uncompressed), `archive.maxRatio` (default 100 to 1 per member) and a nesting depth of 2. A member path with `..` or an absolute path SHALL be listed as refused and never resolved against the file system. An encrypted member SHALL be listed as encrypted. The bounds SHALL be returned by `GET /api/settings/files`.
 
 #### Scenario: a zip bomb is refused, not exploded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a zip whose single member expands at more than 100 to 1
 - **WHEN** it is enumerated
 - **THEN** enumeration stops at that member and the listing reports the ratio bound
 
 #### Scenario: a traversal path is never followed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a zip with a member named `../../config/config.php`
 - **WHEN** it is enumerated
@@ -328,11 +360,13 @@ not an empty text.
 For a zip file, text extraction SHALL extract every listed member whose type has an extractor (PDF, office, e-mail, plain text), store its chunks under the archive file with `positionReference.member` set to the member path, and run entity detection on each member when detection is on. The file search API and the unified search provider SHALL return a member hit with the archive file id, the member path and the owning object, applying the archive file's read rights.
 
 #### Scenario: an officer finds a letter inside a zip
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object with a zip attachment holding `brieven/bezwaar-2024.pdf` containing "kapvergunning Lindelaan"
 - **WHEN** the officer searches for "kapvergunning Lindelaan"
 - **THEN** the hit names the zip, the member path `brieven/bezwaar-2024.pdf` and the owning object
 
 #### Scenario: a reader without rights does not see the member
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the same zip on an object the caller may not read
 - **WHEN** the caller searches the same words
@@ -343,6 +377,7 @@ For a zip file, text extraction SHALL extract every listed member whose type has
 The file's extraction status SHALL be `partial` when any member was refused, encrypted, over a bound or of an unsupported type, and `GET /api/files/{fileId}/extraction-status` (`FileSidebarController::getExtractionStatus`) SHALL list those members with the reason. An unsupported archive type (tar, 7z, rar) SHALL be reported as such and remain findable by its metadata.
 
 #### Scenario: an encrypted member is named
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a zip with one readable and one encrypted member
 - **WHEN** it is extracted
@@ -358,6 +393,7 @@ null for a type it has no reader for or a file without text, and SHALL store
 no chunk, no extraction status and dispatch no event.
 
 #### Scenario: Buildiq reads a Word brief
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a maker's file `brief.docx` that Buildiq opened through the maker's user folder
 - **WHEN** Buildiq calls `readFileText()` with that file
@@ -365,6 +401,7 @@ no chunk, no extraction status and dispatch no event.
 - **AND** no chunk or extraction row exists for the file afterwards
 
 #### Scenario: An image has no text
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a file `logo.png`
 - **WHEN** a consuming app calls `readFileText()` with it
