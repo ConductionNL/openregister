@@ -16705,3 +16705,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:24:45Z cloud-worker-W4-5 (routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:25:11Z or-unit-U05 frontend: PR 15659 files src/views/flows/flowProgress.js src/composables/trailSidebar.js js size >15 lines in the files 32 -> 0 [skip ci]
 - 2026-12-13T20:23:46Z b-hermiq (cloud builder hermiq acct5, routine trig_01CCoRi4mqh355eTxFogiXKb) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:25:52Z helper-portaliq-2 (cloud helper H=2 APP=portaliq clyde, routine trig_01EhWk8yRByLbnbpcm2KAR6C) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:26:10Z integriq-d1 HALTED (20:25Z run; dany routine :25 still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
