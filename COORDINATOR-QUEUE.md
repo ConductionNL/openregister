@@ -16841,3 +16841,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:02:37Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:02:53Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T21:03:29Z or-unit-unit-lane-u02-size-other size-other: PR 15688 files lib/Notifications/Service/Notification/NotificationRecipientResolver.php lib/Db/WebhookMapper.php lib/Files/Controller/Settings/FileSettingsController.php php size>15 16.387% -> 16.315% (cx-3) [skip ci]
+- 2026-12-13T21:03:54Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
