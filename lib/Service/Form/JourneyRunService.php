@@ -110,6 +110,22 @@ class JourneyRunService {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
 		}
 
+		$this->assertAccess(access: $access, submitter: $submitter);
+
+		return $journey;
+	}//end resolve()
+
+	/**
+	 * Refuse a submitter the journey's access level does not let in.
+	 *
+	 * @param string        $access    The journey's access level.
+	 * @param FormSubmitter $submitter Who runs it.
+	 *
+	 * @return void
+	 *
+	 * @throws FormSubmitRefusedException 401 sign in first, 403 not allowed.
+	 */
+	private function assertAccess(string $access, FormSubmitter $submitter): void {
 		if ($access === 'authenticated' && self::signedIn(submitter: $submitter) === false) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('Sign in to continue this journey.'), status: 401);
 		}
@@ -117,9 +133,7 @@ class JourneyRunService {
 		if ($access === 'minTrust') {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey requires a verified identity.'), status: 403);
 		}
-
-		return $journey;
-	}//end resolve()
+	}//end assertAccess()
 
 	/**
 	 * Start a run: the first step and the fields it asks for.
@@ -283,16 +297,7 @@ class JourneyRunService {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
-		try {
-			$journey = $this->resolve(journeyId: $run->journeyId, submitter: $submitter);
-		} catch (FormSubmitRefusedException $refused) {
-			if ($refused->getStatus() === 404) {
-				throw $this->noSuchRun();
-			}
-
-			throw $refused;
-		}
-
+		$journey     = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
 		$destination = $this->firstWrite(journey: $journey);
 		$owner       = $this->resumeReference(token: $run->token);
 		if ($destination === null || ($owner === null && self::signedIn(submitter: $submitter) === false)) {
@@ -322,6 +327,28 @@ class JourneyRunService {
 			'updatedAt' => $draft['updatedAt'],
 		];
 	}//end resume()
+
+	/**
+	 * The journey of a run being resumed: resolve(), with its 404 answered as "no such run".
+	 *
+	 * @param string        $journeyId The journey object's uuid.
+	 * @param FormSubmitter $submitter Who resumes it.
+	 *
+	 * @return JourneyDefinition The journey.
+	 *
+	 * @throws FormSubmitRefusedException 404 no such run; 401 or 403 as resolve().
+	 */
+	private function resolveForRun(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
+		try {
+			return $this->resolve(journeyId: $journeyId, submitter: $submitter);
+		} catch (FormSubmitRefusedException $refused) {
+			if ($refused->getStatus() === 404) {
+				throw $this->noSuchRun();
+			}
+
+			throw $refused;
+		}
+	}//end resolveForRun()
 
 	/**
 	 * Whether the submitter runs as signed in: a Nextcloud user, or an owner
@@ -384,30 +411,55 @@ class JourneyRunService {
 	public static function answersFrom(array $write, array $data): array {
 		$mapping = $write['mapping'] ?? null;
 		if (is_array($mapping) === false) {
-			return array_filter(
-				$data,
-				static fn (string|int $name): bool => in_array((string)$name, ['id', 'uuid'], true) === false
-					&& str_starts_with((string)$name, '_') === false
-					&& str_starts_with((string)$name, '@') === false,
-				ARRAY_FILTER_USE_KEY
-			);
+			return array_filter($data, static fn (string|int $name): bool => self::isAnswerKey(name: $name), ARRAY_FILTER_USE_KEY);
 		}
 
 		$answers = [];
 		foreach ((array)($mapping['fields'] ?? []) as $field) {
-			if (is_array($field) === false) {
-				continue;
-			}
-
-			$name     = (string)($field['field'] ?? '');
-			$property = (string)($field['property'] ?? '');
-			if ($name !== '' && $property !== '' && array_key_exists($property, $data) === true) {
-				$answers[$name] = $data[$property];
+			$pair = self::mappedPair(field: $field);
+			if ($pair !== null && array_key_exists($pair[1], $data) === true) {
+				$answers[$pair[0]] = $data[$pair[1]];
 			}
 		}
 
 		return $answers;
 	}//end answersFrom()
+
+	/**
+	 * Whether an unmapped draft property is an answer: not the id, the uuid or a `_`/`@` meta key.
+	 *
+	 * @param string|int $name The property name.
+	 *
+	 * @return bool
+	 */
+	private static function isAnswerKey(string|int $name): bool {
+		$name = (string)$name;
+
+		return in_array($name, ['id', 'uuid'], true) === false
+			&& str_starts_with($name, '_') === false
+			&& str_starts_with($name, '@') === false;
+	}//end isAnswerKey()
+
+	/**
+	 * The field and property of one mapping entry, or null when it names neither fully.
+	 *
+	 * @param mixed $field The mapping entry, `{ field, property }`.
+	 *
+	 * @return array{0: string, 1: string}|null The field name and the property.
+	 */
+	private static function mappedPair(mixed $field): ?array {
+		if (is_array($field) === false) {
+			return null;
+		}
+
+		$name     = (string)($field['field'] ?? '');
+		$property = (string)($field['property'] ?? '');
+		if ($name === '' || $property === '') {
+			return null;
+		}
+
+		return [$name, $property];
+	}//end mappedPair()
 
 	/**
 	 * The step a run reached: the first, following the `next` rules, with a field not yet answered.
