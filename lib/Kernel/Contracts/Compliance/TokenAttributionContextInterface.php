@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 
 /**
  * Takes the token identity the authorisation layer established for this request.

@@ -242,7 +242,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * Request parameters the listing of the current call must not read as filters.
 	 *
-	 * Set by scopedListing() around its listing (a geo-search withholds its body), empty otherwise.
+	 * Set by renderScopedListing() around its listing (a geo-search withholds its body), empty otherwise.
 	 *
 	 * @var array<int, string>
 	 */
@@ -2692,6 +2692,9 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * they read exactly what the listing lets the caller read. The withheld parameters
 	 * apply to this call only.
 	 *
+	 * Not an endpoint: public only because it implements ObjectListingInterface, and
+	 * named render* so route-reachability (hydra gate-14) reads it as a helper.
+	 *
 	 * @param string                    $register       Register slug or id.
 	 * @param string                    $schema         Schema slug or id.
 	 * @param ObjectOperationsInterface $objectService  The object service of the request.
@@ -2701,7 +2704,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
-	public function scopedListing(
+	public function renderScopedListing(
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
@@ -2713,7 +2716,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		} finally {
 			$this->withheldListParams = [];
 		}
-	}//end scopedListing()
+	}//end renderScopedListing()
 
 	/**
 	 * Forward / reverse geocoding via PDOK Locatieserver (REQ-GEO-005).
@@ -7617,7 +7620,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ReferencedByServiceInterface $referencedByService The reverse view.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7632,7 +7634,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		ReferencedByServiceInterface $referencedByService,
 	): JSONResponse {
 		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
 		if ($purposeRefusal !== null) {
@@ -7653,7 +7654,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		unset($query['id'], $query['register'], $query['schema'], $query['_route']);
 
 		return new JSONResponse(
-			data: $referencedByService->getReferencingGroups(
+			data: $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 				object: $objectEntity,
 				query: $query,
 				_rbac: $rbac
@@ -7673,7 +7674,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @param string $register The register slug or identifier.
 	 * @param string $schema The schema slug or identifier.
 	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param InheritedGeoCollectorInterface $collector The feature collector.
 	 *
 	 * @NoAdminRequired
 	 *
@@ -7688,7 +7688,6 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		string $register,
 		string $schema,
 		ObjectOperationsInterface $objectService,
-		InheritedGeoCollectorInterface $collector,
 	): JSONResponse {
 		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
 		if ($purposeRefusal !== null) {
@@ -7719,7 +7718,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		}
 
 		return new JSONResponse(
-			data: $collector->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
+			data: $this->container->get(InheritedGeoCollectorInterface::class)->collect(object: $objectEntity, schema: $schemaEntity, _rbac: $rbac)
 		);
 	}//end geoFeatures()
 

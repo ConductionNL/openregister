@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
 final class PdfPageBlankerTest extends TestCase {
 
 	private const FILL = 'q 0 g -100000 -100000 200000 200000 re f Q';
