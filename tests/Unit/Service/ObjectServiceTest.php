@@ -1627,7 +1627,7 @@ class ObjectServiceTest extends TestCase {
 			->method('checkPermission')
 			->with($this->schema, 'create');
 
-		$this->invokePrivate('checkSavePermissions', [null, true]);
+		$this->invokePrivate('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	/**
@@ -1649,7 +1649,7 @@ class ObjectServiceTest extends TestCase {
 			->method('checkPermission')
 			->with($this->schema, 'update', new PermissionCheckOptions(objectOwner: 'user1', object: $entity), true);
 
-		$this->invokePrivate('checkSavePermissions', ['existing-uuid', true]);
+		$this->invokePrivate('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'existing-uuid', options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	/**
@@ -1667,7 +1667,7 @@ class ObjectServiceTest extends TestCase {
 			->method('checkPermission')
 			->with($this->schema, 'create');
 
-		$this->invokePrivate('checkSavePermissions', ['new-uuid', true]);
+		$this->invokePrivate('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: 'new-uuid', options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	/**
@@ -1680,7 +1680,7 @@ class ObjectServiceTest extends TestCase {
 			->expects($this->never())
 			->method('checkPermission');
 
-		$this->invokePrivate('checkSavePermissions', [null, true]);
+		$this->invokePrivate('checkSavePermissions', [new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: [], uuid: null, options: ['_rbac' => true, '_multitenancy' => true])]);
 	}
 
 	// ── 28. Private: prepareFindAllConfig() tests ───────────────────────
