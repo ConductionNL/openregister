@@ -15211,3 +15211,4 @@ MERGE PLEASE dossiq#9901 (cov-pw-d3, 2026-12-13T08:02:23Z): one Playwright spec 
 - 2026-12-13T08:17Z or-unit-U06 size-service: PR 15531 files lib/Service/Merge/MergeService.php lib/Service/File/FolderManagementHandler.php lib/Service/File/ImageRedactionService.php php size>15 17.713% -> 17.539% [skip ci]
 - 2026-12-13T08:17Z or-unit-U11 complexity: PR 15532 files AnnotationNotificationDispatcher.php StemmedHeadline.php SchemaChangeNoticeService.php php complexity>5 5.539% -> 5.506% [skip ci]
 - 2026-12-13T08:18Z or-unit-U01 size-service: PR 15533 files SettingsService.php OfficeMediaBurner.php FederatedConfigService.php php size>15 17.713% -> 17.628% [skip ci]
+- 2026-12-13T08:20Z or-unit-U07 size-service: PR 15534 files ScopedContentSearchService, ForeignIdentifierRegistry, UserTaskAgentRequest php size>15 17.713% -> 17.683%, >30 1.111% -> 1.087% [skip ci]
