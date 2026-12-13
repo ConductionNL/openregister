@@ -482,6 +482,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PermissionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantCallers[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantIssuing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/PersonalTokenGrantPreviewing[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/PersonalTokenGrantsServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PrecompressedJson[.]php$'
