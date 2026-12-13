@@ -16925,3 +16925,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:33:30Z or-unit-U02 size-other: PR 15704 files DocumentProcessingHandler FileSidebarService AccessLinkController size>15 lines 548 -> 286; php size>15 16.194% -> 16.134% [skip ci]
 - 2026-12-13T21:33:55Z helper-planninq-2 (cloud helper planninq 2 clyde, routine trig_01GrxweH5DiT1BBtZkgLuVWD) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:34:44Z cov-pw-d3 HALTED [skip ci]
+- 2026-12-13T21:36:26Z or-unit-unit-lane-u04-interfacing interfacing (pool cx-7): PR 15705 files lib/Service/Import/InstanceSetJobs.php (+ InstanceSetJobsServices) php interfacing above 4 0.889% -> 0.888% [skip ci]
