@@ -153,6 +153,28 @@ import Refresh from 'vue-material-design-icons/Refresh.vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 /**
+ * The health document a settled health request carries: the body of the answer,
+ * also when the check failed with a 503, and only when it has a status.
+ *
+ * @param {PromiseSettledResult} result The settled `GET /api/health`
+ * @return {object|null} The health document
+ */
+export function healthDocument(result) {
+	const body = result.status === 'fulfilled' ? result.value?.data : result.reason?.response?.data
+	return body && typeof body === 'object' && 'status' in body ? body : null
+}
+
+/**
+ * The body of a settled request that succeeded, else null.
+ *
+ * @param {PromiseSettledResult} result The settled request
+ * @return {object|null} The body
+ */
+export function fulfilledData(result) {
+	return result.status === 'fulfilled' ? result.value?.data ?? null : null
+}
+
+/**
  * The Monitoring tab of the admin page: health, the last request window with the
  * alert thresholds, the content totals and how the Prometheus endpoint is reached.
  *
@@ -297,9 +319,8 @@ export default {
 				axios.get(generateUrl('/apps/openregister/api/monitoring')),
 			])
 			// A failing check answers 503 with the same document; show it.
-			const healthBody = health.status === 'fulfilled' ? health.value?.data : health.reason?.response?.data
-			this.health = healthBody && typeof healthBody === 'object' && 'status' in healthBody ? healthBody : null
-			this.summary = summary.status === 'fulfilled' ? summary.value?.data ?? null : null
+			this.health = healthDocument(health)
+			this.summary = fulfilledData(summary)
 			this.failed = this.summary === null
 			this.loading = false
 		},

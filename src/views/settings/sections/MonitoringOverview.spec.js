@@ -7,7 +7,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import axios from '@nextcloud/axios'
-import MonitoringOverview from './MonitoringOverview.vue'
+import MonitoringOverview, { fulfilledData, healthDocument } from './MonitoringOverview.vue'
 
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn() }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
@@ -102,5 +102,21 @@ describe('MonitoringOverview', () => {
 
 		expect(vm.windowDescription).toBe('')
 		expect(vm.alertRows.map((row) => [row.threshold, row.outcome, row.tone])).toEqual([[null, 'Not set', 'neutral'], [null, 'Not set', 'neutral']])
+	})
+})
+
+describe('MonitoringOverview settled results', () => {
+	it('takes the health document from an answer or a refusal, only when it has a status', () => {
+		expect(healthDocument({ status: 'fulfilled', value: { data: { status: 'ok' } } })).toEqual({ status: 'ok' })
+		expect(healthDocument({ status: 'rejected', reason: { response: { data: { status: 'error' } } } })).toEqual({ status: 'error' })
+		expect(healthDocument({ status: 'fulfilled', value: { data: { checks: [] } } })).toBeNull()
+		expect(healthDocument({ status: 'fulfilled', value: { data: 'down' } })).toBeNull()
+		expect(healthDocument({ status: 'rejected', reason: new Error('network') })).toBeNull()
+	})
+
+	it('takes the body of a fulfilled request only', () => {
+		expect(fulfilledData({ status: 'fulfilled', value: { data: { a: 1 } } })).toEqual({ a: 1 })
+		expect(fulfilledData({ status: 'fulfilled', value: {} })).toBeNull()
+		expect(fulfilledData({ status: 'rejected', reason: { response: { data: { a: 1 } } } })).toBeNull()
 	})
 })

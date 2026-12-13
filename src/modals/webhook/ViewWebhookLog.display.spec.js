@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import axios from '@nextcloud/axios'
-import ViewWebhookLog from './ViewWebhookLog.vue'
+import ViewWebhookLog, { withRequestBody } from './ViewWebhookLog.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
@@ -104,5 +104,20 @@ describe('ViewWebhookLog display', () => {
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(navigationStore.clearTransferData).toHaveBeenCalled()
 		expect(vm.logItem).toBeNull()
+	})
+})
+
+describe('withRequestBody', () => {
+	it('keeps an own request body and leaves the entry untouched', () => {
+		const log = { requestBody: '{"a":1}', payload: { b: 2 } }
+		const item = withRequestBody(log)
+		expect(item).toEqual({ requestBody: '{"a":1}', payload: { b: 2 } })
+		expect(item).not.toBe(log)
+	})
+
+	it('uses a text payload as is and serialises an object payload', () => {
+		expect(withRequestBody({ payload: 'raw' }).requestBody).toBe('raw')
+		expect(withRequestBody({ payload: { b: 2 } }).requestBody).toBe('{"b":2}')
+		expect(withRequestBody({}).requestBody).toBeUndefined()
 	})
 })

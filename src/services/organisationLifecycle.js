@@ -37,6 +37,17 @@ export function lifecycleActionsFor(organisation) {
 }
 
 /**
+ * Why a lifecycle action failed: the server's error, else its message, else the HTTP status.
+ *
+ * @param {object|undefined} data The server's answer
+ * @param {number} status The HTTP status
+ * @return {string} The message
+ */
+function failureMessage(data, status) {
+	return data?.error || data?.message || `HTTP ${status}`
+}
+
+/**
  * Run one lifecycle action: PUT /api/organisations/{uuid}/{action}.
  *
  * @param {string} uuid The organisation uuid
@@ -52,7 +63,7 @@ export async function runLifecycleAction(uuid, action) {
 	const response = await fetch(url, withRequestToken({ method: 'PUT', headers: { 'Content-Type': 'application/json' } }))
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
-		throw new Error(data?.error || data?.message || `HTTP ${response.status}`)
+		throw new Error(failureMessage(data, response.status))
 	}
 	return data
 }

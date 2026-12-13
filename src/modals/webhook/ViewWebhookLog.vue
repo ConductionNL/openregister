@@ -215,6 +215,21 @@ function undeliveredMessage(data) {
 }
 
 /**
+ * A copy of a log entry with a request body: the payload, as text, stands in
+ * when the entry has no request body of its own.
+ *
+ * @param {object} log The log entry
+ * @return {object} The copy
+ */
+export function withRequestBody(log) {
+	const item = { ...log }
+	if (!item.requestBody && item.payload) {
+		item.requestBody = typeof item.payload === 'string' ? item.payload : JSON.stringify(item.payload)
+	}
+	return item
+}
+
+/**
  * Why a retry request failed: the server's error or message, or a generic one.
  *
  * @param {object} error What went wrong
@@ -275,14 +290,7 @@ export default {
 		loadLogData() {
 			const transferData = navigationStore.getTransferData()
 			if (transferData && transferData.log) {
-				this.logItem = { ...transferData.log }
-				// Map payload to requestBody if requestBody is not available.
-				if (!this.logItem.requestBody && this.logItem.payload) {
-					this.logItem.requestBody =
-						typeof this.logItem.payload === 'string'
-							? this.logItem.payload
-							: JSON.stringify(this.logItem.payload)
-				}
+				this.logItem = withRequestBody(transferData.log)
 			}
 		},
 
