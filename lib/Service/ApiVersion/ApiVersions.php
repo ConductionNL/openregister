@@ -101,4 +101,24 @@ final class ApiVersions implements ApiVersionsInterface {
 	public function acceptableIdentifiers(): array {
 		return $this->negotiator->acceptableIdentifiers();
 	}//end acceptableIdentifiers()
+
+	/**
+	 * Why the stored declaration fell back to the built-in contract, per version.
+	 *
+	 * @return array<string, string> Identifier to reason.
+	 */
+	public function rejections(): array {
+		return $this->catalogue->rejections();
+	}//end rejections()
+
+	/**
+	 * Why a candidate declaration could not be served, without storing it.
+	 *
+	 * @param array<int, mixed> $declarations The candidate declarations.
+	 *
+	 * @return array<string, string> The refusals, keyed by the version they concern.
+	 */
+	public function inspect(array $declarations): array {
+		return $this->catalogue->inspect(declarations: $declarations);
+	}//end inspect()
 }//end class
