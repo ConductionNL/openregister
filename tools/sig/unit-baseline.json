@@ -5,9 +5,9 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.019331, 0.0, 0.0], "unit_interfacing": [0.025449, 0.000195, 0.0], "unit_size": [0.012497, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.053256, 0.000841, 0.0], "unit_interfacing": [0.102055, 0.009321, 0.000947], "unit_size": [0.170389, 0.010045, 0.000142]},
+  "php": {"unit_complexity": [0.053256, 0.000841, 0.0], "unit_interfacing": [0.102056, 0.009321, 0.000947], "unit_size": [0.170389, 0.010045, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.009295, 0.0, 0.0], "unit_interfacing": [0.002058, 0.0, 0.0], "unit_size": [0.024479, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.008652, 0.0, 0.0], "unit_interfacing": [0.002198, 0.0, 0.0], "unit_size": [0.022303, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9148,7 +9148,7 @@
   "lib/Service/ValidationChunkResult.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "488a8b68c4fb"},
   "lib/Service/Vectorization/Strategies/FileVectorizationStrategy.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 83, "s": [0, 0, 0], "sha": "e91141123f7b"},
   "lib/Service/Vectorization/Strategies/FileVectorizationStrategyInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "caef8d717f59"},
-  "lib/Service/Vectorization/Strategies/ObjectVectorizationStrategy.php": {"c": [15, 0, 0], "i": [18, 0, 0], "lang": "php", "loc": 187, "s": [0, 0, 0], "sha": "e33a66416a20"},
+  "lib/Service/Vectorization/Strategies/ObjectVectorizationStrategy.php": {"c": [15, 0, 0], "i": [18, 0, 0], "lang": "php", "loc": 186, "s": [0, 0, 0], "sha": "b58634b73a03"},
   "lib/Service/Vectorization/Strategies/ObjectVectorizationStrategyInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "45d92edf3152"},
   "lib/Service/Vectorization/Strategies/VectorizationStrategyInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "93bc98f13c15"},
   "lib/Service/View/ViewAlert.php": {"c": [22, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 161, "s": [0, 0, 0], "sha": "cc7dd2264ecd"},
@@ -9505,7 +9505,7 @@
   "src/modals/object/MassDeleteObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 61, "s": [18, 0, 0], "sha": "987ac8605977"},
   "src/modals/object/MassValidateObjects.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 65, "s": [16, 0, 0], "sha": "6aa67c09c236"},
   "src/modals/object/MergeObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 344, "s": [0, 0, 0], "sha": "b27c92eaf24e"},
-  "src/modals/object/MigrationObject.vue": {"c": [7, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 216, "s": [16, 0, 0], "sha": "e31ddaa2dbba"},
+  "src/modals/object/MigrationObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 222, "s": [0, 0, 0], "sha": "9ab2efb537a7"},
   "src/modals/object/SaveRecordTemplate.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 84, "s": [0, 0, 0], "sha": "b9ba31d5062c"},
   "src/modals/object/SelectedObjectsDialogFrame.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "b57ae9b4ad65"},
   "src/modals/object/TransferMessages.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "86f8778ef58c"},
@@ -9517,7 +9517,7 @@
   "src/modals/object/transferResult.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 6, "s": [0, 0, 0], "sha": "f7edb3e77ddb"},
   "src/modals/object/viewObjectState.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 64, "s": [0, 0, 0], "sha": "767d5fd29f94"},
   "src/modals/objectAuditTrail/ViewObjectAuditTrail.vue": {"c": [10, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 56, "s": [0, 0, 0], "sha": "06ef676cb3d9"},
-  "src/modals/organisation/DeleteOrganisation.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 57, "s": [22, 0, 0], "sha": "c9344661ecec"},
+  "src/modals/organisation/DeleteOrganisation.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 64, "s": [0, 0, 0], "sha": "7ff82c5097ee"},
   "src/modals/organisation/EditOrganisation.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 303, "s": [0, 0, 0], "sha": "54c4bb4dc0ba"},
   "src/modals/organisation/JoinOrganisation.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 268, "s": [0, 0, 0], "sha": "bdccb2bcb4fa"},
   "src/modals/organisation/ManageOrganisationRoles.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 141, "s": [0, 0, 0], "sha": "49547c06e151"},
@@ -9835,7 +9835,7 @@
   "src/views/schema/SchemasIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 146, "s": [0, 0, 0], "sha": "665d4d212fac"},
   "src/views/schemas/SchemaWorkflowTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "2e660b0969e8"},
   "src/views/search/RecordsTreeView.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 94, "s": [18, 0, 0], "sha": "1a4d50e0655f"},
-  "src/views/search/SearchIndex.vue": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 189, "s": [23, 0, 0], "sha": "524251dc7f11"},
+  "src/views/search/SearchIndex.vue": {"c": [0, 0, 0], "i": [4, 0, 0], "lang": "vue", "loc": 191, "s": [0, 0, 0], "sha": "3a326fab49d7"},
   "src/views/search/ViewPresentationSwitch.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 51, "s": [16, 0, 0], "sha": "1cdbf729f0ba"},
   "src/views/search/bulkEdit.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 89, "s": [0, 0, 0], "sha": "41562d83bef2"},
   "src/views/search/exportJob.js": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 40, "s": [0, 0, 0], "sha": "ae5f971d6fc9"},
