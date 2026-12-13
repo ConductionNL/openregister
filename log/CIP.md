@@ -1,3 +1,13 @@
 - 2026-12-13T08:24Z coordinator: lane created (WSL on the laptop keeps crashing; this work moved to the cloud). [skip ci]
 - RUNNING 2026-12-13T08:25:23Z
 - 2026-12-13T08:40Z run 49030376533 (launchpad ci-props/quality-proof, dispatch, completed failure) read. Evidence: #1048 Lockfile Sync "runs on npm 11.21.3 (wanted ^11.0.0)" from engines; #1049 "activity commits its js/, so it is not rebuilt" (built 1, skipped 2); #1050 12 shard legs, e2e-timeout-minutes 60 accepted, longest leg 39 min; #1051 php -S started with -d upload_max_filesize=64M -d post_max_size=64M, served the suite; #1052 redis:7.4.9 service healthy, PHP PING step passed, memcache.distributed+locking = \OC\Memcache\Redis; #1053 "0 functional, 299 [budget]" + warning, job green (budget-blocking false); #1054 Changed paths green on a dispatch with no PR. Reds are inherited (launchpad PHPUnit/psalm/eslint, e2e skip-discipline in 6 shards, manifest-cached-per-user, 2 perf-budget tests), none traced to these PRs.
+- 2026-12-13T08:50Z PR bodies #1048-#1054 edited: "Caller proof: not yet read" replaced by "Caller proof: PROVEN in launchpad run 49030376533 ..." with the evidence above (all seven heads verified contained in combined-proof 4eae6689 via compare API). Limits stated in the bodies: #1050 no leg exceeded 39 min (cap not exercised), #1051 no test uploads >2M, #1053 blocking path not exercised. No fixes needed; nothing merged.
+- 2026-12-13T08:52Z NEEDS-LOCAL: branch deletion refused by the cloud session's proxy (gh api DELETE git/refs and git push --delete both HTTP 403). Still to delete by hand: `git push origin --delete ci-props/combined-proof` in ConductionNL/.github (4eae6689) and `git push origin --delete ci-props/quality-proof` in ConductionNL/launchpad (ce3b1754).
+- #1048 proven yes
+- #1049 proven yes
+- #1050 proven yes (12 legs, 60-min input wired; cap not hit)
+- #1051 proven yes (php -S runs with 64M; no >2M upload test)
+- #1052 proven yes
+- #1053 proven yes (non-blocking path)
+- #1054 proven yes
+DONE
