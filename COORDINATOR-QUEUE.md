@@ -17044,3 +17044,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:13:07Z helper-portaliq-2 HALTED [skip ci]
 - 2026-12-13T22:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (move to coordinator + worker pool); no unpushed work, no leases held [skip ci]
 - 2026-12-13T22:13Z or-mod-lander HALTED (LANDER.md halt; not a WORKER= run, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T22:13:50Z or-unit-U03 complexity: PR 15725 files ReindexSelection.php ScheduledTemplateReport.php SyncRecordResolver.php ccn>5 lines 124 -> 0, php share 4.986% -> 4.960% [skip ci]
