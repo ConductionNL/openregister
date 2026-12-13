@@ -42,3 +42,6 @@
 2026-12-13T20:21:25Z cb-8 end build-thematiq still waiting on thematiq#3380
 2026-12-13T20:31:45Z cb-1 start
 2026-12-13T20:37:10Z cb-1 end cov-pw-learniq-2 stack setup only, no tests yet
+2026-12-13T20:32:15Z cb-8 end build-portaliq portaliq#4486 MERGE PLEASE
+2026-12-13T20:32:51Z cb-7 end unit-lane-u02-size-other PR openregister#15667
+2026-12-13T20:36:06Z cb-8 end unit-lane-u04-interfacing no PR (picks are public API signatures)

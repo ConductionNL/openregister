@@ -63,3 +63,6 @@
 - 2026-12-13T20:17:38Z OVERFLOW run start (integriq-n1, pool cc-7). Own list empty. START keepiq translation pass et/lv/lt (cb-8 19:52:38Z FREE), lease xrepo-keepiq-l10n-baltic [skip ci]
 - 2026-12-13T20:22:33Z OVERFLOW keepiq translation pass: et #2211, lv #2212, lt #2213 MERGE PLEASE (not run live). Lease released. (pool cc-7) [skip ci]
 - 2026-12-13T20:22:56Z OVERFLOW run start (integriq-n1, pool cc-7, 2nd lane of the run). START keepiq translation pass bs/sr/mk, lease xrepo-keepiq-l10n-bs-sr-mk [skip ci]
+- 2026-12-13T20:25:47Z OVERFLOW keepiq translation pass: bs #2214, sr #2215, mk #2216 MERGE PLEASE (not run live). Lease released. (pool cc-7) [skip ci]
+- 2026-12-13T20:34:00Z OVERFLOW run start (integriq-n1, pool cc-7, 3rd lane of the run). START keepiq translation pass sq/is, lease xrepo-keepiq-l10n-sq-is [skip ci]
+- 2026-12-13T20:36:11Z OVERFLOW keepiq translation pass: sq #2217, is #2218 MERGE PLEASE (not run live). Lease released. (pool cc-7) [skip ci]
