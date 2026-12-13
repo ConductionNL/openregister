@@ -235,3 +235,8 @@
 2026-12-13T15:55:25Z cx-4 run end (perf-stackiq/perf-portaliq unchanged -> waiting; or-n1 waiting on #1904 chain; integriq-n1 pipelinq#5189; ovf-n1 shillinq#3851 ZZP deduction fix + #3852 spec sync; dossiq-n1 overflow shillinq#3853; all MERGE PLEASE)
 2026-12-13T16:01:20Z cx-1 end or-d1 openregister#15602 MERGE PLEASE
 2026-12-13T16:01:20Z cx-1 run end (lanes: perf-learniq-d1 waiting on learniq#3352/#3354; integriq-n1 overflow pipelinq archived-ADDED slice pipelinq#5186 merged; ovf-d1 pipelinq#5187 xwiki specs merged; or-d1 openregister#15601 merged + #15602 MERGE PLEASE; perf-lean released untouched)
+2026-12-13T15:56:59Z cx-3 end audit-excl-n2 thematiq#3373 #3374 MERGE PLEASE
+2026-12-13T15:57:47Z cx-5 end live-n1 shillinq#3854 MERGE PLEASE
+2026-12-13T15:58:15Z cx-6 end ovf-d1 shillinq#3855 MERGE PLEASE
+2026-12-13T15:59:52Z cx-5 end integriq-n1 shillinq#3856 MERGE PLEASE
+2026-12-13T16:00:22Z cx-3 end perf-lean fresh profile logged + PHP-version QUESTION
