@@ -31,6 +31,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
  * @covers \OCA\OpenRegister\Service\Observability\MetricCounter
+ * @uses   \OCA\OpenRegister\Service\Observability\MetricLabels
+ * @uses   \OCA\OpenRegister\Service\Observability\MetricTally
  */
 final class RequestMetricsRecorderTest extends TestCase {
 

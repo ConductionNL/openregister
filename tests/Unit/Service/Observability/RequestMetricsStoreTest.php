@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsStore
+ * @covers \OCA\OpenRegister\Service\Observability\MetricLabels
+ * @covers \OCA\OpenRegister\Service\Observability\MetricTally
  */
 final class RequestMetricsStoreTest extends TestCase {
 
