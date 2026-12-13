@@ -1,3 +1,1 @@
-2026-12-13T19:57:43Z cx-5 CHECK: 1ff18955 comment-only in lib, no PR
-2026-12-13T19:57:05Z cx-1 CHECK: only #4480 spec-doc sync since 480f92a3, nothing to profile
-2026-12-13T19:56:57Z cc-8 CHECK: no lib/appinfo change on portaliq main since 480f92a3; still waiting
+2026-12-13T22:06:41Z cx-1 PR portaliq#4490: staff menu entry from boot() to LoadAdditionalEntriesEvent listener
