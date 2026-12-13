@@ -63,6 +63,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
+ * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
  */
 final class ObjectTeamResourceProviderTest extends TestCase {
 

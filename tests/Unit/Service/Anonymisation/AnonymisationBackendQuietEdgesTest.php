@@ -168,6 +168,27 @@ class AnonymisationBackendQuietEdgesTest extends TestCase {
 	}//end testLlmAndAnUnknownMethodAreNotConfigured()
 
 	/**
+	 * Which backends report as configured: regex always, the ExApp when it is found,
+	 * Presidio with an endpoint, and LLM never.
+	 *
+	 * @return void
+	 */
+	public function testEachBackendReportsWhetherItIsConfigured(): void {
+		$withAll = $this->service(settings: ['presidioApiEndpoint' => 'http://presidio'], presidioStatus: 503, exApp: true)
+			->getState()->backends;
+		$this->assertTrue($withAll[BackendState::METHOD_REGEX]->configured);
+		$this->assertTrue($withAll[BackendState::METHOD_OPENANONYMISER]->configured);
+		$this->assertTrue($withAll[BackendState::METHOD_PRESIDIO]->configured);
+		$this->assertFalse($withAll[BackendState::METHOD_LLM]->configured);
+
+		$withNone = $this->service(settings: ['presidioApiEndpoint' => ''], exApp: false)->getState()->backends;
+		$this->assertTrue($withNone[BackendState::METHOD_REGEX]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_OPENANONYMISER]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_PRESIDIO]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_LLM]->configured);
+	}//end testEachBackendReportsWhetherItIsConfigured()
+
+	/**
 	 * Build the service.
 	 *
 	 * @param array<string, mixed> $settings       The stored file settings.

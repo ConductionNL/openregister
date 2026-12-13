@@ -84,6 +84,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
 class SchemaExportableImportTest extends TestCase {
 

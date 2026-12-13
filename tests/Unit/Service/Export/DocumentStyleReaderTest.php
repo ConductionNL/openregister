@@ -30,10 +30,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Export\Odt\OdtFontTest;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -150,10 +152,11 @@ class DocumentStyleReaderTest extends TestCase {
 	 *
 	 * @param array|null|\Throwable $uploaded The asset store's answer to read('logo'), or a Throwable to throw.
 	 * @param string|null           $appPath  Thematiq's install folder.
+	 * @param LoggerInterface|null  $logger   The logger, a NullLogger when null.
 	 *
 	 * @return DocumentStyleReader
 	 */
-	private function logoReader(array|null|\Throwable $uploaded, ?string $appPath = null): DocumentStyleReader {
+	private function logoReader(array|null|\Throwable $uploaded, ?string $appPath = null, ?LoggerInterface $logger = null): DocumentStyleReader {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->with('thematiq')->willReturn((string) $appPath);
 
@@ -178,7 +181,7 @@ class DocumentStyleReaderTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(DocumentStyleReader::ASSET_SERVICE)->willReturn($assets);
 
-		return new DocumentStyleReader($appManager, $container, new NullLogger());
+		return new DocumentStyleReader($appManager, $container, ($logger ?? new NullLogger()));
 	}//end logoReader()
 
 	/**
@@ -240,6 +243,31 @@ class DocumentStyleReaderTest extends TestCase {
 			unlink($root . '/img/sets/hilversum.svg');
 			unlink($root . '/secret.svg');
 			rmdir($root . '/img/sets');
+			rmdir($root . '/img');
+			rmdir($root);
+		}
+	}
+
+	public function testABundledLogoThatCannotBeReadGivesNoLogo(): void {
+		$root = sys_get_temp_dir() . '/or-thematiq-' . bin2hex(random_bytes(4));
+		mkdir($root . '/img', 0700, true);
+		file_put_contents($root . '/img/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"/>');
+		$read = [];
+		FunctionShadow::override('file_get_contents', static function (array $args) use (&$read): false {
+			$read[] = $args[0];
+			return false;
+		});
+
+		try {
+			// An unreadable file is no logo, quietly: not a read error, not a refused logo.
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->never())->method('debug');
+			$reader = $this->logoReader(uploaded: null, appPath: $root, logger: $logger);
+			$this->assertNull($reader->logo(profile: ['logo' => ['url' => '/apps/thematiq/img/logo.svg', 'mime' => 'image/svg+xml']]));
+			$this->assertSame([realpath($root . '/img/logo.svg')], $read);
+		} finally {
+			FunctionShadow::reset();
+			unlink($root . '/img/logo.svg');
 			rmdir($root . '/img');
 			rmdir($root);
 		}

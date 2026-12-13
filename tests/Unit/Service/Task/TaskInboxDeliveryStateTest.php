@@ -41,6 +41,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class TaskInboxDeliveryStateTest extends TestCase {
 
