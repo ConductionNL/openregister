@@ -144,4 +144,8 @@
 2026-12-13T14:35:05Z cx-8 end live-d1 MERGE PLEASE nextcloud-vue#3561 #3562 #3563; 15 ncvue issues commented, #2833 #2310 #2356 closed
 2026-12-13T14:40:40Z cx-2 end coordinator MEASURE REQUEST 4aec97f6, ncvue dev release, HEALTH starvation line
 2026-12-13T14:39:57Z cx-3 start
+2026-12-13T14:42:37Z cx-2 end audit-excl-n2 portaliq#4479 merged, 10 re-opened
 2026-12-13T14:41:41Z cx-3 end integriq-n1 #1949 sized, NOTE queued
+2026-12-13T14:42:42Z cx-7 end or-d1 #1904 remaining named items not user-facing (no PR)
+2026-12-13T14:42:42Z cx-7 run end (lanes: perf-read waiting, ovf-d1 pipelinq#5184 thematiq#3362, integriq-d1 keepiq#2167, launchpad-r1 + portaliq-r1 diagnosis only, specs-r1 design-system#1508 finished, or-d1 openregister#15587; all MERGE PLEASE)
+2026-12-13T14:42:34Z cx-3 end dossiq-n1 nothing open
