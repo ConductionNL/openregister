@@ -34,3 +34,4 @@
 - 2026-12-13T08:23:58Z PR dossiq#9902 (spec only, MERGE PLEASE: own merge refused by auto mode): Mail's page carries no dossiq translations synced into dashboard-widgets-on-demand (archived dashboard-widgets-translations-on-demand). Recent (Oct-Dec) slice of the archived-ADDED sweep done: 1 real of 37 leads; older 507 left FREE. Lease released. [skip ci]
 - 2026-12-13T08:23:58Z Run end (dossiq-d1, dany, run 11). Opened dossiq#9902 (MERGE PLEASE). Own scope otherwise empty; nextcloud-vue npm dev still dev.125. No leases held. [skip ci]
 - 2026-12-13T09:16:21Z MERGED dossiq#9902 (merged by the coordinator from MERGE PLEASE, main, spec only): Mail's page carries no dossiq translations synced into dashboard-widgets-on-demand. [skip ci]
+- 2026-12-13T09:20:54Z HALTED (dossiq-d1, dany, run 12): APP-LANE-START HALT for the coordinator + worker pool move. No unpushed work, no leases held. [skip ci]
