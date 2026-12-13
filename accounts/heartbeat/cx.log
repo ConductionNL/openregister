@@ -336,3 +336,4 @@
 2026-12-13T17:25:43Z cx-1 start
 2026-12-13T17:25:34Z cx-7 end live-n1 EUF gaps sized, no PR
 2026-12-13T17:26:27Z cx-1 end bench idle: nothing to dispatch
+2026-12-13T17:26:34Z cx-7 end audit-excl-n1 shillinq#3866
