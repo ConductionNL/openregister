@@ -168,6 +168,23 @@ final class ReasonedExceptionsTest extends TestCase {
 	}//end testAnUnavailableProviderCarriesItsCause()
 
 	/**
+	 * The upstream's HTTP status is kept, and only 404 and 410 say the item does not exist.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableProviderKeepsTheUpstreamStatusAndKnowsNotFound(): void {
+		$cause = ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN;
+		$seen  = [];
+		foreach ([404, 410, 502, null] as $status) {
+			$exception = new ProviderUnavailableException(message: 'Upstream answered.', cause: $cause, upstreamStatus: $status);
+			$seen[]    = [$exception->getUpstreamStatus(), $exception->isUpstreamNotFound()];
+		}
+
+		$this->assertSame(expected: [[404, true], [410, true], [502, false], [null, false]], actual: $seen);
+		$this->assertNull(actual: (new ProviderUnavailableException(message: 'down', cause: $cause))->getUpstreamStatus());
+	}//end testAnUnavailableProviderKeepsTheUpstreamStatusAndKnowsNotFound()
+
+	/**
 	 * A refused job run keeps its reason and details, none by default.
 	 *
 	 * @return void

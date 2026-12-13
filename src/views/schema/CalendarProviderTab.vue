@@ -314,14 +314,7 @@ export default {
 		loadConfig(schema) {
 			const config = schema?.configuration?.calendarProvider || {}
 			this.localConfig = {
-				enabled: config.enabled || false,
-				displayName: config.displayName || '',
-				color: config.color || '#0082C9',
-				dtstart: config.dtstart || null,
-				dtend: config.dtend || null,
-				titleTemplate: config.titleTemplate || '',
-				descriptionTemplate: config.descriptionTemplate || '',
-				locationField: config.locationField || null,
+				...filledOrDefault(config, providerDefaults()),
 				allDay: config.allDay ?? null,
 			}
 		},
@@ -360,6 +353,39 @@ export default {
 			}
 		},
 	},
+}
+
+/**
+ * The calendar provider settings a schema starts from, without `allDay`
+ * (which keeps an explicit false).
+ *
+ * @return {object} The default per setting
+ */
+function providerDefaults() {
+	return {
+		enabled: false,
+		displayName: '',
+		color: '#0082C9',
+		dtstart: null,
+		dtend: null,
+		titleTemplate: '',
+		descriptionTemplate: '',
+		locationField: null,
+	}
+}
+
+/**
+ * Each default's setting from the stored config when it is truthy, else
+ * the default.
+ *
+ * @param {object} config The stored settings
+ * @param {object} defaults The default per setting
+ * @return {object} The settings
+ */
+function filledOrDefault(config, defaults) {
+	return Object.fromEntries(
+		Object.entries(defaults).map(([key, fallback]) => [key, config[key] || fallback]),
+	)
 }
 </script>
 

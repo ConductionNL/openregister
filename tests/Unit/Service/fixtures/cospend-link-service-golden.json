@@ -57,6 +57,7 @@
             "qb.from(cospend_projects)",
             "qb.where([\"id=nope\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
             "closeCursor"
         ]
@@ -74,6 +75,7 @@
             "qb.from(cospend_projects)",
             "qb.where([\"id=trip\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
             "debug CospendLinkService::fetchProject failed: db down"
         ]
@@ -110,6 +112,7 @@
             "qb.from(cospend_projects)",
             "qb.where([\"id=trip\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
             "closeCursor",
             "insert({\"ObjectUuid\":\"obj-1\",\"RegisterId\":3,\"SchemaId\":4,\"EntryType\":\"project\",\"ProjectId\":\"trip\",\"BillId\":null,\"Name\":\"Trip\",\"Amount\":null,\"Currency\":\"EUR\",\"LinkedBy\":\"alice\",\"LinkedAt\":\"NOW\",\"updated\":[\"entryType\",\"projectId\",\"name\",\"currency\",\"objectUuid\",\"registerId\",\"schemaId\",\"linkedBy\",\"linkedAt\"]})"
@@ -147,9 +150,28 @@
             "qb.from(cospend_projects)",
             "qb.where([\"id=bare\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
             "closeCursor",
             "insert({\"ObjectUuid\":\"obj-1\",\"RegisterId\":3,\"SchemaId\":4,\"EntryType\":\"project\",\"ProjectId\":\"bare\",\"BillId\":null,\"Name\":\"bare\",\"Amount\":null,\"Currency\":\"\",\"LinkedBy\":\"alice\",\"LinkedAt\":\"NOW\",\"updated\":[\"entryType\",\"projectId\",\"name\",\"currency\",\"objectUuid\",\"registerId\",\"schemaId\",\"linkedBy\",\"linkedAt\"]})"
+        ]
+    },
+    "project of another user": {
+        "result": {
+            "throws": "Exception",
+            "message": "Cospend project not found",
+            "code": 404
+        },
+        "calls": [
+            "isEnabledForUser(cospend)",
+            "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":null,\"entryType\":\"project\",\"projectId\":\"bobs\"})",
+            "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=bobs\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor"
         ]
     },
     "bill no user": {
@@ -211,6 +233,13 @@
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":99,\"entryType\":\"bill\",\"projectId\":\"trip\"})",
             "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=trip\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor",
+            "qb.select([\"*\"])",
             "qb.from(cospend_bills)",
             "qb.where([\"id=99\"])",
             "qb.andWhere([\"project_id=trip\"])",
@@ -228,6 +257,13 @@
         "calls": [
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":5,\"entryType\":\"bill\",\"projectId\":\"trip\"})",
+            "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=trip\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor",
             "qb.select([\"*\"])",
             "qb.from(cospend_bills)",
             "qb.where([\"id=5\"])",
@@ -267,6 +303,13 @@
         "calls": [
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":5,\"entryType\":\"bill\",\"projectId\":\"trip\"})",
+            "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=trip\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor",
             "qb.select([\"*\"])",
             "qb.from(cospend_bills)",
             "qb.where([\"id=5\"])",
@@ -313,6 +356,13 @@
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":6,\"entryType\":\"bill\",\"projectId\":\"bare\"})",
             "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=bare\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor",
+            "qb.select([\"*\"])",
             "qb.from(cospend_bills)",
             "qb.where([\"id=6\"])",
             "qb.andWhere([\"project_id=bare\"])",
@@ -328,93 +378,58 @@
             "insert({\"ObjectUuid\":\"obj-1\",\"RegisterId\":3,\"SchemaId\":4,\"EntryType\":\"bill\",\"ProjectId\":\"bare\",\"BillId\":6,\"Name\":\"\",\"Amount\":null,\"Currency\":\"\",\"LinkedBy\":\"alice\",\"LinkedAt\":\"NOW\",\"updated\":[\"entryType\",\"projectId\",\"billId\",\"name\",\"currency\",\"objectUuid\",\"registerId\",\"schemaId\",\"linkedBy\",\"linkedAt\"]})"
         ]
     },
+    "bill in another user's project": {
+        "result": {
+            "throws": "Exception",
+            "message": "Cospend bill not found",
+            "code": 404
+        },
+        "calls": [
+            "isEnabledForUser(cospend)",
+            "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":7,\"entryType\":\"bill\",\"projectId\":\"bobs\"})",
+            "qb.select([\"*\"])",
+            "qb.from(cospend_projects)",
+            "qb.where([\"id=bobs\"])",
+            "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
+            "qb.executeQuery",
+            "closeCursor"
+        ]
+    },
     "bill project missing": {
         "result": {
-            "ObjectUuid": "obj-1",
-            "RegisterId": 3,
-            "SchemaId": 4,
-            "EntryType": "bill",
-            "ProjectId": "ghost",
-            "BillId": 6,
-            "Name": "",
-            "Amount": 0.0,
-            "Currency": null,
-            "LinkedBy": "alice",
-            "LinkedAt": "NOW",
-            "updated": [
-                "entryType",
-                "projectId",
-                "billId",
-                "name",
-                "amount",
-                "objectUuid",
-                "registerId",
-                "schemaId",
-                "linkedBy",
-                "linkedAt"
-            ]
+            "throws": "Exception",
+            "message": "Cospend bill not found",
+            "code": 404
         },
         "calls": [
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":6,\"entryType\":\"bill\",\"projectId\":\"ghost\"})",
             "qb.select([\"*\"])",
-            "qb.from(cospend_bills)",
-            "qb.where([\"id=6\"])",
-            "qb.andWhere([\"project_id=ghost\"])",
-            "qb.setMaxResults([1])",
-            "qb.executeQuery",
-            "closeCursor",
-            "qb.select([\"*\"])",
             "qb.from(cospend_projects)",
             "qb.where([\"id=ghost\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
-            "closeCursor",
-            "insert({\"ObjectUuid\":\"obj-1\",\"RegisterId\":3,\"SchemaId\":4,\"EntryType\":\"bill\",\"ProjectId\":\"ghost\",\"BillId\":6,\"Name\":\"\",\"Amount\":0,\"Currency\":null,\"LinkedBy\":\"alice\",\"LinkedAt\":\"NOW\",\"updated\":[\"entryType\",\"projectId\",\"billId\",\"name\",\"amount\",\"objectUuid\",\"registerId\",\"schemaId\",\"linkedBy\",\"linkedAt\"]})"
+            "closeCursor"
         ]
     },
     "bill no what no project": {
         "result": {
-            "ObjectUuid": "obj-1",
-            "RegisterId": 3,
-            "SchemaId": 4,
-            "EntryType": "bill",
-            "ProjectId": "ghost",
-            "BillId": 7,
-            "Name": "",
-            "Amount": null,
-            "Currency": null,
-            "LinkedBy": "alice",
-            "LinkedAt": "NOW",
-            "updated": [
-                "entryType",
-                "projectId",
-                "billId",
-                "name",
-                "objectUuid",
-                "registerId",
-                "schemaId",
-                "linkedBy",
-                "linkedAt"
-            ]
+            "throws": "Exception",
+            "message": "Cospend bill not found",
+            "code": 404
         },
         "calls": [
             "isEnabledForUser(cospend)",
             "findDuplicate(obj-1, {\"\\u0000OCA\\\\OpenRegister\\\\Db\\\\CospendEntryKey\\u0000billId\":7,\"entryType\":\"bill\",\"projectId\":\"ghost\"})",
             "qb.select([\"*\"])",
-            "qb.from(cospend_bills)",
-            "qb.where([\"id=7\"])",
-            "qb.andWhere([\"project_id=ghost\"])",
-            "qb.setMaxResults([1])",
-            "qb.executeQuery",
-            "closeCursor",
-            "qb.select([\"*\"])",
             "qb.from(cospend_projects)",
             "qb.where([\"id=ghost\"])",
             "qb.setMaxResults([1])",
+            "qb.andWhere([\"user_id=alice\"])",
             "qb.executeQuery",
-            "closeCursor",
-            "insert({\"ObjectUuid\":\"obj-1\",\"RegisterId\":3,\"SchemaId\":4,\"EntryType\":\"bill\",\"ProjectId\":\"ghost\",\"BillId\":7,\"Name\":\"\",\"Amount\":null,\"Currency\":null,\"LinkedBy\":\"alice\",\"LinkedAt\":\"NOW\",\"updated\":[\"entryType\",\"projectId\",\"billId\",\"name\",\"objectUuid\",\"registerId\",\"schemaId\",\"linkedBy\",\"linkedAt\"]})"
+            "closeCursor"
         ]
     },
     "create no user": {
@@ -1048,6 +1063,12 @@
                 "userId": "alice"
             },
             {
+                "id": "bare",
+                "name": "bare",
+                "currency": "",
+                "userId": "alice"
+            },
+            {
                 "id": "zoo",
                 "name": "Zoo Day",
                 "currency": "USD",
@@ -1070,6 +1091,12 @@
                 "id": "trip",
                 "name": "Trip",
                 "currency": "EUR",
+                "userId": "alice"
+            },
+            {
+                "id": "bare",
+                "name": "bare",
+                "currency": "",
                 "userId": "alice"
             },
             {
@@ -1109,7 +1136,14 @@
         ]
     },
     "projects search by id fallback": {
-        "result": [],
+        "result": [
+            {
+                "id": "bare",
+                "name": "bare",
+                "currency": "",
+                "userId": "alice"
+            }
+        ],
         "calls": [
             "isEnabledForUser(cospend)",
             "qb.select([\"*\"])",

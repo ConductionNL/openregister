@@ -30,14 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
-use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
-use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
-use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
-use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
-use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
-use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
-use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
-use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -128,60 +122,19 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	private ?IDBConnection $db = null;
 
 	/**
-	 * Validation operations handler
+	 * The per-domain settings stores: LLM, file, object retention and configuration.
 	 *
-	 * @var ValidationOperationsHandler|null
+	 * @var SettingsStoreHandlers
 	 */
-	private ?ValidationOperationsHandler $validationOperationsHandler = null;
+	private readonly SettingsStoreHandlers $stores;
 
 	/**
-	 * Search backend handler
+	 * The validation, search backend and cache handlers, and the draft gate every
+	 * update method asks before it writes (no gate writes through).
 	 *
-	 * @var SearchBackendHandler
+	 * @var SettingsOperationHandlers
 	 */
-	private SearchBackendHandler $searchBackendHandler;
-
-	/**
-	 * LLM settings handler
-	 *
-	 * @var LlmSettingsHandler
-	 */
-	private LlmSettingsHandler $llmSettingsHandler;
-
-	/**
-	 * File settings handler
-	 *
-	 * @var FileSettingsHandler
-	 */
-	private FileSettingsHandler $fileSettingsHandler;
-
-	/**
-	 * Object and retention settings handler
-	 *
-	 * @var ObjectRetentionHandler|null
-	 */
-	private ?ObjectRetentionHandler $objectRetentionHandler = null;
-
-	/**
-	 * Cache settings handler
-	 *
-	 * @var CacheSettingsHandler
-	 */
-	private CacheSettingsHandler $cacheSettingsHandler;
-
-	/**
-	 * Configuration settings handler
-	 *
-	 * @var ConfigurationSettingsHandler|null
-	 */
-	private ?ConfigurationSettingsHandler $configurationSettingsHandler = null;
-
-	/**
-	 * The draft gate every update method asks before it writes; null writes through.
-	 *
-	 * @var SettingsDraftGate|null
-	 */
-	private ?SettingsDraftGate $draftGate = null;
+	private readonly SettingsOperationHandlers $operations;
 
 	/**
 	 * Logger
@@ -247,6 +200,44 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	];
 
 	/**
+	 * Warning keys reported as 0 when the database statistics cannot be loaded.
+	 *
+	 * @var list<string>
+	 */
+	private const EMPTY_STATS_WARNINGS = [
+		'objectsWithoutOwner',
+		'objectsWithoutOrganisation',
+		'auditTrailsWithoutExpiry',
+		'searchTrailsWithoutExpiry',
+		'expiredAuditTrails',
+		'expiredSearchTrails',
+		'expiredObjects',
+	];
+
+	/**
+	 * Total keys reported as 0 when the database statistics cannot be loaded.
+	 *
+	 * @var list<string>
+	 */
+	private const EMPTY_STATS_TOTALS = [
+		'totalObjects',
+		'totalBlobObjects',
+		'totalMagicObjects',
+		'totalSize',
+		'totalBlobSize',
+		'totalMagicSize',
+		'totalAuditTrails',
+		'totalSearchTrails',
+		'totalConfigurations',
+		'totalOrganisations',
+		'totalRegisters',
+		'totalSchemas',
+		'totalSources',
+		'totalWebhookLogs',
+		'deletedObjects',
+	];
+
+	/**
 	 * Container for lazy loading services to break circular dependencies
 	 *
 	 * @var ContainerInterface|null
@@ -256,52 +247,31 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	/**
 	 * Constructor for SettingsService
 	 *
-	 * @param IConfig $config Configuration service
-	 * @param LoggerInterface $logger Logger
-	 * @param IDBConnection $db Database connection
-	 * @param ContainerInterface|null $container Container for lazy loading (optional)
-	 * @param ValidationOperationsHandler|null $validOpsHandler Validation operations handler
-	 * @param SearchBackendHandler|null $searchBackendHandler Search backend handler
-	 * @param LlmSettingsHandler|null $llmSettingsHandler LLM settings handler
-	 * @param FileSettingsHandler|null $fileSettingsHandler File settings handler
-	 * @param ObjectRetentionHandler|null $objRetentionHandler Object retention handler
-	 * @param CacheSettingsHandler|null $cacheSettingsHandler Cache settings handler
-	 * @param ConfigurationSettingsHandler|null $cfgSettingsHandler Configuration settings handler
-	 * @param SettingsDraftGate|null $draftGate Draft gate staging writes when drafting is on
+	 * @param IConfig                        $config     Configuration service
+	 * @param LoggerInterface                $logger     Logger
+	 * @param IDBConnection                  $db         Database connection
+	 * @param ContainerInterface|null        $container  Container for lazy loading (optional)
+	 * @param SettingsStoreHandlers|null     $stores     The per-domain settings stores (LLM, file, retention, configuration)
+	 * @param SettingsOperationHandlers|null $operations The validation, search backend and cache handlers and the draft gate
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */
 	public function __construct(
 		IConfig $config,
 		LoggerInterface $logger,
 		IDBConnection $db,
-		?ContainerInterface $container = null,
-		?ValidationOperationsHandler $validOpsHandler = null,
-		?SearchBackendHandler $searchBackendHandler = null,
-		?LlmSettingsHandler $llmSettingsHandler = null,
-		?FileSettingsHandler $fileSettingsHandler = null,
-		?ObjectRetentionHandler $objRetentionHandler = null,
-		?CacheSettingsHandler $cacheSettingsHandler = null,
-		?ConfigurationSettingsHandler $cfgSettingsHandler = null,
-		?SettingsDraftGate $draftGate = null,
+		?ContainerInterface $container=null,
+		?SettingsStoreHandlers $stores=null,
+		?SettingsOperationHandlers $operations=null,
 	) {
 		$this->config = $config;
 		$this->logger = $logger;
 		// REMOVED: objectEntityMapper assignment (unused, caused circular dependency).
-		$this->db = $db;
+		$this->db        = $db;
 		$this->container = $container;
 
-		// Initialize handlers (lazy-load if not provided).
-		$this->validationOperationsHandler = $validOpsHandler;
-		$this->searchBackendHandler = $searchBackendHandler;
-		$this->llmSettingsHandler = $llmSettingsHandler;
-		$this->fileSettingsHandler = $fileSettingsHandler;
-		$this->objectRetentionHandler = $objRetentionHandler;
-		$this->cacheSettingsHandler = $cacheSettingsHandler;
-		$this->configurationSettingsHandler = $cfgSettingsHandler;
-		$this->draftGate = $draftGate;
+		$this->stores     = ($stores ?? new SettingsStoreHandlers());
+		$this->operations = ($operations ?? new SettingsOperationHandlers());
 	}//end __construct()
 
 	/**
@@ -318,7 +288,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function drafted(string $domain, array $data): ?array {
-		return $this->draftGate?->draftIfEnabled(domain: $domain, payload: $data);
+		return $this->operations->draftGate?->draftIfEnabled(domain: $domain, payload: $data);
 	}//end drafted()
 
 	// ============================================
@@ -335,7 +305,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getSearchBackendConfig(): array {
-		return $this->searchBackendHandler->getSearchBackendConfig();
+		return $this->operations->searchBackend->getSearchBackendConfig();
 	}//end getSearchBackendConfig()
 
 	// LlmSettingsHandler methods (2).
@@ -348,7 +318,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getLLMSettingsOnly(): array {
-		return $this->llmSettingsHandler->getLLMSettingsOnly();
+		return $this->stores->llm->getLLMSettingsOnly();
 	}//end getLLMSettingsOnly()
 
 	/**
@@ -367,7 +337,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->llmSettingsHandler->updateLLMSettingsOnly($data);
+		return $this->stores->llm->updateLLMSettingsOnly($data);
 	}//end updateLLMSettingsOnly()
 
 	// FileSettingsHandler methods (3).
@@ -380,7 +350,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getFileSettingsOnly(): array {
-		return $this->fileSettingsHandler->getFileSettingsOnly();
+		return $this->stores->file->getFileSettingsOnly();
 	}//end getFileSettingsOnly()
 
 	/**
@@ -399,7 +369,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->fileSettingsHandler->updateFileSettingsOnly($data);
+		return $this->stores->file->updateFileSettingsOnly($data);
 	}//end updateFileSettingsOnly()
 
 	/**
@@ -410,7 +380,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
 	 */
 	public function getOpenAnonymiserPassword(): string {
-		return $this->fileSettingsHandler->getOpenAnonymiserPassword();
+		return $this->stores->file->getOpenAnonymiserPassword();
 	}//end getOpenAnonymiserPassword()
 
 	// ObjectRetentionHandler methods (4).
@@ -423,7 +393,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getObjectSettingsOnly(): array {
-		return $this->objectRetentionHandler->getObjectSettingsOnly();
+		return $this->stores->retention->getObjectSettingsOnly();
 	}//end getObjectSettingsOnly()
 
 	/**
@@ -442,7 +412,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->objectRetentionHandler->updateObjectSettingsOnly($data);
+		return $this->stores->retention->updateObjectSettingsOnly($data);
 	}//end updateObjectSettingsOnly()
 
 	/**
@@ -453,7 +423,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getRetentionSettingsOnly(): array {
-		return $this->objectRetentionHandler->getRetentionSettingsOnly();
+		return $this->stores->retention->getRetentionSettingsOnly();
 	}//end getRetentionSettingsOnly()
 
 	/**
@@ -472,7 +442,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->objectRetentionHandler->updateRetentionSettingsOnly($data);
+		return $this->stores->retention->updateRetentionSettingsOnly($data);
 	}//end updateRetentionSettingsOnly()
 
 	/**
@@ -483,7 +453,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getArchivalSettingsOnly(): array {
-		return $this->objectRetentionHandler->getArchivalSettingsOnly();
+		return $this->stores->retention->getArchivalSettingsOnly();
 	}//end getArchivalSettingsOnly()
 
 	/**
@@ -502,7 +472,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->objectRetentionHandler->updateArchivalSettingsOnly($data);
+		return $this->stores->retention->updateArchivalSettingsOnly($data);
 	}//end updateArchivalSettingsOnly()
 
 	// CacheSettingsHandler methods (3 main ones).
@@ -515,7 +485,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function getCacheStats(): array {
-		return $this->cacheSettingsHandler->getCacheStats();
+		return $this->operations->cache->getCacheStats();
 	}//end getCacheStats()
 
 	/**
@@ -528,7 +498,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function clearCache(?string $cacheType = null): array {
-		return $this->cacheSettingsHandler->clearCache($cacheType ?? 'all');
+		return $this->operations->cache->clearCache($cacheType ?? 'all');
 	}//end clearCache()
 
 	/**
@@ -539,7 +509,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
 	public function warmupNamesCache(): array {
-		return $this->cacheSettingsHandler->warmupNamesCache();
+		return $this->operations->cache->warmupNamesCache();
 	}//end warmupNamesCache()
 
 	// ConfigurationSettingsHandler methods (15 main ones).
@@ -552,7 +522,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getSettings(): array {
-		return $this->configurationSettingsHandler->getSettings();
+		return $this->stores->configuration->getSettings();
 	}//end getSettings()
 
 	/**
@@ -571,7 +541,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->configurationSettingsHandler->updateSettings($data);
+		return $this->stores->configuration->updateSettings($data);
 	}//end updateSettings()
 
 	/**
@@ -582,7 +552,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function isMultiTenancyEnabled(): bool {
-		return $this->configurationSettingsHandler->isMultiTenancyEnabled();
+		return $this->stores->configuration->isMultiTenancyEnabled();
 	}//end isMultiTenancyEnabled()
 
 	/**
@@ -593,7 +563,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getRbacSettingsOnly(): array {
-		return $this->configurationSettingsHandler->getRbacSettingsOnly();
+		return $this->stores->configuration->getRbacSettingsOnly();
 	}//end getRbacSettingsOnly()
 
 	/**
@@ -612,7 +582,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->configurationSettingsHandler->updateRbacSettingsOnly($data);
+		return $this->stores->configuration->updateRbacSettingsOnly($data);
 	}//end updateRbacSettingsOnly()
 
 	/**
@@ -626,7 +596,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getOrganisationSettingsOnly(): array {
-		return $this->configurationSettingsHandler->getOrganisationSettingsOnly();
+		return $this->stores->configuration->getOrganisationSettingsOnly();
 	}//end getOrganisationSettingsOnly()
 
 	/**
@@ -646,7 +616,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->configurationSettingsHandler->updateOrganisationSettingsOnly($data);
+		return $this->stores->configuration->updateOrganisationSettingsOnly($data);
 	}//end updateOrganisationSettingsOnly()
 
 	/**
@@ -657,7 +627,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getDefaultOrganisationUuid(): ?string {
-		return $this->configurationSettingsHandler->getDefaultOrganisationUuid();
+		return $this->stores->configuration->getDefaultOrganisationUuid();
 	}//end getDefaultOrganisationUuid()
 
 	/**
@@ -670,7 +640,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function setDefaultOrganisationUuid(?string $uuid): void {
-		$this->configurationSettingsHandler->setDefaultOrganisationUuid($uuid);
+		$this->stores->configuration->setDefaultOrganisationUuid($uuid);
 	}//end setDefaultOrganisationUuid()
 
 	/**
@@ -681,7 +651,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getTenantId(): ?string {
-		return $this->configurationSettingsHandler->getTenantId();
+		return $this->stores->configuration->getTenantId();
 	}//end getTenantId()
 
 	/**
@@ -692,7 +662,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getOrganisationId(): ?string {
-		return $this->configurationSettingsHandler->getOrganisationId();
+		return $this->stores->configuration->getOrganisationId();
 	}//end getOrganisationId()
 
 	/**
@@ -707,7 +677,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getMultitenancySettingsOnly(): array {
-		return $this->configurationSettingsHandler->getMultitenancySettingsOnly();
+		return $this->stores->configuration->getMultitenancySettingsOnly();
 	}//end getMultitenancySettingsOnly()
 
 	/**
@@ -726,7 +696,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			return $pending;
 		}
 
-		return $this->configurationSettingsHandler->updateMultitenancySettingsOnly($data);
+		return $this->stores->configuration->updateMultitenancySettingsOnly($data);
 	}//end updateMultitenancySettingsOnly()
 
 	/**
@@ -737,7 +707,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
 	public function getVersionInfoOnly(): array {
-		return $this->configurationSettingsHandler->getVersionInfoOnly();
+		return $this->stores->configuration->getVersionInfoOnly();
 	}//end getVersionInfoOnly()
 
 	/**
@@ -818,7 +788,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
 	public function validateAllObjects(): array {
-		return $this->validationOperationsHandler->validateAllObjects();
+		return $this->operations->validation->validateAllObjects();
 	}//end validateAllObjects()
 
 	/**
@@ -1004,53 +974,11 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 				'date' => date('Y-m-d H:i:s'),
 			];
 
-			// Get database statistics using optimized queries.
-			try {
-				$dbStats = $this->getDatabaseStats();
-				$stats['warnings'] = $dbStats['warnings'];
-				$stats['totals'] = $dbStats['totals'];
-			} catch (\Exception $e) {
-				$this->logger->error(
-					message: '[SettingsService] Failed to load database statistics',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-				// Provide default empty stats if DB query fails.
-				$stats['warnings'] = [
-					'objectsWithoutOwner' => 0,
-					'objectsWithoutOrganisation' => 0,
-					'auditTrailsWithoutExpiry' => 0,
-					'searchTrailsWithoutExpiry' => 0,
-					'expiredAuditTrails' => 0,
-					'expiredSearchTrails' => 0,
-					'expiredObjects' => 0,
-				];
-				$stats['totals'] = [
-					'totalObjects' => 0,
-					'totalBlobObjects' => 0,
-					'totalMagicObjects' => 0,
-					'totalSize' => 0,
-					'totalBlobSize' => 0,
-					'totalMagicSize' => 0,
-					'totalAuditTrails' => 0,
-					'totalSearchTrails' => 0,
-					'totalConfigurations' => 0,
-					'totalOrganisations' => 0,
-					'totalRegisters' => 0,
-					'totalSchemas' => 0,
-					'totalSources' => 0,
-					'totalWebhookLogs' => 0,
-					'deletedObjects' => 0,
-				];
-			}//end try
+			$dbStats = $this->databaseStatsOrEmpty();
+			$stats['warnings'] = $dbStats['warnings'];
+			$stats['totals'] = $dbStats['totals'];
 
-			// Get cache stats.
-			try {
-				$stats['cache'] = $this->getCacheStats();
-			} catch (\Exception $e) {
-				$stats['cache'] = ['error' => $e->getMessage()];
-			}
-
-			// Get system info.
+			$stats['cache'] = $this->cacheStatsOrError();
 			$stats['system'] = [
 				'php_version' => PHP_VERSION,
 				'memory_limit' => ini_get('memory_limit'),
@@ -1069,6 +997,39 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			];
 		}//end try
 	}//end getStats()
+
+	/**
+	 * The database statistics, or all-zero warnings and totals when the database query fails.
+	 *
+	 * @return array{warnings: array<string, int>, totals: array<string, int>}
+	 */
+	private function databaseStatsOrEmpty(): array {
+		try {
+			return $this->getDatabaseStats();
+		} catch (\Exception $e) {
+			$this->logger->error(
+				message: '[SettingsService] Failed to load database statistics',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return [
+				'warnings' => array_fill_keys(self::EMPTY_STATS_WARNINGS, 0),
+				'totals' => array_fill_keys(self::EMPTY_STATS_TOTALS, 0),
+			];
+		}
+	}//end databaseStatsOrEmpty()
+
+	/**
+	 * The cache statistics, or the error message when they cannot be read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function cacheStatsOrError(): array {
+		try {
+			return $this->getCacheStats();
+		} catch (\Exception $e) {
+			return ['error' => $e->getMessage()];
+		}
+	}//end cacheStatsOrError()
 
 	/**
 	 * Get database statistics using optimized SQL queries.
@@ -1263,25 +1224,10 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 				context: ['file' => __FILE__, 'line' => __LINE__, 'options' => $options]
 			);
 
-			// Get current settings (currently unused but kept for potential future use).
-			// $currentSettings = $this->getSettings();
-			// Determine what to rebase.
-			$components = $options['components'] ?? ['all'];
-			$rebased = [];
-
-			if (in_array('all', $components, true) === true || in_array('cache', $components, true) === true) {
-				// Clear and rebuild cache.
-				$this->clearCache();
-				$rebased['cache'] = [
-					'success' => true,
-					'message' => 'Cache cleared and ready for rebuild',
-				];
-			}
-
 			return [
 				'success' => true,
 				'message' => 'Configuration rebase completed',
-				'rebased' => $rebased,
+				'rebased' => $this->rebaseComponents(components: $options['components'] ?? ['all']),
 				'timestamp' => time(),
 			];
 		} catch (\Exception $e) {
@@ -1297,6 +1243,27 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 			];
 		}//end try
 	}//end rebase()
+
+	/**
+	 * Rebase the requested components ('all' or 'cache') and report what was rebased.
+	 *
+	 * @param array<int, string> $components The components to rebase.
+	 *
+	 * @return array{cache?: array{success: true, message: 'Cache cleared and ready for rebuild'}}
+	 */
+	private function rebaseComponents(array $components): array {
+		if (in_array('all', $components, true) === false && in_array('cache', $components, true) === false) {
+			return [];
+		}
+
+		$this->clearCache();
+		return [
+			'cache' => [
+				'success' => true,
+				'message' => 'Cache cleared and ready for rebuild',
+			],
+		];
+	}//end rebaseComponents()
 
 	// ============================================
 	// INTEGRATION DEFAULTS (Deck — schema-level sticky board+stack).

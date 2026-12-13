@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
  */
 final class PdfPayloadStripperCoverageTest extends TestCase {
 
@@ -150,6 +151,20 @@ final class PdfPayloadStripperCoverageTest extends TestCase {
 		$counts = (new PdfPayloadStripper())->strip($doc, false);
 
 		$this->assertSame(0, $counts['openActionsRemoved']);
+	}
+
+	public function testAKeptAttachmentWithoutAFileNameIsNamedByItsKey(): void {
+		$doc = self::load(
+			[
+				1 => '<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [ (bron.xml) 5 0 R ] >> >> /AF [ 5 0 R ] >>',
+				5 => '<< /Type /Filespec /AFRelationship /Source >>',
+			] + self::PAGES
+		);
+
+		$counts = (new PdfPayloadStripper())->strip($doc, true);
+
+		$this->assertSame([['name' => 'bron.xml', 'relationship' => 'Source']], $counts['preservedAttachments']);
+		$this->assertSame(0, $counts['embeddedFilesRemoved']);
 	}
 
 	/**

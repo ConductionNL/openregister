@@ -144,4 +144,24 @@ final class JourneyRepeatingWriteFindingsDirectTest extends TestCase {
 		$this->assertSame([JourneyRepeatingWriteCheck::BUNDLE_REPEATS, JourneyRepeatingWriteCheck::BUNDLE_TWICE], $this->codes($findings));
 		$this->assertSame('write1', $findings[0]['write']);
 	}
+
+	public function testTheFindingsOfOneWriteComeInTheirFixedOrder(): void {
+		$check = $this->check();
+
+		$this->assertSame(
+			[JourneyRepeatingWriteCheck::FOREACH_INVALID, JourneyRepeatingWriteCheck::TARGETS_WITHOUT_FOREACH, JourneyRepeatingWriteCheck::TARGET_BY_MISSING],
+			$this->codes($check->findings([['forEach' => 5, 'targets' => ['x' => ['register' => 'r', 'schema' => 's']]]], 'indienen', $this->journey()))
+		);
+		$this->assertSame(
+			[JourneyRepeatingWriteCheck::TARGETS_WITHOUT_FOREACH],
+			$this->codes($check->findings([['targetBy' => 'product']], 'indienen', $this->journey())),
+			'targetBy alone is only out of place, not missing'
+		);
+		$notAList = $check->findings([['forEach' => ' toelichting ', 'targetBy' => 'product', 'targets' => []]], 'indienen', $this->journey());
+		$this->assertSame([JourneyRepeatingWriteCheck::FOREACH_NOT_A_LIST], $this->codes($notAList));
+		$this->assertSame(
+			'A write of step indienen repeats over toelichting, which is not a list answer of this step or an earlier one.',
+			$notAList[0]['message']
+		);
+	}
 }

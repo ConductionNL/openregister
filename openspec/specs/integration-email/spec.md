@@ -99,7 +99,6 @@ existing links.
 - **GIVEN** an object and an e-mail sent from it through the dispatch leaf
 - **WHEN** the object's e-mails are listed
 - **THEN** the list holds the sent message with `direction` `outbound` and its `Message-ID`
-- @e2e exclude {backend link write, covered by unit tests with a mail sink}
 
 ### Requirement: A reply resolves to its object by headers before anything else
 
@@ -118,35 +117,35 @@ granted system caller SHALL resolve across RBAC and the response SHALL say
 - **GIVEN** a link with `Message-ID` `<a1@x>` on case C
 - **WHEN** resolve is called with `inReplyTo: "<a1@x>"` and a subject without any tag
 - **THEN** the state is `threaded`, the object is C and `matchedOn` is `In-Reply-To`
-- @e2e exclude {proposal only; the integriq intake change adds the end-to-end mail test}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: a chain naming two objects resolves neither
 
 - **GIVEN** links `<a1@x>` on case C1 and `<a2@x>` on case C2
 - **WHEN** resolve is called with `references: ["<a1@x>", "<a2@x>"]` and no `inReplyTo`
 - **THEN** the state is `ambiguous` and C1 and C2 are the candidates
-- @e2e exclude {ordering, covered by unit tests}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: an object the caller may not read stays unnamed
 
 - **GIVEN** a link `<a1@x>` on a case the caller may not read
 - **WHEN** resolve is called with `inReplyTo: "<a1@x>"`
 - **THEN** the state is `unthreaded` and nothing names the case
-- @e2e exclude {access, covered by unit tests}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 #### Scenario: nothing matches, nothing breaks
 
 - **GIVEN** headers that match no link
 - **WHEN** resolve is called
 - **THEN** the response is 200 with the state `unthreaded`
-- @e2e exclude {fallthrough, covered by unit tests}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: Collected mail files carry their thread headers (REQ-RTH-010)
 
 `EmlParser` SHALL read `Message-ID`, `In-Reply-To` and `References` (header names case-insensitive, angle brackets stripped) into `EmlStructure`. Text extraction of an `.eml` file SHALL store them with the sent date in `openregister_mail_headers`, one row per file, replaced on re-extraction and deleted with the file's chunks.
 
 #### Scenario: a reply's parent is recorded
-<!-- @e2e exclude Parser; covered by PHPUnit EmlThreadHeadersTest::testInReplyToAndReferencesAreRead with fixture messages. -->
+<!-- @e2e exclude no screen: header extraction into openregister_mail_headers is a background text-extraction step; covered by PHPUnit EmlThreadHeadersTest::testInReplyToAndReferencesAreRead with fixture messages. -->
 
 - **GIVEN** an `.eml` whose `In-Reply-To` is `<a1@gemeente.nl>` and whose `References` is `<a0@gemeente.nl> <a1@gemeente.nl>`
 - **WHEN** it is extracted
@@ -162,21 +161,18 @@ granted system caller SHALL resolve across RBAC and the response SHALL say
 - **THEN** the "Conversation" section lists all five in date order with the fourth marked, and the fourth sits under the message it answers
 
 #### Scenario: a missing parent is shown, not closed up
-<!-- @e2e exclude Covered by PHPUnit MailThreadAssemblerTest::testAParentOutsideTheSetIsAGap. -->
 
 - **GIVEN** a reply whose parent was never collected
 - **WHEN** its thread is assembled
 - **THEN** the thread holds a gap naming the parent's `Message-ID`
 
 #### Scenario: an unreadable message does not leak its headers
-<!-- @e2e exclude Covered by PHPUnit MailThreadEndpointTest::testAnUnreadableMemberIsAGapWithoutHeaders. -->
 
 - **GIVEN** a thread where one message sits on an object the caller may not read
 - **WHEN** the caller asks for the thread
 - **THEN** that message is a gap without sender, subject or date
 
 #### Scenario: the same subject does not join two conversations
-<!-- @e2e exclude Covered by PHPUnit MailThreadAssemblerTest::testEqualSubjectsWithoutHeadersStayApart. -->
 
 - **GIVEN** two unrelated mails titled `Re: uw verzoek` with no shared headers
 - **WHEN** threads are assembled

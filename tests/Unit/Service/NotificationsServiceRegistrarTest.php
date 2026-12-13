@@ -24,6 +24,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\NotificationsServiceRegistrar
  * @covers \OCA\OpenRegister\Service\NotificationsServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class NotificationsServiceRegistrarTest extends TestCase {
 

@@ -130,6 +130,9 @@ class NotificationPreferencesController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
+	 *
+	 * @no-admin-idor-exempt Session-scoped: the override is written under the session user's own id (resolveUserId); schema and notification only
+	 *   name which of the caller's own preferences to set.
 	 */
 	public function update(): JSONResponse {
 		$userId = $this->resolveUserId();

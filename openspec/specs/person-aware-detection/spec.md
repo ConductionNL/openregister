@@ -16,7 +16,6 @@ For every PERSON detection, OpenRegister SHALL compute `capacity` (`public-offic
 - **THEN** the PERSON occurrence shows the suggestion release, capacity `public-office`, source `officials-register`
 
 #### Scenario: a case handler is suggested for withholding with a ground
-<!-- @e2e exclude Covered by PHPUnit CapacitySuggesterTest::testAProfessionalIsSuggestedWithheldUnder512e. -->
 
 - **GIVEN** "behandeld door: J. Bakker" with J. Bakker in the officials register as `professional`
 - **WHEN** detection runs
@@ -27,7 +26,6 @@ For every PERSON detection, OpenRegister SHALL compute `capacity` (`public-offic
 A capacity suggestion SHALL NOT set `skipAnonymization` by itself. An occurrence with an unconfirmed suggestion SHALL be anonymised. The reviewer SHALL confirm or change the capacity through `PATCH /api/entity-relations/{id}` with `capacity`; the relation SHALL then record `capacityApplied`, `capacitySource`, `capacityConfirmedBy` and `capacityConfirmedAt`, and the decision and ground follow the policy unless the reviewer sets them explicitly. The change SHALL go through the audited `updateDecisionMetadata` path.
 
 #### Scenario: an unconfirmed release suggestion is still redacted
-<!-- @e2e exclude Fail-closed service path; covered by PHPUnit CapacityDecisionTest::testAnUnconfirmedReleaseSuggestionIsAnonymised. -->
 
 - **GIVEN** a `public-office` suggestion nobody confirmed
 - **WHEN** the file is anonymised
@@ -43,21 +41,18 @@ A capacity suggestion SHALL NOT set `skipAnonymization` by itself. An occurrence
 When `anonymisation.personRegister` names a source (an OpenRegister schema with a name property, or the Nextcloud contacts of a named address book) and a declared purpose, each PERSON candidate SHALL be matched against it by normalised name (case and accents ignored) before it is stored. A match SHALL raise the confidence by `anonymisation.personRegisterBoost` (default 0.2, capped at 0.99) and set `personMatch: {source}`. When `anonymisation.placeRegister` names a street or place source, a candidate that matches it and not the persons register SHALL be stored with `uncertain: true`. A candidate SHALL NOT be dropped by this step. The lookup SHALL read in memory, SHALL NOT store the matched record's id or values on the relation, and each run SHALL record the purpose and the number of lookups.
 
 #### Scenario: a known resident's name is proposed with high confidence
-<!-- @e2e exclude Needs a configured persons register; covered by PHPUnit PersonRegisterMatcherTest::testAMatchRaisesConfidence. -->
 
 - **GIVEN** a persons register with "Fatima El-Amrani" and a detection of "fatima el amrani" at confidence 0.55
 - **WHEN** detection runs
 - **THEN** the relation is stored at confidence 0.75 with `personMatch.source` naming the register and no record id
 
 #### Scenario: a street named after a person is flagged, not dropped
-<!-- @e2e exclude Covered by PHPUnit PersonRegisterMatcherTest::testAStreetMatchMarksUncertainAndKeepsTheCandidate. -->
 
 - **GIVEN** a place register containing "Willem de Zwijgerlaan" and a PERSON candidate "Willem de Zwijger" in that street name
 - **WHEN** detection runs
 - **THEN** the candidate is stored with `uncertain: true` and still appears for the reviewer
 
 #### Scenario: no register configured
-<!-- @e2e exclude Covered by PHPUnit PersonRegisterMatcherTest::testWithoutARegisterTheRunSaysNotConfigured. -->
 
 - **GIVEN** no `anonymisation.personRegister`
 - **WHEN** detection runs

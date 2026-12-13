@@ -100,6 +100,9 @@ class PhotoLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -135,6 +138,9 @@ class PhotoLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); PhotoLinkService::linkAlbum links only an album whose getUserId() is the caller (#15200).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -173,6 +179,9 @@ class PhotoLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the album is created in Photos as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		return $this->createAndLinkForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -207,6 +216,9 @@ class PhotoLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $albumId): JSONResponse {
 		return $this->destroyForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), albumId: $albumId);

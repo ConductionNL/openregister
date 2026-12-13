@@ -66,6 +66,33 @@ describe('connectedItemActions', () => {
 		expect(addRequest('task', item, { title: '' }, mail)).toBeNull()
 	})
 
+	it('refuses every kind for an item without a complete route', () => {
+		for (const kind of ['note', 'task', 'card']) {
+			expect(addRequest(kind, { uuid: 'x' }, { text: 'a', title: 'a', boardId: 1, stackId: 2 }, mail)).toBeNull()
+		}
+	})
+
+	it('writes the bare text and title when the mail is unknown', () => {
+		expect(addRequest('note', item, { text: 'Alleen tekst' }, {}).body).toEqual({ message: 'Alleen tekst' })
+		expect(addRequest('task', item, { title: 'Alleen titel' }, undefined).body).toEqual({ summary: 'Alleen titel' })
+	})
+
+	it('creates a card without description or due date when neither is known', () => {
+		const request = addRequest('card', item, { title: 'Kaart', boardId: 3, stackId: 9 }, { subject: 'Onderwerp' })
+		expect(request.body).toEqual({ boardId: 3, stackId: 9, title: 'Kaart' })
+		expect(addRequest('card', item, { title: '  ', boardId: 3, stackId: 9 }, mail)).toBeNull()
+	})
+
+	it('links a card by its address when the mail has no subject', () => {
+		const request = addRequest('card', item, { title: 'Kaart', boardId: 3, stackId: 9 }, { url: 'https://m.example/1' })
+		expect(request.body.description).toBe('[https://m.example/1](https://m.example/1)')
+	})
+
+	it('refuses a kind that is only an inherited property name', () => {
+		expect(addRequest('toString', item, { title: 'x' }, mail)).toBeNull()
+		expect(addRequest('constructor', item, { title: 'x' }, mail)).toBeNull()
+	})
+
 	it('takes the open page as the mail address, without its fragment', () => {
 		expect(openMailUrl({ href: 'https://c.example/apps/mail/box/3/thread/42#x' })).toBe('https://c.example/apps/mail/box/3/thread/42')
 		expect(openMailUrl(null)).toBe('')

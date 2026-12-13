@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\CalendarLinkMapper
  * @uses \OCA\OpenRegister\Db\ObjectReadState
  * @uses \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Db\ReadStateScope
+ * @uses \OCA\OpenRegister\Db\ObjectReadState\ReadStateScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\LinkColumn
  * @uses \OCA\OpenRegister\Db\SelectByColumnTrait

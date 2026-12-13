@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultRefusalInterface;
+use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultException;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
@@ -50,7 +51,7 @@ final class ExpressionDefaultsTest extends TestCase {
 	 * @return ExpressionDefaults
 	 */
 	private function defaults(): ExpressionDefaults {
-		return new ExpressionDefaults(userSession: $this->createMock(IUserSession::class));
+		return new ExpressionDefaults(placeholders: new PlaceholderResolver(userSession: $this->createMock(IUserSession::class)));
 	}//end defaults()
 
 	/**

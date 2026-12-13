@@ -25,9 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Controller\Support\AuditReportServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Audit\AuditReport;
 use OCA\OpenRegister\Service\Audit\AuditReportFile;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -37,7 +36,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -57,13 +55,10 @@ class AuditReportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                $request      The request.
-	 * @param IUserSession            $userSession  The caller.
-	 * @param IGroupManager           $groupManager Tells an administrator from anyone else.
-	 * @param RegisterMapperInterface $registers    Resolves a register slug or id.
-	 * @param AuditReport             $report       Builds the report.
-	 * @param AuditReportFile         $file         Writes it.
-	 * @param LoggerInterface         $logger       Logs a failed report.
+	 * @param IRequest            $request      The request.
+	 * @param IUserSession        $userSession  The caller.
+	 * @param IGroupManager       $groupManager Tells an administrator from anyone else.
+	 * @param AuditReportServices $services     Resolves the register, builds and writes the report, logs a failure.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
 	 */
@@ -71,10 +66,7 @@ class AuditReportController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly RegisterMapperInterface $registers,
-		private readonly AuditReport $report,
-		private readonly AuditReportFile $file,
-		private readonly LoggerInterface $logger,
+		private readonly AuditReportServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -94,6 +86,32 @@ class AuditReportController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function audit(): DataDownloadResponse|JSONResponse {
+		$refusal = $this->callerRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$format = strtolower(trim((string)$this->request->getParam('format', self::DEFAULT_FORMAT)));
+		if (isset(AuditReportFile::FORMATS[$format]) === false) {
+			return $this->unsupportedFormat(format: $format);
+		}
+
+		$register = trim((string)$this->request->getParam('register', ''));
+		try {
+			$registerId = $this->registerId(register: $register);
+		} catch (Throwable) {
+			return new JSONResponse(data: ['error' => sprintf('Register "%s" not found.', $register)], statusCode: 404);
+		}
+
+		return $this->download(registerId: $registerId, format: $format);
+	}//end audit()
+
+	/**
+	 * The refusal of a caller who may not generate the report: 401 when nobody is signed in, 403 for a non-administrator.
+	 *
+	 * @return JSONResponse|null The refusal, or null for an administrator.
+	 */
+	private function callerRefusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
@@ -103,42 +121,80 @@ class AuditReportController extends Controller {
 			return new JSONResponse(data: ['error' => 'Only administrators may generate audit reports.'], statusCode: 403);
 		}
 
-		$format = strtolower(trim((string)$this->request->getParam('format', self::DEFAULT_FORMAT)));
-		if (isset(AuditReportFile::FORMATS[$format]) === false) {
-			return new JSONResponse(
-				data: ['error' => sprintf('Unsupported format "%s"; use %s.', $format, implode(', ', array_keys(AuditReportFile::FORMATS)))],
-				statusCode: 400
-			);
+		return null;
+	}//end callerRefusal()
+
+	/**
+	 * The 400 for a format the report cannot be written in.
+	 *
+	 * @param string $format The requested format.
+	 *
+	 * @return JSONResponse The refusal, naming the supported formats.
+	 */
+	private function unsupportedFormat(string $format): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => sprintf('Unsupported format "%s"; use %s.', $format, implode(', ', array_keys(AuditReportFile::FORMATS)))],
+			statusCode: 400
+		);
+	}//end unsupportedFormat()
+
+	/**
+	 * The id of the requested register, or null when none was asked for.
+	 *
+	 * @param string $register The register's slug or id, '' for every register.
+	 *
+	 * @return integer|null The register id.
+	 *
+	 * @throws Throwable When the register cannot be found.
+	 */
+	private function registerId(string $register): ?int {
+		if ($register === '') {
+			return null;
 		}
 
-		$registerId = null;
-		$register = trim((string)$this->request->getParam('register', ''));
-		if ($register !== '') {
-			try {
-				$registerId = (int)$this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getId();
-			} catch (Throwable) {
-				return new JSONResponse(data: ['error' => sprintf('Register "%s" not found.', $register)], statusCode: 404);
-			}
-		}
+		return (int)$this->services->registers->find(id: $register, _rbac: false, _multitenancy: false)->getId();
+	}//end registerId()
 
+	/**
+	 * Build and write the report, turning a bad period into 400 and any other failure into a logged 500.
+	 *
+	 * @param integer|null $registerId The register, or null for every register.
+	 * @param string       $format     A supported format.
+	 *
+	 * @return DataDownloadResponse|JSONResponse The file, or 400/500.
+	 */
+	private function download(?int $registerId, string $format): DataDownloadResponse|JSONResponse {
 		try {
-			$built = $this->report->build(
-				registerId: $registerId,
-				userId: $this->param(name: 'userId'),
-				from: $this->param(name: 'from'),
-				to: $this->param(name: 'to')
-			);
-			$written = $this->file->write(report: $built, format: $format);
+			$written = $this->writtenReport(registerId: $registerId, format: $format);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (Throwable $e) {
-			$this->logger->error('[AuditReportController] audit report failed', ['exception' => $e]);
+			$this->services->logger->error('[AuditReportController] audit report failed', ['exception' => $e]);
 
 			return new JSONResponse(data: ['error' => 'The audit report could not be generated.'], statusCode: 500);
 		}
 
 		return new DataDownloadResponse(data: $written['bytes'], filename: $written['filename'], contentType: $written['mime']);
-	}//end audit()
+	}//end download()
+
+	/**
+	 * The report for the requested actor and period, written in the format.
+	 *
+	 * @param integer|null $registerId The register, or null for every register.
+	 * @param string       $format     A supported format.
+	 *
+	 * @return array{bytes: string, filename: string, mime: string} The written file.
+	 */
+	private function writtenReport(?int $registerId, string $format): array {
+		$built = $this->services->report->build(
+			registerId: $registerId,
+			userId: $this->param(name: 'userId'),
+			from: $this->param(name: 'from'),
+			to: $this->param(name: 'to')
+		);
+
+		return $this->services->file->write(report: $built, format: $format);
+	}//end writtenReport()
 
 	/**
 	 * A text parameter, or null when absent or blank.

@@ -187,7 +187,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		$this->assertSame(403, $this->controller->assignReviewer('dl-1', 'obj-1')->getStatus());
 		$this->assertSame(403, $this->controller->recomputeNomination('o-1')->getStatus());
 		$this->assertSame(
-			['error' => 'Onvoldoende rechten: archivaris rol is vereist'],
+			['error' => 'Insufficient rights: the archivist role is required'],
 			$this->controller->createLegalHold()->getData()
 		);
 	}
@@ -261,7 +261,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(400, $response->getStatus());
-		$this->assertSame(['error' => 'Een reden voor de bewaarplicht is verplicht'], $response->getData());
+		$this->assertSame(['error' => 'A reason for the legal hold is required'], $response->getData());
 	}
 
 	public function testASchemaWideHoldIsQueuedWithItsIdsCast(): void {
@@ -284,7 +284,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(400, $response->getStatus());
-		$this->assertSame(['error' => 'registerId is verplicht voor schema-brede bewaarplicht'], $response->getData());
+		$this->assertSame(['error' => 'registerId is required for a schema-wide legal hold'], $response->getData());
 	}
 
 	public function testAHoldNamingNoObjectNorSchemaIsRefused(): void {
@@ -294,7 +294,7 @@ class ArchivalAccessGoldenTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(400, $response->getStatus());
-		$this->assertSame(['error' => 'objectId of schemaId is verplicht'], $response->getData());
+		$this->assertSame(['error' => 'objectId or schemaId is required'], $response->getData());
 	}
 
 	public function testASingleHoldPassesTheTrimmedMatter(): void {

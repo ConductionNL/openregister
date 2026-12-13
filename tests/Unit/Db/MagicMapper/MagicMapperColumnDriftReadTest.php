@@ -135,6 +135,17 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 		$this->assertSame(2, $this->asked);
 	}//end testASearchMissingAColumnSyncsTheTableAndAnswers()
 
+	public function testASearchTheHandlerAnswersWithACountGivesNoRows(): void {
+		[$register, $schema] = $this->table();
+		$mapper = $this->mapper(first: $this->failure(DbException::REASON_INVALID_FIELD_NAME), answer: 4);
+		$mapper->expects($this->once())->method('syncTableForRegisterSchema')->willReturn(['success' => true]);
+
+		$result = $mapper->searchObjectsInRegisterSchemaTable(new RegisterSchema(register: $register, schema: $schema), ['_count' => true]);
+
+		$this->assertSame([], $result);
+		$this->assertSame(2, $this->asked);
+	}//end testASearchTheHandlerAnswersWithACountGivesNoRows()
+
 	public function testACountMissingAColumnSyncsTheTableAndCounts(): void {
 		[$register, $schema] = $this->table();
 		$mapper = $this->mapper(first: $this->failure(DbException::REASON_INVALID_FIELD_NAME), answer: 3);

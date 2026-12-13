@@ -40,14 +40,12 @@ receive a marking carrier so it can execute.
 - **WHEN** the worker picks it up
 - **THEN** the run is failed with a reason that names the missing flow
 - **AND** it is not picked up again
-- @e2e exclude {a queued run whose flow vanished before the worker ran needs the flow removed between queueing and the background job, which a browser cannot time; PHPUnit FlowRunAdvancerResolutionGoldenTest::testAMissingFlowFailsTheRun}
 
 #### Scenario: A run with no subject still executes
 
 - **GIVEN** a queued run without a subject
 - **WHEN** the worker picks it up
 - **THEN** the flow runs on a marking carrier
-- @e2e exclude {the marking carrier a subjectless run walks on is engine state with nothing on screen; PHPUnit FlowRunAdvancerResolutionGoldenTest::testASubjectlessRunWalksOverABareHolder; a subjectless manual run is driven in the browser by flow-repeat-step-checks.spec.ts}
 
 ### Requirement: An event queues a run for every wired flow (REQ-FT-003)
 
@@ -87,7 +85,6 @@ attributed to the acting user.
 - **THEN** one run is queued carrying the object's uuid, register and schema
 - **AND** the run is attributed to that user
 
-@e2e exclude trigger wiring is backend-only — covered by PHPUnit and a live
 queue-to-execute check
 
 ### Requirement: Other apps contribute triggers to the event catalog

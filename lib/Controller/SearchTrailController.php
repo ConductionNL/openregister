@@ -854,6 +854,9 @@ class SearchTrailController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function cleanup(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -1001,6 +1004,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse JSON response with deletion result
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroy(int $id): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -1035,6 +1041,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse JSON response with multiple deletion result
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroyMultiple(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -1137,6 +1146,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse A JSON response indicating success or failure
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAll(): JSONResponse {
 		$denial = $this->requireAdmin();

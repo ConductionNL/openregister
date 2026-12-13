@@ -112,6 +112,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/insert-race-runs-update-guard/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperInsertRaceGuardTest extends TestCase {
 

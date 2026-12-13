@@ -103,6 +103,34 @@ class TalkGatewayUserScopedLookupTest extends TestCase {
 	 * Own process: other Talk tests declare OCA\Talk stand-ins, which would make
 	 * the classes exist here when the suite runs them first.
 	 */
+	public function testTheLinkLookupFindsARoomTheUserIsIn(): void {
+		$manager = new TalkGatewayCurrentManager();
+
+		$room = $this->gateway()->findRoomForUser(new TalkSession($manager, 'alice'), 'abc');
+
+		$this->assertEquals((object)['token' => 'abc', 'for' => 'alice'], $room);
+		$this->assertSame(['user:abc:alice'], $manager->calls);
+	}
+
+	public function testTheLinkLookupNeverFallsBackToTheRawLookup(): void {
+		$manager = new TalkGatewayCurrentManager();
+
+		$room = $this->gateway()->findRoomForUser(new TalkSession($manager, 'mallory'), 'not-a-member');
+
+		$this->assertNull($room);
+		$this->assertSame(['user:not-a-member:mallory'], $manager->calls);
+	}
+
+	public function testTheLinkLookupOnAManagerWithoutAPerUserLookupFindsNothing(): void {
+		$manager = new class {
+			public function getRoomByToken(string $token): object {
+				return (object)['token' => $token];
+			}
+		};
+
+		$this->assertNull($this->gateway()->findRoomForUser(new TalkSession($manager, 'alice'), 'abc'));
+	}
+
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState(false)]
 	public function testAnEnabledTalkWithoutItsClassesHasNoManagerAndTheContainerIsNotAsked(): void {

@@ -81,7 +81,6 @@ The system SHALL accept `image-url` as a property type. Its value SHALL be eithe
 - **GIVEN** an administrator edits a property in the schema editor
 - **WHEN** they open the type list
 - **THEN** `calendar-range` and `image-url` are listed with their descriptions
-- @e2e exclude type list is served from PropertyValidatorHandler::TYPES; covered by a unit test on the list until the editor e2e suite covers the picker
 
 #### Scenario: Two properties of one type share a component
 - **GIVEN** schemas `booking.period` and `reservation.window` are both `calendar-range`

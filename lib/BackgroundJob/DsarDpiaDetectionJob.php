@@ -181,16 +181,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
 	protected function run($argument): void {
-		$enabled = filter_var(
-			$this->appConfig->getValueString(
-				app: self::APP_ID,
-				key: self::CONFIG_KEY_ENABLED,
-				default: 'true'
-			),
-			FILTER_VALIDATE_BOOLEAN
-		);
-
-		if ($enabled === false) {
+		if ($this->isEnabled() === false) {
 			$this->logger->info(
 				message: '[DsarDpiaDetectionJob] detection disabled (dsar_dpia_detection_enabled=false), skipping',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -198,22 +189,58 @@ class DsarDpiaDetectionJob extends TimedJob {
 			return;
 		}
 
+		$this->sweep();
+
+	}//end run()
+
+	/**
+	 * Run one detection pass and log its outcome; a failure is logged, never thrown.
+	 *
+	 * @return void
+	 */
+	private function sweep(): void {
 		try {
-			$summary = $this->detect();
-			if ($summary['flagged'] > 0 || $summary['errors'] > 0) {
-				$this->logger->info(
-					message: '[DsarDpiaDetectionJob] detection complete',
-					context: array_merge(['file' => __FILE__, 'line' => __LINE__], $summary)
-				);
-			}
+			$this->logSummary(summary: $this->detect());
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[DsarDpiaDetectionJob] detection failed: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
+	}//end sweep()
 
-	}//end run()
+	/**
+	 * Whether the operator left the sweep enabled (default: true).
+	 *
+	 * @return bool True when detection should run.
+	 */
+	private function isEnabled(): bool {
+		$value = $this->appConfig->getValueString(
+			app: self::APP_ID,
+			key: self::CONFIG_KEY_ENABLED,
+			default: 'true'
+		);
+
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+	}//end isEnabled()
+
+	/**
+	 * Log a detection summary when it flagged or failed anything.
+	 *
+	 * @param array<string, int> $summary The detection summary.
+	 *
+	 * @return void
+	 */
+	private function logSummary(array $summary): void {
+		if ($summary['flagged'] === 0 && $summary['errors'] === 0) {
+			return;
+		}
+
+		$this->logger->info(
+			message: '[DsarDpiaDetectionJob] detection complete',
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $summary)
+		);
+	}//end logSummary()
 
 	/**
 	 * Run one detection pass: partition cases by jurisdiction, detect per
@@ -225,54 +252,82 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *   (Scenario: Re-runs are idempotent)
 	 */
 	private function detect(): array {
-		$summary = [
-			'cases' => 0,
-			'partitions' => 0,
-			'groupsTriggered' => 0,
-			'flagged' => 0,
-			'errors' => 0,
-		];
-
 		$now = new DateTimeImmutable();
 		$cases = $this->loadCases();
+		$summary = ['cases' => count($cases), 'partitions' => 0, 'groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
 
-		$summary['cases'] = count($cases);
-
-		// Partition by jurisdiction: each partition resolves its own active
-		// pack (jurisdiction is data — grouping across packs with different
-		// thresholds would be ambiguous).
-		$partitions = [];
-		foreach ($cases as $case) {
-			$jurisdiction = (string)($case['jurisdiction'] ?? '');
-			$partitions[$jurisdiction][] = $case;
-		}
-
-		foreach ($partitions as $partitionCases) {
+		foreach ($this->partitionByJurisdiction(cases: $cases) as $partitionCases) {
 			$summary['partitions']++;
-
-			$pack = $this->packResolver->activePackForCase(case: $partitionCases[0], systemContext: true);
-			$config = null;
-			if ($pack !== null) {
-				$config = ($pack['dpiaDetection'] ?? null);
-			}
-
-			if (is_array($config) === false || $config === []) {
-				// Fail-safe: no pack / no dpiaDetection block ⇒ no flagging.
-				continue;
-			}
-
-			$request = new DpiaDetectionRequest(cases: $partitionCases, config: $config, now: $now);
-			$groups = $this->detectionService->detect(request: $request);
-			foreach ($groups as $group) {
-				$summary['groupsTriggered']++;
-				$outcome = $this->flagGroup(group: $group, config: $config);
-				$summary['flagged'] += $outcome['flagged'];
-				$summary['errors'] += $outcome['errors'];
-			}
-		}//end foreach
+			$outcome = $this->detectPartition(cases: $partitionCases, now: $now);
+			$summary['groupsTriggered'] += $outcome['groupsTriggered'];
+			$summary['flagged'] += $outcome['flagged'];
+			$summary['errors'] += $outcome['errors'];
+		}
 
 		return $summary;
 	}//end detect()
+
+	/**
+	 * Partition cases by jurisdiction: each partition resolves its own active
+	 * pack (jurisdiction is data — grouping across packs with different
+	 * thresholds would be ambiguous).
+	 *
+	 * @param array<int, array<string, mixed>> $cases The case payloads.
+	 *
+	 * @return array<string, list<array<string, mixed>>> Cases keyed by jurisdiction.
+	 */
+	private function partitionByJurisdiction(array $cases): array {
+		$partitions = [];
+		foreach ($cases as $case) {
+			$partitions[(string)($case['jurisdiction'] ?? '')][] = $case;
+		}
+
+		return $partitions;
+	}//end partitionByJurisdiction()
+
+	/**
+	 * Detect and flag the triggering groups of one jurisdiction partition.
+	 *
+	 * @param list<array<string, mixed>> $cases The partition's cases.
+	 * @param DateTimeImmutable          $now   The sweep's reference time.
+	 *
+	 * @return array{groupsTriggered: int, flagged: int, errors: int} The partition's outcome.
+	 */
+	private function detectPartition(array $cases, DateTimeImmutable $now): array {
+		$outcome = ['groupsTriggered' => 0, 'flagged' => 0, 'errors' => 0];
+		$config = $this->detectionConfigFor(case: $cases[0]);
+		if ($config === null) {
+			// Fail-safe: no pack / no dpiaDetection block ⇒ no flagging.
+			return $outcome;
+		}
+
+		$groups = $this->detectionService->detect(request: new DpiaDetectionRequest(cases: $cases, config: $config, now: $now));
+		foreach ($groups as $group) {
+			$outcome['groupsTriggered']++;
+			$flagged = $this->flagGroup(group: $group, config: $config);
+			$outcome['flagged'] += $flagged['flagged'];
+			$outcome['errors'] += $flagged['errors'];
+		}
+
+		return $outcome;
+	}//end detectPartition()
+
+	/**
+	 * The active pack's non-empty `dpiaDetection` block for a case, or null.
+	 *
+	 * @param array<string, mixed> $case A case of the partition.
+	 *
+	 * @return array<string, mixed>|null The detection config, or null when there is none.
+	 */
+	private function detectionConfigFor(array $case): ?array {
+		$pack = $this->packResolver->activePackForCase(case: $case, systemContext: true);
+		$config = ($pack['dpiaDetection'] ?? null);
+		if (is_array($config) === false || $config === []) {
+			return null;
+		}
+
+		return $config;
+	}//end detectionConfigFor()
 
 	/**
 	 * Flag every unflagged case of a triggering group (audited write).
@@ -284,68 +339,129 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function flagGroup(array $group, array $config): array {
 		$outcome = ['flagged' => 0, 'errors' => 0];
+		$auditContext = $this->auditContext(group: $group, config: $config);
 		foreach ($group['unflaggedUuids'] as $uuid) {
-			try {
-				$entity = WriteCause::asLookup(fn () => $this->objectService->find(
-					id: $uuid,
-					options: new ObjectFindOptions(register: CaseObjectAccessorInterface::REGISTER_SLUG, schema: CaseObjectAccessorInterface::SCHEMA_SLUG),
-					_rbac: false,
-					_multitenancy: false
-				));
-				// A row without a uuid has nothing to be written under.
-				if ($entity === null || (string) $entity->getUuid() === '') {
-					continue;
-				}
-
-				$data = ($entity->getObject() ?? []);
-				if (($data['dpiaRequired'] ?? false) === true) {
-					// Raced with a manual flag — idempotency: never re-write.
-					continue;
-				}
-
-				$data['dpiaRequired'] = true;
-
-				$saved = $this->objectService->saveObject(
-					object: $data,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: CaseObjectAccessorInterface::REGISTER_SLUG, schema: CaseObjectAccessorInterface::SCHEMA_SLUG),
-						uuid: $entity->getUuid()
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-
-				$this->auditRecorder->writeObjectEvent(
-					new ObjectAuditEntry(
-						object: $saved,
-						action: self::AUDIT_ACTION,
-						context: [
-							'rule' => 'dpia-pattern-detection',
-							'groupKey' => $group['key'],
-							'windowDays' => (int)($config['windowDays'] ?? 0),
-							'threshold' => (int)($config['threshold'] ?? 0),
-							'count' => $group['count'],
-						]
-					)
-				);
-
-				$outcome['flagged']++;
-			} catch (\Throwable $e) {
-				$outcome['errors']++;
-				$this->logger->warning(
-					message: '[DsarDpiaDetectionJob] flagging failed for case ' . $uuid . ': ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}//end try
-		}//end foreach
+			$result = $this->tryFlagCase(uuid: $uuid, auditContext: $auditContext);
+			if ($result !== null) {
+				$outcome[$result]++;
+			}
+		}
 
 		return $outcome;
 	}//end flagGroup()
+
+	/**
+	 * Flag one case; a failure is logged and counted, never thrown.
+	 *
+	 * @param string               $uuid         The case uuid.
+	 * @param array<string, mixed> $auditContext The audit row context.
+	 *
+	 * @return 'flagged'|'errors'|null The outcome counter to raise, or null when the case was skipped.
+	 */
+	private function tryFlagCase(string $uuid, array $auditContext): ?string {
+		try {
+			if ($this->flagCase(uuid: $uuid, auditContext: $auditContext) === true) {
+				return 'flagged';
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[DsarDpiaDetectionJob] flagging failed for case ' . $uuid . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return 'errors';
+		}
+
+		return null;
+	}//end tryFlagCase()
+
+	/**
+	 * The audit context recorded on every flag of a group.
+	 *
+	 * @param array{key: string, count: int} $group  The triggering group.
+	 * @param array<string, mixed>           $config The pack's `dpiaDetection` block.
+	 *
+	 * @return array<string, mixed> The audit row context.
+	 */
+	private function auditContext(array $group, array $config): array {
+		return [
+			'rule' => 'dpia-pattern-detection',
+			'groupKey' => $group['key'],
+			'windowDays' => (int)($config['windowDays'] ?? 0),
+			'threshold' => (int)($config['threshold'] ?? 0),
+			'count' => $group['count'],
+		];
+	}//end auditContext()
+
+	/**
+	 * Set `dpiaRequired` on one case and audit it, unless it is gone or already flagged.
+	 *
+	 * @param string               $uuid         The case uuid.
+	 * @param array<string, mixed> $auditContext The audit row context.
+	 *
+	 * @return bool True when the case was flagged.
+	 */
+	private function flagCase(string $uuid, array $auditContext): bool {
+		$entity = $this->findCase(uuid: $uuid);
+		$data = ($entity?->getObject() ?? []);
+		// Gone, or raced with a manual flag — idempotency: never re-write.
+		if ($entity === null || ($data['dpiaRequired'] ?? false) === true) {
+			return false;
+		}
+
+		$data['dpiaRequired'] = true;
+		$saved = $this->saveCase(data: $data, uuid: (string) $entity->getUuid());
+		$this->auditRecorder->writeObjectEvent(
+			new ObjectAuditEntry(object: $saved, action: self::AUDIT_ACTION, context: $auditContext)
+		);
+
+		return true;
+	}//end flagCase()
+
+	/**
+	 * Find one case in system scope, as a lookup (not a read audit).
+	 *
+	 * @param string $uuid The case uuid.
+	 *
+	 * @return ObjectEntity|null The case, or null when it is gone or has no uuid to be written under.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findCase(string $uuid): ?ObjectEntity {
+		$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: CaseObjectAccessorInterface::REGISTER_SLUG, schema: CaseObjectAccessorInterface::SCHEMA_SLUG),
+			_rbac: false,
+			_multitenancy: false
+		));
+		if ($entity === null || (string) $entity->getUuid() === '') {
+			return null;
+		}
+
+		return $entity;
+	}//end findCase()
+
+	/**
+	 * Save a case payload in system scope.
+	 *
+	 * @param array<string, mixed> $data The case payload.
+	 * @param string               $uuid The case uuid.
+	 *
+	 * @return ObjectEntity The saved case.
+	 */
+	private function saveCase(array $data, string $uuid): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: CaseObjectAccessorInterface::REGISTER_SLUG, schema: CaseObjectAccessorInterface::SCHEMA_SLUG),
+				uuid: $uuid
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveCase()
 
 	/**
 	 * Load every DSAR case payload (system scope), with the object uuid
@@ -354,14 +470,26 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 * @return array<int, array<string, mixed>> The case payloads.
 	 */
 	private function loadCases(): array {
+		$cases = [];
+		foreach ($this->fetchCaseRows() as $row) {
+			$case = $this->toCasePayload(row: $row);
+			if ($case !== null) {
+				$cases[] = $case;
+			}
+		}
+
+		return $cases;
+	}//end loadCases()
+
+	/**
+	 * Every DSAR case row in system scope; none when enumeration fails.
+	 *
+	 * @return array<int, mixed> The case rows.
+	 */
+	private function fetchCaseRows(): array {
 		try {
-			$rows = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => CaseObjectAccessorInterface::REGISTER_SLUG,
-						'schema' => CaseObjectAccessorInterface::SCHEMA_SLUG,
-					],
-				],
+			return $this->objectService->findAll(
+				config: ['filters' => ['register' => CaseObjectAccessorInterface::REGISTER_SLUG, 'schema' => CaseObjectAccessorInterface::SCHEMA_SLUG]],
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -372,27 +500,31 @@ class DsarDpiaDetectionJob extends TimedJob {
 			);
 			return [];
 		}
+	}//end fetchCaseRows()
 
-		$cases = [];
-		foreach ($rows as $row) {
-			// FindAll() hands back ObjectEntity rows; the case is their data and uuid.
-			if ($row instanceof ObjectEntity) {
-				$row = [...$row->getObject(), '@self' => ['uuid' => (string)$row->getUuid()]];
-			}
-
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$uuid = (string)($row['@self']['uuid'] ?? ($row['@self']['id'] ?? ($row['id'] ?? '')));
-			if ($uuid === '') {
-				continue;
-			}
-
-			$row['@uuid'] = $uuid;
-			$cases[] = $row;
+	/**
+	 * One case row as a payload with `@uuid`, or null when it has no uuid.
+	 *
+	 * @param mixed $row An ObjectEntity or a case array.
+	 *
+	 * @return array<string, mixed>|null The case payload.
+	 */
+	private function toCasePayload(mixed $row): ?array {
+		// FindAll() hands back ObjectEntity rows; the case is their data and uuid.
+		if ($row instanceof ObjectEntity) {
+			$row = [...$row->getObject(), '@self' => ['uuid' => (string)$row->getUuid()]];
 		}
 
-		return $cases;
-	}//end loadCases()
+		if (is_array($row) === false) {
+			return null;
+		}
+
+		$uuid = (string)($row['@self']['uuid'] ?? ($row['@self']['id'] ?? ($row['id'] ?? '')));
+		if ($uuid === '') {
+			return null;
+		}
+
+		$row['@uuid'] = $uuid;
+		return $row;
+	}//end toCasePayload()
 }//end class

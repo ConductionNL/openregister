@@ -210,14 +210,12 @@ the `@self` keys) SHALL win. A property whose value is not scalar SHALL NOT be
 offered as a link value.
 
 #### Scenario: A template names a property of the object
-- @e2e exclude formatter data assembly, covered by PHPUnit (ObjectSearchResultFormatterTest)
 - GIVEN dossiq registered `urlTemplate: '/apps/dossiq/cases/{case}'`
 - AND a matched object carries `case: "c-42"`
 - WHEN the entry is built
 - THEN its URL is `/apps/dossiq/cases/c-42`
 
 #### Scenario: A property cannot override the metadata
-- @e2e exclude formatter data assembly, covered by PHPUnit (ObjectSearchResultFormatterTest)
 - GIVEN a matched object carries a property named `uuid` with another value
 - WHEN the entry is built
 - THEN `{uuid}` is filled from the object's `@self.id`
@@ -416,7 +414,6 @@ OpenRegister SHALL register a unified-search provider for flow tasks. For a term
 - **GIVEN** a task "Terugbellen mevrouw Jansen" assigned to the caseworker
 - **WHEN** the caseworker searches "terugbellen jansen" in Nextcloud's search bar
 - **THEN** the Tasks section lists the task, and the result opens its task page
-- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/flow-task-search.spec.ts}
 
 ### Requirement: A flow task search result names the task and opens it
 
@@ -427,7 +424,6 @@ Each result SHALL carry the task title, a subline with state, due date and the s
 - **GIVEN** a task whose subject belongs to an app that registered a task route in the deep link registry
 - **WHEN** the task is found
 - **THEN** the result links to that app's route
-- @e2e exclude {routing; covered by a unit test with a registered route}
 
 ### Requirement: Flow task search never shows more than the inbox
 
@@ -438,7 +434,6 @@ The provider SHALL NOT return a task the inbox would not show the user, an admin
 - **GIVEN** a task assigned to another user, not offered to any of the searcher's groups and not watched by the searcher
 - **WHEN** the searcher searches its exact title
 - **THEN** the Tasks section does not list it
-- @e2e exclude {authorisation; covered by a unit test through the real inbox query}
 
 ### Requirement: The provider searches file content beside object data
 
@@ -454,7 +449,6 @@ hits.
 - **GIVEN** an object of a searchable schema with an attached text file containing "waterschapsheffing" and no object field containing that word
 - **WHEN** the user searches "waterschapsheffing"
 - **THEN** the result list holds one hit of kind `file` naming the file and linking to the object
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/content-search-index.spec.ts when the provider ships}
 
 #### Scenario: a file hit names its passage and its owning object apart
 
@@ -462,7 +456,6 @@ hits.
 - **WHEN** a client reads the hit's attributes
 - **THEN** `excerpt` holds the matching passage alone, without the owner's title
 - **AND** `object`, `register` and `schema` name the object the file is attached to, so an app listing its own records puts the passage on that record's row (dossiq#6607)
-- @e2e exclude {asserted in tests/Unit/Search/ContentSearchFileHitsTest.php; dossiq's search page shows it live}
 
 ### Requirement: The provider accepts scopes and advertises them
 
@@ -476,7 +469,6 @@ advertise the scopes available to the current user in its OCS capability.
 - **GIVEN** two searchable schemas `case` and `contact` each holding an object titled "Vergunning"
 - **WHEN** the user searches "Vergunning" with scope `schema:case`
 - **THEN** only the `case` hit is returned
-- @e2e exclude {scope narrowing is asserted in unit tests on the provider}
 
 ### Requirement: The same contract holds with and without a search backend
 
@@ -489,7 +481,6 @@ table when none is, and SHALL name the backend used in the response.
 - **GIVEN** an instance with no search backend configured and an object with an attached file containing "dijkgraaf"
 - **WHEN** the user searches "dijkgraaf"
 - **THEN** a file hit is returned and the response names the database backend
-- @e2e exclude {backend absence is a fixture condition covered by unit tests}
 
 ### Requirement: Timeline entries are searched across objects (REQ-TER-006)
 
@@ -516,7 +507,6 @@ both the object and the entry.
 - **GIVEN** an entry matching a term on an object the searcher may not read
 - **WHEN** they search
 - **THEN** it is not returned
-- @e2e exclude {access resolution, covered by unit tests}
 
 ### Requirement: A claiming app has its own search provider identity (REQ-PSP-001)
 

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+
 /**
  * `scope` names the team a property belongs to, and COMPILES INTO THE
  * AUTHORIZATION THAT ALREADY EXISTS.
@@ -53,7 +55,7 @@ final class ScopedPropertyDeclaration {
 	/**
 	 * The vocabulary key.
 	 */
-	public const ANNOTATION = 'scope';
+	public const ANNOTATION = PropertyAuthorization::SCOPE_ANNOTATION;
 
 	/**
 	 * The key it compiles into.
@@ -73,7 +75,7 @@ final class ScopedPropertyDeclaration {
 	 *
 	 * @var array<int, string>
 	 */
-	public const ACTIONS = ['read', 'update'];
+	public const ACTIONS = PropertyAuthorization::SCOPE_ACTIONS;
 
 	/**
 	 * What a scope name may look like.
@@ -163,12 +165,7 @@ final class ScopedPropertyDeclaration {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function authorizationFor(string $scope): array {
-		$block = [];
-		foreach (self::ACTIONS as $action) {
-			$block[$action] = [$scope];
-		}
-
-		return $block;
+		return PropertyAuthorization::forScope(scope: $scope);
 	}//end authorizationFor()
 
 	/**

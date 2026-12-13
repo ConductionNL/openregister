@@ -47,7 +47,6 @@ of its own.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
-- @e2e exclude covered by PortalTaskNode unit tests over a resumed context
 
 #### Scenario: An empty branch creates nothing
 
@@ -82,7 +81,6 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires
 - **THEN** the created task MUST store that party's reference
 - **AND** the audit MUST record the role and the resolved reference
-- @e2e exclude covered by party-matching unit tests
 
 #### Scenario: A case with no initiator fails loudly
 
@@ -91,7 +89,6 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires with items
 - **THEN** the firing MUST fail with an error naming the role
 - **AND** no task MUST be created
-- @e2e exclude covered by party-matching unit tests
 
 #### Scenario: Editing the case does not move an open ask
 
@@ -99,7 +96,6 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the case's initiator is changed to party B
 - **THEN** the task's stored party reference MUST still be party A
 - **AND** party B MUST NOT be able to complete it
-- @e2e exclude covered by completion-authorization unit tests
 
 ### Requirement: The suspension is heartbeat-safe and continues on task terminality
 
@@ -126,7 +122,6 @@ distinguishable downstream from a completed one.
 - **GIVEN** a run suspended on a portal-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
-- @e2e exclude covered by a unit test asserting the thrown suspension
 
 #### Scenario: Completing the task advances the run with the answer on the items
 
@@ -142,7 +137,6 @@ distinguishable downstream from a completed one.
 - **GIVEN** a portal task transitioned terminally by expiry enforcement
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish the expiry from a completion
-- @e2e exclude covered by PortalTaskNode unit tests over a terminated task
 
 ### Requirement: Delivery rides the portal contribution surface and nothing else
 
@@ -182,7 +176,6 @@ delivery state is what makes the outage visible.
 - **WHEN** delivery runs
 - **THEN** no Nextcloud notification MUST be sent
 - **AND** no VTODO projection MUST be written
-- @e2e exclude covered by delivery-seam unit tests
 
 #### Scenario: A failed delivery leaves the ask standing and visible
 
@@ -190,7 +183,6 @@ delivery state is what makes the outage visible.
 - **WHEN** the firing finishes
 - **THEN** the task MUST exist and the run MUST be suspended
 - **AND** the delivery state MUST read as not delivered
-- @e2e exclude covered by delivery-seam unit tests
 
 ### Requirement: An upload completion lands as a file attachment on the case object
 
@@ -220,7 +212,6 @@ be written.
 - **WHEN** the matched party submits a completion with no file
 - **THEN** the completion MUST be refused naming the requirement
 - **AND** the task MUST remain open
-- @e2e exclude covered by completion-validation unit tests
 
 #### Scenario: An oversized file is refused before anything is stored
 
@@ -228,7 +219,6 @@ be written.
 - **WHEN** the matched party submits a larger file
 - **THEN** the completion MUST be refused naming the limit
 - **AND** no file MUST be stored on the case
-- @e2e exclude covered by completion-validation unit tests
 
 ### Requirement: Only the matched party completes, fail-closed
 
@@ -261,7 +251,6 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** that user posts a decision to the run's resume endpoint
 - **THEN** the task MUST remain non-terminal
 - **AND** the run MUST remain suspended
-- @e2e exclude same contract as flow-user-task-node, covered by its e2e plus
   PortalTaskNode unit tests
 
 #### Scenario: An unresolvable subject is denied
@@ -271,7 +260,6 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **WHEN** completion is attempted
 - **THEN** it MUST be denied with a reason
 - **AND** the denial MUST be recorded in the task audit
-- @e2e exclude covered by completion-authorization unit tests
 
 ### Requirement: A re-ask creates a new task carrying a mandatory reason
 
@@ -305,7 +293,6 @@ not a reconstruction.
 - **WHEN** the node fires
 - **THEN** the firing MUST fail naming the missing reason
 - **AND** no new task MUST be created
-- @e2e exclude covered by PortalTaskNode re-entry unit tests
 
 ### Requirement: The overdue path is consumed from flow-business-timers, never rebuilt
 
@@ -339,7 +326,6 @@ suspension requirement).
 - **WHEN** the rung fires
 - **THEN** the escalation MUST be addressed to the caseworker role
 - **AND** the party MUST NOT receive it
-- @e2e exclude covered by flow-business-timers rung-addressing unit tests
 
 #### Scenario: An overdue notice reaches the party after the deadline
 
@@ -351,7 +337,6 @@ suspension requirement).
   date, the rung key and the `consequence`
 - **AND** a `postBreach` rung not addressed to the party MUST record nothing
   for the party
-- @e2e exclude timer firing is flow-business-timers' surface; covered by
   PortalTaskReminderListenerTest with the real FlowTimerFiredEvent (#4166)
 
 ### Requirement: A task may name the app action that completes it
@@ -377,14 +362,12 @@ its generic form.
 - **WHEN** subject `bsn-1` posts a completion to the portal seam
 - **THEN** the answer is 409 with code `complete-via-app` and `completeVia` = `{app: dossiq, action: completeChecklistTask}`
 - **AND** no file is stored and the task stays open
-- @e2e exclude seam answer covered by PortalTaskControllerTest::testACompletionPastTheNamedAppNamesTheAction; live with dossiq in the change's task 2.1
 
 #### Scenario: The named app completes the task
 
 - **GIVEN** the same task
 - **WHEN** dossiq completes it in-process for subject `bsn-1` with `viaApp` = `dossiq`
 - **THEN** the task is completed
-- @e2e exclude in-process app call, covered by PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Another app or a stranger cannot
 
@@ -393,11 +376,9 @@ its generic form.
 - **THEN** the completion is refused with `complete-via-app`
 - **WHEN** subject `bsn-2` completes it
 - **THEN** the completion is refused as an access denial, read as an absent task
-- @e2e exclude covered by PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Half a completeVia locks nothing
 
 - **GIVEN** a task whose `metadata.completeVia` names an app but no action
 - **WHEN** its party completes it through the portal seam
 - **THEN** the completion proceeds as for any portal task
-- @e2e exclude covered by PortalTaskServiceTest::testOnlyAWholeCompleteViaCounts

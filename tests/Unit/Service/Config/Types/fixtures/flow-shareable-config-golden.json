@@ -80,6 +80,7 @@
                     ],
                     "edges": [],
                     "annotations": [],
+                    "pins": [],
                     "limits": {
                         "maxRuns": 2
                     },
@@ -127,6 +128,7 @@
                     "nodes": [],
                     "edges": [],
                     "annotations": [],
+                    "pins": [],
                     "limits": [],
                     "retentionDays": null,
                     "auditEnabled": null,

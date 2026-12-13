@@ -729,6 +729,31 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame('o-uuid', $stub->deleteCalled['objectId']);
 	}//end testProvidersReceiveTheResolvedUuidNotTheRouteId()
 
+	/**
+	 * Every verb hands its provider the route's register and schema, the resolved uuid
+	 * and the route's linked-thing id.
+	 */
+	public function testEveryVerbHandsTheProviderTheRouteAddress(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['role' => 'x']));
+
+		$controller->index('reg', 'sch', 'my-slug', 'stub');
+		$controller->show('reg', 'sch', 'my-slug', 'stub', 'e1');
+		$controller->create('reg', 'sch', 'my-slug', 'stub');
+		$controller->update('reg', 'sch', 'my-slug', 'stub', 'e2');
+		$controller->destroy('reg', 'sch', 'my-slug', 'stub', 'e3');
+
+		foreach ([$stub->listCalled, $stub->getCalled, $stub->createCalled, $stub->updateCalled, $stub->deleteCalled] as $call) {
+			$this->assertSame(['reg', 'sch', 'o-uuid'], [$call['register'], $call['schema'], $call['objectId']]);
+		}
+
+		$this->assertSame('e1', $stub->getCalled['entityId']);
+		$this->assertSame('e2', $stub->updateCalled['entityId']);
+		$this->assertSame('e3', $stub->deleteCalled['entityId']);
+	}//end testEveryVerbHandsTheProviderTheRouteAddress()
+
 	public function testALinkOfAnotherObjectAnswers404Not500(): void {
 		$contacts = $this->createMock(\OCA\OpenRegister\Service\ContactService::class);
 		$contacts->expects($this->once())

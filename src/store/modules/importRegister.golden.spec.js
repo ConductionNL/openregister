@@ -59,7 +59,7 @@ async function runCase(c) {
 	console.error.mockClear()
 	const record = {}
 	try {
-		const result = await store.importRegister(c.file, c.callback)
+		const result = await store.importRegister(c.file, c.callback, c.options)
 		record.result = {
 			keys: Object.keys(result),
 			responseStatus: result.response.status,
@@ -161,5 +161,28 @@ describe('registerStore.importRegister (golden)', () => {
 			records[name] = await runCase(c)
 		}
 		expect(records).toMatchSnapshot()
+	})
+
+	it('sends the flags the dialog set, and only those', async () => {
+		const record = await runCase({
+			file: CSV,
+			registerId: 5,
+			schema: { id: 9 },
+			answer: 'ok',
+			options: { includeObjects: true, validation: true, events: false, rbac: true },
+		})
+		expect(record.fetch[0].body).toEqual([
+			['file', 'Data.CSV'],
+			['schema', '9'],
+			['includeObjects', 'true'],
+			['validation', 'true'],
+			['events', 'false'],
+		])
+
+		const without = await runCase({ file: CSV, registerId: 5, schema: { id: 9 }, answer: 'ok' })
+		expect(without.fetch[0].body).toEqual([
+			['file', 'Data.CSV'],
+			['schema', '9'],
+		])
 	})
 })

@@ -83,19 +83,30 @@ export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
 	const values = {}
 	const dropped = []
-	for (const [field, value] of Object.entries(template?.values || {})) {
-		if (RECORD_KEYS.includes(field)) continue
-		if (!Object.hasOwn(properties, field)) {
-			dropped.push({ field, reason: 'missing' })
-			continue
+	const entries = Object.entries(template?.values || {}).filter(([field]) => !RECORD_KEYS.includes(field))
+	for (const [field, value] of entries) {
+		const reason = dropReason([field, value], properties)
+		if (reason) {
+			dropped.push({ field, reason })
+		} else {
+			values[field] = value
 		}
-		if (!fitsProperty(value, properties[field])) {
-			dropped.push({ field, reason: 'type' })
-			continue
-		}
-		values[field] = value
 	}
 	return { values, dropped }
+}
+
+/**
+ * Why a template value no longer applies to a schema: its property is gone
+ * (`missing`) or no longer takes its type (`type`). Empty when it applies.
+ *
+ * @param {Array} entry The template's `[field, value]`.
+ * @param {object} properties The schema's properties.
+ * @return {''|'missing'|'type'} The reason, or ''.
+ */
+function dropReason(entry, properties) {
+	const [field, value] = entry
+	if (!Object.hasOwn(properties, field)) return 'missing'
+	return fitsProperty(value, properties[field]) ? '' : 'type'
 }
 
 /** Property formats whose value belongs to one record: its identity and its dates. */
@@ -117,9 +128,29 @@ const RELATION_FORMATS = ['uri', 'url', 'relation', 'objectId']
 export function belongsToOneRecord(field, property) {
 	if (['id', 'uuid', 'identifier'].includes(field)) return true
 	if (!property || typeof property !== 'object') return false
+	return pointsElsewhere(property) || ONE_RECORD_FORMATS.includes(property.format)
+}
+
+/**
+ * Whether a property points at another record or holds files: a reference,
+ * an inverse relation, a file, or a relation format.
+ *
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function pointsElsewhere(property) {
 	if (property.$ref || property.items?.$ref || property.inversedBy) return true
-	if (property.type === 'file' || property.items?.type === 'file') return true
-	return ONE_RECORD_FORMATS.includes(property.format) || RELATION_FORMATS.includes(property.format)
+	return holdsFiles(property) || RELATION_FORMATS.includes(property.format)
+}
+
+/**
+ * Whether a property holds a file or a list of files.
+ *
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function holdsFiles(property) {
+	return property.type === 'file' || property.items?.type === 'file'
 }
 
 /**
@@ -130,7 +161,7 @@ export function belongsToOneRecord(field, property) {
  * @return {boolean}
  */
 function hasValue(value) {
-	if (value === null || value === undefined || value === '') return false
+	if ([null, undefined, ''].includes(value)) return false
 	if (Array.isArray(value)) return value.length > 0
 	if (typeof value === 'object') return Object.keys(value).length > 0
 	return true
@@ -189,10 +220,19 @@ export function templateValues(record, fields) {
  * @return {{isPublic: boolean, sharedWith: Array<{group: string, mode: string}>}}
  */
 export function templateSharing(visibility, group = '') {
-	const name = String(group || '').trim()
 	if (visibility === 'public') return { isPublic: true, sharedWith: [] }
-	if (visibility === 'group' && name !== '') return { isPublic: false, sharedWith: [{ group: name, mode: 'read' }] }
-	return { isPublic: false, sharedWith: [] }
+	return { isPublic: false, sharedWith: visibility === 'group' ? groupShare(group) : [] }
+}
+
+/**
+ * The share with one group to use a template; none without a group name.
+ *
+ * @param {string} group The group id.
+ * @return {Array<{group: string, mode: string}>}
+ */
+function groupShare(group) {
+	const name = String(group || '').trim()
+	return name === '' ? [] : [{ group: name, mode: 'read' }]
 }
 
 /**

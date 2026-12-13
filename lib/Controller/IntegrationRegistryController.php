@@ -66,6 +66,9 @@ class IntegrationRegistryController extends Controller {
 	 * @return JSONResponse `{rows: [...]}` with 200, or `{message}` with 500 when the registry fails.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function index(): JSONResponse {
 		try {

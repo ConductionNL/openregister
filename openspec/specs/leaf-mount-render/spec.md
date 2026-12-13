@@ -112,7 +112,6 @@ leaf's JavaScript bundle.
 - **GIVEN** a leaf whose server descriptor declares render mode mount but whose JS registration under the same id declares render mode component
 - **WHEN** the parity check runs
 - **THEN** the mismatch is reported as a parity violation
-- @e2e exclude {a parity check between the server descriptor and the JS registration, run as a gate, not a screen; PHPUnit LeafRenderModeParityTest::testServerMountAgainstJsComponentIsFlagged and ::testOneSidedAndNonRenderLeavesAreSkipped}
 
 ### Requirement: The SFC render path MUST remain the default for same-major and built-in leaves
 
@@ -137,4 +136,3 @@ complete when it supplies a mount and an unmount function.
 - **WHEN** the parity check runs
 - **THEN** the descriptor passes parity because it declares a complete render pair for its render mode
 
-@e2e exclude cross-Vue-major mount rendering is a build-and-runtime library concern — covered by nextcloud-vue unit tests, the parity gate, and live host-page verification

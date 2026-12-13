@@ -20,9 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget;
 use OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation;
@@ -36,8 +36,8 @@ use RuntimeException;
  * failing invocation and a failing audit write.
  *
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest

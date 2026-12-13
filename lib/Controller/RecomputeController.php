@@ -83,6 +83,11 @@ class RecomputeController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: a filter selection is read through MagicSearchHandler with RBAC + multitenancy on (the caller's
+	 *   scope), and CalculationRematerialiser::mayUpdate writes a row only when the caller holds its update right
+	 *   (ObjectUpdateRights::mayUpdateObject), counting it failed/forbidden otherwise. An id the caller names but cannot read
+	 *   also answers forbidden, which only confirms an id the caller already holds; values are never returned.
 	 */
 	public function recompute(string $register, string $schema): JSONResponse {
 		$user = $this->userSession->getUser();

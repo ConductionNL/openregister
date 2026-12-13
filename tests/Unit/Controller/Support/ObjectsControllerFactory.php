@@ -94,11 +94,13 @@ final class ObjectsControllerFactory {
 					schemaMapper: $schemaMapper,
 					auditTrailMapper: $auditTrailMapper,
 				),
-				transfer: new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
-					exportService: $exportService,
-					importService: $importService,
-					eventDispatcher: $eventDispatcher,
-					upsertOnKeyHandler: $upsertOnKeyHandler,
+				transfer: \OCA\OpenRegister\Controller\Support\LazyObjectTransfer::holding(
+					new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
+						exportService: $exportService,
+						importService: $importService,
+						eventDispatcher: $eventDispatcher,
+						upsertOnKeyHandler: $upsertOnKeyHandler,
+					)
 				),
 				governance: new \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices(
 					windowService: $windowService,

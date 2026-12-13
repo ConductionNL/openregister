@@ -541,7 +541,7 @@ class LlmSettingsControllerTest extends TestCase {
 	}
 
 	public function testGetVectorStatsRouteIsRegistered(): void {
-		$routes = require __DIR__ . '/../../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../../appinfo/routes.php');
 		$matches = array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => $route['url'] === '/api/vectors/stats'

@@ -95,6 +95,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/object-lifecycle/spec.md
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperAppendRelationEventTest extends TestCase {
 

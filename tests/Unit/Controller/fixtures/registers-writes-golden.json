@@ -1069,6 +1069,57 @@
             "title": "Saved"
         }
     },
+    "update held for a second administrator": {
+        "calls": [
+            [
+                "getParams"
+            ],
+            [
+                "find",
+                7
+            ],
+            [
+                "container",
+                "OCP\\IGroupManager"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "isAdmin",
+                "root"
+            ],
+            [
+                "container",
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
+            ],
+            [
+                "hold",
+                7,
+                {
+                    "authorization": {
+                        "manage": [
+                            "editors",
+                            "owners"
+                        ]
+                    }
+                },
+                "root"
+            ]
+        ],
+        "status": 202,
+        "data": {
+            "held": true,
+            "reason": "grant_held",
+            "message": "This grant reaches 60% of the register, above the 50% threshold. It waits for a second administrator; nothing of this update was saved.",
+            "heldGrant": {
+                "share": 60,
+                "threshold": 50,
+                "grant": "owners"
+            }
+        }
+    },
     "update null authorization": {
         "calls": [
             [

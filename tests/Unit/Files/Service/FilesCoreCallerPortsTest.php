@@ -52,6 +52,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 final class FilesCoreCallerPortsTest extends TestCase {
 

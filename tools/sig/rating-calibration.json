@@ -1,0 +1,21 @@
+{
+ "note": "A one-point calibration of tools/sig/check_sig_maintainability.py against the external maintainability scan. For each property: the rating the scan published for one snapshot (reference) and our raw estimate of the same snapshot (raw); tools/sig/calibrate_rating.py adds reference - raw to a new raw estimate. One snapshot cannot show whether the gap is constant, so the calibrated value is an indication, not a measurement.",
+ "reference": {
+  "source": "the external maintainability scan",
+  "snapshot": "c14c238",
+  "measured": "2026-11-12",
+  "recorded": "2026-12-11",
+  "raw_measured_with": "tools/sig/check_sig_maintainability.py report (lizard 1.24.3, no jscpd), run on 2026-12-11; the functional view with SIG_COMPONENTS_YAML=sigrid.components.yaml of that snapshot"
+ },
+ "properties": {
+  "duplication": {"reference": 5.4, "raw": 4.98},
+  "unit_size": {"reference": 4.4, "raw": 5.05},
+  "unit_complexity": {"reference": 4.9, "raw": 5.27},
+  "unit_interfacing": {"reference": 4.5, "raw": 4.98},
+  "module_coupling": {"reference": 4.4, "raw": 5.03},
+  "component_entanglement": {"reference": 1.4, "raw": 4.17, "view": "the components sigrid.yaml declares (folders)"},
+  "component_entanglement_functional": {"reference": 1.1, "raw": 2.25, "view": "the functional areas of sigrid.components.yaml"},
+  "maintainability_p1": {"reference": 4.2, "raw": 4.58},
+  "maintainability_p-1": {"reference": 4.2, "raw": 4.5}
+ }
+}

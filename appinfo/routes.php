@@ -1,7 +1,9 @@
 <?php
 
-// Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases([
+// Every unversioned API route is also served under /api/v1/, by the same route
+// (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that list
+// paths use ApiPathAliases::expanded() on this declaration.
+return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
     'resources' => [
         'Registers' => ['url' => 'api/registers'],
         'Schemas' => ['url' => 'api/schemas'],
@@ -498,10 +500,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'store#publish', 'url' => '/api/store/publish', 'verb' => 'POST'],
         ['name' => 'Settings\CacheSettings#clearAppStoreCache', 'url' => '/api/settings/cache/appstore', 'verb' => 'DELETE'],
 
-        // Security management - Rate limiting and IP blocking.
-        ['name' => 'Settings\SecuritySettings#clearIpRateLimits', 'url' => '/api/settings/security/unblock-ip', 'verb' => 'POST'],
-        ['name' => 'Settings\SecuritySettings#clearUserRateLimits', 'url' => '/api/settings/security/unblock-user', 'verb' => 'POST'],
-        ['name' => 'Settings\SecuritySettings#clearAllRateLimits', 'url' => '/api/settings/security/unblock', 'verb' => 'POST'],
         // Instance hardening - the controls an administrator switches and sees.
         // Administrator-only on purpose: the report names the security posture of
         // one gemeente's installation, and a caller that may read it may read what
@@ -994,6 +992,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        // The author's pinned step output on the draft, which the dry run walks with (flow-pins REQ-PIN-003): the `flow.update` right.
+        ['name' => 'flowPin#update', 'url' => '/api/flows/{id}/pins', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         // BPMN 2.0 interchange. Export is read-guarded and import is
         // flow.create-guarded, both inside the controller; the auth posture is
         // declared there with #[NoAdminRequired] and no CSRF exemption, because

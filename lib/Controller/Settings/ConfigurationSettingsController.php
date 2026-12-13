@@ -95,6 +95,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated RBAC settings
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateRbacSettings(): JSONResponse {
 		try {
@@ -130,6 +133,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated organisation settings
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateOrganisationSettings(): JSONResponse {
 		try {
@@ -165,6 +171,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated multitenancy settings
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateMultitenancySettings(): JSONResponse {
 		try {
@@ -200,6 +209,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated object settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateObjectSettings(): JSONResponse {
 		try {
@@ -272,6 +284,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with patched object settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patchObjectSettings(): JSONResponse {
 		return $this->updateObjectSettings();
@@ -301,6 +316,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated retention settings
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateRetentionSettings(): JSONResponse {
 		try {
@@ -336,6 +354,9 @@ class ConfigurationSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated archival settings
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateArchivalSettings(): JSONResponse {
 		try {

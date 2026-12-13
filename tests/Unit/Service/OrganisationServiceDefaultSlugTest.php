@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -93,15 +95,19 @@ class OrganisationServiceDefaultSlugTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn('existing-default');
 
 		$this->service = new OrganisationService(
-			$this->mapper,
-			$this->userSession,
-			$this->createMock(ISession::class),
-			$this->createMock(IConfig::class),
-			$appConfig,
-			$this->groupManager,
-			$this->createMock(IUserManager::class),
-			$this->createMock(LoggerInterface::class),
-			null
+			organisationMapper: $this->mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->createMock(ISession::class),
+				groupManager: $this->groupManager,
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $appConfig,
+				logger: $this->createMock(LoggerInterface::class),
+				settingsService: null
+			)
 		);
 	}//end setUp()
 

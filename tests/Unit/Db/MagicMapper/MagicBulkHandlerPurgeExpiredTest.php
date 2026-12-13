@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
@@ -112,5 +113,28 @@ class MagicBulkHandlerPurgeExpiredTest extends TestCase
         $this->assertTrue($this->logged('isNull(_retention)'));
         $this->assertFalse($this->logged('isNull(_archived)'));
         $this->assertFalse($this->logged('isNull(_frozen)'));
+    }
+    public function testPostgresReadsTheColumnsFromTheCatalogueWithThePrefixedName(): void
+    {
+        $this->queryLog = [];
+        $rows = [['column_name' => '_expires'], ['column_name' => '_frozen'], false];
+        $statement = $this->createMock(IPreparedStatement::class);
+        $statement->method('fetch')->willReturnCallback(static function () use (&$rows): mixed {
+            return array_shift($rows);
+        });
+        $statement->expects($this->once())->method('execute')->with(['oc_openregister_table_4_9']);
+        $db = $this->createMock(IDBConnection::class);
+        $db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+        $db->expects($this->once())->method('prepare')
+            ->with($this->logicalAnd($this->stringContains('FROM information_schema.columns'), $this->stringContains("table_schema = 'public'")))
+            ->willReturn($statement);
+        $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
+
+        $purged = $this->handler($db, $this->createStub(LoggerInterface::class), null)
+            ->purgeExpiredRows($this->table(), 'openregister_table_4_9');
+
+        $this->assertSame(1, $purged);
+        $this->assertTrue($this->logged('isNull(_frozen)'));
+        $this->assertFalse($this->logged('isNull(_locked)'));
     }
 }

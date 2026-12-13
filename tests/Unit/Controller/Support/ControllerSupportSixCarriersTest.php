@@ -17,9 +17,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use Error;
 use OCA\OpenRegister\Controller\Support\CopyRun;
 use OCA\OpenRegister\Controller\Support\DerivedLineage;
+use OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices;
+use OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Controller\Support\ObjectCreate;
 use OCA\OpenRegister\Controller\Support\ObjectCreateControls;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Controller\Support\RecordImportTargets;
 use OCA\OpenRegister\Controller\Support\TaskCompletionCommand;
@@ -46,8 +51,13 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\Support\CopyRun
  * @covers \OCA\OpenRegister\Controller\Support\DerivedLineage
+ * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
+ * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
  * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
  * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices
+ * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers
+ * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing
+ * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing
  * @covers \OCA\OpenRegister\Controller\Support\RecordImportTargets
  * @covers \OCA\OpenRegister\Controller\Support\TaskCompletionCommand
  * @uses \OCA\OpenRegister\Controller\Support\ObjectCreate
@@ -116,20 +126,25 @@ final class ControllerSupportSixCarriersTest extends TestCase {
 		$trail     = $this->createMock(AuditEntryWriterInterface::class);
 		$logger    = $this->createMock(LoggerInterface::class);
 
-		$services = new MachineCredentialsServices($accounts, $passwords, $grants, $validator, $catalogue, $groups, $users, $trail, $logger);
+		$services = new MachineCredentialsServices(
+			$accounts,
+			$passwords,
+			new MachineCredentialGrantServices($grants, $validator, $catalogue),
+			new MachineCredentialPlatformServices($groups, $users, $trail, $logger)
+		);
 
 		$this->assertSame(
 			[$accounts, $passwords, $grants, $validator, $catalogue, $groups, $users, $trail, $logger],
 			[
 				$services->accounts,
 				$services->passwords,
-				$services->grants,
-				$services->validator,
-				$services->catalogue,
-				$services->groups,
-				$services->users,
-				$services->trail,
-				$services->logger,
+				$services->grants->store,
+				$services->grants->validator,
+				$services->grants->catalogue,
+				$services->platform->groups,
+				$services->platform->users,
+				$services->platform->trail,
+				$services->platform->logger,
 			]
 		);
 	}
@@ -147,13 +162,22 @@ final class ControllerSupportSixCarriersTest extends TestCase {
 		$catalogue = $this->createMock(PermissionCatalogueInterface::class);
 		$schemas   = $this->createMock(SchemaMapperInterface::class);
 
-		$services = new PersonalTokenGrantsServices($store, $binder, $source, $validator, $catalogue, schemas: $schemas);
+		$services = new PersonalTokenGrantsServices(
+			$store,
+			new PersonalTokenGrantCallers($binder, $source),
+			new PersonalTokenGrantIssuing($validator, $catalogue),
+			new PersonalTokenGrantPreviewing(schemas: $schemas)
+		);
 
-		$this->assertSame([$store, $binder, $source, $validator, $catalogue], [$services->store, $services->binder, $services->source, $services->validator, $services->catalogue]);
-		$this->assertNull($services->tokenProvider);
-		$this->assertNull($services->gate);
-		$this->assertSame($schemas, $services->schemas);
-		$this->assertNull($services->preview);
+		$this->assertSame(
+			[$store, $binder, $source, $validator, $catalogue],
+			[$services->store, $services->callers->binder, $services->callers->source, $services->issuing->validator, $services->issuing->catalogue]
+		);
+		$this->assertNull($services->callers->tokenProvider);
+		$this->assertNull($services->previewing->gate);
+		$this->assertSame($schemas, $services->previewing->schemas);
+		$this->assertNull($services->previewing->preview);
+		$this->assertNull((new PersonalTokenGrantsServices($store, $services->callers, $services->issuing))->previewing->schemas);
 	}
 
 	/**

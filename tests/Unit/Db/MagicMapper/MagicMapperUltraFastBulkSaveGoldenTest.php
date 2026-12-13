@@ -83,6 +83,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperUltraFastBulkSaveGoldenTest extends TestCase {
 

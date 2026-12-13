@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -51,6 +52,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Service\Query\ReferencedField
  */
 class MagicSearchHandlerReferenceFilterTest extends TestCase {
 
@@ -211,9 +213,7 @@ class MagicSearchHandlerReferenceFilterTest extends TestCase {
 		$this->related->expects($this->once())->method('joinReferenceForFacet')
 			->with(
 				$this->callback(static fn (RelatedRowFilterTarget $target): bool => $target->register->getId() === 1),
-				$schema,
-				'aanvrager',
-				'woonplaats'
+				new ReferencedField(schema: $schema, property: 'aanvrager', field: 'woonplaats')
 			)
 			->willReturn('rf0."woonplaats"');
 

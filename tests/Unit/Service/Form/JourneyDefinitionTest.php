@@ -180,4 +180,36 @@ class JourneyDefinitionTest extends TestCase {
 
 		$this->assertSame(['item.naam'], $journey->fieldsOf(stepId: 'one'));
 	}//end testTheItemPrefixOnlyMattersOnARepeatedWrite()
+
+	/**
+	 * A field's declaration is the first in scope that names it; empty ids, `key` names,
+	 * non-map `when`s and an undeclared step read as absent.
+	 *
+	 * @return void
+	 */
+	public function testFieldDeclarationsEmptyIdsAndNonMapConditions(): void {
+		$journey = new JourneyDefinition(id: 'j', body: [
+			'steps' => [
+				['id' => '', 'type' => 'form', 'fields' => ['ghost']],
+				['id' => 'one', 'type' => 'form', 'fields' => [['key' => 'producten', 'type' => 'list'], ['field' => ''], 7], 'next' => [
+					['when' => 'always', 'step' => 'three'],
+					['when' => ['field' => 'x', 'value' => 'y'], 'step' => 'three'],
+				]],
+				['id' => 'two', 'type' => 'form', 'fields' => ['producten', 'late']],
+				['id' => 'three', 'type' => 'review'],
+			],
+		]);
+
+		$this->assertSame(['one', 'two', 'three'], $journey->stepIds());
+		$this->assertSame(['key' => 'producten', 'type' => 'list'], $journey->fieldDeclarationInScope(stepId: 'two', name: 'producten'));
+		$this->assertSame('late', $journey->fieldDeclarationInScope(stepId: 'two', name: 'late'));
+		$this->assertNull($journey->fieldDeclarationInScope(stepId: 'one', name: 'late'));
+		$this->assertNull($journey->fieldDeclarationInScope(stepId: 'one', name: ''));
+		$this->assertNull($journey->fieldDeclarationInScope(stepId: 'nope', name: 'producten'));
+		$this->assertSame(['producten'], $journey->fieldsOf(stepId: 'one'));
+		$this->assertSame('two', $journey->nextAfter(stepId: 'one', answers: ['x' => 'z'], conditions: new LocalConditionEvaluator()));
+		$this->assertSame('three', $journey->nextAfter(stepId: 'one', answers: ['x' => 'y'], conditions: new LocalConditionEvaluator()));
+		$this->assertNull($journey->nextAfter(stepId: 'three', answers: [], conditions: new LocalConditionEvaluator()));
+		$this->assertNull($journey->nextAfter(stepId: 'nope', answers: [], conditions: new LocalConditionEvaluator()));
+	}//end testFieldDeclarationsEmptyIdsAndNonMapConditions()
 }//end class

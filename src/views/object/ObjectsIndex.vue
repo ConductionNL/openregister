@@ -122,6 +122,32 @@ async function openLinkedObject(params) {
 	objectStore.setObjectItem(await response.json())
 }
 
+/**
+ * Whether the route params name one object: a register, a schema and an id.
+ *
+ * @param {object} params The route params
+ * @return {boolean} True for a deep link
+ */
+function isDeepLink(params) {
+	return Boolean(params.register && params.schema && params.id)
+}
+
+/**
+ * Prime the list filters, then load the list context and the linked object.
+ * The record needs only the route: it is read beside the list context
+ * (register, schema, then the list), not after it.
+ *
+ * @param {{register: string, schema: string, id: string}} params The route params
+ * @return {Promise<void>}
+ */
+async function openDeepLink(params) {
+	primeListFilters(params.register, params.schema)
+	await Promise.all([
+		loadListContext(params.register, params.schema),
+		openLinkedObject(params),
+	])
+}
+
 export default {
 	name: 'ObjectsIndex',
 	components: {
@@ -179,18 +205,11 @@ export default {
 		// schemas ⇒ objects nav chain.
 		async loadFromRoute() {
 			const params = this.$route.params || {}
-			const { register, schema, id } = params
-			if (!register || !schema || !id) {
+			if (!isDeepLink(params)) {
 				return
 			}
 			try {
-				primeListFilters(register, schema)
-				// The record needs only the route: read it beside the list
-				// context (register, schema, then the list), not after it.
-				await Promise.all([
-					loadListContext(register, schema),
-					openLinkedObject(params),
-				])
+				await openDeepLink(params)
 			} catch (e) {
 				console.error('[ObjectsIndex] deep-link fetch failed', e)
 			}

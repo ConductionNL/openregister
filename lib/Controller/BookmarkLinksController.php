@@ -93,6 +93,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -130,6 +133,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); BookmarkLinkService::ownedBookmark refuses a bookmark whose user id is not the caller's.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->linkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -181,6 +187,9 @@ class BookmarkLinksController extends Controller {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the new bookmark is created as the session user.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
 		return $this->createNewFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -266,6 +275,9 @@ class BookmarkLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $bookmarkId): JSONResponse {
 		return $this->destroyFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id), bookmarkId: $bookmarkId);

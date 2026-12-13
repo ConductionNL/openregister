@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 use DateTime;
 use OCA\OpenRegister\Db\AnalyticsSeries;
 use OCA\OpenRegister\Db\AnalyticsSeriesMapper;
@@ -49,7 +49,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\AnalyticsSeries
  * @uses   \OCA\OpenRegister\Service\Integration\IntegrationRegistry
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ActivityEntriesOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions
  * @uses \OCA\OpenRegister\Service\ActivityFilter
  * @uses \OCA\OpenRegister\Service\AnalyticsSeriesDraft
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime

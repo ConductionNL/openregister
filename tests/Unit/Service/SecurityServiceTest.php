@@ -64,34 +64,6 @@ class SecurityServiceTest extends TestCase {
 		return new SecurityService($cacheFactory, $this->logger, $this->policy($stored));
 	}
 
-	// ── clearIpRateLimits ──
-
-	public function testClearIpRateLimitsRemovesIpKeys(): void {
-		$removedKeys = [];
-		$this->cache->method('remove')->willReturnCallback(function ($key) use (&$removedKeys) {
-			$removedKeys[] = $key;
-			return true;
-		});
-
-		$this->service->clearIpRateLimits('1.2.3.4');
-
-		$this->assertCount(2, $removedKeys);
-	}
-
-	// ── clearUserRateLimits ──
-
-	public function testClearUserRateLimitsRemovesUserKeys(): void {
-		$removedKeys = [];
-		$this->cache->method('remove')->willReturnCallback(function ($key) use (&$removedKeys) {
-			$removedKeys[] = $key;
-			return true;
-		});
-
-		$this->service->clearUserRateLimits('user1');
-
-		$this->assertCount(2, $removedKeys);
-	}
-
 	// ── getTrustedClientIpAddress (issue #1834 item 3) ──
 
 	public function testGetTrustedClientIpAddressUsesPlatformRemoteAddress(): void {

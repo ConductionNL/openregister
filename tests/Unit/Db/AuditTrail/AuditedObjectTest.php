@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +35,7 @@ use ReflectionMethod;
 /**
  * AuditedObject.
  *
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper::stampTarget
  * @uses \OCA\OpenRegister\Db\AuditTrail
  */

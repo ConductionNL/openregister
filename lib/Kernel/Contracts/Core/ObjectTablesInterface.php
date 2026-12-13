@@ -40,6 +40,18 @@ interface ObjectTablesInterface {
 	public const TABLE_PREFIX = 'openregister_table_';
 
 	/**
+	 * Create the indexes a register/schema table is missing; an index that exists is left alone.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool Whether the table exists (and so was indexed).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function createMissingIndexes(Register $register, Schema $schema): bool;
+
+	/**
 	 * Create or update the table of a register/schema pair.
 	 *
 	 * @param Register $register The register.

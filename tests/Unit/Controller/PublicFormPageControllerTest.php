@@ -159,7 +159,7 @@ class PublicFormPageControllerTest extends TestCase {
 	 */
 	public function testThePageIsRoutedWithItsTemplateAndScript(): void {
 		$root = dirname(__DIR__, 3);
-		$routes = require $root . '/appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require $root . '/appinfo/routes.php');
 		$found = array_values(array_filter($routes['routes'], static fn (array $route): bool => $route['name'] === 'publicFormPage#show'));
 
 		$this->assertSame([['name' => 'publicFormPage#show', 'url' => '/forms/{formId}', 'verb' => 'GET']], $found);

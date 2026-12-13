@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Service\AuthorizationChange;
 
 /**
- * Logs what an update changed in a register's authorization and roles.
+ * What an update changed in a register's authorization and roles.
  *
- * Built before the update is applied: it keeps the values the register held.
+ * Built before the update is applied: it keeps the values the register held. The caller hands each
+ * change to RegisterAccessChangeLogInterface, so this plain value names no service.
  *
  * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
  */
@@ -65,63 +66,46 @@ final class RegisterAccessAudit {
 	}//end __construct()
 
 	/**
-	 * Log the changes the update asked for.
+	 * The authorization change the update asked for, or null when it did not write the authorization.
 	 *
-	 * @param RegisterAccessChangeLogInterface $service The audit service.
-	 * @param Register                  $after   The register as saved.
+	 * @param Register $after The register as saved.
 	 *
-	 * @return void
+	 * @return AuthorizationChange|null The change, for RegisterAccessChangeLogInterface::recordRegisterChange().
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
-	public function log(RegisterAccessChangeLogInterface $service, Register $after): void {
-		$this->logAuthorization(service: $service, after: $after);
-		$this->logRoles(service: $service, after: $after);
-	}//end log()
-
-	/**
-	 * Log the authorization change, when the update asked for one.
-	 *
-	 * @param RegisterAccessChangeLogInterface $service The audit service.
-	 * @param Register                  $after   The register as saved.
-	 *
-	 * @return void
-	 */
-	private function logAuthorization(RegisterAccessChangeLogInterface $service, Register $after): void {
+	public function authorizationChange(Register $after): ?AuthorizationChange {
 		if (isset($this->update->data['authorization']) === false) {
-			return;
+			return null;
 		}
 
-		$service->recordRegisterChange(
-			change: new AuthorizationChange(
-				entityId: $this->update->id,
-				entityTitle: $after->getTitle() ?? '',
-				before: $this->authorization,
-				after: $after->getAuthorization()
-			)
+		return new AuthorizationChange(
+			entityId: $this->update->id,
+			entityTitle: $after->getTitle() ?? '',
+			before: $this->authorization,
+			after: $after->getAuthorization()
 		);
-	}//end logAuthorization()
+	}//end authorizationChange()
 
 	/**
-	 * Log the role change, when the update asked for one.
+	 * The role change the update asked for, or null when it did not write the roles.
 	 *
-	 * @param RegisterAccessChangeLogInterface $service The audit service.
-	 * @param Register                  $after   The register as saved.
+	 * @param Register $after The register as saved.
 	 *
-	 * @return void
+	 * @return AuthorizationChange|null The change, for RegisterAccessChangeLogInterface::recordRoleChange().
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
-	private function logRoles(RegisterAccessChangeLogInterface $service, Register $after): void {
+	public function roleChange(Register $after): ?AuthorizationChange {
 		if (isset($this->update->data['configuration']['roles']) === false) {
-			return;
+			return null;
 		}
 
-		$service->recordRoleChange(
-			change: new AuthorizationChange(
-				entityId: $this->update->id,
-				entityTitle: $after->getTitle() ?? '',
-				before: $this->roles,
-				after: ($after->getConfiguration()['roles'] ?? null)
-			)
+		return new AuthorizationChange(
+			entityId: $this->update->id,
+			entityTitle: $after->getTitle() ?? '',
+			before: $this->roles,
+			after: ($after->getConfiguration()['roles'] ?? null)
 		);
-	}//end logRoles()
+	}//end roleChange()
 }//end class

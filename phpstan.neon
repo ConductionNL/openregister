@@ -94,6 +94,18 @@ parameters:
         -
             message: '#OC\\AppFramework\\Middleware\\Security\\Exceptions\\SecurityException#'
             path: lib/Service/AuthorizationService.php
+        # LeanBoot is the bootstrap of the lean objects entry point (ADR-015 step
+        # 2): it runs the parts of `OC::init()` a stateless consumer read needs,
+        # so it works on Nextcloud's server-internal classes (`OC`, `OC\Server`,
+        # `OC\Config`, `OC\SystemConfig`, `OC\Log\ErrorHandler`, the bootstrap
+        # Coordinator, the database user and group backends, `OC_User`,
+        # `OC_Util`). None is in nextcloud/ocp; all are in every Nextcloud the
+        # app supports, and LeanBoot::preflight() refuses an unknown major. It
+        # reaches OC's non-public static members from closures bound to OC's
+        # scope, which the analyser reads as LeanBoot's own (`static::`).
+        -
+            message: '#(unknown class OC(_User|_Util)?\.|class OC\\[A-Za-z\\]+ not found|Class OC\\[A-Za-z\\]+ not found|invalid (return )?type OC\\|undefined static (method|property) (static\()?OCA\\OpenRegister\\Middleware\\Support\\LeanBoot)#'
+            path: lib/Middleware/Support/LeanBoot.php
         # FilesSidebarListener guards on an OPTIONAL app's event class.
         #
         # The listener is registered for 'OCA\Files\Event\LoadAdditionalScriptsEvent'

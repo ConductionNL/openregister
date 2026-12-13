@@ -70,6 +70,9 @@ class HardeningBarController extends Controller {
 	 * @return JSONResponse The bars, by account.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function index(): JSONResponse {
 		return new JSONResponse(data: ['bars' => (object) $this->bars->all()]);
@@ -83,6 +86,9 @@ class HardeningBarController extends Controller {
 	 * @return JSONResponse The bar, or the refusal.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bar(string $userId): JSONResponse {
 		try {
@@ -113,6 +119,9 @@ class HardeningBarController extends Controller {
 	 * @return JSONResponse 200 when lifted, 404 when the account was not barred.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function lift(string $userId): JSONResponse {
 		try {

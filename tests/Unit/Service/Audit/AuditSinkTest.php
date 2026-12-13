@@ -31,6 +31,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditSink;
 use OCA\OpenRegister\Service\Audit\AuditSinkStatus;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -50,6 +51,7 @@ final class AuditSinkTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$files = glob($this->dir . '/*');
 		if (is_array($files) === false) {
 			$files = [];
@@ -216,6 +218,35 @@ final class AuditSinkTest extends TestCase {
 		self::assertSame(3, $read['unshipped']);
 		self::assertNotNull($read['lastFailureAt']);
 	}//end testABrokenSinkIsLoudOnceAndCountsTheRest()
+
+	public function testAShortWriteIsToldApartFromAFailedOne(): void {
+		// A disk that fills mid-line: file_put_contents answers a byte count
+		// below the line's length. Half a record is on disk, so the remedy is
+		// to truncate, and the gap entry has to say so in those words.
+		$path = $this->dir . '/audit.jsonl';
+		FunctionShadow::override('file_put_contents', static fn (array $args, callable $real): int => 7);
+
+		[$sink, $status] = $this->sink(
+			[
+				AuditSink::CONFIG_PATH => $path,
+				AuditSink::CONFIG_ATTEMPTS => 1,
+				AuditSink::CONFIG_RETRY_DELAY => 0,
+			]
+		);
+
+		$gaps = [];
+		$sink->setFailureRecorder(
+			static function (AuditTrail $entry, string $error) use (&$gaps): void {
+				$gaps[] = $error;
+			}
+		);
+
+		self::assertFalse($sink->ship($this->entry('one')));
+		self::assertCount(1, $gaps);
+		self::assertMatchesRegularExpression('/^short write to ' . preg_quote($path, '/') . ': 7 of \d+ bytes$/', $gaps[0]);
+		self::assertStringNotContainsString(' 7 of 7 ', $gaps[0]);
+		self::assertFalse($status->read()['healthy']);
+	}//end testAShortWriteIsToldApartFromAFailedOne()
 
 	public function testASuccessDoesNotQuietlyHealAnUnacknowledgedGap(): void {
 		$path = $this->dir . '/audit.jsonl';

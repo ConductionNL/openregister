@@ -185,6 +185,25 @@ final class RootScopeTest extends TestCase {
 		}
 	}
 
+	public function testThePageAndItsCountReadTheHiddenParentsOnce(): void {
+		$handler = $this->handler();
+
+		[$first] = $this->rootPage($handler, ['_roots' => true, '_rbac' => false, '_limit' => 20], self::schema());
+		[$again] = $this->rootPage($handler, ['_roots' => true, '_rbac' => false], self::schema());
+
+		$this->assertSame($first, $again);
+		$this->assertCount(2, $this->asked);
+	}
+
+	public function testAnotherAccessContextReadsTheHiddenParentsAgain(): void {
+		$handler = $this->handler();
+
+		$this->rootPage($handler, ['_roots' => true, '_rbac' => false], self::schema());
+		$this->rootPage($handler, ['_roots' => true, '_rbac' => true], self::schema());
+
+		$this->assertCount(4, $this->asked);
+	}
+
 	public function testWithoutHiddenParentsOnlyTheRootsRemain(): void {
 		$handler = $this->handler();
 		$this->raw->executeStatement("DELETE FROM t WHERE _uuid IN ('b-1', 'ghost-1')");
@@ -194,6 +213,18 @@ final class RootScopeTest extends TestCase {
 		$this->assertSame([], $hidden);
 		$this->assertSame(['root-a'], $uuids);
 		$this->assertCount(2, $this->asked);
+	}
+
+	public function testWithoutAnyParentTheParentsAreNotLookedUp(): void {
+		$handler = $this->handler();
+		$this->raw->executeStatement('DELETE FROM t WHERE parent_department IS NOT NULL');
+
+		[$hidden, $uuids] = $this->rootPage($handler, ['_roots' => true], self::schema());
+
+		$this->assertSame([], $hidden);
+		$this->assertSame(['root-a'], $uuids);
+		// Only the referenced-parents read: with none referenced, no readable-parents read follows.
+		$this->assertCount(1, $this->asked);
 	}
 
 	public function testNothingChangesUnlessAskedOrWithoutAHierarchy(): void {

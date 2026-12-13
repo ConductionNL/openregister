@@ -42,6 +42,7 @@ use OCA\OpenRegister\Notifications\Db\NotificationHistory;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\RecipientNotice;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
 
@@ -56,11 +57,13 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 * @param NotificationHistoryMapper $mapper The dispatched notices.
 	 * @param PrincipalDirectory $principals Resolves the calling user.
 	 * @param LoggerInterface $logger Logger.
+	 * @param INotificationManager|null $bell The Nextcloud notifications the in-app channel wrote.
 	 */
 	public function __construct(
 		private readonly NotificationHistoryMapper $mapper,
 		private readonly PrincipalDirectory $principals,
 		private readonly LoggerInterface $logger,
+		private readonly ?INotificationManager $bell = null,
 	) {
 	}//end __construct()
 
@@ -79,9 +82,50 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
 	public function clearForObject(string $objectUuid, ?string $userId = null): int {
-		return $this->clear(subject: new NoticeSubject(objectUuid: $objectUuid, subjectId: null), userId: $userId);
+		$cleared = $this->clear(subject: new NoticeSubject(objectUuid: $objectUuid, subjectId: null), userId: $userId);
+		$this->dismissInApp(objectUuid: $objectUuid, userId: $userId);
+
+		return $cleared;
 
 	}//end clearForObject()
+
+	/**
+	 * Take this user's in-app notifications about the object out of the bell.
+	 *
+	 * The nc-notification channel writes a Nextcloud notification keyed on
+	 * (openregister, object, uuid) beside the history row. Marking the row
+	 * read left that notification in the header bell, so the user still had
+	 * to dismiss by hand what opening the object had already settled. Only the
+	 * whole-object path dismisses: the in-app notification carries the object,
+	 * not the sub-resource, so opening one panel must not take out a notice
+	 * about another. Best-effort, as clearing is.
+	 *
+	 * @param string      $objectUuid The object that was opened.
+	 * @param string|null $userId     The reader, or null for the caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	private function dismissInApp(string $objectUuid, ?string $userId): void {
+		$uid = ($userId ?? $this->principals->userSession->getUser()?->getUID());
+		if ($this->bell === null || $objectUuid === '' || $uid === null || $uid === '') {
+			return;
+		}
+
+		try {
+			$notification = $this->bell->createNotification();
+			$notification->setApp('openregister')
+				->setUser($uid)
+				->setObject('object', $objectUuid);
+			$this->bell->markProcessed($notification);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				sprintf('[NotificationClearingService] dismissing the in-app notice failed for %s: %s', $objectUuid, $e->getMessage())
+			);
+		}
+
+	}//end dismissInApp()
 
 	/**
 	 * Opening a sub-resource clears the notices about that sub-resource only.

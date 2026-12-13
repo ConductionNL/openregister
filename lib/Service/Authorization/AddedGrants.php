@@ -78,6 +78,23 @@ final class AddedGrants {
 	 * @return array<string, array<int, string>> The entries per action.
 	 */
 	private function rules(mixed $block, array $definitions=[]): array {
+		$block = $this->decoded(block: $block);
+		$rules = $this->listRules(block: $block);
+		foreach ($this->roleEntries(block: $block, definitions: $definitions) as $action => $entries) {
+			$rules[$action] = array_merge(($rules[$action] ?? []), $entries);
+		}
+
+		return $rules;
+	}//end rules()
+
+	/**
+	 * A block as an array: JSON text is decoded, anything that is not an array becomes empty.
+	 *
+	 * @param mixed $block The block (array, JSON text or null).
+	 *
+	 * @return array The block.
+	 */
+	private function decoded(mixed $block): array {
 		if (is_string($block) === true) {
 			$block = json_decode($block, true);
 		}
@@ -86,21 +103,38 @@ final class AddedGrants {
 			return [];
 		}
 
+		return $block;
+	}//end decoded()
+
+	/**
+	 * The actions of a block whose value is a list, its entries as canonical text.
+	 *
+	 * @param array $block The decoded block.
+	 *
+	 * @return array<string, array<int, string>> The entries per action.
+	 */
+	private function listRules(array $block): array {
 		$rules = [];
 		foreach ($block as $action => $entries) {
-			if (is_string($action) === false || is_array($entries) === false || array_is_list($entries) === false) {
-				continue;
+			if ($this->isListRule(action: $action, entries: $entries) === true) {
+				$rules[$action] = array_map(fn (mixed $entry): string => $this->canonical(value: $entry), $entries);
 			}
-
-			$rules[$action] = array_map(fn (mixed $entry): string => $this->canonical(value: $entry), $entries);
-		}
-
-		foreach ($this->roleEntries(block: $block, definitions: $definitions) as $action => $entries) {
-			$rules[$action] = array_merge(($rules[$action] ?? []), $entries);
 		}
 
 		return $rules;
-	}//end rules()
+	}//end listRules()
+
+	/**
+	 * Whether a block key is an action with a list of entries.
+	 *
+	 * @param mixed $action  The key.
+	 * @param mixed $entries The value.
+	 *
+	 * @return bool True for a string key holding a list.
+	 */
+	private function isListRule(mixed $action, mixed $entries): bool {
+		return is_string($action) === true && is_array($entries) === true && array_is_list($entries) === true;
+	}//end isListRule()
 
 	/**
 	 * The actions each role definition gains between two definition lists.
@@ -136,54 +170,83 @@ final class AddedGrants {
 	 * @return array<string, array<int, string>> The actions per role.
 	 */
 	private function roleActions(mixed $definitions): array {
-		$actions = [];
 		if (is_array($definitions) === false) {
 			return [];
 		}
 
+		$actions = [];
 		foreach ($definitions as $definition) {
-			if (is_array($definition) === false) {
-				continue;
+			$name = $this->roleName(definition: $definition);
+			if ($name !== null) {
+				$actions[$name] = array_values(array_unique(array_filter((array)($definition['actions'] ?? []), 'is_string')));
 			}
-
-			$name = ($definition['name'] ?? null);
-			if (is_string($name) === false || $name === '') {
-				continue;
-			}
-
-			$actions[$name] = array_values(array_unique(array_filter((array)($definition['actions'] ?? []), 'is_string')));
 		}
 
 		return $actions;
 	}//end roleActions()
 
 	/**
+	 * The name of a role definition, when it is one.
+	 *
+	 * @param mixed $definition One definition (`{name, actions}`).
+	 *
+	 * @return string|null The non-empty name, or null for anything else.
+	 */
+	private function roleName(mixed $definition): ?string {
+		$name = null;
+		if (is_array($definition) === true) {
+			$name = ($definition['name'] ?? null);
+		}
+
+		if (is_string($name) === false || $name === '') {
+			return null;
+		}
+
+		return $name;
+	}//end roleName()
+
+	/**
 	 * The role matrix of a block as action entries: every assigned group under each action of its role.
 	 *
-	 * @param mixed $block       The block (array after decoding, or anything else).
+	 * @param array $block       The decoded block.
 	 * @param array $definitions The role definitions.
 	 *
 	 * @return array<string, array<int, string>> The entries per action.
 	 */
-	private function roleEntries(mixed $block, array $definitions): array {
-		if (is_string($block) === true) {
-			$block = json_decode($block, true);
-		}
-
-		if (is_array($block) === false || is_array($block['roles'] ?? null) === false || $definitions === []) {
+	private function roleEntries(array $block, array $definitions): array {
+		$matrix = $this->roleMatrix(block: $block);
+		if ($matrix === [] || $definitions === []) {
 			return [];
 		}
 
 		$actions = $this->roleActions(definitions: $definitions);
 		$entries = [];
-		foreach ($block['roles'] as $role => $groups) {
-			if (is_string($role) === true && is_array($groups) === true) {
-				$entries = $this->withRoleGroups(entries: $entries, actions: ($actions[$role] ?? []), groups: $groups);
-			}
+		foreach ($matrix as $role => $groups) {
+			$entries = $this->withRoleGroups(entries: $entries, actions: ($actions[$role] ?? []), groups: $groups);
 		}
 
 		return $entries;
 	}//end roleEntries()
+
+	/**
+	 * The role matrix of a block: each role name with the list of groups assigned it.
+	 *
+	 * @param array $block The decoded block.
+	 *
+	 * @return array<string, array<int, mixed>> The groups per role; roles that are not a name with an array are left out.
+	 */
+	private function roleMatrix(array $block): array {
+		$roles = ($block['roles'] ?? null);
+		if (is_array($roles) === false) {
+			return [];
+		}
+
+		return array_filter(
+			$roles,
+			static fn (mixed $groups, mixed $role): bool => is_string($role) === true && is_array($groups) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end roleMatrix()
 
 	/**
 	 * Add one role's groups as entries of each of its actions.

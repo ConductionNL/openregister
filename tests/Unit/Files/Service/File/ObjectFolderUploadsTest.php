@@ -36,6 +36,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFolderUploads;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
@@ -96,6 +97,7 @@ final class ObjectFolderUploadsTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->tmp as $path) {
 			if (is_file($path) === true) {
 				unlink($path);
@@ -194,6 +196,20 @@ final class ObjectFolderUploadsTest extends TestCase {
 		self::assertSame(['stored' => [], 'rejected' => [['name' => 'gone.pdf', 'error' => 'The upload failed', 'conflict' => false]]], $outcome);
 		self::assertSame([], $this->added);
 	}//end testAnUnreadableTempFileIsRejected()
+
+	public function testATempFileThatCannotBeOpenedIsRejectedAndTheRestStored(): void {
+		$uploads = $this->uploads();
+		$locked  = $this->upload('locked.pdf', 'LLLL');
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => ($args[0] === $locked['tmp_name'] ? false : $real(...$args))
+		);
+
+		$outcome = $uploads->uploadAll(new ObjectFolderPath(new ObjectEntity(), ''), [$locked, $this->upload('ok.pdf', 'OOOO')]);
+
+		self::assertSame([['name' => 'locked.pdf', 'error' => 'The upload failed', 'conflict' => false]], $outcome['rejected']);
+		self::assertSame([['ok.pdf', 'OOOO']], $this->added);
+	}//end testATempFileThatCannotBeOpenedIsRejectedAndTheRestStored()
 
 	public function testAFileInASubfolderIsNamedByItsPathFromTheObjectFolder(): void {
 		$sub = $this->createMock(Folder::class);

@@ -108,33 +108,58 @@ class ReferrerRecipients {
 			return ['uids' => [], 'unresolved' => [$this->unresolved(id: (string)$location, reason: 'register or schema not found')]];
 		}
 
-		$referred = $this->referredUuids(entry: $entry, source: $source);
-		$found    = $this->referrers(uuids: $referred, location: $location);
+		$against = static fn (RecipientSource $referrer): array => $nested((array)($entry['recipients'] ?? []), $referrer);
+		$found   = $this->referrers(uuids: $this->referredUuids(entry: $entry, source: $source), location: $location);
+		$reached = $this->reachedThrough(found: $found, source: $source, against: $against);
 
+		return ['uids' => $this->readers(uids: $reached['uids'], object: $object), 'unresolved' => $reached['unresolved']];
+	}//end resolve()
+
+	/**
+	 * The uids the nested block reaches through the referring objects, and what did not resolve.
+	 *
+	 * A truncation entry, when there were more referring objects than are used, comes first.
+	 *
+	 * @param array{objects: array<int, ObjectEntity>, total: int} $found   The referring objects and their count.
+	 * @param RecipientSource                                      $source  The triggering source, for its context.
+	 * @param Closure                                              $against Resolves the nested block against a source:
+	 *                                                                      fn (RecipientSource): array{uids: array, unresolved: array}.
+	 *
+	 * @return array{uids: array<int, string>, unresolved: array<int, mixed>}
+	 */
+	private function reachedThrough(array $found, RecipientSource $source, Closure $against): array {
 		$uids       = [];
-		$unresolved = [];
-		if ($found['total'] > self::MAX_REFERRERS) {
-			$unresolved[] = $this->unresolved(
-				id: 'referrers-truncated',
-				reason: sprintf('stopped at %d of %d referring objects', self::MAX_REFERRERS, $found['total'])
-			);
-		}
-
-		$recipients = (array)($entry['recipients'] ?? []);
+		$unresolved = $this->truncation(total: $found['total']);
 		foreach ($found['objects'] as $referrer) {
-			$resolved = $nested(
-				$recipients,
+			$resolved = $against(
 				new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context, roleGroups: [])
 			);
 			array_push($uids, ...$resolved['uids']);
 			array_push($unresolved, ...$resolved['unresolved']);
 		}
 
+		return ['uids' => array_values(array_unique($uids)), 'unresolved' => $unresolved];
+	}//end reachedThrough()
+
+	/**
+	 * The `referrers-truncated` entry when more referring objects were found than are used, else nothing.
+	 *
+	 * @param int $total How many referring objects were found.
+	 *
+	 * @return array<int, array{kind: string, id: string, reason: string}>
+	 */
+	private function truncation(int $total): array {
+		if ($total <= self::MAX_REFERRERS) {
+			return [];
+		}
+
 		return [
-			'uids' => $this->readers(uids: array_values(array_unique($uids)), object: $object),
-			'unresolved' => $unresolved,
+			$this->unresolved(
+				id: 'referrers-truncated',
+				reason: sprintf('stopped at %d of %d referring objects', self::MAX_REFERRERS, $total)
+			),
 		];
-	}//end resolve()
+	}//end truncation()
 
 	/**
 	 * The register and schema ids the entry names, or the name that did not resolve.
@@ -151,16 +176,33 @@ class ReferrerRecipients {
 			return $register.'/'.$schema;
 		}
 
+		$ids = $this->locationIds(register: $register, schema: $schema);
+		if ($ids === null) {
+			return $register.'/'.$schema;
+		}
+
+		return $ids + ['property' => $property];
+	}//end location()
+
+	/**
+	 * The ids of the named register and schema, read without RBAC or multitenancy; null when either is not found.
+	 *
+	 * @param string $register The register id, uuid or slug.
+	 * @param string $schema   The schema id, uuid or slug.
+	 *
+	 * @return array{register: int, schema: int}|null
+	 */
+	private function locationIds(string $register, string $schema): ?array {
 		try {
 			$registerId = (int)$this->registers->find(id: $register, _rbac: false, _multitenancy: false)->getId();
 			$schemaId   = (int)$this->schemas->find(id: $schema, _extend: [], _rbac: false, _multitenancy: false)->getId();
 		} catch (Throwable $e) {
 			$this->logger->info(sprintf('[ReferrerRecipients] %s/%s not found: %s', $register, $schema, $e->getMessage()));
-			return $register.'/'.$schema;
+			return null;
 		}
 
-		return ['register' => $registerId, 'schema' => $schemaId, 'property' => $property];
-	}//end location()
+		return ['register' => $registerId, 'schema' => $schemaId];
+	}//end locationIds()
 
 	/**
 	 * The uuids the referring objects must point at.
@@ -193,19 +235,7 @@ class ReferrerRecipients {
 	private function referrers(array $uuids, array $location): array {
 		$byUuid = [];
 		foreach ($uuids as $uuid) {
-			try {
-				$rows = $this->relations->referringTo(
-					uuids: [$uuid],
-					schemaId: $location['schema'],
-					registerId: $location['register'],
-					fieldName: $location['property']
-				);
-			} catch (Throwable $e) {
-				$this->logger->warning(sprintf('[ReferrerRecipients] referring objects not read: %s', $e->getMessage()));
-				continue;
-			}
-
-			foreach ($rows as $row) {
+			foreach ($this->referringRows(uuid: $uuid, location: $location) as $row) {
 				if (($row instanceof ObjectEntity) === true && self::pointsAt(row: $row, property: $location['property'], uuid: $uuid) === true) {
 					$byUuid[(string)$row->getUuid()] = $row;
 				}
@@ -214,6 +244,28 @@ class ReferrerRecipients {
 
 		return ['objects' => array_slice(array_values($byUuid), 0, self::MAX_REFERRERS), 'total' => count($byUuid)];
 	}//end referrers()
+
+	/**
+	 * The rows the relation index holds for one referred uuid; none when the read fails.
+	 *
+	 * @param string                                              $uuid     The referred uuid.
+	 * @param array{register: int, schema: int, property: string} $location Where the referring objects live.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function referringRows(string $uuid, array $location): array {
+		try {
+			return $this->relations->referringTo(
+				uuids: [$uuid],
+				schemaId: $location['schema'],
+				registerId: $location['register'],
+				fieldName: $location['property']
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning(sprintf('[ReferrerRecipients] referring objects not read: %s', $e->getMessage()));
+			return [];
+		}
+	}//end referringRows()
 
 	/**
 	 * Whether the row's property holds the uuid, as a value or in a list.

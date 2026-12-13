@@ -182,18 +182,12 @@ class TypeMapperHandler {
 
 		// Handle object references.
 		if ($type === 'object' && isset($property['$ref']) === true) {
-			$refType = ($this->refTypeResolver)($property['$ref']);
-			if ($refType !== null) {
-				return $refType;
-			}
-
-			return $this->scalars['JSON'];
+			return $this->referencedType(ref: $property['$ref']);
 		}
 
 		// Handle arrays of references.
 		if ($type === 'array' && isset($property['items']) === true) {
-			$itemType = $this->mapPropertyToGraphQLType(property: $property['items']);
-			return Type::listOf($itemType);
+			return Type::listOf($this->mapPropertyToGraphQLType(property: $property['items']));
 		}
 
 		// Map by type and format.
@@ -208,6 +202,17 @@ class TypeMapperHandler {
 		return $this->primitiveType(property: $property, formats: self::OUTPUT_FORMATS);
 
 	}//end mapPropertyToGraphQLType()
+
+	/**
+	 * The object type a `$ref` resolves to, or JSON when it resolves to nothing.
+	 *
+	 * @param mixed $ref The reference.
+	 *
+	 * @return Type The GraphQL type
+	 */
+	private function referencedType(mixed $ref): Type {
+		return (($this->refTypeResolver)($ref) ?? $this->scalars['JSON']);
+	}//end referencedType()
 
 	/**
 	 * Map a JSON Schema property to a GraphQL input type.
@@ -235,11 +240,8 @@ class TypeMapperHandler {
 			return Type::listOf(Type::id());
 		}
 
-		if ($type === 'array') {
-			return $this->scalars['JSON'];
-		}
-
-		if ($type === 'object') {
+		// Other arrays and objects accept free-form JSON.
+		if ($type === 'array' || $type === 'object') {
 			return $this->scalars['JSON'];
 		}
 
@@ -288,14 +290,43 @@ class TypeMapperHandler {
 			return $this->inputTypes[$key];
 		}
 
+		$this->inputTypes[$key] = new InputObjectType(
+			[
+				'name' => $this->filterTypeName(schema: $schema) . 'Filter',
+				'fields' => $this->filterFieldsOrPlaceholder(schema: $schema),
+			]
+		);
+
+		return $this->inputTypes[$key];
+	}//end getFilterInputType()
+
+	/**
+	 * The GraphQL type name a schema's filter input is named after: its slug,
+	 * or `Schema<id>` when it has none.
+	 *
+	 * @param RegisterSchema $schema The register schema
+	 *
+	 * @return string The type name.
+	 */
+	private function filterTypeName(RegisterSchema $schema): string {
 		$filterSlug = $schema->getSlug();
 		if ($filterSlug === null || $filterSlug === '') {
 			$filterSlug = 'Schema' . $schema->getId();
 		}
 
-		$typeName = $this->names->toTypeName($filterSlug, $schema->getId());
-		$fields = $this->filterFieldsFor(schema: $schema);
+		return $this->names->toTypeName($filterSlug, $schema->getId());
+	}//end filterTypeName()
 
+	/**
+	 * The filterable fields of a schema, or a placeholder field when it has
+	 * none (an input type must declare at least one field).
+	 *
+	 * @param RegisterSchema $schema The register schema
+	 *
+	 * @return array<string, mixed> The fields
+	 */
+	private function filterFieldsOrPlaceholder(RegisterSchema $schema): array {
+		$fields = $this->filterFieldsFor(schema: $schema);
 		if (empty($fields) === true) {
 			$fields['_empty'] = [
 				'type' => Type::boolean(),
@@ -303,16 +334,8 @@ class TypeMapperHandler {
 			];
 		}
 
-		$inputType = new InputObjectType(
-			[
-				'name' => $typeName . 'Filter',
-				'fields' => $fields,
-			]
-		);
-
-		$this->inputTypes[$key] = $inputType;
-		return $inputType;
-	}//end getFilterInputType()
+		return $fields;
+	}//end filterFieldsOrPlaceholder()
 
 	/**
 	 * The filterable fields of one schema, keyed by GraphQL field name.
@@ -543,20 +566,28 @@ class TypeMapperHandler {
 			return $this->connectionTypes[$schemaId];
 		}
 
-		$typeName = $objectType->name;
-
-		$edgeType = $this->edgeType(objectType: $objectType);
-
-		$connectionType = new ObjectType(
+		$this->connectionTypes[$schemaId] = new ObjectType(
 			[
-				'name' => $typeName . 'Connection',
-				'fields' => array_merge($this->connectionPageFields(edgeType: $edgeType), $this->connectionAggregationFields()),
+				'name' => $objectType->name . 'Connection',
+				'fields' => $this->connectionFields(objectType: $objectType),
 			]
 		);
 
-		$this->connectionTypes[$schemaId] = $connectionType;
-		return $connectionType;
+		return $this->connectionTypes[$schemaId];
 	}//end getConnectionType()
+
+	/**
+	 * All fields of a connection: the page fields, then the aggregation fields.
+	 *
+	 * @param ObjectType $objectType The object type for the schema
+	 *
+	 * @return array<string, mixed> The field definitions, in schema order.
+	 */
+	private function connectionFields(ObjectType $objectType): array {
+		$edgeType = $this->edgeType(objectType: $objectType);
+
+		return array_merge($this->connectionPageFields(edgeType: $edgeType), $this->connectionAggregationFields());
+	}//end connectionFields()
 
 	/**
 	 * The Relay edge type of an object type: cursor, node and fuzzy relevance.
@@ -648,20 +679,24 @@ class TypeMapperHandler {
 			return $this->pageInfoType;
 		}
 
-		$this->pageInfoType = new ObjectType(
-			[
-				'name' => 'PageInfo',
-				'fields' => [
-					'hasNextPage' => Type::nonNull(Type::boolean()),
-					'hasPreviousPage' => Type::nonNull(Type::boolean()),
-					'startCursor' => Type::string(),
-					'endCursor' => Type::string(),
-				],
-			]
-		);
+		$this->pageInfoType = new ObjectType(['name' => 'PageInfo', 'fields' => $this->pageInfoFields()]);
 
 		return $this->pageInfoType;
 	}//end getPageInfoType()
+
+	/**
+	 * The fields of the shared PageInfo type.
+	 *
+	 * @return array<string, mixed> The field definitions, in schema order.
+	 */
+	private function pageInfoFields(): array {
+		return [
+			'hasNextPage' => Type::nonNull(Type::boolean()),
+			'hasPreviousPage' => Type::nonNull(Type::boolean()),
+			'startCursor' => Type::string(),
+			'endCursor' => Type::string(),
+		];
+	}//end pageInfoFields()
 
 	/**
 	 * Get the shared AuditTrail type.
@@ -675,25 +710,29 @@ class TypeMapperHandler {
 			return $this->auditTrailType;
 		}
 
-		$this->auditTrailType = new ObjectType(
-			[
-				'name' => 'AuditTrailEntry',
-				'fields' => [
-					'action' => Type::string(),
-					'user' => Type::string(),
-					'userName' => Type::string(),
-					'changed' => $this->scalars['JSON'],
-					'created' => $this->scalars['DateTime'],
-					'ipAddress' => Type::string(),
-					'processingActivityId' => Type::string(),
-					'confidentiality' => Type::string(),
-					'retentionPeriod' => Type::string(),
-				],
-			]
-		);
+		$this->auditTrailType = new ObjectType(['name' => 'AuditTrailEntry', 'fields' => $this->auditTrailFields()]);
 
 		return $this->auditTrailType;
 	}//end getAuditTrailType()
+
+	/**
+	 * The fields of the shared AuditTrailEntry type.
+	 *
+	 * @return array<string, mixed> The field definitions, in schema order.
+	 */
+	private function auditTrailFields(): array {
+		return [
+			'action' => Type::string(),
+			'user' => Type::string(),
+			'userName' => Type::string(),
+			'changed' => $this->scalars['JSON'],
+			'created' => $this->scalars['DateTime'],
+			'ipAddress' => Type::string(),
+			'processingActivityId' => Type::string(),
+			'confidentiality' => Type::string(),
+			'retentionPeriod' => Type::string(),
+		];
+	}//end auditTrailFields()
 
 	/**
 	 * Get the list query arguments for a schema.
@@ -748,26 +787,34 @@ class TypeMapperHandler {
 				'type' => $this->aggregationTypes->getGroupByInputType(),
 				'description' => 'Optional ad-hoc aggregation; when supplied, the connection emits a `groups` field.',
 			],
-			// A DECLARED aggregation, by name.
-			//
-			// `groupBy` above is ad-hoc: the caller describes the aggregation.
-			// This one names one the SCHEMA declares in
-			// `x-openregister-aggregations`, which until now was reachable only
-			// over REST — so a page wanting a declared figure had to hand-build
-			// a URL alongside its GraphQL query.
-			//
-			// The name is the whole input: the declaration already carries the
-			// metric, grouping, filter and join, and has been validated at save
-			// time. The query's own `filter` is applied on top as a NARROWING
-			// constraint, which the engine accepts but can never use to relax
-			// what the declaration pins.
-			'aggregation' => [
-				'type' => Type::string(),
-				'description' => 'Name of a declared aggregation on this schema '
-					. '(x-openregister-aggregations); emits an `aggregation` field on the connection.',
-			],
+			'aggregation' => $this->declaredAggregationArg(),
 		];
 	}//end pagingAndAggregationArgs()
+
+	/**
+	 * The `aggregation` list argument: a DECLARED aggregation, by name.
+	 *
+	 * The `groupBy` argument is ad-hoc: the caller describes the aggregation.
+	 * This one names one the SCHEMA declares in
+	 * `x-openregister-aggregations`, which until now was reachable only
+	 * over REST — so a page wanting a declared figure had to hand-build
+	 * a URL alongside its GraphQL query.
+	 *
+	 * The name is the whole input: the declaration already carries the
+	 * metric, grouping, filter and join, and has been validated at save
+	 * time. The query's own `filter` is applied on top as a NARROWING
+	 * constraint, which the engine accepts but can never use to relax
+	 * what the declaration pins.
+	 *
+	 * @return array<string, mixed> The argument definition.
+	 */
+	private function declaredAggregationArg(): array {
+		return [
+			'type' => Type::string(),
+			'description' => 'Name of a declared aggregation on this schema '
+				. '(x-openregister-aggregations); emits an `aggregation` field on the connection.',
+		];
+	}//end declaredAggregationArg()
 
 	/**
 	 * Get the shared sort input type.
@@ -781,22 +828,26 @@ class TypeMapperHandler {
 			return $this->sortInputType;
 		}
 
-		$this->sortInputType = new InputObjectType(
-			[
-				'name' => 'SortInput',
-				'fields' => [
-					'field' => Type::nonNull(Type::string()),
-					'order' => [
-						'type' => Type::string(),
-						'defaultValue' => 'ASC',
-						'description' => 'ASC or DESC',
-					],
-				],
-			]
-		);
+		$this->sortInputType = new InputObjectType(['name' => 'SortInput', 'fields' => $this->sortInputFields()]);
 
 		return $this->sortInputType;
 	}//end getSortInputType()
+
+	/**
+	 * The fields of the shared SortInput type.
+	 *
+	 * @return array<string, mixed> The field definitions, in schema order.
+	 */
+	private function sortInputFields(): array {
+		return [
+			'field' => Type::nonNull(Type::string()),
+			'order' => [
+				'type' => Type::string(),
+				'defaultValue' => 'ASC',
+				'description' => 'ASC or DESC',
+			],
+		];
+	}//end sortInputFields()
 
 	/**
 	 * Get the shared self-filter input type for metadata columns.
@@ -810,21 +861,25 @@ class TypeMapperHandler {
 			return $this->selfFilterType;
 		}
 
-		$this->selfFilterType = new InputObjectType(
-			[
-				'name' => 'SelfFilter',
-				'fields' => [
-					'owner' => Type::string(),
-					'organisation' => Type::string(),
-					'register' => Type::int(),
-					'schema' => Type::int(),
-					'uuid' => $this->scalars['UUID'],
-				],
-			]
-		);
+		$this->selfFilterType = new InputObjectType(['name' => 'SelfFilter', 'fields' => $this->selfFilterFields()]);
 
 		return $this->selfFilterType;
 	}//end getSelfFilterType()
+
+	/**
+	 * The fields of the shared SelfFilter type: the metadata columns.
+	 *
+	 * @return array<string, mixed> The field definitions, in schema order.
+	 */
+	private function selfFilterFields(): array {
+		return [
+			'owner' => Type::string(),
+			'organisation' => Type::string(),
+			'register' => Type::int(),
+			'schema' => Type::int(),
+			'uuid' => $this->scalars['UUID'],
+		];
+	}//end selfFilterFields()
 
 	/**
 	 * Get property-level authorization descriptions for annotation.
@@ -847,31 +902,56 @@ class TypeMapperHandler {
 		// Core reads the blocks; the schema entity's own reader is deprecated.
 		$authProps = $this->propertyRbac->propertyAuthorizations(schema: $schema);
 		foreach ($authProps as $propName => $authConfig) {
-			$groups = [];
-			foreach (['read', 'update'] as $action) {
-				if (isset($authConfig[$action]) === false) {
-					continue;
-				}
-
-				foreach ($authConfig[$action] as $rule) {
-					if (is_string(value: $rule) === true) {
-						$groups[] = $rule;
-					} elseif (is_array(value: $rule) === true && isset($rule['group']) === true) {
-						$groups[] = $rule['group'];
-					}
-				}
-			}
-
+			$groups = $this->authorizedGroups(authConfig: $authConfig);
 			if (empty($groups) === false) {
-				$result[$propName] = 'Requires group: ' . implode(
-					separator: ', ',
-					array: array_unique(array: $groups)
-				);
+				$result[$propName] = 'Requires group: ' . implode(separator: ', ', array: $groups);
 			}
-		}//end foreach
+		}
 
 		return $result;
 	}//end getPropertyAuthDescriptions()
+
+	/**
+	 * The distinct groups named by the read and update rules of one property's
+	 * authorization block, in rule order.
+	 *
+	 * @param array<string, mixed> $authConfig The authorization block.
+	 *
+	 * @return array<int, string> The groups.
+	 */
+	private function authorizedGroups(array $authConfig): array {
+		$groups = [];
+		foreach (['read', 'update'] as $action) {
+			foreach (($authConfig[$action] ?? []) as $rule) {
+				$group = $this->ruleGroup(rule: $rule);
+				if ($group !== null) {
+					$groups[] = $group;
+				}
+			}
+		}
+
+		return array_values(array_unique(array: $groups));
+	}//end authorizedGroups()
+
+	/**
+	 * The group a single rule names: the rule itself when it is a string, its
+	 * `group` key when it is a conditional rule, null otherwise.
+	 *
+	 * @param mixed $rule The rule.
+	 *
+	 * @return mixed The group, or null.
+	 */
+	private function ruleGroup(mixed $rule): mixed {
+		if (is_string(value: $rule) === true) {
+			return $rule;
+		}
+
+		if (is_array(value: $rule) === true && isset($rule['group']) === true) {
+			return $rule['group'];
+		}
+
+		return null;
+	}//end ruleGroup()
 	/**
 	 * Whether the object type of this caller carries a field for a property.
 	 *

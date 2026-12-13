@@ -131,7 +131,6 @@ on an encrypted property is refused as before.
 - **GIVEN** a schema with an encrypted property `title` among the searched tables
 - **WHEN** a caller searches `GET /api/objects?_search=e&title=x`
 - **THEN** the per-table count SHALL run first and refuse the filter, as before
-- @e2e exclude {encrypted schema fixture is unit-level; covered by MagicMapperSearchObjectsPaginatedTest and MagicMapperMultiSchemaSearchGoldenTest}
 
 #### Scenario: the total of a search over 32 tables
 - **GIVEN** 32 magic tables a caller may read
@@ -152,7 +151,6 @@ on an encrypted property is refused as before.
 - **THEN** the search runs as one UNION statement that returns no row
 - **AND** the answer's total SHALL be 0
 - **AND** no count statement SHALL run
-- @e2e exclude {statement count is unit-level; covered by MagicMapperUnionBatchGoldenTest and MagicUnionPageTotalTest}
 
 ### Requirement: A search across every table loads its registers and schemas in one query each
 
@@ -205,7 +203,6 @@ truncation). When the probe cannot run, every table SHALL be paged as before.
 - **GIVEN** 366 magic tables of which none or few hold a retention value
 - **WHEN** GET /api/transfers/eligible scans them
 - **THEN** it SHALL run one probe statement per 50 tables and page only the tables that hold a retention row, with the same answer
-- @e2e exclude {a read path covered by RetentionRowScannerGoldenTest and the live byte comparison}
 
 ### Requirement: An ordered search across many tables runs on every supported database
 
@@ -217,7 +214,6 @@ is valid on PostgreSQL as well as on MariaDB and MySQL.
 - **GIVEN** an instance on PostgreSQL with more than one readable magic table
 - **WHEN** a caller searches `GET /api/objects?_search=a&_order[title]=asc`
 - **THEN** the search SHALL answer with the ordered page and its total
-- @e2e exclude {database platform is not switchable in the e2e stack; covered by MagicMapperUnionBatchGoldenTest}
 
 ### Requirement: A plain text search across many tables leaves out the tables without rows
 
@@ -251,13 +247,11 @@ SHALL be refused whether or not that property's table holds rows.
 - **GIVEN** the same tables
 - **WHEN** the caller searches with `_search=e` and a property filter or `_where`
 - **THEN** every table SHALL keep its arm and no probe SHALL run
-- @e2e exclude {covered by MagicMapperUnionRowProbeTest}
 
 #### Scenario: no table holds a row
 - **GIVEN** a search whose tables are all empty
 - **WHEN** the caller searches
 - **THEN** the answer SHALL be an empty page with total 0
-- @e2e exclude {covered by MagicMapperUnionRowProbeTest}
 
 ### Requirement: A request that writes nothing in bulk does not read the packet size
 
@@ -367,10 +361,8 @@ batch's first statement cannot tell its total.
 - **THEN** the arms SHALL project `title` and no other property column
 - **AND** the total SHALL be the sum of each batch's window count
 - **AND** no count statement SHALL run
-- @e2e exclude {statement count is unit-level; covered by MagicMapperUnionBatchGoldenTest}
 
 #### Scenario: a row removed between picking and reading the page
 - **GIVEN** a row on the picked page that is deleted before the page is read
 - **WHEN** the page is read in full
 - **THEN** that row SHALL be left out of the page
-- @e2e exclude {a race between two statements cannot be staged in a browser; covered by MagicMapperUnionBatchGoldenTest}

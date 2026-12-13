@@ -279,6 +279,9 @@ class ScheduledReportsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: ScheduledReportService::deleteAs runs assertMayAccess, which refuses (answered 404) unless the
+	 *   caller owns the report or is an administrator.
 	 */
 	#[NoAdminRequired]
 	public function destroy(int $id): JSONResponse {

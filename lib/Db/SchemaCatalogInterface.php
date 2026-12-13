@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+
 /**
  * The named aggregate of ADR-011 rule 4 for the three mappers that are
  * injected together: registers, schemas and their magic tables.
@@ -27,36 +29,10 @@ namespace OCA\OpenRegister\Db;
  * PHP 8.3 interfaces cannot declare properties, so the contract is three
  * accessor methods. The implementation also exposes the same members as
  * public readonly properties of the same names; a consumer that types
- * against this interface calls the accessors.
+ * against this interface calls the accessors. The accessors live on the
+ * Kernel port it extends, which callers outside Core type against.
  *
  * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
  */
-interface SchemaCatalogInterface {
-
-	/**
-	 * The register mapper.
-	 *
-	 * @return RegisterMapperInterface The mapper.
-	 *
-	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
-	 */
-	public function registers(): RegisterMapperInterface;
-
-	/**
-	 * The schema mapper.
-	 *
-	 * @return SchemaMapperInterface The mapper.
-	 *
-	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
-	 */
-	public function schemas(): SchemaMapperInterface;
-
-	/**
-	 * The magic-table mapper.
-	 *
-	 * @return MagicMapperInterface The mapper.
-	 *
-	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
-	 */
-	public function tables(): MagicMapperInterface;
+interface SchemaCatalogInterface extends RegisterSchemaCatalogInterface {
 }//end interface

@@ -187,16 +187,26 @@ class MdtoSupplements {
 		}
 
 		foreach ($value as $childName => $childValue) {
-			$items = [$childValue];
-			if (is_array($childValue) === true && array_is_list($childValue) === true) {
-				$items = $childValue;
-			}
-
-			foreach ($items as $item) {
+			foreach ($this->repetitions(value: $childValue) as $item) {
 				$this->fill(element: $this->writer->element(parent: $element, name: (string)$childName), value: $item);
 			}
 		}
 	}//end fill()
+
+	/**
+	 * The values a child is written with: a list repeats the child, anything else writes it once.
+	 *
+	 * @param mixed $value The child's value.
+	 *
+	 * @return array<int, mixed> One value per child element.
+	 */
+	private function repetitions(mixed $value): array {
+		if (is_array($value) === true && array_is_list($value) === true) {
+			return $value;
+		}
+
+		return [$value];
+	}//end repetitions()
 
 	/**
 	 * The first child that the XSD puts after an element of this name, or null to append.
@@ -209,11 +219,7 @@ class MdtoSupplements {
 	private function successor(DOMElement $root, string $name): ?DOMNode {
 		$position = array_search($name, self::SEQUENCE, true);
 		foreach ($root->childNodes as $child) {
-			if (($child instanceof DOMElement) === false) {
-				continue;
-			}
-
-			$childPosition = array_search($child->localName, self::SEQUENCE, true);
+			$childPosition = $this->sequencePosition(node: $child);
 			if ($childPosition !== false && $childPosition > $position) {
 				return $child;
 			}
@@ -221,6 +227,21 @@ class MdtoSupplements {
 
 		return null;
 	}//end successor()
+
+	/**
+	 * Where a child node stands in the informatieobject sequence.
+	 *
+	 * @param DOMNode $node The child node.
+	 *
+	 * @return int|false The position, or false for a non-element or an element outside the sequence.
+	 */
+	private function sequencePosition(DOMNode $node): int|false {
+		if (($node instanceof DOMElement) === false) {
+			return false;
+		}
+
+		return array_search($node->localName, self::SEQUENCE, true);
+	}//end sequencePosition()
 
 	/**
 	 * Whether the informatieobject already holds an element of this name.
@@ -252,29 +273,46 @@ class MdtoSupplements {
 			return ['the element is detached from its document'];
 		}
 
+		$previous = libxml_use_internal_errors(true);
+		libxml_clear_errors();
+		$valid  = $document->schemaValidateSource($this->schemaSource());
+		$errors = array_map(static fn (object $error): string => trim($error->message), libxml_get_errors());
+		libxml_clear_errors();
+		libxml_use_internal_errors($previous);
+
+		return $this->failures(valid: $valid, errors: $errors);
+	}//end schemaErrors()
+
+	/**
+	 * The vendored schema's contents, read on first use.
+	 *
+	 * @return string The XSD text.
+	 */
+	private function schemaSource(): string {
 		if ($this->schema === null) {
 			$this->schema = (string)file_get_contents(MdtoElementCatalogue::XSD_PATH);
 		}
 
-		$previous = libxml_use_internal_errors(true);
-		libxml_clear_errors();
-		$valid  = $document->schemaValidateSource($this->schema);
-		$errors = [];
-		foreach (libxml_get_errors() as $error) {
-			$errors[] = trim($error->message);
-		}
+		return $this->schema;
+	}//end schemaSource()
 
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
+	/**
+	 * The error lines of a validation: none when valid, and never none when invalid.
+	 *
+	 * @param bool         $valid  What schemaValidateSource returned.
+	 * @param list<string> $errors libxml's error lines.
+	 *
+	 * @return list<string> The errors; empty when valid.
+	 */
+	private function failures(bool $valid, array $errors): array {
 		if ($valid === true) {
 			return [];
 		}
 
 		if ($errors === []) {
-			$errors[] = 'schemaValidateSource returned false without an error';
+			return ['schemaValidateSource returned false without an error'];
 		}
 
 		return $errors;
-	}//end schemaErrors()
+	}//end failures()
 }//end class

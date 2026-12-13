@@ -16,7 +16,6 @@ The laziness applies to the closure BODIES. It does NOT make reaching `Bootstrap
 - **GIVEN** an app whose Application::register calls Bootstrap::register with its appId
 - **WHEN** `GET /apps/{appid}/api/settings` is dispatched
 - **THEN** the route MUST resolve `OCA\{App}\Controller\SettingsController` to `GenericSettingsController` and respond with the standard settings payload
-- @e2e exclude API plumbing — integration-tested in OR with a fixture app; per-app parity asserted by each adopt-apphost change's Newman run
 
 #### Scenario: Disabled OpenRegister degrades, never fatals
 
@@ -109,7 +108,6 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 - **GIVEN** a leaf app with a register JSON and `<repair-steps>` referencing its InitializeSettings stub
 - **WHEN** `occ app:enable {app}` then repair runs
 - **THEN** the app's registers/schemas MUST exist in OpenRegister and the app's settings MUST report the configured register
-- @e2e exclude install-time backend — covered by OR integration test + each app's existing install smoke
 
 ### Requirement: Generic Preferences Controller
 

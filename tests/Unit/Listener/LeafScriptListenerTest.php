@@ -34,7 +34,10 @@ use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use OCP\Util;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -103,10 +106,11 @@ class LeafScriptListenerTest extends TestCase {
 	/**
 	 * @param LeafDescriptor[] $descriptors Leaves the registry returns.
 	 * @param string[]         $enabled     Apps reported enabled.
+	 * @param string           $pathInfo    The page being rendered.
 	 *
 	 * @return LeafScriptListener The listener under test.
 	 */
-	private function listener(array $descriptors, array $enabled): LeafScriptListener {
+	private function listener(array $descriptors, array $enabled, string $pathInfo = ''): LeafScriptListener {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')
 			->willReturnCallback(fn (string $app): bool => in_array($app, $enabled, true));
@@ -123,9 +127,22 @@ class LeafScriptListenerTest extends TestCase {
 		return new LeafScriptListener(
 			$this->registryOver(apps: $appManager, descriptors: $descriptors),
 			$appManager,
-			$this->createMock(IRequest::class),
+			$this->requestFor(pathInfo: $pathInfo),
 			$this->createMock(LoggerInterface::class)
 		);
+	}
+
+	/**
+	 * A request whose path info is the given page.
+	 *
+	 * @param string $pathInfo The page's path info.
+	 *
+	 * @return IRequest The request.
+	 */
+	private function requestFor(string $pathInfo): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturn($pathInfo);
+		return $request;
 	}
 
 	/**
@@ -283,5 +300,32 @@ class LeafScriptListenerTest extends TestCase {
 		);
 
 		$this->assertSame([], $listener->leafAppsFor('openregister'));
+	}
+
+	public function testHandleQueuesEachProvidingAppsLeafEntryOnAConsumingPage(): void {
+		$this->makeApp('pipelinq', register: true, bundle: false);
+		$this->makeApp('planninq', register: true, bundle: true);
+		$this->makeApp('hermiq', register: true, bundle: true);
+
+		$listener = $this->listener(
+			[$this->leaf('planninq-projects', 'planninq'), $this->leaf('hermiq-mail', 'hermiq')],
+			['planninq', 'hermiq', 'pipelinq'],
+			'/apps/pipelinq/cases/12'
+		);
+
+		$scripts = new \ReflectionProperty(Util::class, 'scripts');
+		$before  = $scripts->getValue();
+		$scripts->setValue(null, []);
+		try {
+			$listener->handle(new BeforeTemplateRenderedEvent(true, new TemplateResponse('pipelinq', 'main')));
+			$queued = $scripts->getValue();
+		} finally {
+			$scripts->setValue(null, $before);
+		}
+
+		// No entrypoints manifest ships for these apps here, so each falls back to its <app>-leaves bundle.
+		$this->assertSame(['planninq/js/planninq-leaves'], array_values(array_filter($queued['planninq'] ?? [], static fn (string $p): bool => str_contains($p, '/js/'))));
+		$this->assertSame(['hermiq/js/hermiq-leaves'], array_values(array_filter($queued['hermiq'] ?? [], static fn (string $p): bool => str_contains($p, '/js/'))));
+		$this->assertArrayNotHasKey('pipelinq', $queued);
 	}
 }

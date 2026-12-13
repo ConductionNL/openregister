@@ -30,31 +30,41 @@ Every 4xx JSON response of an OpenRegister controller MUST pass its top-level `m
 - **GIVEN** a user whose language is `nl`
 - **WHEN** the Deck link API refuses with `Deck card not found` (404)
 - **THEN** the response `error` reads `Deck-kaart niet gevonden`; the calendar, mail account, contact, task and note link refusals answer the same way
-- @e2e exclude catalogue check; covered by PHPUnit
 
 #### Scenario: a Dutch user links a Talk room that is already linked
 - **GIVEN** a user whose language is `nl`
 - **WHEN** the Talk link API refuses with `Room already linked to this object` (409)
 - **THEN** the response `error` reads `Gesprek is al aan dit object gekoppeld`; the other "already linked" and "link not found" refusals of the integration links answer the same way
-- @e2e exclude catalogue check; covered by PHPUnit
 
 #### Scenario: a Dutch user links a bookmark without a URL
 - **GIVEN** a user whose language is `nl`
 - **WHEN** the bookmark link API refuses with `URL is required` (400)
 - **THEN** the response `error` reads `URL is verplicht`; the other required-field, share and party refusals of the link APIs answer the same way
-- @e2e exclude catalogue check; covered by PHPUnit
 
 #### Scenario: a Dutch user links a Flow operation without being an administrator
 - **GIVEN** a user whose language is `nl` and who is no administrator
 - **WHEN** the Flow link API refuses with `Only administrators can link Flow operations` (403)
 - **THEN** the response `error` reads `Alleen beheerders kunnen Flow-bewerkingen koppelen`; the Maps, Cospend, Collectives, Bookmarks, Analytics, Photos and OpenProject link refusals answer the same way
-- @e2e exclude catalogue check; covered by PHPUnit
 
 #### Scenario: a Dutch caller without a session asks for an admin list
 - **GIVEN** a request whose language is `nl` and that carries no signed-in user
 - **WHEN** a controller refuses with `Authentication required` (401)
 - **THEN** the response `error` reads `Aanmelden is vereist`; the password, avatar, deactivation, share expiry, party search, time booking and external table refusals answer the same way
-- @e2e exclude catalogue check; covered by PHPUnit
+
+#### Scenario: a Dutch user answers a flow step assigned to someone else
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the flow run API refuses with `This step is assigned to someone else.` (403)
+- **THEN** the response `error` reads `Deze stap is aan iemand anders toegewezen.`; the other refusals of the flow builder and flow runs (a nameless flow, a missing version or object, a run move without a reason, a missing `flow.update` right) answer the same way
+
+#### Scenario: a Dutch user dismisses a duplicate pair without the right group
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the duplicate API refuses with `You are not in a group this schema allows to dismiss duplicate pairs.` (403)
+- **THEN** the response `error` reads `Je zit niet in een groep die dit schema toestaat om dubbele paren af te wijzen.`; the collection, object-action and timeline refusals answer the same way
+
+#### Scenario: a Dutch user without edit rights changes an object's contacts
+- **GIVEN** a user whose language is `nl`
+- **WHEN** the contacts API refuses with `You may not change this object, so you cannot change its contacts.` (403)
+- **THEN** the response `error` reads `Je mag dit object niet wijzigen, dus je kunt de contacten ervan niet wijzigen.`; the integration, grant, permission, delegation, share, party, TMLO, OAuth provider, export key and migration refusals answer the same way
 
 ### Requirement: A refusal with a value in it answers in the caller's language too (REQ-I18N-BE-002)
 
@@ -75,7 +85,6 @@ A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug
 #### Scenario: every template is in every catalogue
 - **WHEN** the backend catalogues are read
 - **THEN** each template is a key in each of them with as many `%s` in its translation as in the template
-- @e2e exclude catalogue check; covered by PHPUnit
 
 ### Requirement: A finding inside errors answers in the caller's language too (REQ-I18N-BE-003)
 

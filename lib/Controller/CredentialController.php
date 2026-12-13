@@ -217,16 +217,9 @@ class CredentialController extends Controller {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	private function indexOrganisation(string $uid): JSONResponse {
-		$organisations = $this->services->tokens->organisationService;
-		$activeOrg = trim((string)$this->request->getParam('organisation', ''));
-		if ($activeOrg !== ''
-			&& $organisations->userHasAccessToOrganisation(organisationUuid: $activeOrg, userId: $uid) === false
-		) {
+		$activeOrg = $this->listedOrganisation(uid: $uid);
+		if ($activeOrg === null) {
 			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		if ($activeOrg === '') {
-			$activeOrg = (string)($organisations->getActiveOrganisation()?->getUuid() ?? '');
 		}
 
 		if ($activeOrg === '') {
@@ -240,6 +233,29 @@ class CredentialController extends Controller {
 
 		return new JSONResponse(['results' => $this->organisationCredentials(objects: $objects, organisation: $activeOrg)]);
 	}//end indexOrganisation()
+
+	/**
+	 * The organisation whose credentials the index lists: the requested one, or the active one.
+	 *
+	 * @param string $uid The caller's UID.
+	 *
+	 * @return string|null The organisation uuid ('' for none), or null when the caller may not read the requested one.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 */
+	private function listedOrganisation(string $uid): ?string {
+		$organisations = $this->services->tokens->organisationService;
+		$requested = trim((string)$this->request->getParam('organisation', ''));
+		if ($requested === '') {
+			return (string)($organisations->getActiveOrganisation()?->getUuid() ?? '');
+		}
+
+		if ($organisations->userHasAccessToOrganisation(organisationUuid: $requested, userId: $uid) === false) {
+			return null;
+		}
+
+		return $requested;
+	}//end listedOrganisation()
 
 	/**
 	 * The organisation-scoped credentials of one organisation, serialised.
@@ -285,6 +301,17 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		return new JSONResponse(['results' => array_merge($this->catalogueListings(), $this->declaredProviderListings())]);
+	}//end providers()
+
+	/**
+	 * The reviewed catalogue's providers as the picker sees them, malformed entries left out.
+	 *
+	 * @return array<int, array<string, mixed>> The listings.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 */
+	private function catalogueListings(): array {
 		$out = [];
 		foreach ($this->services->vault->catalogue->all() as $entry) {
 			$listed = $this->providerListing(entry: $entry);
@@ -293,12 +320,8 @@ class CredentialController extends Controller {
 			}
 		}
 
-		foreach ($this->declaredProviderListings() as $listed) {
-			$out[] = $listed;
-		}
-
-		return new JSONResponse(['results' => $out]);
-	}//end providers()
+		return $out;
+	}//end catalogueListings()
 
 	/**
 	 * The app-declared providers as the picker sees them: identifier, title, origin and status.
@@ -318,19 +341,32 @@ class CredentialController extends Controller {
 
 		$out = [];
 		foreach ($declared->listing() as $listing) {
-			$out[] = [
-				'identifier' => $listing['identifier'],
-				'title' => $listing['title'],
-				'kind' => 'secret',
-				'requiresInstanceBaseUrl' => false,
-				'preview' => false,
-				'origin' => $listing['origin'],
-				'status' => $listing['status'],
-			];
+			$out[] = $this->declaredListing(listing: $listing);
 		}
 
 		return $out;
 	}//end declaredProviderListings()
+
+	/**
+	 * One app-declared provider as the picker sees it: always a plain secret proxy entry.
+	 *
+	 * @param array<string, mixed> $listing The resolver's listing of the provider.
+	 *
+	 * @return array<string, mixed> `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status}`.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 */
+	private function declaredListing(array $listing): array {
+		return [
+			'identifier' => $listing['identifier'],
+			'title' => $listing['title'],
+			'kind' => 'secret',
+			'requiresInstanceBaseUrl' => false,
+			'preview' => false,
+			'origin' => $listing['origin'],
+			'status' => $listing['status'],
+		];
+	}//end declaredListing()
 
 	/**
 	 * One catalogue entry as the provider picker sees it, or null for a malformed one.
@@ -352,28 +388,7 @@ class CredentialController extends Controller {
 			return null;
 		}
 
-		// `kind` and `requiresInstanceBaseUrl` are the two things a picker needs to
-		// know to offer the right form, and neither is a secret: one says which
-		// shape of credential this provider takes, the other says whether the
-		// person has to name their own server. The allow-rules and the endpoints
-		// stay behind, as they always have: they are an internal guardrail, and
-		// publishing them would tell a caller exactly which paths to probe.
-		// `client-credentials` tells the form to ask for a client id beside the secret.
-		$kind = 'secret';
-		if (in_array(trim((string)($entry['kind'] ?? '')), ['oauth2-token-set', 'client-credentials'], true) === true) {
-			$kind = trim((string)$entry['kind']);
-		}
-
-		$listing = [
-			'identifier' => $identifier,
-			'title' => $this->providerTitle(entry: $entry, identifier: $identifier),
-			'kind' => $kind,
-			'requiresInstanceBaseUrl' => (trim((string)($entry['baseUrlFrom'] ?? '')) !== ''),
-			'preview' => (($entry['preview'] ?? false) === true),
-			'origin' => 'catalogue',
-			'status' => DeclaredProviderResolver::STATUS_ADMITTED,
-		];
-
+		$listing = $this->catalogueListing(entry: $entry, identifier: $identifier);
 		$icon = $this->providerIcon(entry: $entry);
 		if ($icon !== null) {
 			$listing['icon'] = $icon;
@@ -381,6 +396,55 @@ class CredentialController extends Controller {
 
 		return $listing;
 	}//end providerListing()
+
+	/**
+	 * The picker fields of one well-formed catalogue entry, without its icon.
+	 *
+	 * `kind` and `requiresInstanceBaseUrl` are the two things a picker needs to know to
+	 * offer the right form, and neither is a secret: one says which shape of credential
+	 * this provider takes, the other says whether the person has to name their own server.
+	 * The allow-rules and the endpoints stay behind, as they always have: they are an
+	 * internal guardrail, and publishing them would tell a caller exactly which paths to probe.
+	 *
+	 * @param array<string, mixed> $entry      The catalogue entry.
+	 * @param string               $identifier The entry's identifier.
+	 *
+	 * @return array<string, mixed> `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status}`.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 */
+	private function catalogueListing(array $entry, string $identifier): array {
+		return [
+			'identifier' => $identifier,
+			'title' => $this->providerTitle(entry: $entry, identifier: $identifier),
+			'kind' => $this->providerKind(entry: $entry),
+			'requiresInstanceBaseUrl' => (trim((string)($entry['baseUrlFrom'] ?? '')) !== ''),
+			'preview' => (($entry['preview'] ?? false) === true),
+			'origin' => 'catalogue',
+			'status' => DeclaredProviderResolver::STATUS_ADMITTED,
+		];
+	}//end catalogueListing()
+
+	/**
+	 * The shape of credential a catalogue entry takes, as the picker's form needs it.
+	 *
+	 * `client-credentials` tells the form to ask for a client id beside the secret;
+	 * anything not recognised is a plain secret.
+	 *
+	 * @param array<string, mixed> $entry The catalogue entry.
+	 *
+	 * @return string `secret`, `oauth2-token-set` or `client-credentials`.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function providerKind(array $entry): string {
+		$kind = trim((string)($entry['kind'] ?? ''));
+		if (in_array($kind, ['oauth2-token-set', 'client-credentials'], true) === true) {
+			return $kind;
+		}
+
+		return 'secret';
+	}//end providerKind()
 
 	/**
 	 * The icon the Credentials pane draws in a provider's tile, or null.
@@ -459,6 +523,33 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
+		$mint = $this->requestedMint();
+		if ($mint === null) {
+			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
+		}
+
+		// Organisation scope: resolve + admin-gate the owning organisation (D4). This is a
+		// request/authz concern and stays here; the broker is handed the resolved value.
+		$organisation = $this->organisationFor(scope: $mint['scope'], uid: $uid);
+		if ($organisation instanceof JSONResponse) {
+			return $organisation;
+		}
+
+		return $this->mint(mint: array_merge($mint, ['owner' => $uid, 'organisation' => $organisation]));
+	}//end create()
+
+	/**
+	 * The create request's mint arguments, or null when the request is invalid.
+	 *
+	 * Invalid is a blank name or a provider that is neither reviewed nor an admitted
+	 * app-declared one.
+	 *
+	 * @return array<string, mixed>|null `{name, provider, allowedApps, secret, scope}`, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private function requestedMint(): ?array {
 		$name = trim((string)$this->request->getParam('name', ''));
 		$provider = (string)$this->request->getParam('provider', '');
 		$secret = $this->requestedSecret();
@@ -467,28 +558,11 @@ class CredentialController extends Controller {
 
 		$allowed = $this->usableAllowedApps(provider: $provider, allowed: $allowed);
 		if ($name === '' || $allowed === null) {
-			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
+			return null;
 		}
 
-		// Organisation scope: resolve + admin-gate the owning organisation (D4). This is a
-		// request/authz concern and stays here; the broker is handed the resolved value.
-		$organisation = $this->organisationFor(scope: $scope, uid: $uid);
-		if ($organisation instanceof JSONResponse) {
-			return $organisation;
-		}
-
-		return $this->mint(
-			mint: [
-				'name' => $name,
-				'provider' => $provider,
-				'owner' => $uid,
-				'allowedApps' => $allowed,
-				'secret' => $secret,
-				'scope' => $scope,
-				'organisation' => $organisation,
-			]
-		);
-	}//end create()
+		return ['name' => $name, 'provider' => $provider, 'allowedApps' => $allowed, 'secret' => $secret, 'scope' => $scope];
+	}//end requestedMint()
 
 	/**
 	 * The allowedApps a new credential gets for its provider, or null when the provider is unusable.
@@ -537,26 +611,38 @@ class CredentialController extends Controller {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function widensDeclaredProvider(array $before, array $after): bool {
-		$declared = $this->services->vault->declared;
-		$provider = (string) ($before['provider'] ?? '');
-		if ($declared === null || $this->services->vault->catalogue->get($provider) !== null) {
-			return false;
-		}
-
-		$origin = $declared->declaringApp(identifier: $provider);
+		$origin = $this->declaringAppOf(provider: (string) ($before['provider'] ?? ''));
 		if ($origin === '') {
 			return false;
 		}
 
-		$old = $this->normaliseAllowedApps(value: ($before['allowedApps'] ?? []));
-		foreach ($this->normaliseAllowedApps(value: ($after['allowedApps'] ?? [])) as $app) {
-			if ($app !== $origin && in_array($app, $old, true) === false) {
-				return true;
-			}
+		// Only an app that is neither the declaring one nor already allowed widens it.
+		$added = array_diff(
+			$this->normaliseAllowedApps(value: ($after['allowedApps'] ?? [])),
+			$this->normaliseAllowedApps(value: ($before['allowedApps'] ?? [])),
+			[$origin]
+		);
+
+		return $added !== [];
+	}//end widensDeclaredProvider()
+
+	/**
+	 * The app that declared this provider, or '' for a reviewed catalogue provider or none.
+	 *
+	 * @param string $provider The provider identifier.
+	 *
+	 * @return string The declaring app id, or ''.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private function declaringAppOf(string $provider): string {
+		$declared = $this->services->vault->declared;
+		if ($declared === null || $this->services->vault->catalogue->get($provider) !== null) {
+			return '';
 		}
 
-		return false;
-	}//end widensDeclaredProvider()
+		return $declared->declaringApp(identifier: $provider);
+	}//end declaringAppOf()
 
 	/**
 	 * The secret a create request carries, or null when it carries no string.
@@ -606,18 +692,8 @@ class CredentialController extends Controller {
 			// The single mint path (metadata object + vault secret) lives in the broker so
 			// an in-process caller can mint identically without an HTTP session.
 			$saved = $this->services->vault->broker->mintCredential(
-				mint: new CredentialMint(
-					name: $mint['name'],
-					provider: $mint['provider'],
-					owner: $mint['owner'],
-					metadata: $this->connectionMetadataParams()
-				),
-				options: new CredentialMintOptions(
-					allowedApps: $mint['allowedApps'],
-					secret: $mint['secret'],
-					scope: $mint['scope'],
-					organisation: $mint['organisation']
-				)
+				mint: $this->credentialMint(mint: $mint),
+				options: $this->mintOptions(mint: $mint)
 			);
 		} catch (InvalidArgumentException $invalid) {
 			// A mint raises InvalidArgumentException for a well-formed request only
@@ -633,6 +709,42 @@ class CredentialController extends Controller {
 	}//end mint()
 
 	/**
+	 * The broker's mint value: name, provider, owner and the connection metadata.
+	 *
+	 * @param array<string, mixed> $mint The mint arguments, by name.
+	 *
+	 * @return CredentialMint The value.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function credentialMint(array $mint): CredentialMint {
+		return new CredentialMint(
+			name: $mint['name'],
+			provider: $mint['provider'],
+			owner: $mint['owner'],
+			metadata: $this->connectionMetadataParams()
+		);
+	}//end credentialMint()
+
+	/**
+	 * The broker's mint options: allowedApps, secret, scope and organisation.
+	 *
+	 * @param array<string, mixed> $mint The mint arguments, by name.
+	 *
+	 * @return CredentialMintOptions The options.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function mintOptions(array $mint): CredentialMintOptions {
+		return new CredentialMintOptions(
+			allowedApps: $mint['allowedApps'],
+			secret: $mint['secret'],
+			scope: $mint['scope'],
+			organisation: $mint['organisation']
+		);
+	}//end mintOptions()
+
+	/**
 	 * PUT /api/credentials/{id} — update metadata / allowedApps (owner only); optional rotation.
 	 *
 	 * @param string $id The credential UUID.
@@ -646,8 +758,7 @@ class CredentialController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$uid = $this->currentUid();
-		$existing = $this->ensureManageable(id: $id, uid: $uid);
+		$existing = $this->ensureManageable(id: $id, uid: $this->currentUid());
 		if ($existing instanceof JSONResponse) {
 			return $existing;
 		}
@@ -655,29 +766,66 @@ class CredentialController extends Controller {
 		// Raw property bag (no `@self` envelope / `id`) — the update carries only
 		// metadata, never a secret (there is none in the object).
 		// The write goes to the row the guard checked, by its uuid, not by the identifier as sent.
-		$uuid  = (string) $existing->getUuid();
-		$data  = $existing->getObject();
-		$scope = $this->scopeOf(data: $data);
-
+		$stored = $existing->getObject();
 		$update = CredentialUpdateRequests::fromRequest(request: $this->request);
-		$stored = $data;
-		$data = $update->applyTo(data: $data);
-
-		if ($this->isInvalidUpdate(update: $update, data: $data) === true
-			|| $this->widensDeclaredProvider(before: $stored, after: $data) === true
-		) {
+		$data   = $this->acceptedUpdate(update: $update, stored: $stored);
+		if ($data === null) {
 			return new JSONResponse(['message' => 'Invalid credential request'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$target = new CredentialUpdateTarget(id: $id, uuid: $uuid, scope: $scope, rotated: $update->rotatedSecret());
+		$target = new CredentialUpdateTarget(
+			id: $id,
+			uuid: (string) $existing->getUuid(),
+			scope: $this->scopeOf(data: $stored),
+			rotated: $update->rotatedSecret()
+		);
 
+		return $this->rotateAndSave(data: $data, target: $target);
+	}//end update()
+
+	/**
+	 * Rotate the secret when the update carries one, then save the metadata.
+	 *
+	 * @param array                  $data   The data with the update applied.
+	 * @param CredentialUpdateTarget $target The credential and the secret it rotates in.
+	 *
+	 * @return JSONResponse The updated credential metadata, or the 500.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function rotateAndSave(array $data, CredentialUpdateTarget $target): JSONResponse {
 		$refusal = $this->rotateSecret(target: $target);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		return $this->saveUpdate(data: $data, target: $target);
-	}//end update()
+	}//end rotateAndSave()
+
+	/**
+	 * The stored data with the update applied, or null when the update is refused.
+	 *
+	 * Refused when it would repoint the host, break the bounds, or widen an app-declared
+	 * provider's credential to another app.
+	 *
+	 * @param CredentialUpdateRequestInterface $update The update.
+	 * @param array<string, mixed>             $stored The credential data as stored.
+	 *
+	 * @return array<string, mixed>|null The updated data, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private function acceptedUpdate(CredentialUpdateRequestInterface $update, array $stored): ?array {
+		$data = $update->applyTo(data: $stored);
+		if ($this->isInvalidUpdate(update: $update, data: $data) === true
+			|| $this->widensDeclaredProvider(before: $stored, after: $data) === true
+		) {
+			return null;
+		}
+
+		return $data;
+	}//end acceptedUpdate()
 
 	/**
 	 * Whether the updated data would repoint the credential's host or break its bounds.
@@ -740,30 +888,38 @@ class CredentialController extends Controller {
 	 */
 	private function saveUpdate(array $data, CredentialUpdateTarget $target): JSONResponse {
 		try {
-			$saved = $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: $target->uuid
-				)
-			);
+			$saved = $this->saveCredentialData(data: $data, uuid: $target->uuid);
 		} catch (Throwable $e) {
 			$this->services->session->logger->error(
 				'[CredentialController] could not save a credential update: ' . $e::class,
 				['credentialId' => $target->id]
 			);
 
-			// The secret is already rotated, so say that rather than "nothing changed".
-			$message = 'Unable to update credential';
-			if ($target->rotated !== null) {
-				$message = 'The secret was rotated, but the other changes could not be saved';
-			}
-
-			return new JSONResponse(['message' => $message], Http::STATUS_INTERNAL_SERVER_ERROR);
+			return new JSONResponse(['message' => $this->failedUpdateMessage(target: $target)], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse($this->serialise(object: $saved));
 	}//end saveUpdate()
+
+	/**
+	 * What a failed metadata save tells the caller.
+	 *
+	 * The secret is already rotated when the update carried one, so say that rather than
+	 * "nothing changed".
+	 *
+	 * @param CredentialUpdateTarget $target The credential and whether its secret was rotated.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function failedUpdateMessage(CredentialUpdateTarget $target): string {
+		if ($target->rotated !== null) {
+			return 'The secret was rotated, but the other changes could not be saved';
+		}
+
+		return 'Unable to update credential';
+	}//end failedUpdateMessage()
 
 	/**
 	 * GET /api/credentials/{id}/shares — the principals this credential is shared with (owner only).
@@ -782,16 +938,11 @@ class CredentialController extends Controller {
 		}
 
 		$data = $existing->getObject();
-
-		return new JSONResponse(
-			[
-				'sharedWith' => $this->services->tokens->shareDeriver->validEntries(
-					sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null)
-				),
-				'sharedUsers' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
-				'sharedGroups' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
-			]
+		$valid = $this->services->tokens->shareDeriver->validEntries(
+			sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null)
 		);
+
+		return new JSONResponse($this->sharePayload(sharedWith: $valid, data: $data));
 	}//end shares()
 
 	/**
@@ -824,13 +975,61 @@ class CredentialController extends Controller {
 			return $existing;
 		}
 
+		$valid = $this->requestedShareEntries();
+		if ($valid instanceof JSONResponse) {
+			return $valid;
+		}
+
+		return $this->saveShares(existing: $existing, sharedWith: $valid);
+	}//end updateShares()
+
+	/**
+	 * Store the share list on the credential, with its derived principal lists recomputed.
+	 *
+	 * @param ObjectEntity                     $existing   The credential the guard checked.
+	 * @param array<int, array<string, mixed>> $sharedWith The validated share entries.
+	 *
+	 * @return JSONResponse The stored share list, or the static 500.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 */
+	private function saveShares(ObjectEntity $existing, array $sharedWith): JSONResponse {
+		$data = $existing->getObject();
+		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $sharedWith;
+		$data = $this->services->tokens->shareDeriver->apply(object: $data);
+
+		try {
+			$saved = $this->saveCredentialData(data: $data, uuid: (string) $existing->getUuid());
+		} catch (Throwable $e) {
+			return new JSONResponse(['message' => 'Unable to update shares'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		$savedData = $saved->getObject();
+
+		return new JSONResponse(
+			$this->sharePayload(
+				sharedWith: ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
+				data: $savedData
+			)
+		);
+	}//end saveShares()
+
+	/**
+	 * The share list the request asks for, validated, with each entry's permission defaulted.
+	 *
+	 * Rejects rather than silently drops: an owner who mistypes a principal should be told,
+	 * not left believing they granted access they did not.
+	 *
+	 * @return array<int, array<string, mixed>>|JSONResponse The entries, or the static 400.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 */
+	private function requestedShareEntries(): array|JSONResponse {
 		$requested = $this->request->getParam(SharePrincipalDeriverInterface::PROP_SHARED_WITH);
 		if (is_array($requested) === false) {
 			return new JSONResponse(['message' => 'sharedWith must be an array'], Http::STATUS_BAD_REQUEST);
 		}
 
-		// Reject rather than silently drop: an owner who mistypes a principal
-		// should be told, not left believing they granted access they did not.
 		$valid = $this->services->tokens->shareDeriver->validEntries(sharedWith: $requested);
 		if (count($valid) !== count($requested)) {
 			return new JSONResponse(
@@ -839,32 +1038,68 @@ class CredentialController extends Controller {
 			);
 		}
 
-		$data = $existing->getObject();
-		$data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] = $valid;
-		$data = $this->services->tokens->shareDeriver->apply(object: $data);
+		return $this->withDefaultPermission(entries: $valid);
+	}//end requestedShareEntries()
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-					uuid: (string) $existing->getUuid()
-				)
-			);
-		} catch (Throwable $e) {
-			return new JSONResponse(['message' => 'Unable to update shares'], Http::STATUS_INTERNAL_SERVER_ERROR);
+	/**
+	 * The share entries with a missing permission set to `use`.
+	 *
+	 * An entry without a permission means `use`, the only thing a credential share grants;
+	 * stored as null it failed the schema (permission is a string) with a 500.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The valid share entries.
+	 *
+	 * @return array<int, array<string, mixed>> The entries, each with a permission.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 */
+	private function withDefaultPermission(array $entries): array {
+		foreach ($entries as $index => $entry) {
+			$entries[$index]['permission'] = ($entry['permission'] ?? 'use');
 		}
 
-		$savedData = $saved->getObject();
+		return $entries;
+	}//end withDefaultPermission()
 
-		return new JSONResponse(
-			[
-				'sharedWith' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? []),
-				'sharedUsers' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
-				'sharedGroups' => ($savedData[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
-			]
+	/**
+	 * The share-list answer: the entries and the principal lists derived from them.
+	 *
+	 * @param mixed                $sharedWith The share entries to answer with.
+	 * @param array<string, mixed> $data       The credential data holding the derived lists.
+	 *
+	 * @return array<string, mixed> `{sharedWith, sharedUsers, sharedGroups}`.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 */
+	private function sharePayload(mixed $sharedWith, array $data): array {
+		return [
+			'sharedWith' => $sharedWith,
+			'sharedUsers' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_USERS] ?? []),
+			'sharedGroups' => ($data[SharePrincipalDeriverInterface::PROP_SHARED_GROUPS] ?? []),
+		];
+	}//end sharePayload()
+
+	/**
+	 * Save credential data to the credential row with this uuid.
+	 *
+	 * @param array<string, mixed> $data The credential data.
+	 * @param string               $uuid The row's uuid.
+	 *
+	 * @return ObjectEntity The saved credential.
+	 *
+	 * @throws Throwable When the save fails.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function saveCredentialData(array $data, string $uuid): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				uuid: $uuid
+			)
 		);
-	}//end updateShares()
+	}//end saveCredentialData()
 
 	/**
 	 * GET /api/credentials/shared-with-me — credentials shared with the caller.
@@ -888,20 +1123,7 @@ class CredentialController extends Controller {
 		$caller = new CredentialCaller(uid: $uid, groups: $this->callerGroups());
 
 		try {
-			// Register/schema come from the setter context, as in index().
-			$this->objectService
-				->setRegister(CredentialBrokerService::REGISTER)
-				->setSchema(CredentialBrokerService::SCHEMA);
-
-			// RBAC disabled deliberately: the share list IS the access decision
-			// here, and it is applied below per object. A credential is not
-			// readable through object RBAC by a non-owner, so leaving RBAC on
-			// would return nothing and this endpoint would always be empty.
-			//
-			// Multitenancy is left ENFORCED (the default): a share narrows access
-			// within a tenant and must never cross one, so tenancy stays an
-			// independent gate rather than something the share list can override.
-			$all = $this->objectService->findAll(_rbac: false);
+			$all = $this->credentialsWithoutRbac();
 		} catch (Throwable $e) {
 			return new JSONResponse(['message' => 'Unable to list shared credentials'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
@@ -910,6 +1132,31 @@ class CredentialController extends Controller {
 
 		return new JSONResponse(['results' => $shared, 'total' => count($shared)]);
 	}//end sharedWithMe()
+
+	/**
+	 * Every credential object, read with object RBAC off and multitenancy on.
+	 *
+	 * RBAC is off deliberately: the share list IS the access decision for shared-with-me,
+	 * applied per object by the caller. A credential is not readable through object RBAC by
+	 * a non-owner, so leaving RBAC on would return nothing and that endpoint would always be
+	 * empty. Multitenancy is left ENFORCED (the default): a share narrows access within a
+	 * tenant and must never cross one, so tenancy stays an independent gate rather than
+	 * something the share list can override.
+	 *
+	 * @return array The credential objects.
+	 *
+	 * @throws Throwable When the read fails.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 */
+	private function credentialsWithoutRbac(): array {
+		// Register/schema come from the setter context, as in index().
+		$this->objectService
+			->setRegister(CredentialBrokerService::REGISTER)
+			->setSchema(CredentialBrokerService::SCHEMA);
+
+		return $this->objectService->findAll(_rbac: false);
+	}//end credentialsWithoutRbac()
 
 	/**
 	 * The session user's group ids, or none when no user is signed in.
@@ -940,32 +1187,39 @@ class CredentialController extends Controller {
 	private function sharedWithCaller(array $all, CredentialCaller $caller): array {
 		$shared = [];
 		foreach ($all as $object) {
-			if (($object instanceof ObjectEntity) === false) {
-				continue;
+			if (($object instanceof ObjectEntity) === true && $this->sharedForUse(object: $object, caller: $caller) === true) {
+				$shared[] = $this->serialise(object: $object);
 			}
-
-			$data = $object->getObject();
-
-			// The owner sees their own credentials through the ordinary index;
-			// this endpoint is about what OTHERS shared with the caller.
-			if ($object->getOwner() === $caller->uid) {
-				continue;
-			}
-
-			$admits = $this->services->tokens->shareDeriver->grants(
-				grantee: new ShareGrantee(userId: $caller->uid, groups: $caller->groups),
-				check: new ShareListCheck(sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null), permissions: ['use', null])
-			);
-
-			if ($admits === false) {
-				continue;
-			}
-
-			$shared[] = $this->serialise(object: $object);
-		}//end foreach
+		}
 
 		return $shared;
 	}//end sharedWithCaller()
+
+	/**
+	 * Whether someone else's credential is shared with the caller for use.
+	 *
+	 * The owner sees their own credentials through the ordinary index; this is about what
+	 * OTHERS shared with the caller.
+	 *
+	 * @param ObjectEntity     $object The credential.
+	 * @param CredentialCaller $caller The caller and their groups.
+	 *
+	 * @return bool True when the share list grants the caller `use`.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 */
+	private function sharedForUse(ObjectEntity $object, CredentialCaller $caller): bool {
+		if ($object->getOwner() === $caller->uid) {
+			return false;
+		}
+
+		$data = $object->getObject();
+
+		return $this->services->tokens->shareDeriver->grants(
+			grantee: new ShareGrantee(userId: $caller->uid, groups: $caller->groups),
+			check: new ShareListCheck(sharedWith: ($data[SharePrincipalDeriverInterface::PROP_SHARED_WITH] ?? null), permissions: ['use', null])
+		);
+	}//end sharedForUse()
 
 	/**
 	 * DELETE /api/credentials/{id} — delete the object and its vault secret (owner only).
@@ -994,6 +1248,22 @@ class CredentialController extends Controller {
 			return $inUse;
 		}
 
+		return $this->deleteCredential(uuid: $uuid, scope: $scope);
+	}//end destroy()
+
+	/**
+	 * Delete the credential row and then its vault secret.
+	 *
+	 * The secret goes only once the row is gone, so a failed delete keeps both.
+	 *
+	 * @param string $uuid  The credential UUID.
+	 * @param string $scope The credential's scope (its vault owner).
+	 *
+	 * @return JSONResponse An empty success payload, or the static 500.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function deleteCredential(string $uuid, string $scope): JSONResponse {
 		try {
 			$this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
@@ -1008,7 +1278,7 @@ class CredentialController extends Controller {
 		$this->services->vault->credentialStore->delete($uuid, $scope);
 
 		return new JSONResponse(['message' => 'Deleted']);
-	}//end destroy()
+	}//end deleteCredential()
 
 	/**
 	 * Refuse deleting a credential something still points at, unless `force=true` is sent.
@@ -1026,8 +1296,7 @@ class CredentialController extends Controller {
 	 */
 	private function stillReferenced(string $uuid): ?JSONResponse {
 		$finder = $this->services->platform->references;
-		$force  = $this->request->getParam('force');
-		if ($finder === null || $force === true || $force === 'true' || $force === '1') {
+		if ($finder === null || $this->forceRequested() === true) {
 			return null;
 		}
 
@@ -1036,19 +1305,41 @@ class CredentialController extends Controller {
 			return null;
 		}
 
-		$message = 'This credential is still in use. Point these settings at another credential first, or delete with force=true.';
-		if ($this->services->platform->l10n !== null) {
-			$message = $this->services->platform->l10n->t($message);
-		}
-
 		return new JSONResponse(
 			[
-				'message'    => $message,
+				'message'    => $this->stillInUseMessage(),
 				'references' => $references,
 			],
 			Http::STATUS_CONFLICT
 		);
 	}//end stillReferenced()
+
+	/**
+	 * Whether the delete request carries `force=true` (or `force=1`).
+	 *
+	 * @return bool True to delete a credential that is still referenced.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
+	 */
+	private function forceRequested(): bool {
+		return in_array($this->request->getParam('force'), [true, 'true', '1'], true);
+	}//end forceRequested()
+
+	/**
+	 * The still-in-use refusal, in the caller's language when l10n is wired.
+	 *
+	 * @return string The message.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
+	 */
+	private function stillInUseMessage(): string {
+		$message = 'This credential is still in use. Point these settings at another credential first, or delete with force=true.';
+		if ($this->services->platform->l10n === null) {
+			return $message;
+		}
+
+		return $this->services->platform->l10n->t($message);
+	}//end stillInUseMessage()
 
 	/**
 	 * POST /api/credentials/apps/{appId}/register — register/rotate an app signing secret.
@@ -1222,17 +1513,29 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Request not permitted'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->brokered(
-			call: fn (): array => $this->services->vault->broker->request(
-				credentialId: $id,
-				appId: $appId,
-				method: (string)$this->request->getParam('method', 'GET'),
-				path: (string)$this->request->getParam('path', ''),
-				headers: $this->normaliseHeaders(value: $this->request->getParam('headers', [])),
-				body: $this->normaliseBody(value: $this->request->getParam('body'))
-			)
-		);
+		return $this->brokered(call: fn (): array => $this->sessionBrokerCall(id: $id, appId: $appId));
 	}//end sessionBrokerRequest()
+
+	/**
+	 * Forward the session caller's request through the broker, as the body describes it.
+	 *
+	 * @param string $id    The credential UUID.
+	 * @param string $appId The admitted calling app id.
+	 *
+	 * @return array `{status, headers, body}` from the upstream.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function sessionBrokerCall(string $id, string $appId): array {
+		return $this->services->vault->broker->request(
+			credentialId: $id,
+			appId: $appId,
+			method: (string)$this->request->getParam('method', 'GET'),
+			path: (string)$this->request->getParam('path', ''),
+			headers: $this->normaliseHeaders(value: $this->request->getParam('headers', [])),
+			body: $this->normaliseBody(value: $this->request->getParam('body'))
+		);
+	}//end sessionBrokerCall()
 
 	/**
 	 * Whether the call's per-app session nonce admits the app id it names (#2718).
@@ -1287,18 +1590,33 @@ class CredentialController extends Controller {
 			}
 		}
 
-		// Where an outside credential's secret lives (credential-outside-vault-reference).
-		$vaultRef = $this->request->getParam('vaultRef');
-		if (is_array($vaultRef) === true) {
-			$metadata['vaultRef'] = [
-				'connection' => trim((string)($vaultRef['connection'] ?? '')),
-				'path' => trim((string)($vaultRef['path'] ?? '')),
-				'key' => trim((string)($vaultRef['key'] ?? '')),
-			];
+		$vaultRef = $this->vaultRefParam();
+		if ($vaultRef !== null) {
+			$metadata['vaultRef'] = $vaultRef;
 		}
 
 		return $metadata;
 	}//end connectionMetadataParams()
+
+	/**
+	 * Where an outside credential's secret lives, as the create request names it, or null.
+	 *
+	 * @return array{connection: string, path: string, key: string}|null The trimmed reference, or null when the body has none.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-non-secret-connection-metadata-lives-on-the-credential-object
+	 */
+	private function vaultRefParam(): ?array {
+		$vaultRef = $this->request->getParam('vaultRef');
+		if (is_array($vaultRef) === false) {
+			return null;
+		}
+
+		return [
+			'connection' => trim((string)($vaultRef['connection'] ?? '')),
+			'path' => trim((string)($vaultRef['path'] ?? '')),
+			'key' => trim((string)($vaultRef['key'] ?? '')),
+		];
+	}//end vaultRefParam()
 
 	/**
 	 * Resolve the current user's id, or null when unauthenticated.
@@ -1333,15 +1651,7 @@ class CredentialController extends Controller {
 			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
-				_rbac: false
-			));
-		} catch (Throwable $e) {
-			$object = null;
-		}
+		$object = $this->loadCredential(id: $id);
 
 		$refusal = $this->refuseManagement(object: $object, uid: $uid);
 		if ($refusal !== null) {
@@ -1350,6 +1660,29 @@ class CredentialController extends Controller {
 
 		return $object;
 	}//end ensureManageable()
+
+	/**
+	 * Load a credential without RBAC (the management guard decides), or null when it does not load.
+	 *
+	 * @param string $id The credential UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function loadCredential(string $id): ?ObjectEntity {
+		try {
+			return WriteCause::asLookup(fn () => $this->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: CredentialBrokerService::REGISTER, schema: CredentialBrokerService::SCHEMA),
+				_rbac: false
+			));
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end loadCredential()
 
 	/**
 	 * Refuse a credential the caller may not manage, with one uniform 403.

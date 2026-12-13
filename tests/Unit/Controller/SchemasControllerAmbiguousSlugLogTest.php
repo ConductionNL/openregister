@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\SchemasController
  * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Controller\Support\SchemaPlatform
  * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
  * @uses \OCA\OpenRegister\Controller\Support\SchemaServices

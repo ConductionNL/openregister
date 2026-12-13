@@ -209,6 +209,8 @@ describe('ExportRegister mounted', () => {
 		[{ response: { data: { error: 'Schema has no objects' } }, message: 'ignored' }, 'Schema has no objects'],
 		[{ message: 'Network Error' }, 'Network Error'],
 		[{}, 't:Failed to export objects'],
+		[{ response: { data: { text: async () => '{"message":"No office server"}' } }, message: 'ignored' }, 'No office server'],
+		[{ response: { data: { text: async () => 'not json' } }, message: 'Request failed' }, 'Request failed'],
 	])('shows why the export failed %#', async (failure, message) => {
 		axios.mockRejectedValue(Object.assign(new Error(), failure))
 		const wrapper = open()

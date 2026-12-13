@@ -9,6 +9,7 @@ use OCA\OpenRegister\Controller\Support\ConsumersControllerServices;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Consumer\ConsumerSecretMask;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
@@ -285,5 +286,86 @@ class ConsumersControllerTest extends TestCase {
 			->willReturn(new Consumer());
 
 		$this->assertSame(200, $this->controller->update(4)->getStatus());
+	}
+
+	private function hmacConsumer(string $secret): Consumer {
+		$consumer = new Consumer();
+		$consumer->setAuthorizationType('jwt');
+		$consumer->setAuthorizationConfiguration(['algorithm' => 'HS256', 'publicKey' => $secret]);
+		return $consumer;
+	}
+
+	public function testCreateReturnsTheSecretOnce(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Issuer']);
+		$this->consumerMapper->method('createFromArray')->willReturn($this->hmacConsumer('shared-secret'));
+
+		$data = json_decode(json_encode($this->controller->create()->getData()), true);
+
+		$this->assertSame('shared-secret', $data['authorizationConfiguration']['publicKey']);
+	}
+
+	public function testShowMasksTheSecret(): void {
+		$this->consumerMapper->method('find')->willReturn($this->hmacConsumer('shared-secret'));
+
+		$data = $this->controller->show(1)->getData();
+
+		$this->assertSame(ConsumerSecretMask::MASK, $data['authorizationConfiguration']['publicKey']);
+	}
+
+	public function testIndexMasksEverySecret(): void {
+		$this->consumerMapper->method('findAll')->willReturn([$this->hmacConsumer('a'), $this->hmacConsumer('b')]);
+		$this->consumerMapper->method('getTotalCallCount')->willReturn(2);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertCount(2, $data['results']);
+		foreach ($data['results'] as $consumer) {
+			$this->assertSame(ConsumerSecretMask::MASK, $consumer['authorizationConfiguration']['publicKey']);
+		}
+	}
+
+	public function testUpdateMasksTheSecretInItsResponse(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Renamed']);
+		$this->consumerMapper->method('updateFromArray')->willReturn($this->hmacConsumer('shared-secret'));
+
+		$data = $this->controller->update(3)->getData();
+
+		$this->assertSame(ConsumerSecretMask::MASK, $data['authorizationConfiguration']['publicKey']);
+	}
+
+	public function testUpdateWithTheMaskKeepsTheStoredSecret(): void {
+		$this->request->method('getParams')->willReturn([
+			'authorizationConfiguration' => ['algorithm' => 'HS256', 'publicKey' => ConsumerSecretMask::MASK],
+		]);
+		$this->consumerMapper->method('find')->with(3)->willReturn($this->hmacConsumer('stored-secret'));
+		$this->consumerMapper->expects($this->once())
+			->method('updateFromArray')
+			->with(3, $this->callback(static fn (array $data): bool => $data['authorizationConfiguration']['publicKey'] === 'stored-secret'))
+			->willReturn($this->hmacConsumer('stored-secret'));
+
+		$this->assertSame(200, $this->controller->patch(3)->getStatus());
+	}
+
+	public function testUpdateWithANewSecretStoresIt(): void {
+		$this->request->method('getParams')->willReturn([
+			'authorizationConfiguration' => ['algorithm' => 'HS256', 'publicKey' => 'rotated-secret'],
+		]);
+		$this->consumerMapper->expects($this->never())->method('find');
+		$this->consumerMapper->expects($this->once())
+			->method('updateFromArray')
+			->with(3, $this->callback(static fn (array $data): bool => $data['authorizationConfiguration']['publicKey'] === 'rotated-secret'))
+			->willReturn($this->hmacConsumer('rotated-secret'));
+
+		$this->assertSame(200, $this->controller->update(3)->getStatus());
+	}
+
+	public function testUpdateWithTheMaskOfAMissingConsumerIsNotFound(): void {
+		$this->request->method('getParams')->willReturn([
+			'authorizationConfiguration' => ['publicKey' => ConsumerSecretMask::MASK],
+		]);
+		$this->consumerMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->consumerMapper->expects($this->never())->method('updateFromArray');
+
+		$this->assertSame(404, $this->controller->update(9)->getStatus());
 	}
 }

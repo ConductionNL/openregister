@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
+ * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
  */
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;

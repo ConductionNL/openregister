@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
+use OCA\OpenRegister\Service\Credential\OwnerVaultSecretReader;
 use OCA\OpenRegister\Service\Credential\CredentialUpstreamException;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
@@ -88,6 +89,7 @@ class CredentialBrokerServiceTest extends TestCase {
 		?array $provider,
 		?string $secret,
 		?array $fields = null,
+		?array $ownerFields = null,
 	): CredentialBrokerService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($sessionUid);
@@ -107,7 +109,13 @@ class CredentialBrokerServiceTest extends TestCase {
 		$catalogue->method('get')->willReturn($provider);
 
 		$store = $this->createMock(CredentialStore::class);
-		if ($fields !== null) {
+		if ($ownerFields !== null) {
+			$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class, OwnerVaultSecretReader::class]);
+			$store->method('getFields')->willReturn($fields);
+			$store->method('getFieldsForOwner')->willReturnCallback(
+				static fn (string $uuid, string $owner): ?array => $owner === $ownerUid && $uuid === 'cred-1' ? $ownerFields : null
+			);
+		} elseif ($fields !== null) {
 			$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
 			$store->method('getFields')->willReturn($fields === [] ? null : $fields);
 		}
@@ -451,6 +459,21 @@ class CredentialBrokerServiceTest extends TestCase {
 		);
 
 		$this->assertSame($fields, $service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
+	}
+
+	public function testResolveInjectableFieldsReadsAPersonalCredentialFromItsOwnersVault(): void {
+		$ownerFields = ['key' => ['value' => 'ALICE-HMAC', 'secret' => true]];
+		$service = $this->makeService(
+			'alice',
+			'alice',
+			['provider' => 'generic-apikey', 'allowedApps' => ['openconnector'], 'owner' => 'alice'],
+			$this->genericProvider(),
+			'HMAC',
+			['key' => ['value' => 'INSTANCE-HMAC', 'secret' => true]],
+			$ownerFields
+		);
+
+		$this->assertSame($ownerFields, $service->resolveInjectableFields(new InjectableSecretRequest('cred-1', 'openconnector')));
 	}
 
 	public function testResolveInjectableFieldsFallsBackToTheKeyOfASingleValueStore(): void {

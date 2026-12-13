@@ -101,9 +101,11 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		$notes = new NoteService(
 			commentsManager: $comments,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
-			visibility: $this->createMock(ObjectTimelineInterface::class),
 			versions: $this->createMock(NoteVersionService::class),
-			closures: $this->closures(closed: ['case-1'])
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $this->createMock(ObjectTimelineInterface::class),
+				closures: $this->closures(closed: ['case-1'])
+			)
 		);
 
 		$this->expectException(EntriesClosedException::class);

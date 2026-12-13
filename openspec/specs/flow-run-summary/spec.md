@@ -60,7 +60,6 @@ answer SHALL be the plain list with neither key.
 - WHEN the list is read with `runSummarySince` set to today
 - THEN `runSummary.A.runsSince` is 3, `runSummary.B` has `lastRun: null` and `runsSince: 0`
 - AND it equals `GET /api/flow-runs/summary?flowIds=A,B&since=<today>`
-- @e2e exclude equality of two API bodies (GET /api/flows?runSummarySince= and GET /api/flow-runs/summary); OpenRegister's flows index does not render the run summary columns; PHPUnit FlowControllerTest::testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked and FlowRunSummaryReaderTest::testAnAdministratorCountsEveryRun
 
 #### Scenario: an unreadable moment changes nothing
 - WHEN the list is read with `runSummarySince=not-a-date`

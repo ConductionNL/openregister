@@ -107,7 +107,7 @@ describe('FlowTaskDetail read', () => {
 		expect(wrapper.find('[data-testid="task-title"]').text()).toBe('Review the request')
 		expect(wrapper.text()).toContain('Check the attachments')
 		const cells = wrapper.findAll('td').map((td) => td.text())
-		expect(cells).toEqual(['In progress', 'High', 'Due in 3 days', 'alice', 'bob', 'dossiq', 'approved', 'Case 12'])
+		expect(cells).toEqual(['In progress', 'High', 'Due in 3 days', 'alice', 'bob', 'dossiq', 'Approved', 'Case 12'])
 		expect(JSON.parse(wrapper.find('[data-testid="task-subject-link"]').attributes('data-to'))).toEqual({
 			name: 'objectDetail',
 			params: { register: '1', schema: '2', id: 'obj-1' },
@@ -243,7 +243,7 @@ describe('FlowTaskDetail verbs', () => {
 		const buttons = wrapper.findAll('[data-testid="task-complete"]')
 
 		expect(wrapper.find('[data-testid="task-claim"]').exists()).toBe(false)
-		expect(buttons.map((b) => b.text())).toEqual(['Complete: Approve', 'Complete: reject'])
+		expect(buttons.map((b) => b.text())).toEqual(['Complete: Approve', 'Reject'])
 		await buttons[0].trigger('click')
 		await flushPromises()
 
@@ -258,7 +258,7 @@ describe('FlowTaskDetail verbs', () => {
 		axios.post.mockResolvedValue({})
 		const buttons = wrapper.findAll('[data-testid="task-complete"]')
 
-		expect(buttons.map((b) => b.text())).toEqual(['Complete: approved', 'Complete: rejected'])
+		expect(buttons.map((b) => b.text())).toEqual(['Approve', 'Reject'])
 		await buttons[0].trigger('click')
 		await flushPromises()
 
@@ -327,6 +327,72 @@ describe('FlowTaskDetail verbs', () => {
 		expect(wrapper.vm.outcomeId({})).toBe('')
 		expect(wrapper.vm.outcomeId(null)).toBe('')
 		expect(wrapper.vm.completeLabel({ id: 'done' })).toBe('Complete')
+	})
+
+	it('takes the first outcome field that is set, an empty id included', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+
+		expect(wrapper.vm.outcomeId({ id: null, value: 'v', label: 'l' })).toBe('v')
+		expect(wrapper.vm.outcomeId({ id: '', value: 'v' })).toBe('')
+		expect(wrapper.vm.outcomeId({ id: 0, label: 'l' })).toBe('0')
+		expect(wrapper.vm.outcomeId('approved')).toBe('approved')
+		expect(wrapper.vm.outcomeId(undefined)).toBe('')
+	})
+
+	it('offers complete to the assignee by uid only when the row says nothing', async () => {
+		const mine = await pageWith({ uuid: 'x', assignee: 'alice' })
+		expect(mine.vm.canComplete).toBe(true)
+
+		const theirs = await pageWith({ uuid: 'x', assignee: 'bob' })
+		expect(theirs.vm.canComplete).toBe(false)
+
+		getCurrentUser.mockReturnValue(null)
+		const anonymous = await pageWith({ uuid: 'x', assignee: '' })
+		expect(anonymous.vm.canComplete).toBe(false)
+
+		const allowed = await pageWith({ uuid: 'x', assignee: 'bob', can: ['complete'] })
+		expect(allowed.vm.canComplete).toBe(true)
+	})
+
+	it('sends nothing without a task uuid', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+		wrapper.vm.task = { ...wrapper.vm.task, uuid: '' }
+		axios.post.mockClear()
+		axios.patch.mockClear()
+
+		await wrapper.vm.postVerb('claim', {})
+		await wrapper.vm.checkItem({ id: 'a' }, true)
+
+		expect(axios.post).not.toHaveBeenCalled()
+		expect(axios.patch).not.toHaveBeenCalled()
+		expect(wrapper.vm.acting).toBe(false)
+	})
+
+	it('labels well-known outcome keys with a translated action, never the raw key', async () => {
+		const wrapper = await pageWith({ uuid: 'task-1', assignee: 'alice', metadata: { outcomes: ['advised', 'returned', 'completed'] } })
+		const buttons = wrapper.findAll('[data-testid="task-complete"]')
+
+		expect(buttons.map((b) => b.text())).toEqual(['Give advice', 'Send back', 'Complete'])
+		expect(wrapper.vm.completeLabel('advise')).toBe('Give advice')
+		expect(wrapper.vm.completeLabel('declined')).toBe('Reject')
+	})
+
+	it('prefers a declared label, and words an unknown key', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+
+		expect(wrapper.vm.completeLabel({ id: 'advised', label: 'Positief advies' })).toBe('Complete: Positief advies')
+		expect(wrapper.vm.completeLabel('needs_more_info')).toBe('Complete: Needs more info')
+		expect(wrapper.vm.completeLabel('constructor')).toBe('Complete: Constructor')
+	})
+
+	it('words a recorded outcome: translated when well known, else the key as words', async () => {
+		const wrapper = await pageWith({ uuid: 'x' })
+
+		expect(wrapper.vm.outcomeLabel('advised')).toBe('Advised')
+		expect(wrapper.vm.outcomeLabel('returned')).toBe('Returned')
+		expect(wrapper.vm.outcomeLabel('denied')).toBe('Rejected')
+		expect(wrapper.vm.outcomeLabel('done')).toBe('Completed')
+		expect(wrapper.vm.outcomeLabel('sent-to-legal')).toBe('Sent to legal')
 	})
 })
 

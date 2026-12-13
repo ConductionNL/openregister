@@ -121,4 +121,37 @@ class BackfillFlowTriggerIndexReportTest extends TestCase {
 		);
 		$this->assertSame([], $this->warnings);
 	}
+
+	public function testNoFlowsIsReportedWithoutARebuild(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([]);
+		$index = $this->createMock(FlowTriggerIndexInterface::class);
+		$index->expects($this->never())->method('rebuild');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $index]]
+		);
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame(['Flow trigger index: no flows to derive.'], $this->info);
+	}
+
+	public function testAFailedRebuildIsWarnedAndLogged(): void {
+		$mapper = $this->createMock(FlowMapperInterface::class);
+		$mapper->method('findAllFlows')->willReturn([new Flow()]);
+		$index = $this->createMock(FlowTriggerIndexInterface::class);
+		$index->method('rebuild')->willThrowException(new RuntimeException('bad node'));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[[FlowMapperInterface::class, $mapper], [FlowTriggerIndexInterface::class, $index]]
+		);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[BackfillFlowTriggerIndex] bad node', $this->anything());
+
+		(new BackfillFlowTriggerIndex($container, $this->logger))->run($this->output);
+
+		$this->assertSame([], $this->info);
+		$this->assertSame(['Flow trigger index backfill failed: bad node'], $this->warnings);
+	}
 }

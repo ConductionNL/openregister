@@ -108,6 +108,9 @@ class PrincipalReachController extends Controller {
 	 * @return JSONResponse One record naming every grant removed and every one retained.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function revoke(string $principal): JSONResponse {
 		$principal = trim($principal);

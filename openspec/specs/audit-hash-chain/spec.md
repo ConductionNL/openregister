@@ -10,7 +10,6 @@ status: implemented
 
 ## Purpose
 
-@e2e exclude cryptographic backend service — covered by PHPUnit
 Cryptographic SHA-256 hash chaining on audit trail entries with genesis hash, verification endpoint, and tamper detection reporting. Each entry's hash chains to the previous entry, making any tampering detectable by auditors.
 
 ## OpenSpec changes
@@ -40,11 +39,13 @@ The genesis seed is versioned. The current seed is `openregister-genesis-v2`, wh
 The canonical form covers the flow attribution fields — the run, node and step that caused the row — so that re-pointing a row at a different run, or stripping its attribution, breaks verification exactly as altering any other field does.
 
 #### Scenario: First audit entry uses genesis hash
+@e2e exclude a hash computation rule (genesis previousHash = SHA-256("openregister-genesis-v2")) with no screen of its own; asserted by PHPUnit
 - **WHEN** the first audit trail entry is created in the system (no previous entries exist)
 - **THEN** the entry MUST have `previousHash` set to `SHA-256("openregister-genesis-v2")`
 - **AND** the entry MUST have `hash` set to `SHA-256(genesis_hash + canonical_json(entry_data))`
 
 #### Scenario: Subsequent entries chain to previous hash
+@e2e exclude a hash computation rule (entry N previousHash = hash of entry N-1) with no screen of its own; asserted by PHPUnit
 - **WHEN** audit trail entry N is created after entry N-1 with hash `abc123...`
 - **THEN** entry N MUST have `previousHash` set to `abc123...`
 - **AND** entry N MUST have `hash` set to `SHA-256("abc123..." + canonical_json(entry_data_N))`
@@ -55,6 +56,7 @@ The canonical form covers the flow attribution fields — the run, node and step
 - **AND** the JSON MUST use sorted keys and no whitespace (compact canonical form)
 
 #### Scenario: Flow attribution is covered by the hash
+@e2e exclude a tamper property needing a direct database edit of run/node/step that a browser cannot make; asserted by PHPUnit
 - **WHEN** a row's recorded run, node or step is altered directly in the database
 - **AND** the chain is verified
 - **THEN** verification MUST report the chain as broken at that row
@@ -69,16 +71,19 @@ An API endpoint MUST allow auditors to verify the integrity of the hash chain.
 - **AND** return a JSON response with `{"valid": true, "entriesVerified": <count>}`
 
 #### Scenario: Verify chain with range parameters
+@e2e exclude an HTTP contract (from/to range on GET /api/audit-trails/verify) with no screen of its own; the Log integrity section has no range input; the API check is Newman's job
 - **WHEN** a GET request is made to `/api/audit-trails/verify?from=100&to=200`
 - **THEN** the system MUST verify only entries with IDs between 100 and 200 (inclusive)
 - **AND** return `{"valid": true, "entriesVerified": 101, "range": {"from": 100, "to": 200}}`
 
 #### Scenario: Detect tampered entry in chain
+@e2e exclude a tamper property needing a direct database edit of an audit row that a browser cannot make; asserted by PHPUnit
 - **WHEN** an entry in the chain has been modified after creation (stored hash does not match recomputed hash)
 - **THEN** the verification endpoint MUST return `{"valid": false, "brokenAt": <entry_id>, "entriesVerified": <count>}`
 - **AND** the `brokenAt` field MUST identify the first entry where the chain breaks
 
 #### Scenario: Handle entries without hashes (pre-migration)
+@e2e exclude a pure data rule (pre-migration null-hash rows counted as skippedNullHashes) needing legacy rows a browser cannot create; asserted by PHPUnit
 - **WHEN** the verification encounters entries with null `hash` values (created before hash chaining was enabled)
 - **THEN** those entries MUST be skipped in the verification
 - **AND** the response MUST include `"skippedNullHashes": <count>`
@@ -97,18 +102,21 @@ and predecessor lookup — rather than blocking the audit write path. The
 lock MUST always be released, including when the seal pass throws.
 
 #### Scenario: Two simultaneous audit writes
+@e2e exclude a concurrency property (two simultaneous inserts chain correctly) not observable in a page; asserted by PHPUnit
 
 - **WHEN** two audit trail entries are created at the same moment
 - **THEN** both entries MUST be correctly chained (each referencing the correct previous hash)
 - **AND** no two entries MUST share the same `previousHash` value (except the genesis hash for the first entry)
 
 #### Scenario: Seal passes run under the shared exclusive advisory lock
+@e2e exclude a locking property (openregister/audit-seal acquired around the seal critical section) not observable in a page; asserted by PHPUnit
 
 - **WHEN** a seal pass seals audit rows
 - **THEN** the exclusive lock `openregister/audit-seal` is acquired before the predecessor hash is read
 - **AND** the lock is released after the hash UPDATE completes
 
 #### Scenario: Lock contention is fail-soft
+@e2e exclude a locking property (seal lock timeout logs and leaves rows unsealed) not observable in a page; asserted by PHPUnit
 
 - **WHEN** the seal lock cannot be acquired within the bounded retry window
 - **THEN** a warning is logged and the rows are left unsealed
@@ -116,6 +124,7 @@ lock MUST always be released, including when the seal pass throws.
 - **AND** the audit rows themselves remain persisted (sealing is fail-soft, the insert is not)
 
 #### Scenario: Lock released when the seal pass throws
+@e2e exclude a locking property (seal lock released on a database error) not observable in a page; asserted by PHPUnit
 
 - **WHEN** the seal pass fails mid-flight (e.g. a database error)
 - **THEN** the advisory lock is released regardless
@@ -125,6 +134,7 @@ lock MUST always be released, including when the seal pass throws.
 The migration MUST add `hash` and `previous_hash` columns to the audit trails table.
 
 #### Scenario: Migration adds nullable hash columns
+@e2e exclude a migration rule (nullable hash/previous_hash columns and index) with no screen of its own; asserted by PHPUnit
 - **WHEN** the migration runs on an existing database with audit trail entries
 - **THEN** columns `hash` (VARCHAR 64) and `previous_hash` (VARCHAR 64) MUST be added
 - **AND** existing entries MUST retain null values for both columns
@@ -142,6 +152,7 @@ payload SHALL exclude the `hash` and `previousHash` fields themselves. Fields
 inside the hash SHALL be set before the row is inserted.
 
 #### Scenario: A sealed audit row carries a hash
+@e2e exclude a background job (AuditSealJob sweep sets hash/previousHash) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** an object write produces an audit-trail row and the next sweep has run
 - **THEN** the persisted row has a non-null `hash`
@@ -149,12 +160,14 @@ inside the hash SHALL be set before the row is inserted.
   (or the genesis seed for the first hashed row)
 
 #### Scenario: An insert does not seal
+@e2e exclude a storage rule (a freshly inserted audit row has a null hash until AuditSealJob runs) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** an audit-trail row has just been inserted
 - **THEN** its `hash` is null until the next sweep
 - **AND** `verifyChain()` treats the unsealed tail as not yet vouched for, not as tampering
 
 #### Scenario: Tampering is detected
+@e2e exclude a tamper property needing a direct database edit of an audit row payload that a browser cannot make; asserted by PHPUnit
 
 - **WHEN** a persisted audit row's payload is altered directly in the database
 - **AND** `AuditHashService::verifyChain()` is run
@@ -162,6 +175,7 @@ inside the hash SHALL be set before the row is inserted.
 - **AND** it identifies the index at which the chain breaks
 
 #### Scenario: Post-cutover null hash is a break, not a skip
+@e2e exclude a pure data rule (post-cutover null hash fails verifyChain()) needing a row state a browser cannot create; asserted by PHPUnit
 
 - **WHEN** a row created after the hash-chain cutover marker has a null `hash`
 - **AND** `verifyChain()` is run
@@ -169,6 +183,7 @@ inside the hash SHALL be set before the row is inserted.
 - **AND** it does NOT silently count the row as `skippedNullHashes`
 
 #### Scenario: Legacy pre-cutover rows are sealed by backfill
+@e2e exclude a repair step (backfill seals legacy null-hash rows, idempotent on re-run) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the backfill repair step runs against pre-existing null-hash rows
 - **THEN** each row is sealed with `previousHash`/`hash` in insertion order
@@ -182,6 +197,7 @@ SHALL require an admin caller and record an "immutability override" audit entry
 before deletion, matching `LogService::clearAll()`.
 
 #### Scenario: Non-admin cannot delete audit entries via the service
+@e2e exclude a PHP service rule (LogService audit deletion refused for non-admins) with no screen of its own; the e2e rig signs in as admin and the UI offers no per-entry delete; asserted by PHPUnit
 
 - **WHEN** a non-admin context invokes an audit-deletion service helper
 - **THEN** the call is rejected
@@ -194,6 +210,7 @@ as audit-trail rows via `AuditTrailMapper::createAuditTrailEntry()`, not recorde
 only in the application log.
 
 #### Scenario: Changing a schema's authorization writes an audit row
+@e2e exclude no screen exists yet for authorization-change audit rows: AuthorizationAuditService logs the change to the application log only, so no audit-trail row appears; asserted by PHPUnit
 
 - **WHEN** a schema's `authorization` block is modified
 - **THEN** a hash-chained audit-trail row describing the change (actor, target,
@@ -213,6 +230,7 @@ seal state would fall back to genesis whenever that row is unsealed,
 producing a PERMANENT false chain break at that link.
 
 #### Scenario: Unsealed predecessor does not break the chain
+@e2e exclude a chaining rule (seal chains from the nearest sealed predecessor) needing an unsealed leftover a browser cannot create; asserted by PHPUnit
 
 - **GIVEN** row N is an unsealed fail-soft leftover and row N-1 is sealed with hash `h`
 - **WHEN** row N+1 is sealed
@@ -220,6 +238,7 @@ producing a PERMANENT false chain break at that link.
 - **AND** `verifyChain()` over rows N-1..N+1 returns `valid: true` with `skippedNullHashes: 1`
 
 #### Scenario: Predecessor lookup filters unsealed rows in the query
+@e2e exclude a database query rule (predecessor lookup excludes null or empty hash) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** the predecessor hash for a seal pass is read
 - **THEN** the lookup query excludes rows with `hash` NULL or empty
@@ -237,6 +256,7 @@ and SHALL commit each window independently so an interrupted pass loses at most
 one window. The driver SHALL NOT run two windows concurrently.
 
 #### Scenario: A backlog is drained in ascending id order
+@e2e exclude a background job and occ command (SealAuditBacklogJob / SealAuditBacklogCommand drain in id order) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** audit rows with null `hash` exist across a wide id range
 - **WHEN** the seal pass runs to completion
@@ -246,6 +266,7 @@ one window. The driver SHALL NOT run two windows concurrently.
 - **AND** `verifyChain()` returns `valid: true` over the drained range
 
 #### Scenario: An interrupted pass resumes without gaps or rework
+@e2e exclude a background job property (an interrupted seal-backlog pass resumes without rework) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a seal pass is interrupted after committing some windows
 - **WHEN** the pass is started again
@@ -254,6 +275,7 @@ one window. The driver SHALL NOT run two windows concurrently.
 - **AND** the resulting chain verifies identically to an uninterrupted run
 
 #### Scenario: A window is bounded by span as well as by row count
+@e2e exclude a background job property (seal-backlog windows bounded by id span and row count) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** unsealed rows are sparsely interleaved among sealed rows
 - **WHEN** the driver cuts a window
@@ -262,6 +284,7 @@ one window. The driver SHALL NOT run two windows concurrently.
   unsealed rows in the window, not by the window's id span
 
 #### Scenario: Re-running a fully drained backlog is a no-op
+@e2e exclude a background job property (a drained seal-backlog pass issues no UPDATE) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** no audit rows have a null or empty `hash`
 - **WHEN** the seal pass runs
@@ -279,6 +302,7 @@ alarm on the next verification, which is the exact failure the chain exists to
 detect.
 
 #### Scenario: Sealed rows interleaved in a window are left untouched
+@e2e exclude a background job property (the seal-backlog UPDATE never rewrites sealed rows) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a window's id range contains both sealed and unsealed rows
 - **WHEN** the seal pass processes that window
@@ -298,6 +322,7 @@ current window — not the whole pass — when the lock cannot be acquired, so t
 foreground writes are never starved.
 
 #### Scenario: A large backlog does not produce a long-running job
+@e2e exclude a background job property (SealAuditBacklogJob stops at its row and time caps) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a backlog far larger than one invocation's cap
 - **WHEN** the job runs
@@ -305,6 +330,7 @@ foreground writes are never starved.
 - **AND** the next invocation continues from where it stopped
 
 #### Scenario: Lock contention yields instead of blocking writers
+@e2e exclude a background job locking property (SealAuditBacklogJob abandons a window on lock contention) not observable in a page; asserted by PHPUnit
 
 - **GIVEN** the seal lock is held by a foreground write
 - **WHEN** the job attempts a window
@@ -332,6 +358,7 @@ unconditionally and the chain reports `valid: true` regardless of how many rows
 were never sealed.
 
 #### Scenario: A post-cutover unsealed row breaks the chain
+@e2e exclude a PHP service call (verifyChain() fails on a post-cutover null hash) needing a row state a browser cannot create; asserted by PHPUnit
 
 - **GIVEN** an audit row created after the cutover marker has a null `hash`
 - **WHEN** `verifyChain()` runs
@@ -340,6 +367,7 @@ were never sealed.
 - **AND** the post-cutover unsealed count is non-zero in the result
 
 #### Scenario: Legacy pre-cutover rows still do not break the chain
+@e2e exclude a PHP service call (verifyChain() skips pre-cutover null hashes) needing legacy rows a browser cannot create; asserted by PHPUnit
 
 - **GIVEN** audit rows created before the cutover marker have null hashes
 - **AND** every post-cutover row is sealed
@@ -348,6 +376,7 @@ were never sealed.
 - **AND** the legacy rows are counted in `skippedNullHashes`
 
 #### Scenario: A drained backlog restores a passing chain
+@e2e exclude a background job outcome (seal-backlog drain turns verifyChain() valid) needing a post-cutover backlog a browser cannot create; asserted by PHPUnit
 
 - **GIVEN** `verifyChain()` reports `valid: false` because of post-cutover
   unsealed rows
@@ -380,16 +409,19 @@ The recorded verdict SHALL be readable after the migration completes. A re-chain
 - **AND** that verdict remains readable after the re-seal has made the break undetectable
 
 #### Scenario: The pre-check uses the outgoing canonical form
+@e2e exclude a migration rule (pre-rechain verification uses the frozen outgoing canonicaliser) with no screen of its own; asserted by PHPUnit
 - **WHEN** the pre-migration verification runs
 - **THEN** it computes canonical JSON without the fields the migration is introducing
 - **AND** a chain sealed before the migration verifies as intact
 
 #### Scenario: Re-sealing is resumable and idempotent
+@e2e exclude a migration rule (an interrupted re-seal resumes without double-sealing) with no screen of its own; asserted by PHPUnit
 - **WHEN** the migration is interrupted part-way and re-run
 - **THEN** it completes the re-seal without double-sealing rows already migrated
 - **AND** the final chain verifies end to end
 
 #### Scenario: Tombstoned rows survive the re-seal as tombstones
+@e2e exclude a migration rule (retention tombstones carried through the re-seal) with no screen of its own; asserted by PHPUnit
 - **WHEN** the chain being re-sealed contains rows purged under retention
 - **THEN** those rows are carried forward as declared tombstones
 - **AND** the re-sealed chain does not report them as breaks
@@ -409,6 +441,7 @@ sealing would compute. Batched sealing MUST remain fail-soft: a sealing
 failure logs and leaves rows unhashed rather than losing the audit records.
 
 #### Scenario: Batch chains from genesis
+@e2e exclude a PHP service call (sealRows() on a bulk-save batch chains from genesis in one UPDATE) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an empty audit table and a batch of two freshly inserted rows
 - **WHEN** the batch is sealed
@@ -417,6 +450,7 @@ failure logs and leaves rows unhashed rather than losing the audit records.
 - **AND** both are persisted in a single UPDATE statement
 
 #### Scenario: Sealed rows in the range are adopted, not rewritten
+@e2e exclude a PHP service call (sealRows() adopts already-sealed rows in its range) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a row already sealed by per-row sealing sits inside the batch's id range
 - **WHEN** the batch is sealed
@@ -424,6 +458,7 @@ failure logs and leaves rows unhashed rather than losing the audit records.
 - **AND** the next unsealed row chains onto that stored hash
 
 #### Scenario: Batched and per-row sealing verify identically
+@e2e exclude a PHP service call (verifyChain() over batch-sealed rows) with no screen of its own; asserted by PHPUnit
 
 - **WHEN** `verifyChain()` runs over a section of the chain sealed by the batched path
 - **THEN** every recomputed hash matches the stored hash exactly as it would for per-row-sealed entries
@@ -452,6 +487,7 @@ ledger's own walk as `tombstoneLedger`, and SHALL return `valid: false` when tha
 walk breaks.
 
 #### Scenario: A lawful tombstone still verifies
+@e2e exclude a PHP service call (verifyChain() counts a retention-purge tombstone in purgedTombstones) needing a retention purge a browser cannot trigger; asserted by PHPUnit
 
 - **GIVEN** an audit row tombstoned by the retention purge
 - **WHEN** `verifyChain()` runs
@@ -459,12 +495,14 @@ walk breaks.
 - **AND** `purgedTombstones` counts the row
 
 #### Scenario: A forged tombstone breaks the chain
+@e2e exclude a tamper property needing a direct database UPDATE of purged_at that a browser cannot make; asserted by PHPUnit
 
 - **GIVEN** an audit row whose `purged_at` was set and payload blanked by a direct UPDATE, not by a purge
 - **WHEN** `verifyChain()` runs
 - **THEN** it returns `valid: false` with `brokenAt` at that row
 
 #### Scenario: Tombstones from before the ledger are counted, not proven
+@e2e exclude a pure data rule (pre-ledger tombstones counted in unprovenTombstones) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** tombstones that existed when the ledger was adopted
 - **WHEN** `verifyChain()` runs
@@ -472,6 +510,7 @@ walk breaks.
 - **AND** a tombstone written after adoption without an entry is never adopted
 
 #### Scenario: An edited ledger breaks verification
+@e2e exclude a tamper property needing a direct database edit of the tombstone ledger that a browser cannot make; asserted by PHPUnit
 
 - **GIVEN** a ledger entry changed after it was written, or an unkeyed entry appended after a keyed one
 - **WHEN** `verifyChain()` runs

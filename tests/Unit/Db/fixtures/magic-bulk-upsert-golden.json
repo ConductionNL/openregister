@@ -171,7 +171,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_0\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_0\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_0\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_0\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_0\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -204,7 +204,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_0",
-                    "sql_size_kb": 0.44,
+                    "sql_size_kb": 0.91,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_0\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
@@ -427,7 +427,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_1\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_1\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_1\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_1\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_bulk_1\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_bulk_1\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -460,7 +460,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_1",
-                    "sql_size_kb": 0.5,
+                    "sql_size_kb": 1.03,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_1\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
@@ -661,7 +661,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_2\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_2\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_2\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_2\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_2\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_2\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_2\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -684,7 +684,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_2",
-                    "sql_size_kb": 0.39,
+                    "sql_size_kb": 0.86,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_2\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
@@ -882,7 +882,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_3\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_3\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_3\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = COALESCE(NULLIF(\"oc_openregister_table_bulk_3\".\"_slug\", ''), EXCLUDED.\"_slug\"), \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_3\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_3\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_3\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_3\".\"_slug\")::text IS DISTINCT FROM (COALESCE(NULLIF(\"oc_openregister_table_bulk_3\".\"_slug\", ''), EXCLUDED.\"_slug\"))::text OR (\"oc_openregister_table_bulk_3\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -905,7 +905,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_3",
-                    "sql_size_kb": 0.45,
+                    "sql_size_kb": 0.98,
                     "sql_preview": "INSERT INTO \"oc_openregister_table_bulk_3\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") "
                 }
             },
@@ -1123,7 +1123,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO \"oc_openregister_table_bulk_6\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\""
+                "prepare": "INSERT INTO \"oc_openregister_table_bulk_6\" (\"_uuid\", \"_register\", \"_schema\", \"_owner\", \"_created\", \"_updated\", \"_name\", \"_slug\", \"_version\", \"title\") VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON CONFLICT (_uuid) DO UPDATE SET \"_register\" = EXCLUDED.\"_register\", \"_schema\" = EXCLUDED.\"_schema\", \"_updated\" = NOW(), \"_name\" = EXCLUDED.\"_name\", \"_slug\" = EXCLUDED.\"_slug\", \"title\" = EXCLUDED.\"title\" WHERE ((\"oc_openregister_table_bulk_6\".\"_register\")::text IS DISTINCT FROM (EXCLUDED.\"_register\")::text OR (\"oc_openregister_table_bulk_6\".\"_schema\")::text IS DISTINCT FROM (EXCLUDED.\"_schema\")::text OR (\"oc_openregister_table_bulk_6\".\"_name\")::text IS DISTINCT FROM (EXCLUDED.\"_name\")::text OR (\"oc_openregister_table_bulk_6\".\"_slug\")::text IS DISTINCT FROM (EXCLUDED.\"_slug\")::text OR (\"oc_openregister_table_bulk_6\".\"title\")::text IS DISTINCT FROM (EXCLUDED.\"title\")::text)"
             },
             {
                 "execute": {
@@ -1345,7 +1345,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_updated` = NOW(), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
@@ -1378,7 +1378,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_7",
-                    "sql_size_kb": 0.43,
+                    "sql_size_kb": 0.64,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_7` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
                 }
             },
@@ -1599,7 +1599,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_updated` = NOW(), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
@@ -1632,7 +1632,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_8",
-                    "sql_size_kb": 0.46,
+                    "sql_size_kb": 0.7,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_8` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
                 }
             },
@@ -1831,7 +1831,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_9` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_updated` = NOW(), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_9` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
@@ -1854,7 +1854,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_9",
-                    "sql_size_kb": 0.38,
+                    "sql_size_kb": 0.59,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_9` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) "
                 }
             },
@@ -2050,7 +2050,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_10` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_updated` = NOW(), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_10` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`))) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = COALESCE(NULLIF(`_slug`, ''), VALUES(`_slug`)), `title` = VALUES(`title`)"
             },
             {
                 "execute": {
@@ -2073,7 +2073,7 @@
                     "chunk": 1,
                     "objects": 2,
                     "table": "openregister_table_bulk_10",
-                    "sql_size_kb": 0.41,
+                    "sql_size_kb": 0.65,
                     "sql_preview": "INSERT INTO `oc_openregister_table_bulk_10` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`)"
                 }
             },
@@ -2289,7 +2289,7 @@
                 }
             },
             {
-                "prepare": "INSERT INTO `oc_openregister_table_bulk_13` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_updated` = NOW(), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
+                "prepare": "INSERT INTO `oc_openregister_table_bulk_13` (`_uuid`, `_register`, `_schema`, `_owner`, `_created`, `_updated`, `_name`, `_slug`, `_version`, `title`) VALUES (:p0,:p1,:p2,:p3,:p4,:p5,:p6,:p7,:p8,:p9),(:p10,:p11,:p12,:p13,:p14,:p15,:p16,:p17,:p18,:p19) ON DUPLICATE KEY UPDATE `_updated` = IF((NOT (`_register` <=> VALUES(`_register`)) OR NOT (`_schema` <=> VALUES(`_schema`)) OR NOT (`_name` <=> VALUES(`_name`)) OR NOT (`_slug` <=> VALUES(`_slug`)) OR NOT (`title` <=> VALUES(`title`))), NOW(), `_updated`), `_register` = VALUES(`_register`), `_schema` = VALUES(`_schema`), `_name` = VALUES(`_name`), `_slug` = VALUES(`_slug`), `title` = VALUES(`title`)"
             },
             {
                 "execute": {

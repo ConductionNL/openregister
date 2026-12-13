@@ -7,6 +7,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import axios from '@nextcloud/axios'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
@@ -393,6 +394,7 @@ describe('ObjectDetails handoff actions (semantic-object-handoff-engine 6.2)', (
 	it('runs a handoff and reloads the record', async () => {
 		axios.post.mockResolvedValue({ data: { status: 'executed' } })
 		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		self.runHandoff = (context, handoff) => m.runHandoff.call(self, context, handoff)
 		await m.executeHandoff.call(self, { id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false })
 
 		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/r/s/o1/handoffs/to-case')
@@ -410,10 +412,63 @@ describe('ObjectDetails handoff actions (semantic-object-handoff-engine 6.2)', (
 	it('explains a refused handoff and reads the list again', async () => {
 		axios.post.mockRejectedValue({ response: { data: { error: 'handoff-provider-unavailable' } } })
 		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		self.runHandoff = (context, handoff) => m.runHandoff.call(self, context, handoff)
 		await m.executeHandoff.call(self, { id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false })
 
 		expect(self.reloadAfterHandoff).not.toHaveBeenCalled()
 		expect(self.loadHandoffs).toHaveBeenCalled()
+	})
+
+	it('says a handoff is queued when no app can receive it yet, and handed over otherwise', async () => {
+		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		self.runHandoff = (context, handoff) => m.runHandoff.call(self, context, handoff)
+		showSuccess.mockClear()
+		axios.post.mockResolvedValue({ data: { status: 'parked' } })
+		await m.executeHandoff.call(self, { id: 'q', state: 'unavailable', kind: 'Order', provider: '', disabled: false })
+		axios.post.mockResolvedValue({ data: null })
+		await m.executeHandoff.call(self, { id: 'to-case', state: 'available', kind: 'Case', provider: '', disabled: false })
+
+		expect(showSuccess.mock.calls.map(([text]) => text)).toEqual([
+			'Queued until an app that can receive {kind} is installed.',
+			'Handed over to {provider}.',
+		])
+	})
+
+	it('runs nothing while a handoff is busy or without a record', async () => {
+		await m.executeHandoff.call({ relationContext: ctx, handoffBusy: true }, { id: 'x', disabled: false })
+		await m.executeHandoff.call({ relationContext: null, handoffBusy: false }, { id: 'x', disabled: false })
+
+		expect(axios.post).not.toHaveBeenCalled()
+	})
+
+	it('shows a failed handoff and frees the menu again', async () => {
+		showError.mockClear()
+		axios.post.mockRejectedValue(new Error('down'))
+		const self = { relationContext: ctx, handoffBusy: false, reloadAfterHandoff: jest.fn(), loadHandoffs: jest.fn() }
+		self.runHandoff = (context, handoff) => m.runHandoff.call(self, context, handoff)
+		await m.executeHandoff.call(self, { id: 'to-case', kind: 'Case', disabled: false })
+
+		expect(showError).toHaveBeenCalledWith('Failed: {error}')
+		expect(self.handoffBusy).toBe(false)
+	})
+
+	it('keeps no handoffs read for another record, and none from an answer without a list', async () => {
+		axios.get.mockResolvedValue({ data: { handoffs: 'none' } })
+		const self = { relationContext: ctx, handoffKey: 'r-s-o1', handoffs: { key: 'old', items: [{}] } }
+		await m.loadHandoffs.call(self)
+		expect(self.handoffs).toEqual({ key: 'r-s-o1', items: [] })
+
+		const moved = { relationContext: ctx, handoffKey: 'r-s-o1', handoffs: { key: 'old', items: [{}] } }
+		axios.get.mockImplementation(async () => {
+			moved.handoffKey = 'r-s-o2'
+			return { data: { handoffs: [{ id: 'x' }] } }
+		})
+		await m.loadHandoffs.call(moved)
+		expect(moved.handoffs).toEqual({ key: '', items: [] })
+
+		const none = { relationContext: null, handoffKey: '', handoffs: { key: 'old', items: [{}] } }
+		await m.loadHandoffs.call(none)
+		expect(none.handoffs).toEqual({ key: '', items: [] })
 	})
 
 	it('labels each state', () => {

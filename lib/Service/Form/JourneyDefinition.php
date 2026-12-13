@@ -103,16 +103,42 @@ final class JourneyDefinition {
 		public readonly array $body,
 	) {
 		foreach ((array)($body['steps'] ?? []) as $step) {
-			if (is_array($step) === false) {
-				continue;
-			}
-
-			$stepId = $step['id'] ?? null;
-			if (is_string($stepId) === true && $stepId !== '' && isset($this->steps[$stepId]) === false) {
+			$stepId = $this->stepIdOf(step: $step);
+			if ($stepId !== null && isset($this->steps[$stepId]) === false) {
 				$this->steps[$stepId] = $step;
 			}
 		}
 	}//end __construct()
+
+	/**
+	 * A step entry's id, or null when the entry is not a map with a non-empty string id.
+	 *
+	 * @param mixed $step The entry of `steps`.
+	 *
+	 * @return string|null The id.
+	 */
+	private function stepIdOf(mixed $step): ?string {
+		if (is_array($step) === false) {
+			return null;
+		}
+
+		return $this->nonEmptyString(value: $step['id'] ?? null);
+	}//end stepIdOf()
+
+	/**
+	 * The value when it is a non-empty string, otherwise null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The string.
+	 */
+	private function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 
 	/**
 	 * The declared access, or null when absent or not one of the accepted values.
@@ -216,20 +242,45 @@ final class JourneyDefinition {
 		}
 
 		foreach ($this->writesOf(stepId: $stepId) as $write) {
-			$repeats = is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
-			foreach ((array)(($write['mapping'] ?? [])['fields'] ?? []) as $field) {
-				$name = $this->fieldName(field: $field);
-				if ($repeats === true && $name !== null && str_starts_with($name, self::ITEM_PREFIX) === true) {
-					// An item's own field, read from the list answer, not asked.
-					continue;
-				}
-
-				$names[] = $name;
-			}
+			$names = array_merge($names, $this->writeFieldNames(write: $write));
 		}
 
 		return array_values(array_unique(array_filter($names, static fn (?string $name): bool => $name !== null && $name !== '')));
 	}//end fieldsOf()
+
+	/**
+	 * The field names a write's mapping reads, without a repeating write's item fields.
+	 *
+	 * @param array<string, mixed> $write The write.
+	 *
+	 * @return list<string|null> The names; null for a nameless entry.
+	 */
+	private function writeFieldNames(array $write): array {
+		$repeats = is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
+		$names   = [];
+		foreach ((array)(($write['mapping'] ?? [])['fields'] ?? []) as $field) {
+			$name = $this->fieldName(field: $field);
+			if ($repeats === true && $this->isItemField(name: $name) === true) {
+				// An item's own field, read from the list answer, not asked.
+				continue;
+			}
+
+			$names[] = $name;
+		}
+
+		return $names;
+	}//end writeFieldNames()
+
+	/**
+	 * Whether a field name addresses a list item's own field (`item.<key>`).
+	 *
+	 * @param string|null $name The field name.
+	 *
+	 * @return bool True for an item field.
+	 */
+	private function isItemField(?string $name): bool {
+		return $name !== null && str_starts_with($name, self::ITEM_PREFIX) === true;
+	}//end isItemField()
 
 	/**
 	 * The field names in scope at a step: those it and every step before it declare.
@@ -278,20 +329,47 @@ final class JourneyDefinition {
 			return null;
 		}
 
-		foreach ($this->stepIds() as $candidate) {
-			foreach ((array)($this->step(stepId: $candidate)['fields'] ?? []) as $field) {
-				if ($this->fieldName(field: $field) === $name && (is_array($field) === true || is_string($field) === true)) {
-					return $field;
-				}
-			}
+		return $this->firstDeclarationUpTo(stepId: $stepId, name: $name);
+	}//end fieldDeclarationInScope()
 
-			if ($candidate === $stepId) {
-				break;
+	/**
+	 * The first declaration of a field in the steps up to and including this one.
+	 *
+	 * @param string $stepId The last step searched.
+	 * @param string $name   The non-empty field name.
+	 *
+	 * @return array<string, mixed>|string|null The entry; null when none of those steps declares it.
+	 */
+	private function firstDeclarationUpTo(string $stepId, string $name): array|string|null {
+		foreach ($this->stepIds() as $candidate) {
+			$field = $this->fieldDeclarationOf(stepId: $candidate, name: $name);
+			if ($field !== null || $candidate === $stepId) {
+				return $field;
 			}
 		}
 
 		return null;
-	}//end fieldDeclarationInScope()
+	}//end firstDeclarationUpTo()
+
+	/**
+	 * The entry of one step's `fields` that names this field.
+	 *
+	 * Only a string or a map has a name, so a match is always one of those.
+	 *
+	 * @param string $stepId The step id.
+	 * @param string $name   The non-empty field name.
+	 *
+	 * @return array<string, mixed>|string|null The entry; null when the step does not declare it.
+	 */
+	private function fieldDeclarationOf(string $stepId, string $name): array|string|null {
+		foreach ((array)($this->step(stepId: $stepId)['fields'] ?? []) as $field) {
+			if ($this->fieldName(field: $field) === $name) {
+				return $field;
+			}
+		}
+
+		return null;
+	}//end fieldDeclarationOf()
 
 	/**
 	 * The step after this one for these answers, or null at the end.
@@ -306,21 +384,23 @@ final class JourneyDefinition {
 	 */
 	public function nextAfter(string $stepId, array $answers, LocalConditionEvaluator $conditions): ?string {
 		foreach ((array)($this->step(stepId: $stepId)['next'] ?? []) as $rule) {
-			if (is_array($rule) === false) {
-				continue;
-			}
-
-			$target = $rule['step'] ?? null;
-			if (is_string($target) === false || $this->hasStep(stepId: $target) === false) {
-				continue;
-			}
-
-			$when = $rule['when'] ?? null;
-			if ($when === null || (is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true)) {
+			$target = $this->ruleTarget(rule: $rule);
+			if ($target !== null && $this->ruleHolds(rule: $rule, answers: $answers, conditions: $conditions) === true) {
 				return $target;
 			}
 		}
 
+		return $this->followingStep(stepId: $stepId);
+	}//end nextAfter()
+
+	/**
+	 * The step declared after this one, or null for the last or an undeclared step.
+	 *
+	 * @param string $stepId The step id.
+	 *
+	 * @return string|null The following step id.
+	 */
+	private function followingStep(string $stepId): ?string {
 		$ids   = $this->stepIds();
 		$index = array_search($stepId, $ids, true);
 		if ($index === false) {
@@ -328,7 +408,45 @@ final class JourneyDefinition {
 		}
 
 		return ($ids[$index + 1] ?? null);
-	}//end nextAfter()
+	}//end followingStep()
+
+	/**
+	 * A next rule's target step, or null when the rule is no map or names no declared step.
+	 *
+	 * @param mixed $rule The entry of a step's `next`.
+	 *
+	 * @return string|null The target step id.
+	 */
+	private function ruleTarget(mixed $rule): ?string {
+		if (is_array($rule) === false) {
+			return null;
+		}
+
+		$target = $rule['step'] ?? null;
+		if (is_string($target) === false || $this->hasStep(stepId: $target) === false) {
+			return null;
+		}
+
+		return $target;
+	}//end ruleTarget()
+
+	/**
+	 * Whether a next rule applies: it has no `when`, or its `when` holds for the answers.
+	 *
+	 * @param array<string, mixed>    $rule       The rule (a map with a valid target).
+	 * @param array<string, mixed>    $answers    The answers so far.
+	 * @param LocalConditionEvaluator $conditions Evaluates the `when`.
+	 *
+	 * @return bool True when the rule applies.
+	 */
+	private function ruleHolds(array $rule, array $answers, LocalConditionEvaluator $conditions): bool {
+		$when = $rule['when'] ?? null;
+		if ($when === null) {
+			return true;
+		}
+
+		return is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true;
+	}//end ruleHolds()
 
 	/**
 	 * A field entry's name: the string itself, or its `field`, `key` or `name`.
@@ -346,12 +464,24 @@ final class JourneyDefinition {
 			return null;
 		}
 
+		return $this->firstNamingKey(field: $field);
+	}//end fieldName()
+
+	/**
+	 * A field map's name: its first non-empty `field`, `key` or `name`.
+	 *
+	 * @param array<string, mixed> $field The entry.
+	 *
+	 * @return string|null The name, or null when it has none.
+	 */
+	private function firstNamingKey(array $field): ?string {
 		foreach (['field', 'key', 'name'] as $key) {
-			if (is_string($field[$key] ?? null) === true && $field[$key] !== '') {
-				return $field[$key];
+			$name = $this->nonEmptyString(value: $field[$key] ?? null);
+			if ($name !== null) {
+				return $name;
 			}
 		}
 
 		return null;
-	}//end fieldName()
+	}//end firstNamingKey()
 }//end class

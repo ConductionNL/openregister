@@ -100,16 +100,12 @@ class BundleManageGuard {
 			return;
 		}
 
-		foreach ($this->identifiers(documents: ($bundle['components']['registers'] ?? [])) as $identifier) {
-			if ($this->mayOverwriteRegister(identifier: $identifier, user: $user) === false) {
-				throw new NotAuthorizedException(message: 'This bundle would change a register you may not manage');
-			}
+		if ($this->mayOverwriteRegisters(bundle: $bundle, user: $user) === false) {
+			throw new NotAuthorizedException(message: 'This bundle would change a register you may not manage');
 		}
 
-		foreach ($this->identifiers(documents: ($bundle['components']['schemas'] ?? [])) as $identifier) {
-			if ($this->mayOverwriteSchema(identifier: $identifier, user: $user) === false) {
-				throw new NotAuthorizedException(message: 'This bundle would change a schema you may not manage');
-			}
+		if ($this->mayOverwriteSchemas(bundle: $bundle, user: $user) === false) {
+			throw new NotAuthorizedException(message: 'This bundle would change a schema you may not manage');
 		}
 
 		// Seed objects are written as the system, with no RBAC, into registers
@@ -120,6 +116,42 @@ class BundleManageGuard {
 			throw new NotAuthorizedException(message: 'Only an administrator may install a bundle that seeds objects');
 		}
 	}//end assertAllowed()
+
+	/**
+	 * Whether the caller may manage every existing register the bundle's register documents name.
+	 *
+	 * @param array<string, mixed> $bundle The bundle.
+	 * @param IUser|null           $user   The caller, not an administrator.
+	 *
+	 * @return bool False at the first register the caller may not manage.
+	 */
+	private function mayOverwriteRegisters(array $bundle, ?IUser $user): bool {
+		foreach ($this->identifiers(documents: ($bundle['components']['registers'] ?? [])) as $identifier) {
+			if ($this->mayOverwriteRegister(identifier: $identifier, user: $user) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end mayOverwriteRegisters()
+
+	/**
+	 * Whether the caller may manage every existing schema the bundle's schema documents name.
+	 *
+	 * @param array<string, mixed> $bundle The bundle.
+	 * @param IUser|null           $user   The caller, not an administrator.
+	 *
+	 * @return bool False at the first schema the caller may not manage.
+	 */
+	private function mayOverwriteSchemas(array $bundle, ?IUser $user): bool {
+		foreach ($this->identifiers(documents: ($bundle['components']['schemas'] ?? [])) as $identifier) {
+			if ($this->mayOverwriteSchema(identifier: $identifier, user: $user) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end mayOverwriteSchemas()
 
 	/**
 	 * Whether the caller may manage every register this identifier could name (true when there is none).
@@ -188,30 +220,63 @@ class BundleManageGuard {
 			return false;
 		}
 
-		$rules = ($authorization['manage'] ?? null);
-		if (is_array($rules) === false || $rules === []) {
+		$groups = $this->manageGroups(authorization: $authorization);
+		if ($groups === []) {
 			return false;
 		}
 
-		$groups = [];
-		foreach ($rules as $entry) {
-			if (is_array($entry) === true) {
-				$entry = ($entry['group'] ?? null);
-			}
-
-			if (is_string($entry) === true) {
-				$groups[] = $entry;
-			}
-		}
-
-		try {
-			$userGroups = $this->groupManager->getUserGroupIds($user);
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return array_intersect($groups, $userGroups) !== [];
+		return array_intersect($groups, $this->userGroupIds(user: $user)) !== [];
 	}//end manageRuleAdmits()
+
+	/**
+	 * The caller's group ids; none when they cannot be read (default-secure).
+	 *
+	 * @param IUser $user The caller.
+	 *
+	 * @return list<string> The group ids, or an empty list when the lookup fails.
+	 */
+	private function userGroupIds(IUser $user): array {
+		try {
+			return $this->groupManager->getUserGroupIds($user);
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end userGroupIds()
+
+	/**
+	 * The group names a definition's `manage` rule lists (plain names or `{group: name}` entries).
+	 *
+	 * @param array<string, mixed>|null $authorization The definition's authorization block.
+	 *
+	 * @return list<string> The group names; empty when there is no usable rule.
+	 */
+	private function manageGroups(?array $authorization): array {
+		$rules = ($authorization['manage'] ?? null);
+		if (is_array($rules) === false) {
+			return [];
+		}
+
+		return array_values(array_filter(array_map(fn (mixed $entry): ?string => $this->groupOf(entry: $entry), $rules), 'is_string'));
+	}//end manageGroups()
+
+	/**
+	 * The group a single `manage` rule entry names.
+	 *
+	 * @param mixed $entry A group name, or an array carrying `group`.
+	 *
+	 * @return string|null The group name, or null when the entry names none.
+	 */
+	private function groupOf(mixed $entry): ?string {
+		if (is_array($entry) === true) {
+			$entry = ($entry['group'] ?? null);
+		}
+
+		if (is_string($entry) === true) {
+			return $entry;
+		}
+
+		return null;
+	}//end groupOf()
 
 	/**
 	 * Whether the bundle holds objects in any bucket ImportHandler seeds from.
@@ -222,15 +287,7 @@ class BundleManageGuard {
 	 */
 	private function carriesSeedObjects(array $bundle): bool {
 		foreach (self::SEED_OBJECT_PATHS as $path) {
-			$value = $bundle;
-			foreach ($path as $key) {
-				if (is_array($value) === false) {
-					break;
-				}
-
-				$value = ($value[$key] ?? null);
-			}
-
+			$value = $this->valueAt(bundle: $bundle, path: $path);
 			if (is_array($value) === true && $value !== []) {
 				return true;
 			}
@@ -238,6 +295,27 @@ class BundleManageGuard {
 
 		return false;
 	}//end carriesSeedObjects()
+
+	/**
+	 * The value at a key path in the bundle, or null where the path leaves the arrays.
+	 *
+	 * @param array<string, mixed> $bundle The bundle.
+	 * @param list<string>         $path   The keys, outermost first.
+	 *
+	 * @return mixed The value found, or null.
+	 */
+	private function valueAt(array $bundle, array $path): mixed {
+		$value = $bundle;
+		foreach ($path as $key) {
+			if (is_array($value) === false) {
+				return $value;
+			}
+
+			$value = ($value[$key] ?? null);
+		}
+
+		return $value;
+	}//end valueAt()
 
 	/**
 	 * The identifiers of a bundle's register or schema documents: each `slug` and each string key.
@@ -256,15 +334,30 @@ class BundleManageGuard {
 
 		$identifiers = [];
 		foreach ($documents as $key => $document) {
-			if (is_array($document) === true && is_scalar($document['slug'] ?? null) === true) {
-				$identifiers[] = (string)$document['slug'];
-			}
-
-			if (is_string($key) === true) {
-				$identifiers[] = $key;
-			}
+			array_push($identifiers, ...$this->documentIdentifiers(key: $key, document: $document));
 		}
 
 		return array_values(array_unique(array_filter($identifiers, static fn (string $id): bool => trim($id) !== '')));
 	}//end identifiers()
+
+	/**
+	 * The identifiers one register or schema document carries: its `slug`, then its key when that is a string.
+	 *
+	 * @param int|string $key      The document's key in the bundle.
+	 * @param mixed      $document The document.
+	 *
+	 * @return list<string> Zero, one or two identifiers.
+	 */
+	private function documentIdentifiers(int|string $key, mixed $document): array {
+		$identifiers = [];
+		if (is_array($document) === true && is_scalar($document['slug'] ?? null) === true) {
+			$identifiers[] = (string)$document['slug'];
+		}
+
+		if (is_string($key) === true) {
+			$identifiers[] = $key;
+		}
+
+		return $identifiers;
+	}//end documentIdentifiers()
 }//end class

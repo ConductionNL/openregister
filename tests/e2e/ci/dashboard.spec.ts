@@ -146,4 +146,57 @@ test.describe('dashboard', () => {
 		expect(sum, 'the five creates of today are in the range').toBeGreaterThanOrEqual(5)
 		await expect(events.locator('.kpi-value')).toHaveText(sum.toLocaleString())
 	})
+
+	// @e2e built-in-dashboards::a-count-not-read-yet-is-not-shown-as-zero
+	test('while the totals are still being read the Objects and Events cards show a loading icon, not 0', async ({ page, request }) => {
+		const objectsNow = await objectTotal(request)
+		// Hold the System Totals read (GET /api/dashboard, with or without _totals)
+		// until the charts have answered; the charts and panels pass straight through.
+		let release: () => void = () => undefined
+		const held = new Promise<void>((resolve) => { release = resolve })
+		let heldOne = false
+		await page.route(/\/api\/(v1\/)?dashboard(\?|$)/, async (route) => {
+			heldOne = true
+			await held
+			await route.continue()
+		})
+		const panels = page.waitForResponse((resp) => /\/api\/(v1\/)?dashboard\/(panels|charts)\b/.test(resp.url()))
+
+		await page.goto('/index.php/apps/openregister/', { waitUntil: 'domcontentloaded' })
+		await panels
+		await expect.poll(() => heldOne, { message: 'the totals read was sent and is held' }).toBe(true)
+
+		for (const label of ['Objects', 'Events']) {
+			const card = page.locator('.kpi-card').filter({ has: page.locator('.kpi-label', { hasText: new RegExp(`^${label}$`) }) })
+			await expect(card, `the ${label} card is drawn`).toBeVisible({ timeout: 30_000 })
+			await expect(card.locator('.loading-icon'), `GIVEN the charts answered, the ${label} card shows a loading icon`).toBeVisible()
+			await expect(card.locator('span.kpi-value:not(.loading-icon)'), `and no number, so no 0 that reads as an answer`).toHaveCount(0)
+		}
+
+		release()
+		const objects = page.locator('.kpi-card').filter({ has: page.locator('.kpi-label', { hasText: /^Objects$/ }) })
+		await expect(objects.locator('.loading-icon'), 'the icon goes once the totals arrive').toHaveCount(0, { timeout: 30_000 })
+		await expect.poll(() => kpi(page, 'Objects'), { message: 'then the Objects card shows the total' }).toBe(objectsNow)
+	})
+
+	// @e2e built-in-dashboards::the-registers-sidebar-reads-the-totals-only
+	test('the Registers page reads the totals only and its sidebar shows them', async ({ page, request }) => {
+		const objectsNow = await objectTotal(request)
+		const totalsRead = page.waitForResponse((resp) => /\/api\/(v1\/)?dashboard(\?|$)/.test(resp.url())
+			&& new URL(resp.url()).searchParams.get('_totals') === '1')
+		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
+		const resp = await totalsRead
+		expect(resp.status()).toBe(200)
+		const rows: Array<{ title: string, stats?: { objects?: { total?: number } } }> = (await resp.json()).registers
+		expect(rows.map((row) => row.title).sort(), 'exactly the System Totals and Orphaned Items entries').toEqual(['Orphaned Items', 'System Totals'])
+		const total = Number(rows.find((row) => row.title === 'System Totals')?.stats?.objects?.total ?? -1)
+		expect(total).toBe(objectsNow)
+
+		// The sidebar's Register totals section shows the same object total.
+		const objectsBlock = page.locator('.cn-stats-block').filter({ has: page.locator('.cn-inner-heading', { hasText: /^Objects$/ }) }).first()
+		await expect(objectsBlock.locator('.cn-stats-block__count-value'), 'the sidebar shows the object total').toHaveText(total.toLocaleString('en-US'), { timeout: 30_000 })
+		const registers = page.locator('.cn-stats-block').filter({ has: page.locator('.cn-inner-heading', { hasText: /^Registers$/ }) }).first()
+		const registerCount = await listCount(request, `${API}/registers?_limit=1000`)
+		await expect(registers.locator('.cn-stats-block__count-value'), 'the sidebar shows the register count').toHaveText(registerCount.toLocaleString('en-US'))
+	})
 })

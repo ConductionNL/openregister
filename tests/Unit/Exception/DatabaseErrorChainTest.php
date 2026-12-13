@@ -62,6 +62,14 @@ final class DatabaseErrorChainTest extends TestCase {
 		self::assertSame($outer, DatabaseErrorChain::causeOf(new RuntimeException('service', 0, $outer)));
 	}
 
+	public function testTheSqlStateIsReadFromTheFirstMessageThatNamesOne(): void {
+		$driver  = new PDOException('SQLSTATE[42P07]: Duplicate table: 7 ERROR:  relation "oc_openregister_table_1_2" already exists');
+		$wrapped = new RuntimeException('Failed to create table', 0, new DBException('query', 0, $driver));
+
+		self::assertSame('42P07', DatabaseErrorChain::sqlState($wrapped));
+		self::assertNull(DatabaseErrorChain::sqlState(new RuntimeException('no state here')));
+	}
+
 	public function testAChainWithoutADatabaseFailureHasNoCause(): void {
 		self::assertNull(DatabaseErrorChain::causeOf(new RuntimeException('a', 0, new \LogicException('b'))));
 		self::assertNull(DatabaseErrorChain::causeOf(new \Error('engine')));

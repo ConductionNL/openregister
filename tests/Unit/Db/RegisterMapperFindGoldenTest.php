@@ -51,6 +51,7 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class RegisterMapperFindGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

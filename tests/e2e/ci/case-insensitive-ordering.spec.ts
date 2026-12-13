@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * CASE-INSENSITIVE ORDERING — the object list sorted by a column header.
  *
- * @e2e case-insensitive-ordering::mixed-case-sorts-as-a-reader-expects
+ * @e2e zoeken-filteren::mixed-case-sorts-as-a-reader-expects
  *
  * openspec/changes/case-insensitive-ordering task 1.4. A reader opens the
  * Tables page, picks a register and schema, clicks the "title" header and reads

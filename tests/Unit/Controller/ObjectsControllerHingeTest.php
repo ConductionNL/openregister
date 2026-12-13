@@ -36,7 +36,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollector;
+use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
 use OCA\OpenRegister\Service\Hinge\ReferencedByService;
+use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -95,6 +97,13 @@ final class ObjectsControllerHingeTest extends TestCase {
 	 */
 	private IGroupManager&MockObject $groupManager;
 
+	/**
+	 * The container the endpoints take their reverse view and feature collector from.
+	 *
+	 * @var ContainerInterface&MockObject
+	 */
+	private ContainerInterface&MockObject $container;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -104,6 +113,7 @@ final class ObjectsControllerHingeTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
 
 		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 		$this->groupManager->method('getUserGroupIds')->willReturn(['users']);
@@ -113,7 +123,7 @@ final class ObjectsControllerHingeTest extends TestCase {
 			$this->request,
 			$this->createMock(IAppConfig::class),
 			$this->createMock(IAppManager::class),
-			$this->createMock(ContainerInterface::class),
+			$this->container,
 			$this->createMock(RegisterMapper::class),
 			$this->schemaMapper,
 			$this->createMock(AuditTrailMapper::class),
@@ -156,12 +166,12 @@ final class ObjectsControllerHingeTest extends TestCase {
 			)
 			->willReturn($answer);
 
+		$this->container->method('get')->with(ReferencedByServiceInterface::class)->willReturn($service);
 		$response = $this->controller->referencedBy(
 			'uuid-address',
 			'3',
 			'12',
-			$this->objectService,
-			$service
+			$this->objectService
 		);
 
 		$this->assertSame(200, $response->getStatus());
@@ -174,12 +184,12 @@ final class ObjectsControllerHingeTest extends TestCase {
 		$service = $this->createMock(ReferencedByService::class);
 		$service->expects($this->never())->method('getReferencingGroups');
 
+		$this->container->method('get')->with(ReferencedByServiceInterface::class)->willReturn($service);
 		$response = $this->controller->referencedBy(
 			'uuid-gone',
 			'3',
 			'12',
-			$this->objectService,
-			$service
+			$this->objectService
 		);
 
 		$this->assertSame(404, $response->getStatus());
@@ -201,12 +211,12 @@ final class ObjectsControllerHingeTest extends TestCase {
 			->with($this->isInstanceOf(ObjectEntity::class), $this->isInstanceOf(Schema::class), true)
 			->willReturn($collection);
 
+		$this->container->method('get')->with(InheritedGeoCollectorInterface::class)->willReturn($collector);
 		$response = $this->controller->geoFeatures(
 			'uuid-address',
 			'3',
 			'12',
-			$this->objectService,
-			$collector
+			$this->objectService
 		);
 
 		$this->assertSame(200, $response->getStatus());
@@ -223,12 +233,12 @@ final class ObjectsControllerHingeTest extends TestCase {
 			->with($this->isInstanceOf(ObjectEntity::class), null, true)
 			->willReturn(['type' => 'FeatureCollection', 'features' => []]);
 
+		$this->container->method('get')->with(InheritedGeoCollectorInterface::class)->willReturn($collector);
 		$response = $this->controller->geoFeatures(
 			'uuid-address',
 			'3',
 			'12',
-			$this->objectService,
-			$collector
+			$this->objectService
 		);
 
 		$this->assertSame(200, $response->getStatus());
@@ -240,12 +250,12 @@ final class ObjectsControllerHingeTest extends TestCase {
 		$collector = $this->createMock(InheritedGeoCollector::class);
 		$collector->expects($this->never())->method('collect');
 
+		$this->container->method('get')->with(InheritedGeoCollectorInterface::class)->willReturn($collector);
 		$response = $this->controller->geoFeatures(
 			'uuid-gone',
 			'3',
 			'12',
-			$this->objectService,
-			$collector
+			$this->objectService
 		);
 
 		$this->assertSame(404, $response->getStatus());

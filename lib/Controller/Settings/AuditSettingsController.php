@@ -97,6 +97,9 @@ class AuditSettingsController extends Controller {
 	 * @return JSONResponse The window that was stored.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateAggregationSettings(): JSONResponse {
 		$seconds = $this->request->getParam('windowSeconds');
@@ -162,6 +165,9 @@ class AuditSettingsController extends Controller {
 	 * @return JSONResponse `{group}` as stored.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateAuditorGroup(): JSONResponse {
 		if ($this->auditorGroup === null) {

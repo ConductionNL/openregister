@@ -20,10 +20,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use Closure;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
+use ReflectionUnionType;
 
 /**
  * Every service in an ObjectService bundle lands in the ObjectService property of the same name.
@@ -39,6 +41,11 @@ class ObjectServiceCollaboratorsWiringTest extends TestCase {
 		$args   = [];
 		foreach ((new ReflectionClass(ObjectService::class))->getConstructor()->getParameters() as $param) {
 			$type = $param->getType();
+			// The write bundle may also arrive as a factory (Closure); the wiring is checked on the built bundle.
+			if ($type instanceof ReflectionUnionType) {
+				$type = array_values(array_filter($type->getTypes(), static fn ($named): bool => $named->getName() !== Closure::class))[0];
+			}
+
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = $this->standIn(type: $type->getName(), leaves: $leaves);
 		}

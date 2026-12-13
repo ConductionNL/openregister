@@ -49,4 +49,24 @@ interface RuleRunRecorderInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(RuleRunSubject $subject, RuleTrace $trace, ?DateTime $moment = null): void;
+
+	/**
+	 * Hold the evaluations recorded from now on until the matching endBatch().
+	 *
+	 * Batches nest; only the outermost endBatch() writes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function beginBatch(): void;
+
+	/**
+	 * Close a batch; the outermost one writes every evaluation it held, in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function endBatch(): void;
 }//end interface

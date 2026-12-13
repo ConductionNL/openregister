@@ -105,33 +105,66 @@ class SurveyWriteListener implements IEventListener {
 	 * @return void
 	 */
 	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object, ?ObjectEntity $stored): void {
-		try {
-			$slug = $this->records->schemaSlugOf(object: $object);
-		} catch (Throwable $failure) {
-			// Not knowing the schema means not knowing it is a survey at all;
-			// every other write in the instance would be refused by failing closed here.
-			return;
-		}
-
-		try {
-			$refusal = match ($slug) {
-				SurveyRecords::SURVEY => $this->surveyWrite(object: $object, stored: $stored),
-				SurveyRecords::ANSWER_SET => $this->answerSetWrite(object: $object, stored: $stored),
-				default => null,
-			};
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				message: '[SurveyWriteListener] The survey could not be read, refusing the write: '.$failure->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
-			);
-			$refusal = 'The survey this belongs to could not be read, so its rules could not be checked.';
-		}
-
+		$refusal = $this->refusalOf(object: $object, stored: $stored);
 		if ($refusal !== null) {
 			$event->setErrors(['code' => self::ERROR_CODE, 'message' => $refusal]);
 			$event->stopPropagation();
 		}
 	}//end apply()
+
+	/**
+	 * The refusal the rules of the object's schema give, or null when the write may go ahead.
+	 *
+	 * @param ObjectEntity      $object The object as it will be stored.
+	 * @param ObjectEntity|null $stored The object as stored, on update.
+	 *
+	 * @return string|null The refusal.
+	 */
+	private function refusalOf(ObjectEntity $object, ?ObjectEntity $stored): ?string {
+		try {
+			return match ($this->schemaSlugOf(object: $object)) {
+				SurveyRecords::SURVEY => $this->surveyWrite(object: $object, stored: $stored),
+				SurveyRecords::ANSWER_SET => $this->answerSetWrite(object: $object, stored: $stored),
+				default => null,
+			};
+		} catch (Throwable $failure) {
+			return $this->unreadable(failure: $failure);
+		}
+	}//end refusalOf()
+
+	/**
+	 * The schema slug of the object, or null when it has none or it cannot be read.
+	 *
+	 * Not knowing the schema means not knowing it is a survey at all; every other
+	 * write in the instance would be refused by failing closed here.
+	 *
+	 * @param ObjectEntity $object The object being written.
+	 *
+	 * @return string|null The slug.
+	 */
+	private function schemaSlugOf(ObjectEntity $object): ?string {
+		try {
+			return $this->records->schemaSlugOf(object: $object);
+		} catch (Throwable $failure) {
+			return null;
+		}
+	}//end schemaSlugOf()
+
+	/**
+	 * The refusal when the survey could not be read; the guard fails closed.
+	 *
+	 * @param Throwable $failure Why the survey could not be read.
+	 *
+	 * @return string The refusal.
+	 */
+	private function unreadable(Throwable $failure): string {
+		$this->logger->warning(
+			message: '[SurveyWriteListener] The survey could not be read, refusing the write: '.$failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($failure)]
+		);
+
+		return 'The survey this belongs to could not be read, so its rules could not be checked.';
+	}//end unreadable()
 
 	/**
 	 * A survey being written: anonymity is fixed, an edit with answers raises the version.
@@ -153,22 +186,47 @@ class SurveyWriteListener implements IEventListener {
 
 		$refusal = $this->rules->refuseAnonymityChange(
 			survey: $before,
-			proposed: (string)($after['anonymity'] ?? ($before['anonymity'] ?? SurveyRules::ATTRIBUTED))
+			proposed: self::proposedAnonymity(after: $after, before: $before)
 		);
-		if ($refusal !== null) {
-			return $refusal;
+		if ($refusal === null) {
+			$this->raiseVersionOnEdit(survey: $object, stored: $stored);
 		}
 
-		if (self::withoutVersion(data: $after) === self::withoutVersion(data: $before)) {
-			return null;
-		}
-
-		$hasAnswers = $this->records->hasAnswers(within: $stored, surveyUuid: (string)$stored->getUuid());
-		$after['version'] = $this->rules->versionAfterEdit(survey: $before, answerSetCount: (int)$hasAnswers);
-		$object->setObject($after);
-
-		return null;
+		return $refusal;
 	}//end surveyWrite()
+
+	/**
+	 * The anonymity a survey write asks for: the new value, else the stored one, else attributed.
+	 *
+	 * @param array<string, mixed> $after  The survey as it will be stored.
+	 * @param array<string, mixed> $before The survey as stored.
+	 *
+	 * @return string The anonymity.
+	 */
+	private static function proposedAnonymity(array $after, array $before): string {
+		return (string)($after['anonymity'] ?? ($before['anonymity'] ?? SurveyRules::ATTRIBUTED));
+	}//end proposedAnonymity()
+
+	/**
+	 * Give an edited survey the version that follows its stored one, raised only when it has answers;
+	 * a write that changes nothing but the version is no edit.
+	 *
+	 * @param ObjectEntity $survey The survey as it will be stored.
+	 * @param ObjectEntity $stored The survey as stored.
+	 *
+	 * @return void
+	 */
+	private function raiseVersionOnEdit(ObjectEntity $survey, ObjectEntity $stored): void {
+		$before = (array)$stored->getObject();
+		$after  = (array)$survey->getObject();
+		if (self::withoutVersion(data: $after) === self::withoutVersion(data: $before)) {
+			return;
+		}
+
+		$hasAnswers       = $this->records->hasAnswers(within: $stored, surveyUuid: (string)$stored->getUuid());
+		$after['version'] = $this->rules->versionAfterEdit(survey: $before, answerSetCount: (int)$hasAnswers);
+		$survey->setObject($after);
+	}//end raiseVersionOnEdit()
 
 	/**
 	 * An answer set being written: stamp or keep the version, require the
@@ -183,33 +241,72 @@ class SurveyWriteListener implements IEventListener {
 	 */
 	private function answerSetWrite(ObjectEntity $object, ?ObjectEntity $stored): ?string {
 		$answerSet = (array)$object->getObject();
-		$surveyUuid = (string)($answerSet['survey'] ?? '');
-		$survey = $this->records->survey(within: $object, surveyUuid: $surveyUuid);
+		$survey    = $this->surveyOf(answerSet: $object);
 		if ($survey === null) {
 			return 'This answer set names no survey that exists.';
 		}
 
-		if ($stored !== null) {
-			$answerSet['surveyVersion'] = ((array)$stored->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1);
+		$missing = $this->missingAnswers(answerSet: $object, stored: $stored);
+		if ($missing !== null) {
+			return $missing;
 		}
 
-		if ($stored === null) {
-			$questions = $this->records->questions(within: $object, surveyUuid: $surveyUuid);
-			$missing = $this->rules->refuseSubmission(
-				questions: $questions,
-				answers: self::answersBySlug(answers: (array)($answerSet['answers'] ?? []), questions: $questions)
-			);
-			if ($missing !== []) {
-				return implode(' ', $missing);
-			}
-
-			$answerSet['surveyVersion'] = (int)($survey['version'] ?? 1);
-		}
-
+		$answerSet['surveyVersion'] = self::answeredVersion(stored: $stored, survey: $survey);
 		$object->setObject($this->rules->scrubRespondent(answerSet: $answerSet, survey: $survey));
 
 		return null;
 	}//end answerSetWrite()
+
+	/**
+	 * The survey an answer set names, or null when it names none that exists.
+	 *
+	 * @param ObjectEntity $answerSet The answer set.
+	 *
+	 * @return array<string, mixed>|null The survey.
+	 */
+	private function surveyOf(ObjectEntity $answerSet): ?array {
+		$data = (array)$answerSet->getObject();
+
+		return $this->records->survey(within: $answerSet, surveyUuid: (string)($data['survey'] ?? ''));
+	}//end surveyOf()
+
+	/**
+	 * The required questions a new answer set leaves unanswered, as one refusal; an update is not re-checked.
+	 *
+	 * @param ObjectEntity      $answerSet The answer set as it will be stored.
+	 * @param ObjectEntity|null $stored    The answer set as stored, on update.
+	 *
+	 * @return string|null The refusal, or null when every required question is answered.
+	 */
+	private function missingAnswers(ObjectEntity $answerSet, ?ObjectEntity $stored): ?string {
+		if ($stored !== null) {
+			return null;
+		}
+
+		$data      = (array)$answerSet->getObject();
+		$questions = $this->records->questions(within: $answerSet, surveyUuid: (string)($data['survey'] ?? ''));
+		$missing   = $this->rules->refuseSubmission(
+			questions: $questions,
+			answers: self::answersBySlug(answers: (array)($data['answers'] ?? []), questions: $questions)
+		);
+		if ($missing === []) {
+			return null;
+		}
+
+		return implode(' ', $missing);
+	}//end missingAnswers()
+
+	/**
+	 * The survey version an answer set names: kept from the stored answer set, else the survey's current one.
+	 *
+	 * @param ObjectEntity|null    $stored The answer set as stored, on update.
+	 * @param array<string, mixed> $survey The survey.
+	 *
+	 * @return mixed The version.
+	 */
+	private static function answeredVersion(?ObjectEntity $stored, array $survey): mixed {
+		return (((array)$stored?->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1));
+	}//end answeredVersion()
 
 	/**
 	 * The answers with every question named by uuid renamed to that question's slug.

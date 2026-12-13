@@ -65,47 +65,94 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 			return parent::validate(context: $context, schema: $schema);
 		}
 
-		$object = $this->createArrayObject(context: $context);
-		$errors = [];
-		foreach ($this->value as $index => $value) {
-			if ($value === true) {
-				continue;
-			}
-
-			if ($value === false) {
-				$errors[] = $this->error(
-					schema: $schema,
-					context: $context,
-					keyword: 'allOf',
-					message: 'The data should match all schemas',
-					args: ['index' => $index]
-				);
-				continue;
-			}
-
-			if (is_object($value) === true && ($value instanceof Schema) === false) {
-				$value = $context->loader()->loadObjectSchema(data: $value);
-				$this->value[$index] = $value;
-			}
-
-			$error = $context->validateSchemaWithoutEvaluated(schema: $value, maxErrors: null, reset_on_error_only: false, array: $object);
-			if ($error !== null) {
-				$errors[] = $error;
-			}
-		}
-
-		$this->addEvaluatedFromArrayObject(object: $object, context: $context);
+		$errors = $this->falseBranchErrors(context: $context, schema: $schema) + $this->schemaBranchErrors(context: $context);
 		if ($errors === []) {
 			return null;
 		}
 
+		ksort($errors);
 		return new ValidationError(
 			keyword: 'allOf',
 			schema: $schema,
 			data: DataInfo::fromContext(context: $context),
 			message: 'The data should match all schemas',
 			args: [],
-			subErrors: $errors
+			subErrors: array_values($errors)
 		);
 	}//end validate()
+
+	/**
+	 * One error per `false` branch, which no data satisfies.
+	 *
+	 * @param ValidationContext $context The validation context.
+	 * @param Schema            $schema  The schema holding the keyword.
+	 *
+	 * @return array<int, ValidationError> The errors, by branch index.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 */
+	private function falseBranchErrors(ValidationContext $context, Schema $schema): array {
+		$errors = [];
+		foreach ($this->value as $index => $value) {
+			if ($value === false) {
+				$errors[$index] = $this->error(
+					schema: $schema,
+					context: $context,
+					keyword: 'allOf',
+					message: 'The data should match all schemas',
+					args: ['index' => $index]
+				);
+			}
+		}
+
+		return $errors;
+	}//end falseBranchErrors()
+
+	/**
+	 * Validate every schema branch, recording what they evaluated.
+	 *
+	 * @param ValidationContext $context The validation context.
+	 *
+	 * @return array<int, ValidationError> The failing branches' errors, by branch index.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 */
+	private function schemaBranchErrors(ValidationContext $context): array {
+		$object = $this->createArrayObject(context: $context);
+		$errors = [];
+		foreach (array_keys($this->value) as $index) {
+			if (is_bool($this->value[$index]) === true) {
+				continue;
+			}
+
+			$branch = $this->loadedBranch(context: $context, index: $index);
+			$error  = $context->validateSchemaWithoutEvaluated(schema: $branch, maxErrors: null, reset_on_error_only: false, array: $object);
+			if ($error !== null) {
+				$errors[$index] = $error;
+			}
+		}
+
+		$this->addEvaluatedFromArrayObject(object: $object, context: $context);
+		return $errors;
+	}//end schemaBranchErrors()
+
+	/**
+	 * A branch as a schema, loading (and keeping) one still held as a plain object.
+	 *
+	 * @param ValidationContext $context The validation context.
+	 * @param int               $index   The branch index.
+	 *
+	 * @return mixed The branch, a Schema once loaded.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 */
+	private function loadedBranch(ValidationContext $context, int $index): mixed {
+		$value = $this->value[$index];
+		if (is_object($value) === true && ($value instanceof Schema) === false) {
+			$value = $context->loader()->loadObjectSchema(data: $value);
+			$this->value[$index] = $value;
+		}
+
+		return $value;
+	}//end loadedBranch()
 }//end class

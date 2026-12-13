@@ -174,7 +174,7 @@ class MagicMapperClaimRetryExhaustedTest extends TestCase {
 
 		$this->rows   = [0, 0, 1];
 		$this->stored = false;
-		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, $register, $schema, 'worker-a', 60));
+		$this->assertFalse($this->mapper(user: null)->claimObjectEntity($entity, new RegisterSchema(register: $register, schema: $schema), 'worker-a', new LockTerms(duration: 60)));
 
 		$this->assertSame([1], $this->rows, 'exactly two UPDATEs ran');
 		$this->assertNull($entity->getLocked(), 'the entity carries the lock the table holds: none');

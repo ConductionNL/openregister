@@ -46,31 +46,83 @@ final class TermRule {
 	public const MATCH_TYPES = ['exact', 'normalized', 'bsn', 'kvk'];
 
 	/**
+	 * The object's uuid.
+	 *
+	 * @var string
+	 */
+	public readonly string $uuid;
+
+	/**
+	 * always or never.
+	 *
+	 * @var string
+	 */
+	public readonly string $list;
+
+	/**
+	 * The entity type, or null for any.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $entityType;
+
+	/**
+	 * The match rules.
+	 *
+	 * @var array<int, array{type: string, value: string}>
+	 */
+	public readonly array $matchRules;
+
+	/**
+	 * The ground identifiers.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $bases;
+
+	/**
+	 * For a request-scoped rule: its request.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $requestRef;
+
+	/**
+	 * The object's slug.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $slug;
+
+	/**
+	 * base or local.
+	 *
+	 * @var string
+	 */
+	public readonly string $layer;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                                          $uuid       The object's uuid.
-	 * @param string                                          $list       always or never.
-	 * @param string|null                                     $entityType The entity type, or null for any.
-	 * @param array<int, array{type: string, value: string}> $matchRules The match rules.
-	 * @param array<int, string>                              $bases      The ground identifiers.
-	 * @param string|null                                     $requestRef For a request-scoped rule: its request.
-	 * @param string|null                                     $slug       The object's slug.
-	 * @param string                                          $layer      base or local.
+	 * @param array{uuid: string, list: string, entityType?: string|null,
+	 *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
+	 *     requestRef?: string|null, slug?: string|null, layer?: string} $rule The rule's fields:
+	 *     uuid and list are required; no entity type covers any, no request scopes it to the
+	 *     organisation, and the layer is local unless it says base.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	public function __construct(
-		public readonly string $uuid,
-		public readonly string $list,
-		public readonly ?string $entityType,
-		public readonly array $matchRules,
-		public readonly array $bases=[],
-		public readonly ?string $requestRef=null,
-		public readonly ?string $slug=null,
-		public readonly string $layer='local',
-	) {
+	public function __construct(array $rule) {
+		$this->uuid       = $rule['uuid'];
+		$this->list       = $rule['list'];
+		$this->entityType = ($rule['entityType'] ?? null);
+		$this->matchRules = ($rule['matchRules'] ?? []);
+		$this->bases      = ($rule['bases'] ?? []);
+		$this->requestRef = ($rule['requestRef'] ?? null);
+		$this->slug       = ($rule['slug'] ?? null);
+		$this->layer      = ($rule['layer'] ?? 'local');
 	}//end __construct()
 
 	/**
@@ -87,11 +139,9 @@ final class TermRule {
 		$uuid       = self::identity(object: $object, key: 'uuid');
 		$list       = ($object['list'] ?? null);
 		$matchRules = self::wellFormed(matchRules: ($object['matchRules'] ?? null));
-		if ($uuid === null || in_array($list, [self::LIST_ALWAYS, self::LIST_NEVER], true) === false || $matchRules === []) {
-			return null;
-		}
-
-		if (($object['active'] ?? true) !== true || self::isOpen(object: $object, now: $now) === false) {
+		if (self::isComplete(uuid: $uuid, list: $list, matchRules: $matchRules) === false
+			|| self::isLive(object: $object, now: $now) === false
+		) {
 			return null;
 		}
 
@@ -101,22 +151,55 @@ final class TermRule {
 			return null;
 		}
 
-		$entityType = trim((string) ($object['entityType'] ?? ''));
-		if ($entityType === '' || $entityType === 'OTHER') {
-			$entityType = null;
-		}
-
 		return new self(
-			uuid: $uuid,
-			list: $list,
-			entityType: $entityType,
-			matchRules: $matchRules,
-			bases: array_values(array_map('strval', array_filter((array) ($object['bases'] ?? []), 'is_scalar'))),
-			requestRef: $requestRef,
-			slug: self::identity(object: $object, key: 'slug'),
-			layer: (string) ($object['layer'] ?? 'local')
+			[
+				'uuid'       => $uuid,
+				'list'       => $list,
+				'entityType' => self::entityType(object: $object),
+				'matchRules' => $matchRules,
+				'bases'      => self::bases(object: $object),
+				'requestRef' => $requestRef,
+				'slug'       => self::identity(object: $object, key: 'slug'),
+				'layer'      => (string) ($object['layer'] ?? 'local'),
+			]
 		);
 	}//end fromObject()
+
+	/**
+	 * Whether a rule names an identity, a known list and at least one usable match rule.
+	 *
+	 * @param string|null                                    $uuid       The rule's uuid.
+	 * @param mixed                                          $list       The stored list.
+	 * @param array<int, array{type: string, value: string}> $matchRules The well-formed match rules.
+	 *
+	 * @return bool
+	 */
+	private static function isComplete(?string $uuid, mixed $list, array $matchRules): bool {
+		return $uuid !== null && in_array($list, [self::LIST_ALWAYS, self::LIST_NEVER], true) === true && $matchRules !== [];
+	}//end isComplete()
+
+	/**
+	 * Whether a rule is active and inside its validity window at this moment.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param DateTimeImmutable    $now    The moment.
+	 *
+	 * @return bool
+	 */
+	private static function isLive(array $object, DateTimeImmutable $now): bool {
+		return ($object['active'] ?? true) === true && self::isOpen(object: $object, now: $now) === true;
+	}//end isLive()
+
+	/**
+	 * The base layers a rule names, as strings.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function bases(array $object): array {
+		return array_values(array_map('strval', array_filter((array) ($object['bases'] ?? []), 'is_scalar')));
+	}//end bases()
 
 	/**
 	 * Whether the rule applies to a call for this request (null: no request).
@@ -143,6 +226,22 @@ final class TermRule {
 	public function covers(string $entityType): bool {
 		return $this->entityType === null || strcasecmp($this->entityType, $entityType) === 0;
 	}//end covers()
+
+	/**
+	 * The entity type a rule covers: null (any) when it names none or OTHER.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 *
+	 * @return string|null
+	 */
+	private static function entityType(array $object): ?string {
+		$entityType = trim((string) ($object['entityType'] ?? ''));
+		if ($entityType === '' || $entityType === 'OTHER') {
+			return null;
+		}
+
+		return $entityType;
+	}//end entityType()
 
 	/**
 	 * The request a rule is scoped to: null for an organisation-wide rule,
@@ -192,17 +291,28 @@ final class TermRule {
 	private static function wellFormed(mixed $matchRules): array {
 		$rules = [];
 		foreach ((array) $matchRules as $rule) {
-			if (is_array($rule) === true
-				&& in_array(($rule['type'] ?? null), self::MATCH_TYPES, true) === true
-				&& is_scalar($rule['value'] ?? null) === true
-				&& (string) $rule['value'] !== ''
-			) {
+			if (self::isWellFormed(rule: $rule) === true) {
 				$rules[] = ['type' => (string) $rule['type'], 'value' => (string) $rule['value']];
 			}
 		}
 
 		return $rules;
 	}//end wellFormed()
+
+	/**
+	 * Whether one stored match rule has a known type and a non-empty scalar value.
+	 *
+	 * @param mixed $rule The stored match rule.
+	 *
+	 * @return bool
+	 */
+	private static function isWellFormed(mixed $rule): bool {
+		if (is_array($rule) === false || in_array(($rule['type'] ?? null), self::MATCH_TYPES, true) === false) {
+			return false;
+		}
+
+		return is_scalar($rule['value'] ?? null) === true && (string) $rule['value'] !== '';
+	}//end isWellFormed()
 
 	/**
 	 * Whether now falls inside the rule's validFrom and validUntil (an unreadable bound closes it).
@@ -214,19 +324,40 @@ final class TermRule {
 	 */
 	private static function isOpen(array $object, DateTimeImmutable $now): bool {
 		try {
-			$from = (string) ($object['validFrom'] ?? '');
-			if ($from !== '' && new DateTimeImmutable($from) > $now) {
-				return false;
-			}
-
-			$until = (string) ($object['validUntil'] ?? '');
-			if ($until !== '' && new DateTimeImmutable($until) < $now) {
-				return false;
-			}
+			return self::startsLater(object: $object, now: $now) === false
+				&& self::endedBefore(object: $object, now: $now) === false;
 		} catch (Exception) {
 			return false;
 		}
-
-		return true;
 	}//end isOpen()
+
+	/**
+	 * Whether the rule's validFrom lies after now (none: it does not).
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param DateTimeImmutable    $now    The moment.
+	 *
+	 * @return bool
+	 *
+	 * @throws Exception When validFrom is unreadable.
+	 */
+	private static function startsLater(array $object, DateTimeImmutable $now): bool {
+		$from = (string) ($object['validFrom'] ?? '');
+		return $from !== '' && new DateTimeImmutable($from) > $now;
+	}//end startsLater()
+
+	/**
+	 * Whether the rule's validUntil lies before now (none: it does not).
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param DateTimeImmutable    $now    The moment.
+	 *
+	 * @return bool
+	 *
+	 * @throws Exception When validUntil is unreadable.
+	 */
+	private static function endedBefore(array $object, DateTimeImmutable $now): bool {
+		$until = (string) ($object['validUntil'] ?? '');
+		return $until !== '' && new DateTimeImmutable($until) < $now;
+	}//end endedBefore()
 }//end class

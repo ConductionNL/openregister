@@ -38,7 +38,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						:loading="searchLoading"
 						:options="organisationOptions"
 						:filterable="true"
-						:filterBy="filterOrganisation"
+						:filterBy="(option, label, search) => matchesOrganisation(option, search)"
 						:placeholder="
 							t('openregister', 'Type to search for organisations')
 						"
@@ -148,7 +148,7 @@ import {
 } from '@nextcloud/vue'
 import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
-import { fetchUserOptions, organisationOption } from './joinOptions.js'
+import { fetchUserOptions, organisationMatches, organisationOption } from './joinOptions.js'
 
 /**
  * A fetched organisation as an NcSelect option, keyed by its uuid.
@@ -168,6 +168,51 @@ function preselectedOption(organisation) {
 	}
 }
 
+/**
+ * The first page (at most 20) of organisations matching a query, as options.
+ *
+ * @param {string} query The query; empty returns all organisations, paginated
+ * @return {Promise<Array<object>>} The options
+ */
+async function organisationOptionsFor(query) {
+	const results = await organisationStore.searchOrganisations(query, 20, 0)
+	return results.map(organisationOption)
+}
+
+/**
+ * What the user picks and the options offered for it.
+ *
+ * @return {object} The selection state
+ */
+function selectionState() {
+	return {
+		selectedOrganisation: null,
+		selectedUser: null,
+		organisationOptions: [],
+		userOptions: [],
+	}
+}
+
+/**
+ * Where loading, joining and the debounce timers stand.
+ *
+ * @return {object} The progress state
+ */
+function progressState() {
+	return {
+		searchLoading: false,
+		loadingUsers: false,
+		success: false,
+		loading: false,
+		joining: false,
+		error: false,
+		joinedOrganisationName: '',
+		searchTimeout: null,
+		userSearchTimeout: null,
+		closeModalTimeout: null,
+	}
+}
+
 export default {
 	name: 'JoinOrganisation',
 	components: {
@@ -183,20 +228,8 @@ export default {
 
 	data() {
 		return {
-			selectedOrganisation: null,
-			selectedUser: null,
-			organisationOptions: [],
-			userOptions: [],
-			searchLoading: false,
-			loadingUsers: false,
-			success: false,
-			loading: false,
-			joining: false,
-			error: false,
-			joinedOrganisationName: '',
-			searchTimeout: null,
-			userSearchTimeout: null,
-			closeModalTimeout: null,
+			...selectionState(),
+			...progressState(),
 		}
 	},
 
@@ -266,14 +299,7 @@ export default {
 		async loadInitialOrganisations() {
 			try {
 				this.searchLoading = true
-				// Load first 20 organisations (empty query returns all, paginated)
-				const results = await organisationStore.searchOrganisations(
-					'',
-					20,
-					0,
-				)
-
-				this.organisationOptions = results.map(organisationOption)
+				this.organisationOptions = await organisationOptionsFor('')
 			} catch (error) {
 				console.error('Error loading initial organisations:', error)
 				this.organisationOptions = []
@@ -363,14 +389,7 @@ export default {
 			this.error = null
 
 			try {
-				// Search with limit of 20 results
-				const results = await organisationStore.searchOrganisations(
-					query,
-					20,
-					0,
-				)
-
-				this.organisationOptions = results.map(organisationOption)
+				this.organisationOptions = await organisationOptionsFor(query)
 			} catch (error) {
 				console.error('Error searching organisations:', error)
 				this.error = 'Failed to search organisations: ' + error.message
@@ -517,19 +536,12 @@ export default {
 		},
 
 		/**
-		 * Filter organisation for local filtering
+		 * The organisation select's local filter, see joinOptions.js.
 		 *
-		 * @param {object} option - The organisation option to filter
-		 * @param {string} label - The label of the organisation option
-		 * @param {string} search - The search query
 		 * @spec exclude client-side filter helper for organisation select
 		 */
-		filterOrganisation(option, label, search) {
-			return (
-				option.name?.toLowerCase().includes(search.toLowerCase())
-				|| option.description?.toLowerCase().includes(search.toLowerCase())
-			)
-		},
+		matchesOrganisation: organisationMatches,
+
 
 		/**
 		 * Join the selected organisation

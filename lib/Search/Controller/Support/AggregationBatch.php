@@ -65,6 +65,13 @@ final class AggregationBatch {
 	public const KINDS = ['value', 'grouped', 'timeseries'];
 
 	/**
+	 * What a well-formed read looks like, appended to the malformed-read refusal.
+	 *
+	 * @var string
+	 */
+	private const READ_SHAPE = ': kind is one of value, grouped, timeseries, register and schema are required scalars and query is a string';
+
+	/**
 	 * Bind the batch request and the aggregation collaborators.
 	 *
 	 * @param IRequest                      $request  The batch request.
@@ -101,6 +108,19 @@ final class AggregationBatch {
 			return $refusal;
 		}
 
+		return new JSONResponse(['results' => $this->answerAll(reads: $reads)]);
+	}//end respond()
+
+	/**
+	 * Answer every read in the order asked; identical reads run once.
+	 *
+	 * @param list<array<string, mixed>> $reads The well-formed reads.
+	 *
+	 * @return list<array{status: int, data: mixed, cache: string|null}> One answer per read.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private function answerAll(array $reads): array {
 		$answered = [];
 		$results  = [];
 		foreach ($reads as $read) {
@@ -112,8 +132,8 @@ final class AggregationBatch {
 			$results[] = $answered[$key];
 		}
 
-		return new JSONResponse(['results' => $results]);
-	}//end respond()
+		return $results;
+	}//end answerAll()
 
 	/**
 	 * The 400 a batch earns before any read runs, or null when every read can run.
@@ -133,17 +153,32 @@ final class AggregationBatch {
 			return self::refusal(message: 'A batch carries at most ' . self::MAX_READS . ' reads');
 		}
 
+		$index = self::firstMalformedIndex(reads: $reads);
+		if ($index === null) {
+			return null;
+		}
+
+		return self::refusal(message: 'Malformed read at index ' . $index . self::READ_SHAPE);
+	}//end refusalFor()
+
+	/**
+	 * The index of the first read that cannot run, or null when all can.
+	 *
+	 * @param list<mixed> $reads The reads.
+	 *
+	 * @return int|null The first bad index.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private static function firstMalformedIndex(array $reads): ?int {
 		foreach ($reads as $index => $read) {
 			if (self::isWellFormed(read: $read) === false) {
-				return self::refusal(
-					message: 'Malformed read at index ' . $index . ': kind is one of ' . implode(', ', self::KINDS)
-						. ', register and schema are required scalars and query is a string'
-				);
+				return $index;
 			}
 		}
 
 		return null;
-	}//end refusalFor()
+	}//end firstMalformedIndex()
 
 	/**
 	 * Whether one read names a known action, a register, a schema and a query string.
@@ -163,15 +198,27 @@ final class AggregationBatch {
 			return false;
 		}
 
-		foreach (['register', 'schema'] as $ref) {
-			$value = ($read[$ref] ?? null);
-			if ((is_string($value) === false && is_int($value) === false) || (string)$value === '') {
-				return false;
-			}
+		if (self::isReference(value: ($read['register'] ?? null)) === false
+			|| self::isReference(value: ($read['schema'] ?? null)) === false
+		) {
+			return false;
 		}
 
 		return array_key_exists('query', $read) === false || is_string($read['query']) === true;
 	}//end isWellFormed()
+
+	/**
+	 * Whether a register or schema reference is a non-empty string or an int.
+	 *
+	 * @param mixed $value The reference.
+	 *
+	 * @return bool True when it names something.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private static function isReference(mixed $value): bool {
+		return (is_string($value) === true || is_int($value) === true) && (string)$value !== '';
+	}//end isReference()
 
 	/**
 	 * Run one read through the action its GET reaches.
@@ -190,22 +237,8 @@ final class AggregationBatch {
 		$schema   = (string)$read['schema'];
 		$action   = (string)$read['kind'];
 
-		$controller = new AggregationController(
-			request: new AggregationReadRequest(
-				request: $this->request,
-				query: (string)($read['query'] ?? ''),
-				register: $register,
-				schema: $schema
-			),
-			services: $this->services
-		);
-
 		try {
-			$response = match ($action) {
-				'value' => $controller->value(register: $register, schema: $schema),
-				'grouped' => $controller->grouped(register: $register, schema: $schema),
-				default => $controller->timeseries(register: $register, schema: $schema),
-			};
+			$response = $this->dispatch(controller: $this->controllerFor(read: $read), action: $action, refs: [$register, $schema]);
 		} catch (Throwable $e) {
 			$this->services->logger?->warning(
 				message: '[AggregationBatch] A ' . $action . ' read failed: ' . $e->getMessage(),
@@ -214,13 +247,67 @@ final class AggregationBatch {
 			return ['status' => Http::STATUS_INTERNAL_SERVER_ERROR, 'data' => ['error' => 'The aggregation could not be computed'], 'cache' => null];
 		}
 
+		return self::resultOf(response: $response);
+	}//end answer()
+
+	/**
+	 * The aggregation controller that answers one read, as the batch's caller.
+	 *
+	 * @param array<string, mixed> $read A well-formed read.
+	 *
+	 * @return AggregationController The controller bound to the read's own query string.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private function controllerFor(array $read): AggregationController {
+		return new AggregationController(
+			request: new AggregationReadRequest(
+				request: $this->request,
+				query: (string)($read['query'] ?? ''),
+				register: (string)$read['register'],
+				schema: (string)$read['schema']
+			),
+			services: $this->services
+		);
+	}//end controllerFor()
+
+	/**
+	 * Call the action a read names.
+	 *
+	 * @param AggregationController $controller The read's controller.
+	 * @param string                $action     One of {@see KINDS}.
+	 * @param array{0: string, 1: string} $refs  The register and schema.
+	 *
+	 * @return JSONResponse The action's response.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private function dispatch(AggregationController $controller, string $action, array $refs): JSONResponse {
+		[$register, $schema] = $refs;
+		return match ($action) {
+			'value' => $controller->value(register: $register, schema: $schema),
+			'grouped' => $controller->grouped(register: $register, schema: $schema),
+			default => $controller->timeseries(register: $register, schema: $schema),
+		};
+	}//end dispatch()
+
+	/**
+	 * The answer a read's response becomes.
+	 *
+	 * @param JSONResponse $response The action's response.
+	 *
+	 * @return array{status: int, data: mixed, cache: string|null} The read's answer.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 */
+	private static function resultOf(JSONResponse $response): array {
 		$headers = $response->getHeaders();
 		return [
 			'status' => $response->getStatus(),
 			'data' => $response->getData(),
 			'cache' => ($headers['X-OR-Cache'] ?? null),
 		];
-	}//end answer()
+	}//end resultOf()
 
 	/**
 	 * The identity of a read: reads that would send the same GET share one answer.

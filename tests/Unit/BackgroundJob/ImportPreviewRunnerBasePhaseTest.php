@@ -39,6 +39,8 @@ use RuntimeException;
  * The base phase of the import runner.
  *
  * @covers \OCA\OpenRegister\BackgroundJob\ImportPreviewRunner
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
 class ImportPreviewRunnerBasePhaseTest extends TestCase {
 
@@ -109,12 +111,12 @@ class ImportPreviewRunnerBasePhaseTest extends TestCase {
 		);
 		$runner = new ImportPreviewRunner(
 			time: $this->createMock(ITimeFactory::class),
-			previewMapper: $this->finder,
-			service: $this->createMock(ImportPreviewServiceInterface::class),
-			logger: $this->logger,
-			baseRun: ($wired === true ? $this->baseRun : null),
-			userManager: $this->users,
-			userSession: $session
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices(
+				previewMapper: $this->finder,
+				service: $this->createMock(ImportPreviewServiceInterface::class),
+				logger: $this->logger
+			),
+			base: ($wired === true ? new \OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices(baseRun: $this->baseRun, userManager: $this->users, userSession: $session) : null)
 		);
 		(new ReflectionMethod($runner, 'run'))->invoke($runner, $argument);
 	}//end runWith()

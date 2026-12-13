@@ -209,6 +209,51 @@ final class MergeServiceReversalEdgesTest extends TestCase {
 		);
 	}//end testAMovedReferenceThatIsGoneOrCannotBeSavedIsKeptAndReported()
 
+	public function testAReferenceEditedAfterTheMergeIsKeptAndTheOperationIsMarkedReversed(): void {
+		$this->wire(
+			[
+				'op-uuid' => $this->operation(
+					[
+						'objects' => ['from-uuid' => ['status' => 'active']],
+						'referenceMoves' => [
+							['object' => 'case-edited', 'path' => 'organisation', 'before' => 'from-uuid', 'after' => 'into-uuid'],
+						],
+					]
+				),
+				'case-edited' => $this->entity('case-edited', ['organisation' => 'other-uuid']),
+				'from-uuid' => $this->entity('from-uuid', ['status' => 'merged']),
+			]
+		);
+
+		$result = $this->service->reverseMerge('op-uuid', 'bob');
+
+		self::assertSame([['object' => 'case-edited', 'path' => 'organisation']], $result['keptReferenceEdits']);
+		self::assertContains(
+			['info', 'Merge reversal kept "organisation" on "case-edited": it was edited after the merge.'],
+			$this->logged
+		);
+		self::assertSame(['from-uuid', 'op-uuid'], array_map(static fn (array $s): string => $s[0], $this->saved));
+		self::assertSame('bob', $result['reversedBy']);
+		self::assertFalse($result['reversible']);
+		self::assertNotEmpty($result['reversedAt']);
+		self::assertSame('op-uuid', $result['id']);
+	}//end testAReferenceEditedAfterTheMergeIsKeptAndTheOperationIsMarkedReversed()
+
+	public function testAnOperationNoLongerReversibleIsRefusedWithoutAWrite(): void {
+		$operation = $this->operation(['objects' => ['from-uuid' => ['status' => 'active']]]);
+		$operation->setObject(['reversible' => false] + $operation->getObject());
+		$this->wire(['op-uuid' => $operation]);
+
+		try {
+			$this->service->reverseMerge('op-uuid', 'bob');
+			self::fail('An expired reversal must be refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame('Reversal window has expired.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->saved);
+	}//end testAnOperationNoLongerReversibleIsRefusedWithoutAWrite()
+
 	public function testABackReferenceWhoseSourceIsGoneIsSkippedWithoutALine(): void {
 		$this->wire(
 			[

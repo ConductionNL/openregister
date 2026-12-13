@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Service\Observability;
 
 use OCA\OpenRegister\AppHost\IMetricsProvider;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 
 /**
  * Joins the task, webhook, search, storage, request, object count, cache, import and alert metrics under OpenRegister's provider alias.
@@ -42,26 +41,16 @@ final class OpenRegisterMetricsProvider implements IMetricsProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskGaugeInterface            $tasks    The overdue-task gauge.
-	 * @param WebhookMetricSources          $webhooks The webhook retry queue gauge and delivery latency histogram.
-	 * @param SearchMetricsProvider         $search   The search and embedding metrics.
-	 * @param DatabaseHealthMetricsProvider $database The database connection health gauge.
-	 * @param StorageGrowthMetricsProvider  $storage  The storage growth threshold.
-	 * @param RequestMetricSources          $requests The request, request duration and error metrics, and the alerts read from them.
-	 * @param ObjectCountMetricsProvider    $objects  The live object count per register and schema.
-	 * @param CacheMetricsProvider          $caches   The cache hit and miss counters.
-	 * @param ImportJobMetricsProvider      $imports  The progress of running import jobs.
+	 * @param JobMetricSources     $jobs    The overdue-task gauge and the progress of running import jobs.
+	 * @param TrafficMetricSources $traffic The webhook gauges, and the request metrics with the alerts read from them.
+	 * @param LookupMetricSources  $lookups The search and embedding metrics, and the cache hit and miss counters.
+	 * @param StoreMetricSources   $store   The database connection health, the storage growth threshold and the live object counts.
 	 */
 	public function __construct(
-		private readonly TaskGaugeInterface $tasks,
-		private readonly WebhookMetricSources $webhooks,
-		private readonly SearchMetricsProvider $search,
-		private readonly DatabaseHealthMetricsProvider $database,
-		private readonly StorageGrowthMetricsProvider $storage,
-		private readonly RequestMetricSources $requests,
-		private readonly ObjectCountMetricsProvider $objects,
-		private readonly CacheMetricsProvider $caches,
-		private readonly ImportJobMetricsProvider $imports,
+		private readonly JobMetricSources $jobs,
+		private readonly TrafficMetricSources $traffic,
+		private readonly LookupMetricSources $lookups,
+		private readonly StoreMetricSources $store,
 	) {
 	}//end __construct()
 
@@ -77,17 +66,17 @@ final class OpenRegisterMetricsProvider implements IMetricsProvider {
 	 */
 	public function metrics(): array {
 		return [
-			...$this->tasks->metrics(),
-			...$this->webhooks->retries->metrics(),
-			...$this->search->metrics(),
-			...$this->webhooks->durations->metrics(),
-			...$this->database->metrics(),
-			...$this->storage->metrics(),
-			...$this->requests->requests->metrics(),
-			...$this->objects->metrics(),
-			...$this->caches->metrics(),
-			...$this->imports->metrics(),
-			...$this->requests->alerts->metrics(),
+			...$this->jobs->tasks->metrics(),
+			...$this->traffic->webhooks->retries->metrics(),
+			...$this->lookups->search->metrics(),
+			...$this->traffic->webhooks->durations->metrics(),
+			...$this->store->database->metrics(),
+			...$this->store->volume->storage->metrics(),
+			...$this->traffic->requests->requests->metrics(),
+			...$this->store->volume->objects->metrics(),
+			...$this->lookups->caches->metrics(),
+			...$this->jobs->imports->metrics(),
+			...$this->traffic->requests->alerts->metrics(),
 		];
 	}//end metrics()
 }//end class

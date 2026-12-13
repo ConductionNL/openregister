@@ -354,6 +354,46 @@ class WebhooksControllerTest extends TestCase {
 		$this->assertEquals(201, $result->getStatus());
 	}
 
+	public function testCreateUpdateAndDestroyLogTheWebhookTheyChanged(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Test Webhook', 'url' => 'https://example.com/hook']);
+		$webhook = $this->createWebhookEntity();
+		$this->webhookMapper->method('createFromArray')->willReturn($webhook);
+		$this->webhookMapper->method('updateFromArray')->willReturn($webhook);
+		$this->webhookMapper->method('find')->willReturn($webhook);
+		$lines = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context) use (&$lines): void {
+				unset($context['file'], $context['line']);
+				$lines[] = [$message, $context];
+			}
+		);
+
+		$this->assertSame(201, $this->controller->create()->getStatus());
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame(204, $this->controller->destroy(1)->getStatus());
+
+		$this->assertSame(
+			[
+				['[WebhooksController] Webhook created', ['id' => 1, 'name' => 'Test Webhook', 'url' => 'https://example.com/hook']],
+				['[WebhooksController] Webhook updated', ['id' => 1, 'name' => 'Test Webhook']],
+				['[WebhooksController] Webhook deleted', ['id' => 1, 'name' => 'Test Webhook']],
+			],
+			$lines
+		);
+	}
+
+	public function testIndexAnswersThePageAndTheFilteredTotal(): void {
+		$this->request->method('getParams')->willReturn(['filters' => ['enabled' => true]]);
+		$first = $this->createWebhookEntity();
+		$this->webhookMapper->method('findAll')->willReturnOnConsecutiveCalls([$first], [$first, new Webhook(), new Webhook()]);
+
+		$result = $this->controller->index();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(3, $result->getData()['total']);
+		$this->assertSame([$first->jsonSerialize()], $result->getData()['results']);
+	}
+
 	public function testFailedCreateAndUpdateLogFieldNamesNotValues(): void {
 		$logged = [];
 		$this->logger->method('error')->willReturnCallback(

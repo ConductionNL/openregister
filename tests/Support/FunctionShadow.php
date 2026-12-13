@@ -75,6 +75,19 @@ final class FunctionShadow {
 	}//end override()
 
 	/**
+	 * Whether a test overrides the function. A shadow with a by-reference
+	 * parameter calls the real function itself when nothing overrides it,
+	 * because call()'s pass-through takes its arguments by value.
+	 *
+	 * @param string $name The global function's name.
+	 *
+	 * @return bool
+	 */
+	public static function overrides(string $name): bool {
+		return isset(self::$overrides[$name]);
+	}//end overrides()
+
+	/**
 	 * Drop every override.
 	 *
 	 * @return void

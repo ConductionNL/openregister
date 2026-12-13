@@ -84,6 +84,17 @@ export function countsOf(body) {
 	}
 }
 
+/**
+ * Why the endpoint refused, from a failed request.
+ *
+ * @param {object} error The axios error.
+ * @return {string} The endpoint's message or error, else the error's own message, else ''.
+ */
+export function refusalOf(error) {
+	const body = error?.response?.data
+	return String(body?.message || body?.error || error?.message || '')
+}
+
 export default {
 	name: 'BulkRecomputeDialog',
 
@@ -132,21 +143,32 @@ export default {
 					generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`),
 					{ ids: this.ids.map(String), dryRun },
 				)
-				if (response.status === 202) {
-					this.phase = 'queued'
-					this.counts = null
-				} else {
-					this.counts = countsOf(response.data)
-					this.phase = dryRun ? 'preview' : 'done'
-				}
-				if (!dryRun) {
-					this.$emit('done', response.data)
-				}
+				this.showAnswer(response, dryRun)
 			} catch (error) {
-				const body = error?.response?.data
-				this.refusal = String(body?.message || body?.error || error?.message || '')
+				this.refusal = refusalOf(error)
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * Show a recompute answer: queued on a 202, else its counts; a real run
+		 * also tells the page.
+		 *
+		 * @param {{status: number, data: object}} response The endpoint's answer.
+		 * @param {boolean} dryRun Whether it was a count-only run.
+		 * @return {void}
+		 */
+		showAnswer(response, dryRun) {
+			if (response.status === 202) {
+				this.phase = 'queued'
+				this.counts = null
+			} else {
+				this.counts = countsOf(response.data)
+				this.phase = dryRun ? 'preview' : 'done'
+			}
+			if (!dryRun) {
+				this.$emit('done', response.data)
 			}
 		},
 

@@ -17,14 +17,20 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * of the computed's object (EditSchema.vue now imports it under another name).
  *
  * Hermetic: two schemas of its own, removed at the end.
+ *
+ * @e2e schema-catalogue-metadata::a-functional-administrator-classifies-a-record-type
+ * @e2e schema-catalogue-metadata::a-data-steward-lists-the-internal-record-types
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
+import * as path from 'path'
 import { resolveBaseUrl } from './base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
+/** The administrator's session from global setup: it carries the dismissed tour and setup wizard. */
+const STORAGE_STATE = path.resolve(__dirname, '.auth', 'admin.json')
 const RUN = Math.random().toString(36).slice(2, 10)
 const CLASSIFIED = `Catalogued ${RUN}`
 const PLAIN = `Undescribed ${RUN}`
@@ -52,6 +58,8 @@ async function searchThisRun(page: Page): Promise<void> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a schema classified for a catalogue', () => {
+	test.use({ storageState: STORAGE_STATE })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,
@@ -72,6 +80,7 @@ test.describe('a schema classified for a catalogue', () => {
 		await api.dispose()
 	})
 
+	// @e2e schema-catalogue-metadata::a-functional-administrator-classifies-a-record-type
 	test('the classification is set on the Catalogue tab and saved', async ({ page }) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await searchThisRun(page)
@@ -92,6 +101,7 @@ test.describe('a schema classified for a catalogue', () => {
 		}).toBe('internal')
 	})
 
+	// @e2e schema-catalogue-metadata::a-data-steward-lists-the-internal-record-types
 	test('the table shows the label and its header filter keeps only that classification', async ({ page }) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await page.getByRole('button', { name: 'Table', exact: true }).click()

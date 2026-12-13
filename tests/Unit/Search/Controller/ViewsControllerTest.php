@@ -63,7 +63,8 @@ class ViewsControllerTest extends TestCase {
 				$this->viewService,
 				$this->viewPresentationService,
 				$this->logger,
-				$this->viewers
+				$this->viewers,
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}

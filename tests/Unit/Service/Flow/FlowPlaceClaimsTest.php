@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Flow\FlowConcurrency;
 use OCA\OpenRegister\Service\Flow\ClaimPass;
 use OCA\OpenRegister\Service\Flow\FiringClaim;
 use OCA\OpenRegister\Service\Flow\FlowPlaceClaims;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -168,6 +169,18 @@ class FlowPlaceClaimsTest extends TestCase {
 		$this->assertNotSame(FlowPlaceClaims::newOwner(), FlowPlaceClaims::newOwner());
 		$this->assertLessThanOrEqual(128, strlen(FlowPlaceClaims::newOwner()));
 	}//end testOwnerTokensAreUniquePerPass()
+
+	public function testAnOwnerTokenStandsInForAHostAndProcessItCannotRead(): void {
+		FunctionShadow::override('gethostname', static fn (): bool => false);
+		FunctionShadow::override('getmypid', static fn (): bool => false);
+		try {
+			$this->assertMatchesRegularExpression('/^host:0:[0-9a-f]{16}$/', FlowPlaceClaims::newOwner());
+			FunctionShadow::override('gethostname', static fn (): string => '');
+			$this->assertMatchesRegularExpression('/^host:0:[0-9a-f]{16}$/', FlowPlaceClaims::newOwner());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testAnOwnerTokenStandsInForAHostAndProcessItCannotRead()
 
 	public function testEachClaimRowNamesTheRunPlaceOwnerStreamTransitionAndOneClaimTime(): void {
 		$this->claims->claim(firing: new FiringClaim(runUuid: 'r', streamId: 's7', transition: 'T7', places: ['b', 'a']), pass: new ClaimPass(owner: 'A'));

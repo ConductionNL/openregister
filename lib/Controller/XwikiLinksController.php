@@ -106,6 +106,9 @@ class XwikiLinksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->xwikiLinkService->getLinkedPages($object->getUuid()));
@@ -127,6 +130,10 @@ class XwikiLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the target is read through the administrator-configured Xwiki source, the same shared connection
+	 *   every user's picker lists, so there is no per-user Xwiki item to reach by id.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['pageReference'], link: $this->linkPage(...));
@@ -148,6 +155,9 @@ class XwikiLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the item is created through the administrator-configured Xwiki source.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['space', 'title'], link: $this->createPage(...));
@@ -172,6 +182,9 @@ class XwikiLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the delete is scoped to that object's uuid.
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pageRef): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->unlink(

@@ -115,4 +115,24 @@ class ReportStatisticsResolverTest extends TestCase {
 
 		$this->assertSame('[{"total":7,"creates":7,"updates":0,"deletes":0,"reads":0}]', $rendered['bytes']);
 	}
+	public function testAWidgetOfAnUnknownModeRendersWithoutDataAndWithoutAFailure(): void {
+		$pdf = $this->createMock(PdfReportWriter::class);
+		$pdf->method('write')->willReturnCallback(
+			static fn (array $dashboard, array $widgets): string => (string)json_encode(array_column($widgets, 'data'))
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$logger->expects($this->never())->method('error');
+		$render = new ReportRenderService(
+			$this->createMock(AggregationRunnerInterface::class),
+			$this->createMock(GraphQLService::class),
+			new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf),
+			$logger,
+			$this->resolver('admin', admin: true)
+		);
+
+		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');
+
+		$this->assertSame('[null]', $rendered['bytes']);
+	}
 }

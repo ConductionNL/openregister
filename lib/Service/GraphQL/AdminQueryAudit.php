@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Service\GraphQL;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUserSession;
@@ -107,12 +109,16 @@ class AdminQueryAudit {
 			[
 				new AuditEntry(
 					uuid: (string) Uuid::v4(),
-					action: $action,
-					user: (string) $user?->getUID(),
-					userName: (string) $user?->getDisplayName(),
-					changed: $this->changed(query: $query, variables: $variables, operation: $operation, outcome: $outcome),
-					created: new DateTimeImmutable(),
-					organisationId: $this->activeOrganisationId()
+					change: new AuditChange(
+						action: $action,
+						changed: $this->changed(query: $query, variables: $variables, operation: $operation, outcome: $outcome),
+						created: new DateTimeImmutable(),
+					),
+					actor: new AuditActor(
+						user: (string) $user?->getUID(),
+						userName: (string) $user?->getDisplayName(),
+						organisationId: $this->activeOrganisationId(),
+					),
 				),
 			]
 		);

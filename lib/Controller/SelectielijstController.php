@@ -342,11 +342,11 @@ class SelectielijstController extends Controller {
 	private function checkArchivistRole(): ?JSONResponse {
 		$user = $this->session->userSession->getUser();
 		if ($user === null) {
-			return $this->refusal(error: 'Niet geauthenticeerd', status: Http::STATUS_UNAUTHORIZED);
+			return $this->refusal(error: 'Not authenticated', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->administersArchive(uid: $user->getUID()) === false) {
-			return $this->refusal(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
+			return $this->refusal(error: 'Insufficient rights: the archivist role is required', status: Http::STATUS_FORBIDDEN);
 		}
 
 		return null;

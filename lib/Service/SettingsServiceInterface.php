@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 
 /**
  * Every public method of SettingsService. Callers depend on this interface, not on the class.
  */
-interface SettingsServiceInterface {
+interface SettingsServiceInterface extends FileSettingsReaderInterface {
 
 	/**
 	 * Get search backend configuration

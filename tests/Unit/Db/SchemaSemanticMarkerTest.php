@@ -115,4 +115,22 @@ class SchemaSemanticMarkerTest extends TestCase {
 
 		$this->assertSame('schema:Organization', $config['x-schema-org']);
 	}//end testExplicitConfigurationMarkerWinsOverTopLevel()
+	/**
+	 * A top-level `x-ooapi` annotation (opencatalogi's course, program and
+	 * offering schemas declare it beside `properties`) survives hydration under
+	 * configuration. Before the fold it was dropped, and every OOAPI list of an
+	 * enabled catalog answered an empty page.
+	 *
+	 * @return void
+	 */
+	public function testTopLevelOoapiAnnotationSurvivesHydrate(): void {
+		$schema = new Schema();
+		$schema->hydrate(object: ['x-ooapi' => ['resource' => 'course'], 'configuration' => ['objectNameField' => 'name']]);
+
+		$serialized = $schema->jsonSerialize();
+
+		$this->assertArrayNotHasKey('x-ooapi', $serialized);
+		$this->assertSame(['resource' => 'course'], $serialized['configuration']['x-ooapi']);
+		$this->assertSame('name', $serialized['configuration']['objectNameField']);
+	}//end testTopLevelOoapiAnnotationSurvivesHydrate()
 }//end class

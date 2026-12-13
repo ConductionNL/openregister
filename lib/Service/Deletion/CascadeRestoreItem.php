@@ -37,28 +37,16 @@ final class CascadeRestoreItem {
 	/**
 	 * Constructor.
 	 *
-	 * @param string      $uuid       The object's uuid.
-	 * @param string      $class      Restore, relink, changed, gone, already or forbidden.
-	 * @param string      $reason     Why it is in that class, in words.
-	 * @param string|null $schema     The schema the object is in, as the caller may name it.
-	 * @param bool        $visible    Whether the caller may read the object, so may be told its uuid.
-	 * @param string|null $property   The reference property, for a relink or a changed reference.
-	 * @param mixed       $relinkTo   The value a relink writes into the property.
-	 * @param mixed       $register   The object's register, for the relinking write.
-	 * @param mixed       $schemaRef  The object's schema id, for the relinking write.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
+	 * @param string                $class   Restore, relink, changed, gone, already or forbidden.
+	 * @param string                $reason  Why it is in that class, in words.
+	 * @param CascadeRestoreSubject $subject The object, as the caller may be shown it.
+	 * @param CascadeRelink         $relink  The reference and the write that would put it back; empty for an object that is gone.
 	 */
 	public function __construct(
-		public readonly string $uuid,
 		public readonly string $class,
 		public readonly string $reason,
-		public readonly ?string $schema=null,
-		public readonly bool $visible=false,
-		public readonly ?string $property=null,
-		public readonly mixed $relinkTo=null,
-		public readonly mixed $register=null,
-		public readonly mixed $schemaRef=null,
+		public readonly CascadeRestoreSubject $subject,
+		public readonly CascadeRelink $relink=new CascadeRelink(),
 	) {
 	}//end __construct()
 
@@ -75,14 +63,14 @@ final class CascadeRestoreItem {
 	public function toArray(): array {
 		$item = [
 			'reason' => $this->reason,
-			'schema' => $this->schema,
+			'schema' => $this->subject->schema,
 		];
-		if ($this->visible === true) {
-			$item = ['uuid' => $this->uuid] + $item;
+		if ($this->subject->visible === true) {
+			$item = ['uuid' => $this->subject->uuid] + $item;
 		}
 
-		if ($this->property !== null) {
-			$item['property'] = $this->property;
+		if ($this->relink->property !== null) {
+			$item['property'] = $this->relink->property;
 		}
 
 		return $item;

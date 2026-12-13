@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatItem
  */
 final class JourneyRepeatingCommitTest extends TestCase {
 
@@ -162,12 +163,19 @@ final class JourneyRepeatingCommitTest extends TestCase {
 	public function testAReferenceToAWriteNotInTheFirstCommitIsLeftAsWritten(): void {
 		$this->recordSubmissions();
 		$writes = self::bundleAndLines();
-		$writes[1]['mapping']['fixed'] = ['request' => ['$write' => 'elsewhere'], 'pair' => ['$write' => 'bundle', 'x' => 1]];
+		$writes[1]['mapping']['fixed'] = [
+			'request' => ['$write' => 'elsewhere'],
+			'pair' => ['$write' => 'bundle', 'x' => 1],
+			'numbered' => ['$write' => 1],
+			'other' => ['bundle' => 'bundle'],
+		];
 		$this->service()->commit(self::step(writes: $writes, answers: ['lines' => [['amount' => 1]]]));
 
 		$fixed = $this->submitted[1]->writes[0]['mapping']['fixed'];
 		$this->assertSame(['$write' => 'elsewhere'], $fixed['request']);
 		$this->assertSame(['$write' => 'bundle', 'x' => 1], $fixed['pair'], 'only a one-key {$write} is a reference');
+		$this->assertSame(['$write' => 1], $fixed['numbered'], 'a reference names a write by its string name');
+		$this->assertSame(['bundle' => 'bundle'], $fixed['other'], 'a one-key object without $write is a plain value');
 	}//end testAReferenceToAWriteNotInTheFirstCommitIsLeftAsWritten()
 
 	public function testEachItemGoesToItsOwnValuesTargetWithItsTypeValue(): void {

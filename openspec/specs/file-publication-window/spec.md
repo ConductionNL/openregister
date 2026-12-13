@@ -124,11 +124,11 @@ window.
 
 - **WHEN** a publish batch names a `depublished` that is not in the future
 - **THEN** the batch answers 400 and no file in it is published.
-- @e2e exclude {no screen: asserted by FileBatchHandlerTest::testAPastDepublicationDateRefusesTheBatch and FilePublishingHandlerTest::testAPastDepublicationDateIsRefusedAndNothingIsShared}
+- @e2e exclude {no screen: the Files tab publishes without a date, so a past depublication date can only be sent to the publish batch API; asserted by FileBatchHandlerTest::testAPastDepublicationDateRefusesTheBatch and FilePublishingHandlerTest::testAPastDepublicationDateIsRefusedAndNothingIsShared}
 
 #### Scenario: Unpublishing ends the window
 
 - **GIVEN** a file published ten days ago
 - **WHEN** it is unpublished
 - **THEN** its `published` is unchanged, its `depublished` is the moment of unpublishing and `isPublished` is false.
-- @e2e exclude {no screen: asserted by FilePublishingHandlerTest::testUnpublishingEndsTheRecordedWindow}
+- @e2e exclude {no screen: the recorded publication window is not shown on any page; asserted by FilePublishingHandlerTest::testUnpublishingEndsTheRecordedWindow}

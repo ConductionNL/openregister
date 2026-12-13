@@ -110,7 +110,6 @@ WHEN creating a search-trail entry fails for any reason, the system SHALL log a 
 The system SHALL memoize the resolved effective recording mode for the lifetime of the request-scoped handler. Both the recording-mode gate applied before buffering and the enabled check inside the trail-logging path SHALL consult the memoized value, so a search costs at most one settings read for trail recording — not one per check.
 
 #### Scenario: Repeated mode checks read settings once
-- @e2e exclude counts settings reads inside one request, invisible to a browser; PHPUnit SearchQueryHandlerRecordingModeTest::testRecordingModeIsMemoizedAcrossCalls
 - **WHEN** the effective recording mode is consulted multiple times while recording a single search (mode gate plus logging gate)
 - **THEN** the retention settings are read exactly once and every check observes the same resolved mode
 
@@ -119,7 +118,6 @@ The system SHALL memoize the resolved effective recording mode for the lifetime 
 The system SHALL buffer recorded search-trail entries in-request and persist them after the response has been generated (deferred flush registered at first buffering). The persisted entries SHALL carry the same fields as before (query, result count, total results, response time, execution type) — the trail schema is unchanged. The flush SHALL be fail-soft per entry: a failed insert is logged and dropped without surfacing an error, and entries buffered when the process terminates fatally MAY be lost (the trail is best-effort by contract).
 
 #### Scenario: The search response does not wait for the trail write
-- @e2e exclude the order of a database insert against the response inside one PHP request, invisible to a browser; PHPUnit SearchTrailDeferralTest::testLogSearchTrailDoesNotWriteSynchronously and testRegisteredShutdownCallbackPersistsTheBufferedTrail
 - **WHEN** a recordable search executes
 - **THEN** no trail insert is issued while producing the search response
 - **AND** the buffered entry is persisted by the deferred flush with the values captured at search time
@@ -131,7 +129,6 @@ The system SHALL buffer recorded search-trail entries in-request and persist the
 - **THEN** the failure is logged as a warning, the entry is dropped, and no error reaches any caller
 
 #### Scenario: Disabled recording buffers nothing
-- @e2e exclude an in-memory buffer inside one PHP request, invisible to a browser; PHPUnit SearchTrailDeferralTest::testDisabledTrailsBufferNothing
 - **WHEN** the effective mode is `none` and a search executes
 - **THEN** no entry is buffered and the deferred flush persists nothing
 

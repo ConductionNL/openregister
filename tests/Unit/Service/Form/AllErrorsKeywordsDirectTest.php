@@ -85,6 +85,23 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 		$this->assertSame(['allOf'], self::leaves($only), 'false fails even data every other branch accepts');
 	}//end testAFalseBranchIsItsOwnErrorBesideTheOtherFailingBranches()
 
+	/**
+	 * The branch errors keep the branches' order, whether a branch is `false` or a schema.
+	 *
+	 * @return void
+	 */
+	public function testBranchErrorsKeepTheBranchOrder(): void {
+		$loader = new SchemaLoader(new AllErrorsSchemaParser());
+		$schema = $loader->loadObjectSchema(json_decode('{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}'));
+		$keyword = AllErrorsAllOfKeyword::of(new AllOfKeyword([json_decode('{"required":["a"]}'), false, true, json_decode('{"required":["b"]}')]));
+
+		$error = $keyword->validate(new ValidationContext(json_decode('{"x":1}'), $loader, null, null, [], null, 10, false), $schema);
+		$this->assertSame(['required', 'allOf', 'required'], self::leaves($error));
+		$this->assertSame(['index' => 1], $error->subErrors()[1]->args());
+		$only = $keyword->validate(new ValidationContext(json_decode('{"a":1,"b":2}'), $loader, null, null, [], null, 10, false), $schema);
+		$this->assertSame(['allOf'], self::leaves($only), 'only the false branch fails once a and b are present');
+	}//end testBranchErrorsKeepTheBranchOrder()
+
 	public function testStoppingAtTheFirstErrorReportsOneBranch(): void {
 		$error = self::validate(['allOf' => [['required' => ['a']], ['required' => ['b']]]], ['x' => 1], true);
 		$this->assertCount(1, self::leaves($error));
@@ -104,6 +121,20 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 		$this->assertSame(['required', 'required'], self::leaves(self::validate($grouped, ['x' => 1], false)));
 		$this->assertCount(1, self::leaves(self::validate($grouped, ['x' => 1], true)));
 	}//end testAnObjectSchemaReportsEveryFailingKeywordGroup()
+
+	/**
+	 * An integer is checked against the number keywords too: its JSON super type's group runs beside its own.
+	 *
+	 * @return void
+	 */
+	public function testAnIntegerIsCheckedAgainstTheNumberKeywords(): void {
+		$schema = ['minimum' => 5];
+
+		$this->assertSame(['minimum'], self::leaves(self::validate($schema, 3, false)));
+		$this->assertSame(['minimum'], self::leaves(self::validate($schema, 3.5, false)));
+		$this->assertNull(self::validate($schema, 6, false));
+		$this->assertNull(self::validate($schema, 'drie', false), 'a string is not held to the number keywords');
+	}//end testAnIntegerIsCheckedAgainstTheNumberKeywords()
 
 	public function testOfKeepsTheBranchesAndTheParserSwapsTheKeyword(): void {
 		$this->assertInstanceOf(AllErrorsAllOfKeyword::class, AllErrorsAllOfKeyword::of(new AllOfKeyword([true])));

@@ -121,6 +121,30 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
+	 * The Joint Office works in English: its staff and Stadt Freiburg's contacts carry English functions, roles and
+	 * departments, which their profiles and the top bar show. Mijn Lindenmark's residents keep their own words.
+	 *
+	 * @return void
+	 */
+	public function testTheOfficeAndItsContactsAreTitledInEnglish(): void {
+		$people = $this->plan()['cast']['people'];
+		$this->assertSame(expected: 'Shared workplace adviser', actual: $people['ines']['function']);
+		$this->assertSame(expected: ['Shared workplace adviser'], actual: $people['ines']['roles']);
+
+		$dutch = '/\b(adviseur|beheerder|inkoop|hoofd|juridisch|projectleider|functionaris|toegang|werkplek(ken)?)\b/i';
+		foreach ($people as $key => $person) {
+			if (in_array($key, ['noor', 'ava'], true) === true) {
+				continue;
+			}
+
+			$texts = [($person['function'] ?? ''), ($person['department'] ?? ''), ...($person['roles'] ?? [])];
+			foreach ($texts as $text) {
+				$this->assertDoesNotMatchRegularExpression(pattern: $dutch, string: (string) $text, message: $key);
+			}
+		}
+	}//end testTheOfficeAndItsContactsAreTitledInEnglish()
+
+	/**
 	 * Nothing is real: no KVK number, every address on .example, and the one BSN is the example resident's test number.
 	 *
 	 * @return void

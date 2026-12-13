@@ -45,36 +45,74 @@ export function pathParameters(path) {
  * @return {Array<{tag: string, operations: Array<object>}>} The groups.
  */
 export function operationsFromOas(oas) {
+	const listed = Object.entries(oas?.paths ?? {})
+		.filter(([path, item]) => isObjectPathItem(path, item))
+		.flatMap(([path, item]) => pathOperations(path, item))
+	return [...groupByTag(listed).entries()].map(([tag, operations]) => ({ tag, operations }))
+}
+
+/**
+ * The operations per tag, the tags in the order they first appear.
+ *
+ * @param {Array<{tag: string, operation: object}>} listed The operations with their tag.
+ * @return {Map<string, Array<object>>} The groups.
+ */
+function groupByTag(listed) {
 	const groups = new Map()
-	for (const [path, item] of Object.entries(oas?.paths ?? {})) {
-		if (
-			!path.startsWith(OBJECT_PATH_PREFIX)
-			|| item === null
-			|| typeof item !== 'object'
-		) {
-			continue
+	for (const { tag, operation } of listed) {
+		if (!groups.has(tag)) {
+			groups.set(tag, [])
 		}
-		for (const method of LISTED_METHODS) {
-			const operation = item[method]
-			if (!operation) {
-				continue
-			}
-			const tag = operation.tags?.[0] ?? path
-			if (!groups.has(tag)) {
-				groups.set(tag, [])
-			}
-			groups.get(tag).push({
-				key: method + ' ' + path,
-				method: method.toUpperCase(),
-				path,
-				summary: operation.summary ?? '',
-				operationId: operation.operationId ?? '',
-				pathParams: pathParameters(path),
-				hasBody: BODY_METHODS.includes(method),
-			})
-		}
+		groups.get(tag).push(operation)
 	}
-	return [...groups.entries()].map(([tag, operations]) => ({ tag, operations }))
+	return groups
+}
+
+/**
+ * Whether a path of the document is one of a schema's object paths.
+ *
+ * @param {string} path The path.
+ * @param {unknown} item The path item.
+ * @return {boolean} True for an object path item.
+ */
+function isObjectPathItem(path, item) {
+	return path.startsWith(OBJECT_PATH_PREFIX) && item !== null && typeof item === 'object'
+}
+
+/**
+ * The listed operations of one path item, in method order, each with the tag
+ * it is grouped under (its first tag, or the path when it has none).
+ *
+ * @param {string} path The path.
+ * @param {object} item The path item.
+ * @return {Array<{tag: string, operation: object}>} The operations.
+ */
+function pathOperations(path, item) {
+	return LISTED_METHODS.filter((method) => item[method]).map((method) => ({
+		tag: item[method].tags?.[0] ?? path,
+		operation: {
+			...methodFields(method, path),
+			summary: item[method].summary ?? '',
+			operationId: item[method].operationId ?? '',
+		},
+	}))
+}
+
+/**
+ * What the API page shows of an operation's method and path.
+ *
+ * @param {string} method The lower-case method.
+ * @param {string} path The path.
+ * @return {object} Key, method, path, path parameters and whether it takes a body.
+ */
+function methodFields(method, path) {
+	return {
+		key: method + ' ' + path,
+		method: method.toUpperCase(),
+		path,
+		pathParams: pathParameters(path),
+		hasBody: BODY_METHODS.includes(method),
+	}
 }
 
 /**

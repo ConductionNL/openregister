@@ -3,7 +3,7 @@
 /**
  * SecurityService
  *
- * Service for inbound-API brute-force protection and its administrator reset.
+ * Service for inbound-API brute-force protection.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -36,18 +36,20 @@ use Psr\Log\LoggerInterface;
 /**
  * Service for handling security measures
  *
- * Brute-force protection for the inbound API (identity + IP lockouts), the
- * administrator reset of stored lockouts, and the shared outbound-URL guard.
+ * Brute-force protection for the inbound API (identity + IP lockouts) and the
+ * shared outbound-URL guard.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) SecurityService covers a single cohesive
- *   security domain (inbound-API brute-force protection and its administrator reset).
- *   Each method is consumed by RateLimitMiddleware or the security settings API.
+ *   security domain (inbound-API brute-force protection).
+ *   Each method serves the inbound authentication path.
+ *
+ * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
  */
-class SecurityService implements RateLimitResetInterface, InboundAuthRateLimitInterface, RequestSecurityInterface {
+class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityInterface {
 
 	/**
 	 * Cache instance for storing rate limit data
@@ -64,19 +66,7 @@ class SecurityService implements RateLimitResetInterface, InboundAuthRateLimitIn
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Cache key prefixes of the former interactive-login lockouts, which the
-	 * administrator reset still clears.
-	 */
-	private const CACHE_PREFIX_LOGIN_ATTEMPTS = 'openregister_login_attempts_';
-	private const CACHE_PREFIX_IP_ATTEMPTS = 'openregister_ip_attempts_';
-	private const CACHE_PREFIX_USER_LOCKOUT = 'openregister_user_lockout_';
-	private const CACHE_PREFIX_IP_LOCKOUT = 'openregister_ip_lockout_';
-
-	/**
 	 * Cache key prefixes for the inbound-API brute-force path.
-	 *
-	 * Kept separate from the interactive-login prefixes, so the two never
-	 * shared counters.
 	 */
 	private const CACHE_PREFIX_AUTH_ATTEMPTS = 'openregister_auth_attempts_';
 	private const CACHE_PREFIX_AUTH_IP_ATTEMPTS = 'openregister_auth_ip_attempts_';
@@ -165,60 +155,6 @@ class SecurityService implements RateLimitResetInterface, InboundAuthRateLimitIn
 
 		return $attempts;
 	}//end countAttempt()
-
-	/**
-	 * Clear all rate limits for a specific IP address
-	 *
-	 * This method allows administrators to unblock an IP that has been
-	 * temporarily blocked due to suspicious activity.
-	 *
-	 * @param string $ipAddress The IP address to unblock
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function clearIpRateLimits(string $ipAddress): void {
-		$ipAddress = $this->sanitizeForCacheKey(input: $ipAddress);
-
-		$ipAttemptsKey = self::CACHE_PREFIX_IP_ATTEMPTS . $ipAddress;
-		$this->cache->remove($ipAttemptsKey);
-
-		$ipLockoutKey = self::CACHE_PREFIX_IP_LOCKOUT . $ipAddress;
-		$this->cache->remove($ipLockoutKey);
-
-		$this->logSecurityEvent(
-			event: 'ip_rate_limits_cleared',
-			context: ['ip_address' => $ipAddress]
-		);
-	}//end clearIpRateLimits()
-
-	/**
-	 * Clear all rate limits for a specific user
-	 *
-	 * This method allows administrators to unblock a user account that has been
-	 * temporarily locked due to too many failed login attempts.
-	 *
-	 * @param string $username The username to unblock
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
-	 */
-	public function clearUserRateLimits(string $username): void {
-		$username = $this->sanitizeForCacheKey(input: $username);
-
-		$userAttemptsKey = self::CACHE_PREFIX_LOGIN_ATTEMPTS . $username;
-		$this->cache->remove($userAttemptsKey);
-
-		$userLockoutKey = self::CACHE_PREFIX_USER_LOCKOUT . $username;
-		$this->cache->remove($userLockoutKey);
-
-		$this->logSecurityEvent(
-			event: 'user_rate_limits_cleared',
-			context: ['username' => $username]
-		);
-	}//end clearUserRateLimits()
 
 	/**
 	 * Check whether an inbound-API authentication attempt is allowed.

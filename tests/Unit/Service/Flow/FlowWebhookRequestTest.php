@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
 use OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
+use OCA\OpenRegister\Service\Flow\IncomingRequestParts;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +30,7 @@ class FlowWebhookRequestTest extends TestCase {
 	private const ID_FROM_PATH = ['var' => 'context.request.segments.1'];
 
 	public function testAnIdInThePathIsReadableFromTheBoundRequest(): void {
-		$bound = FlowWebhookRequest::bind(method: 'post', path: '/orders/A%2D1042/', query: [], headers: [], body: ['status' => 'paid']);
+		$bound = FlowWebhookRequest::bind(parts: self::parts(method: 'post'), path: '/orders/A%2D1042/', body: ['status' => 'paid']);
 
 		$this->assertSame(['orders', 'A-1042'], $bound['segments']);
 		$this->assertSame('POST', $bound['method']);
@@ -40,7 +41,7 @@ class FlowWebhookRequestTest extends TestCase {
 	}//end testAnIdInThePathIsReadableFromTheBoundRequest()
 
 	public function testAManualRunWithTheSameContextReadsTheSameId(): void {
-		$triggered = ['request' => FlowWebhookRequest::bind(method: 'POST', path: 'orders/A-1042', query: [], headers: [], body: null)];
+		$triggered = ['request' => FlowWebhookRequest::bind(parts: self::parts(), path: 'orders/A-1042', body: null)];
 		// What a person passes to POST /api/flows/{id}/run as `context`, after a JSON round trip.
 		$manual = json_decode((string)json_encode($triggered), true);
 
@@ -54,7 +55,7 @@ class FlowWebhookRequestTest extends TestCase {
 	}//end testAManualRunWithTheSameContextReadsTheSameId()
 
 	public function testTheBodyIsBoundDecoded(): void {
-		$bound = FlowWebhookRequest::bind(method: 'POST', path: '', query: [], headers: [], body: ['order' => ['id' => 7]]);
+		$bound = FlowWebhookRequest::bind(parts: self::parts(), path: '', body: ['order' => ['id' => 7]]);
 
 		$this->assertSame([], $bound['segments']);
 		$this->assertSame(7, $bound['body']['order']['id']);
@@ -62,13 +63,68 @@ class FlowWebhookRequestTest extends TestCase {
 
 	public function testCredentialHeadersAreNeverBound(): void {
 		$bound = FlowWebhookRequest::bind(
-			method: 'POST',
+			parts: self::parts(
+				headers: ['Authorization' => 'Bearer x', 'cookie' => 'a=b', 'X-OpenRegister-Secret' => 's', 'x-openregister-signature' => 'sha256=00', 'X-Trace' => 't-1']
+			),
 			path: '',
-			query: [],
-			headers: ['Authorization' => 'Bearer x', 'cookie' => 'a=b', 'X-OpenRegister-Secret' => 's', 'x-openregister-signature' => 'sha256=00', 'X-Trace' => 't-1'],
 			body: null
 		);
 
 		$this->assertSame(['x-trace' => 't-1'], $bound['headers']);
 	}//end testCredentialHeadersAreNeverBound()
+
+	public function testTheQueryIsBoundAsGivenAndTheHeadersSortedByName(): void {
+		$bound = FlowWebhookRequest::bind(
+			parts: self::parts(method: 'put', query: ['page' => '2', 'tag' => ['a', 'b']], headers: ['X-Zeta' => 'z', 'Accept' => 'application/json']),
+			path: 'a%20b/c',
+			body: null
+		);
+
+		$this->assertSame('PUT', $bound['method']);
+		$this->assertSame('a%20b/c', $bound['path']);
+		$this->assertSame(['a b', 'c'], $bound['segments']);
+		$this->assertSame(['page' => '2', 'tag' => ['a', 'b']], $bound['query']);
+		$this->assertSame(['accept' => 'application/json', 'x-zeta' => 'z'], $bound['headers']);
+		$this->assertSame(['method', 'path', 'segments', 'query', 'headers', 'body'], array_keys($bound));
+	}//end testTheQueryIsBoundAsGivenAndTheHeadersSortedByName()
+
+	/**
+	 * The parts of a call, without reading the superglobals.
+	 *
+	 * @param string                $method  The HTTP method as the server reports it.
+	 * @param array<string, mixed>  $query   The query parameters.
+	 * @param array<string, string> $headers The headers.
+	 *
+	 * @return IncomingRequestParts
+	 */
+	private static function parts(string $method='POST', array $query=[], array $headers=[]): IncomingRequestParts {
+		return new class ($method, $query, $headers) extends IncomingRequestParts {
+
+			/**
+			 * Constructor.
+			 *
+			 * @param string                $method  The method.
+			 * @param array<string, mixed>  $query   The query parameters.
+			 * @param array<string, string> $headers The headers.
+			 */
+			public function __construct(
+				private readonly string $method,
+				private readonly array $query,
+				private readonly array $headers,
+			) {
+			}//end __construct()
+
+			public function headers(): array {
+				return $this->headers;
+			}//end headers()
+
+			public function query(): array {
+				return $this->query;
+			}//end query()
+
+			public function httpMethod(): string {
+				return $this->method;
+			}//end httpMethod()
+		};
+	}//end parts()
 }//end class

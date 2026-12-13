@@ -136,6 +136,18 @@ describe('attach', () => {
 
 		expect(vm.$emit).not.toHaveBeenCalled()
 		expect(vm.error).toBe('You may not add files to this object.')
+		expect(vm.attached).toBeNull()
+		expect(vm.saving).toBe(false)
+	})
+
+	it('shows the generic error when the refusal carries no reason', async () => {
+		mockPost.mockRejectedValue(new Error('network'))
+		const vm = instance()
+
+		await vm.attach(pick)
+
+		expect(vm.$emit).not.toHaveBeenCalled()
+		expect(vm.error).toBe('The file could not be added to the object.')
 	})
 })
 
@@ -152,6 +164,21 @@ describe('a consuming app\'s declaration', () => {
 		expect(mockLoadDeclared).toHaveBeenCalledTimes(1)
 		expect(mockLoadDeclared).toHaveBeenCalledWith('dossiq')
 		expect(mockGet.mock.calls[1][1]).toEqual({ params: { search: 'x', targets: 'case' } })
+	})
+
+	it('searches the whole offer without an app or targets, and keeps no answer it did not get', async () => {
+		mockGet.mockResolvedValue({ data: null })
+		const vm = instance({ targets: [] })
+		vm.search = 'x'
+
+		await vm.find()
+
+		expect(mockLoadDeclared).not.toHaveBeenCalled()
+		expect(mockGet.mock.calls[0][1]).toEqual({ params: { search: 'x' } })
+		expect(vm.offered).toEqual([])
+		expect(vm.results).toEqual([])
+		expect(vm.loading).toBe(false)
+		expect(vm.searched).toBe(true)
 	})
 
 	it('searches the whole offer when the app declares nothing', async () => {
@@ -189,6 +216,18 @@ describe('saving a chat', () => {
 
 		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/cases/case/u-1/files/chat', chat)
 		expect(vm.$emit).toHaveBeenCalledWith('close', { object: pick, attached: [{ id: 7, title: 'Intake.txt' }], skipped: 0 })
+	})
+
+	it('sends an empty transcript for a chat without a name or messages, and closes with no file when none was written', async () => {
+		mockPost.mockResolvedValue({ data: null })
+		const vm = instance({ nodeId: null, chat: {} })
+
+		await vm.attach(pick)
+
+		expect(mockPost).toHaveBeenCalledWith('/apps/openregister/api/v1/objects/cases/case/u-1/files/chat', { conversation: '', messages: [] })
+		expect(vm.$emit).toHaveBeenCalledWith('close', { object: pick, attached: [], skipped: 0 })
+		expect(vm.attached).toEqual({ object: pick, attached: [], skipped: 0 })
+		expect(vm.saving).toBe(false)
 	})
 
 	it('is titled for the chat it saves', () => {

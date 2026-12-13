@@ -225,6 +225,49 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame('older', $found[1]->getUuid());
 	}//end testFindDeletedMergesAllTablesNewestFirst()
 
+	/**
+	 * A table whose deleted-row query fails is skipped; the other tables still answer.
+	 *
+	 * @return void
+	 */
+	public function testFindDeletedSkipsATableWhoseQueryFails(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning(
+				[
+					['table_name' => 'oc_openregister_table_1_1'],
+					['table_name' => 'oc_openregister_table_1_2'],
+				]
+			)
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		$broken = $this->createMock(IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$expr->method('isNotNull')->willReturn('cond');
+		$broken->method('expr')->willReturn($expr);
+		foreach (['select', 'from', 'where', 'orderBy', 'andWhere'] as $chain) {
+			$broken->method($chain)->willReturnSelf();
+		}
+
+		$broken->method('executeQuery')->willThrowException(new \RuntimeException('relation is being rewritten'));
+		$healthy = $this->makeSelectQbReturning(
+			[
+				['_uuid' => 'survivor', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z'],
+			]
+		);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls($broken, $healthy);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$found = $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+
+		$this->assertCount(1, $found);
+		$this->assertSame('survivor', $found[0]->getUuid());
+	}//end testFindDeletedSkipsATableWhoseQueryFails()
+
 	public function testFindDeletedAppliesPaginationAfterMerge(): void {
 		$mapper = $this->makeMapper();
 
@@ -655,6 +698,29 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
 		$this->assertSame(['openregister_table_3_8'], $read);
 	}//end testTheDeletedListingPassesByATableWithoutRows()
+
+	/**
+	 * The trash statistics pass by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedStatisticsPassByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: ['week' => new \DateTimeImmutable('2026-10-05T00:00:00+00:00')],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(['openregister_table_3_8'], $read);
+		$this->assertSame(1, $counts['total'], 'only the room table is read: its one row in this double');
+	}//end testTheDeletedStatisticsPassByATableWithoutRows()
 
 	// -------------------------------------------------------------------------
 	// restoreObject()

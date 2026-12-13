@@ -218,7 +218,7 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 	}
 
 	public function testLinkPollStoresTheLiveTitleTypeCountsAndDeadline(): void {
-		$this->polls = [5 => ['id' => 5, 'title' => 'Lunch', 'type' => 'datePoll', 'expire' => self::FUTURE]];
+		$this->polls = [5 => ['id' => 5, 'title' => 'Lunch', 'type' => 'datePoll', 'expire' => self::FUTURE, 'owner' => 'alice']];
 		$this->voters = [5 => ['a', 'b', 'c']];
 		$this->optionCounts = [5 => 4];
 		$service = $this->service();
@@ -233,7 +233,7 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 	}
 
 	public function testAPollPastItsDeadlineIsLinkedClosedAndOneWithoutExpireHasNoDeadline(): void {
-		$this->polls = [5 => ['id' => 5, 'title' => 'Old', 'expire' => self::PAST], 6 => ['id' => 6]];
+		$this->polls = [5 => ['id' => 5, 'title' => 'Old', 'expire' => self::PAST, 'owner' => 'alice'], 6 => ['id' => 6, 'owner' => 'alice']];
 		$service = $this->service();
 		$this->mapper->method('findByObjectAndPoll')->willReturn(null);
 
@@ -259,6 +259,20 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 		}
 	}
 
+	public function testAnotherUsersPollIsRefusedAsGone(): void {
+		$this->polls = [6 => ['id' => 6, 'title' => 'Theirs', 'type' => 'textPoll', 'owner' => 'bob']];
+		$service = $this->service();
+		$this->mapper->method('findByObjectAndPoll')->willReturn(null);
+		$this->mapper->expects($this->never())->method('insert');
+
+		try {
+			$service->linkPoll($this->target(), 6);
+			$this->fail('A poll the caller does not own must be refused.');
+		} catch (Exception $e) {
+			$this->assertSame([404, 'Poll not found'], [$e->getCode(), $e->getMessage()]);
+		}
+	}
+
 	public function testAFailingPollReadIsLoggedAsDebugAndReadsAsGone(): void {
 		$this->failingReads = ['polls_polls'];
 		$service = $this->service();
@@ -274,7 +288,7 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 	}
 
 	public function testFailingCountQueriesReadAsZero(): void {
-		$this->polls = [5 => ['id' => 5, 'title' => 'T', 'expire' => 0]];
+		$this->polls = [5 => ['id' => 5, 'title' => 'T', 'expire' => 0, 'owner' => 'alice']];
 		$this->voters = [5 => ['a']];
 		$this->optionCounts = [5 => 2];
 		$this->failingReads = ['polls_votes', 'polls_options'];

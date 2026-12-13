@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\BackgroundJob\ActorForwardedJob
  * @uses \OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntryStore
  */
 class ForwardedJobRunnerTest extends TestCase {
 	private IUserSession&MockObject $userSession;

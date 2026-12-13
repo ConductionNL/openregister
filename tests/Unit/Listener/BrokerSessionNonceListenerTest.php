@@ -52,4 +52,19 @@ final class BrokerSessionNonceListenerTest extends TestCase {
 		$listener->handle(new BeforeTemplateRenderedEvent(false, new TemplateResponse('dossiq', 'main')));
 		$listener->handle(new Event());
 	}
+
+	public function testNothingWhenNoNonceCanBeMinted(): void {
+		// An instance without a secret mints no nonce: the page gets no broker state at all.
+		$config = $this->createMock(\OCP\IConfig::class);
+		$config->method('getSystemValueString')->willReturn('');
+		$user = $this->createMock(\OCP\IUser::class);
+		$userSession = $this->createMock(\OCP\IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+		$nonces = new BrokerSessionNonce(config: $config, session: $this->createMock(\OCP\ISession::class), userSession: $userSession, appConfig: $this->createMock(\OCP\IAppConfig::class));
+		$state = $this->createMock(IInitialState::class);
+		$state->expects($this->never())->method('provideInitialState');
+
+		$listener = new BrokerSessionNonceListener(nonce: $nonces, initialState: $state);
+		$listener->handle(new BeforeTemplateRenderedEvent(true, new TemplateResponse('dossiq', 'main')));
+	}
 }

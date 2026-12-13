@@ -45,6 +45,14 @@ use Throwable;
  * caught and reported to the PSR logger. The inverse, a save that fails because
  * its audit of itself failed, is the outage this catch exists to prevent.
  *
+ * A catch alone does not keep that promise inside the save's transaction: on
+ * PostgreSQL a failed statement aborts the whole transaction, and every later
+ * statement of the save fails with it. So each write runs in a savepoint of
+ * its own and a failed one is rolled back alone. Two first saves of a schema
+ * racing to insert the same rule's summary are the common case: the loser's
+ * unique violation is rolled back and its summary written again onto the row
+ * the winner inserted.
+ *
  * THE LOG CAN BE SWITCHED OFF. A rule that fires on every object save writes a
  * row per save. That is the point on an instance that wants to know why a flow
  * did not run, and it is unwanted weight on an instance importing four hundred
@@ -89,6 +97,20 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	public const DEFAULT_RETENTION_DAYS = 30;
 
 	/**
+	 * How many batches are open; evaluations are held while this is above zero.
+	 *
+	 * @var integer
+	 */
+	private int $batchDepth = 0;
+
+	/**
+	 * The evaluations held by the open batch, in the order they were recorded.
+	 *
+	 * @var array<int, array{run: RuleRun, trace: RuleTrace}>
+	 */
+	private array $held = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RuleRunStores $stores The rule run rows and their summaries.
@@ -118,8 +140,138 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(RuleRunSubject $subject, RuleTrace $trace, ?DateTime $moment = null): void {
-		$this->recordRun(run: $this->runOf(subject: $subject, moment: ($moment ?? new DateTime())), trace: $trace);
+		$run = $this->runOf(subject: $subject, moment: ($moment ?? new DateTime()));
+		if ($this->batchDepth > 0) {
+			$this->held[] = ['run' => $run, 'trace' => $trace];
+			return;
+		}
+
+		$this->recordRun(run: $run, trace: $trace);
 	}//end record()
+
+	/**
+	 * Hold the evaluations recorded from now on until the matching endBatch().
+	 *
+	 * One save evaluates every calculation of its schema; held together, their
+	 * summaries are read in one query instead of one per calculation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function beginBatch(): void {
+		$this->batchDepth++;
+	}//end beginBatch()
+
+	/**
+	 * Close a batch; the outermost one writes every held evaluation, in order.
+	 *
+	 * Each evaluation is written as record() writes it outside a batch: the
+	 * same summary throttle, the same detail row. The summary reads are one
+	 * query, and the detail rows one multi-row insert.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function endBatch(): void {
+		$this->batchDepth = max(0, ($this->batchDepth - 1));
+		if ($this->batchDepth > 0 || $this->held === []) {
+			return;
+		}
+
+		$held = $this->held;
+		$this->held = [];
+		$known = $this->knownSummaries(held: $held);
+		foreach ($held as $entry) {
+			$this->recordHeld(run: $entry['run'], trace: $entry['trace'], known: $known);
+		}
+
+		if ($this->detailEnabled() === true) {
+			$this->recordDetails(held: $held);
+		}
+	}//end endBatch()
+
+	/**
+	 * Write the detail rows of a batch in one go; when that fails, row by row as record() does.
+	 *
+	 * @param array<int, array{run: RuleRun, trace: RuleTrace}> $held The batch's evaluations.
+	 *
+	 * @return void
+	 */
+	private function recordDetails(array $held): void {
+		$runs = [];
+		foreach ($held as $entry) {
+			$runs[] = $this->detailRow(run: $entry['run'], trace: $entry['trace']);
+		}
+
+		try {
+			$this->stores->isolated(write: fn () => $this->stores->runs->insertAll(runs: $runs));
+		} catch (Throwable $e) {
+			$this->warn(what: 'write ' . count($runs) . ' run rows at once, writing them one by one', failure: $e);
+			foreach ($held as $entry) {
+				$this->recordDetail(run: $entry['run'], trace: $entry['trace']);
+			}
+		}
+	}//end recordDetails()
+
+	/**
+	 * The stored summaries of the held evaluations' rules, or null when they could not be read.
+	 *
+	 * @param array<int, array{run: RuleRun, trace: RuleTrace}> $held The held evaluations.
+	 *
+	 * @return array<string, \OCA\OpenRegister\Db\RuleRunSummary>|null The summaries by rule id, or null.
+	 */
+	private function knownSummaries(array $held): ?array {
+		$ruleIds = [];
+		foreach ($held as $entry) {
+			$ruleIds[] = (string)$entry['run']->getRuleId();
+		}
+
+		try {
+			return $this->stores->summaries->findByRules(ruleIds: $ruleIds);
+		} catch (Throwable $e) {
+			$this->warn(what: 'read the summaries of ' . count($ruleIds) . ' rules at once', failure: $e);
+			return null;
+		}
+	}//end knownSummaries()
+
+	/**
+	 * Write one held evaluation's summary onto the one read for the batch.
+	 *
+	 * Without a batch read (null) it is read and written per rule, as record() does.
+	 *
+	 * @param RuleRun    $run   The run row.
+	 * @param RuleTrace  $trace The verdict.
+	 * @param array|null $known The batch's summaries by rule id, updated as they are written; null when unread.
+	 *
+	 * @return void
+	 */
+	private function recordHeld(RuleRun $run, RuleTrace $trace, ?array &$known): void {
+		if ($known === null) {
+			$this->recordSummary(run: $run, trace: $trace);
+			return;
+		}
+
+		$ruleId = (string)$run->getRuleId();
+		$onto   = ($known[$ruleId] ?? null);
+		try {
+			$known[$ruleId] = $this->stores->isolated(
+				write: fn () => $this->stores->summaries->recordOnto(
+					known: $onto,
+					run: $run,
+					evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+				)
+			);
+		} catch (Throwable) {
+			// The stored state is unknown now (another save may have inserted the
+			// summary first): this one and the rest of the batch read per rule.
+			$known = null;
+			$this->recordSummary(run: $run, trace: $trace);
+		}
+	}//end recordHeld()
 
 	/**
 	 * The run row for one evaluation, before its verdict is known.
@@ -164,15 +316,23 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 * @return void
 	 */
 	private function recordSummary(RuleRun $run, RuleTrace $trace): void {
+		$write = fn () => $this->stores->summaries->record(
+			run: $run,
+			evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
+		);
 		try {
-			$this->stores->summaries->record(
-				run: $run,
-				evaluation: new RuleEvaluation(verdict: $trace->getVerdict(), moment: $run->getCreated(), error: $this->errorOf(trace: $trace))
-			);
-		} catch (Throwable $e) {
-			$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+			$this->stores->isolated(write: $write);
+		} catch (Throwable) {
+			// Most often another save inserted this rule's first summary between
+			// the read and the insert: read again and write onto that row.
+			try {
+				$this->stores->isolated(write: $write);
+			} catch (Throwable $e) {
+				$this->warn(what: 'update the summary for rule ' . $run->getRuleId(), failure: $e);
+			}
 		}
 	}//end recordSummary()
+
 
 	/**
 	 * The error a summary keeps: the engine's sentence, on an error verdict only.
@@ -199,17 +359,29 @@ class RuleRunRecorder implements RuleRunRecorderInterface {
 	 */
 	private function recordDetail(RuleRun $run, RuleTrace $trace): void {
 		try {
-			$run->setVerdict($trace->getVerdict());
-			$run->setOperand($this->cut(value: $trace->getOperand()));
-			$run->setOperandValue($this->cut(value: $trace->getOperandValue()));
-			$run->setMessage($trace->getMessage());
-			$run->setActor($this->userSession->getUser()?->getUID());
-
-			$this->stores->runs->insert($run);
+			$this->stores->isolated(write: fn () => $this->stores->runs->insert($this->detailRow(run: $run, trace: $trace)));
 		} catch (Throwable $e) {
 			$this->warn(what: 'write a run row for rule ' . $run->getRuleId(), failure: $e);
 		}
 	}//end recordDetail()
+
+	/**
+	 * The run row with the verdict, its deciding operand, the message and the actor filled in.
+	 *
+	 * @param RuleRun   $run   The run row.
+	 * @param RuleTrace $trace The verdict.
+	 *
+	 * @return RuleRun The same row.
+	 */
+	private function detailRow(RuleRun $run, RuleTrace $trace): RuleRun {
+		$run->setVerdict($trace->getVerdict());
+		$run->setOperand($this->cut(value: $trace->getOperand()));
+		$run->setOperandValue($this->cut(value: $trace->getOperandValue()));
+		$run->setMessage($trace->getMessage());
+		$run->setActor($this->userSession->getUser()?->getUID());
+
+		return $run;
+	}//end detailRow()
 
 	/**
 	 * Report a log write that failed, without letting it reach the save.

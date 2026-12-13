@@ -125,13 +125,8 @@ import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
  * @return {object|null} The request body.
  */
 export function diagnosticRequest(calendar, term) {
-	const value = Number(term.value)
-	if (
-		String(term.anchorAt ?? '').trim() === ''
-		|| String(term.value ?? '').trim() === ''
-		|| !Number.isFinite(value)
-		|| value <= 0
-	) {
+	const value = termLength(term)
+	if (value === null) {
 		return null
 	}
 	return {
@@ -139,6 +134,47 @@ export function diagnosticRequest(calendar, term) {
 		anchorAt: term.anchorAt,
 		sla: { value, unit: term.unit, rollToWorkingDay: term.roll },
 	}
+}
+
+/**
+ * Whether a typed field is empty.
+ *
+ * @param {unknown} field The typed value.
+ * @return {boolean} Whether it is missing or only whitespace.
+ */
+function isBlank(field) {
+	return String(field ?? '').trim() === ''
+}
+
+/**
+ * The term's length as a positive number; null when the start moment or the
+ * length is missing, or the length is not a positive number.
+ *
+ * @param {{anchorAt: string, value: string|number}} term The typed term.
+ * @return {number|null} The length.
+ */
+function termLength(term) {
+	if (isBlank(term.anchorAt) || isBlank(term.value)) {
+		return null
+	}
+	const value = Number(term.value)
+	return Number.isFinite(value) && value > 0 ? value : null
+}
+
+/**
+ * The message to show when the diagnostic refused or failed: its own message,
+ * its error, or a fallback.
+ *
+ * @param {object} error The rejection.
+ * @return {string} The message.
+ */
+export function diagnosticFailure(error) {
+	const data = error?.response?.data
+	return (
+		data?.errors?.message
+		|| data?.error
+		|| t('openregister', 'The term could not be worked out.')
+	)
 }
 
 export default {
@@ -236,12 +272,7 @@ export default {
 		async explain() {
 			this.error = ''
 			this.result = null
-			const body = diagnosticRequest(this.definitionOf(), {
-				anchorAt: this.anchorAt,
-				value: this.value,
-				unit: this.unit,
-				roll: this.roll,
-			})
+			const body = diagnosticRequest(this.definitionOf(), this.typedTerm())
 			if (body === null) {
 				this.error = t(
 					'openregister',
@@ -249,6 +280,32 @@ export default {
 				)
 				return
 			}
+			await this.askDiagnostic(body)
+		},
+
+		/**
+		 * The term as typed in the form.
+		 *
+		 * @spec exclude UI plumbing — collects the form fields.
+		 * @return {{anchorAt: string, value: string, unit: string, roll: string}} The term.
+		 */
+		typedTerm() {
+			return {
+				anchorAt: this.anchorAt,
+				value: this.value,
+				unit: this.unit,
+				roll: this.roll,
+			}
+		},
+
+		/**
+		 * Post the request to the diagnostic and keep its answer or its failure.
+		 *
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+		 * @param {object} body The request body.
+		 * @return {Promise<void>}
+		 */
+		async askDiagnostic(body) {
 			this.working = true
 			try {
 				const response = await axios.post(
@@ -257,10 +314,7 @@ export default {
 				)
 				this.result = response.data
 			} catch (error) {
-				this.error =
-					error?.response?.data?.errors?.message
-					|| error?.response?.data?.error
-					|| t('openregister', 'The term could not be worked out.')
+				this.error = diagnosticFailure(error)
 			} finally {
 				this.working = false
 			}

@@ -86,7 +86,6 @@ use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Timeline\DeferredPublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\WebPush\HexIconService;
@@ -95,6 +94,7 @@ use OCP\App\IAppManager;
 use OCP\Files\AppData\IAppDataFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind NotificationsRegistrar.
@@ -177,7 +177,7 @@ final class NotificationsWiring {
 		$context->registerSearchProvider(TimelineEntriesProvider::class);
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 
@@ -206,7 +206,7 @@ final class NotificationsWiring {
 	private static function buildObjectTimeline(ContainerInterface $container): ObjectTimeline {
 		return new ObjectTimeline(
 			visibility: $container->get(TimelineVisibilityServiceInterface::class),
-			publicTimeline: new DeferredPublicTimeline(container: $container)
+			container: $container
 		);
 	}//end buildObjectTimeline()
 

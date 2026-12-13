@@ -87,6 +87,25 @@ class SeedImportCommandTest extends TestCase {
 		self::assertStringContainsString('a.json: imported', $tester->getDisplay());
 	}//end testASuccessfulRunExitsZero()
 
+	public function testTheSummaryComesFirstThenEveryFileThenEveryFailure(): void {
+		$this->importer->method('import')->willReturn(
+			$this->report(
+				files: [
+					SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r', 'r'], 'skipped' => ['schemas' => 3]]),
+					SeedReport::failedFile(file: 'b.json', reason: 'b.json is not valid JSON: Syntax error'),
+				]
+			)
+		);
+
+		$lines = explode(PHP_EOL, trim($this->execute()->getDisplay()));
+
+		self::assertCount(4, $lines);
+		self::assertStringStartsWith('Seed ', $lines[0]);
+		self::assertSame('  a.json: failed (registers 2/0/0, schemas 0/0/3, objects 0/0/0 imported/skipped/failed)', $lines[1]);
+		self::assertStringStartsWith('  b.json: failed (registers 0/0/0', $lines[2]);
+		self::assertSame('  failed: b.json is not valid JSON: Syntax error', $lines[3]);
+	}//end testTheSummaryComesFirstThenEveryFileThenEveryFailure()
+
 	public function testNoDirectoryExitsOneAndSaysWhatToSet(): void {
 		$this->importer->method('import')->willReturn(null);
 

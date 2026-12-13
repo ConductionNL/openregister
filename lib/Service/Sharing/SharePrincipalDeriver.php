@@ -51,14 +51,14 @@ class SharePrincipalDeriver implements SharePrincipalDeriverInterface {
 	 *
 	 * @var string
 	 */
-	public const TYPE_USER = 'user';
+	public const TYPE_USER = ShareGrantee::TYPE_USER;
 
 	/**
 	 * Principal kind naming a Nextcloud group.
 	 *
 	 * @var string
 	 */
-	public const TYPE_GROUP = 'group';
+	public const TYPE_GROUP = ShareGrantee::TYPE_GROUP;
 
 	/**
 	 * Recompute the derived principal lists on an object body.

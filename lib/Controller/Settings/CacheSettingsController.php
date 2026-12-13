@@ -121,6 +121,9 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse JSON response with clear cache result
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearCache(): JSONResponse {
 		try {
@@ -143,6 +146,9 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse JSON response with warmup result or error
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function warmupNamesCache(): JSONResponse {
 		try {
@@ -201,6 +207,9 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated interval config
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function setWarmupInterval(): JSONResponse {
 		try {
@@ -288,6 +297,9 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse JSON response with invalidation result
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAppStoreCache(): JSONResponse {
 		try {

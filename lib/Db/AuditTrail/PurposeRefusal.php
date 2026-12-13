@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditTrail;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+
 /**
  * A read refused because no usable purpose (doelbinding) was named.
  *

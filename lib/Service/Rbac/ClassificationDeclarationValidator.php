@@ -100,20 +100,57 @@ final class ClassificationDeclarationValidator {
 		$errors = [];
 		$seen   = [];
 		foreach ($levels as $level) {
-			if (is_string($level) === false || trim($level) === '') {
-				$errors[] = 'levels must be non-empty strings';
-				continue;
+			$errors[] = $this->levelError(level: $level, seen: $seen);
+			if (self::isLabel(value: $level) === true) {
+				$seen[$level] = true;
 			}
-
-			if (isset($seen[$level]) === true) {
-				$errors[] = 'levels names "' . $level . '" twice';
-			}
-
-			$seen[$level] = true;
 		}
 
-		return array_values(array_unique($errors));
+		return array_values(array_unique(array_filter($errors)));
 	}//end levelErrors()
+
+	/**
+	 * The fault of one level given the labels before it, or null.
+	 *
+	 * @param mixed               $level The level as written.
+	 * @param array<string, true> $seen  The labels already listed.
+	 *
+	 * @return string|null
+	 */
+	private function levelError(mixed $level, array $seen): ?string {
+		if (self::isLabel(value: $level) === false) {
+			return 'levels must be non-empty strings';
+		}
+
+		if (isset($seen[$level]) === true) {
+			return 'levels names "' . $level . '" twice';
+		}
+
+		return null;
+	}//end levelError()
+
+	/**
+	 * Whether a value is a non-blank string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isLabel(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isLabel()
+
+	/**
+	 * Whether an entry is an object naming a non-empty string under a key.
+	 *
+	 * @param mixed  $entry The entry as written.
+	 * @param string $key   The key that must name something.
+	 *
+	 * @return bool
+	 */
+	private static function namesKey(mixed $entry, string $key): bool {
+		return is_array($entry) === true && is_string($entry[$key] ?? null) === true && $entry[$key] !== '';
+	}//end namesKey()
 
 	/**
 	 * A property name the schema declares.
@@ -165,18 +202,7 @@ final class ClassificationDeclarationValidator {
 			return ['clearances must be a list of {group, level}'];
 		}
 
-		$errors = [];
-		foreach ($clearances as $index => $entry) {
-			$where = 'clearances[' . $index . ']';
-			if (is_array($entry) === false || is_string($entry['group'] ?? null) === false || $entry['group'] === '') {
-				$errors[] = $where . ' must name a group';
-				continue;
-			}
-
-			$errors = array_merge($errors, $this->levelReference(value: ($entry['level'] ?? null), levels: $levels, where: $where . '.level'));
-		}
-
-		return $errors;
+		return $this->entryListErrors(entries: $clearances, shape: ['list' => 'clearances', 'name' => 'group', 'level' => 'level', 'levels' => $levels]);
 	}//end clearanceErrors()
 
 	/**
@@ -192,19 +218,32 @@ final class ClassificationDeclarationValidator {
 			return ['ceilings must be a list of {scope, atOrAbove}'];
 		}
 
+		return $this->entryListErrors(entries: $ceilings, shape: ['list' => 'ceilings', 'name' => 'scope', 'level' => 'atOrAbove', 'levels' => $levels]);
+	}//end ceilingErrors()
+
+	/**
+	 * The faults of a list of entries that each name something and a declared level.
+	 *
+	 * @param array<array-key, mixed>                                                  $entries The entries as written.
+	 * @param array{list: string, name: string, level: string, levels: array<int, string>} $shape   The list's name, the key
+	 *        each entry names something under, the key of its level, and the declared levels.
+	 *
+	 * @return array<int, string>
+	 */
+	private function entryListErrors(array $entries, array $shape): array {
 		$errors = [];
-		foreach ($ceilings as $index => $entry) {
-			$where = 'ceilings[' . $index . ']';
-			if (is_array($entry) === false || is_string($entry['scope'] ?? null) === false || $entry['scope'] === '') {
-				$errors[] = $where . ' must name a scope';
+		foreach ($entries as $index => $entry) {
+			$where = $shape['list'] . '[' . $index . ']';
+			if (self::namesKey(entry: $entry, key: $shape['name']) === false) {
+				$errors[] = $where . ' must name a ' . $shape['name'];
 				continue;
 			}
 
-			$errors = array_merge($errors, $this->levelReference(value: ($entry['atOrAbove'] ?? null), levels: $levels, where: $where . '.atOrAbove'));
+			$errors = array_merge($errors, $this->levelReference(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'], where: $where . '.' . $shape['level']));
 		}
 
 		return $errors;
-	}//end ceilingErrors()
+	}//end entryListErrors()
 
 	/**
 	 * A floor read from a declared property, directly or behind one declared reference.
@@ -222,7 +261,7 @@ final class ClassificationDeclarationValidator {
 			return [];
 		}
 
-		if (is_array($floor) === false || is_string($floor['property'] ?? null) === false || $floor['property'] === '') {
+		if (self::namesKey(entry: $floor, key: 'property') === false) {
 			return ['floor must name a property'];
 		}
 

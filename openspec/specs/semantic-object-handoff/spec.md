@@ -27,28 +27,24 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 #### Scenario: Valid handoff declaration is accepted
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a schema is saved with a handoff entry declaring `targetSemanticType: "https://openregister.app/ns#Case"`, a mapping using only the five expression kinds, and `onSuccess.set: { "status": "handed-off" }`
 - **THEN** schema-save validation SHALL accept the schema and the handoff becomes available on that schema's objects
 
 #### Scenario: Unknown mapping expression kind is rejected
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a schema is saved with a mapping value using an expression kind outside `[from, const, template, semanticRef, provenance]`
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-mapping-expression` error naming the offending field
 
 #### Scenario: Target kind URI is malformed
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a handoff entry declares a `targetSemanticType` that is not an absolute URI
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-target-type` error
 
 #### Scenario: `onSuccess.set` names a property missing from the source schema
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a handoff entry declares `onSuccess.set` for a property the source schema does not define
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-success-update` error
@@ -64,21 +60,18 @@ emitting schema never names a concrete target property.
 
 #### Scenario: Implementer binds all mandatory contract fields
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffContractBindingValidatorTest.php
 
 - **WHEN** a schema declaring `implements: ["https://openregister.app/ns#Case"]` is saved with a `handoffContract` binding covering every mandatory `ns#Case` contract field
 - **THEN** schema-save validation SHALL accept it and the schema becomes a resolvable handoff provider for `ns#Case`
 
 #### Scenario: Implementer omits a mandatory contract field
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffContractBindingValidatorTest.php
 
 - **WHEN** a schema declares `implements` for a kind but its `handoffContract` binding omits a mandatory field of that kind's contract
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-contract-incomplete` error listing the missing fields
 
 #### Scenario: A case handoff can name the case type
 
-@e2e exclude contract field set — covered by PHPUnit tests/Unit/Service/Handoff/HandoffKindContractsTest.php
 
 - **GIVEN** the `ns#Case` contract lists `caseType` as an optional field, next to `requester` and `priority`
 - **WHEN** an emitting schema maps a source property to `caseType` and the implementer binds `caseType` to its own case-type property
@@ -111,7 +104,6 @@ atomic: a handoff either fully happens or leaves no partial state.
 
 #### Scenario: Caller lacks create permission on the target schema
 
-@e2e exclude RBAC refusal covered by PHPUnit HandoffServiceTest::testCreateRefusalHappensBeforeAnyWrite + the Newman auth cases
 
 - **WHEN** a user triggers a handoff but OR RBAC denies create on the resolved implementing schema
 - **THEN** the engine SHALL refuse with a permission error and SHALL NOT escalate privileges to complete the conversion
@@ -144,7 +136,6 @@ source object SHALL remain fully functional standalone in both modes.
 
 - **WHEN** the only schema implementing the target kind belongs to a disabled app
 - **THEN** the resolver treats it as no provider (per shipped `SemanticTypeResolver` behaviour) and the degradation scenarios above apply
-- @e2e exclude needs a second provider app installed and then disabled, which the test stack does not carry; asserted by SemanticTypeResolverTest::testDisabledProviderAppDegradesToNull, SemanticTypeResolverTest::testDisabledAppDeterminedFromRegisterWhenSchemaHasNoApp and SemanticProviderCatalogueTest::testADisabledAppGivesAppDisabled
 
 ### Requirement: An unattended handoff runs as the app that declared it
 
@@ -227,7 +218,6 @@ posture and per-object authorization (ADR-005, ADR-016, ADR-029).
 
 #### Scenario: Execute endpoint on an object whose schema declares no handoffs
 
-@e2e exclude API error-shape case — covered by the Newman collection tests/integration/openregister-handoff.postman_collection.json + PHPUnit HandoffServiceTest::testExecuteNotDeclared
 
 - **WHEN** the execute endpoint is called with a handoff id on an object whose schema declares no `x-openregister-handoff` entries
 - **THEN** the endpoint returns a `handoff-not-declared` client error and performs no writes

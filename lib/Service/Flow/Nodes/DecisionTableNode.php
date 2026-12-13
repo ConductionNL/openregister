@@ -158,6 +158,15 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function configForm(): array {
+		return [...$this->tableFields(), ...$this->mappingFields(), ...$this->outcomeFields()];
+	}//end configForm()
+
+	/**
+	 * The fields that name the table: inline JSON or a stored table.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function tableFields(): array {
 		return [
 			[
 				'key' => 'table',
@@ -174,6 +183,16 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				'optionsFrom' => '/apps/openregister/api/v1/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
 				'help' => $this->l10n->t('A table from the decision-tables register. Use this or an inline table, not both.'),
 			],
+		];
+	}//end tableFields()
+
+	/**
+	 * The fields that map table inputs and outputs onto record fields.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function mappingFields(): array {
+		return [
 			[
 				'key' => 'inputMapping',
 				'label' => $this->l10n->t('Input fields'),
@@ -190,6 +209,16 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 					'Where each table output is written, as output name to field path. An output without an entry writes the field with its own name.'
 				),
 			],
+		];
+	}//end mappingFields()
+
+	/**
+	 * The fields for a no-match default and the evaluation record.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 */
+	private function outcomeFields(): array {
+		return [
 			[
 				'key' => 'defaultOutputs',
 				'label' => $this->l10n->t('When no rule matches'),
@@ -203,7 +232,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				'help' => $this->l10n->t('Optional field path for the evaluation record: which rules matched and under which hit policy.'),
 			],
 		];
-	}//end configForm()
+	}//end outcomeFields()
 
 	/**
 	 * Refuse a configuration the evaluator could not execute, when the flow
@@ -304,39 +333,58 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-no-match-takes-the-authors-explicit-default-or-fails-loudly
 	 */
 	private function decidedRecord(DecisionTablePlan $plan, array $json): array {
-		$table         = $plan->table;
-		$outputMapping = $plan->outputMapping();
-		$resultKey     = $plan->resultKey();
-		$result        = $this->decide(plan: $plan, json: $json);
+		$result = $this->decide(plan: $plan, json: $json);
 
-		foreach ($this->columnNames(columns: (array)($table['outputs'] ?? [])) as $name) {
-			FlowFieldPath::assign(
-				json: $json,
-				write: new FieldAssignment(
-					path: (string)($outputMapping[$name] ?? $name),
-					value: ($result['outputs'][$name] ?? null)
-				)
-			);
-		}
-
-		if ($resultKey !== '') {
-			FlowFieldPath::assign(
-				json: $json,
-				write: new FieldAssignment(
-					path: $resultKey,
-					value: [
-						'hitPolicy' => $result['hitPolicy'],
-						'matchedRuleIds' => $result['matchedRuleIds'],
-						'defaulted' => $result['defaulted'],
-						'tableName' => (string)($table['name'] ?? ''),
-						'tableKey' => (string)($table['key'] ?? ''),
-					]
-				)
-			);
+		foreach ($this->decisionWrites(plan: $plan, result: $result) as $write) {
+			FlowFieldPath::assign(json: $json, write: $write);
 		}
 
 		return $json;
 	}//end decidedRecord()
+
+	/**
+	 * The field writes a decision makes: every declared output, then the
+	 * evaluation record when the step asks for one.
+	 *
+	 * @param DecisionTablePlan    $plan   The table and the step's mappings.
+	 * @param array<string, mixed> $result The decision, as decide() returns it.
+	 *
+	 * @return array<int, FieldAssignment> The writes, in order.
+	 */
+	private function decisionWrites(DecisionTablePlan $plan, array $result): array {
+		$outputMapping = $plan->outputMapping();
+		$writes        = [];
+		foreach ($this->columnNames(columns: (array)($plan->table['outputs'] ?? [])) as $name) {
+			$writes[] = new FieldAssignment(
+				path: (string)($outputMapping[$name] ?? $name),
+				value: ($result['outputs'][$name] ?? null)
+			);
+		}
+
+		if ($plan->resultKey() !== '') {
+			$writes[] = new FieldAssignment(path: $plan->resultKey(), value: $this->evaluationRecord(table: $plan->table, result: $result));
+		}
+
+		return $writes;
+	}//end decisionWrites()
+
+	/**
+	 * The evaluation record: which rules matched, under which hit policy, in which table.
+	 *
+	 * @param array<string, mixed> $table  The table that decided.
+	 * @param array<string, mixed> $result The decision, as decide() returns it.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private function evaluationRecord(array $table, array $result): array {
+		return [
+			'hitPolicy' => $result['hitPolicy'],
+			'matchedRuleIds' => $result['matchedRuleIds'],
+			'defaulted' => $result['defaulted'],
+			'tableName' => (string)($table['name'] ?? ''),
+			'tableKey' => (string)($table['key'] ?? ''),
+		];
+	}//end evaluationRecord()
 
 	/**
 	 * The table a step runs: inline, or stored and named by `tableRef`.
@@ -449,18 +497,8 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * engine's canonical dotted-path read.
 	 */
 	private function decide(DecisionTablePlan $plan, array $json): array {
-		$table        = $plan->table;
-		$inputMapping = $plan->inputMapping();
-		$inputs       = [];
-		foreach ($this->columnNames(columns: (array)($table['inputs'] ?? [])) as $name) {
-			$path = (string)($inputMapping[$name] ?? $name);
-			// A value that is exactly one placeholder keeps its type, so a
-			// number stays a number on its way into the coercion.
-			$inputs[$name] = FlowValueTemplate::render(value: ('{{' . $path . '}}'), json: $json);
-		}
-
 		try {
-			$result = $this->engine->evaluate(decisionTable: $table, inputs: $inputs);
+			$result = $this->engine->evaluate(decisionTable: $plan->table, inputs: $this->inputsOf(plan: $plan, json: $json));
 
 			return [
 				'outputs' => $result['outputs'],
@@ -469,24 +507,59 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				'defaulted' => false,
 			];
 		} catch (DecisionEvaluationException $e) {
-			$defaults = $plan->defaultOutputs();
-			if ($e->getErrorCode() !== 'no_rule_matched' || is_array($defaults) === false) {
-				// Everything else — a missing input, a type mismatch, a hit
-				// policy violation — is a fault, not a no-match, and the
-				// step's onError policy is the place that decides what a
-				// fault costs. Catching it here would report a completed
-				// decision that never happened.
-				throw $e;
-			}
-
-			return [
-				'outputs' => $defaults,
-				'matchedRuleIds' => [],
-				'hitPolicy' => strtoupper((string)($table['hitPolicy'] ?? 'UNIQUE')),
-				'defaulted' => true,
-			];
-		}//end try
+			return $this->defaulted(plan: $plan, failure: $e);
+		}
 	}//end decide()
+
+	/**
+	 * The table's inputs read from one record through the input mapping.
+	 *
+	 * @param DecisionTablePlan    $plan The table and the step's mappings.
+	 * @param array<string, mixed> $json The item's record.
+	 *
+	 * @return array<string, mixed> Input value keyed by input name.
+	 */
+	private function inputsOf(DecisionTablePlan $plan, array $json): array {
+		$inputMapping = $plan->inputMapping();
+		$inputs       = [];
+		foreach ($this->columnNames(columns: (array)($plan->table['inputs'] ?? [])) as $name) {
+			$path = (string)($inputMapping[$name] ?? $name);
+			// A value that is exactly one placeholder keeps its type, so a
+			// number stays a number on its way into the coercion.
+			$inputs[$name] = FlowValueTemplate::render(value: ('{{' . $path . '}}'), json: $json);
+		}
+
+		return $inputs;
+	}//end inputsOf()
+
+	/**
+	 * The default decision for a no-match, or the failure rethrown.
+	 *
+	 * @param DecisionTablePlan           $plan    The table and the step's mappings.
+	 * @param DecisionEvaluationException $failure Why the engine did not decide.
+	 *
+	 * @return array<string, mixed> The defaulted decision.
+	 *
+	 * @throws DecisionEvaluationException When the failure is not a no-match, or no default row exists.
+	 */
+	private function defaulted(DecisionTablePlan $plan, DecisionEvaluationException $failure): array {
+		$defaults = $plan->defaultOutputs();
+		if ($failure->getErrorCode() !== 'no_rule_matched' || is_array($defaults) === false) {
+			// Everything else — a missing input, a type mismatch, a hit
+			// policy violation — is a fault, not a no-match, and the
+			// step's onError policy is the place that decides what a
+			// fault costs. Catching it here would report a completed
+			// decision that never happened.
+			throw $failure;
+		}
+
+		return [
+			'outputs' => $defaults,
+			'matchedRuleIds' => [],
+			'hitPolicy' => strtoupper((string)($plan->table['hitPolicy'] ?? 'UNIQUE')),
+			'defaulted' => true,
+		];
+	}//end defaulted()
 
 	/**
 	 * The declared column names, in declaration order.
@@ -530,20 +603,14 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 */
 	private function assertMapping(TableConfigCheck $check, string $side): void {
-		$config = $check->config;
-		$key    = $side . 'Mapping';
-		if (array_key_exists($key, $config) === false) {
+		$key     = $side . 'Mapping';
+		$mapping = $this->mappingOf(config: $check->config, key: $key);
+		if ($mapping === null) {
 			return;
 		}
 
-		if (is_array($config[$key]) === false) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('The %s must be an object of name to field path.', [$key])
-			);
-		}
-
 		$declared = $this->columnNames(columns: (array)($check->table[$side . 's'] ?? []));
-		foreach ($config[$key] as $name => $path) {
+		foreach ($mapping as $name => $path) {
 			if (in_array((string)$name, $declared, true) === false) {
 				throw new UnexpectedValueException(
 					$this->l10n->t('The %1$s names "%2$s", which the table does not declare. The step would silently ignore it.', [$key, (string)$name])
@@ -552,8 +619,31 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 
 			$this->assertPath(path: $path, where: ($key . ' "' . (string)$name . '"'));
 		}
-
 	}//end assertMapping()
+
+	/**
+	 * A mapping from the step configuration, or null when the step sets none.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param string               $key    `inputMapping` or `outputMapping`.
+	 *
+	 * @return array|null The mapping, null when absent.
+	 *
+	 * @throws UnexpectedValueException When the mapping is not an object.
+	 */
+	private function mappingOf(array $config, string $key): ?array {
+		if (array_key_exists($key, $config) === false) {
+			return null;
+		}
+
+		if (is_array($config[$key]) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('The %s must be an object of name to field path.', [$key])
+			);
+		}
+
+		return $config[$key];
+	}//end mappingOf()
 
 	/**
 	 * Refuse the author's default row unless it is complete, and refuse it
@@ -633,6 +723,20 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 			}
 		}
 
+		$this->assertDefaultsDeclared(defaults: $defaults, outputNames: $outputNames);
+	}//end assertDefaultsCover()
+
+	/**
+	 * Refuse a default row that names an output the table does not declare.
+	 *
+	 * @param array              $defaults    The default row.
+	 * @param array<int, string> $outputNames The table's declared outputs.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException On an over-wide default row.
+	 */
+	private function assertDefaultsDeclared(array $defaults, array $outputNames): void {
 		foreach (array_keys($defaults) as $name) {
 			if (in_array((string)$name, $outputNames, true) === false) {
 				throw new UnexpectedValueException(
@@ -640,8 +744,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 				);
 			}
 		}
-
-	}//end assertDefaultsCover()
+	}//end assertDefaultsDeclared()
 
 	/**
 	 * Refuse a field path that is empty, not a string, or templated.

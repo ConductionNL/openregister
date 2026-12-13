@@ -153,55 +153,144 @@ class InstanceSetSerialiser {
 	 * @return array<string, mixed> The set.
 	 */
 	private function build(string $fieldValues): array {
-		$registers   = [];
-		$omitted     = [];
-		$outcome     = [];
-		$excluded    = [];
-		$files       = [];
-		$fileOutcome = [];
-		foreach ($this->registerMapper->findAll() as $register) {
-			$name = $this->nameOf(register: $register);
-			try {
-				$export = $this->exportHandler->exportConfig(input: $register, includeObjects: true);
-			} catch (Throwable $error) {
-				$outcome[] = ['register' => $name, 'status' => 'failed', 'error' => $error->getMessage()];
-				continue;
-			}
-
-			[$export, $fieldRows] = $this->withFieldValues(export: $export, register: $name, fieldValues: $fieldValues);
-			$omitted = array_merge($omitted, $fieldRows);
-			[$registers[$name], $inner] = $this->withoutSecrets(export: $export, path: 'registers.'.$name);
-			$excluded  = array_merge($excluded, $inner);
-			$outcome[] = [
-				'register' => $name,
-				'status'   => 'exported',
-				'objects'  => $this->objectCount(export: $export),
-			];
-
-			if ($this->files !== null) {
-				[$files[$name], $rows] = $this->files->collect(objects: $this->objectsOf(export: $export), register: $name);
-				$fileOutcome = array_merge($fileOutcome, $rows);
-			}
-		}//end foreach
-
+		$parts = $this->exportRegisters(fieldValues: $fieldValues);
 		[$configuration, $configExcluded] = $this->configReader->read(app: self::APP);
 
 		return [
 			'format'        => self::FORMAT,
 			'version'       => self::VERSION,
-			'registers'     => $registers,
-			'outcome'       => $outcome,
-			'files'         => $files,
-			'fileOutcome'   => $fileOutcome,
+			'registers'     => $parts['registers'],
+			'outcome'       => $parts['outcome'],
+			'files'         => $parts['files'],
+			'fileOutcome'   => $parts['fileOutcome'],
 			'configuration' => $configuration,
-			'secrets'       => [
-				'excluded' => true,
-				'paths'    => array_merge($excluded, $configExcluded),
-				'note'     => 'Secret values were left out of this set; supply them again after loading it.',
-			],
-			'omittedFields' => self::distinct(rows: $omitted),
+			'secrets'       => self::secrets(paths: array_merge($parts['excluded'], $configExcluded)),
+			'omittedFields' => self::distinct(rows: $parts['omitted']),
 		];
 	}//end build()
+
+	/**
+	 * The secrets section of a set: the excluded paths and a note to supply them again.
+	 *
+	 * @param list<string> $paths The paths whose values were left out.
+	 *
+	 * @return array{excluded: true, paths: list<string>, note: string}
+	 */
+	private static function secrets(array $paths): array {
+		return [
+			'excluded' => true,
+			'paths'    => $paths,
+			'note'     => 'Secret values were left out of this set; supply them again after loading it.',
+		];
+	}//end secrets()
+
+	/**
+	 * Export every register, collecting the set's register sections.
+	 *
+	 * @param string $fieldValues FIELDS_OPENED or FIELDS_OMITTED.
+	 *
+	 * @return array{registers: array<string, mixed>, outcome: list<array<string, mixed>>, excluded: list<string>,
+	 *     omitted: list<array<string, string>>, files: array<string, mixed>, fileOutcome: list<mixed>} The sections.
+	 */
+	private function exportRegisters(string $fieldValues): array {
+		$parts = [
+			'registers'   => [],
+			'outcome'     => [],
+			'excluded'    => [],
+			'omitted'     => [],
+			'files'       => [],
+			'fileOutcome' => [],
+		];
+		foreach ($this->registerMapper->findAll() as $register) {
+			$parts = self::withPiece(parts: $parts, piece: $this->exportRegister(register: $register, fieldValues: $fieldValues));
+		}
+
+		return $parts;
+	}//end exportRegisters()
+
+	/**
+	 * The set's register sections with one register's piece added.
+	 *
+	 * @param array<string, mixed> $parts The sections so far.
+	 * @param array<string, mixed> $piece One register's outcome and, when it exported, its export, paths and files.
+	 *
+	 * @return array<string, mixed> The sections.
+	 */
+	private static function withPiece(array $parts, array $piece): array {
+		$parts['outcome'][] = $piece['outcome'];
+		if (array_key_exists('export', $piece) === false) {
+			return $parts;
+		}
+
+		$parts['registers'][$piece['name']] = $piece['export'];
+		$parts['excluded'] = array_merge($parts['excluded'], $piece['excluded']);
+		$parts['omitted']  = array_merge($parts['omitted'], $piece['omitted']);
+		if ($piece['files'] !== null) {
+			$parts['files'][$piece['name']] = $piece['files'];
+		}
+
+		$parts['fileOutcome'] = array_merge($parts['fileOutcome'], $piece['fileOutcome']);
+		return $parts;
+	}//end withPiece()
+
+	/**
+	 * One register's piece of the set: only a failed outcome when it cannot be exported.
+	 *
+	 * @param Register $register    The register.
+	 * @param string   $fieldValues FIELDS_OPENED or FIELDS_OMITTED.
+	 *
+	 * @return array<string, mixed> The piece.
+	 */
+	private function exportRegister(Register $register, string $fieldValues): array {
+		$name = $this->nameOf(register: $register);
+		try {
+			$export = $this->exportHandler->exportConfig(input: $register, includeObjects: true);
+		} catch (Throwable $error) {
+			return ['name' => $name, 'outcome' => ['register' => $name, 'status' => 'failed', 'error' => $error->getMessage()]];
+		}
+
+		[$export, $omitted] = $this->withFieldValues(export: $export, register: $name, fieldValues: $fieldValues);
+
+		return ['omitted' => $omitted] + $this->exportedPiece(name: $name, export: $export);
+	}//end exportRegister()
+
+	/**
+	 * The piece of an exported register: its export without secrets, the excluded paths, its outcome and its files.
+	 *
+	 * @param string               $name   The register's name in the set.
+	 * @param array<string, mixed> $export The register's export, field values already handled.
+	 *
+	 * @return array<string, mixed> The piece.
+	 */
+	private function exportedPiece(string $name, array $export): array {
+		[$clean, $excluded] = $this->withoutSecrets(export: $export, path: 'registers.'.$name);
+		[$files, $fileRows] = $this->filesOf(export: $export, name: $name);
+
+		return [
+			'name'        => $name,
+			'export'      => $clean,
+			'excluded'    => $excluded,
+			'outcome'     => ['register' => $name, 'status' => 'exported', 'objects' => $this->objectCount(export: $export)],
+			'files'       => $files,
+			'fileOutcome' => $fileRows,
+		];
+	}//end exportedPiece()
+
+	/**
+	 * The files of a register's objects and their outcome rows; none without a file collector.
+	 *
+	 * @param array<string, mixed> $export The register's export.
+	 * @param string               $name   The register's name in the set.
+	 *
+	 * @return array{0: mixed, 1: list<mixed>} The files (null without a collector) and the rows.
+	 */
+	private function filesOf(array $export, string $name): array {
+		if ($this->files === null) {
+			return [null, []];
+		}
+
+		return $this->files->collect(objects: $this->objectsOf(export: $export), register: $name);
+	}//end filesOf()
 
 	/**
 	 * Open or leave out the field-encrypted values of one register's objects.
@@ -222,31 +311,75 @@ class InstanceSetSerialiser {
 
 		$omitted = [];
 		foreach ($objects as $index => $object) {
-			if (is_array($object) === false) {
-				continue;
-			}
-
-			foreach ($object as $property => $value) {
-				if ($property === '@self' || $this->fields->isEnvelope(value: $value) === false) {
-					continue;
-				}
-
-				if ($fieldValues === self::FIELDS_OPENED) {
-					$object[$property] = $this->fields->decryptValue(envelope: $value);
-					continue;
-				}
-
-				unset($object[$property]);
-				$omitted[] = ['register' => $register, 'schema' => (string)($object['@self']['schema'] ?? ''), 'property' => (string)$property];
-			}
-
-			$objects[$index] = $object;
+			[$objects[$index], $rows] = $this->objectFieldValues(object: $object, fieldValues: $fieldValues);
+			$omitted = array_merge($omitted, $rows);
 		}
 
 		$export['components']['objects'] = $objects;
 
-		return [$export, $omitted];
+		return [$export, array_map(static fn (array $row): array => ['register' => $register] + $row, $omitted)];
 	}//end withFieldValues()
+
+	/**
+	 * One object with its field-encrypted values opened or left out, and the schema and property of each left out.
+	 *
+	 * @param mixed  $object      The exported object; anything but an array is kept as it is.
+	 * @param string $fieldValues FIELDS_OPENED or FIELDS_OMITTED.
+	 *
+	 * @return array{0: mixed, 1: list<array{schema: string, property: string}>}
+	 */
+	private function objectFieldValues(mixed $object, string $fieldValues): array {
+		if (is_array($object) === false) {
+			return [$object, []];
+		}
+
+		$envelopes = $this->envelopeProperties(object: $object);
+		if ($fieldValues === self::FIELDS_OPENED) {
+			return [$this->openedFields(object: $object, properties: $envelopes), []];
+		}
+
+		$omitted = [];
+		foreach ($envelopes as $property) {
+			unset($object[$property]);
+			$omitted[] = ['schema' => (string)($object['@self']['schema'] ?? ''), 'property' => (string)$property];
+		}
+
+		return [$object, $omitted];
+	}//end objectFieldValues()
+
+	/**
+	 * The properties of an object, its `@self` aside, whose value is a field-encryption envelope.
+	 *
+	 * @param array<int|string, mixed> $object The exported object.
+	 *
+	 * @return list<int|string> The property names.
+	 */
+	private function envelopeProperties(array $object): array {
+		$properties = [];
+		foreach ($object as $property => $value) {
+			if ($property !== '@self' && $this->fields?->isEnvelope(value: $value) === true) {
+				$properties[] = $property;
+			}
+		}
+
+		return $properties;
+	}//end envelopeProperties()
+
+	/**
+	 * An object with the given properties' envelopes opened.
+	 *
+	 * @param array<int|string, mixed> $object     The exported object.
+	 * @param list<int|string>         $properties The properties holding an envelope.
+	 *
+	 * @return array<int|string, mixed> The object.
+	 */
+	private function openedFields(array $object, array $properties): array {
+		foreach ($properties as $property) {
+			$object[$property] = $this->fields?->decryptValue(envelope: $object[$property]);
+		}
+
+		return $object;
+	}//end openedFields()
 
 	/**
 	 * Rows without repeats, in first-seen order.
@@ -280,19 +413,34 @@ class InstanceSetSerialiser {
 			return [$clean, $excluded];
 		}
 
-		$clean['components'] = [];
+		[$clean['components'], $inner] = $this->strippedComponents(components: $components, path: $path);
+
+		return [$clean, array_merge($excluded, $inner)];
+	}//end withoutSecrets()
+
+	/**
+	 * An export's components without secrets; schema definitions and anything but a list are kept whole.
+	 *
+	 * @param array<string, mixed> $components The export's components by section.
+	 * @param string               $path       The export's path in the set.
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<string>} The cleaned components and the excluded paths.
+	 */
+	private function strippedComponents(array $components, string $path): array {
+		$clean    = [];
+		$excluded = [];
 		foreach ($components as $section => $entries) {
 			if (in_array($section, self::DEFINITION_SECTIONS, true) === true || is_array($entries) === false) {
-				$clean['components'][$section] = $entries;
+				$clean[$section] = $entries;
 				continue;
 			}
 
-			[$clean['components'][$section], $inner] = $this->filter->strip(node: $entries, path: $path.'.components.'.$section);
+			[$clean[$section], $inner] = $this->filter->strip(node: $entries, path: $path.'.components.'.$section);
 			$excluded = array_merge($excluded, $inner);
 		}
 
 		return [$clean, $excluded];
-	}//end withoutSecrets()
+	}//end strippedComponents()
 
 	/**
 	 * How many objects an export carries, across its schemas.

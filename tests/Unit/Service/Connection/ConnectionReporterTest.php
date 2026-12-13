@@ -208,6 +208,54 @@ class ConnectionReporterTest extends TestCase {
 	}//end testWithoutIntegriqNothingIsSentOrLogged()
 
 	/**
+	 * A resolved class whose instance is no Nextcloud event is never dispatched: the report answers false,
+	 * quietly.
+	 *
+	 * @return void
+	 */
+	public function testAClassThatBuildsNoEventIsNotDispatched(): void {
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+		$this->logger->expects($this->never())->method('warning');
+		$this->logger->expects($this->never())->method('error');
+
+		$plain    = new class () {
+			/**
+			 * Takes the event's named arguments without being an event.
+			 *
+			 * @param string $app     The app id.
+			 * @param string $key     The connection key.
+			 * @param string $status  The status.
+			 * @param string $message The message.
+			 */
+			public function __construct(public string $app='', public string $key='', public string $status='', public string $message='') {
+			}
+		};
+		$reporter = new class($this->dispatcher, $this->logger, $plain::class) extends ConnectionReporter {
+			/**
+			 * @param IEventDispatcher $eventDispatcher The dispatcher.
+			 * @param LoggerInterface  $logger          The logger.
+			 * @param string           $plainClass      The class every lookup answers.
+			 */
+			public function __construct(IEventDispatcher $eventDispatcher, LoggerInterface $logger, private string $plainClass) {
+				parent::__construct(eventDispatcher: $eventDispatcher, logger: $logger);
+			}
+
+			/**
+			 * Every event class resolves to the plain class.
+			 *
+			 * @param string $eventClass The class name asked for.
+			 *
+			 * @return string|null The plain class.
+			 */
+			protected function resolveEventClass(string $eventClass): ?string {
+				return $this->plainClass;
+			}//end resolveEventClass()
+		};
+
+		$this->assertFalse($reporter->report(key: 'llm', status: 'configured', message: 'ok'));
+	}//end testAClassThatBuildsNoEventIsNotDispatched()
+
+	/**
 	 * An unknown key is refused with a warning and never sent.
 	 *
 	 * @return void

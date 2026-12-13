@@ -48,6 +48,8 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -76,18 +78,22 @@ final class SettingsStraightThroughTest extends TestCase {
 		];
 
 		return new SettingsService(
-			$this->createMock(IConfig::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IDBConnection::class),
-			null,
-			$this->createMock(ValidationOperationsHandler::class),
-			$this->handlers['searchBackend'],
-			$this->handlers['llm'],
-			$this->handlers['file'],
-			$this->handlers['retention'],
-			$this->handlers['cache'],
-			$this->handlers['configuration'],
-			$gate
+			config: $this->createMock(IConfig::class),
+			logger: $this->createMock(LoggerInterface::class),
+			db: $this->createMock(IDBConnection::class),
+			container: null,
+			stores: new SettingsStoreHandlers(
+				llm: $this->handlers['llm'],
+				file: $this->handlers['file'],
+				retention: $this->handlers['retention'],
+				configuration: $this->handlers['configuration']
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->createMock(ValidationOperationsHandler::class),
+				searchBackend: $this->handlers['searchBackend'],
+				cache: $this->handlers['cache'],
+				draftGate: $gate
+			)
 		);
 	}//end facade()
 

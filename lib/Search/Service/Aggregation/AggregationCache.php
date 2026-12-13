@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUserSession;

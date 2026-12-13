@@ -78,6 +78,31 @@ import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
 const PROBE_LIMIT = 25
 
 /**
+ * Whether an action is a transition not yet in `seen`.
+ *
+ * @param {object|null} action One entry of a record's `actions`.
+ * @param {Map<string, object>} seen The transitions found so far, by key.
+ * @return {boolean} True for a transition seen for the first time.
+ */
+function isNewTransition(action, seen) {
+	return action?.kind === 'transition' && !seen.has(action.key)
+}
+
+/**
+ * One transition action as a choice in the list.
+ *
+ * @param {object} action A `transition` action of a record.
+ * @return {{key: string, label: string, inputs: object}} The choice.
+ */
+export function toTransition(action) {
+	return {
+		key: String(action.key),
+		label: String(action.label || action.key),
+		inputs: action.inputs || {},
+	}
+}
+
+/**
  * The transitions in a set of per-record action lists, once each, in first-seen order.
  *
  * @param {Array<Array<object>>} lists The `actions` of each record.
@@ -85,19 +110,40 @@ const PROBE_LIMIT = 25
  */
 export function transitionsOf(lists) {
 	const seen = new Map()
-	for (const list of lists) {
-		for (const action of list || []) {
-			if (action?.kind !== 'transition' || seen.has(action.key)) {
-				continue
-			}
-			seen.set(action.key, {
-				key: String(action.key),
-				label: String(action.label || action.key),
-				inputs: action.inputs || {},
-			})
+	for (const action of lists.flatMap((list) => list || [])) {
+		if (isNewTransition(action, seen)) {
+			seen.set(action.key, toTransition(action))
 		}
 	}
 	return [...seen.values()]
+}
+
+/**
+ * The values entered for the declared inputs, leaving out the ones left empty.
+ *
+ * @param {Array<{key: string}>} inputs The declared inputs of the picked action.
+ * @param {object} values The values entered, by input key.
+ * @return {object} The filled values, by input key.
+ */
+export function filledInputs(inputs, values) {
+	const data = {}
+	for (const { key } of inputs) {
+		if (values[key] !== undefined && values[key] !== '') {
+			data[key] = values[key]
+		}
+	}
+	return data
+}
+
+/**
+ * The server's own words for a refused request, or the error's message.
+ *
+ * @param {object} error The rejected request.
+ * @return {string} The refusal to show.
+ */
+export function refusalOf(error) {
+	const body = error?.response?.data
+	return String(body?.message || body?.error || error?.message || '')
 }
 
 export default {
@@ -177,26 +223,29 @@ export default {
 			}
 			this.busy = true
 			this.refusal = ''
-			const data = {}
-			for (const input of this.inputs) {
-				if (this.data[input.key] !== undefined && this.data[input.key] !== '') {
-					data[input.key] = this.data[input.key]
-				}
-			}
 			try {
-				const response = await axios.post(generateUrl('/apps/openregister/api/bulk-jobs'), {
-					action: 'openregister:transition',
-					parameters: { action: this.picked.key, data },
-					selection: { ids: this.ids.map(String) },
-					register: Number(this.register),
-					schema: Number(this.schema),
-				})
+				const response = await axios.post(generateUrl('/apps/openregister/api/bulk-jobs'), this.jobRequest())
 				this.job = response.data
 			} catch (error) {
-				const body = error?.response?.data
-				this.refusal = String(body?.message || body?.error || error?.message || '')
+				this.refusal = refusalOf(error)
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * The bulk job request for the picked action over the selection.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @return {object} The request body.
+		 */
+		jobRequest() {
+			return {
+				action: 'openregister:transition',
+				parameters: { action: this.picked.key, data: filledInputs(this.inputs, this.data) },
+				selection: { ids: this.ids.map(String) },
+				register: Number(this.register),
+				schema: Number(this.schema),
 			}
 		},
 

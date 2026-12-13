@@ -692,6 +692,64 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 	}
 
 	/**
+	 * A uuid asked for twice is resolved by the first magic table that holds it;
+	 * the register's next magic table is not queried for nothing.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedUuidResolvedByTheFirstTableQueriesNoFurtherTable(): void {
+		$this->withUser('alice');
+		$this->organisationMapper->method('getActiveOrganisationWithFallback')->willReturn(self::ORG_B);
+		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
+
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$db = $this->createMock(IDBConnection::class);
+
+		$register = new Register();
+		$registerRef = new ReflectionClass($register);
+		$idProp = $registerRef->getProperty('id');
+		$idProp->setAccessible(true);
+		$idProp->setValue($register, 1);
+		$register->setSchemas([5, 6]);
+		$register->setConfiguration(['schemas' => ['first' => ['magicMapping' => true], 'second' => ['magicMapping' => true]]]);
+		$registerMapper->method('findAll')->willReturn([$register]);
+
+		$schemas = [];
+		foreach ([5 => 'first', 6 => 'second'] as $id => $slug) {
+			$schema = new Schema();
+			$schemaIdProp = (new ReflectionClass($schema))->getProperty('id');
+			$schemaIdProp->setAccessible(true);
+			$schemaIdProp->setValue($schema, $id);
+			$schema->setSlug($slug);
+			$schemas[$id] = $schema;
+		}
+
+		$schemaMapper->method('findMultipleOptimized')->willReturn($schemas);
+
+		$uuid = '33334444-3333-4444-3333-444444444444';
+		$statement = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$statement->method('fetch')->willReturnOnConsecutiveCalls(
+			['_uuid' => $uuid, '_organisation' => self::ORG_B, 'name_value' => 'Beta Batch'],
+			false
+		);
+		$prepared = [];
+		$db->method('prepare')->willReturnCallback(function (string $sql) use (&$prepared, $statement) {
+			$prepared[] = $sql;
+			return $statement;
+		});
+		$this->orgByUuid[$uuid] = self::ORG_B;
+
+		$handler = $this->buildHandler(null, null, $registerMapper, $schemaMapper, $db);
+
+		$names = $handler->getMultipleObjectNames([$uuid, $uuid]);
+
+		$this->assertSame('Beta Batch', $names[$uuid] ?? null);
+		$this->assertCount(1, $prepared, 'Only the first magic table is queried.');
+		$this->assertStringContainsString('openregister_table_1_5', $prepared[0]);
+	}
+
+	/**
 	 * With no magic-table dependencies wired there is no tenancy oracle, so the
 	 * loader returns nothing instead of fataling on a null mapper.
 	 *

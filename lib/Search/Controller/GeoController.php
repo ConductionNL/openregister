@@ -121,7 +121,7 @@ class GeoController extends Controller {
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$listing = $this->listing->scopedListing(
+		$listing = $this->listing->renderScopedListing(
 			register: $register,
 			schema: $schema,
 			objectService: $objectService,
@@ -330,7 +330,7 @@ class GeoController extends Controller {
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	private function scopedGeoRows(string $register, string $schema, ObjectOperationsInterface $objectService): array {
-		$listing = $this->listing->scopedListing(register: $register, schema: $schema, objectService: $objectService);
+		$listing = $this->listing->renderScopedListing(register: $register, schema: $schema, objectService: $objectService);
 		if (($listing instanceof JSONResponse) === false) {
 			return [];
 		}

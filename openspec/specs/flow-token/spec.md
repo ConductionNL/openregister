@@ -25,13 +25,11 @@ moment a step fans out or filters.
 
 - **WHEN** a run is executed and its stored context holds no token
 - **THEN** the run is given an empty token rather than failing
-- @e2e exclude {a run stored before tokens existed cannot be made from a browser; PHPUnit FlowTokenTest::testAbsentStoredTokenYieldsAnEmptyToken}
 
 #### Scenario: A malformed stored token does not break the run
 
 - **WHEN** a run's stored context holds a token that is not a well-formed token
 - **THEN** the run is given a usable token rather than throwing
-- @e2e exclude {a malformed stored context cannot be made from a browser; PHPUnit FlowTokenTest::testMalformedStoredTokenYieldsAUsableToken}
 
 ### Requirement: The token survives suspension and resumption
 

@@ -100,4 +100,20 @@ class DeclaredActionCheckTest extends TestCase
 
         (new DeclaredActionCheck(static fn () => null, $logger))->check(new Schema());
     }
+
+    public function testWithoutAValidatorARunnableActionIsSavedWithAWarningThatItsFlowWasNotChecked(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')
+            ->with('[SchemaMapper] Declared actions saved without verifying their flows: no validator is wired');
+        $schema = new Schema();
+        $schema->setConfiguration(
+            [
+                'x-openregister-lifecycle' => ['field' => 'status', 'transitions' => ['finish' => ['from' => ['open'], 'to' => 'done']]],
+                'x-openregister-action'    => ['finish-it' => ['name' => 'Finish', 'description' => 'Close the case.', 'transition' => 'finish']],
+            ]
+        );
+
+        (new DeclaredActionCheck(null, $logger))->check($schema);
+    }
 }
