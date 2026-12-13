@@ -5887,3 +5887,9 @@ Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
 Search/ObjectsProviderArms.php,,Search,,,,,Search
 Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
 Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration
+Controller/Support/RecordImportReading.php,,Controller,,,,,Core
+Controller/Support/RecordImportOutcome.php,,Controller,,,,,Core
+Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
+Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
+Files/Service/NoteTimeline.php,,Files,,,,,Files
+Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
