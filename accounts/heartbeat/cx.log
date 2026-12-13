@@ -276,3 +276,6 @@
 2026-12-13T16:35:33Z cx-2 end env-conduction-signin-theme waiting for design-system#1509
 2026-12-13T16:35:26Z cx-1 end audit-excl-n1 shillinq#3861 merged
 2026-12-13T16:40:14Z cx-2 end integriq-n1 dossiq#9916 #9917 MERGE PLEASE
+2026-12-13T16:39:47Z cx-8 end ovf-d1 openregister#15607 MERGE PLEASE
+2026-12-13T16:39:05Z cx-7 end perf-lean openregister#15606 MERGE PLEASE
+2026-12-13T16:39:30Z cx-7 end or-d1 waiting on #1904 slice merges
