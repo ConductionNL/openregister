@@ -90,6 +90,16 @@ class FilinqPolicyImporter {
 	private const PAGE = 500;
 
 	/**
+	 * Per list, the filinq fields that hold the name, the legal authority and the reason.
+	 *
+	 * @var array<string, array{name: string, authority: string, reason: string}>
+	 */
+	private const LIST_FIELDS = [
+		'always' => ['name' => 'primaryName', 'authority' => 'legalAuthority', 'reason' => 'reason'],
+		'never'  => ['name' => 'entityText', 'authority' => 'legalBasis', 'reason' => 'notes'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Reads filinq's objects and writes the term rules.
@@ -123,18 +133,7 @@ class FilinqPolicyImporter {
 		$result['filinq'] = true;
 		$existing         = $this->rulesBySource();
 
-		$candidates = [];
-		foreach ($this->objects(register: self::FILINQ_REGISTER, schema: self::PROHIBITION) as $row) {
-			$candidates[] = [$row, 'always'];
-		}
-
-		foreach ($this->objects(register: self::FILINQ_REGISTER, schema: self::CONSENT) as $row) {
-			if (($row['scope'] ?? null) === 'entity') {
-				$candidates[] = [$row, 'never'];
-			}
-		}
-
-		foreach ($candidates as [$row, $list]) {
+		foreach ($this->candidates() as [$row, $list]) {
 			$rule = self::ruleFor(row: $row, list: $list);
 			if ($rule === null) {
 				$result['skipped'][] = self::uuidOf(row: $row);
@@ -147,6 +146,26 @@ class FilinqPolicyImporter {
 
 		return $result;
 	}//end importAsSystem()
+
+	/**
+	 * The filinq objects to import, each with the list it goes to: every prohibition, and the entity-scoped consents.
+	 *
+	 * @return array<int, array{0: array<string, mixed>, 1: string}> The objects and their lists.
+	 */
+	private function candidates(): array {
+		$candidates = [];
+		foreach ($this->objects(register: self::FILINQ_REGISTER, schema: self::PROHIBITION) as $row) {
+			$candidates[] = [$row, 'always'];
+		}
+
+		foreach ($this->objects(register: self::FILINQ_REGISTER, schema: self::CONSENT) as $row) {
+			if (($row['scope'] ?? null) === 'entity') {
+				$candidates[] = [$row, 'never'];
+			}
+		}
+
+		return $candidates;
+	}//end candidates()
 
 	/**
 	 * Whether this instance has a filinq register.
@@ -225,15 +244,28 @@ class FilinqPolicyImporter {
 	 * @return string 'created', 'updated' or 'unchanged'.
 	 */
 	private function write(array $rule, ?array $existing): string {
-		if ($existing !== null && self::sameRule(rule: $rule, existing: $existing) === true) {
+		if ($existing === null) {
+			$this->save(rule: $rule, uuid: null);
+			return 'created';
+		}
+
+		if (self::sameRule(rule: $rule, existing: $existing) === true) {
 			return 'unchanged';
 		}
 
-		$uuid = null;
-		if ($existing !== null) {
-			$uuid = self::uuidOf(row: $existing);
-		}
+		$this->save(rule: $rule, uuid: self::uuidOf(row: $existing));
+		return 'updated';
+	}//end write()
 
+	/**
+	 * Save a term rule as the system, as a new object or over the one with this uuid.
+	 *
+	 * @param array<string, mixed> $rule The rule.
+	 * @param string|null          $uuid The stored rule's uuid, null for a new one.
+	 *
+	 * @return void
+	 */
+	private function save(array $rule, ?string $uuid): void {
 		$this->objectService->saveObject(
 			object: $rule,
 			options: new ObjectSaveOptions(
@@ -243,13 +275,7 @@ class FilinqPolicyImporter {
 			_rbac: false,
 			_multitenancy: false
 		);
-
-		if ($existing === null) {
-			return 'created';
-		}
-
-		return 'updated';
-	}//end write()
+	}//end save()
 
 	/**
 	 * Whether a stored rule already carries every field of the rule.
@@ -280,30 +306,19 @@ class FilinqPolicyImporter {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public static function ruleFor(array $row, string $list): ?array {
-		$name = $row['entityText'] ?? null;
-		if ($list === 'always') {
-			$name = $row['primaryName'] ?? null;
-		}
-
-		$matchRules = self::matchRules(rules: ($row['matchRules'] ?? null), name: $name);
+		$fields     = self::listFields(list: $list);
+		$matchRules = self::matchRules(rules: ($row['matchRules'] ?? null), name: ($row[$fields['name']] ?? null));
 		$source     = self::uuidOf(row: $row);
 		if ($matchRules === [] || $source === '') {
 			return null;
-		}
-
-		$authority = $row['legalBasis'] ?? null;
-		$reason    = $row['notes'] ?? null;
-		if ($list === 'always') {
-			$authority = $row['legalAuthority'] ?? null;
-			$reason    = $row['reason'] ?? null;
 		}
 
 		$rule = [
 			'list'       => $list,
 			'entityType' => self::stringOrNull(value: ($row['entityType'] ?? null)),
 			'matchRules' => $matchRules,
-			'reason'     => self::stringOrNull(value: $reason),
-			'legalAuthority' => self::stringOrNull(value: $authority),
+			'reason'     => self::stringOrNull(value: ($row[$fields['reason']] ?? null)),
+			'legalAuthority' => self::stringOrNull(value: ($row[$fields['authority']] ?? null)),
 			'bases'      => self::bases(bases: ($row['bases'] ?? null)),
 			'validFrom'  => self::stringOrNull(value: ($row['validFrom'] ?? null)),
 			'validUntil' => self::stringOrNull(value: ($row['validUntil'] ?? null)),
@@ -315,6 +330,21 @@ class FilinqPolicyImporter {
 
 		return array_filter($rule, static fn (mixed $value): bool => $value !== null);
 	}//end ruleFor()
+
+	/**
+	 * The filinq fields a list reads its name, authority and reason from; any list but `always` reads a consent's.
+	 *
+	 * @param string $list The list.
+	 *
+	 * @return array{name: string, authority: string, reason: string} The field names.
+	 */
+	private static function listFields(string $list): array {
+		if ($list === 'always') {
+			return self::LIST_FIELDS['always'];
+		}
+
+		return self::LIST_FIELDS['never'];
+	}//end listFields()
 
 	/**
 	 * The object's match rules of the four types, or an exact match on its name when it has none.
@@ -329,28 +359,57 @@ class FilinqPolicyImporter {
 	 */
 	private static function matchRules(mixed $rules, mixed $name): array {
 		$kept = [];
-		if (is_array($rules) === false) {
-			$rules = [];
-		}
-
-		foreach ($rules as $rule) {
-			if (is_array($rule) === false) {
-				continue;
-			}
-
-			$type  = ($rule['type'] ?? null);
-			$value = ($rule['value'] ?? null);
-			if (in_array($type, self::MATCH_TYPES, true) === true && self::isText(value: $value) === true) {
-				$kept[] = ['type' => $type, 'value' => mb_substr($value, 0, self::MAX_VALUE)];
+		if (is_array($rules) === true) {
+			foreach ($rules as $rule) {
+				$usable = self::usableMatchRule(rule: $rule);
+				if ($usable !== null) {
+					$kept[] = $usable;
+				}
 			}
 		}
 
-		if ($kept === [] && self::isText(value: $name) === true) {
-			$kept[] = ['type' => 'exact', 'value' => mb_substr($name, 0, self::MAX_VALUE)];
+		if ($kept === []) {
+			return self::nameMatchRule(name: $name);
 		}
 
 		return $kept;
 	}//end matchRules()
+
+	/**
+	 * One match rule of the four types with a text value (cut to the stored length), or null.
+	 *
+	 * @param mixed $rule One entry of the object's matchRules.
+	 *
+	 * @return array{type: string, value: string}|null The match rule.
+	 */
+	private static function usableMatchRule(mixed $rule): ?array {
+		if (is_array($rule) === false) {
+			return null;
+		}
+
+		$type  = ($rule['type'] ?? null);
+		$value = ($rule['value'] ?? null);
+		if (in_array($type, self::MATCH_TYPES, true) === false || self::isText(value: $value) === false) {
+			return null;
+		}
+
+		return ['type' => $type, 'value' => mb_substr($value, 0, self::MAX_VALUE)];
+	}//end usableMatchRule()
+
+	/**
+	 * The exact match on the object's name that stands in for missing match rules; none without a name.
+	 *
+	 * @param mixed $name Its primary name (prohibition) or entity text (consent).
+	 *
+	 * @return array<int, array{type: string, value: string}> The match rule, or none.
+	 */
+	private static function nameMatchRule(mixed $name): array {
+		if (self::isText(value: $name) === false) {
+			return [];
+		}
+
+		return [['type' => 'exact', 'value' => mb_substr($name, 0, self::MAX_VALUE)]];
+	}//end nameMatchRule()
 
 	/**
 	 * Whether a value is a string with more than whitespace.

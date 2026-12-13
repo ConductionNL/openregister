@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use OCA\OpenRegister\Service\Sync\SyncObjectRights;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -54,6 +55,11 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\SyncRecordsController
  * @uses   \OCA\OpenRegister\Service\Sync\SyncRecordResolver
+ * @uses   \OCA\OpenRegister\Service\Sync\ConflictCase
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionAsk
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionStep
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncQueueFilter
  * @uses   \OCA\OpenRegister\Service\Sync\ResolutionRefused
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
@@ -146,8 +152,7 @@ class SyncRecordsControllerTest extends TestCase {
 					conflictResolver: new SyncConflictResolver()
 				),
 				pipeline: $this->pipeline,
-				permissions: $this->permissions,
-				schemas: $schemas
+				rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas)
 			),
 			userSession: $userSession,
 			groupManager: $groups,

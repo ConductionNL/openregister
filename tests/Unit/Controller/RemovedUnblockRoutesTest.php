@@ -41,7 +41,7 @@ class RemovedUnblockRoutesTest extends TestCase {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function routes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 		return ($declared['routes'] ?? []);
 	}
 
