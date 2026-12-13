@@ -53,6 +53,7 @@
   "lib/Contract/ObjectSaveOptions.php",
   "lib/Contract/ObjectSelection.php",
   "lib/Contract/ObjectServiceInterface.php",
+  "lib/Contract/ObjectTaskFields.php",
   "lib/Contract/ObjectTaskReaderInterface.php",
   "lib/Contract/ObjectTaskRecord.php",
   "lib/Contract/RegisterSchemaSlugs.php",
@@ -445,6 +446,7 @@
   "lib/Kernel/Contracts/Core/AuditEntryWriterInterface.php",
   "lib/Kernel/Contracts/Core/AuditFlowHop.php",
   "lib/Kernel/Contracts/Core/AuditRecorderInterface.php",
+  "lib/Kernel/Contracts/Core/AuditRowInsertInterface.php",
   "lib/Kernel/Contracts/Core/AuditedObject.php",
   "lib/Kernel/Contracts/Core/AuthRateLimitCeilingInterface.php",
   "lib/Kernel/Contracts/Core/BulkRowRefusalsInterface.php",
@@ -1293,10 +1295,10 @@
  "exposed_loc": {
   "Compliance": 2250,
   "Configuration": 543,
-  "Core": 24551,
+  "Core": 24556,
   "Files": 279,
   "Integrations": 3123,
-  "Kernel": 11760,
+  "Kernel": 11817,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1326,6 +1328,7 @@
   "lib/Contract/ObjectSaveOptions.php",
   "lib/Contract/ObjectSelection.php",
   "lib/Contract/ObjectServiceInterface.php",
+  "lib/Contract/ObjectTaskFields.php",
   "lib/Contract/ObjectTaskReaderInterface.php",
   "lib/Contract/ObjectTaskRecord.php",
   "lib/Contract/ObjectValidationVerdict.php",
@@ -1925,7 +1928,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 13881,
- "total_loc": 558771,
+ "kernel_loc": 13938,
+ "total_loc": 559362,
  "violation_degree": 0.0039
 }
