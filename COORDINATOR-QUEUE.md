@@ -16866,3 +16866,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:11:57Z helper-portaliq-1 (cloud helper portaliq lane 1, routine trig_01FyiCJmGWR4TmU8q1iS9CNw) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:12:50Z or-unit-unit-lane-u01-size-service size-service: PR 15693 files lib/Service/File/TiffCodec.php lib/Service/Flow/FlowTaskBridge.php lib/Service/Dmn/Interchange/DmnImport.php php size>15 16.387% -> 16.314% (cx-3) [skip ci]
 - 2026-12-13T21:13Z or-mod-lander HALTED (R1 :12 opus run; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T21:13:55Z or-unit-U02 size-other: PR 15694 files FlowRunMapper DsarCaseController MigrationPacksController size>15 lines 299 -> 0; php size>15 16.387% -> 16.317% [skip ci]
