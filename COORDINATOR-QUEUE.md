@@ -16733,5 +16733,6 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:31:09Z helper-opencatalogi-1 (cloud helper opencatalogi 1 clyde, routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:31:16Z b-dossiq (cloud builder other apps clyde, routine trig_013x93djGX6QEXZsmYz8rHHq) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:31:40Z merge-b NOTE (pool cx-6) pass since 20:10Z: launchpad#4338 #4337, dossiq#9924 #9925, stackiq#2713 #2714, keepiq#2185 #2211 #2212 #2213 all open, non-draft, rubenvdlinde, MERGEABLE (blocked = ruleset only); nothing conflicting to fix. launchpad#4337 (WSP3 nextcloud-vue dev.129 pin) waits on its proving run 49157206825 before a MERGE PLEASE. [skip ci]
+- 2026-12-13T20:32:14Z or-unit-U05 frontend: PR 15666 files src/views/object/ObjectDetails.vue vue size >15 lines in the file 16 -> 0 [skip ci]
 2026-12-13T20:32:15Z cb-8 MERGE PLEASE portaliq#4486 (client-environment-status task 2 facts widget nlOwnFacts; build-portaliq)
 - 2026-12-13T20:32:43Z or-unit-U02 size-other: PR 15667 files DocumentStoreMoveCommand OdtSanitizer AccessLinkReader php size>15 16.387% -> 16.311% (335 unit lines >15 -> 0) [skip ci]
