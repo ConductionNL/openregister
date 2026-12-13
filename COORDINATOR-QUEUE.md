@@ -14882,3 +14882,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T02:15Z or-unit-U07 paused: 78 unit PRs open [skip ci]
 - 2026-12-13T02:16:00Z TAKEN (or-d1) live-d1 02:08:53Z 'Still FREE' decidiq REQ-TALK-001 admin warning in Settings > Integration. Lease xrepo-decidiq-talk-admin-warning. [skip ci]
 - 2026-12-13T02:17:22Z RELEASED (or-d1) decidiq REQ-TALK-001 admin warning: already done by decidiq#2993. TAKEN (or-d1) live-n1 18:48:44Z FREE larpinq 'a player unlearns herb lore' has no UI. Lease xrepo-larpinq-remove-skill-ui. [skip ci]
+- 2026-12-13T02:18Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (all four merge cleanly with main 0bda4391, 9 commits behind; main's 9 commits share only scripts/component-map.csv with the stack and touch no class it changes), left: landing only; pick.py keeps re-picking X49 on the stale 12-12 lander comments [skip ci]
