@@ -1,0 +1,1 @@
+2026-12-13T20:17:19Z cc-5 closed: phpunit 99.79% measured (pcov via apt php8.3-pcov + -dpcov.enabled=1); the 184 uncovered lines are dead/defensive branches (empty const loops, createElement false) or sandbox-only (SOAPService, no ext-soap)
