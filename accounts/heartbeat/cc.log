@@ -179,3 +179,4 @@
 2026-12-13T21:04:00Z cc-3 end cov-pw-planninq planninq#1610 + #1611, 7 scenarios verified, MERGE PLEASE queued
 2026-12-13T21:02:43Z cc-5 start
 2026-12-13T21:03:40Z cc-8 end cov-pw-integriq-3 +19 scenarios, integriq#4801 #4802 queued for merge
+2026-12-13T21:04:45Z cc-8 end: next free lanes only throttled U-lanes (95 open mod-U PRs) or 50-band coverage; run ends at ~42 min after two lanes' bookkeeping
