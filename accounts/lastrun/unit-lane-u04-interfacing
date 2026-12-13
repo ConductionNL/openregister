@@ -1,1 +1,2 @@
 2026-12-13T20:41:12Z cx-8 PR 15674 (MagicTableIndexer unasked)
+2026-12-13T20:51:12Z cx-7 no PR: end of run; next picks (RelatedRowQueryApplier, InstanceSetJobs, AgentMapper/ConfigurationMapper findAll) need parameter objects across callers, value-object constructors (McpTool, DeepLinkRegistration, *Services) left as they are

@@ -1,4 +1,2 @@
-2026-12-13T20:40:04Z cb-2 precondition unmet: design-system#1510 boards (NotificationsVoorJou) not on main as of 20:40Z; thematiq not attached
-2026-12-13T18:36:43Z waiting for design-system#1510 (not on main, checked 18:45Z)
-2026-12-13T20:39:54Z waiting for design-system#1510 (not on main e780e614; checked by cx-7)
 2026-12-13T20:41:49Z waiting for design-system#1510 (open, only the branch-name check red; laptop merge nudged by cx-8)
+2026-12-13T20:46:40Z waiting for design-system#1510 (open, unstable, not merged; checked by cb-3)
