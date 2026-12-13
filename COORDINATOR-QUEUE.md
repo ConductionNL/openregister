@@ -16890,3 +16890,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:24:21Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:24:44Z cloud-worker-W4-5 (cloud worker W4-5, routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:24:55Z b-hermiq (cloud builder hermiq acct5, routine trig_01CCoRi4mqh355eTxFogiXKb) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:25:05Z helper-planninq-1 (cloud helper planninq 1 clyde, routine trig_01CuGvDbUWxF5N5xHM2zPk6Y) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (old helper-planninq-1 leases expired 7 Dec), no new work started) [skip ci]
