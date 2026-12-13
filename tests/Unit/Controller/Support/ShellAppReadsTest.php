@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ShellAppReads;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,11 @@ class ShellAppReadsTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->config = $this->createMock(IConfig::class);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	public function testWithoutOrganisationsADisabledRoadmapIsTheOnlyEntry(): void {
@@ -60,5 +66,12 @@ class ShellAppReadsTest extends TestCase {
 
 	public function testAMissingManifestIsNull(): void {
 		$this->assertNull((new ShellAppReads($this->config))->featuresManifest(sys_get_temp_dir().'/or-no-such-app-'.bin2hex(random_bytes(4))));
+	}
+
+	public function testAnEnabledRoadmapWithoutAReadableShippedManifestCarriesNoFeatures(): void {
+		$this->config->method('getAppValue')->willReturn('1');
+		FunctionShadow::override('is_readable', static fn (array $args, callable $real): mixed => false);
+
+		$this->assertSame(['features_roadmap_disabled' => false], (new ShellAppReads($this->config))->entries());
 	}
 }
