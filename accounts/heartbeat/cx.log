@@ -504,3 +504,4 @@
 2026-12-13T20:10:12Z cx-7 start
 2026-12-13T20:11:03Z cx-7 end bench idle (no requests); build-thematiq still waits on #3380
 2026-12-13T20:14:56Z cx-8 start
+2026-12-13T20:16:12Z cx-8 end coordinator 2 DECIDED, health unchanged
