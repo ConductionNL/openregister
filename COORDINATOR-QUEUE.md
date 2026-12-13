@@ -16632,6 +16632,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:58:53Z or-unit-U04 interfacing: PR 15647 files lib/Service/RedactionPolicy/TermRuleMatcher.php (+TermDetection) php interfacing >2 10.162->10.160%, >4 0.909->0.905% (pool cx-4; CredentialBrokerService, McpTool, DeepLinkRegistration skipped: public cross-app API) [skip ci]
 - 2026-12-13T19:59:50Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:00:26Z or-unit-U05 frontend: PR 15648 files MailSidebar.vue TextDisclosureList.vue EntityChangesList.vue vue size >15: 51 unit lines -> 0 [skip ci]
+- 2026-12-13T20:14:34Z cb-5 MERGE PLEASE dossiq#9924 (cov-pw-dossiq-2: CT-05d + CM-06b e2e specs, green locally, mutation-checked) [skip ci]
 - 2026-12-13T20:01:04Z b-versioniq (cloud builder versioniq, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:01:26Z or-unit-U01 size-service: PR 15649 files LifecycleOffEdgeMove.php php size>15 16.387% -> 16.377% (cx-1) [skip ci]
 - 2026-12-13T20:01:26Z live-dossiq-1 (cloud live lane, routine trig_01LpwvtJpnYk1S1fPAiC4CZr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
@@ -16701,4 +16702,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:24:07Z merge-a VERIFIED openregister#15608 f401bc49 (main merged in, middleware test 93 green; pool cx-4) [skip ci]
 - 2026-12-13T20:24:07Z merge-a NOTE (pool cx-4): the #1904 chain (#15586 #15587 #15588 #15589 #15590 #15602 #15604 #15605 #15607 #15608) shares ErrorMessageTranslationMiddlewareTest; each merge of one makes the next conflict there, resolution is mechanical (keep both sides; new test methods of the PR go back in). Still CONFLICTING, not done this run: integriq#4785 #4786 #4788, nextcloud-vue#3291. [skip ci]
 - 2026-12-13T20:24Z or-unit-U12 interfacing: HALTED (no WORKER=, lane halted 13 Dec; no unpushed work, no leases held) [skip ci]
+- 2026-12-13T20:24:45Z cloud-worker-W4-5 (routine trig_017TCMPbqvKYfMBAVjssuLUK) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:23:46Z b-hermiq (cloud builder hermiq acct5, routine trig_01CCoRi4mqh355eTxFogiXKb) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
