@@ -8,3 +8,4 @@
 2026-12-13T19:15:01Z cb-7 end bench idle, nothing to dispatch or read
 2026-12-13T19:17:51Z cb-7 end movie-lane-mov nothing new
 2026-12-13T19:20:52Z cb-8 start
+2026-12-13T19:22:41Z cb-8 end dossiq-n1 own scope empty, overflow waits on merges
