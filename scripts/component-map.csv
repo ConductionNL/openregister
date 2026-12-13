@@ -4818,6 +4818,8 @@ Controller/Support/DraftVersionRead.php,103,Controller,Service,Service/Controlle
 Db/FlowMoment.php,126,Db,Flows,Flows/Db/FlowMoment.php,0,,Processes
 Db/FlowMomentMapper.php,151,Db,Flows,Flows/Db/FlowMomentMapper.php,0,,Processes
 Service/Flow/FlowCalendarIndex.php,289,Service,Flows,Flows/Service/Flow/FlowCalendarIndex.php,0,,Processes
+Service/Flow/FlowCalendarDue.php,91,Service,Flows,Flows/Service/Flow/FlowCalendarDue.php,0,,Processes
+Service/Flow/FlowCalendarPlacement.php,110,Service,Flows,Flows/Service/Flow/FlowCalendarPlacement.php,0,,Processes
 Service/Flow/FlowCalendarService.php,286,Service,Flows,Flows/Service/Flow/FlowCalendarService.php,0,,Processes
 Service/Flow/FlowCalendarRecords.php,110,Service,Flows,Flows/Service/Flow/FlowCalendarRecords.php,0,,Processes
 Listener/FlowCalendarIndexListener.php,88,Listener,Flows,Flows/Listener/FlowCalendarIndexListener.php,0,,Processes
@@ -4854,6 +4856,7 @@ Migration/Version1Date20261114100018.php,88,Migration,,,,,Platform
 Service/File/DocumentStoreMoveGuard.php,132,Service,Service,Service/File/DocumentStoreMoveGuard.php,0,,Kernel
 Service/File/DocumentStoreMoving.php,54,Service,Service,Service/File/DocumentStoreMoving.php,0,,Kernel
 Service/File/DocumentStoreMove.php,1005,Service,Service,Service/File/DocumentStoreMove.php,0,,Core
+Service/File/DocumentCopyInto.php,60,Service,Service,Service/File/DocumentCopyInto.php,0,,Core
 Service/File/DocumentCopyRun.php,114,Service,Service,Service/File/DocumentCopyRun.php,0,,Core
 Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMoveOutcome.php,0,,Core
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
@@ -4964,6 +4967,8 @@ Service/Observability/StorageGrowthMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/OpenRegisterHealthChecks.php,,Service,,,,,Integrations
 Service/Observability/ApcuCounters.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsStore.php,,Service,,,,,Integrations
+Service/Observability/MetricLabels.php,,Service,,,,,Integrations
+Service/Observability/MetricTally.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsRecorder.php,,Service,,,,,Integrations
 Service/Observability/MetricCounter.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsProvider.php,,Service,,,,,Integrations
@@ -5033,6 +5038,7 @@ Controller/BreakGlassController.php,58,Controller,Access,Access/Controller/Break
 Service/Rbac/BreakGlassDeclaration.php,132,Service,Access,Access/Service/Rbac/BreakGlassDeclaration.php,0,,Core
 Service/Rbac/RelationshipGrantDeclaration.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPolicy.php,45,Service,Access,Access/Service/Rbac/BreakGlassPolicy.php,0,,Core
+Service/Rbac/BreakGlassHistory.php,,Service,,,,,Core
 Service/Rbac/BreakGlassService.php,190,Service,Access,Access/Service/Rbac/BreakGlassService.php,0,,Core
 Service/Rbac/BreakGlassTake.php,67,Service,Access,Access/Service/Rbac/BreakGlassTake.php,0,,Core
 Service/Archival/DestructionListConflictRefresh.php,160,Service,Compliance,Compliance/Service/Archival/DestructionListConflictRefresh.php,0,,Compliance
@@ -5515,7 +5521,9 @@ Kernel/Contracts/ActiveOrganisationReaderInterface.php,,Kernel,,,,,Kernel
 Service/ActiveOrganisationReader.php,,Service,,,,,Core
 Repair/PrepareAuditSealing.php,,Repair,,,,,Compliance
 Controller/Support/SetupStatusReader.php,,Controller,,,,,Core
+Controller/Support/ShellAppReads.php,,Controller,,,,,Core
 Controller/Support/ShellBootReads.php,,Controller,,,,,Core
+Controller/Support/ShellUserReads.php,,Controller,,,,,Core
 Kernel/Contracts/ControllerMiddlewareReplayInterface.php,25,Kernel,Kernel,Kernel/Contracts/ControllerMiddlewareReplayInterface.php,0,,Kernel
 Kernel/Contracts/ProcessingCatalogueSeederInterface.php,,Kernel,,,,,Kernel
 Middleware/Support/MiddlewareReplay.php,70,Middleware,Platform,Platform/Middleware/Support/MiddlewareReplay.php,0,,Platform
@@ -5834,6 +5842,7 @@ Kernel/Contracts/Core/AuditActor.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditChange.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/AuditFlowHop.php,,Kernel,,,,,Core
 Db/FlowReadCache.php,,Db,,,,,Processes
+Service/Lifecycle/LifecycleEdgeQuestion.php,,Service,,,,,Processes
 Service/Query/ReferencedField.php,,Service,,,,,Core
 Service/Query/ReferencedRowJoin.php,,Service,,,,,Core
 Search/Service/Reporting/WooReportRequest.php,,Search,,,,,Search

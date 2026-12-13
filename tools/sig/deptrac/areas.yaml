@@ -592,7 +592,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SetupStatusReader[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ShellAppReads[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ShellBootReads[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ShellUserReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ShowServices[.]php$'
         - type: directory
@@ -1357,6 +1361,8 @@ deptrac:
           value: 'lib/Service/Federation/ShareTargets[.]php$'
         - type: directory
           value: 'lib/Service/File/DangerousFileExtensions[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentCopyInto[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentCopyRun[.]php$'
         - type: directory
@@ -2709,6 +2715,8 @@ deptrac:
           value: 'lib/Service/Rbac/AuthorizationRuleEvaluator[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassDeclaration[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/BreakGlassHistory[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/BreakGlassPeople[.]php$'
         - type: directory
@@ -4255,6 +4263,8 @@ deptrac:
           value: 'lib/Service/Lifecycle/LifecycleDeclarationForms[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeList[.]php$'
+        - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleEdgeQuestion[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeResolver[.]php$'
         - type: directory
