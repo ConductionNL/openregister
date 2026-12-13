@@ -382,4 +382,64 @@ class CalendarLinkServiceTest extends TestCase {
 		$this->assertSame('Personal', $result[0]['displayName']);
 		$this->assertSame('#ff0000', $result[0]['color']);
 	}
+	public function testAnAvailableCalendarWithoutNameOrColourIsNamedAfterItsUri(): void {
+		$this->calDavBackend->method('getCalendarsForUser')->with('principals/users/admin')->willReturn([
+			[
+				'id' => '9',
+				'uri' => 'plain',
+				'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VEVENT',
+			],
+		]);
+
+		$this->assertSame(
+			[['id' => 9, 'uri' => 'plain', 'displayName' => 'plain', 'color' => null]],
+			$this->service->getAvailableCalendars()
+		);
+	}
+
+	public function testAvailableCalendarsNeedALoggedInUser(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$service = new CalendarLinkService(
+			$this->linkMapper,
+			$this->calendarEventService,
+			$this->calDavBackend,
+			new LinkSessionRuntime($session, $this->logger)
+		);
+
+		$this->expectExceptionMessage('No user logged in');
+		$service->getAvailableCalendars();
+	}
+
+	public function testUnlinkWithoutAMatchingLegacyEventStripsNothing(): void {
+		$this->linkMapper->method('findByObjectAndEvent')
+			->willThrowException(new DoesNotExistException('nope'));
+		$this->calendarEventService->method('getEventsForObject')->willReturn([
+			['id' => 'other.ics', 'uid' => 'ev-other', 'calendarId' => '5'],
+		]);
+		$this->calendarEventService->expects($this->never())->method('unlinkEvent');
+
+		$this->service->unlinkEvent('obj-1', 'ev-legacy');
+	}
+
+	public function testAFailingLegacyUnlinkIsLoggedNotThrown(): void {
+		$this->linkMapper->method('findByObjectAndEvent')
+			->willThrowException(new DoesNotExistException('nope'));
+		$this->calendarEventService->method('getEventsForObject')
+			->willThrowException(new \RuntimeException('caldav down'));
+		$this->logger->expects($this->once())->method('info')
+			->with('Legacy X-OR unlink fallback failed for event ev-legacy: caldav down');
+
+		$this->service->unlinkEvent('obj-1', 'ev-legacy');
+	}
+
+	public function testLinkingAnEventMissingFromTheCalendarIsRefused(): void {
+		$this->linkMapper->method('findLink')->willReturn(null);
+		$this->calDavBackend->method('getCalendarsForUser')->willReturn([['id' => 7, 'uri' => 'personal']]);
+		$this->calDavBackend->method('getCalendarObjects')->willReturn([]);
+		$this->linkMapper->expects($this->never())->method('insert');
+
+		$this->expectExceptionMessage('Calendar event ev-x not found on calendar personal');
+		$this->service->linkLocatedEvent(new LinkTarget('obj-1', 1), new CalendarEventKey(calendarUri: 'personal', eventUid: 'ev-x'));
+	}
 }

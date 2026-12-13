@@ -13,9 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IGroupManager;
+use OCP\ISession;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,10 +42,17 @@ final class OrganisationServiceAdminAuthorizationTest extends TestCase {
 	private function service(array $collaborators = []): OrganisationService {
 		$reflection = new \ReflectionClass(OrganisationService::class);
 		$service = $reflection->newInstanceWithoutConstructor();
-		$collaborators += ['logger' => $this->createMock(LoggerInterface::class)];
-		foreach ($collaborators as $name => $collaborator) {
-			$reflection->getProperty($name)->setValue($service, $collaborator);
-		}
+		$reflection->getProperty('users')->setValue($service, new OrganisationUserServices(
+			userSession: $this->createMock(IUserSession::class),
+			session: $this->createMock(ISession::class),
+			groupManager: ($collaborators['groupManager'] ?? $this->createMock(IGroupManager::class)),
+			userManager: $this->createMock(IUserManager::class)
+		));
+		$reflection->getProperty('platform')->setValue($service, new OrganisationPlatformServices(
+			config: $this->createMock(IConfig::class),
+			appConfig: ($collaborators['appConfig'] ?? $this->createMock(IAppConfig::class)),
+			logger: ($collaborators['logger'] ?? $this->createMock(LoggerInterface::class))
+		));
 
 		return $service;
 	}//end service()
