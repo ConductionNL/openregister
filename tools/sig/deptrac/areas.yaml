@@ -31,7 +31,7 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
             - type: directory
-              value: 'lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php$'
+              value: 'lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|ServiceAliases|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php$'
             - type: directory
               value: 'lib/Db/AuditTrail/AuditTrailFieldTypes[.]php$'
             - type: directory
@@ -517,6 +517,12 @@ deptrac:
           value: 'lib/Controller/Support/ProseReference[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportReading[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportTargets[.]php$'
         - type: directory
@@ -5882,6 +5888,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SourcesPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SyncRecordsCaller[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SyncRecordsControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
@@ -6231,6 +6241,8 @@ deptrac:
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteTimeline[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteVersionService[.]php$'
         - type: directory
@@ -6619,6 +6631,8 @@ deptrac:
           value: 'lib/Search/FileHitSearch[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
+        - type: directory
+          value: 'lib/Search/ObjectsProviderArms[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
         - type: directory
