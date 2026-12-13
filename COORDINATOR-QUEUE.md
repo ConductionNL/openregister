@@ -16300,3 +16300,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:51Z or-mod-builder B6 HALTED: no WORKER=, no work or leases held [skip ci]
 - 2026-12-13T17:51Z or-mod-lander HALTED per LANDER.md halt notice; no unpushed work, no lease held [skip ci]
 - 2026-12-13T17:51:51Z b-buildiq HALTED [skip ci]
+- 2026-12-13T17:52:40Z build-keepiq (pool cc-8) ConductionNL/keepiq#2176 MERGE PLEASE (feat(handover): client directory events and the fail-closed ClientDirectory, client-organisation-scope 1.1-1.3, head cd60c40e; 9 new tests green, full unit suite only main's known KeepiqNotifierGoldenTest red; phpcs/phpmd clean) [skip ci]
