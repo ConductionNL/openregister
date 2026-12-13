@@ -296,6 +296,31 @@ class BrpPersonProviderFamilyTest extends TestCase {
 	}//end testDownSourceDegrades()
 
 	/**
+	 * A source that answers the resident but fails on the relatives degrades the whole answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRelativesCallDegradesTheWholeAnswer(): void {
+		$resident = self::residentAnswer();
+		$this->router->method('callWithMeta')->willReturnCallback(
+			function ($provider, UpstreamRequest $request) use ($resident): array {
+				unset($provider);
+				$this->bodies[] = $request->options['body'];
+				if (count($this->bodies) === 1) {
+					return ['body' => $resident, 'meta' => ['correlationId' => 'corr-1', 'durationMs' => 120, 'status' => 200]];
+				}
+
+				throw new RuntimeException('connection reset');
+			}
+		);
+
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
+
+		$this->assertCount(2, $this->bodies);
+		$this->assertSame(['unavailable' => true, 'cause' => 'upstream-service-down', 'results' => [], 'total' => 0], $answer);
+	}//end testAFailedRelativesCallDegradesTheWholeAnswer()
+
+	/**
 	 * An unconfigured source degrades with its own cause.
 	 *
 	 * @return void

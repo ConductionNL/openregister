@@ -38,7 +38,6 @@ be declared.
 - **THEN** it SHALL read Not available with a message saying nothing calls it
 
 #### Scenario: an unset LLM does not read Simulated
-@e2e exclude The claim is a property of the declaration and the save report; tests/Unit/Settings/ConnectionsDeclarationTest.php asserts the llm entry has no adapter block and tests/Unit/Controller/Settings/SettingsConnectionReportTest.php (testAnLlmSaveWithoutProvidersReportsUnconfigured) asserts the unconfigured report.
 
 - **GIVEN** no chat and no embedding provider is chosen
 - **WHEN** the admin saves the LLM settings
@@ -73,7 +72,6 @@ page (`integrationsView`) SHALL keep its id, route and component.
 - **AND** no generic Add button SHALL be offered
 
 #### Scenario: without integriq the page says what is missing
-@e2e exclude The CI instance installs integriq, so no browser flow reaches an openregister without it; src/tests/connections-page.spec.js asserts the requiresApp and visibleIf declarations.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an admin opens `/settings/connections` by URL
@@ -91,7 +89,6 @@ request that sent it, whether integriq is absent or its listener fails. No
 report SHALL be sent on every request (ADR-076).
 
 #### Scenario: a failed e-Depot test reaches the row
-@e2e exclude An e-Depot endpoint cannot be stood up from the browser suite; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts the event and tests/Unit/Controller/Settings/SettingsConnectionReportTest.php (testAFailingEdepotTestReportsAnError) asserts the controller sends it.
 
 - **GIVEN** the e-Depot transport points at an endpoint that does not answer
 - **WHEN** the admin runs the e-Depot connection test
@@ -106,7 +103,6 @@ report SHALL be sent on every request (ADR-076).
 - **AND** the GitHub row SHALL read Configured on the next page load
 
 #### Scenario: without integriq nothing is sent
-@e2e exclude The CI instance installs integriq; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts nothing is dispatched or logged when the event class is absent.
 
 - **GIVEN** integriq is not installed
 - **WHEN** the admin saves the LLM settings

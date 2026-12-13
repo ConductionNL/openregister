@@ -1022,17 +1022,54 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	private function resolve(array $object, ExampleSetResolveScope $scope): array {
-		if (($object['optional'] ?? false) === true
-			&& $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) === false
-		) {
-			return [
-				'data'      => [],
-				'sent'      => [],
-				'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
-				'skippable' => true,
-			];
+		$unoffered = $this->unofferedRefusal(object: $object);
+		if ($unoffered !== null) {
+			return $unoffered;
 		}
 
+		$lookups = $this->withLookups(object: $object, scope: $scope);
+		if ($lookups['refused'] !== null) {
+			return $lookups['refused'];
+		}
+
+		return $this->filled(object: $object, context: $lookups['context']);
+	}//end resolve()
+
+	/**
+	 * The skippable refusal of an optional object whose register and schema this instance does not offer.
+	 *
+	 * @param array<string, mixed> $object The declared object.
+	 *
+	 * @return array{data: array, sent: array, refusal: string, skippable: true}|null Null when the object can be resolved.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function unofferedRefusal(array $object): ?array {
+		if (($object['optional'] ?? false) !== true
+			|| $this->objects->store->offers(register: (string) $object['register'], schema: (string) $object['schema']) !== false
+		) {
+			return null;
+		}
+
+		return [
+			'data'      => [],
+			'sent'      => [],
+			'refusal'   => 'this instance has no schema "'.$object['schema'].'" in a register "'.$object['register'].'"',
+			'skippable' => true,
+		];
+	}//end unofferedRefusal()
+
+	/**
+	 * The context with every lookup of the object found, or the refusal of the first lookup that finds no one row.
+	 *
+	 * @param array<string, mixed>   $object The declared object.
+	 * @param ExampleSetResolveScope $scope  The context and the objects a check declared earlier.
+	 *
+	 * @return array{context: array<string, mixed>, refused: array<string, mixed>|null} The context, or why not.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function withLookups(array $object, ExampleSetResolveScope $scope): array {
 		$context = $scope->context;
 		$context['lookups'] = [];
 		foreach ((array) ($object['lookups'] ?? []) as $name => $lookup) {
@@ -1040,17 +1077,33 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$lookup['register'] ??= (string) $object['register'];
 			$found  = $this->lookedUp(scope: new ExampleSetResolveScope(context: $context, planned: $scope->planned), lookup: $lookup);
 			if ($found['id'] === '') {
-				return [
+				$refused = [
 					'data'      => [],
 					'sent'      => [],
 					'refusal'   => 'lookup "'.$name.'" found '.$found['reason'],
 					'skippable' => (($object['optional'] ?? false) === true && $found['missing'] === true),
 				];
+				return ['context' => $context, 'refused' => $refused];
 			}
 
 			$context['lookups'][(string) $name] = $found['id'];
 		}
 
+		return ['context' => $context, 'refused' => null];
+	}//end withLookups()
+
+	/**
+	 * Fill an object's data from a context whose lookups are found, with what to send and the declared owner.
+	 *
+	 * @param array<string, mixed> $object  The declared object.
+	 * @param array<string, mixed> $context The context, with `lookups`.
+	 *
+	 * @return array{data: array<string, mixed>, sent: array<string, mixed>, refusal: string, owner?: string|null}
+	 *         The filled data, or why it cannot be filled.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	private function filled(array $object, array $context): array {
 		$gaps = [];
 		$data = $this->objects->values->fillObject(object: $object, scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
 		if ($gaps !== []) {
@@ -1061,7 +1114,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$sent  = $this->writers->changes->asSent(row: $data, fields: (array) ($object['jsonFields'] ?? []));
 
 		return ['data' => $data, 'sent' => $sent, 'refusal' => $owner['refusal'], 'owner' => $owner['owner']];
-	}//end resolve()
+	}//end filled()
 
 	/**
 	 * The id of the one row a lookup by business key describes.
@@ -1093,6 +1146,19 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return ['id' => '', 'reason' => 'nothing: a lookup needs a schema and a where', 'missing' => false];
 		}
 
+		return $this->matchedRow(planned: $scope->planned, query: ['register' => $from, 'schema' => $schema, 'where' => $where]);
+	}//end lookedUp()
+
+	/**
+	 * The id of the one stored row a filled lookup matches, else of the one object a check declared earlier.
+	 *
+	 * @param array<int, array<string, mixed>>                                  $planned The objects a check declared earlier.
+	 * @param array{register: string, schema: string, where: array<string, mixed>} $query   The table and the asked values.
+	 *
+	 * @return array{id: string, reason: string, missing: bool} `missing` is true only when nothing matched.
+	 */
+	private function matchedRow(array $planned, array $query): array {
+		['register' => $from, 'schema' => $schema, 'where' => $where] = $query;
 		$rows = $this->objects->store->rowsMatching(table: new RegisterSchemaRef(register: $from, schema: $schema), where: $where);
 		if (count($rows) > 1) {
 			return [
@@ -1106,14 +1172,27 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return ['id' => $this->objects->store->idOf(row: $rows[0]), 'reason' => '', 'missing' => false];
 		}
 
-		$planned = array_filter($scope->planned, static fn (array $object): bool => $object['register'] === $from && $object['schema'] === $schema);
+		return $this->plannedOrMissing(planned: $planned, query: $query);
+	}//end matchedRow()
+
+	/**
+	 * The id of the object a check declared earlier that a lookup matches, or the refusal naming what is missing.
+	 *
+	 * @param array<int, array<string, mixed>>                                  $planned The objects a check declared earlier.
+	 * @param array{register: string, schema: string, where: array<string, mixed>} $query   The table and the asked values.
+	 *
+	 * @return array{id: string, reason: string, missing: bool} `missing` is true only when nothing matched.
+	 */
+	private function plannedOrMissing(array $planned, array $query): array {
+		['register' => $from, 'schema' => $schema, 'where' => $where] = $query;
+		$planned = array_filter($planned, static fn (array $object): bool => $object['register'] === $from && $object['schema'] === $schema);
 		$id      = $this->plannedMatch(planned: $planned, where: $where);
 		if ($id !== '') {
 			return ['id' => $id, 'reason' => '', 'missing' => false];
 		}
 
 		return ['id' => '', 'reason' => 'no '.$from.' '.$schema.' with '.$this->asWords(where: $where), 'missing' => true];
-	}//end lookedUp()
+	}//end plannedOrMissing()
 
 	/**
 	 * The asked values as words for a refusal.

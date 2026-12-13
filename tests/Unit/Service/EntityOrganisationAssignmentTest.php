@@ -50,6 +50,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterService;
 use OCA\OpenRegister\Service\RegisterServiceHelpers;
@@ -187,13 +189,17 @@ class EntityOrganisationAssignmentTest extends TestCase {
 		// Create service instances.
 		$this->organisationService = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			session: $this->session,
-			config: $this->ncConfig,
-			appConfig: $this->appConfig,
-			groupManager: $this->groupManager,
-			userManager: $this->userManager,
-			logger: $this->logger
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->ncConfig,
+				appConfig: $this->appConfig,
+				logger: $this->logger
+			)
 		);
 
 		$this->registerService = new RegisterService(

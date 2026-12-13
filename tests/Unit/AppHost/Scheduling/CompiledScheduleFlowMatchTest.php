@@ -19,9 +19,6 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Scheduling;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
-use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -30,9 +27,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
@@ -46,7 +40,8 @@ final class CompiledScheduleFlowMatchTest extends TestCase {
 
 		return new CompiledScheduleFlow(
 			release: new ScheduleRelease(application: $application, manifest: [], publisher: 'anna'),
-			schedule: new ScheduleDescriptor('nightly', new ScheduleCadence(null, '0 2 * * *'), new ScheduleCall('sync'), $enabled),
+			scheduleId: 'nightly',
+			enabled: $enabled,
 			cron: '0 2 * * *',
 			node: ['type' => 'openregister.call-action', 'config' => ['action' => 'sync']]
 		);

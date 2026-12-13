@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,13 +39,32 @@ final class ObjectTimelineTest extends TestCase {
 
 	private PublicTimelineInterface&MockObject $publicTimeline;
 
+	private ContainerInterface&MockObject $container;
+
 	private ObjectTimeline $timeline;
 
 	protected function setUp(): void {
 		$this->visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
 		$this->publicTimeline = $this->createMock(PublicTimelineInterface::class);
-		$this->timeline = new ObjectTimeline(visibility: $this->visibility, publicTimeline: $this->publicTimeline);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->container->method('get')->with(PublicTimelineInterface::class)->willReturn($this->publicTimeline);
+		$this->timeline = new ObjectTimeline(visibility: $this->visibility, container: $this->container);
 	}//end setUp()
+
+	/**
+	 * Building the port asks the container for nothing: PublicTimeline takes
+	 * NoteServiceInterface and NoteService takes this port, so resolving the
+	 * public timeline at construction closes a container cycle.
+	 */
+	public function testConstructionResolvesNoPublicTimeline(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+
+		$timeline = new ObjectTimeline(visibility: $this->visibility, container: $container);
+		$this->visibility->expects(self::once())->method('normalise')->with('public')->willReturn('public');
+
+		self::assertSame('public', $timeline->normalise(value: 'public'));
+	}//end testConstructionResolvesNoPublicTimeline()
 
 	public function testItIsThePort(): void {
 		self::assertInstanceOf(ObjectTimelineInterface::class, $this->timeline);

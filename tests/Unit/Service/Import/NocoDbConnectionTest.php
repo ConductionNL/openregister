@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\NocoDbSession::class)]
 final class NocoDbConnectionTest extends TestCase {
 
 	/**
@@ -86,6 +87,18 @@ final class NocoDbConnectionTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 		return new NocoDbConnection(clients: $clients);
+	}
+
+	/**
+	 * The scheme is read case-insensitively, and surrounding blanks and a trailing slash are dropped.
+	 *
+	 * @return void
+	 */
+	public function testAnUppercaseSchemeWithBlanksIsAccepted(): void {
+		$path = $this->connection(answers: $this->base())->export(address: '  HTTPS://noco.example.org/ ', baseId: 'pbase1', token: 't');
+		unlink($path);
+
+		$this->assertNotSame([], $this->asked);
 	}
 
 	/**
@@ -197,7 +210,16 @@ final class NocoDbConnectionTest extends TestCase {
 	}
 
 	public function testIncompleteInputIsRefusedBeforeAnyCall(): void {
-		$inputs = [['ftp://noco.example.org', 'pbase1', 't'], ['https://noco.example.org', '../x', 't'], ['https://noco.example.org', 'pbase1', ' ']];
+		$inputs = [
+			['ftp://noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org', '../x', 't'],
+			['https://noco.example.org', 'pbase1', ' '],
+			['  /  ', 'pbase1', 't'],
+			['https://user:pw@noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org/?x=1', 'pbase1', 't'],
+			['https:///path-only', 'pbase1', 't'],
+			['noco.example.org', 'pbase1', 't'],
+		];
 		foreach ($inputs as [$address, $baseId, $token]) {
 			try {
 				$this->connection(answers: $this->base())->export(address: $address, baseId: $baseId, token: $token);
@@ -265,6 +287,37 @@ final class NocoDbConnectionTest extends TestCase {
 
 		$this->assertSame([['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
 		$this->assertSame([['Id' => 1]], $document['tables'][1]['records'][0]['Wijk']);
+	}
+
+	public function testLinkPagesAreReadUntilTheLastAfterEveryRecordPageInTableOrder(): void {
+		$answers = $this->base();
+		$first   = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0';
+		$second  = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=1';
+		$answers[$first]  = [200, ['list' => [['Id' => 1]], 'pageInfo' => ['isLastPage' => false]]];
+		$answers[$second] = [200, ['list' => [['Id' => 2]], 'pageInfo' => ['isLastPage' => true]]];
+
+		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+		try {
+			$document = json_decode((string) file_get_contents($path), true);
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([['Id' => 1], ['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
+		$this->assertSame(
+			[
+				'/api/v2/meta/bases/pbase1',
+				'/api/v2/meta/bases/pbase1/tables',
+				'/api/v2/meta/tables/mwijk',
+				'/api/v2/tables/mwijk/records?limit=1000&offset=0',
+				'/api/v2/meta/tables/mmeld',
+				'/api/v2/tables/mmeld/records?limit=1000&offset=0',
+				'/api/v2/tables/mmeld/links/d3/records/1?limit=1000&offset=0',
+				$first,
+				$second,
+			],
+			$this->asked
+		);
 	}
 
 	public function testABaseThatCannotBeKeptIsRefused(): void {
