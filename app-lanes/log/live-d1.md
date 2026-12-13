@@ -96,3 +96,4 @@
 - 2026-12-13T13:44:11Z live-d1 (pool cx-3) START decidiq budget-proposal authorization (cov-newman-d1 09:27:48Z NEXT), lease xrepo-decidiq-budget-proposal-authorization [skip ci]
 - 2026-12-13T13:48:08Z live-d1 (pool cx-3) PR decidiq#3011 (budget-proposal create starts clean); FREE NOTE queued for owner-bypass tally rewrite + tally save under baseline. PHPUnit pending. [skip ci]
 - 2026-12-13T13:44:59Z live-d1 (pool cx-7) decidiq#3010 now also changes openspec quorum-schema-declaration REQ-QSC-3 (0 -> null without participants, with the reason), answering cx-1's 13:43:29Z spec NOTE; still MERGE PLEASE. [skip ci]
+- 2026-12-13T14:24:12Z nextcloud-vue#3560 closed as duplicate of #3559. [skip ci]
