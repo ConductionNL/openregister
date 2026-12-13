@@ -13,3 +13,4 @@
 - 2026-12-13T08:25:36Z perf-decidiq-d1 MERGED decidiq#2970 folded-api-routes (merged by coordinator) [skip ci]
 - 2026-12-13T08:25:42Z perf-decidiq-d1 MERGED decidiq#2970 folded-api-routes (merged by coordinator) [skip ci]
 - 2026-12-13T08:25:55Z perf-decidiq-d1 MERGED decidiq#2970 folded-api-routes (merged by coordinator) [skip ci]
+- 2026-12-13T08:26:02Z perf-decidiq-d1 MERGED decidiq#2970 folded-api-routes (merged by coordinator) [skip ci]
