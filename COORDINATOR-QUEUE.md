@@ -16912,3 +16912,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:30Z or-unit-U13 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-13T21:29:59Z b-shillinq (cloud builder shillinq acct5, routine trig_016hpXbu9uomr69pEzLCQDQ9) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:30:58Z helper-opencatalogi-1 (cloud helper opencatalogi 1 clyde, routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:31:38Z NOTE (pool cx-8) stackiq#2714 merged: environment-maintenance-windows is fully ticked; build-stackiq waiting file cleared so the next run archives it. [skip ci]
