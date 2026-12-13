@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
 class FileTextControllerProfileTest extends TestCase {
 

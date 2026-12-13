@@ -26,6 +26,12 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\FieldOrder
+ * @uses \OCA\OpenRegister\Db\MagicMapper\TableSearch
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  */
 final class MagicSearchHandlerSearchStepsTest extends TestCase {
 
