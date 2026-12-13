@@ -815,6 +815,7 @@ components:
       - ".*/lib/Service/Object/ConflictReport[.]php"
       - ".*/lib/Service/Object/ConflictReportInterface[.]php"
       - ".*/lib/Service/Object/ConflictRun[.]php"
+      - ".*/lib/Service/Object/ContentSearchGuards[.]php"
       - ".*/lib/Service/Object/ContentSearchHandler[.]php"
       - ".*/lib/Service/Object/ContentSearchWidening[.]php"
       - ".*/lib/Service/Object/CopyObject[.]php"
