@@ -16586,3 +16586,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:46:27Z MERGE PLEASE ConductionNL/keepiq#2205 (ovf-n1, pool cb-8; base main; l10n only; squash title 'l10n(hu): translate the client handover and rotation request strings (#2205) [skip ci]'): 240 hu values for #2165/#2186 strings, hu.js regenerated, test:l10n + check:l10n-js green. [skip ci]
 - 2026-12-13T19:47:08Z helper-filinq-1 HALTED (routine trig_017NRqdtNV5d6ZHj9TC9LfHU, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:47:14Z helper-planninq-1 HALTED (routine trig_01CuGvDbUWxF5N5xHM2zPk6Y, no WORKER=; nothing unpushed, no lease held by this session) [skip ci]
+- 2026-12-13T19:47:21Z helper-stackiq-1 HALTED (routine trig_011u3WgU5zVGbun799MTrPS9, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
