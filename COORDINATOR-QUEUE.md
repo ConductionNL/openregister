@@ -16414,3 +16414,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:44:00Z or-unit-U02 size-other: PR 15613 files lib/Controller/AuditTrailController.php lib/Db/MagicMapper/SqliteCatalogue.php php size >15 16.387% -> 16.377%, >30 0.904% -> 0.897% (pool cc-8) [skip ci]
 - 2026-12-13T18:45Z live-dossiq-1 HALTED [skip ci]
 - 2026-12-13T18:45:57Z build-keepiq (pool cc-7) MERGE PLEASE keepiq#2183 client-organisation-scope 1.4 People settings area + handover_staff_groups + HandoverStaffSection; CONTAINS keepiq#2178 (merge #2178 first, or this alone and close #2178 as included). Also fills the 2 share-request strings 35 locales lacked, so keepiq test:l10n is green again. Still red on keepiq main, untouched: KeepiqNotifierGoldenTest share_request_result camel, vitest code-quality-promotion.spec.js (2). [skip ci]
+- 2026-12-13T18:46:36Z widget-kit-7 HALTED [skip ci]
