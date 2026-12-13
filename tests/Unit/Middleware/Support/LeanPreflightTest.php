@@ -17,11 +17,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanPreflight;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\Support\LeanPreflight
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LeanPreflightTest extends TestCase {
 
@@ -138,4 +140,134 @@ class LeanPreflightTest extends TestCase {
 		$this->assertSame(['installed' => true, 'version' => '34.0.7.2', LeanPreflight::SYSTEM_FLAG => true], $config);
 		$this->assertSame([], LeanPreflight::readConfig(configDir: $dir));
 	}//end testReadConfigMergesExtraConfigFiles()
+
+	/**
+	 * A host is trusted only through a trusted_domains list; any other shape trusts nothing.
+	 *
+	 * @return void
+	 */
+	public function testTrustedHostNeedsADomainList(): void {
+		$this->assertTrue(LeanPreflight::trustedHost(config: ['trusted_domains' => ['Example.org']], host: 'example.ORG'));
+		$this->assertFalse(LeanPreflight::trustedHost(config: ['trusted_domains' => 'example.org'], host: 'example.org'));
+		$this->assertFalse(LeanPreflight::trustedHost(config: [], host: 'example.org'));
+	}//end testTrustedHostNeedsADomainList()
+
+	/**
+	 * A config file that defines no $CONFIG array adds nothing; the files beside it still count.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigIgnoresAFileWithoutAConfigArray(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = 'not an array';\n");
+		file_put_contents($dir . 'extra.config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+
+		try {
+			$config = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true], $config);
+	}//end testReadConfigIgnoresAFileWithoutAConfigArray()
+
+	/**
+	 * Drop the glob override a test set.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * A failing glob still reads config.php; only the extra *.config.php files are skipped.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigSurvivesAFailingGlob(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+		file_put_contents($dir . 'extra.config.php', "<?php\n\$CONFIG = ['version' => '34.0.7.2'];\n");
+
+		try {
+			FunctionShadow::override('glob', static fn (): bool => false);
+			$config = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			FunctionShadow::reset();
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true], $config);
+	}//end testReadConfigSurvivesAFailingGlob()
+	/**
+	 * A config file that needs Nextcloud loaded (the official image's apps.config.php reads OC::$SERVERROOT)
+	 * is not fatal: the config is marked unreadable and the read takes the normal boot.
+	 *
+	 * @return void
+	 */
+	public function testConfigThatNeedsNextcloudTakesTheNormalBoot(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		$config = self::config();
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = " . var_export($config, true) . ";\n");
+		file_put_contents($dir . 'apps.config.php', "<?php\n\$CONFIG = ['apps_paths' => [['path' => \\OCA\\NoSuchApp\\Root::\$PATH . '/apps']]];\n");
+
+		try {
+			$read = LeanPreflight::readConfig(configDir: $dir);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame('apps.config.php', $read[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+		$this->assertTrue($read['installed'] ?? false);
+		$this->assertSame(
+			'config needs Nextcloud loaded',
+			LeanPreflight::reason(request: ['config' => $read, 'ocVersion' => self::VERSION, 'host' => 'registers.example.nl', 'baseSource' => self::BASE])
+		);
+	}//end testConfigThatNeedsNextcloudTakesTheNormalBoot()
+
+	/**
+	 * A file the plain read fails on gets the caller's second reading; when that gives nothing it stays unreadable.
+	 *
+	 * @return void
+	 */
+	public function testReadConfigGivesAFailingFileASecondChance(): void {
+		$dir = sys_get_temp_dir() . '/or-lean-boot-' . bin2hex(random_bytes(4)) . '/';
+		mkdir($dir);
+		file_put_contents($dir . 'config.php', "<?php\n\$CONFIG = ['installed' => true];\n");
+		file_put_contents($dir . 'apps.config.php', "<?php\n\$CONFIG = ['x' => \\OCA\\NoSuchApp\\Root::\$PATH];\n");
+		$seen = [];
+
+		try {
+			$read = LeanPreflight::readConfig(
+				configDir: $dir,
+				unreadable: static function (string $file, array $config) use (&$seen): ?array {
+					$seen[] = [basename($file), $config];
+					return ['apps_paths' => []];
+				}
+			);
+			$refused = LeanPreflight::readConfig(configDir: $dir, unreadable: static fn (): ?array => null);
+			$thrown  = LeanPreflight::readConfig(
+				configDir: $dir,
+				unreadable: static function (): ?array {
+					throw new \RuntimeException('no');
+				}
+			);
+		} finally {
+			array_map('unlink', (array)glob($dir . '*.php'));
+			rmdir($dir);
+		}
+
+		$this->assertSame(['installed' => true, 'apps_paths' => []], $read);
+		$this->assertSame([['apps.config.php', ['installed' => true]]], $seen);
+		$this->assertSame('apps.config.php', $refused[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+		$this->assertSame('apps.config.php', $thrown[LeanPreflight::CONFIG_UNREADABLE] ?? null);
+	}//end testReadConfigGivesAFailingFileASecondChance()
 }//end class

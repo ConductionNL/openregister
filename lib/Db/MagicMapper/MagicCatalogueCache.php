@@ -296,7 +296,7 @@ final class MagicCatalogueCache {
 	 * @return string|null The generation, or null when caching is off.
 	 */
 	private function generation(): ?string {
-		if ($this->isEnabled() === false || self::$unusable === true) {
+		if ($this->isUsable() === false) {
 			return null;
 		}
 
@@ -304,9 +304,33 @@ final class MagicCatalogueCache {
 			return self::$generation;
 		}
 
+		$generation = $this->readOrCreateGeneration();
+		if ($generation === null) {
+			return null;
+		}
+
+		self::$generation = $generation;
+		return $generation;
+	}//end generation()
+
+	/**
+	 * Whether caching is on and the shared cache has not been found unusable.
+	 *
+	 * @return bool True when the cache may be asked.
+	 */
+	private function isUsable(): bool {
+		return $this->isEnabled() === true && self::$unusable !== true;
+	}//end isUsable()
+
+	/**
+	 * Reads the shared generation, storing a first one when none is there yet.
+	 *
+	 * @return string|null The generation, or null when the shared cache has none to give.
+	 */
+	private function readOrCreateGeneration(): ?string {
 		try {
 			$generation = $this->shared?->get(self::GENERATION_KEY);
-			if (is_string($generation) === false || $generation === '') {
+			if (self::isGeneration(value: $generation) === false) {
 				$this->storeFirstGeneration();
 				$generation = $this->shared?->get(self::GENERATION_KEY);
 			}
@@ -314,13 +338,23 @@ final class MagicCatalogueCache {
 			return null;
 		}
 
-		if (is_string($generation) === false || $generation === '') {
+		if (self::isGeneration(value: $generation) === false) {
 			return null;
 		}
 
-		self::$generation = $generation;
 		return $generation;
-	}//end generation()
+	}//end readOrCreateGeneration()
+
+	/**
+	 * Whether a cached value is a usable generation (a non-empty string).
+	 *
+	 * @param mixed $value The cached value.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private static function isGeneration(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isGeneration()
 
 	/**
 	 * Store a generation where none is stored yet.

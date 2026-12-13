@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
@@ -52,6 +53,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
@@ -218,10 +220,12 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 		$migrator = new PersonalStateMigrator(
-			reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
-			references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
+			stores: new PersonalStateStores(
+				reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
+				references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
+				follows: $this->createMock(ObjectFollowsInterface::class)
+			),
 			views: $this->views,
-			follows: $this->createMock(ObjectFollowsInterface::class),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);

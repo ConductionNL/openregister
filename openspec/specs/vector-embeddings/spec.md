@@ -6,7 +6,6 @@ status: in-progress
 
 ## Purpose
 
-@e2e exclude backend vector/KNN search service — covered by PHPUnit
 Embeddings for objects and file chunks, and the queries over them: semantic search by vector similarity and hybrid search that fuses it with keyword results.
 
 **OpenSpec changes**
@@ -27,6 +26,7 @@ Each result entry MUST carry `vector_id`, `entity_type`, `entity_id`, `similarit
 `VectorSearchHandler::hybridSearch` MUST normalise the supplied `keyword` / `vector` weights to sum to 1 (when their sum is `> 0`), run the vector leg via `semanticSearch` with `limit * 2` candidates ONLY when `vectorWeight > 0`, fuse the vector and keyword result sets via Reciprocal Rank Fusion (`reciprocalRankFusion()`), and return the top `$limit` fused results. A failure in the vector leg MUST be logged and tolerated (the keyword leg still contributes) — it MUST NOT abort hybrid search. The response MUST include `results`, `total` (the count of the fused result list, not of the response object's own keys), `search_time_ms`, a `source_breakdown` of `vector_only` / `keyword_only` / `both` counts, and the normalised `weights`.
 
 #### Scenario: PostgreSQL KNN search ranks by pgvector cosine distance and is index-backed
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the platform is PostgreSQL, the `pgvector` extension is installed, and `openregister_vectors` holds 5,000 rows with `openregister_vec_ann` sidecar rows populated at the currently-configured dimension
 - **WHEN** `VectorEmbeddings::semanticSearch('find me', 10)` runs
 - **THEN** the query MUST first be embedded via `generateEmbedding('find me')`
@@ -34,6 +34,7 @@ Each result entry MUST carry `vector_id`, `entity_type`, `entity_id`, `similarit
 - **AND** the result MUST be the 10 nearest entries, each carrying `vector_id`, `entity_type`, `entity_id`, `similarity`, `chunk_text`, `model`, and `dimensions`
 
 #### Scenario: Fallback PHP-cosine search ranks by similarity, not recency, and caps at limit
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the platform is MariaDB (no pgvector fast path exists) and `openregister_vectors` holds 50 candidate rows for the filter
 - **WHEN** `VectorEmbeddings::semanticSearch('find me', 10)` runs
 - **THEN** candidate rows MUST be fetched ordered by `id ASC` (not `created_at DESC`)
@@ -41,18 +42,21 @@ Each result entry MUST carry `vector_id`, `entity_type`, `entity_id`, `similarit
 - **AND** the result MUST be the 10 highest-similarity entries sorted descending, each carrying `vector_id`, `entity_type`, `entity_id`, `similarity`, `chunk_text`, `model`, and `dimensions`
 
 #### Scenario: Unparseable stored embedding is skipped, not fatal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** one of the fetched vector rows on the PHP-fallback path deserialises to a non-array value
 - **WHEN** the fallback semantic-search loop processes it
 - **THEN** that row MUST be skipped with a warning log
 - **AND** the remaining rows MUST still be scored and returned
 
 #### Scenario: No candidates returns empty result on either path
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `openregister_vectors` has no rows matching `$filters` (neither `embedding_vector`-populated nor BLOB-only)
 - **WHEN** `VectorSearchHandler::semanticSearch(...)` runs
 - **THEN** the call MUST return `[]`
 - **AND** no cosine-similarity computation or KNN query MUST be attempted
 
 #### Scenario: Hybrid search fuses real keyword results, not a hard-coded empty array
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `$keywordResults` is a non-empty, already-ranked array (e.g. from `ChunkMapper::searchByKeyword()`) and `weights = ['keyword' => 0.5, 'vector' => 0.5]`
 - **WHEN** `VectorSearchHandler::hybridSearch(queryEmbedding, $keywordResults, ...)` runs
 - **THEN** both the vector and keyword result sets MUST be fused via Reciprocal Rank Fusion
@@ -60,6 +64,7 @@ Each result entry MUST carry `vector_id`, `entity_type`, `entity_id`, `similarit
 - **AND** `total` MUST equal `count($finalResults)` — the fused result list length, not the response object's own key count
 
 #### Scenario: Hybrid search tolerates a failing vector leg
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `weights = ['keyword' => 0.5, 'vector' => 0.5]` and the vector `semanticSearch` call throws
 - **WHEN** `VectorSearchHandler::hybridSearch(...)` runs
 - **THEN** the failure MUST be logged and swallowed (no exception propagates)
@@ -67,6 +72,7 @@ Each result entry MUST carry `vector_id`, `entity_type`, `entity_id`, `similarit
 - **AND** the response MUST include `results`, `total`, `search_time_ms`, `source_breakdown`, and the normalised `weights`
 
 #### Scenario: Hybrid weights are normalised to sum to one
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `weights = ['keyword' => 3, 'vector' => 1]`
 - **WHEN** `hybridSearch(...)` normalises them
 - **THEN** the effective weights MUST be `['keyword' => 0.75, 'vector' => 0.25]`
@@ -85,6 +91,7 @@ Batch generation (`generateBatchEmbeddings(array $texts)`) MUST iterate texts se
 The admin-facing test affordance (`testEmbedding(string $provider, array $config, string $testText = 'Test.')`) MUST validate the supplied config (`provider` and `model` required; `api_key` required for `openai` and `fireworks`), generate one embedding, and return `['success' => bool, 'message' => string, 'data' => ['provider', 'model', 'vectorLength', 'sampleValues' => first 5 floats, 'testText']]`. On failure the response MUST be `['success' => false, 'error' => string, 'message' => "Failed to generate embedding: ..."]` — the call MUST NOT throw.
 
 #### Scenario: Default provider resolved from settings on simple generate call
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `SettingsService::getLLMSettingsOnly()` returns `embeddingProvider: "openai"` and `openaiConfig: {model: "text-embedding-3-small", apiKey: "sk-..."}`
 - **WHEN** `VectorizationService::generateEmbedding('hello')` is invoked with no provider override
 - **THEN** `EmbeddingGeneratorHandler::createOpenAIGenerator('text-embedding-3-small', ...)` MUST be invoked
@@ -92,6 +99,7 @@ The admin-facing test affordance (`testEmbedding(string $provider, array $config
 - **AND** the response MUST be `['embedding' => array<float>, 'model' => 'text-embedding-3-small', 'dimensions' => 1536]`
 
 #### Scenario: Unsupported provider throws on getGenerator
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a caller invokes `generateEmbedding('hello', 'cohere')`
 - **WHEN** `EmbeddingGeneratorHandler::getGenerator(['provider' => 'cohere', ...])` runs
 - **THEN** an `Exception` with message `Unsupported embedding provider: cohere` MUST be thrown
@@ -104,6 +112,7 @@ The admin-facing test affordance (`testEmbedding(string $provider, array $config
 - **AND** the wrapping `testEmbedding()` MUST catch it and return `['success' => false, 'error' => 'API key is required for openai', 'message' => 'Failed to generate embedding: ...']`
 
 #### Scenario: Batch generation tolerates per-text failure
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** three texts `['ok-1', 'ok-2', 'ok-3']` are passed to `generateBatchEmbeddings`
 - **AND** the second call to `EmbeddingGeneratorInterface::embedText` throws an HTTP-500 error
 - **WHEN** the batch loop completes
@@ -112,6 +121,7 @@ The admin-facing test affordance (`testEmbedding(string $provider, array $config
 - **AND** indices 0 and 2 MUST be successful `['embedding' => array<float>, 'model' => string, 'dimensions' => int]` entries
 
 #### Scenario: Fireworks adapter posts directly without LLPhant client wrapping
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the configured provider is `fireworks` with `model: "thenlper/gte-base"` and `base_url: "https://api.fireworks.ai/inference/v1"`
 - **WHEN** `EmbeddingGeneratorHandler::createFireworksGenerator(...)` is invoked
 - **THEN** an anonymous class implementing `EmbeddingGeneratorInterface` MUST be returned
@@ -133,18 +143,21 @@ The aggregate response MUST be `['success' => true, 'message' => "Batch vectoriz
 `VectorizationStrategyInterface` MUST define the four-method contract: `fetchEntities(array $options): array`, `extractVectorizationItems(mixed $entity): array`, `prepareVectorMetadata(mixed $entity, array $item): array`, `getEntityIdentifier(mixed $entity): string|int`. The metadata return MUST carry `entity_type`, `entity_id`, optional `chunk_index` (default 0), optional `total_chunks` (default 1), optional `chunk_text`, optional `additional_metadata`.
 
 #### Scenario: Unregistered entity type throws on vectorizeBatch
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** no strategy has been registered for `'image'`
 - **WHEN** `VectorizationService::vectorizeBatch('image', [])` is invoked
 - **THEN** an `Exception` with message `No vectorization strategy registered for entity type: image` MUST be thrown
 - **AND** the exception MUST be re-thrown after error logging — the orchestrator MUST NOT return a normal result
 
 #### Scenario: Empty fetch returns success with zero counts
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a registered strategy whose `fetchEntities([])` returns `[]`
 - **WHEN** `vectorizeBatch('object', [])` is invoked
 - **THEN** the response MUST be `['success' => true, 'message' => 'No entities found to vectorize', 'entity_type' => 'object', 'total_entities' => 0, 'total_items' => 0, 'vectorized' => 0, 'failed' => 0]`
 - **AND** no calls to `strategy->extractVectorizationItems` MUST be made
 
 #### Scenario: Per-entity failure does not abort the batch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** three entities are returned by `fetchEntities`
 - **AND** `vectorizeEntity` for the second entity throws (strategy `extractVectorizationItems` raises)
 - **WHEN** the orchestrator loop completes
@@ -153,6 +166,7 @@ The aggregate response MUST be `['success' => true, 'message' => "Batch vectoriz
 - **AND** entities 1 and 3 MUST have contributed normally to `vectorized` / `failed` / `total_items`
 
 #### Scenario: Parallel mode batches via generateBatchEmbeddings; serial mode loops generateEmbedding
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an entity that yields 10 items, with `options = ['mode' => 'parallel', 'batch_size' => 4]`
 - **WHEN** `vectorizeEntity()` processes the items
 - **THEN** `VectorEmbeddings::generateBatchEmbeddings()` MUST be invoked exactly three times (chunks of 4, 4, 2)
@@ -160,6 +174,7 @@ The aggregate response MUST be `['success' => true, 'message' => "Batch vectoriz
 - **AND** with `options = ['mode' => 'serial']` the inverse MUST hold (10 calls to `generateEmbedding`, 0 to `generateBatchEmbeddings`)
 
 #### Scenario: Per-item null embedding records error and increments failed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** parallel mode returns an embedding result where index 2 has `embedding => null`
 - **WHEN** the orchestrator inspects the result
 - **THEN** `failed` MUST be incremented for that item
@@ -193,6 +208,7 @@ Register / schema / UUID / URI MUST be folded from multiple possible locations i
 `getEntityIdentifier($entity)` MUST return `objectData['id']` when set, else the string `'unknown'`.
 
 #### Scenario: Single item produced per object regardless of size
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an `ObjectEntity` whose `jsonSerialize()` returns a 50 KB object
 - **WHEN** `extractVectorizationItems($entity)` is invoked
 - **THEN** the result MUST be an array of length exactly 1
@@ -200,18 +216,21 @@ Register / schema / UUID / URI MUST be folded from multiple possible locations i
 - **AND** the JSON MUST include all top-level keys present in the source object
 
 #### Scenario: Title fallback chain reaches `extractFirstStringField` when standard keys missing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object `{label: "Resident #42", description: "Some long text", other: 12345}`
 - **WHEN** `prepareVectorMetadata` extracts the title
 - **THEN** the title MUST be `"Resident #42"` (matched via `extractFirstStringField` because `title`, `name`, `_name`, and `summary` are all missing, and `label` is the first eligible non-skip key)
 - **AND** the title MUST NOT be `12345` (integer is rejected) and MUST NOT be `"Some long text"` (description is in the skip set)
 
 #### Scenario: Register/schema folded from multiple legacy locations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** an object whose top-level lacks `register`/`schema` but has `@self: {register: "9", schema: "12", id: "abc-uuid"}`
 - **WHEN** `prepareVectorMetadata` runs
 - **THEN** the returned `additional_metadata` MUST have `register: "9"`, `register_id: "9"`, `schema: "12"`, `schema_id: "12"`, `uuid: "abc-uuid"`
 - **AND** the same values MUST be present even if the object instead used `_register: "9"`, `_schema: "12"`, `_uuid: "abc-uuid"`
 
 #### Scenario: Missing id falls back to entity_id 'unknown'
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an object whose `jsonSerialize()` returns no `id` key
 - **WHEN** `getEntityIdentifier($entity)` is invoked
 - **THEN** the result MUST be the string `'unknown'`
@@ -219,6 +238,7 @@ Register / schema / UUID / URI MUST be folded from multiple possible locations i
 - **AND** the metadata `object_title` MUST be `"Object #unknown"`
 
 #### Scenario: chunk_text is truncated to 500 chars
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a serialised object JSON of length 12 000 chars
 - **WHEN** `prepareVectorMetadata` populates `chunk_text`
 - **THEN** the resulting `chunk_text` MUST be exactly the first 500 chars of `$item['text']`
@@ -230,6 +250,7 @@ timeout. A slow or hung provider SHALL fail the affected chunk within the timeou
 and SHALL NOT block the rest of the batch or the cron run indefinitely.
 
 #### Scenario: Hung provider does not stall the batch
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the embedding provider does not respond
 - **THEN** the request fails within the configured timeout
@@ -242,6 +263,7 @@ request where the provider supports array input, rather than one HTTP request pe
 text.
 
 #### Scenario: N texts embed in one request
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a batch of N texts is embedded and the provider supports array input
 - **THEN** a single embeddings request is issued for the batch
@@ -253,6 +275,7 @@ embedded. A batch parameter of `0` SHALL mean a sane default page size, not an
 uncapped full-table load.
 
 #### Scenario: Re-running on unchanged corpus does no work
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** vectorization runs again over an unchanged corpus
 - **THEN** no embedding requests are made
@@ -265,6 +288,7 @@ enqueue the work and return promptly with a status handle, not process the batch
 synchronously in the request.
 
 #### Scenario: Batch endpoint returns promptly
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **WHEN** a client triggers batch vectorization
 - **THEN** the endpoint enqueues a job and returns without waiting for all
@@ -279,12 +303,14 @@ synchronously in the request.
 Any failure MUST be re-wrapped as `Vector storage failed: {message}` before being thrown.
 
 #### Scenario: Storage takes the database path without backend resolution
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** any LLM settings, including a legacy `llmSettings.vectorConfig.backend` value of `'solr'`
 - **WHEN** `VectorEmbeddings::storeVector(...)` runs
 - **THEN** `VectorStorageHandler::storeVectorInDatabase(...)` MUST be the path taken
 - **AND** no external search backend MUST be contacted
 
 #### Scenario: Database insert serialises embedding as a PHP BLOB
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** an embedding `[0.1, 0.2, 0.3]` for object `'abc-uuid'` with model `text-embedding-3-small`
 - **WHEN** `storeVectorInDatabase(...)` runs
 - **THEN** the inserted row's `embedding` column MUST contain `serialize([0.1, 0.2, 0.3])` bound as `PDO::PARAM_LOB`
@@ -292,6 +318,7 @@ Any failure MUST be re-wrapped as `Vector storage failed: {message}` before bein
 - **AND** the function MUST return the autoincrement `id` of the new row
 
 #### Scenario: Database failure is re-wrapped
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the insert into `openregister_vectors` throws `connection lost`
 - **WHEN** `storeVectorInDatabase(...)` runs
 - **THEN** an `Exception` with message `Vector storage failed: connection lost` MUST be thrown
@@ -318,35 +345,41 @@ The user-facing `message` MUST be one of three strings depending on state: `Mult
 The LLM settings page MUST reach these operations over admin-only HTTP routes on `Settings\LlmSettingsController`: `GET /api/vectors/stats` (vector statistics), `GET /api/vectors/check-model-mismatch` (model rotation check) and `DELETE /api/vectors/clear-all` (clear all embeddings), next to `POST /api/vectors/test-embedding` (provider test). These are the only `/api/vectors/*` routes; they are kept when the Solr search surface is removed.
 
 #### Scenario: Database stats return total + by-type + by-model breakdown
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `openregister_vectors` contains 100 rows: 70 with `entity_type='object'`, 30 with `entity_type='file'`, split across models `text-embedding-3-small` (60) and `nomic-embed-text` (40)
 - **WHEN** `VectorizationService::getVectorStats()` is invoked
 - **THEN** the response MUST be `['total_vectors' => 100, 'by_type' => ['object' => 70, 'file' => 30], 'by_model' => ['text-embedding-3-small' => 60, 'nomic-embed-text' => 40], 'object_vectors' => 70, 'file_vectors' => 30]`
 - **AND** no `'source'` key MUST be present
 
 #### Scenario: Model mismatch flagged when stored vectors use a different model than current settings
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** current `openaiConfig.model` is `text-embedding-3-large` and the vectors table holds 50 rows with `embedding_model = text-embedding-ada-002`
 - **WHEN** `checkEmbeddingModelMismatch()` is invoked
 - **THEN** the response MUST be `['has_vectors' => true, 'mismatch' => true, 'current_model' => 'text-embedding-3-large', 'existing_models' => ['text-embedding-ada-002'], 'total_vectors' => 50, 'null_model_count' => 0, 'mismatched_models' => ['text-embedding-ada-002'], 'message' => 'Multiple embedding models detected. Consider re-embedding all vectors with a single model.']`
 
 #### Scenario: NULL embedding_model counted separately and surfaces re-embed need
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the vectors table holds 30 rows with `embedding_model = text-embedding-3-large` (matching current settings) and 5 rows with `embedding_model IS NULL`
 - **WHEN** `checkEmbeddingModelMismatch()` is invoked
 - **THEN** the response MUST include `mismatch: true` and `null_model_count: 5` and `mismatched_models: []`
 - **AND** the message MUST be `5 vectors have no model information.`
 
 #### Scenario: clearAllEmbeddings on empty table is a no-op
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `openregister_vectors` is empty
 - **WHEN** `clearAllEmbeddings()` is invoked
 - **THEN** the response MUST be `['success' => true, 'deleted' => 0, 'message' => 'No vectors to delete']`
 - **AND** no `DELETE` statement MUST be issued
 
 #### Scenario: clearAllEmbeddings deletes all rows and returns count
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the table holds 123 rows
 - **WHEN** `clearAllEmbeddings()` is invoked
 - **THEN** the table MUST be emptied via `DELETE FROM openregister_vectors`
 - **AND** the response MUST be `['success' => true, 'deleted' => 123, 'message' => 'Deleted 123 vectors successfully']`
 
 #### Scenario: LLM settings page loads vector statistics over HTTP
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an admin opens the LLM settings page
 - **WHEN** the page requests `GET /api/vectors/stats`
 - **THEN** the response MUST be HTTP 200 with the `getVectorStats()` shape (`total_vectors`, `by_type`, `by_model`, `object_vectors`, `file_vectors`)
@@ -371,18 +404,21 @@ optional parameter at the end):
 - `embedTexts(array $texts): array`
 
 #### Scenario: hermiq retrieves passages for an agent
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an agent user who can read the register `beleid` and two of three files in a knowledge folder
 - **WHEN** hermiq calls `searchSemantic("parkeervergunning", 10, [<beleid view>])` as that user
 - **THEN** the rows come from `beleid` objects and the two readable files only, ranked by similarity
 
 #### Scenario: the file search route no longer leaks other users' files
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a file of another user that was vectorised
 - **WHEN** a user calls `POST /api/search/files/semantic` with a query that matches it
 - **THEN** that file is not in the results
 
 #### Scenario: no embedding provider
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance without an embedding provider
 - **WHEN** hermiq calls `isAvailable()`
@@ -393,6 +429,7 @@ optional parameter at the end):
 `searchSemantic()` and `searchHybrid()` SHALL take an optional `fileIds` list. With a non-empty list the facade SHALL return only file passages of those files, narrowed in the vector store's own query and again on the rows it returns, and in hybrid search on the keyword arm before fusion. An empty list SHALL mean no file scope. The read filter SHALL still apply to every row.
 
 #### Scenario: hermiq searches an agent's knowledge base
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** files 10 and 30 are vectorised and the caller can read both
 - **WHEN** hermiq calls `searchHybrid("plan", 10, [], [10])`
