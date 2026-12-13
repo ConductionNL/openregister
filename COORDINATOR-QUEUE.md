@@ -16874,3 +16874,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:15:25Z helper-pipelinq-3 (cloud helper pipelinq 3 clyde, routine trig_011AU5PR74W1fjnZKuTcYDsv) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:15:58Z helper-pipelinq-2 (cloud helper pipelinq 2 clyde, routine trig_01TKtS2bJVjHANT4Ng1rVVSS) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
+- 2026-12-13T21:17:22Z or-unit-unit-lane-u03-complexity complexity: PR 15695 files lib/Files/Service/FileSidebarService.php php complexity>5 5.046% -> 5.036% (cx-3; MagicMetadataColumnHealer and GeneratedIdentifierDeclaration released untouched) [skip ci]
