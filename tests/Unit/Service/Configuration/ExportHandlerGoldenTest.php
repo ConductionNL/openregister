@@ -62,6 +62,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
+ * @uses \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ExportHandlerGoldenTest extends TestCase {
 
