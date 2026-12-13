@@ -26,7 +26,6 @@ This spec is an extension of existing infrastructure, not a greenfield build:
 All notification delivery to Nextcloud users MUST go through Nextcloud's native `OCP\Notification\IManager` interface. The object-lifecycle subjects declared by `x-openregister-notifications` — at minimum `object_created`, `object_updated`, and an assignment/transition subject (`object_transitioned`) — MUST be rendered by a registered `INotifier`. In OpenRegister this rendering lives in `AnnotationNotifier` (registered via `registerNotifierService`), which owns those subjects plus anything carrying a pre-rendered `_text` parameter; `Notifier` (registered via `appinfo/info.xml`) continues to own `configuration_update_available`. The two notifiers are mutually exclusive by subject so Nextcloud's sequential `Manager::prepare()` never double-renders. Each object subject MUST be internationalised in Dutch (nl) and English (en) via `IFactory::get('openregister', <languageCode>)` and MUST carry a primary action link to the object detail view. Push delivery is achieved by `notify_push` auto-intercepting the same `IManager` notification — the `push` channel is declared, not coded.
 
 #### Scenario: Deliver object creation notification via INotificationManager
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - GIVEN a notification rule targeting channel `in-app` for schema `meldingen` on event `object.created`
 - AND user `behandelaar-1` is a member of the recipient group `kcc-team`
 - WHEN a new melding object is created with title `Overlast Binnenstad`
@@ -39,7 +38,6 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - AND clicking the notification MUST navigate to `/apps/openregister/#/registers/{registerId}/schemas/{schemaId}/objects/{objectUuid}`
 
 #### Scenario: Dismiss notifications when object is deleted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
 - WHEN `melding-5` is deleted
 - THEN the system MUST call `IManager::markProcessed()` for all notifications with object type `register_object` and id matching `melding-5`
@@ -54,7 +52,6 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - AND the notification icon MUST be set via `IURLGenerator::imagePath('openregister', ...)`
 
 #### Scenario: AnnotationNotifier renders object_updated with en i18n
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_updated` and `languageCode` = `en`
 - WHEN `prepare()` is called
 - THEN the parsed subject MUST read the English object-updated string with the title and register name substituted
@@ -116,26 +113,25 @@ Administrators MUST be able to define notification rules that specify which even
 Notifications MUST be deliverable via Nextcloud in-app notifications, push notifications (via notify_push), email (via n8n workflow), and outbound webhooks. Each channel MUST be independently configurable per rule. Outbound webhook delivery MUST enforce an SSRF guard that rejects loopback, RFC-1918, link-local, and equivalent IPv6 private targets by default, UNLESS the target `Webhook` entity has its per-hook `allowPrivateTargets` flag set to `true` by an admin, in which case the IP-range checks MUST be bypassed for that hook at delivery AND redirect time while the http/https scheme restriction remains enforced.
 
 #### Scenario: Deliver in-app notification
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** a notification rule with channel `in-app` and recipient user `behandelaar-1` fires
 - **THEN** a Nextcloud notification MUST appear in the user's notification panel via `INotificationManager::notify()`
 - **AND** clicking the notification MUST navigate to the object detail view
 
 #### Scenario: Deliver push notification via notify_push
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude an outbound push to devices via notify_push with no screen of its own
 - **WHEN** a notification rule with channel `push` and recipient user `medewerker-1` fires and the `notify_push` app is installed
 - **THEN** the system MUST create an `INotification` via `INotificationManager` (which notify_push automatically intercepts)
 - **AND** the push notification MUST be delivered to the user's connected devices within 5 seconds
 - **AND** if notify_push is not installed, the notification MUST still be delivered as a standard in-app notification
 
 #### Scenario: Deliver email notification via n8n workflow
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude an outbound delivery (n8n e-mail workflow) with no screen of its own; asserted by PHPUnit
 - **WHEN** a notification rule with channel `email` and recipient `user@example.nl` fires and an n8n workflow `notification-email-sender` is configured
 - **THEN** the system MUST trigger the n8n workflow via webhook with payload containing `to`, `subject`, `body` (HTML), and `objectUrl` (deep link)
 - **AND** the email MUST include a link back to the object in the OpenRegister UI
 
 #### Scenario: Deliver webhook notification
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude an outbound delivery (signed webhook POST) with no screen of its own; asserted by PHPUnit
 - **WHEN** a notification rule with channel `webhook` and URL `https://external-system.example.test/hooks/intake` fires
 - **THEN** the system MUST delegate to the existing `WebhookService::deliverWebhook()` with a payload containing `event`, `object`, `changed`, `timestamp`, and `register`/`schema` identifiers
 - **AND** the webhook MUST include an `X-Webhook-Signature` HMAC-SHA256 header if a secret is configured
@@ -146,7 +142,7 @@ Notifications MUST be deliverable via Nextcloud in-app notifications, push notif
 - **THEN** the delivery MUST be rejected by the SSRF guard and logged as a delivery failure
 
 #### Scenario: Channel-specific failure isolation
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a background event (webhook 503 retried while other channels still deliver) with no screen of its own; asserted by PHPUnit
 - **WHEN** a notification rule with channels `["in-app", "email", "webhook"]` fires and the webhook endpoint returns HTTP 503
 - **THEN** the in-app notification MUST still be delivered successfully
 - **AND** the email MUST still be delivered successfully
@@ -156,7 +152,7 @@ Notifications MUST be deliverable via Nextcloud in-app notifications, push notif
 Templates MUST support referencing object properties, user properties, event metadata, register/schema metadata, and computed values using Twig template syntax, consistent with the existing `MappingService` Twig integration.
 
 #### Scenario: Render template with object and user properties
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a PHP service call (Twig template rendering) with no screen of its own; asserted by PHPUnit
 - GIVEN a template: `Zaak "{{object.title}}" is gewijzigd door {{user.displayName}}. Nieuwe status: {{object.status}}.`
 - AND the object has title `Melding overlast` and status `In behandeling`
 - AND the triggering user has displayName `Jan de Vries`
@@ -164,14 +160,14 @@ Templates MUST support referencing object properties, user properties, event met
 - THEN the output MUST be: `Zaak "Melding overlast" is gewijzigd door Jan de Vries. Nieuwe status: In behandeling.`
 
 #### Scenario: Template with register and schema context
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (Twig template rendering) with no screen of its own; asserted by PHPUnit
 - GIVEN a template: `Nieuw object in register "{{register.name}}", schema "{{schema.name}}": {{object.title}}`
 - AND the register name is `Zaakregistratie` and schema name is `Meldingen`
 - WHEN the template is rendered
 - THEN the output MUST be: `Nieuw object in register "Zaakregistratie", schema "Meldingen": Melding overlast`
 
 #### Scenario: Template with missing property falls back gracefully
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (template placeholder fallback and debug log) with no screen of its own; asserted by PHPUnit
 - GIVEN a template referencing `{{object.nonExistentField}}`
 - WHEN the template is rendered
 - THEN the placeholder MUST be replaced with an empty string
@@ -179,14 +175,14 @@ Templates MUST support referencing object properties, user properties, event met
 - AND a debug-level log entry MUST record the missing variable
 
 #### Scenario: Template with conditional blocks
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (Twig template rendering) with no screen of its own; asserted by PHPUnit
 - GIVEN a template: `{% if object.priority == "hoog" %}URGENT: {% endif %}{{object.title}} gewijzigd`
 - AND the object has `priority` = `hoog`
 - WHEN the template is rendered
 - THEN the output MUST be: `URGENT: Melding overlast gewijzigd`
 
 #### Scenario: Template with date formatting
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (Twig template rendering) with no screen of its own; asserted by PHPUnit
 - GIVEN a template: `Aangemaakt op {{object.created|date("d-m-Y H:i")}}`
 - AND the object has `created` = `2026-03-19T14:30:00+01:00`
 - WHEN the template is rendered
@@ -250,7 +246,7 @@ High-frequency events MUST NOT overwhelm recipients with individual notification
 Failed notification deliveries MUST be retried with configurable backoff strategies. Permanently failed notifications MUST be moved to a dead-letter queue for admin inspection. Retried webhook deliveries MUST apply the same SSRF policy as the initial attempt, including the target hook's `allowPrivateTargets` flag, so a retry of an opted-in hook MUST reach a private target and a retry of a default hook MUST remain blocked.
 
 #### Scenario: Webhook delivery failure and exponential retry
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a background job (webhook retry backoff over minutes) with no screen of its own; asserted by PHPUnit
 - **WHEN** a webhook notification to `https://external.example.test/hooks` fails with HTTP 503 and the retry mechanism activates
 - **THEN** the system MUST retry using the webhook's configured `retryPolicy` (exponential, linear, or fixed)
 - **AND** for exponential policy: retry after 2 minutes, then 4 minutes, then 8 minutes
@@ -262,7 +258,7 @@ Failed notification deliveries MUST be retried with configurable backoff strateg
 - **THEN** the retry MUST apply the same flag and the SSRF guard MUST allow the request to proceed
 
 #### Scenario: Dead-letter queue for permanently failed notifications
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (retry exhaustion over about an hour); no screen exists yet for a dead-letter retry/dismiss list
 - **WHEN** a webhook notification has exhausted all retries (e.g., 5 attempts over 62 minutes) and the final retry fails
 - **THEN** the notification MUST be moved to a dead-letter queue
 - **AND** the admin MUST be able to view failed notifications with event data, target URL, failure count, last error message, and last attempt timestamp
@@ -308,7 +304,7 @@ Users MUST be able to turn specific schema-declared notifications on or off (and
 - AND in-app notifications MUST still be stored (but not pushed) during quiet hours
 
 #### Scenario: Admin overrides user preferences for critical notifications
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (critical overrides channel opt-out); no screen exists yet for a critical marker in the notification panel
 - GIVEN a notification rule marked as `critical` = `true`
 - AND user `jan` has opted out of email notifications
 - WHEN the critical rule triggers
@@ -442,7 +438,7 @@ All notifications MUST be logged with delivery status, timestamp, recipient, cha
 - AND webhook logs (`WebhookLog`) MUST follow the same retention policy
 
 #### Scenario: Export notification history for compliance
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude no screen exists yet for exporting notification history as CSV
 - GIVEN 1000 notifications exist for register `zaken` in the last quarter
 - WHEN the admin exports notification history as CSV
 - THEN the export MUST include: timestamp, event type, object UUID, recipient, channel, delivery status, rule name
@@ -451,14 +447,12 @@ All notifications MUST be logged with delivery status, timestamp, recipient, cha
 All notification messages (subjects, bodies, action labels) MUST be translatable via Nextcloud's `IL10N` system. Dutch (nl) and English (en) MUST be supported as minimum languages.
 
 #### Scenario: Dutch user receives notification in Dutch
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `jan` has Nextcloud language set to `nl`
 - WHEN a notification is prepared by the `Notifier`
 - THEN the subject MUST be in Dutch, e.g., `Object "Melding overlast" aangemaakt in register "Zaakregistratie"`
 - AND action labels MUST be in Dutch, e.g., `Bekijken`
 
 #### Scenario: English user receives notification in English
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - GIVEN user `john` has Nextcloud language set to `en`
 - WHEN the same notification is prepared
 - THEN the subject MUST be in English, e.g., `Object "Melding overlast" created in register "Zaakregistratie"`
@@ -603,7 +597,7 @@ The system MUST track whether each notification has been read by each recipient,
 - AND the unread count MUST become 0
 
 #### Scenario: Nextcloud native read tracking integration
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude no screen exists yet for notification history; the dismissal is only recorded server-side
 - GIVEN a notification was delivered via `INotificationManager::notify()`
 - WHEN the user dismisses the notification in Nextcloud's notification panel
 - THEN OpenRegister MUST detect the dismissal (via `INotificationManager::markProcessed()`)
@@ -773,14 +767,14 @@ reject unknown keys, missing mandatory fields, or unsupported
 `kind` values with HTTP 422.
 
 #### Scenario: Webhook channel with inline URL is rejected
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save validation of webhook channels) with no screen of its own; asserted by PHPUnit
 - GIVEN a notification declares `channels: [{ kind: "webhook", url: "https://attacker.example.com/x" }]`
 - WHEN the schema is saved
 - THEN the save MUST fail with HTTP 422
 - AND the response body MUST include `{ code: "notification-channel-webhook-inline-url-forbidden" }`
 
 #### Scenario: Webhook channel referencing a registered entity is accepted
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save validation of webhook channels) with no screen of its own; asserted by PHPUnit
 - GIVEN an admin has registered a `Webhook` entity with UUID `abc-123` and target URL `https://allowed.example.com/hook`
 - AND a notification declares `channels: [{ kind: "webhook", webhookId: "abc-123" }]`
 - WHEN the schema is saved
@@ -928,35 +922,35 @@ or `any` MUST be filtered through a combinator clause
 (`{"all":[{"field":"all", …}]}`) rather than a top-level entry.
 
 #### Scenario: Deadline window matched with `withinNext`
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "withinNext", "value": "PT24H"}}`
 - AND an object whose `dueDate` is 6 hours after the scan's `now`
 - WHEN the scheduled job evaluates the filter
 - THEN the object matches and the rule dispatches for it
 
 #### Scenario: Object outside the `withinNext` window does not match
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN the same rule
 - AND an object whose `dueDate` is 3 days after `now`, and another whose `dueDate` is 1 hour before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN neither object matches (the window is future-only and bounded by the duration)
 
 #### Scenario: `olderThan` selects stale objects
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"lastSyncedAt": {"operator": "olderThan", "value": "P7D"}}`
 - AND an object whose `lastSyncedAt` is 10 days before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN the object matches
 
 #### Scenario: `notEquals` excludes terminal states and combines with AND semantics
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "withinNext", "value": "PT24H"}, "status": {"operator": "notEquals", "value": "done"}}`
 - AND object A with `dueDate` in 6 hours and `status: "open"`, and object B with `dueDate` in 6 hours and `status: "done"`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: Unparsable date fails closed
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with a `withinNext` condition on `dueDate`
 - AND an object whose `dueDate` value is the string `"soon"`
 - WHEN the scheduled job evaluates the filter
@@ -977,70 +971,70 @@ or `any` MUST be filtered through a combinator clause
 - @e2e exclude {comparison semantics have no screen; covered by ScheduledFilterEvaluatorTest}
 
 #### Scenario: Bare list means set membership
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"lifecycle": ["open","in-uitvoering"]}`
 - AND object A with `lifecycle: "open"`, object B with `lifecycle: "afgerond"`, and object C with no `lifecycle` value
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and objects B and C do not
 
 #### Scenario: `notIn` excludes a terminal set and admits missing values
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"state": {"operator": "notIn", "values": ["paid","written-off","voided"]}}`
 - AND object A with `state: "received"`, object B with `state: "paid"`, and object C with no `state` value
 - WHEN the scheduled job evaluates the filter
 - THEN objects A and C match and object B does not
 
 #### Scenario: Membership over an array-valued field uses intersection
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"tags": ["urgent","escalated"]}`
 - AND object A with `tags: ["routine","urgent"]` and object B with `tags: ["routine"]`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: `before "now"` selects past-due objects
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "before", "value": "now"}}`
 - AND object A whose `dueDate` is 2 days before the scan's `now` and object B whose `dueDate` is 2 days after it
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches and object B does not
 
 #### Scenario: `after` with a signed duration reference instant
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"reviewDate": {"operator": "after", "value": "-P30D"}}`
 - AND object A whose `reviewDate` is 10 days before `now` and object B whose `reviewDate` is 60 days before `now`
 - WHEN the scheduled job evaluates the filter
 - THEN object A matches (it is later than `now - 30 days`) and object B does not
 
 #### Scenario: Unresolvable reference instant fails closed
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"dueDate": {"operator": "before", "value": "soon"}}`
 - WHEN the scheduled job evaluates the filter against any object
 - THEN no object matches
 - AND the rule dispatches for nobody
 
 #### Scenario: `all` combinator ANDs its clauses
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"all": [{"field": "state", "operator": "notIn", "values": ["paid","voided"]}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - AND object A with `state: "received"` and a past `dueDate`, object B with `state: "paid"` and a past `dueDate`, and object C with `state: "received"` and a future `dueDate`
 - WHEN the scheduled job evaluates the filter
 - THEN only object A matches
 
 #### Scenario: `any` combinator ORs its clauses
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"any": [{"field": "status", "operator": "equals", "value": "escalated"}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - AND object A with `status: "escalated"` and a future `dueDate`, object B with `status: "open"` and a past `dueDate`, and object C with `status: "open"` and a future `dueDate`
 - WHEN the scheduled job evaluates the filter
 - THEN objects A and B match and object C does not
 
 #### Scenario: Empty combinator lists resolve in opposite directions
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"all": []}` and another with filter `{"any": []}`
 - WHEN the scheduled job evaluates each filter against any object
 - THEN every object matches the `all` rule
 - AND no object matches the `any` rule
 
 #### Scenario: A combinator entry ANDs with its sibling top-level entries
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled filter evaluation) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule with filter `{"register": "contracts", "any": [{"field": "status", "operator": "equals", "value": "expired"}, {"field": "renewalDecisionDate", "operator": "before", "value": "now"}]}`
 - AND object A with `register: "contracts"` and `status: "expired"`, and object B with `register: "invoices"` and `status: "expired"`
 - WHEN the scheduled job evaluates the filter
@@ -1093,44 +1087,44 @@ validation. Any external checker that judges the same filters MUST be
 derived from it.
 
 #### Scenario: Unknown operator rejected at save time
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter contains `{"dueDate": {"operator": "near", "value": "PT24H"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error naming the rule key, the field `dueDate`, and the unknown operator `near`
 
 #### Scenario: Invalid duration rejected at save time
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter contains `{"dueDate": {"operator": "withinNext", "value": "24h"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error stating that `withinNext` requires an ISO-8601 duration (e.g. `PT24H`)
 
 #### Scenario: Well-formed operator filter accepted
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter combines a scalar entry and `withinNext`/`notEquals` operator objects with valid values
 - WHEN the schema is saved
 - THEN the validator MUST produce no errors for that filter
 
 #### Scenario: An unrecognised array entry is no longer silently accepted
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter contains `{"isEnabled": {"op": "equals", "value": true}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error for that entry
 - AND the error message MUST name `operator` as the expected key
 
 #### Scenario: An unknown operator inside a combinator clause is reported
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter contains `{"all": [{"field": "nextRun", "operator": "lt", "value": "now"}]}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error identifying the clause and the unknown operator `lt`
 
 #### Scenario: Bare list and combinator forms are accepted
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema with one `scheduled` rule filtered by `{"lifecycle": ["open","in-uitvoering"]}` and another filtered by `{"all": [{"field": "state", "operator": "notIn", "values": ["paid"]}, {"field": "dueDate", "operator": "before", "value": "now"}]}`
 - WHEN the schema is saved
 - THEN the validator MUST produce no errors for either filter
 
 #### Scenario: A membership operator without a values list is reported
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (schema-save filter grammar validation) with no screen of its own; asserted by PHPUnit
 - GIVEN a schema whose `scheduled` rule filter contains `{"status": {"operator": "in", "value": "open"}}`
 - WHEN the schema is saved
 - THEN the validator MUST produce a structured error stating that `in` requires a non-empty `values` list
@@ -1158,33 +1152,33 @@ dispatch again. The per-rule `intervalSec` throttle is unchanged and
 independent: it bounds scan frequency, not delivery count.
 
 #### Scenario: No re-notification on subsequent scans
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN an hourly (`intervalSec: 3600`) rule with `withinNext PT24H` on `dueDate`
 - AND an object that entered the due window and was notified on the previous scan
 - WHEN the next 23 hourly scans evaluate the same object with an unchanged `dueDate`
 - THEN no further notification is dispatched for that object
 
 #### Scenario: Changed due date re-arms the reminder
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN the same rule and an object already notified for `dueDate = 2026-06-12T09:00`
 - WHEN the object's `dueDate` is moved to `2026-06-20T09:00` and a later scan finds it inside the window again
 - THEN exactly one new notification is dispatched for the new due date
 
 #### Scenario: Unrelated field churn does not re-arm
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN the same rule (watched field defaults to `dueDate`) and an already-notified object
 - WHEN the object's `description` and `status` change while `dueDate` stays the same and the object still matches the filter
 - THEN no new notification is dispatched
 
 #### Scenario: `dedupeFields` overrides the watched-field set
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN a rule with `trigger.dedupeFields: ["assignee"]`
 - AND an already-notified object
 - WHEN the object's `assignee` changes and a later scan matches it again
 - THEN exactly one new notification is dispatched
 
 #### Scenario: Distinct objects are deduplicated independently
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN two objects A and B that both enter the due window between two scans
 - WHEN the next scan runs
 - THEN one notification is dispatched for A and one for B, each tracked by its own dedup state
@@ -1202,7 +1196,7 @@ background sweep reclaims expired rows. Pruned state simply re-arms the
 object; it never causes retroactive dispatch.
 
 #### Scenario: Dedup survives cache eviction and restart
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a background job (scheduled-rule dedup state) with no screen of its own; asserted by PHPUnit
 - GIVEN an object already notified by a scheduled rule
 - WHEN the distributed cache is flushed and the background-job worker restarts
 - AND the next scan matches the object with an unchanged fingerprint
@@ -1482,7 +1476,6 @@ list.
 The engine MUST render the notification TITLE from a rule's `subject` and the notification BODY from a rule's optional `message`. The `message` MUST accept the same shape, locale-resolution, and `{{prop}}` interpolation as `subject` (a single template string OR a per-locale map with an optional `defaultLocale`). A malformed `message` MUST be rejected at schema-save with a `notification-bad-message` error. The resolved body MUST be threaded into the in-app notification (set via `setParsedMessage`) and into the web-push payload body, while the title remains the resolved `subject`.
 
 #### Scenario: Explicit per-locale message becomes the localised body
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a rule with `subject: { "nl": "Titel {{title}}", "en": "Title {{title}}" }` and `message: { "nl": "Body voor {{title}}", "en": "Body for {{title}}" }`
 - AND a recipient whose locale is `nl` and an object with `title` = `demo`
@@ -1684,7 +1677,6 @@ For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `
 - **THEN** the notifier renders that action button (localised, primary) and does not add the implicit "View" action
 
 #### Scenario: No actions keeps the implicit View
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** a rule declares no `actions`
 - **THEN** the notifier keeps adding the implicit "View" action deeplinking to the triggering object, exactly as before
@@ -1705,21 +1697,21 @@ The comparison SHALL ignore `updated`, `created`, `version`, `lastChecked`,
 lists of plain values.
 
 #### Scenario: An app re-imports an identical configuration
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (system-entity change detection) with no screen of its own; asserted by PHPUnit
 
 - GIVEN a configuration "pipelinq example data" at version 0.5.7-unstable.20261005210000
 - WHEN a newer build re-imports it with the same content and a new version
 - THEN no administrator receives a notice
 
 #### Scenario: A schema only reorders its required list
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (system-entity change detection) with no screen of its own; asserted by PHPUnit
 
 - GIVEN a schema with `required: ["title", "anonymity"]`
 - WHEN it is saved with `required: ["anonymity", "title"]` and `authorization: []` for `null`
 - THEN no notice is sent
 
 #### Scenario: A schema gains a property
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a server-side rule (system-entity change detection) with no screen of its own; asserted by PHPUnit
 
 - GIVEN a schema with the property `title`
 - WHEN it is saved with the properties `title` and `source`
@@ -1797,7 +1789,6 @@ actions only: an action added with `addAction()` never reached the client.
 - **AND** the View action links there too and is returned by the notifications API
 
 #### Scenario: an unclaimed schema links to OpenRegister
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no app registered a deep link for the object's schema
 - **WHEN** the notifier prepares an object notification
@@ -1819,13 +1810,13 @@ the schema row with the highest version (then the highest id), whatever other ro
 A notification rule MAY declare `optInChannels`, a list of per-recipient channels. Such a channel SHALL NOT be delivered to a recipient unless that recipient's effective preference (their own value, else their group's default) includes it. The effective channels SHALL default to the rule's `channels` (or `["nc-notification"]` when absent), and a preference layer SHALL be able to choose any channel in `channels` plus `optInChannels`, never another. The preferences list SHALL answer each entry's `availableChannels` (default channels, then opt-in ones) and `optInChannels`.
 
 #### Scenario: E-mail is off by default
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an outbound e-mail delivery (opt-in channel) with no screen of its own; asserted by PHPUnit
 - GIVEN a rule with `channels: ["nc-notification"]` and `optInChannels: ["email"]`
 - WHEN it fires for jan and piet, neither of whom set a preference
 - THEN both get a Nextcloud notification and neither gets an e-mail
 
 #### Scenario: A person switches e-mail on
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an outbound e-mail delivery (opt-in channel) with no screen of its own; asserted by PHPUnit
 - GIVEN jan set `channels: ["nc-notification", "email"]` for that rule
 - WHEN it fires for jan and piet
 - THEN jan gets a notification and an e-mail, piet only the notification
@@ -1972,14 +1963,14 @@ the events that have no template, and SHALL NOT substitute a generic body
 silently for a missing one.
 
 #### Scenario: the gaps are listable
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (template gap list); no screen exists yet for notification templates
 
 - **GIVEN** an instance where one event has no template
 - **WHEN** the template list is read
 - **THEN** that event is named as having none
 
 #### Scenario: an administrator edits the shipped text
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude no screen exists yet for editing notification templates
 
 - **GIVEN** a shipped template
 - **WHEN** an administrator edits it and the event fires
@@ -2004,7 +1995,7 @@ with HTTP 422.
 - **THEN** it is delivered on the e-mail channel
 
 #### Scenario: the preference screen says it is forced
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (effective-preferences read); no screen exists yet for a forced-channel marker in the preferences pane
 
 - **GIVEN** the same notification
 - **WHEN** the recipient reads their effective preferences
@@ -2058,7 +2049,7 @@ The answer SHALL require the permission that reads other people's
 preferences.
 
 #### Scenario: why did this person not get the message
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude no screen exists yet for the per-recipient preference explanation; asserted by PHPUnit
 
 - **GIVEN** a recipient whose group default switched a kind to in-app only
 - **WHEN** an administrator reads the answer for that recipient and kind
@@ -2386,20 +2377,20 @@ annotation and therefore cannot prevent a dead rule from being
 installed.
 
 #### Scenario: A newly authored dead filter fails the check
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a CI lint check (scheduled-filter executability) with no screen of its own
 - GIVEN a change that adds a `scheduled` rule whose filter is `{"isEnabled": {"op": "equals", "value": true}}`
 - WHEN the mechanical check runs on that change
 - THEN the check MUST report the rule key, the file, and the reason the entry is not executable
 - AND the check MUST fail
 
 #### Scenario: The extended grammar forms pass the check
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a CI lint check (scheduled-filter executability) with no screen of its own
 - GIVEN a change that adds a `scheduled` rule filtered by a bare list and another filtered by an `all` combinator over `notIn` and `before` clauses
 - WHEN the mechanical check runs on that change
 - THEN the check MUST report no findings for those rules
 
 #### Scenario: Absence of register annotations is not reported as a pass
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a CI lint check (empty scope reporting) with no screen of its own
 - GIVEN a change in a repository that declares no register annotations at all
 - WHEN the mechanical check runs
 - THEN the check MUST report that its scope was empty
@@ -2426,13 +2417,13 @@ fall back to evaluating that part in memory and MUST produce the same
 result as evaluating the whole filter in memory.
 
 #### Scenario: In-memory and pushed-down evaluation agree
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (filter push-down equivalence) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule whose filter is fully expressible as database predicates
 - WHEN the same object set is evaluated once entirely in memory and once with the filter applied by the database
 - THEN both evaluations MUST select exactly the same objects
 
 #### Scenario: A partially pushable filter still evaluates correctly
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
+@e2e exclude a server-side rule (filter push-down equivalence) with no screen of its own; asserted by PHPUnit
 - GIVEN a `scheduled` rule that combines a pushable membership condition with a condition that cannot be pushed down
 - WHEN the scheduled scan runs
 - THEN the objects selected MUST be identical to those selected by evaluating the whole filter in memory
@@ -2446,7 +2437,6 @@ afterwards, and its context SHALL carry `soft`. A rule without a `subject`
 SHALL render "Object "{title}" deleted".
 
 #### Scenario: a deleted rule notifies on a normal delete
-@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with a rule `{ "trigger": { "type": "deleted" }, "recipients": [{ "kind": "users", "users": ["alice"] }] }`
 - **WHEN** an object of that schema is deleted through the API
 - **THEN** alice SHALL receive one notification about that object
