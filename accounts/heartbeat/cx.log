@@ -98,3 +98,4 @@
 2026-12-13T13:53:52Z cx-5 start
 2026-12-13T13:54:07Z cx-6 end bench MEASURED 0fb15836; dispatched thematiq 86f46594 run 49118020588
 2026-12-13T13:55:09Z cx-6 end perf-lean default path flat on 0fb15836; waits on fresh CPU profile
+2026-12-13T13:56:15Z cx-2 end or-d1 MERGED openregister#15580 (vtodo property filters)
