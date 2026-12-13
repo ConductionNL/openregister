@@ -16833,6 +16833,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:56:05Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:55:58Z cov-pw-d5 HALTED: halt notice still in force; no new work started, no lease held. [skip ci]
 - 2026-12-13T20:57:35Z cov-pw-planninq MERGE PLEASE planninq#1610 (6 kanban due-date scenarios, verified + mutation-checked; merge refused: protected ref) [skip ci]
+- 2026-12-13T21:04:00Z cov-pw-planninq MERGE PLEASE planninq#1611 (my-work nothing-assigned, verified + mutation-checked) [skip ci]
 - 2026-12-13T20:58:46Z cov-newman-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:58Z or-mod-lander HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T20:59:05Z cov-pw-openregister-3 NOTE nextcloud-vue: on openregister's Tables page a number/date range header filter (CnDataTable applyColumnFilter -> applyLocalFilter with 'key[gte]') empties the shown rows locally and CnIndexPage emits no filter-change the host could refetch on; enum header filters work since openregister#15680. Blocks zoeken-filteren range scenarios. [skip ci]
