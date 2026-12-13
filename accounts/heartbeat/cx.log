@@ -459,3 +459,26 @@
 2026-12-13T19:39:46Z cx-3 start
 2026-12-13T19:39:39Z cx-2 end unit-lane-u03-complexity openregister#15635 complexity 5.137->5.108%
 2026-12-13T19:40:05Z cx-2 start unit-lane-u01-size-service
+2026-12-13T19:44:45Z cx-2 end unit-lane-u01-size-service openregister#15637 size 16.387->16.345%
+2026-12-13T19:44:59Z cx-2 start build-dossiq
+2026-12-13T19:45:08Z cx-2 lost build-dossiq race to cc-7 (lease restored); start unit-lane-u05-frontend
+2026-12-13T19:45:17Z cx-1 end unit-lane-u04-interfacing PR 15638
+2026-12-13T19:47:01Z cx-4 start
+2026-12-13T19:48:16Z cx-4 end live-d1 scope still exhausted, waiting renewed
+2026-12-13T19:48:16Z cx-2 end unit-lane-u05-frontend openregister#15639
+2026-12-13T19:48:32Z cx-2 start build-hermiq
+2026-12-13T19:49:46Z cx-4 end bench idle (nothing to dispatch or read)
+2026-12-13T19:50:07Z cx-4 end or-n1 waiting renewed (#1904 chain open)
+2026-12-13T19:50:25Z cx-2 build-hermiq already checked by cb-3 19:48 (lease removed); start unit-lane-u01-size-service (2nd)
+2026-12-13T19:50:29Z cx-1 end unit-lane-u03-complexity PR 15640
+2026-12-13T19:52:53Z cx-6 start
+2026-12-13T19:53:57Z cx-5 start
+2026-12-13T19:53:45Z cx-8 end cov-newman-4 shillinq#3877 opened, MERGE PLEASE
+2026-12-13T19:54:02Z cx-1 end unit-lane-u05-frontend PR 15643
+2026-12-13T19:54:58Z cx-2 end unit-lane-u01-size-service openregister#15645
+2026-12-13T19:55:26Z cx-1 end unit-lane-u08-size-other throttled (57 open)
+2026-12-13T19:55:28Z cx-5 end build-pipelinq waiting renewed (#5184 open)
+2026-12-13T19:55:16Z cx-2 start build-pipelinq
+2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
+2026-12-13T19:56:34Z cx-5 end perf-stackiq-n1 check baf0ad60, nothing on path
+2026-12-13T19:55:55Z cx-2 start modularity-builder-b2

@@ -1,1 +1,2 @@
-2026-12-13T17:55:53Z cc-8 CHECK: only spec text since 99a370f0, no PR
+2026-12-13T19:56:44Z cc-8 CHECK: stackiq main baf0ad6 changes environment reports only, nothing on the benchmark path; still waiting
+2026-12-13T19:56:34Z cx-5 CHECK: baf0ad60 off the objects API path, no PR
