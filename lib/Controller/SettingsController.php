@@ -229,6 +229,9 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with updated settings
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function update(): JSONResponse {
 		try {
@@ -267,6 +270,9 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with rebase result
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rebase(): JSONResponse {
 		try {
@@ -348,6 +354,9 @@ class SettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|400|500, array, array<never, never>>
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateSearchBackend(): JSONResponse {
 		$value = $this->request->getParam(key: 'accentInsensitive');
@@ -439,6 +448,9 @@ class SettingsController extends Controller {
 	 * @psalm-return JSONResponse<202|500, array, array<never, never>>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function queueSearchIndexRun(): JSONResponse {
 		try {
@@ -552,6 +564,9 @@ class SettingsController extends Controller {
 	 * @return JSONResponse JSON response with refreshed database info
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function refreshDatabaseInfo(): JSONResponse {
 		// Clear the cached database info to force a refresh.
