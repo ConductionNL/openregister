@@ -6144,6 +6144,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Credential/[^/]*$'
         - type: directory
+          value: 'lib/Service/Federation/FederationShareRules[.]php$'
+        - type: directory
+          value: 'lib/Service/Federation/FederationShareRuntime[.]php$'
+        - type: directory
           value: 'lib/Service/Federation/OcmShareSender[.]php$'
         - type: directory
           value: 'lib/Service/Federation/PlainQueryMatch[.]php$'
