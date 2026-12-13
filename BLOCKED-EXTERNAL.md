@@ -48,6 +48,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 ## Ruben (only he can act)
 
 | repo | what | unblocks it |
+| conduction-website | promote development (426 commits) onto main: a public deploy; #118 (bbrands02) closed unmerged by departed-prs-d1 | Ruben decides the promotion (coordinator-d1 2026-12-13T09:15:16Z: not promoted meanwhile) |
 |---|---|---|
 | stackiq | ServiceNow developer instance | Ruben provides it |
 | stackiq | retire-old-portal-routes: K2 route removal | Ruben confirms supplier-registered usage on behalf of a participant is no longer a flow (K2 kept until then; coordinator-c1 2026-12-12T11:2xZ) |
