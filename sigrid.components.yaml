@@ -1361,6 +1361,7 @@ components:
       - ".*/lib/Service/Rbac/AuthorizationEdit[.]php"
       - ".*/lib/Service/Rbac/AuthorizationRuleEvaluator[.]php"
       - ".*/lib/Service/Rbac/BreakGlassDeclaration[.]php"
+      - ".*/lib/Service/Rbac/BreakGlassHistory[.]php"
       - ".*/lib/Service/Rbac/BreakGlassPeople[.]php"
       - ".*/lib/Service/Rbac/BreakGlassPolicy[.]php"
       - ".*/lib/Service/Rbac/BreakGlassRuntime[.]php"
