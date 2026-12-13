@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Usar els rangs per defecte (Últims 7/30/90 dies, Últim any, Més antic)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Usar emmagatzematge extern (p. ex. MongoDB) en lloc de l'emmagatzematge intern de Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Useu els filtres per restringir les entrades del rastre d'auditoria per registre, esquema, tipus d'acció, usuari, rang de dates o ID d'objecte.",
+        "Parameter `%s` must be a string": "El paràmetre `%s` ha de ser una cadena",
+        "Parameter `%s` must be an array": "El paràmetre `%s` ha de ser una matriu",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Useu els filtres per restringir els elements eliminats per registre, esquema, data d'eliminació o usuari que els ha eliminat.",
         "Use filters to narrow down entities by type or category.": "Useu els filtres per restringir les entitats per tipus o categoria.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Useu els filtres per restringir les entrades del rastre de cerca per registre, esquema, estat d'èxit, usuari, rang de dates, termes de cerca o mètriques de rendiment.",

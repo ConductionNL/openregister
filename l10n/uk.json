@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Використовувати діапазони за замовчуванням (последние 7/30/90 днів, останній рік, старее)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Використовувати зовнішнє сховище (наприклад, MongoDB) вместо внутреннего сховища Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Використовуйте фільтри, щоб звузити записи журналу аудиту за реєстром, схемою, типом дії, користувачем, діапазоном дат або ID об'єкта.",
+        "Parameter `%s` must be a string": "Параметр `%s` має бути рядком",
+        "Parameter `%s` must be an array": "Параметр `%s` має бути масивом",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Використовуйте фільтри, щоб звузити видалені елементи за реєстром, схемою, датою видалення або користувачем, який їх видалив.",
         "Use filters to narrow down entities by type or category.": "Використовуйте фільтри, щоб звузити сутності за типом або категорією.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Використовуйте фільтри, щоб звузити записи журналу пошуку за реєстром, схемою, статусом успіху, користувачем, діапазоном дат, пошуковими запитами або показниками продуктивності.",

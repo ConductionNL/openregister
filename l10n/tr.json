@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Varsayılan aralıkları kullanın (Son 7/30/90 gün, Geçen yıl, Daha eski)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Dahili Nextcloud depolaması yerine harici depolama (örn. MongoDB) kullanın.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Kayıt, şema, eylem türü, kullanıcı, tarih aralığı veya nesne kimliğine göre denetim izi girişlerini daraltmak için filtreler kullanın.",
+        "Parameter `%s` must be a string": "`%s` parametresi bir dize olmalıdır",
+        "Parameter `%s` must be an array": "`%s` parametresi bir dizi olmalıdır",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Kayıt, şema, silme tarihi veya silme yapan kullanıcıya göre silinmiş öğeleri daraltmak için filtreler kullanın.",
         "Use filters to narrow down entities by type or category.": "Türe veya kategoriye göre varlıkları daraltmak için filtreler kullanın.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Kayıt, şema, başarı durumu, kullanıcı, tarih aralığı, arama terimleri veya performans metriklerine göre arama izi girişlerini daraltmak için filtreler kullanın.",

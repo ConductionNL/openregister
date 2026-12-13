@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Користи стандардни опсези (Последните 7/30/90 дена, Минатата година, Постари)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Користи надворешно складиште (пр. MongoDB) наместо внатрешното Nextcloud складиште.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Користи филтри за да ги стесните записите на ревизиската патека по регистар, шема, тип на акција, корисник, опсег на датуми или ID на објект.",
+        "Parameter `%s` must be a string": "Параметарот `%s` мора да биде низа од знаци",
+        "Parameter `%s` must be an array": "Параметарот `%s` мора да биде поле",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Користи филтри за да ги стесните избришаните ставки по регистар, шема, датум на бришење или корисник кој ги избришал.",
         "Use filters to narrow down entities by type or category.": "Користи филтри за да ги стесните ентитетите по тип или категорија.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Користи филтри за да ги стесните записите на патеката за пребарување по регистар, шема, статус на успех, корисник, опсег на датуми, термини за пребарување или метрики за перформанси.",

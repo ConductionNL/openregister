@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Folosiți intervalele implicite (Ultimele 7/30/90 de zile, Ultimul an, Mai vechi)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Folosiți stocare externă (de ex. MongoDB) în loc de stocarea internă Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Folosiți filtre pentru a restrânge intrările din jurnalul de audit după registru, schemă, tip de acțiune, utilizator, interval de date sau ID obiect.",
+        "Parameter `%s` must be a string": "Parametrul `%s` trebuie să fie un șir",
+        "Parameter `%s` must be an array": "Parametrul `%s` trebuie să fie o matrice",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Folosiți filtre pentru a restrânge elementele șterse după registru, schemă, dată de ștergere sau utilizatorul care le-a șters.",
         "Use filters to narrow down entities by type or category.": "Folosiți filtre pentru a restrânge entitățile după tip sau categorie.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Folosiți filtre pentru a restrânge intrările din jurnalul de căutare după registru, schemă, stare de succes, utilizator, interval de date, termeni de căutare sau metrici de performanță.",

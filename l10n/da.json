@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Brug standardintervaller (Sidste 7/30/90 dage, Sidste år, Ældre)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Brug ekstern lagring (f.eks. MongoDB) i stedet for den interne Nextcloud-lagring.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Brug filtre til at indsnævre revisionsspor-poster efter register, skema, handlingstype, bruger, datointerval eller objekt-ID.",
+        "Parameter `%s` must be a string": "Parameteren `%s` skal være en streng",
+        "Parameter `%s` must be an array": "Parameteren `%s` skal være et array",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Brug filtre til at indsnævre slettede elementer efter register, skema, sletningsdato eller den bruger, der slettede dem.",
         "Use filters to narrow down entities by type or category.": "Brug filtre til at indsnævre entiteter efter type eller kategori.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Brug filtre til at indsnævre søgespor-poster efter register, skema, successtatus, bruger, datointerval, søgetermer eller ydelsesmålinger.",

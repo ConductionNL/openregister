@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Použít výchozí rozsahy (Posledních 7/30/90 dní, Poslední rok, Starší)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Použít externí úložiště (např. MongoDB) místo interního úložiště Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Pomocí filtrů zúžíte položky auditní stopy podle registru, schématu, typu akce, uživatele, rozsahu dat nebo ID objektu.",
+        "Parameter `%s` must be a string": "Parametr `%s` musí být řetězec",
+        "Parameter `%s` must be an array": "Parametr `%s` musí být pole",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Pomocí filtrů zúžíte smazané položky podle registru, schématu, data smazání nebo uživatele, který je smazal.",
         "Use filters to narrow down entities by type or category.": "Pomocí filtrů zúžíte entity podle typu nebo kategorie.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Pomocí filtrů zúžíte položky stop vyhledávání podle registru, schématu, stavu úspěchu, uživatele, rozsahu dat, hledaných výrazů nebo metrik výkonu.",

@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Përdorni vargjet default (7/30/90 ditët e fundit, Vitin e fundit, Më të vjetër)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Përdorni ruajtje të jashtme (p.sh. MongoDB) në vend të ruajtjes së brendshme Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Përdorni filtra për të ngushtuar hyrjet e gjurmëve të auditimit sipas regjistrit, skemës, llojit të veprimit, përdoruesit, intervalit të datave ose ID objektit.",
+        "Parameter `%s` must be a string": "Parametri `%s` duhet të jetë varg",
+        "Parameter `%s` must be an array": "Parametri `%s` duhet të jetë matricë",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Përdorni filtra për të ngushtuar artikujt e fshirë sipas regjistrit, skemës, datës së fshirjes ose përdoruesit që i fshiu.",
         "Use filters to narrow down entities by type or category.": "Përdorni filtra për të ngushtuar entitetet sipas llojit ose kategorisë.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Përdorni filtra për të ngushtuar hyrjet e gjurmëve të kërkimit sipas regjistrit, skemës, statusit të suksesit, përdoruesit, intervalit të datave, termave të kërkimit ose metrikave të performancës.",

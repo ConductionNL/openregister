@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Kasuta vaikimisi vahemikke (viimased 7/30/90 päeva, viimane aasta, vanemad)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Kasuta sisemise Nextcloudi salvestusruumi asemel välist salvestusruumi (nt MongoDB).",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Kasuta filtreid auditijälje kirjete kitsendamiseks registri, skeemi, toimingu tüübi, kasutaja, kuupäevavahemiku või objekti ID järgi.",
+        "Parameter `%s` must be a string": "Parameeter `%s` peab olema string",
+        "Parameter `%s` must be an array": "Parameeter `%s` peab olema massiiv",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Kasuta filtreid kustutatud üksuste kitsendamiseks registri, skeemi, kustutamiskuupäeva või neid kustutanud kasutaja järgi.",
         "Use filters to narrow down entities by type or category.": "Kasuta filtreid üksuste kitsendamiseks tüübi või kategooria järgi.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Kasuta filtreid otsingujälje kirjete kitsendamiseks registri, skeemi, edukuse oleku, kasutaja, kuupäevavahemiku, otsingusõnade või jõudlusnäitajate järgi.",

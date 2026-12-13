@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Naudoti numatytuosius intervalus (Paskutinės 7/30/90 dienos, Paskutiniai metai, Senesni)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Naudoti išorinę saugyklą (pvz., MongoDB) vietoj vidinės Nextcloud saugyklos.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Naudokite filtrus, kad susiaurintumėte audito žurnalo įrašus pagal registrą, schemą, veiksmo tipą, naudotoją, datų intervalą arba objekto ID.",
+        "Parameter `%s` must be a string": "Parametras `%s` turi būti eilutė",
+        "Parameter `%s` must be an array": "Parametras `%s` turi būti masyvas",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Naudokite filtrus, kad susiaurintumėte pašalintus elementus pagal registrą, schemą, pašalinimo datą arba juos pašalinusį naudotoją.",
         "Use filters to narrow down entities by type or category.": "Naudokite filtrus, kad susiaurintumėte esybes pagal tipą ar kategoriją.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Naudokite filtrus, kad susiaurintumėte paieškos žurnalo įrašus pagal registrą, schemą, sėkmės būseną, naudotoją, datų intervalą, paieškos terminus arba našumo metriką.",

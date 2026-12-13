@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Käytä oletusalueita (Viimeiset 7/30/90 päivää, Viime vuosi, Vanhemmat)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Käytä ulkoista tallennustilaa (esim. MongoDB) sisäisen Nextcloud-tallennustilan sijaan.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Käytä suodattimia rajataksesi tarkastusjälkimerkintöjä rekisterin, skeeman, toiminnon tyypin, käyttäjän, päivämääräalueen tai objektin tunnuksen mukaan.",
+        "Parameter `%s` must be a string": "Parametrin `%s` on oltava merkkijono",
+        "Parameter `%s` must be an array": "Parametrin `%s` on oltava taulukko",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Käytä suodattimia rajataksesi poistettuja kohteita rekisterin, skeeman, poistopäivämäärän tai poistajan mukaan.",
         "Use filters to narrow down entities by type or category.": "Käytä suodattimia rajataksesi entiteettejä tyypin tai luokan mukaan.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Käytä suodattimia rajataksesi hakujälkimerkintöjä rekisterin, skeeman, onnistumistilan, käyttäjän, päivämääräalueen, hakutermien tai suorituskykymittareiden mukaan.",

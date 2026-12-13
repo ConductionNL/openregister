@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Χρήση προεπιλεγμένων εύρων (Τελευταίες 7/30/90 ημέρες, Τελευταίο έτος, Παλαιότερα)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Χρήση εξωτερικού αποθηκευτικού χώρου (π.χ. MongoDB) αντί του εσωτερικού αποθηκευτικού χώρου του Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Χρησιμοποιήστε φίλτρα για να περιορίσετε τις καταχωρήσεις ίχνους ελέγχου ανά Μητρώο, Σχήμα, τύπο ενέργειας, χρήστη, εύρος ημερομηνιών ή αναγνωριστικό Αντικειμένου.",
+        "Parameter `%s` must be a string": "Η παράμετρος `%s` πρέπει να είναι συμβολοσειρά",
+        "Parameter `%s` must be an array": "Η παράμετρος `%s` πρέπει να είναι πίνακας",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Χρησιμοποιήστε φίλτρα για να περιορίσετε τα διαγραμμένα στοιχεία ανά Μητρώο, Σχήμα, ημερομηνία διαγραφής ή χρήστη που τα διέγραψε.",
         "Use filters to narrow down entities by type or category.": "Χρησιμοποιήστε φίλτρα για να περιορίσετε τις οντότητες ανά τύπο ή κατηγορία.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Χρησιμοποιήστε φίλτρα για να περιορίσετε τις καταχωρήσεις ίχνους αναζήτησης ανά Μητρώο, Σχήμα, κατάσταση επιτυχίας, χρήστη, εύρος ημερομηνιών, όρους αναζήτησης ή μετρήσεις απόδοσης.",

@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Używaj domyślnych zakresów (Ostatnie 7/30/90 dni, Ostatni rok, Starsze)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Używaj zewnętrznej pamięci masowej (np. MongoDB) zamiast wewnętrznej pamięci masowej Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Proszę używać filtrów, aby zawęzić wpisy dziennika audytu według Rejestru, Schematu, typu akcji, użytkownika, zakresu dat lub identyfikatora Obiektu.",
+        "Parameter `%s` must be a string": "Parametr `%s` musi być ciągiem znaków",
+        "Parameter `%s` must be an array": "Parametr `%s` musi być tablicą",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Proszę używać filtrów, aby zawęzić usunięte elementy według Rejestru, Schematu, daty usunięcia lub użytkownika, który je usunął.",
         "Use filters to narrow down entities by type or category.": "Proszę używać filtrów, aby zawęzić obiekty według typu lub kategorii.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Proszę używać filtrów, aby zawęzić wpisy dziennika wyszukiwania według Rejestru, Schematu, statusu powodzenia, użytkownika, zakresu dat, wyszukiwanych terminów lub metryk wydajności.",

@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Uporabi privzete razpone (zadnjih 7/30/90 dni, zadnje leto, starejše)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Uporabite vanjsku shranjevanje (npr. MongoDB) namesto interne Nextcloud shrambe.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "S filtri zožite vnose revizijske sledi po registru, shemi, vrsti dejanja, uporabniku, datumskem razponu ali ID-ju objekta.",
+        "Parameter `%s` must be a string": "Parameter `%s` mora biti niz",
+        "Parameter `%s` must be an array": "Parameter `%s` mora biti polje",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Uporabite filtre za zožanje izbrisanih stavki glede na registru, shemi, datumu brisanja ali uporabniku ki ih je izbrisao.",
         "Use filters to narrow down entities by type or category.": "Uporabite filtre za zožanje entitetea glede na vrsti ali kategoriji.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Uporabite filtre za zožanje vnosov sledi iskanja glede na register, shemo, status uspešnosti, uporabnika, datumski razpon, iskalne pojme ali meritve zmogljivosti.",

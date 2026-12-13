@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Izmantot noklusējuma diapazonus (Pēdējās 7/30/90 dienas, Pēdējais gads, Vecāks)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Izmanto ārējo krātuvi (piemēram, MongoDB) iekšējās Nextcloud krātuves vietā.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Izmanto filtrus, lai sašaurinātu audita pierakstu ierakstus pēc reģistra, shēmas, darbības tipa, lietotāja, datumu diapazona vai objekta ID.",
+        "Parameter `%s` must be a string": "Parametram `%s` jābūt virknei",
+        "Parameter `%s` must be an array": "Parametram `%s` jābūt masīvam",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Izmanto filtrus, lai sašaurinātu dzēstos vienumus pēc reģistra, shēmas, dzēšanas datuma vai lietotāja, kas tos dzēsa.",
         "Use filters to narrow down entities by type or category.": "Izmanto filtrus, lai sašaurinātu entītijas pēc tipa vai kategorijas.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Izmanto filtrus, lai sašaurinātu meklēšanas pierakstu ierakstus pēc reģistra, shēmas, veiksmes statusa, lietotāja, datumu diapazona, meklēšanas vārdiem vai veiktspējas metrikas.",

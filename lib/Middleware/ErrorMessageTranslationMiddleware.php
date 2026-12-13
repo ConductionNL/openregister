@@ -84,6 +84,8 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'Unknown translation provider: %s',
 		'User does not have permission to bulk-write objects on schema %s',
 		'File upload error: %s',
+		'Parameter `%s` must be a string',
+		'Parameter `%s` must be an array',
 		'Only a previewed job can be committed. This one is %s.',
 		'Only a finished run can be retried; this one is %s.',
 		'No API version "%s" is declared on this instance.',

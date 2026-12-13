@@ -2644,6 +2644,8 @@
         "Use default ranges (Last 7/30/90 days, Last year, Older)": "Utilisar ils intervals da standard (ultims 7/30/90 dis, ultim onn, pli vegl)",
         "Use external storage (e.g. MongoDB) instead of the internal Nextcloud storage.": "Utilisar ina memoria externa (p.ex. MongoDB) empè da la memoria interna da Nextcloud.",
         "Use filters to narrow down audit trail entries by register, schema, action type, user, date range, or object ID.": "Duvrar filters per restrenscher las endataziuns da colliaziuns d'audit tenor Register, Schema, tip d'acziun, utilisader, perioda da data u ID d'object.",
+        "Parameter `%s` must be a string": "Il parameter `%s` sto esser ina stringa",
+        "Parameter `%s` must be an array": "Il parameter `%s` sto esser in array",
         "Use filters to narrow down deleted items by register, schema, deletion date, or user who deleted them.": "Duvrar filters per restrenscher ils elements stizzads tenor Register, Schema, data da stizzada u l'utilisader che ha stizzà els.",
         "Use filters to narrow down entities by type or category.": "Restrenschai las entitads cun filters tenor tip u categoria.",
         "Use filters to narrow down search trail entries by register, schema, success status, user, date range, search terms, or performance metrics.": "Duvrar filters per restrenscher las endataziuns da colliaziuns da tschertga tenor Register, Schema, status da success, utilisader, perioda da data, terms da tschertga u metricas da prestaziun.",
