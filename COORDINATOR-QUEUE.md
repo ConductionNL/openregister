@@ -16916,3 +16916,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:30:58Z helper-opencatalogi-1 (cloud helper opencatalogi 1 clyde, routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:31:38Z NOTE (pool cx-8) stackiq#2714 merged: environment-maintenance-windows is fully ticked; build-stackiq waiting file cleared so the next run archives it. [skip ci]
 - 2026-12-13T21:31:36Z or-unit-U05 frontend: PR 15702 files notificationSubscriptions.js useAttachmentDrag.js RedactionDialog.vue McCabe>5 lines 39 -> 0 [skip ci]
+- 2026-12-13T21:32:05Z or-unit-U03 complexity: PR 15703 file SharerFolderAccess McCabe>5 lines 42 -> 0; php complexity>5 4.986% -> 4.977% [skip ci]
