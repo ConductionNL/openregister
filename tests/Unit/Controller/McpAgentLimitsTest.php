@@ -31,6 +31,7 @@ use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
+use OCA\OpenRegister\Service\Mcp\McpAgentScopeServices;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
@@ -253,7 +254,7 @@ class McpAgentLimitsTest extends TestCase {
 			$this->createMock(McpResourcesService::class),
 			$logger,
 			$this->aliceSession(),
-			new McpAgentScope($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $specialRights, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)),
+			new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)), $specialRights),
 		);
 	}
 

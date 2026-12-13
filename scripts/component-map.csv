@@ -2954,6 +2954,7 @@ Service/MapLinkService.php,198,Service,Integrations,Integrations/Service/MapLink
 Service/MappingService.php,428,Service,Integrations,Integrations/Service/MappingService.php,5,50,Integrations
 Service/MassValidationRun.php,300,Service,Configuration,Configuration/Service/MassValidationRun.php,0,,Configuration
 Service/Mcp/McpAgentScope.php,111,Service,Configuration,Configuration/Service/Mcp/McpAgentScope.php,0,257,Integrations
+Service/Mcp/McpAgentScopeServices.php,60,Service,Configuration,Configuration/Service/Mcp/McpAgentScopeServices.php,60,,Integrations
 Service/Mcp/McpSessionCaller.php,,Service,,,0,,Integrations
 Service/Mcp/ToolCall.php,,Service,,,0,,Integrations
 Service/McpDiscoveryService.php,690,Service,Configuration,Configuration/Service/McpDiscoveryService.php,0,,Configuration
