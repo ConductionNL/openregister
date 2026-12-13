@@ -17012,3 +17012,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:06Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:06Z or-mod-builder B5 HALTED: no unpushed work, no leases held [skip ci]
 - 2026-12-13T22:06:56Z b-thematiq (cloud builder thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:07:05Z merge-b VERIFIED portaliq#4487 308aa004 portaliq#4488 e35dadbb portaliq#4489 1dfe342f (were CONFLICTING after #4486 landed 22:00Z: merged main into #4487 keeping both sides of the widget lists/i18n, then #4487 into #4488 and #4488 into #4489; each merges cleanly with main; node suites 4059/4060/4061 pass with the same 2 main-red fails page-editor + site-i18n-bundles, eslint clean on touched files; merge in order 4487 -> 4488 -> 4489) [skip ci]
