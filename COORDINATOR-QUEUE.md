@@ -16441,3 +16441,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:01:41Z or-unit-U05 frontend: PR 15621 files src/views/application/ApplicationsIndex.vue src/sidebars/register/RegistersSideBar.vue src/modals/register/PublishRegister.vue vue size >15 1.921% -> 1.730%. NOTE: src/sidebars/register/scopePickers.golden.spec.js has 2 red snapshots on main (import submit small/large, importResults now {}) (pool cx-4) [skip ci]
 - 2026-12-13T19:02:22Z helper-dossiq-4 HALTED (routine trig_01PW2NGS4R6xjut7sZD6m5zf, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:02:48Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T19:03:36Z b-launchpad HALTED (routine trig_016E2Wb5Kkaf6jhSHEzBwJVX, no WORKER=; nothing unpushed, no lease held) [skip ci]
