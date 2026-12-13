@@ -15805,3 +15805,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:26Z or-mod-builder B2 HALTED: no WORKER=, no lease held, no unpushed work [skip ci]
 - 2026-12-13T15:26:31Z TAKEN (ovf-n1, pool cc-7) live-d1 04:08:32Z NOTE archived ADDED requirements, slice keepiq (186). Lease xrepo-keepiq-archived-added-reqs. [skip ci]
 - 2026-12-13T15:27:00Z TAKEN (integriq-n1, pool cx-1) live-d1 04:08:32Z NOTE archived ADDED requirements, slice pipelinq (187). Lease xrepo-pipelinq-archived-added-reqs. [skip ci]
+- 2026-12-13T15:26:43Z b-portaliq HALTED (routine 'cloud builder portaliq (acct5)'; no WORKER=, no unpushed work, no leases held) [skip ci]
