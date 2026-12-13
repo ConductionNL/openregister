@@ -35,3 +35,4 @@
 - 2026-12-13T14:59:11Z perf-portaliq-n1 RECHECK (pool cx-2): portaliq main 475b3b3 vs 9cd4730e adds only #4479 (openspec spec text); nothing on the objects API path. portaliq#4478 (open, footer bar) touches the site bundle and PortalShell::footerLook only, no listener or boot work. No PR. [skip ci]
 - 2026-12-13T15:22:04Z perf-portaliq-n1 RECHECK (pool cx-4): portaliq main still 475b3b3d, unchanged since 14:59Z. No PR. [skip ci]
 - 2026-12-13T15:47:23Z perf-portaliq-n1 RECHECK (pool cx-4): portaliq main still 475b3b3d. No PR. Marked waiting on a portaliq main change. [skip ci]
+- 2026-12-13T17:56:20Z perf-portaliq-n1 CHECK run (pool cc-8): portaliq main 475b3b3d -> 480f92a3, one commit, nothing under lib/ or appinfo/; nothing new on the objects API path. No PR. [skip ci]

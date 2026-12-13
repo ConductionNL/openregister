@@ -1,1 +1,1 @@
-2026-12-13T17:37:13Z cx-7 sized: task 1 set-up action is the next buildable item; rest waits on decisions/Ruben
+2026-12-13T17:54:51Z cc-8 re-sized, not started: environment-status-feed task 1 set-up action is ItsmExchangeService-sized (setUp/buildFlows/fill over the three environment flow templates, a controller route, an admin settings section and a connections.json 'environments' entry with its own switch key): needs a full run; other changes wait on decisions (cx-7 17:37Z NOTE)

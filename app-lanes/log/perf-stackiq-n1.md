@@ -15,3 +15,4 @@
 - 2026-12-13T14:58:56Z perf-stackiq-n1 CHECK run (pool cx-2): stackiq main still 99a370f, unchanged since the 14:14:38Z check; nothing new on the objects API path. No PR. [skip ci]
 - 2026-12-13T15:21:43Z perf-stackiq-n1 CHECK run (pool cx-4): stackiq main still 99a370f0, unchanged since 14:14Z; nothing new to profile. No PR. [skip ci]
 - 2026-12-13T15:47:14Z perf-stackiq-n1 CHECK run (pool cx-4): stackiq main still 99a370f0; nothing new on the objects API path. No PR. Marked waiting on a stackiq main change. [skip ci]
+- 2026-12-13T17:55:53Z perf-stackiq-n1 CHECK run (pool cc-8): stackiq main 99a370f0 -> c9a2cbf only #2708 (openspec spec text); no change under lib/ or appinfo/, nothing new on the objects API path. No PR. Still waiting on a stackiq main code change or a benchmark pointing at stackiq. [skip ci]

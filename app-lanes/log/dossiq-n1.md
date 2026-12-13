@@ -34,3 +34,4 @@
 - 2026-12-13T17:22:52Z OVERFLOW run start (dossiq-n1, pool cx-5). START shillinq REQ-REK-003 council export, lease xrepo-shillinq-rekenkamer-council [skip ci]
 - 2026-12-13T17:28:06Z OVERFLOW shillinq#3867 MERGE PLEASE after #3865 (REQ-REK-003 council export). Lease released. Run end (dossiq-n1, pool cx-5). [skip ci]
 - 2026-12-13T17:35:34Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE since 17:28Z); nothing built. [skip ci]
+- 2026-12-13T17:54:35Z pool dossiq-n1 (cx-2): own scope empty; OR main l10n gates re-run green (test:l10n, parity 36/36, browser-en); live check of the dossiq Duplicate e2e: case-type-authoring-extras.spec.ts stale against the tabbed case type page (queue NOTE), nothing built. [skip ci]
