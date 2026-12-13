@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring BrpPersonProviderTest.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
@@ -274,9 +275,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->createMock(IAppManager::class),
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->createMock(IAppManager::class), l10n: $l10n),
 			logger: $this->createMock(LoggerInterface::class),
 			config: $config,
 			mockRegister: new BrpMockRegister(container: $container),

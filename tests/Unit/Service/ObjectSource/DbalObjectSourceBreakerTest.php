@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -144,7 +145,7 @@ class DbalObjectSourceBreakerTest extends TestCase {
 		$registry = $this->createMock(BreakerRegistry::class);
 		$registry->method('breaker')->willReturn($this->breaker);
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), breakers: new DependencyBreaker($registry));
+		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), guards: new DbalReadGuards(breakers: new DependencyBreaker($registry)));
 	}
 
 	/**
