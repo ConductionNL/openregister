@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.047525, 0.00059, 0.0], "unit_interfacing": [0.034808, 0.002557, 0.0], "unit_size": [0.035267, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.045151, 0.000589, 0.0], "unit_interfacing": [0.034747, 0.002552, 0.0], "unit_size": [0.034158, 0.0, 0.0]},
   "php": {"unit_complexity": [0.065456, 0.001076, 0.0], "unit_interfacing": [0.105946, 0.011205, 0.001598], "unit_size": [0.196414, 0.017549, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.020138, 0.0, 0.0], "unit_interfacing": [0.003451, 0.0, 0.0], "unit_size": [0.043692, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.018366, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.041929, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9535,7 +9535,7 @@
   "src/services/propertyValues.js": {"c": [0, 0, 0], "i": [10, 0, 0], "lang": "javascript", "loc": 79, "s": [0, 0, 0], "sha": "d03e2da6d014"},
   "src/services/quotaFields.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 40, "s": [0, 0, 0], "sha": "17b5cebcf1a5"},
   "src/services/recordImport.js": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "javascript", "loc": 101, "s": [0, 0, 0], "sha": "9f3a0029184e"},
-  "src/services/recordTemplates.js": {"c": [35, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 100, "s": [16, 0, 0], "sha": "145a4c51ab8d"},
+  "src/services/recordTemplates.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 111, "s": [0, 0, 0], "sha": "b86cc2a58582"},
   "src/services/recordsTree.js": {"c": [30, 0, 0], "i": [6, 0, 0], "lang": "javascript", "loc": 105, "s": [16, 0, 0], "sha": "17596bb8b1ac"},
   "src/services/registerApiOperations.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 66, "s": [0, 0, 0], "sha": "a11aaeba83fc"},
   "src/services/registerFilesShare.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 20, "s": [0, 0, 0], "sha": "8b37a013ed4d"},
@@ -9566,8 +9566,9 @@
   "src/sidebars/SidebarFilterSelect.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 2, "s": [0, 0, 0], "sha": "53128046d6e0"},
   "src/sidebars/SidebarStatsSection.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "110bdd6187d4"},
   "src/sidebars/StatisticsScopeFilter.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "c382c6af738a"},
-  "src/sidebars/dashboard/DashboardSideBar.vue": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 86, "s": [25, 0, 0], "sha": "bb0dba00f4ed"},
+  "src/sidebars/dashboard/DashboardSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 70, "s": [0, 0, 0], "sha": "15971eb5092e"},
   "src/sidebars/dashboard/StatisticsTotalsTable.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 15, "s": [0, 0, 0], "sha": "8d1636750cc7"},
+  "src/sidebars/dashboard/scopeCounts.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 16, "s": [0, 0, 0], "sha": "22e03c197a31"},
   "src/sidebars/dashboardScope.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 25, "s": [0, 0, 0], "sha": "17413147e25f"},
   "src/sidebars/deleted/DeletedSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 101, "s": [0, 0, 0], "sha": "b7880b6d1966"},
   "src/sidebars/entities/EntitiesSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 42, "s": [0, 0, 0], "sha": "9a30cba1b1a5"},
@@ -9663,7 +9664,7 @@
   "src/views/logs/AuditTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 358, "s": [0, 0, 0], "sha": "e61f524ff5c6"},
   "src/views/logs/SearchTrailIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 346, "s": [0, 0, 0], "sha": "0358f6f3e9cf"},
   "src/views/logs/recountOnChange.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 6, "s": [0, 0, 0], "sha": "d262abf39522"},
-  "src/views/migrationPack/MigrationPackDetail.vue": {"c": [25, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 454, "s": [25, 0, 0], "sha": "24f937627020"},
+  "src/views/migrationPack/MigrationPackDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 459, "s": [0, 0, 0], "sha": "75581c35d19c"},
   "src/views/migrationPack/MigrationPacksIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 132, "s": [0, 0, 0], "sha": "fc36ab6223ae"},
   "src/views/migrationPack/l10n.js": {"c": [0, 0, 0], "i": [3, 0, 0], "lang": "javascript", "loc": 3, "s": [0, 0, 0], "sha": "58ed137e6bd8"},
   "src/views/migrationPack/packDraft.js": {"c": [27, 0, 0], "i": [27, 0, 0], "lang": "javascript", "loc": 596, "s": [0, 0, 0], "sha": "a86d89bba23d"},
