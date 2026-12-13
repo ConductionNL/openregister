@@ -16719,3 +16719,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:28:38Z cloud-worker-W4-7 (routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:27:46Z helper-dossiq-2 (cloud helper other apps H=2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:28:54Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T20:29:27Z helper-other-1 (cloud helper other apps 1 clyde, H=1 APP=dossiq, routine trig_01Mn72jRLY3rus8JoVVbYUqt) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
