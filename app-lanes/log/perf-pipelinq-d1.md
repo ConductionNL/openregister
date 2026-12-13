@@ -29,3 +29,4 @@
 - 2026-12-13T08:03:12Z perf-pipelinq-d1 CHECK (no lease taken): pipelinq#5073 #5074 #5076 #5130 #5136 #5143 #5144 #5149 #5154 still open, MERGE PLEASE already queued. main unchanged since the 07:03 check (head #5169). Nothing pipelinq-side to fix; the re-profile waits on those merges and OR's perf-create-n1.
 - 2026-12-13T08:25:18Z perf-pipelinq-d1 MERGED pipelinq#5073 schema-map-reads-only-schema-keys, #5074 listeners-resolve-work-on-match (merged 08:24Z), #5076 gdpr-seam-providers-lazy. All PRs of this run merged.
 - 2026-12-13T08:25:35Z perf-pipelinq-d1 MERGED pipelinq#5130 (listeners-tier2-resolve-on-match; wave 2 branch done).
+- 2026-12-13T08:31:56Z perf-pipelinq-d1 MERGED pipelinq#5143 quote-from-lead-resolve-on-match and pipelinq#5144 update-listeners-resolve-on-match.
