@@ -48,6 +48,7 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses   \OCA\OpenRegister\Db\AuditTrail
@@ -55,6 +56,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
  */
 final class BreakGlassServiceFailSoftTest extends TestCase {
 

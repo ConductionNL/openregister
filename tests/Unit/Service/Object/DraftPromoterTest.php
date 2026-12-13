@@ -68,6 +68,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  */
 final class DraftPromoterTest extends TestCase {
 
@@ -251,6 +253,15 @@ final class DraftPromoterTest extends TestCase {
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: 'kees');
+	}
+
+	public function testWithoutACallerNothingIsPromotedNorIsTheBaseRebuilt(): void {
+		$this->objects->expects(self::never())->method('saveObject');
+		$this->auditTrails->expects(self::never())->method('revertObjectWith');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('Promoting a draft needs the right to change this object.');
+		$this->promoter->promote(draft: self::draft(delta: ['status' => 'x'], base: '1.0.2'), object: $this->object, schema: $this->schema, caller: null, force: true);
 	}
 
 	public function testANonAdministratorMayNotForce(): void {
