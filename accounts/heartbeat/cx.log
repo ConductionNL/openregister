@@ -211,3 +211,4 @@
 2026-12-13T15:39:53Z cx-3 start
 2026-12-13T15:40:10Z cx-6 end integriq-d1 openregister#15589 #15590 PHPUnit no new red, MERGE PLEASE
 2026-12-13T15:40:10Z cx-6 run end (lanes: live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE, dossiq FIXES triage NOTEs; integriq-d1 OR#15589/#15590 unit runs)
+2026-12-13T15:40:48Z cx-3 end live-d1 scope exhausted, marked waiting
