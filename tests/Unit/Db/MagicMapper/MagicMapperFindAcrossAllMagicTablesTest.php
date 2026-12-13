@@ -99,6 +99,18 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private array $tableRows = [];
 
 	/**
+	 * Extra rows the catalogue (information_schema) answers besides the magic tables.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $extraCatalogueRows = [];
+
+	/**
+	 * Whether the phase-2 full-row fetch fails (the database refuses it).
+	 */
+	private bool $fullRowFetchFails = false;
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -117,6 +129,11 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 */
 	private int $magicTableSelects = 0;
 
+	/**
+	 * Whether the phase-2 full-row fetch fails.
+	 */
+	private bool $failFullRowFetch = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -128,6 +145,8 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->liveRegisterIds = [];
 		$this->liveSchemaIds = [];
 		$this->tableRows = [];
+		$this->extraCatalogueRows = [];
+		$this->fullRowFetchFails = false;
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
@@ -241,7 +260,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			function ($params = null) use ($sql, $statementIndex): IResult {
 				if (str_contains($sql, 'information_schema') === true) {
 					return $this->makeResult(
-						rows: array_map(fn (string $t): array => ['table_name' => $t], $this->existingTables)
+						rows: [...array_map(fn (string $t): array => ['table_name' => $t], $this->existingTables), ...$this->extraCatalogueRows]
 					);
 				}
 
@@ -390,8 +409,15 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// the same row here — it must NOT double-count as a second
 				// full-row select.
 				$selectedFullRow = in_array('*', ($state['select'] ?? []), true);
+				if ($selectedFullRow === true && $this->fullRowFetchFails === true) {
+					throw new \RuntimeException('connection lost');
+				}
+
 				if ($selectedFullRow === true) {
 					$this->magicTableSelects++;
+					if ($this->failFullRowFetch === true) {
+						throw new \RuntimeException('row fetch failed');
+					}
 				}
 
 				foreach ($rows as $row) {
@@ -458,7 +484,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 *
 	 * @return MagicMapper
 	 */
-	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null): MagicMapper {
+	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null, ?LoggerInterface $logger = null): MagicMapper {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturnCallback(
 			fn (string $key, $default = null) => ($key === 'dbtableprefix' ? 'oc_' : $default)
@@ -497,7 +523,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				$config,
 				$this->createMock(IAppConfig::class),
 				$this->createMock(IEventDispatcher::class),
-				$this->createMock(LoggerInterface::class)
+				($logger ?? $this->createMock(LoggerInterface::class))
 			)
 		);
 
@@ -867,6 +893,36 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	}//end testOrphanedTablesAreSkipped()
 
 	/**
+	 * A catalogue row without a table name, or whose name only looks like a
+	 * magic table (a LIKE match the `openregister_table_{register}_{schema}`
+	 * shape refuses), is not scanned; the real table still is.
+	 *
+	 * @return void
+	 */
+	public function testCatalogueRowsThatAreNotMagicTablesAreSkipped(): void {
+		$this->givenLiveTable(
+			registerId: 1,
+			schemaId: 2,
+			rows: [$this->row(id: 1, uuid: 'uuid-1', slug: 'slug-1', uri: 'uri-1')]
+		);
+		$this->extraCatalogueRows = [
+			['other_column' => 'oc_openregister_table_1_3'],
+			['table_name' => 'oc_openregister_table_1_2_backup'],
+			['table_name' => 'oc_openregister_table_x_2'],
+		];
+
+		$found = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-1'));
+
+		$this->assertSame('uuid-1', $found['object']->getUuid());
+		$locates = $this->unionQueries();
+		$this->assertCount(1, $locates);
+		$this->assertStringContainsString('openregister_table_1_2', $locates[0]);
+		$this->assertStringNotContainsString('openregister_table_1_3', $locates[0]);
+		$this->assertStringNotContainsString('_backup', $locates[0]);
+		$this->assertStringNotContainsString('openregister_table_x_2', $locates[0]);
+	}//end testCatalogueRowsThatAreNotMagicTablesAreSkipped()
+
+	/**
 	 * THE FIX. The scan no longer issues one query per magic table: it probes
 	 * them in chunks of 100 with a narrow UNION, then fetches one row.
 	 *
@@ -1081,6 +1137,43 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	}//end testAnIncompleteIndexFallsBackToTheScan()
 
 	/**
+	 * An index that fails while answering is not trusted: the scan finds the object.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIndexFallsBackToTheScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 3, uuid: 'x', slug: 'behind-a-broken-index', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->method('locate')->willThrowException(new \RuntimeException('index table locked'));
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'behind-a-broken-index'));
+
+		$this->assertSame('x', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries(), 'the failed index probe hands over to the scan');
+	}//end testAFailingIndexFallsBackToTheScan()
+
+	/**
+	 * A located row whose full fetch fails is not returned: the lookup is not found.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRowFetchIsNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 4, uuid: 'uuid-4', slug: 'slug-4', uri: 'uri-4')]);
+		$this->fullRowFetchFails = true;
+
+		try {
+			$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-4'));
+			$this->fail('A row that cannot be fetched must not be found.');
+		} catch (DoesNotExistException $e) {
+			$this->assertStringContainsString('not found in any magic table', $e->getMessage());
+		}
+
+		$this->assertCount(1, $this->unionQueries(), 'the row was located before the fetch failed');
+	}//end testAFailingRowFetchIsNotFound()
+
+	/**
 	 * A numeric identifier also matches a table's own `_id`, which the index does not hold: it still scans.
 	 *
 	 * @return void
@@ -1096,4 +1189,58 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$this->assertSame('n', $found['object']->getUuid());
 	}//end testANumericIdentifierStillScans()
+
+	/**
+	 * An index that fails while locating is logged and the lookup scans the tables instead.
+	 *
+	 * @return void
+	 */
+	public function testAFailingIndexIsLoggedAndTheLookupScansInstead(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 5, uuid: 'f', slug: 'found-by-the-scan', uri: 'u')]);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[MagicMapper] Object index probe failed, scanning instead: index table locked');
+
+		$mapper = $this->makeMapper(logger: $logger);
+		$index  = $this->createMock(ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn(true);
+		$index->expects($this->once())->method('locate')->willThrowException(new \RuntimeException('index table locked'));
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'found-by-the-scan'));
+
+		$this->assertSame('f', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries());
+	}//end testAFailingIndexIsLoggedAndTheLookupScansInstead()
+
+	/**
+	 * A located row whose full fetch fails is logged with its table and is not found.
+	 *
+	 * @return void
+	 */
+	public function testALocatedRowWhoseFetchFailsIsLoggedAndNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 6, uuid: 'g', slug: 'fetch-fails', uri: 'u')]);
+		$this->failFullRowFetch = true;
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$logged): void {
+				$logged[$message] = $context;
+			}
+		);
+
+		try {
+			$this->makeMapper(logger: $logger)->findAcross(find: new MagicIdentifierFind(identifier: 'fetch-fails'));
+			$this->fail('A row that cannot be fetched is not found.');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertArrayHasKey('[MagicMapper] findAcrossAllMagicTables: Error fetching row', $logged);
+		$context = $logged['[MagicMapper] findAcrossAllMagicTables: Error fetching row'];
+		$this->assertStringContainsString('openregister_table_1_2', $context['table']);
+		$this->assertSame('row fetch failed', $context['error']);
+	}//end testALocatedRowWhoseFetchFailsIsLoggedAndNotFound()
 }//end class

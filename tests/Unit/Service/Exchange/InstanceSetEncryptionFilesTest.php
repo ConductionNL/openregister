@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -45,6 +46,7 @@ final class InstanceSetEncryptionFilesTest extends TestCase {
 	private array $paths = [];
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->paths as $path) {
 			@unlink($path);
 		}
@@ -110,6 +112,20 @@ final class InstanceSetEncryptionFilesTest extends TestCase {
 		$this->assertFalse($encryption->isEncrypted($this->path()));
 		$this->assertFalse($encryption->isEncrypted(sys_get_temp_dir()));
 	}//end testOnlyAFileStartingWithTheMagicIsEncrypted()
+
+	public function testAFileThatCannotBeOpenedIsNotEncrypted(): void {
+		$magic = $this->path();
+		file_put_contents($magic, EncryptedSetHeader::MAGIC.'rest');
+		FunctionShadow::override('fopen', static function (array $args, callable $real) use ($magic): mixed {
+			if ($args[0] === $magic) {
+				return false;
+			}
+
+			return $real(...$args);
+		});
+
+		$this->assertFalse($this->encryption([])->isEncrypted($magic));
+	}//end testAFileThatCannotBeOpenedIsNotEncrypted()
 
 	public function testHeaderOfAMissingFileIsRefused(): void {
 		$this->expectException(EncryptedSetException::class);

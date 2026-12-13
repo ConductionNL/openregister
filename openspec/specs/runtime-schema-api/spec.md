@@ -144,7 +144,6 @@ deliberate `?force=true` request can orphan data.
 - **AND** the objects are orphaned and the magic table is left in place
   (unchanged legacy behaviour)
 - **AND** the action is logged at WARNING level with the actor and the orphan count
-- @e2e exclude ?force=true MUST NOT be exposed in any user interface (this requirement); asserted by phpunit:SchemasDestroySafetyTest::testDestroyWithForceTrueDeletesAndInvalidatesCache and the Newman openregister collection request 9
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
@@ -265,14 +264,12 @@ A schema SHALL accept a draft of its definition that does not affect validation 
 - **GIVEN** a published schema and a draft that makes `email` required
 - **WHEN** a client saves a record without `email`
 - **THEN** the record is saved
-- @e2e exclude {asserted against the real versioning service and Opis in tests/Unit/Controller/SchemaDraftTest.php testADraftDoesNotRefuseLiveRecords}
 
 #### Scenario: publishing applies the draft
 
 - **GIVEN** the same draft
 - **WHEN** the administrator publishes it
 - **THEN** a record without `email` is refused, the schema version is bumped and the changelog has one entry for the change
-- @e2e exclude {asserted in tests/Unit/Controller/SchemaDraftTest.php testPublishingAppliesTheDraftOnceWithOneChangelogEntry}
 
 ### Requirement: A schema keeps its declared uniqueness constraints on save
 
@@ -284,7 +281,6 @@ A schema SHALL keep `configuration.uniqueConstraints` through every create, upda
 - **WHEN** the schema is read back
 - **THEN** its configuration carries that constraint unchanged
 - **AND** the uniqueness check reads `een-bezwaar` as a refuse constraint
-- @e2e exclude {asserted on the real entity and the real evaluator in tests/Unit/Db/SchemaUniqueConstraintsConfigTest.php; tests/e2e/ci/code-list-lifecycle.spec.ts drives the refusal live}
 
 #### Scenario: a record that shares its key can still be deleted
 
@@ -308,28 +304,24 @@ under) and `placeholder` (the empty input's example text).
 - **GIVEN** an app whose form declaration maps `hideOnCreate` to its own field
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved and the declaration reports no errors
-- @e2e exclude {validator, covered by unit tests and the dossiq register import}
 
 #### Scenario: a declaration that maps the layout roles is accepted
 
 - **GIVEN** an app whose form declaration maps `sort`, `group` and `placeholder` to its own fields
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved, the declaration reports no errors and none of the three is a forwarded key
-- @e2e exclude {validator, covered by unit tests and the dossiq register import}
 
 #### Scenario: a form role forwards no key
 
 - **GIVEN** a declaration mapping `hideOnCreate`
 - **WHEN** its forwarded keys are read and a form submission is turned into a property
 - **THEN** `hideOnCreate` is not among the forwarded keys and not on the property
-- @e2e exclude {pure function, covered by unit tests}
 
 #### Scenario: a role nobody defines is still refused
 
 - **GIVEN** a declaration mapping a role that is neither a vocabulary key, a source alias nor a form role
 - **WHEN** the declaration is validated
 - **THEN** it is refused naming the role
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A closed-list modifier publishes its accepted values (REQ-PVP-005)
 
@@ -344,7 +336,6 @@ check its shipped schemas before an import refuses them. Today that is
 - **GIVEN** the published property vocabulary
 - **WHEN** the `inputControl` modifier row is read
 - **THEN** it carries `allowedValues`, every listed value saves, and `textarea` is not listed and is refused
-- @e2e exclude {published read, covered by unit tests and the dossiq vocabulary guard}
 
 ### Requirement: A property declares its meaning and its help text (REQ-CLH-003)
 
@@ -365,14 +356,12 @@ read SHALL return it in the negotiated language.
 - **GIVEN** a schema declaring the role `title` on two properties
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming both properties
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: help text is read in the caller's language
 
 - **GIVEN** a property with Dutch and English help text
 - **WHEN** the schema is read with `Accept-Language: nl`
 - **THEN** the Dutch help text is returned
-- @e2e exclude {negotiation, covered by unit tests}
 
 ### Requirement: Uniqueness over a named field combination (REQ-CLH-004)
 
@@ -413,7 +402,6 @@ reason, never attempted.
 - **GIVEN** a request to convert a file property to a number
 - **WHEN** the conversion is requested
 - **THEN** it is refused with a reason and the property is unchanged
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: The property vocabulary is published (REQ-PVP-001)
 
@@ -437,7 +425,6 @@ supported.
 - **GIVEN** a type accepted by the validator
 - **WHEN** the vocabulary is read
 - **THEN** that type is present
-- @e2e exclude {generated from one source, covered by a unit test that compares the two}
 
 ### Requirement: A declared property is validated against the vocabulary (REQ-PVP-002)
 
@@ -456,7 +443,6 @@ value. A property that validates today SHALL continue to validate.
 - **GIVEN** a property declaring a constraint key the vocabulary does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the key
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: An app's property form declares what it forwards (REQ-PVP-003)
 
@@ -482,7 +468,6 @@ app's list and the vocabulary can be counted.
 - **GIVEN** an app declaring that its form forwards a key the vocabulary does not hold
 - **WHEN** the declaration is saved
 - **THEN** it is refused naming the key
-- @e2e exclude {validator, covered by unit tests}
 
 #### Scenario: a key an app owns stays out of the vocabulary until it is defined
 
@@ -491,7 +476,6 @@ app's list and the vocabulary can be counted.
 - **WHEN** a schema carrying it is saved
 - **THEN** the save succeeds and the annotation is not published as a
   vocabulary key
-- @e2e exclude {vendor-extension passthrough, covered by a unit test}
 
 ### Requirement: A repeating group is a declared property kind (REQ-RGC-001)
 
@@ -549,7 +533,6 @@ the save path validates records with.
 
 - **WHEN** an administrator downloads a schema from its detail page
 - **THEN** the file declares `$schema` draft 2020-12, and a record the API refuses for a missing required field also fails a standard JSON Schema validator run with that file
-- @e2e exclude {backend document shape, covered by a unit test in task 1.1}
 
 ### Requirement: A property may be declared at a scope narrower than the schema (REQ-FUC-001)
 
@@ -585,7 +568,6 @@ so it can be granted without granting the schema.
 - **GIVEN** a user outside the declared group
 - **WHEN** they try to add a scoped property
 - **THEN** the request is refused
-- @e2e exclude {authorization, covered by unit tests}
 
 ### Requirement: Scoped properties are bounded, reviewable and promotable (REQ-FUC-002)
 
@@ -608,7 +590,6 @@ stored.
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
-- @e2e exclude {report, covered by unit tests}
 
 #### Scenario: promotion keeps what people typed
 
@@ -646,7 +627,6 @@ the referenced schema declares.
 - **GIVEN** a filter naming a property neither schema declares
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
-- @e2e exclude {annotation validator, covered by unit tests}
 
 ### Requirement: An unresolved filter offers nothing and names what it needs (REQ-FUC-004)
 
@@ -667,7 +647,6 @@ NOT return the unfiltered set.
 - **GIVEN** the same case
 - **WHEN** the options are read
 - **THEN** the full contact list is not returned
-- @e2e exclude {options read, covered by unit tests}
 
 ### Requirement: The schema bulk read reuses the hydrated entity of an unchanged row
 
@@ -690,7 +669,6 @@ same as before.
 - **GIVEN** a cached entity of a schema
 - **WHEN** the schema is updated through the mapper
 - **THEN** the next bulk read SHALL hydrate the new row
-- @e2e exclude {covered by SchemaRowCacheTest}
 
 ### Requirement: The parameterless schema list is served from a stamp-keyed cache
 
@@ -714,7 +692,6 @@ be compressed again by Nextcloud or the web server.
 - **GIVEN** a cached schema list
 - **WHEN** a schema is created, updated or deleted through the mapper
 - **THEN** the next parameterless read SHALL build the list again
-- @e2e exclude {covered by SchemaListAnswerCacheTest and SchemaMapperCompositionGoldenTest}
 
 ### Requirement: Schema-wide object deletion is available as a bulk operation
 

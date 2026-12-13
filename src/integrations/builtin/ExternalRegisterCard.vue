@@ -154,7 +154,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async load(refresh) {
-			const url = externalRegisterUrl(this.register, this.schema, this.keyValue, refresh)
+			const url = externalRegisterUrl({ register: this.register, schema: this.schema, key: this.keyValue }, refresh)
 			if (url === null) {
 				this.apply({ state: 'no-key' })
 				return

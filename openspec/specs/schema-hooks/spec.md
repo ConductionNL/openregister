@@ -7,7 +7,6 @@ status: done
 # Schema Hooks
 ## Purpose
 
-@e2e exclude backend webhook/hook delivery — covered by PHPUnit and Newman
 Schema hooks enable per-schema configuration of workflow callbacks that fire on object lifecycle events, allowing external systems to validate, enrich, transform, or reject data before or after persistence. Hooks use CloudEvents 1.0 structured content mode for payloads, support synchronous (request-response) and asynchronous (fire-and-forget) delivery modes, and provide configurable failure behavior (reject, allow, flag, queue) so administrators can balance data integrity against availability. The hook system is engine-agnostic through the `WorkflowEngineInterface` abstraction, currently supporting n8n and Windmill adapters, and integrates deeply with Nextcloud's PSR-14 event dispatcher via `StoppableEventInterface` for pre-mutation rejection.
 
 ## Requirements
@@ -16,28 +15,33 @@ Schema hooks enable per-schema configuration of workflow callbacks that fire on 
 Schemas MUST support a `hooks` JSON property that defines an array of workflow hook objects, each bound to a specific lifecycle event. The `hooks` property is stored as a JSON column on the `oc_openregister_schemas` table and accessed via `Schema::getHooks()` / `Schema::setHooks()`.
 
 #### Scenario: Schema stores hook configuration
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a Schema entity with the `hooks` JSON property
 - **WHEN** the `hooks` property is set to a JSON array of hook objects
 - **THEN** each hook object MUST contain `event`, `engine`, `workflowId`, and `mode` as required fields
 - **AND** each hook object MAY contain `id` (unique identifier within the schema), `order` (default 0), `timeout` (default 30 seconds), `onFailure` (default `"reject"`), `onTimeout` (default `"reject"`), `onEngineDown` (default `"allow"`), `filterCondition` (object with key-value pairs), and `enabled` (default `true`)
 
 #### Scenario: Valid event values
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook configuration being set on a schema
 - **WHEN** the `event` field is set
 - **THEN** it MUST be one of: `creating`, `updating`, `deleting`, `created`, `updated`, `deleted`, `locked`, `unlocked`, `reverted`
 - **AND** `HookExecutor::resolveEventType()` MUST map event class instances to these string values (e.g., `ObjectCreatingEvent` maps to `creating`, `ObjectUpdatedEvent` maps to `updated`)
 
 #### Scenario: Schema with multiple hooks on the same event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with three hooks on the `creating` event with order 1, 2, and 3
 - **WHEN** an object is created
 - **THEN** `HookExecutor::loadHooks()` MUST filter hooks by event type and enabled status, sort by ascending `order` value, and execute all three hooks sequentially before the save
 
 #### Scenario: Disabled hook is skipped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `enabled: false`
 - **WHEN** the associated event fires
 - **THEN** `HookExecutor::loadHooks()` MUST filter out the disabled hook and it MUST NOT execute
 
 #### Scenario: Hook configuration persists across schema updates
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with 3 configured hooks
 - **WHEN** the schema title or properties are updated without modifying the `hooks` field
 - **THEN** the hooks configuration MUST remain intact in the database
@@ -47,6 +51,7 @@ Schemas MUST support a `hooks` JSON property that defines an array of workflow h
 The hook system MUST support both pre-mutation events (which can block or modify the operation) and post-mutation events (which notify after persistence is complete). Pre-mutation hooks fire BEFORE database writes; post-mutation hooks fire AFTER successful persistence.
 
 #### Scenario: Pre-mutation hook fires before database write
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook configured on the `creating` event
 - **WHEN** a new object is created via `MagicMapper::insertObjectEntity()`
 - **THEN** the `ObjectCreatingEvent` MUST be dispatched via `IEventDispatcher::dispatchTyped()` BEFORE the database INSERT
@@ -54,6 +59,7 @@ The hook system MUST support both pre-mutation events (which can block or modify
 - **AND** only if `isPropagationStopped()` returns `false` SHALL the database write proceed
 
 #### Scenario: Post-mutation hook fires after successful persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook configured on the `created` event
 - **WHEN** an object is successfully inserted into the database
 - **THEN** `MagicMapper::insertObjectEntity()` MUST dispatch an `ObjectCreatedEvent` AFTER the database INSERT completes
@@ -61,6 +67,7 @@ The hook system MUST support both pre-mutation events (which can block or modify
 - **AND** failure of the post-mutation hook MUST NOT roll back the already-persisted object
 
 #### Scenario: Update lifecycle dispatches both pre and post events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with a sync hook on `updating` and an async hook on `updated`
 - **WHEN** an object is updated via `MagicMapper::updateObjectEntity()`
 - **THEN** `ObjectUpdatingEvent` MUST fire first with both `$newObject` and `$oldObject`
@@ -68,6 +75,7 @@ The hook system MUST support both pre-mutation events (which can block or modify
 - **AND** after successful UPDATE, `ObjectUpdatedEvent` MUST fire and the async hook executes
 
 #### Scenario: Delete lifecycle supports hook rejection
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook on the `deleting` event with `onFailure: "reject"`
 - **WHEN** an object deletion is attempted
 - **THEN** `ObjectDeletingEvent` MUST be dispatched before the DELETE
@@ -75,6 +83,7 @@ The hook system MUST support both pre-mutation events (which can block or modify
 - **AND** the object MUST remain in the database
 
 #### Scenario: Computed fields are evaluated before hooks
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema with a save-time computed field `volledigeNaam` and a sync hook on `creating`
 - **WHEN** an object is created
 - **THEN** `ComputedFieldHandler::evaluateComputedFields()` MUST run in the SaveObject pipeline BEFORE `HookExecutor` processes the `creating` event
@@ -84,6 +93,7 @@ The hook system MUST support both pre-mutation events (which can block or modify
 All hook deliveries MUST use CloudEvents 1.0 structured content mode with JSON encoding. The `CloudEventFormatter::formatAsCloudEvent()` method MUST produce the canonical payload structure, and `HookExecutor::buildCloudEventPayload()` MUST add hook-specific extension attributes.
 
 #### Scenario: Sync hook CloudEvent payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook on the `creating` event for schema `organisation` in register `my-register`
 - **WHEN** the hook fires for an object with UUID `abc-123`
 - **THEN** the payload MUST be a valid CloudEvent with:
@@ -105,6 +115,7 @@ All hook deliveries MUST use CloudEvents 1.0 structured content mode with JSON e
   - `openregister.version` = app version string
 
 #### Scenario: Async hook CloudEvent payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook on the `created` event
 - **WHEN** the hook fires
 - **THEN** `openregister.expectResponse` MUST be `false`
@@ -112,6 +123,7 @@ All hook deliveries MUST use CloudEvents 1.0 structured content mode with JSON e
 - **AND** the delivery MUST be fire-and-forget (no response processing by `HookExecutor`)
 
 #### Scenario: Retry hook CloudEvent payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook is being retried via `HookRetryJob`
 - **WHEN** the retry job builds its payload
 - **THEN** `CloudEventFormatter::formatAsCloudEvent()` MUST produce a payload with `type` = `"nl.openregister.object.hook-retry"` and `source` = `"/apps/openregister/schemas/{schemaId}"`
@@ -121,6 +133,7 @@ All hook deliveries MUST use CloudEvents 1.0 structured content mode with JSON e
 Sync hooks MUST return a structured JSON response (parsed into a `WorkflowResult` value object) that determines save behavior. The `WorkflowResult` class supports four statuses: `approved`, `rejected`, `modified`, and `error`.
 
 #### Scenario: Workflow approves object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook fires for object creation
 - **WHEN** the workflow returns `{"status": "approved"}`
 - **THEN** `WorkflowResult::isApproved()` returns `true`
@@ -128,6 +141,7 @@ Sync hooks MUST return a structured JSON response (parsed into a `WorkflowResult
 - **AND** the next hook in order executes (if any)
 
 #### Scenario: Workflow rejects object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook fires with `onFailure: "reject"`
 - **WHEN** the workflow returns `{"status": "rejected", "errors": [{"field": "kvkNumber", "message": "Invalid KvK number", "code": "INVALID_KVK"}]}`
 - **THEN** `WorkflowResult::isRejected()` returns `true`
@@ -137,6 +151,7 @@ Sync hooks MUST return a structured JSON response (parsed into a `WorkflowResult
 - **AND** no object is persisted to the database
 
 #### Scenario: Workflow modifies object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook fires for object creation
 - **WHEN** the workflow returns `{"status": "modified", "data": {"enrichedAddress": "Keizersgracht 1, Amsterdam"}}`
 - **THEN** `WorkflowResult::isModified()` returns `true` and `getData()` returns the modified data
@@ -145,6 +160,7 @@ Sync hooks MUST return a structured JSON response (parsed into a `WorkflowResult
 - **AND** subsequent hooks in the chain receive the modified object data
 
 #### Scenario: Workflow returns error status
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook fires
 - **WHEN** the workflow returns `{"status": "error", "errors": [{"message": "Internal workflow failure"}]}`
 - **THEN** `WorkflowResult::isError()` returns `true`
@@ -154,6 +170,7 @@ Sync hooks MUST return a structured JSON response (parsed into a `WorkflowResult
 When multiple hooks exist for the same event, they MUST execute in ascending `order` value. `HookExecutor::loadHooks()` MUST sort filtered hooks using `usort()` comparing `$hook['order'] ?? 0`. Hooks with equal order values MAY execute in any order relative to each other.
 
 #### Scenario: Chained sync hooks execute in priority order
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** three sync hooks on `creating` with order 1, 2, 3
 - **WHEN** an object is created
 - **THEN** `HookExecutor::executeHooks()` MUST iterate the sorted array and execute hook 1 first
@@ -162,6 +179,7 @@ When multiple hooks exist for the same event, they MUST execute in ascending `or
 - **AND** if any hook rejects and its failure mode is `"reject"`, `isEventStopped()` returns `true` and remaining hooks are skipped via the `break` in the foreach loop
 
 #### Scenario: Hook modifies data for next hook in chain
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** hook 1 (order=1) returns `{"status": "modified", "data": {"normalized": true}}`
 - **AND** hook 2 (order=2) is configured on the same event
 - **WHEN** hook 2 fires
@@ -169,11 +187,13 @@ When multiple hooks exist for the same event, they MUST execute in ascending `or
 - **AND** hook 2 receives the object data including `{"normalized": true}` in the CloudEvent payload
 
 #### Scenario: Default order for hooks without explicit order
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** two hooks on `creating`, one with no `order` field and one with `order: 5`
 - **WHEN** the hooks are loaded and sorted
 - **THEN** the hook without an `order` field MUST default to `0` and execute BEFORE the hook with `order: 5`
 
 #### Scenario: Mixed sync and async hooks on same event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook (order=1) and an async hook (order=2) on the `creating` event
 - **WHEN** an object is created
 - **THEN** the sync hook MUST execute first and its response MUST be processed
@@ -184,6 +204,7 @@ When multiple hooks exist for the same event, they MUST execute in ascending `or
 Each failure mode MUST produce distinct behavior when a hook fails, times out, or cannot reach the engine. `HookExecutor::applyFailureMode()` implements a switch statement over four modes: `reject`, `allow`, `flag`, and `queue`. The `determineFailureMode()` method maps exception messages to the appropriate hook configuration key (`onFailure`, `onTimeout`, or `onEngineDown`).
 
 #### Scenario: Mode "reject" blocks the operation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook with `onFailure: "reject"`
 - **WHEN** the workflow returns a rejection, times out (if `onTimeout: "reject"`), or the engine is down (if `onEngineDown: "reject"`)
 - **THEN** `applyFailureMode()` calls `stopEvent()` which invokes `$event->stopPropagation()` and `$event->setErrors()`
@@ -192,6 +213,7 @@ Each failure mode MUST produce distinct behavior when a hook fails, times out, o
 - **AND** the failure is logged at ERROR level via `$this->logger->error()`
 
 #### Scenario: Mode "allow" permits the operation despite failure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook with `onTimeout: "allow"`
 - **WHEN** the workflow times out (exception message contains "timeout" or "timed out", detected by `determineFailureMode()`)
 - **THEN** `applyFailureMode()` logs the timeout as a WARNING via `$this->logger->warning()`
@@ -199,6 +221,7 @@ Each failure mode MUST produce distinct behavior when a hook fails, times out, o
 - **AND** subsequent hooks in the chain continue to execute
 
 #### Scenario: Mode "flag" saves with validation metadata
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook with `onFailure: "flag"`
 - **WHEN** the workflow returns failure
 - **THEN** `applyFailureMode()` calls `setValidationMetadata()` which sets `_validationStatus` to `"failed"` on the object data
@@ -207,6 +230,7 @@ Each failure mode MUST produce distinct behavior when a hook fails, times out, o
 - **AND** the failure is logged at WARNING level
 
 #### Scenario: Mode "queue" defers for background retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook with `onEngineDown: "queue"`
 - **WHEN** the engine is unreachable (exception message contains "connection", "unreachable", or "refused", detected by `determineFailureMode()`)
 - **THEN** `applyFailureMode()` calls `setValidationMetadata()` setting `_validationStatus` to `"pending"`
@@ -215,6 +239,7 @@ Each failure mode MUST produce distinct behavior when a hook fails, times out, o
 - **AND** the queued state is logged at WARNING level
 
 #### Scenario: Unknown failure mode defaults to reject
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with an invalid `onFailure` value (e.g., `"invalid"`)
 - **WHEN** `applyFailureMode()` processes the failure
 - **THEN** the `default` case in the switch MUST call `stopEvent()` to reject the operation
@@ -224,6 +249,7 @@ Each failure mode MUST produce distinct behavior when a hook fails, times out, o
 Hooks MAY define a `filterCondition` object containing key-value pairs that are evaluated against the object data. If the condition does not match, the hook MUST be skipped. `HookExecutor::evaluateFilterCondition()` implements simple dot-notation equality checks.
 
 #### Scenario: Hook skipped when filter condition does not match
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `filterCondition: {"status": "submitted"}`
 - **AND** an object being created with `{"status": "draft"}`
 - **WHEN** `evaluateFilterCondition()` checks each condition key
@@ -231,17 +257,20 @@ Hooks MAY define a `filterCondition` object containing key-value pairs that are 
 - **AND** the hook MUST be skipped with a debug log message
 
 #### Scenario: Hook executes when all filter conditions match
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `filterCondition: {"status": "submitted", "type": "vergunning"}`
 - **AND** an object with `{"status": "submitted", "type": "vergunning"}`
 - **WHEN** `evaluateFilterCondition()` checks all condition keys
 - **THEN** all conditions match and the hook MUST execute
 
 #### Scenario: Hook with no filter condition always executes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with no `filterCondition` field (or `filterCondition: null`)
 - **WHEN** `evaluateFilterCondition()` is called
 - **THEN** it MUST return `true` and the hook MUST execute regardless of object data
 
 #### Scenario: Hook with empty filter condition object always executes
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `filterCondition: {}`
 - **WHEN** `evaluateFilterCondition()` checks the condition
 - **THEN** the empty array condition MUST return `true` and the hook MUST execute
@@ -250,6 +279,7 @@ Hooks MAY define a `filterCondition` object containing key-value pairs that are 
 The `ObjectCreatingEvent`, `ObjectUpdatingEvent`, and `ObjectDeletingEvent` classes MUST implement PSR-14's `StoppableEventInterface`. Each event class MUST maintain `propagationStopped` (bool), `errors` (array), and `modifiedData` (array) state that hooks can set via the event's public methods.
 
 #### Scenario: Event propagation stopped by hook rejection
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook rejects an object creation
 - **WHEN** `HookExecutor::stopEvent()` calls `$event->stopPropagation()` and `$event->setErrors(errors)`
 - **THEN** `MagicMapper::insertObjectEntity()` checks `$creatingEvent->isPropagationStopped()` which returns `true`
@@ -258,12 +288,14 @@ The `ObjectCreatingEvent`, `ObjectUpdatingEvent`, and `ObjectDeletingEvent` clas
 - **AND** no object is persisted to the database
 
 #### Scenario: Event propagation not stopped
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** all sync hooks approve the object
 - **WHEN** `MagicMapper` checks `$creatingEvent->isPropagationStopped()`
 - **THEN** it returns `false`
 - **AND** the database write proceeds normally
 
 #### Scenario: Modified data merged into object before persistence
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook returns `{"status": "modified", "data": {"enriched": true}}`
 - **WHEN** `HookExecutor::setModifiedDataOnEvent()` calls `$event->setModifiedData(data)`
 - **AND** `MagicMapper` processes the event after dispatch
@@ -272,6 +304,7 @@ The `ObjectCreatingEvent`, `ObjectUpdatingEvent`, and `ObjectDeletingEvent` clas
 - **AND** the enriched object is persisted to the database
 
 #### Scenario: Multiple hooks accumulate modified data
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** hook 1 modifies `{"fieldA": "value1"}` and hook 2 modifies `{"fieldB": "value2"}`
 - **WHEN** both hooks execute on the same `creating` event
 - **THEN** `setModifiedData` is called for each hook individually
@@ -281,6 +314,7 @@ The `ObjectCreatingEvent`, `ObjectUpdatingEvent`, and `ObjectDeletingEvent` clas
 Hook execution MUST be engine-agnostic via the `WorkflowEngineInterface` abstraction. `HookExecutor` resolves the engine adapter through `WorkflowEngineRegistry::getEnginesByType()` and `resolveAdapter()`, then calls `adapter->executeWorkflow()` with the CloudEvent payload and timeout.
 
 #### Scenario: n8n engine adapter executes workflow
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `engine: "n8n"` and `workflowId: "wf-validation-123"`
 - **WHEN** `HookExecutor::executeSingleHook()` resolves the engine
 - **THEN** `WorkflowEngineRegistry::getEnginesByType("n8n")` MUST return registered n8n engine entities
@@ -289,17 +323,20 @@ Hook execution MUST be engine-agnostic via the `WorkflowEngineInterface` abstrac
 - **AND** the returned `WorkflowResult` MUST be processed by `processWorkflowResult()`
 
 #### Scenario: Windmill engine adapter executes workflow
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `engine: "windmill"` and `workflowId: "script-456"`
 - **WHEN** `HookExecutor` resolves the engine
 - **THEN** `WindmillAdapter` MUST be used and `executeWorkflow()` called with identical interface contract
 
 #### Scenario: No engine found for type
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `engine: "unknown_engine"`
 - **WHEN** `WorkflowEngineRegistry::getEnginesByType("unknown_engine")` returns an empty array
 - **THEN** `HookExecutor` MUST apply the `onEngineDown` failure mode (default `"allow"`)
 - **AND** MUST log the failure with error `"No engine found for type 'unknown_engine'"`
 
 #### Scenario: Engine health check before execution
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a registered engine with `healthCheck()` method
 - **WHEN** the engine becomes unreachable and `executeWorkflow()` throws a connection exception
 - **THEN** `HookExecutor::determineFailureMode()` detects `"connection"` or `"refused"` in the exception message
@@ -309,18 +346,21 @@ Hook execution MUST be engine-agnostic via the `WorkflowEngineInterface` abstrac
 Hooks with `mode: "async"` MUST be executed as fire-and-forget via `HookExecutor::executeAsyncHook()`. The adapter's `executeWorkflow()` is called, but the response is only used for logging purposes -- it does not affect the save operation.
 
 #### Scenario: Async hook succeeds
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook on the `created` event
 - **WHEN** `executeAsyncHook()` calls `adapter->executeWorkflow()` and it succeeds
 - **THEN** a log entry MUST be created with `deliveryStatus: "delivered"`
 - **AND** the save operation MUST NOT be affected (it already completed for post-mutation events)
 
 #### Scenario: Async hook fails without blocking
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook on the `creating` event
 - **WHEN** `executeAsyncHook()` catches an exception from `adapter->executeWorkflow()`
 - **THEN** a log entry MUST be created with `deliveryStatus: "failed"` and the error message
 - **AND** the save operation MUST proceed normally because async hooks do not stop propagation
 
 #### Scenario: Async hook on post-mutation event
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook configured on the `updated` event with a notification workflow
 - **WHEN** an object is successfully updated
 - **THEN** the async hook fires after persistence and triggers the notification workflow
@@ -330,12 +370,14 @@ Hooks with `mode: "async"` MUST be executed as fire-and-forget via `HookExecutor
 When a hook fails with `onEngineDown: "queue"`, `HookExecutor::scheduleRetryJob()` MUST add a `HookRetryJob` (extending Nextcloud's `QueuedJob`) to `IJobList`. The retry job re-executes the hook with exponential backoff up to `MAX_RETRIES` (5 attempts).
 
 #### Scenario: Failed hook is queued for retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook with `onEngineDown: "queue"` fails because n8n is unreachable
 - **WHEN** `scheduleRetryJob()` is called
 - **THEN** `$this->jobList->add(HookRetryJob::class, ...)` MUST be called with arguments containing `objectId`, `schemaId`, and the full `hook` configuration array
 - **AND** the object's `_validationStatus` MUST be set to `"pending"`
 
 #### Scenario: Successful retry updates object validation status
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `HookRetryJob::run()` retries a hook on attempt 3 and the workflow returns `approved`
 - **WHEN** the retry succeeds
 - **THEN** the object's `_validationStatus` MUST be set to `"passed"`
@@ -343,6 +385,7 @@ When a hook fails with `onEngineDown: "queue"`, `HookExecutor::scheduleRetryJob(
 - **AND** `MagicMapper::update()` MUST persist the updated object
 
 #### Scenario: Retry with modified data merges into object
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook retry returns `{"status": "modified", "data": {"verified": true}}`
 - **WHEN** `HookRetryJob` processes the result
 - **THEN** the modified data MUST be merged via `array_merge($objectData, $result->getData())`
@@ -350,6 +393,7 @@ When a hook fails with `onEngineDown: "queue"`, `HookExecutor::scheduleRetryJob(
 - **AND** the updated object MUST be persisted
 
 #### Scenario: Max retries exceeded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook retry has reached attempt 5 (equal to `MAX_RETRIES`)
 - **WHEN** `HookRetryJob::run()` catches another exception
 - **THEN** it MUST log an ERROR message indicating max retries reached
@@ -357,6 +401,7 @@ When a hook fails with `onEngineDown: "queue"`, `HookExecutor::scheduleRetryJob(
 - **AND** the object remains with `_validationStatus: "pending"` for admin inspection
 
 #### Scenario: Incremental retry re-queues with attempt counter
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** `HookRetryJob` fails on attempt 2 (below `MAX_RETRIES`)
 - **WHEN** the exception is caught
 - **THEN** a new `HookRetryJob` MUST be added to `IJobList` with `attempt: 3`
@@ -366,21 +411,25 @@ When a hook fails with `onEngineDown: "queue"`, `HookExecutor::scheduleRetryJob(
 All hook executions MUST be logged via `HookExecutor::logHookExecution()` for debugging and audit purposes. The method tracks execution duration using `hrtime(true)` and logs structured context data.
 
 #### Scenario: Successful sync hook logged
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook executes successfully with status `approved`
 - **THEN** `$this->logger->info()` MUST be called with a message including the hook ID, event type, object UUID, and duration in milliseconds
 - **AND** the log context MUST include: `hookId`, `eventType`, `objectUuid`, `engine`, `workflowId`, `durationMs`, and `responseStatus`
 
 #### Scenario: Failed sync hook logged with full context
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a sync hook fails (rejection, timeout, or engine down)
 - **THEN** `$this->logger->error()` MUST be called with the above fields PLUS: `error` (error message string)
 - **AND** if a `payload` was provided, it MUST be included in the context for debugging
 
 #### Scenario: Async hook delivery logged
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an async hook fires
 - **THEN** a log entry MUST be created with `deliveryStatus` set to either `"delivered"` or `"failed"`
 - **AND** the log MUST include the hook ID, event type, object UUID, engine, workflow ID, and duration
 
 #### Scenario: Filter condition skip logged at debug level
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook's `filterCondition` does not match the object data
 - **WHEN** `evaluateFilterCondition()` returns `false`
 - **THEN** `$this->logger->debug()` MUST log the skip with the hook ID and object UUID
@@ -389,12 +438,14 @@ All hook executions MUST be logged via `HookExecutor::logHookExecution()` for de
 `HookListener` MUST be registered as a PSR-14 event listener for all six object lifecycle events in `ListenerRegistrar::register()`. It MUST resolve the schema from the object, check for hook configurations, and delegate to `HookExecutor::executeHooks()`.
 
 #### Scenario: HookListener registered for all lifecycle events
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the OpenRegister app boots via `Application::register()`
 - **WHEN** `ListenerRegistrar::register()` is called
 - **THEN** `HookListener::class` MUST be registered for: `ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`, `ObjectCreatedEvent`, `ObjectUpdatedEvent`, `ObjectDeletedEvent`
 - **AND** all registrations MUST use `$context->registerEventListener()` for Nextcloud's lazy-loading mechanism
 
 #### Scenario: HookListener resolves schema and delegates
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an `ObjectCreatingEvent` is dispatched for an object with schema ID `5`
 - **WHEN** `HookListener::handle()` is invoked
 - **THEN** it MUST extract the object via `getObjectFromEvent()`
@@ -403,12 +454,14 @@ All hook executions MUST be logged via `HookExecutor::logHookExecution()` for de
 - **AND** if hooks exist, call `$this->hookExecutor->executeHooks($event, $schema)`
 
 #### Scenario: Schema without hooks short-circuits
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object's schema has `hooks: null` or `hooks: []`
 - **WHEN** `HookListener::handle()` checks the hooks
 - **THEN** it MUST return early without calling `HookExecutor`
 - **AND** no performance overhead is introduced for schemas without hooks
 
 #### Scenario: Schema lookup failure is handled gracefully
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an object references schema ID `999` which does not exist
 - **WHEN** `SchemaMapper::find(999)` throws an exception
 - **THEN** `HookListener` MUST catch the exception, log it at debug level, and return without executing hooks
@@ -418,17 +471,20 @@ All hook executions MUST be logged via `HookExecutor::logHookExecution()` for de
 Each hook MUST support a configurable `timeout` value (in seconds, default 30) that is passed to the engine adapter's `executeWorkflow()` call. When the workflow exceeds the timeout, the `onTimeout` failure mode is applied.
 
 #### Scenario: Hook with custom timeout
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `timeout: 60` and `onTimeout: "allow"`
 - **WHEN** `HookExecutor::executeSingleHook()` calls `adapter->executeWorkflow()`
 - **THEN** the timeout parameter MUST be `60` seconds
 - **AND** if the workflow exceeds 60 seconds, the `"allow"` failure mode applies
 
 #### Scenario: Default timeout applied when not specified
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with no `timeout` field
 - **WHEN** `executeSingleHook()` reads `$hook['timeout'] ?? 30`
 - **THEN** the default timeout of 30 seconds MUST be used
 
 #### Scenario: Timeout exception triggers onTimeout mode
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `onTimeout: "reject"` and `timeout: 10`
 - **WHEN** the workflow times out and throws an exception containing "timeout" or "timed out"
 - **THEN** `determineFailureMode()` MUST return the value of `$hook['onTimeout']` (`"reject"`)
@@ -438,23 +494,27 @@ Each hook MUST support a configurable `timeout` value (in seconds, default 30) t
 Schema hooks MUST seamlessly integrate with n8n workflows deployed via `N8nAdapter`. The `WorkflowEngineInterface` contract ensures hooks can deploy, activate, execute, and monitor n8n workflows through a unified API.
 
 #### Scenario: n8n validation workflow as a creating hook
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a schema `vergunningen` with a hook: `{ "event": "creating", "engine": "n8n", "workflowId": "wf-validate-bsn", "mode": "sync", "onFailure": "reject" }`
 - **WHEN** a new vergunning is created with BSN `"123456789"`
 - **THEN** `N8nAdapter::executeWorkflow("wf-validate-bsn", payload, 30)` MUST be called with the CloudEvent payload containing the BSN
 - **AND** the n8n workflow validates the BSN and returns `{"status": "approved"}` or `{"status": "rejected", "errors": [...]}`
 
 #### Scenario: n8n enrichment workflow as a creating hook
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `mode: "sync"` on `creating` that enriches addresses via a geocoding workflow
 - **WHEN** the workflow returns `{"status": "modified", "data": {"lat": 52.37, "lng": 4.89}}`
 - **THEN** the geographic coordinates MUST be merged into the object data before save
 
 #### Scenario: n8n notification workflow as an async created hook
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `mode: "async"` on `created` that sends email notifications via n8n
 - **WHEN** an object is successfully created
 - **THEN** the n8n workflow fires asynchronously to send the notification
 - **AND** notification delivery failure does NOT affect the saved object
 
 #### Scenario: n8n engine unavailable triggers retry
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook with `onEngineDown: "queue"` and n8n is temporarily down
 - **WHEN** `N8nAdapter::executeWorkflow()` throws a connection refused exception
 - **THEN** `HookRetryJob` is scheduled to retry when n8n recovers
@@ -470,12 +530,14 @@ The `HookStoppedException` class MUST extend `Exception` and carry an `errors` a
 - **AND** the response body MUST be structured so the frontend can display field-level validation messages
 
 #### Scenario: HookStoppedException with default message
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a hook rejection with no custom error message
 - **WHEN** `HookStoppedException` is constructed with default parameters
 - **THEN** the message MUST be `"Operation blocked by schema hook"`
 - **AND** the errors array MUST be empty (or populated with the fallback error from `stopEvent()`)
 
 #### Scenario: Deletion blocked by hook returns 422
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a `deleting` hook rejects deletion because the object has active references
 - **WHEN** `MagicMapper::deleteObjectEntity()` throws `HookStoppedException`
 - **THEN** the HTTP response MUST be 422 (not 403 or 409)
@@ -485,6 +547,7 @@ The `HookStoppedException` class MUST extend `Exception` and carry an `errors` a
 When `MagicMapper::insertObjectEntity()` or `deleteObjectEntity()` is called with `dispatchEvents: false` (used during bulk imports), no lifecycle events MUST be dispatched and therefore no hooks MUST execute. This prevents overwhelming external workflow engines during large data migrations.
 
 #### Scenario: Bulk import skips hooks
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin imports 10,000 objects via the import API
 - **WHEN** `MagicMapper::insertObjectEntity()` is called with `dispatchEvents: false`
 - **THEN** no `ObjectCreatingEvent` or `ObjectCreatedEvent` MUST be dispatched
@@ -492,11 +555,13 @@ When `MagicMapper::insertObjectEntity()` or `deleteObjectEntity()` is called wit
 - **AND** objects are persisted directly to the database
 
 #### Scenario: Individual operations always trigger hooks
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a user creates a single object via the API
 - **WHEN** `MagicMapper::insert()` calls `insertObjectEntity()` with `dispatchEvents: true` (default)
 - **THEN** all registered listeners MUST receive events and hooks MUST execute normally
 
 #### Scenario: Bulk delete skips hooks
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** an admin deletes all objects in a register
 - **WHEN** `MagicMapper::deleteObjectEntity()` is called with `dispatchEvents: false`
 - **THEN** no `ObjectDeletingEvent` or `ObjectDeletedEvent` MUST be dispatched
