@@ -16018,3 +16018,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:29:47Z b-shillinq HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T16:30Z or-unit-U13 HALTED: halt notice in wave7/UNIT-LANE.md, no work, no leases [skip ci]
 - 2026-12-13T16:30:27Z W4-8 HALTED (cloud worker routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T16:35:13Z or-d1 (pool cx-8) #1904 slice -> MERGE PLEASE openregister#15605 base main (9 4xx keys: key/subject/principal/subjectIdType+subjectIdValue/transferListUuid required, `subject` query parameter 422, extract range 422, Not logged in 401, Invalid key 400; all 37 catalogues; ErrorMessageTranslationMiddlewareTest 89 OK; anchors differ from #15604 and the other #1904 PRs, merges independently). [skip ci]
