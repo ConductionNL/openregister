@@ -30,3 +30,4 @@
 - 2026-12-13T08:13:07Z perf-learniq-d1 CHECK: learniq main unchanged (db16f88) since the last run; #3344 #3349 #3351 #3352 #3353 #3354 still open and mergeable, MERGE PLEASE lines already queued. Nothing new learniq-side; no PR, no lease taken. No OpenRegister QUESTION [skip ci]
 - 2026-12-13T08:25:11Z perf-learniq-d1 MERGED learniq#3344 filtered-listeners (merged 2026-12-13 08:24Z, with another lane's follow-up test commit c053bb61) [skip ci]
 - 2026-12-13T08:26:47Z perf-learniq-d1 MERGED learniq#3353 sso-fill-lazy [skip ci]
+- 2026-12-13T09:16:10Z perf-learniq-d1 VERIFIED refresh-d1's merges of main 51da0cb into the stack: learniq#3354 head 19a0977 full unit suite green (9006 tests); #3349 b954fe5, #3351 706ec16, #3352 9881128 listener/registrar/router/boot tests green. Merge order unchanged: #3349, #3351, #3352, #3354. Nothing new learniq-side on main (51da0cb is an npm bump); no PR, no lease taken. No OpenRegister QUESTION [skip ci]
