@@ -121,13 +121,10 @@ final class FederationShareServiceOcmTest extends TestCase {
 		}
 
 		return new FederationShareService(
-			shareMapper: $this->shareMapper,
-			grantor: $this->grantor,
-			secureRandom: $random,
-			logger: $this->createMock(LoggerInterface::class),
-			creatorCheck: $this->createMock(FederationShareCreatorCheckInterface::class),
-			lifetime: (new FixedClock($this))->lifetime(),
-			sender: $sender
+			$this->shareMapper,
+			$this->grantor,
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(FederationShareCreatorCheckInterface::class), lifetime: (new FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $random, logger: $this->createMock(LoggerInterface::class), sender: $sender)
 		);
 	}//end service()
 

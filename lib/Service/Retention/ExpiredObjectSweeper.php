@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -361,10 +362,12 @@ class ExpiredObjectSweeper {
 	private function redactTrail(ExpiryDeclaration $declaration, ObjectEntity $object, array $anonymised): void {
 		$this->trail->redactTrail(
 			object: $object,
-			profile: self::AUDIT_ANONYMISED,
-			keep: array_values(array_unique(array_merge($declaration->keep, ['id']))),
-			after: $anonymised,
-			job: self::TRAIL_JOB
+			redaction: new TrailRedactionRequest(
+				profile: self::AUDIT_ANONYMISED,
+				keep: array_values(array_unique(array_merge($declaration->keep, ['id']))),
+				after: $anonymised,
+				job: self::TRAIL_JOB
+			)
 		);
 	}//end redactTrail()
 }//end class

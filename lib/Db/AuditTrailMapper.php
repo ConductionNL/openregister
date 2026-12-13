@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -1042,7 +1043,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		?string $action = null,
 		?array $cascadeContext = null,
 	): AuditTrail {
-		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, cascadeContext: $cascadeContext));
+		return $this->recordChange(change: new AuditedChange(old: $old, new: $new, action: $action, details: new AuditedChangeDetails(cascadeContext: $cascadeContext)));
 	}//end createAuditTrail()
 
 	/**
@@ -1079,7 +1080,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public function recordRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
 		return $this->recordChange(
-			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
+			change: new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: $ruleDigest, ruleVersion: $ruleVersion))
 		);
 	}//end recordRead()
 
@@ -1102,7 +1103,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public function deferRead(ObjectEntity $object, ?string $ruleDigest = null, ?string $ruleVersion = null): AuditTrail {
 		$entry = $this->buildEntry(
-			change: new AuditedChange(new: $object, action: 'read', ruleDigest: $ruleDigest, ruleVersion: $ruleVersion)
+			change: new AuditedChange(new: $object, action: 'read', details: new AuditedChangeDetails(ruleDigest: $ruleDigest, ruleVersion: $ruleVersion))
 		);
 		$this->applyAttributions(auditTrail: $entry);
 		$this->deferredReads[] = self::withChangeList(auditTrail: $entry);
@@ -1426,8 +1427,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		[$action, $objectEntity] = $this->resolveAuditAction(pair: $pair, action: $change->action);
 
 		$changed = $this->diffForAudit(pair: $pair, action: $action);
-		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->cascadeContext);
-		$changed = array_merge($changed, $change->marks);
+		$changed = $this->foldCascadeContext(changed: $changed, cascadeContext: $change->details->cascadeContext);
+		$changed = array_merge($changed, $change->details->marks);
 		// The markers are added before the row is built and sealed: the hash
 		// chain covers whatever is in the row.
 		$changed = $this->markTransitionOrigin(changed: $changed, objectEntity: $objectEntity);
@@ -1467,10 +1468,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return void
 	 */
 	private function stampChangeContext(AuditTrail $auditTrail, AuditedChange $change): void {
-		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $change->cascadeContext));
+		$auditTrail->setTriggerObject(self::triggerObjectOf(cascadeContext: $change->details->cascadeContext));
 		// The rule that granted a read: set before the row is sealed, as the chain covers it.
-		$auditTrail->setRuleDigest($change->ruleDigest);
-		$auditTrail->setRuleVersion($change->ruleVersion);
+		$auditTrail->setRuleDigest($change->details->ruleDigest);
+		$auditTrail->setRuleVersion($change->details->ruleVersion);
 	}//end stampChangeContext()
 
 	/**
@@ -2266,7 +2267,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			old: ($entry['old'] ?? null),
 			new: ($entry['new'] ?? null),
 			action: ($entry['action'] ?? 'update'),
-			cascadeContext: ($entry['cascadeContext'] ?? null)
+			details: new AuditedChangeDetails(cascadeContext: ($entry['cascadeContext'] ?? null))
 		);
 	}//end changeOfEntry()
 

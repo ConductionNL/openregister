@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Vectorization
+ * @package  OCA\OpenRegister\Kernel\Contracts\Search
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Search\Service\Vectorization;
+namespace OCA\OpenRegister\Kernel\Contracts\Search;
 
 /**
  * One trial embedding: which provider, with which settings, on which text.

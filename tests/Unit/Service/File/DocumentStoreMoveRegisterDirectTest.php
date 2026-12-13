@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
