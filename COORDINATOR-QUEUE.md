@@ -15080,3 +15080,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T05:41:42Z TAKEN (live-d1) cov-pw-d2 05:37:43Z NOTE dossiq Extend term refused 'extension-beyond-declared-period'. Lease xrepo-dossiq-extension-term-refused. [skip ci]
 - 2026-12-13T05:42Z or-unit-U14 paused: 49 unit PRs open [skip ci]
 - 2026-12-13T05:43Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main 80988f45; 14424/14426 conflict with Y12 resolved to main, grants slice now mostly carried by main), left: landing the 4-PR stack, then any remaining X49 slices [skip ci]
+- 2026-12-13T05:46Z or-mod-lander landed 14758 15180 14779 15293 14786 15337 15345 skipped 15344: verify test:tests/Service/ObjectHandlersIntegrationTest.php; WAIT 15045 15265 14781 14797 14805 14810 main exposed 41549 of 561426 lines, Kernel 14092, violation degree 0.0039, 2 references against the order [skip ci]
