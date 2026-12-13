@@ -49,7 +49,6 @@
   "lib/Contract/ObjectEntityInterface.php",
   "lib/Contract/ObjectFileReaderInterface.php",
   "lib/Contract/ObjectFindOptions.php",
-  "lib/Contract/ObjectFindTarget.php",
   "lib/Contract/ObjectPatch.php",
   "lib/Contract/ObjectSaveOptions.php",
   "lib/Contract/ObjectSelection.php",
@@ -1292,10 +1291,10 @@
  "exposed_loc": {
   "Compliance": 2250,
   "Configuration": 543,
-  "Core": 24685,
+  "Core": 24673,
   "Files": 279,
   "Integrations": 3123,
-  "Kernel": 11785,
+  "Kernel": 11760,
   "Notifications": 1202,
   "Platform": 0,
   "Processes": 693,
@@ -1925,6 +1924,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 13881,
- "total_loc": 558348,
+ "total_loc": 558362,
  "violation_degree": 0.0039
 }

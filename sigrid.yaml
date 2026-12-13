@@ -2290,7 +2290,9 @@ components:
     include:
       - ".*/lib/Kernel/Contracts/Configuration/.*"
       - ".*/lib/BackgroundJob/(BlobGroup|BlobMigrationJob|BlobMigrationRun|CacheClearAndWarmJob|ConfigurationCheckJob|ConfigurationJobHandlesInterface|ConsistencyCheckJob|ExampleSetDailyRefreshJob|ImportPreviewRunner|ImportRunRetentionJob|IndexReconciliationJob|InstanceSetRunner|NameCacheWarmupJob|OneUseJobKeySweepJob|RecordedTimedJob|SeedDirectoryJob|SweepExpiredExportRunsJob|SyncConfigurationsJob)[.]php"
+      - ".*/lib/BackgroundJob/Support/BaseImportJobServices[.]php"
       - ".*/lib/BackgroundJob/Support/ConfigurationCheckServices[.]php"
+      - ".*/lib/BackgroundJob/Support/ImportPreviewJobServices[.]php"
       - ".*/lib/BulkAction/(ExportSelectionAction|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php"
       - ".*/lib/Command/(ApplicationIdRename|BackfillSystemOwnerCommand|BackfillTranslationSourceLanguageCommand|DedupeConfigurationsCommand|DedupeSharedSchemasCommand|DescriptorImportTarget|DescriptorListCommand|ExampleSetInstallCommand|ExampleSetListCommand|ExampleSetRemoveCommand|ImportFilinqPolicyCommand|ImportSkosCsvCommand|MetadataReconcileRun|MigrateSchemaApplicationCommand|MigrateStorageCommand|MigrateStorageRun|PlannedSchemaSplit|ReconcileMagicTablesCommand|ResetSchemaToShippedCommand|ResetToShippedRun|RotateTenantKeyCommand|SeedImportCommand|SharedSchemaSplitRun)[.]php"
       - ".*/lib/Command/Support/SchemaColumnDriftPass[.]php"
@@ -2506,6 +2508,7 @@ components:
       - ".*/lib/Service/Import/BaseColumn[.]php"
       - ".*/lib/Service/Import/BaseExportDocuments[.]php"
       - ".*/lib/Service/Import/BaseHistoryTables[.]php"
+      - ".*/lib/Service/Import/BaseHistoryWrite[.]php"
       - ".*/lib/Service/Import/BaseImportExtras[.]php"
       - ".*/lib/Service/Import/BaseImportFiles[.]php"
       - ".*/lib/Service/Import/BaseImportHistory[.]php"
