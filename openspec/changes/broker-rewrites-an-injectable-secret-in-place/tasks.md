@@ -1,0 +1,11 @@
+# Tasks: broker-rewrites-an-injectable-secret-in-place
+
+## 1. Contract and implementation
+
+- [ ] 1.1 `rewriteInjectable()` on `CredentialBrokerInterface` and `CredentialBrokerService`, behind Guard 1 and Guard 2 of `resolveInjectableFor()`, with the proxy, token-set and outside-vault refusals (design D1, D2). Verify: PHPUnit for each refusal.
+- [ ] 1.2 Write under `CredentialLock`, trimmed, under the stored credential's uuid and scope; record the rewrite secret-free (design D3, D4). Verify: a PHPUnit that mints a credential, rewrites its secret and reads it back with `resolveInjectable()` under the same id (this is integriq passwork-source task 1.1's check).
+
+## 2. Close out
+
+- [ ] 2.1 Tell integriq: tick passwork-source task 1.1 with a link to the merged PR.
+- [ ] 2.2 Archive the change. Verify: `openspec validate broker-rewrites-an-injectable-secret-in-place --strict`.
