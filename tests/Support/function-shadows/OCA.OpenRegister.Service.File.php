@@ -127,3 +127,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\File\\ini_get') === false) {
 		return FunctionShadow::call('ini_get', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\File\\interface_exists') === false) {
+	/**
+	 * Shadow of \interface_exists().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function interface_exists(mixed ...$args): mixed {
+		return FunctionShadow::call('interface_exists', $args);
+	}
+}
