@@ -53,13 +53,18 @@
 2026-12-13T20:47:37Z cb-8 run end: build-thematiq still waiting (#3380); portaliq#4486 MERGE PLEASE (nlOwnFacts); U04 no PR (picks are public API signatures); cov-pw-openregister-2 merged #15676 #15677 #15681; no leases held
 2026-12-13T20:47:40Z cb-3 end cov-unit-pipelinq no change (nothing line-targetable without pcov); integriq-n1 and env-thematiq-notifications still waiting on merges
 2026-12-13T20:52:43Z cb-4 start
-2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
 2026-12-13T20:59:44Z cb-5 start
 2026-12-13T21:06:49Z cb-6 start
-2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:13:07Z cb-5 end cov-pw-dossiq stack up, 0 tests added (3 case-management scenarios not matching build)
 2026-12-13T21:13:50Z cb-7 start
 2026-12-13T21:15:14Z cb-2 end cov-pw-openregister PR 15684 opened (3 scenarios)
 2026-12-13T21:17:23Z cb-7 end merge-b VERIFIED pipelinq#5193, closed 4 superseded, rest mergeable
 2026-12-13T21:18:28Z cb-7 end movie-lane-mov nothing new
+2026-12-13T21:36:40Z cb-7 end cov-pw-pipelinq pipelinq#5195 MERGE PLEASE
+2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
+2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:21:05Z cb-8 start
+2026-12-13T21:32:17Z cb-6 end cov-pw-shillinq-3 3 scenarios, PR shillinq#3879 awaiting merge
+2026-12-13T21:32:01Z cb-1 start
+2026-12-13T21:32:55Z cb-1 end dossiq-n1 own scope empty
+2026-12-13T21:38:49Z cb-2 start

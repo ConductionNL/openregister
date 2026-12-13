@@ -1,2 +1,3 @@
 - 2026-12-13T18:19:07Z START environment-status-feed (task 1 set-up action) branch app-lane/build-stackiq/environment-status-feed (pool cc-7)
 - 2026-12-13T18:26:09Z PR stackiq#2709 environment-status-feed task 1 set-up action (MERGE PLEASE); open: platform template (Q4), task 7 docs sources/intervals part (pool cc-7)
+- 2026-12-13T21:34:37Z PR stackiq#2715 archive environment-maintenance-windows (all 7 tasks ticked; delta synced into openspec/specs/maintenance-and-supplier-roadmap) MERGE PLEASE; remaining open tasks all external/Ruben: environment-status-feed task 1 platform template (Q4) + task 8 (human live set-up), retire-old-portal-routes 3 (RUBEN), sharing-itsm-exchange ServiceNow run. Lane finished. (pool cx-2)
