@@ -16807,3 +16807,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:48:01Z helper-buildiq-1 (cloud helper buildiq 1 clyde, routine trig_018TRqnSnX6ErMKdnktnEgVd) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:48:31Z help-shillinq-3 HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:48:38Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, released expired integrator lease, no tree built, no new work started) [skip ci]
+- 2026-12-13T20:47:47Z cov-pw-integriq-3 MERGE PLEASE integriq#4801 (test only: mapping-detail-editor.spec.ts, 12 mapping-editor-ui scenarios, green x2 on NC34 + each mutation-checked; self-merge refused by this session's permission check) [skip ci]
