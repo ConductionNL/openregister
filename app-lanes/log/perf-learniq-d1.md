@@ -34,3 +34,4 @@
 - 2026-12-13T09:16:50Z perf-learniq-d1 #3344 and #3349 merged. #3351 conflicted with main after #3349's squash (same lines); merged main in keeping the branch side (main's files equal #3349's head), golden re-recorded, full unit suite green, pushed f41f8a0. #3351 MERGE PLEASE stands [skip ci]
 - 2026-12-13T09:25:08Z perf-learniq-d1 learniq#3351 merged: all learniq post-write object listeners are now filtered (#3344, #3349, #3351 on main). Open item for the next run: prewrite-router (lease perf-learniq-prewrite-router free) [skip ci]
 - 2026-12-13T11:13:17Z perf-learniq-d1 HALTED per Ruben's 13 Dec halt notice; nothing started this run [skip ci]
+- 2026-12-13T12:12:55Z perf-learniq-d1 HALTED (halt notice still in APP-LANE-START.md; no WORKER=; no unpushed work, no lease held) [skip ci]
