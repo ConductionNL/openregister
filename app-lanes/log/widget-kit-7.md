@@ -32,3 +32,4 @@
 - 2026-12-13T04:09:06Z PR nextcloud-vue#3551 (MERGE PLEASE): CnFilesBrowser bar wraps (Columns chooser was off-card at 1280px on dossiq case Files tab); live-verified by injected rule, jest red/green
 - 2026-12-13T04:09:06Z PR dossiq#9866 (MERGE PLEASE, own merge refused by permission check): GenerateDocumentDialog emits cn:page:refresh; vitest red/green. Not live (no filinq templates)
 - 2026-12-13T04:09:06Z END of run. MERGE PLEASE: nextcloud-vue#3546, #3549, #3551; dossiq#9866. NEXT RUN: check those; after the next -dev, dossiq nextcloud-vue bump (case-files-columns e2e), stackiq bump (type filter), pipelinq quote Delete manifest; then OVERFLOW. Leases released.
+- 2026-12-13T04:46:49Z run start (dany, lease app-widget-kit-7). WIDGET-KIT still DONE. Checking MERGE PLEASE nextcloud-vue#3546/#3549/#3551, dossiq#9866. OVERFLOW run start
