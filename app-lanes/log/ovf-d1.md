@@ -47,4 +47,7 @@
 - 2026-12-13T09:35:49Z ovf-d1 HALTED (Ruben 13 Dec halt: no unpushed work, no leases held) [skip ci]
 - 2026-12-13T11:35:53Z ovf-d1 HALTED (run fired again under halt: no unpushed work, no leases held) [skip ci]
 - 2026-12-13T13:20:56Z ovf-d1 (pool cx-6) CHECK: pw-local-4 pipelinq quote items all merged earlier (#5069, #5126, #5127); portaliq already on nextcloud-vue ^2.312.0-dev.126 (carries #3554), so its bump note is settled. No new item this slot. [skip ci]
+- 2026-12-13T13:36:10Z OVERFLOW run start (pool cx-7). Step 2b: LAUNCHPAD-FIXES batch 1 (#3731) still open after SudoThijn's 11 Dec recheck; lease lp-issues-1. [skip ci]
+- 2026-12-13T13:36:10Z PR launchpad#4331 (branch fix/status-report-keep-empty-optionals, main): StatusReportStore leaves out null subject.deadline / figures.daysToDeadline and empty subject.filters before saving (OpenRegister refused the empty filters object on every Keep); a failed Keep says "could not be kept" (new string, 36 locales, l10n gates green). PHPUnit case added (not run locally: composer cannot fetch here; helper run standalone on PHP 8), vitest StatusReportWidget 12/12. Refs #3731 (SudoThijn's issue: comment when it lands). MERGE PLEASE queued (PHPUnit not run locally). Lease lp-issues-1 RELEASED. [skip ci]
+- 2026-12-13T13:36:10Z OVERFLOW run end (pool cx-7). Open: launchpad#4331 MERGE PLEASE. [skip ci]
 - 2026-12-13T13:36:07Z ovf-d1 HALTED (dany routine fired under halt: no unpushed work; leases pool-ovf-d1 and lp-issues-1 belong to pool worker cx-7, left untouched) [skip ci]
