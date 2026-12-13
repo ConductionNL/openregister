@@ -1295,6 +1295,7 @@ components:
       - ".*/lib/Service/ObjectSource/DbalObjectRef[.]php"
       - ".*/lib/Service/ObjectSource/DbalObjectSourceException[.]php"
       - ".*/lib/Service/ObjectSource/DbalObjectSourceProvider[.]php"
+      - ".*/lib/Service/ObjectSource/DbalReadGuards[.]php"
       - ".*/lib/Service/ObjectSource/DbalStatement[.]php"
       - ".*/lib/Service/ObjectSource/DbalTarget[.]php"
       - ".*/lib/Service/ObjectSource/DbalWriteException[.]php"

@@ -2558,6 +2558,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/DbalObjectSourceProvider[.]php$'
         - type: directory
+          value: 'lib/Service/ObjectSource/DbalReadGuards[.]php$'
+        - type: directory
           value: 'lib/Service/ObjectSource/DbalStatement[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/DbalTarget[.]php$'
@@ -5997,6 +5999,10 @@ deptrac:
           value: 'lib/Db/SchemaMapper/McpDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/Source/[^/]*$'
+        - type: directory
+          value: 'lib/Db/Support/ConsumerRowsByName[.]php$'
+        - type: directory
+          value: 'lib/Db/Support/OpenedSecretMemo[.]php$'
         - type: directory
           value: 'lib/Db/Support/SealedSecret[.]php$'
         - type: directory
