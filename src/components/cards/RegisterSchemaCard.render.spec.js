@@ -224,6 +224,14 @@ describe('register card', () => {
 		expect(wrapper.find('.viewMoreContainer button').text()).toBe('Show less')
 	})
 
+	it('lists every schema when there are no more than five', () => {
+		const schemas = [1, 2, 3].map((id) => schemaRow(id))
+		const wrapper = mountCard({ id: 7, title: 'Reg', schemas }, 'register')
+
+		expect(wrapper.vm.displayedItems).toEqual(schemas)
+		expect(mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register').vm.displayedItems).toEqual([])
+	})
+
 	it('says so when the register has no schemas', () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg' }, 'register')
 		expect(wrapper.find('.emptyText').text()).toBe('No schemas found')
@@ -344,6 +352,35 @@ describe('schema card', () => {
 			['c', 'boolean'],
 			['a', 'string'],
 		])
+	})
+
+	it('keeps unordered properties without a creation date and ignores a non-positive order', () => {
+		const item = {
+			id: 5,
+			title: 'S',
+			properties: {
+				z: { type: 'string', order: -3 },
+				y: { type: 'string' },
+				x: { type: 'string', order: 4 },
+				w: { type: 'string', order: 0, created: '2026-01-01' },
+				v: { type: 'string', order: 4 },
+			},
+		}
+		const wrapper = mountCard(item, 'schema')
+
+		expect(Object.keys(wrapper.vm.sortedProperties)).toEqual(['x', 'v', 'z', 'y', 'w'])
+		expect(Object.keys(wrapper.vm.displayedItems)).toEqual(['x', 'v', 'z', 'y', 'w'])
+	})
+
+	it('counts only the objects that are not soft-deleted, and none without stats', () => {
+		const wrapper = mountCard({ id: 5, title: 'S', properties: {} }, 'schema')
+
+		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: { total: 5, deleted: 2 } } })).toBe(3)
+		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: { deleted: 2 } } })).toBe(-2)
+		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: {} } })).toBe(0)
+		expect(wrapper.vm.getSchemaObjectCount({ stats: {} })).toBe(0)
+		expect(wrapper.vm.getSchemaObjectCount({})).toBe(0)
+		expect(wrapper.vm.getSchemaObjectCount(null)).toBe(0)
 	})
 
 	it('shows five properties and expands to all', async () => {
