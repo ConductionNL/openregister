@@ -47,15 +47,35 @@ function text(value) {
  * @return {string|null}
  */
 function configuredTitle(schema, language) {
+	const titles = titlesOf(schema)
+	if (titles === null) return null
+	const found = languageKeys(language).find((key) => text(titles[key]) !== null)
+	return found === undefined ? null : text(titles[found])
+}
+
+/**
+ * The schema's `configuration.titles` map, or null when it has none.
+ *
+ * @param {object|null} schema The schema.
+ * @return {object|null}
+ */
+function titlesOf(schema) {
 	const titles = schema?.configuration?.titles
 	if (!titles || typeof titles !== 'object' || Array.isArray(titles)) return null
+	return titles
+}
+
+/**
+ * The keys a title may be stored under for a language tag, most specific first: the tag
+ * as given, with `-` and `_` swapped each way, and its base language; never ''.
+ *
+ * @param {string} language The reader's language tag.
+ * @return {Array<string>}
+ */
+function languageKeys(language) {
 	const tag = String(language || '')
 	const base = tag.split(/[-_]/)[0]
-	const candidates = [tag, tag.replace('_', '-'), tag.replace('-', '_'), base]
-	for (const candidate of candidates) {
-		if (candidate !== '' && text(titles[candidate]) !== null) return text(titles[candidate])
-	}
-	return null
+	return [tag, tag.replace('_', '-'), tag.replace('-', '_'), base].filter((key) => key !== '')
 }
 
 /**
@@ -67,9 +87,18 @@ function configuredTitle(schema, language) {
  * @return {string}
  */
 export function schemaTitle(schema, offered = null, language = readerLanguage()) {
-	return text(offered?.title)
-		?? configuredTitle(schema, language)
-		?? String(schema?.title ?? '')
+	return text(offered?.title) ?? ownTitle(schema, language)
+}
+
+/**
+ * The schema's own name for the reader: its configured title in the language, else its title.
+ *
+ * @param {object|null} schema The schema.
+ * @param {string} language The reader's language.
+ * @return {string}
+ */
+function ownTitle(schema, language) {
+	return configuredTitle(schema, language) ?? String(schema?.title ?? '')
 }
 
 /**
