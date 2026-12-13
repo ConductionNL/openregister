@@ -631,3 +631,4 @@
 2026-12-13T21:57:21Z cx-4 end perf-stackiq-n1 still waiting (main 8d0aac42 off the objects path)
 2026-12-13T21:58:28Z cx-1 end unit-lane-u05-frontend 6 PRs 15706-15721; frontend pick NONE
 2026-12-13T22:00:19Z cx-3 end unit-lane-u02-size-other PR 15723 (269 -> 0 lines >15)
+2026-12-13T22:06:41Z cx-1 end perf-portaliq-n1 PR portaliq#4490
