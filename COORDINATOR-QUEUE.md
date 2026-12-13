@@ -16956,3 +16956,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:41:58Z helper-decidiq-1 (cloud helper decidiq 1 clyde, routine trig_01QwVcHWL6k4dqzHwPSjCB5f) HALTED (HELPER-LANE.md halt notice; no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T21:44:28Z b-filinq (cloud builder filinq clyde, routine trig_01GUZsYVA4gtFjQYyD4qbwtH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:45:59Z or-unit-U05 frontend: PR 15712 files flow-code-runner/lib/limits.js AgentsIndex.vue EditWebhook.vue McCabe>5 lines 34 -> 0 [skip ci]
+- 2026-12-13T21:46:21Z or-unit-U02 size-other (pool cx-2): PR 15711 files lib/Mcp/Db/AgentMapper.php (lines >15 93 -> 22), PR 15713 files lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php (283 -> 170); php size >15 15.882% -> 15.856% [skip ci]
