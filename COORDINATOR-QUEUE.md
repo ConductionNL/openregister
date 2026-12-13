@@ -16862,3 +16862,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:11:02Z or-unit-U03 complexity: PR 15692 files lib/Service/Rbac/ViewShareListValidator.php lib/Service/Rbac/BreakGlassDeclaration.php php complexity>5 5.137% -> 5.124% (pool cx-1) [skip ci]
 - 2026-12-13T21:11:42Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:11:53Z helper-portaliq-2 (cloud helper portaliq 2 clyde, routine trig_01EhWk8yRByLbnbpcm2KAR6C) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:11:57Z helper-portaliq-1 (cloud helper portaliq lane 1, routine trig_01FyiCJmGWR4TmU8q1iS9CNw) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
