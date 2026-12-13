@@ -108,4 +108,13 @@
 2026-12-13T18:26:20Z cc-8 end ovf-n1 nothing free (merge-blocked)
 2026-12-13T18:27:40Z cc-8 end env-conduction-shell-chrome-theme waiting for the dialog/shell boards
 2026-12-13T18:27:04Z cc-7 end build-stackiq stackiq#2709 MERGE PLEASE
+2026-12-13T18:35:12Z cc-1 start
+2026-12-13T18:35:36Z cc-1 end ovf-n1 nothing free
+2026-12-13T18:36:46Z cc-1 idle: no free lane worth starting (build/fix lanes wait on merges or design-system#1510; 50-band coverage lanes need a full NC stack, not completable in the remaining time)
+2026-12-13T18:40:02Z cc-8 end unit-lane-u01-size-service openregister#15611
+2026-12-13T18:40:30Z cc-8 end or-d1, env-conduction-signin-theme still waiting (merges stalled)
+2026-12-13T18:42:00Z cc-2 start
+2026-12-13T18:42:00Z cc-2 idle: re-scanned after cc-1's 18:36Z idle; build/fix lanes merge-blocked, 50-band coverage lanes need a full NC stack, nothing free to start
+2026-12-13T18:44:00Z cc-8 end unit-lane-u02-size-other openregister#15613
+2026-12-13T18:44:13Z cc-8 end modularity-lander-r1/r2 waiting (ruleset blocks openregister merges)
 2026-12-13T18:45:57Z cc-7 end build-keepiq keepiq#2178 keepiq#2183 MERGE PLEASE

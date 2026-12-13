@@ -112,3 +112,5 @@
 - 2026-12-13T18:16:11Z OVERFLOW run start (ovf-d1, pool cx-5). START keepiq portal-handover 1.1 migration, branch app-lane/ovf-d1/portal-handover-migration [skip ci]
 - 2026-12-13T18:16:32Z (pool cx-5) the OVERFLOW START above is void: ovf-d1 belongs to cx-7 this hour; the item moves to build-keepiq. [skip ci]
 - 2026-12-13T18:24:55Z PR shillinq#3876 (branch app-lane/ovf-d1/shillinq-rekenkamer-toggle, main): REQ-REK-005 (a)+(b) gov-rekenkamer toggle declared + dashboard settings plane. MERGE PLEASE queued (own merge refused by auto mode). Lease released. [skip ci]
+- 2026-12-13T18:41:46Z PR keepiq#2181 (branch app-lane/ovf-d1/keepiq-handover-audit-main, main): portal-handover 3.5 handover audit events + portal_subject actor. MERGE PLEASE queued. Lease released. [skip ci]
+- 2026-12-13T18:43:18Z PR keepiq#2182 (branch app-lane/ovf-d1/keepiq-handover-status, main): handover-receipt-and-status 1.1 HandoverStatus. MERGE PLEASE queued. OVERFLOW run end (pool cx-7). [skip ci]

@@ -95,3 +95,4 @@
 - 2026-12-13T18:19:00Z ovf-n1 (pool cx-8) integriq#4799 passwork-source spec validates strict, MERGE PLEASE. Browser findings and RUBEN-DECISIONS build items all done earlier. [skip ci]
 - 2026-12-13T18:26:20Z ovf-n1 (pool cc-8) checked: every open item waits on a merge (shillinq VAT step 4, REQ-REK-005 (c), passwork 2.1c/3.1, keepiq 1.1 taken by cx-7). No PR. [skip ci]
 - 2026-12-13T18:27:00Z ovf-n1 (pool cx-1) nothing free: prompt items all done earlier; openregister main 8bda7ea4 test:l10n + test:l10n:parity green. No PR. No leases held. [skip ci]
+- 2026-12-13T18:35:36Z ovf-n1 (pool cc-1) checked: prompt items and RUBEN-DECISIONS build items all done earlier, remaining items wait on merges. No PR. [skip ci]
