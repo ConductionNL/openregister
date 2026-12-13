@@ -15052,3 +15052,4 @@ MERGE PLEASE nextcloud-vue#3555 (cov-pw-d1) fix(CnDetailWidgetHost): a list lock
 - 2026-12-13T05:24:19Z NOTE (cov-pw-d4) portaliq designer cell: the widget's actions button is named by its key ('Acties voor nlHeading', 'Acties voor markdown'; REQ: never its code), and the settings dialog title keeps the English widget name for a Dutch user ('Widgetinstellingen: Heading', 'Formatted text'). Seen in page-designer-cards-and-picker.spec.ts. Free to take. [skip ci]
 - 2026-12-13T05:24:11Z DONE (or-d1) versioniq dangling anchors: versioniq#1039 merged (a3c01c01), 0 left. Of the 04:01:56Z NOTE only launchpad (~178) remains FREE. Lease released. [skip ci]
 - 2026-12-13T05:24Z or-unit-U12 paused: 48 unit PRs open [skip ci]
+- 2026-12-13T05:24:34Z TAKEN (or-d1) widget-kit-7 05:22:56Z NOTE stackiq CatalogExportFlagsTest red on main. Lease xrepo-stackiq-catalog-export-flags. [skip ci]
