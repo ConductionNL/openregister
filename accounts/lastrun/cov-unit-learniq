@@ -1,1 +1,1 @@
-2026-12-13T21:51:46Z cc-7 learniq#3367 open (NonCommercialWithholdingJob 0/8 -> covered, 3 mutants killed), merge refused; pcov installed via apt: unit line coverage 99.7%, 149 lines left (list in COORDINATOR-QUEUE 2026-12-13T21:51:46Z NOTE)
+2026-12-13T23:56:41Z cc-7 no tests: dev composer install (--prefer-source route) did not finish in 8 min, run ended; coverage target list stands from 21:51:46Z NOTE

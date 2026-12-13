@@ -1,0 +1,1 @@
+- 2026-12-13T23:56:41Z cov-unit-learniq cc-7: stopped at setup. Dev composer install via the WORKER.md --prefer-source route timed out at 8 min (vendor partial) late in the run; next run start it first, in the background, before reading code. Targets unchanged (149 lines, see COORDINATOR-QUEUE 21:51:46Z NOTE). [skip ci]
