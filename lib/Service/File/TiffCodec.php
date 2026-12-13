@@ -160,7 +160,22 @@ class TiffCodec {
 			);
 		}
 
-		$file = new TiffBytes(bytes: $bytes, fileName: $fileName);
+		$pages = $this->fullPages(file: new TiffBytes(bytes: $bytes, fileName: $fileName));
+		if ($pages === []) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the TIFF holds no full-resolution page.');
+		}
+
+		return $pages;
+	}//end decode()
+
+	/**
+	 * Decode every full-resolution page of the file, skipping reduced images (thumbnails).
+	 *
+	 * @param TiffBytes $file The file.
+	 *
+	 * @return list<array{width: int, height: int, channels: int, pixels: string, resolution: array<int, mixed>}>
+	 */
+	private function fullPages(TiffBytes $file): array {
 		$pages = [];
 		foreach ($this->directories(file: $file) as $tags) {
 			if (self::isReducedImage(tags: $tags) === false) {
@@ -168,12 +183,8 @@ class TiffCodec {
 			}
 		}
 
-		if ($pages === []) {
-			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the TIFF holds no full-resolution page.');
-		}
-
 		return $pages;
-	}//end decode()
+	}//end fullPages()
 
 	/**
 	 * Walk the directory chain, yielding each directory's tags in file order.
@@ -226,13 +237,8 @@ class TiffCodec {
 		foreach ($pages as $page) {
 			$strip = (string)gzcompress($page['pixels'], 6);
 			$stripOffset = strlen($out);
-			$out .= $strip;
-			if ((strlen($out) % 2) === 1) {
-				$out .= "\x00";
-			}
-
+			$out = self::wordAligned(bytes: $out . $strip);
 			$entries = self::pageEntries(page: $page, strip: ['offset' => $stripOffset, 'bytes' => strlen($strip)]);
-			ksort($entries);
 			$directoryOffset = strlen($out);
 			$out = substr_replace($out, pack('V', $directoryOffset), $pointer, 4);
 			$out .= $this->directory(entries: $entries, position: $directoryOffset);
@@ -241,6 +247,21 @@ class TiffCodec {
 
 		return $out;
 	}//end encode()
+
+	/**
+	 * The bytes padded to an even length: a TIFF directory starts on a word boundary.
+	 *
+	 * @param string $bytes The file so far.
+	 *
+	 * @return string The bytes, with one NUL added when their length is odd.
+	 */
+	private static function wordAligned(string $bytes): string {
+		if ((strlen($bytes) % 2) === 1) {
+			return $bytes . "\x00";
+		}
+
+		return $bytes;
+	}//end wordAligned()
 
 	/**
 	 * The directory entries of one encoded page: its layout, its one Deflate strip, its resolution and alpha.
@@ -258,19 +279,60 @@ class TiffCodec {
 			self::TAG_BITS => [3, array_fill(0, $channels, 8)],
 			self::TAG_COMPRESSION => [3, [self::COMPRESSION_DEFLATE]],
 			self::TAG_PHOTOMETRIC => [3, [self::PHOTOMETRIC_BY_CHANNELS[$channels]]],
-			self::TAG_STRIP_OFFSETS => [4, [$strip['offset']]],
 			self::TAG_SAMPLES => [3, [$channels]],
-			self::TAG_ROWS_PER_STRIP => [4, [$page['height']]],
-			self::TAG_STRIP_BYTES => [4, [$strip['bytes']]],
 			self::TAG_PLANAR => [3, [1]],
 		];
-		$entries = array_replace($entries, self::resolutionEntries(resolution: ($page['resolution'] ?? [])));
-		if (in_array($channels, [2, 4], true) === true) {
-			$entries[self::TAG_EXTRA_SAMPLES] = [3, [2]];
-		}
+		$entries = array_replace($entries, self::stripEntries(page: $page, strip: $strip), self::optionalEntries(page: $page));
+		// A TIFF directory lists its entries in ascending tag order.
+		ksort($entries);
 
 		return $entries;
 	}//end pageEntries()
+
+	/**
+	 * The strip tags of a page written as one deflated strip.
+	 *
+	 * @param array{height: int}                $page  The page.
+	 * @param array{offset: int, bytes: int}    $strip Where its strip starts and how long it is.
+	 *
+	 * @return array<int, array{0: int, 1: list<int>}> The entries by tag.
+	 */
+	private static function stripEntries(array $page, array $strip): array {
+		return [
+			self::TAG_STRIP_OFFSETS => [4, [$strip['offset']]],
+			self::TAG_ROWS_PER_STRIP => [4, [$page['height']]],
+			self::TAG_STRIP_BYTES => [4, [$strip['bytes']]],
+		];
+	}//end stripEntries()
+
+	/**
+	 * The tags only some pages carry: their resolution, and extra samples for an alpha channel.
+	 *
+	 * @param array{channels: int, resolution?: array<int, mixed>} $page The page.
+	 *
+	 * @return array<int, array{0: int, 1: list<mixed>}> The entries by tag.
+	 */
+	private static function optionalEntries(array $page): array {
+		return array_replace(
+			self::resolutionEntries(resolution: ($page['resolution'] ?? [])),
+			self::extraSamplesEntries(channels: $page['channels'])
+		);
+	}//end optionalEntries()
+
+	/**
+	 * The extra-samples tag for a page with an alpha channel (grey+alpha or RGBA).
+	 *
+	 * @param int $channels The page's channel count.
+	 *
+	 * @return array<int, array{0: int, 1: list<int>}> The entry, or none.
+	 */
+	private static function extraSamplesEntries(int $channels): array {
+		if (in_array($channels, [2, 4], true) === true) {
+			return [self::TAG_EXTRA_SAMPLES => [3, [2]]];
+		}
+
+		return [];
+	}//end extraSamplesEntries()
 
 	/**
 	 * The resolution entries of a page: the unit as a SHORT, X and Y as RATIONALs.
@@ -305,27 +367,50 @@ class TiffCodec {
 		$extra = '';
 		$extraAt = ($position + 2 + (12 * count($entries)) + 4);
 		foreach ($entries as $tag => [$type, $values]) {
-			$data = '';
-			foreach ($values as $value) {
-				$data .= match ($type) {
-					3 => pack('v', (int)$value),
-					4 => pack('V', (int)$value),
-					default => pack('VV', $value[0], $value[1]),
-				};
-			}
-
-			$head .= pack('vvV', $tag, $type, count($values));
-			if (strlen($data) <= 4) {
-				$head .= str_pad($data, 4, "\x00");
-				continue;
-			}
-
-			$head .= pack('V', ($extraAt + strlen($extra)));
-			$extra .= $data;
+			[$field, $spill] = self::valueField(data: self::fieldData(type: $type, values: $values), pointer: ($extraAt + strlen($extra)));
+			$head  .= pack('vvV', $tag, $type, count($values)) . $field;
+			$extra .= $spill;
 		}
 
 		return $head . pack('V', 0) . $extra;
 	}//end directory()
+
+	/**
+	 * The packed values of one entry: shorts, longs or rationals.
+	 *
+	 * @param int        $type   The TIFF field type (3 short, 4 long, 5 rational).
+	 * @param list<mixed> $values The values.
+	 *
+	 * @return string The packed bytes.
+	 */
+	private static function fieldData(int $type, array $values): string {
+		$data = '';
+		foreach ($values as $value) {
+			$data .= match ($type) {
+				3 => pack('v', (int)$value),
+				4 => pack('V', (int)$value),
+				default => pack('VV', $value[0], $value[1]),
+			};
+		}
+
+		return $data;
+	}//end fieldData()
+
+	/**
+	 * An entry's 4-byte value field: the data itself when it fits, else a pointer to where it spills.
+	 *
+	 * @param string $data    The packed values.
+	 * @param int    $pointer Where spilled data would start.
+	 *
+	 * @return array{0: string, 1: string} The value field and the bytes that spill after the directory.
+	 */
+	private static function valueField(string $data, int $pointer): array {
+		if (strlen($data) <= 4) {
+			return [str_pad($data, 4, "\x00"), ''];
+		}
+
+		return [pack('V', $pointer), $data];
+	}//end valueField()
 
 	/**
 	 * Read one directory's tags and the offset of the next.
@@ -385,18 +470,12 @@ class TiffCodec {
 	 * @throws ImageRegionNotBurnableException When the values run past the end of the file.
 	 */
 	private function fieldValues(TiffBytes $file, array $field): array {
-		if (($field['position'] + ($field['size'] * $field['number'])) > $file->length()) {
-			throw $file->refusal(reason: sprintf('TIFF tag %d points past the end of the file.', $field['tag']));
-		}
+		self::refusePastEnd(file: $file, field: $field);
 
 		$values = [];
 		for ($n = 0; $n < $field['number']; $n++) {
 			if ($field['type'] === 5) {
-				$at = ($field['position'] + (8 * $n));
-				$values[] = [
-					$file->unsigned(position: $at, size: 4),
-					$file->unsigned(position: ($at + 4), size: 4),
-				];
+				$values[] = self::rationalAt(file: $file, at: ($field['position'] + (8 * $n)));
 				continue;
 			}
 
@@ -406,6 +485,35 @@ class TiffCodec {
 
 		return $values;
 	}//end fieldValues()
+
+	/**
+	 * Refuse a field whose values reach past the end of the file.
+	 *
+	 * @param TiffBytes                                                  $file  The file.
+	 * @param array{tag: int, size: int, number: int, position: int} $field The field.
+	 *
+	 * @return void
+	 */
+	private static function refusePastEnd(TiffBytes $file, array $field): void {
+		if (($field['position'] + ($field['size'] * $field['number'])) > $file->length()) {
+			throw $file->refusal(reason: sprintf('TIFF tag %d points past the end of the file.', $field['tag']));
+		}
+	}//end refusePastEnd()
+
+	/**
+	 * One rational (numerator, denominator) at a position.
+	 *
+	 * @param TiffBytes $file The file.
+	 * @param int       $at   The position.
+	 *
+	 * @return array{0: int, 1: int} The numerator and denominator.
+	 */
+	private static function rationalAt(TiffBytes $file, int $at): array {
+		return [
+			$file->unsigned(position: $at, size: 4),
+			$file->unsigned(position: ($at + 4), size: 4),
+		];
+	}//end rationalAt()
 
 	/**
 	 * Decode one page into 8-bit interleaved samples.
@@ -418,11 +526,7 @@ class TiffCodec {
 	 * @throws ImageRegionNotBurnableException When the page cannot be burned or a strip is corrupt.
 	 */
 	private function decodePage(TiffBytes $file, array $tags): array {
-		$shape = new TiffPageShape(tags: $tags);
-		$problem = $this->pageProblem(tags: $tags, shape: $shape);
-		if ($problem !== '') {
-			throw $file->refusal(reason: $problem);
-		}
+		$shape = $this->checkedShape(file: $file, tags: $tags);
 
 		/*
 		 * @var array{kind: string, samples: int, bits: int, channels: int, palette?: list<int>} $colour
@@ -439,6 +543,24 @@ class TiffCodec {
 			'resolution' => self::resolutionOf(tags: $tags),
 		];
 	}//end decodePage()
+
+	/**
+	 * The page's shape, refused when this codec cannot decode its layout or colour model.
+	 *
+	 * @param TiffBytes            $file The file.
+	 * @param array<int, list<mixed>> $tags The page's tags.
+	 *
+	 * @return TiffPageShape The shape.
+	 */
+	private function checkedShape(TiffBytes $file, array $tags): TiffPageShape {
+		$shape = new TiffPageShape(tags: $tags);
+		$problem = $this->pageProblem(tags: $tags, shape: $shape);
+		if ($problem !== '') {
+			throw $file->refusal(reason: $problem);
+		}
+
+		return $shape;
+	}//end checkedShape()
 
 	/**
 	 * Why a page cannot be burned, or '' when it can: its layout, then its colour model, its encoding and its strips.
