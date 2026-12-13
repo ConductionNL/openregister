@@ -313,4 +313,19 @@ final class FlowVersionPublishGoldenTest extends TestCase {
 			$this->assertSame(['begin', 'rollBack'], $this->tx);
 		}
 	}
+
+	public function testSeparateArgumentsWinOverTheOptionsAndAPositionalNullMeansNoPublisher(): void {
+		$this->flows->method('update')->willReturnArgument(0);
+		$cases = [
+			'bob'  => fn (Flow $flow) => $this->service()->publish($flow, new FlowPublishOptions(publishedBy: 'alice'), null, 'bob'),
+			'carol' => fn (Flow $flow) => $this->service()->publish($flow, null, null, 'carol'),
+			''     => fn (Flow $flow) => $this->service()->publish($flow, null),
+		];
+		foreach ($cases as $expected => $publish) {
+			$version = $publish($this->flow(old: $this->oneStep(), head: $this->twoSteps()));
+
+			$this->assertSame(($expected === '' ? null : (string)$expected), $version->getPublishedBy());
+			$this->assertSame('1.1.0', $version->getSemver());
+		}
+	}
 }

@@ -31,7 +31,7 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Trait/HandlesExceptionsTrait[.]php$'
             - type: directory
-              value: 'lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php$'
+              value: 'lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|DraftVersion|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|ServiceAliases|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php$'
             - type: directory
               value: 'lib/Db/AuditTrail/AuditTrailFieldTypes[.]php$'
             - type: directory
@@ -128,6 +128,8 @@ deptrac:
               value: 'lib/Service/Authorization/AddedGrants[.]php$'
             - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
+            - type: directory
+              value: 'lib/Service/Deferral/DeferralOptions[.]php$'
             - type: directory
               value: 'lib/Service/Deferral/DeferredEntryObjectResolverInterface[.]php$'
             - type: directory
@@ -515,6 +517,12 @@ deptrac:
           value: 'lib/Controller/Support/ProseReference[.]php$'
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportReading[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RecordImportTargets[.]php$'
         - type: directory
@@ -1236,6 +1244,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
@@ -1322,13 +1332,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Decision/ReviewDeclarationException[.]php$'
         - type: directory
-          value: 'lib/Service/Deferral/DeferralOptions[.]php$'
-        - type: directory
           value: 'lib/Service/Deferral/DeferralQueueServices[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
-        - type: directory
-          value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
@@ -1366,15 +1372,21 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DangerousFileExtensions[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentColumnRewriter[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentCopyInto[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentCopyRun[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentMoveLedger[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentMoveOutcome[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentMoveTarget[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentReferenceMap[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentShareCarrier[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStore[.]php$'
         - type: directory
@@ -1413,6 +1425,10 @@ deptrac:
           value: 'lib/Service/File/ObjectFolderOptions[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfImageBurner[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfImageDecoder[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfImageUnreadableException[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfPageBlanker[.]php$'
         - type: directory
@@ -1640,11 +1656,19 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeletionAttribution[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeletionChecks[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionDelegates[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeletionIntegrity[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionRecording[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionStore[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionTarget[.]php$'
         - type: directory
@@ -2152,7 +2176,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SearchQueryHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SearchQueryHandlerServices[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryLensServices[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SearchQueryParts[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQuerySchemaLookup[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchQueryTermServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchReferenceKey[.]php$'
         - type: directory
@@ -2171,6 +2203,8 @@ deptrac:
           value: 'lib/Service/Object/SearchScopeFilters[.]php$'
         - type: directory
           value: 'lib/Service/Object/SearchTrailRecorder[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/SearchTrailServices[.]php$'
         - type: directory
           value: 'lib/Service/Object/ServerFilledProperty[.]php$'
         - type: directory
@@ -3006,6 +3040,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/PartyRelationshipGrantResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/PartyRelationshipSources[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlotResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlots[.]php$'
@@ -3027,6 +3063,8 @@ deptrac:
           value: 'lib/Service/Rbac/PersonalTokenGrantBinder[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PersonalTokenGrantStore[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/PersonalTokenRef[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PrincipalDirectory[.]php$'
         - type: directory
@@ -3076,6 +3114,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RemoteGrantObjectReader[.]php$'
@@ -3103,6 +3143,8 @@ deptrac:
           value: 'lib/Service/Rbac/RuleColumns[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RuleOrigin[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/SchemaAuthorizationRules[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/SchemaManageGate[.]php$'
         - type: directory
@@ -3173,6 +3215,8 @@ deptrac:
           value: 'lib/Service/Rbac/TokenGrantUse[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrantValidator[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/TokenGrantWrite[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenNarrowing[.]php$'
         - type: directory
@@ -3590,7 +3634,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookRunning[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookTargets[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FormsControllerServices[.]php$'
         - type: directory
@@ -4291,6 +4341,8 @@ deptrac:
           value: 'lib/Service/Lifecycle/LifecycleGraphBlock[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleGraphCheck[.]php$'
+        - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleGraphMovesCheck[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleGraphMovesValidator[.]php$'
         - type: directory
@@ -5196,8 +5248,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/MovedJobState[.]php$'
         - type: directory
-          value: 'lib/Service/Operations/MovedJobStateInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Operations/OperationsJobsService[.]php$'
         - type: directory
           value: 'lib/Service/Operations/OperationsJobsServiceInterface[.]php$'
@@ -5884,6 +5934,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SourcesPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SyncRecordsCaller[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SyncRecordsControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
@@ -6090,6 +6144,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Capability/[^/]*$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionHealthParts[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReport[.]php$'
         - type: directory
           value: 'lib/Service/Connection/ConnectionHealthReportBuilder[.]php$'
@@ -6104,11 +6160,17 @@ deptrac:
         - type: directory
           value: 'lib/Service/Connection/ConnectionReporterInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Connection/ConnectionRunWindow[.]php$'
+        - type: directory
           value: 'lib/Service/Connection/ConnectionStatusReport[.]php$'
         - type: directory
           value: 'lib/Service/Consumer/[^/]*$'
         - type: directory
           value: 'lib/Service/Credential/[^/]*$'
+        - type: directory
+          value: 'lib/Service/Federation/FederationShareRules[.]php$'
+        - type: directory
+          value: 'lib/Service/Federation/FederationShareRuntime[.]php$'
         - type: directory
           value: 'lib/Service/Federation/OcmShareSender[.]php$'
         - type: directory
@@ -6229,6 +6291,8 @@ deptrac:
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteTimeline[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteVersionService[.]php$'
         - type: directory
@@ -6617,6 +6681,8 @@ deptrac:
           value: 'lib/Search/FileHitSearch[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
+        - type: directory
+          value: 'lib/Search/ObjectsProviderArms[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
         - type: directory

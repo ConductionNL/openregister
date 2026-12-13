@@ -179,7 +179,16 @@ class FlowWebhookControllerTest extends TestCase {
 			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
 		);
 
-		return new FlowWebhookController('openregister', $request, new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts), $secrets, $flows, $this->runs, new \OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores(caches: $caches, durable: $this->deliveries), new NullLogger(), $this->advancer);
+		return new FlowWebhookController(
+			'openregister',
+			$request,
+			new \OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices(
+				call: new \OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders(body: $raw, parts: $parts),
+				deliveries: new \OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores(caches: $caches, durable: $this->deliveries),
+				targets: new \OCA\OpenRegister\Controller\Support\FlowWebhookTargets(secrets: $secrets, flows: $flows),
+				running: new \OCA\OpenRegister\Controller\Support\FlowWebhookRunning(runs: $this->runs, logger: new NullLogger(), advancer: $this->advancer)
+			)
+		);
 	}//end controller()
 
 	/**
