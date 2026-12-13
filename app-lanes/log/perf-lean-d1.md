@@ -1,0 +1,1 @@
+- 2026-12-13T15:57:25Z perf-lean (pool cx-3) START fresh default-path CPU profile (consumer-JWT list/read, Xdebug + getrusage), lease perf-lean-cpu-profile [skip ci]
