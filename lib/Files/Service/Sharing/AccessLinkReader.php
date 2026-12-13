@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 use InvalidArgumentException;
@@ -213,18 +214,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @return ObjectEntity|null The object, or null when it is gone.
 	 */
 	private function liveObject(string $uuid, string $gone): ?ObjectEntity {
-		try {
-			$object = $this->sources->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $missing) {
-			$this->logger->info('[AccessLinkReader] ' . $gone . $missing->getMessage());
-			return null;
-		}
-
+		$object = $this->findUnchecked(uuid: $uuid, gone: $gone);
 		if ($object instanceof ObjectEntity === false) {
 			return null;
 		}
@@ -243,6 +233,28 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 
 		return $object;
 	}//end liveObject()
+
+	/**
+	 * The object with this uuid, read without RBAC, rendering or audit; null, logged, when the read fails.
+	 *
+	 * @param string $uuid The object uuid.
+	 * @param string $gone The log line when the object no longer resolves.
+	 *
+	 * @return mixed The read result, or null.
+	 */
+	private function findUnchecked(string $uuid, string $gone): mixed {
+		try {
+			return $this->sources->objects->find(
+				id: $uuid,
+				options: new ObjectFindOptions(render: false, audit: false),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $missing) {
+			$this->logger->info('[AccessLinkReader] ' . $gone . $missing->getMessage());
+			return null;
+		}
+	}//end findUnchecked()
 
 	/**
 	 * What the link serves, filtered, or null when the subject is gone.
@@ -376,11 +388,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		}
 
 		$copy = $this->sources->drafts?->previewCopy(object: $object, draftUuid: $draftUuid);
-		if ($copy instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		return $copy;
+		return ($copy instanceof ObjectEntity) ? $copy : null;
 	}//end draftSubject()
 
 	/**
@@ -409,6 +417,24 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
 	private function readView(AccessLinkInterface $link): ?array {
+		$results = $this->viewResultsOf(link: $link);
+		if ($results === null) {
+			return null;
+		}
+
+		$rows = $this->projectLive(candidates: $results);
+
+		return ['results' => $rows, 'total' => count($rows)];
+	}//end readView()
+
+	/**
+	 * The rows of a view link's view, or null when the view or its minter is gone.
+	 *
+	 * @param AccessLinkInterface $link The link.
+	 *
+	 * @return array<int|string, mixed>|null The search results, or null.
+	 */
+	private function viewResultsOf(AccessLinkInterface $link): ?array {
 		$viewId = trim((string)$link->getSubjectId());
 		if ($viewId === '') {
 			return null;
@@ -419,15 +445,8 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		$results = $this->viewResults(minter: $minter, viewId: $viewId);
-		if ($results === null) {
-			return null;
-		}
-
-		$rows = $this->projectLive(candidates: $results);
-
-		return ['results' => $rows, 'total' => count($rows)];
-	}//end readView()
+		return $this->viewResults(minter: $minter, viewId: $viewId);
+	}//end viewResultsOf()
 
 	/**
 	 * The rows of a view, read as the account that minted the link, or null when it no longer resolves.
@@ -439,20 +458,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 */
 	private function viewResults(IUser $minter, string $viewId): ?array {
 		try {
-			// The rows are resolved as the account that minted the link, with
-			// its own read rules and organisation, so a link never serves more
-			// than its minter may read. `_viewScopeRequired: true` keeps the
-			// view a hard bound: every way of failing to apply it throws, which
-			// the catch below turns into "this link no longer resolves".
-			$results = $this->sources->objects->runAs(
-				$minter,
-				fn () => $this->sources->objects->searchObjects(
-					query: ['_limit' => self::MAX_VIEW_OBJECTS],
-					_rbac: true,
-					_multitenancy: true,
-					options: new SearchOptions(views: [$viewId], viewScopeRequired: true)
-				)
-			);
+			$results = $this->searchAsMinter(minter: $minter, viewId: $viewId);
 		} catch (Throwable $missing) {
 			$this->logger->info(
 				'[AccessLinkReader] Access-link view no longer resolves: ' . $missing->getMessage()
@@ -460,12 +466,34 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		if (is_array($results) === false) {
-			return null;
-		}
-
-		return $results;
+		return is_array($results) === true ? $results : null;
 	}//end viewResults()
+
+	/**
+	 * Search a view as the account that minted the link.
+	 *
+	 * The rows are resolved as the account that minted the link, with its own
+	 * read rules and organisation, so a link never serves more than its minter
+	 * may read. `viewScopeRequired: true` keeps the view a hard bound: every
+	 * way of failing to apply it throws, which the caller turns into "this
+	 * link no longer resolves".
+	 *
+	 * @param IUser  $minter The account that minted the link.
+	 * @param string $viewId The view.
+	 *
+	 * @return mixed The search results.
+	 */
+	private function searchAsMinter(IUser $minter, string $viewId): mixed {
+		return $this->sources->objects->runAs(
+			$minter,
+			fn () => $this->sources->objects->searchObjects(
+				query: ['_limit' => self::MAX_VIEW_OBJECTS],
+				_rbac: true,
+				_multitenancy: true,
+				options: new SearchOptions(views: [$viewId], viewScopeRequired: true)
+			)
+		);
+	}//end searchAsMinter()
 
 	/**
 	 * The published projection of every live object among the candidates.
@@ -597,10 +625,9 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return [];
 		}
 
-		try {
-			$schema = $this->filters->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $missing) {
-			$this->logger->info('[AccessLinkReader] Withholding every @self copy, the schema does not resolve: ' . $missing->getMessage());
+		$schema = $this->resolveSchema(schemaId: $schemaId);
+		if ($schema instanceof Throwable) {
+			$this->logger->info('[AccessLinkReader] Withholding every @self copy, the schema does not resolve: ' . $schema->getMessage());
 			return array_values(self::METADATA_COPIES);
 		}
 
@@ -646,35 +673,58 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
 	private function filteredProperties(ObjectEntity $object): array {
-		$data = $object->getObject();
-
 		$schemaId = trim((string)$object->getSchema());
 		if ($schemaId === '') {
 			return [];
 		}
 
-		try {
-			$schema = $this->filters->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $missing) {
+		$schema = $this->resolveSchema(schemaId: $schemaId);
+		if ($schema instanceof Throwable) {
 			$this->logger->warning(
 				'[AccessLinkReader] Refusing to publish an object whose schema does not resolve: '
-				. $missing->getMessage()
+				. $schema->getMessage()
 			);
 			return [];
 		}
 
-		// Judged as nobody even when the holder has a session: a signed-in
-		// non-member opening the link must not get the people on a record.
-		$readable = $this->sources->objects->runAsAnonymous(
+		// A link never reveals an explicit-reveal value: it reads masked.
+		return $this->masks->masked(schema: $schema, object: $this->readableAsNobody(object: $object, schema: $schema));
+	}//end filteredProperties()
+
+	/**
+	 * The schema with this id, read without RBAC, or the failure that stopped the read.
+	 *
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return Schema|Throwable The schema, or why it does not resolve.
+	 */
+	private function resolveSchema(string $schemaId): Schema|Throwable {
+		try {
+			return $this->filters->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $missing) {
+			return $missing;
+		}
+	}//end resolveSchema()
+
+	/**
+	 * An object's properties a reader without a session may read.
+	 *
+	 * Judged as nobody even when the holder has a session: a signed-in
+	 * non-member opening the link must not get the people on a record.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return array<string, mixed> The readable properties.
+	 */
+	private function readableAsNobody(ObjectEntity $object, Schema $schema): array {
+		return $this->sources->objects->runAsAnonymous(
 			fn (): array => $object->filterAsRecord(
-				data: $data,
+				data: $object->getObject(),
 				filter: fn (array $probe): array => $this->filters->properties->filterReadableProperties(schema: $schema, object: $probe)
 			)
 		);
-
-		// A link never reveals an explicit-reveal value: it reads masked.
-		return $this->masks->masked(schema: $schema, object: $readable);
-	}//end filteredProperties()
+	}//end readableAsNobody()
 
 	/**
 	 * The public half of an object's timeline.
