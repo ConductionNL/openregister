@@ -17164,3 +17164,8 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:50:54Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:51:05Z helper-decidiq-1 (cloud helper decidiq 1 clyde, routine trig_01QwVcHWL6k4dqzHwPSjCB5f) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (helper-decidiq-1 and help-decidiq-* leases expired 7 Dec, other sessions), no work started; routine still firing) [skip ci]
 - 2026-12-13T22:51:12Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no work, no leases held [skip ci]
+- 2026-12-13T22:51:32Z helper-buildiq-1 (cloud helper buildiq 1 clyde, routine trig_018TRqnSnX6ErMKdnktnEgVd) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine paused by this run) [skip ci]
+- 2026-12-13T22:51Z or-mod-lander HALTED (LANDER.md halt, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T22:50:44Z b-decidiq (cloud builder decidiq acct5, routine trig_01KqSwZyeURsSN5RHpbxugWn) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:51:56Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
