@@ -29,6 +29,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(MessageDispatchController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
 final class MessageDispatchComposeAndBindTest extends TestCase {
 
 	private const MAIL = ['to' => 'inwoner@example.org', 'subject' => 'Uw aanvraag', 'text' => 'Hallo'];

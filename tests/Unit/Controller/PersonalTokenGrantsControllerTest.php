@@ -69,6 +69,9 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing::class)]
 class PersonalTokenGrantsControllerTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".

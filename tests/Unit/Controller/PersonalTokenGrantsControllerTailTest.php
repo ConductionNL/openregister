@@ -50,6 +50,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing::class)]
 final class PersonalTokenGrantsControllerTailTest extends TestCase {
 
 	private function controller(PersonalTokenGrantStore $store, array $params = []): PersonalTokenGrantsController {

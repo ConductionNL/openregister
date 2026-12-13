@@ -35,6 +35,8 @@ use ReflectionProperty;
  *
  * @covers \OCA\OpenRegister\Service\OrganisationService
  * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
 class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 
