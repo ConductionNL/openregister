@@ -1,1 +1,1 @@
-2026-12-13T17:59:44Z cc-4 re-scanned, not started: client-environment-status task 2 (environment page type, 9 requirements) needs stackiq environment-status-feed rows that do not exist yet, and is a full-run item; other portaliq changes wait on decisions
+2026-12-13T18:20:47Z cx-8 waiting: all 4 open portaliq changes gated on design.md decisions / stackiq feed rows

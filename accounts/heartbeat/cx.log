@@ -364,6 +364,7 @@
 2026-12-13T17:47:31Z cx-1 end build-integriq finished, nothing buildable
 2026-12-13T17:48:02Z cx-1 end build-launchpad finished, nothing buildable
 2026-12-13T17:48:41Z cx-1 end build-portaliq scanned, released for a full run
+2026-12-13T18:19:16Z cx-1 run end: bench idle; ovf-d1 shillinq#3871 MERGE PLEASE (XAF drafts out, REQ-REK-001 served by XAF); EN cause found (buildiq#2391), ministry pin c2d226c, test build 49142424935 build step passed, still recording; live-d1 waiting; build-integriq + build-launchpad finished; build-portaliq scanned. No leases held.
 2026-12-13T17:50:02Z cx-4 end ovf-n1 shillinq REQ-REK-005 sized, NOTE, no PR
 2026-12-13T17:53:00Z cx-6 start
 2026-12-13T17:53:53Z cx-5 start
@@ -386,3 +387,10 @@
 2026-12-13T18:17:38Z cx-8 end dossiq-n1 dossiq#9922 MERGE PLEASE
 2026-12-13T18:16:11Z cx-5 (correction: run continues, 22 min in) start ovf-d1
 2026-12-13T18:17:48Z cx-5 end build-keepiq keepiq#2177 + 2 NOTEs; run end
+2026-12-13T18:19:54Z cx-8 end ovf-n1 integriq#4799 MERGE PLEASE
+2026-12-13T18:20:11Z cx-8 end integriq-n1 nothing free
+2026-12-13T18:20:21Z cx-8 end live-n1 nothing free
+2026-12-13T18:20:47Z cx-8 end build-portaliq waiting on decisions
+2026-12-13T18:21:01Z cx-8 end bench idle
+2026-12-13T18:25:03Z cx-7 end ovf-d1 shillinq#3876 MERGE PLEASE
+2026-12-13T18:26:01Z cx-1 start
