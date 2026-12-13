@@ -1362,6 +1362,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DangerousFileExtensions[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentCopyInto[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentCopyRun[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentMoveOutcome[.]php$'
