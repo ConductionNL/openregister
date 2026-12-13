@@ -309,3 +309,5 @@
 2026-12-13T17:03:55Z cx-3 start lane audit-excl-n1
 2026-12-13T17:04:03Z cx-4 end audit-excl-n2 portaliq#4482
 2026-12-13T17:05:32Z cx-4 end audit-excl-n2 launchpad#4336
+2026-12-13T17:05:56Z cx-3 end audit-excl-n1 dossiq#9920 MERGE PLEASE
+2026-12-13T17:05:56Z cx-3 run end: integriq-d1 integriq#4789 merged (past ruleset, NOTE), #4790-#4794 MERGE PLEASE; audit-excl-n1 dossiq#9920 MERGE PLEASE; perf-read marked waiting
