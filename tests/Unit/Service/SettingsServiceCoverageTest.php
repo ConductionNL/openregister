@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -59,13 +61,17 @@ class SettingsServiceCoverageTest extends TestCase {
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			db: ($db ?? $this->createMock(IDBConnection::class)),
 			container: null,
-			validOpsHandler: $this->createMock(ValidationOperationsHandler::class),
-			searchBackendHandler: $this->createMock(SearchBackendHandler::class),
-			llmSettingsHandler: $this->createMock(LlmSettingsHandler::class),
-			fileSettingsHandler: ($files ?? $this->createMock(FileSettingsHandler::class)),
-			objRetentionHandler: ($retention ?? $this->createMock(ObjectRetentionHandler::class)),
-			cacheSettingsHandler: $this->createMock(CacheSettingsHandler::class),
-			cfgSettingsHandler: $this->createMock(ConfigurationSettingsHandler::class)
+			stores: new SettingsStoreHandlers(
+				llm: $this->createMock(LlmSettingsHandler::class),
+				file: ($files ?? $this->createMock(FileSettingsHandler::class)),
+				retention: ($retention ?? $this->createMock(ObjectRetentionHandler::class)),
+				configuration: $this->createMock(ConfigurationSettingsHandler::class)
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->createMock(ValidationOperationsHandler::class),
+				searchBackend: $this->createMock(SearchBackendHandler::class),
+				cache: $this->createMock(CacheSettingsHandler::class)
+			)
 		);
 	}//end makeService()
 
