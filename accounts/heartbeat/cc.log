@@ -167,7 +167,6 @@
 2026-12-13T20:23:59Z cc-8 start
 2026-12-13T20:33:36Z cc-7 end integriq-n1 keepiq l10n bs/sr/mk #2214-#2216 MERGE PLEASE
 2026-12-13T20:35:06Z cc-1 start
-2026-12-13T21:11:55Z cc-1 end cov-pw-learniq-3 spec pushed unmerged, unverifiable in sandbox (transitions menu empty)
 2026-12-13T20:37:00Z cc-7 end integriq-n1 keepiq l10n sq/is #2217 #2218 MERGE PLEASE
 2026-12-13T20:44:41Z cc-7 end integriq-n1 keepiq l10n be/ga/lb/mt/rm #2219-#2223 MERGE PLEASE
 2026-12-13T20:42:05Z cc-2 start
@@ -185,6 +184,7 @@
 2026-12-13T21:04:45Z cc-8 end: next free lanes only throttled U-lanes (95 open mod-U PRs) or 50-band coverage; run ends at ~42 min after two lanes' bookkeeping
 2026-12-13T21:09:57Z cc-6 start
 2026-12-13T21:16:53Z cc-7 start
+2026-12-13T21:11:55Z cc-1 end cov-pw-learniq-3 spec pushed unmerged, unverifiable in sandbox (transitions menu empty)
 2026-12-13T21:23:48Z cc-8 start
 2026-12-13T21:30:51Z cc-8 end dossiq-n1 nextcloud-vue#3569 merged, #3291 closed superseded
 2026-12-13T21:34:51Z cc-1 start
