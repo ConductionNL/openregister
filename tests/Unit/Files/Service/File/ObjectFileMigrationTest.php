@@ -488,4 +488,25 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$this->assertFalse($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
 	}//end testARefusedMoveIsNotDone()
+
+	/**
+	 * A free name keeps the extension after the counter; a dot-file and a name without a dot get the counter at the end.
+	 *
+	 * @return void
+	 */
+	public function testFreeNamePutsTheCounterBeforeTheExtension(): void {
+		$folder = $this->createMock(Folder::class);
+		$folder->method('nodeExists')->willReturnCallback(
+			static fn (string $name): bool => in_array($name, ['report.pdf', '.env', 'notes', 'a.tar.gz'], true)
+		);
+
+		$freeName = new \ReflectionMethod(ObjectFileMigration::class, 'freeName');
+		$migration = $this->migration();
+
+		$this->assertSame('report (1).pdf', $freeName->invoke($migration, $folder, 'report.pdf'));
+		$this->assertSame('.env (1)', $freeName->invoke($migration, $folder, '.env'));
+		$this->assertSame('notes (1)', $freeName->invoke($migration, $folder, 'notes'));
+		$this->assertSame('a.tar (1).gz', $freeName->invoke($migration, $folder, 'a.tar.gz'));
+		$this->assertSame('free.txt', $freeName->invoke($migration, $folder, 'free.txt'));
+	}//end testFreeNamePutsTheCounterBeforeTheExtension()
 }//end class

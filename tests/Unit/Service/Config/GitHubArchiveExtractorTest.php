@@ -176,4 +176,44 @@ final class GitHubArchiveExtractorTest extends TestCase {
 		$this->assertNull((new GitHubArchiveExtractor())->extract($body, static fn (): bool => true, 20000));
 		$this->assertSame(['big.json' => str_repeat('0', 200000)], (new GitHubArchiveExtractor())->extract($body, static fn (): bool => true, 300000));
 	}
+
+	public function testAnEmptyOrOversizedBodyIsRefusedBeforeAnyTemporaryPathIsAskedFor(): void {
+		$manager = $this->createMock(ITempManager::class);
+		$manager->expects($this->never())->method('getTemporaryFile');
+		$manager->expects($this->never())->method('getTemporaryFolder');
+		$extractor = new GitHubArchiveExtractor($manager);
+
+		$this->assertNull($extractor->extract('', static fn (string $path): bool => true, 1048576));
+		$this->assertNull($extractor->extract(str_repeat('x', 11), static fn (string $path): bool => true, 10));
+	}
+
+	public function testATarballWithoutASingleRootFolderExtractsNothing(): void {
+		$tar  = $this->scratch . '/two-roots.tar';
+		$phar = new PharData($tar);
+		$phar->addFromString('one/a.json', '{}');
+		$phar->addFromString('two/b.json', '{}');
+		unset($phar);
+		$bytes = (string) file_get_contents($tar);
+		unlink($tar);
+
+		$file   = $this->scratch . '/archive.tar.gz';
+		$folder = $this->scratch . '/extract';
+		mkdir($folder, 0700);
+		$extractor = new GitHubArchiveExtractor($this->tempManager($file, $folder));
+
+		$this->assertNull($extractor->extract($bytes, static fn (string $path): bool => true, 1048576));
+		$this->assertFileDoesNotExist($file);
+		$this->assertDirectoryDoesNotExist($folder);
+	}
+
+	public function testAnUnreadableTarballExtractsNothingAndLeavesNoPaths(): void {
+		$file   = $this->scratch . '/archive.tar.gz';
+		$folder = $this->scratch . '/extract';
+		mkdir($folder, 0700);
+		$extractor = new GitHubArchiveExtractor($this->tempManager($file, $folder));
+
+		$this->assertNull($extractor->extract('not a tarball', static fn (string $path): bool => true, 1048576));
+		$this->assertFileDoesNotExist($file);
+		$this->assertDirectoryDoesNotExist($folder);
+	}
 }

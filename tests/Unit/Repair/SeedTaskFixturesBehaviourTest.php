@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Repair\Support\RepairPlatform
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskAudit
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class SeedTaskFixturesBehaviourTest extends TestCase {
 
