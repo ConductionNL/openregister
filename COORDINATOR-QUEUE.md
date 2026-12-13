@@ -16796,3 +16796,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:46:34Z widget-kit-7 HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:46:27Z TAKEN (integriq-n1, pool cx-8) cx-5 19:18:56Z a11y NOTE: nextcloud-vue filter-panel comboboxes without accessible name. Lease xrepo-ncvue-filter-combobox-names. [skip ci]
 2026-12-13T20:46:38Z cx-2 MERGE PLEASE portaliq#4488 (client-environment-status task 2 availability widget nlOwnAvailability, stacked on #4487 on #4486; build-portaliq)
+- 2026-12-13T20:46:47Z helper-integriq-1 (cloud helper integriq 1 clyde, routine trig_014KKCH5PBK2apuAKe3DdkD3) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
