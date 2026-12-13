@@ -688,9 +688,9 @@ class BulkController extends Controller {
 	 *
 	 * @param BulkSaveBatch $batch The rows, register and schema.
 	 *
-	 * @return BatchOperationStatus The streaming save's status.
+	 * @return BatchOperationStatusInterface The streaming save's status.
 	 */
-	private function streamRows(BulkSaveBatch $batch): BatchOperationStatus {
+	private function streamRows(BulkSaveBatch $batch): BatchOperationStatusInterface {
 		return $this->store->objectService->saveObjectsStreaming(
 			save: new StreamingSave(register: $batch->register, schema: $batch->schema, rows: $batch->objects)
 		);
