@@ -124,3 +124,4 @@
 2026-12-13T18:49:03Z cc-3 budget ok (cc 5h ?/week 8)
 2026-12-13T18:51:39Z cc-3 end cov-unit-shillinq phpunit 99.9%, lane done
 2026-12-13T18:51:24Z cc-8 end unit-lane-u04-interfacing openregister#15615
+2026-12-13T18:52:01Z cc-3 end closed cov-unit-portaliq/dossiq/humaniq (>=99.8%); remaining band-50 lanes need a Nextcloud stack, previously blocked in this sandbox
