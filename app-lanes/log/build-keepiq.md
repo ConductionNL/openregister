@@ -2,3 +2,4 @@
 - 2026-12-13T18:15:52Z (pool cx-5) portal-handover 1.2 HandoverSealer: keepiq#2177 MERGE PLEASE (branch app-lane/build-keepiq/portal-handover-sealer). Next in portal-handover: 1.1 migration keepiq_handovers/_items (design D2), then 3.1 PortalAssertionVerifier; 1.4/1.5 of client-organisation-scope as cc-8 noted. Lease released. [skip ci]
 - 2026-12-13T18:17:06Z (pool cx-5) portal-handover 1.1 sized, not built (NOTE in queue: SCHEMA + mappers + backup-registry decision). [skip ci]
 - 2026-12-13T18:17:48Z (pool cx-5) portal-handover 3.1 not built: jti-once vs portaliq session jti needs a decision (queue NOTE). [skip ci]
+- 2026-12-13T18:31:40Z (pool cc-7) client-organisation-scope 1.5 HandoverPermission: keepiq#2178 MERGE PLEASE (branch app-lane/build-keepiq/client-organisation-scope-permission). 1.4 (People settings area + handover_staff_groups writer + admin page) next.
