@@ -237,4 +237,17 @@ class SqliteCatalogueTest extends TestCase {
 
 		$this->assertContains('oc_or_3_7_uuid', $names);
 	}//end testIndexNamesAreReadOnSqlite()
+	/**
+	 * A decimal without a scale gets scale 0, and a type without sizes carries none.
+	 *
+	 * @return void
+	 */
+	public function testTheSizesOfADeclaredType(): void {
+		$sizes = new \ReflectionMethod(SqliteCatalogue::class, 'sizes');
+
+		$this->assertSame([null, 10, 0], $sizes->invoke(null, 'decimal', 'DECIMAL(10)'));
+		$this->assertSame([null, 12, 4], $sizes->invoke(null, 'numeric', 'numeric( 12 , 4 )'));
+		$this->assertSame([64, null, null], $sizes->invoke(null, 'varchar', 'varchar(64)'));
+		$this->assertSame([null, null, null], $sizes->invoke(null, 'text', 'text'));
+	}//end testTheSizesOfADeclaredType()
 }//end class

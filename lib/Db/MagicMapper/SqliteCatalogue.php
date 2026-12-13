@@ -153,20 +153,8 @@ final class SqliteCatalogue {
 	private static function column(array $row): array {
 		$declared = trim((string)($row['type'] ?? ''));
 		$type     = strtolower(trim((string)preg_replace('/\(.*$/', '', $declared)));
-		$sizes    = [];
-		if (preg_match('/\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\)/', $declared, $sizes) !== 1) {
-			$sizes = [];
-		}
 
-		$length    = null;
-		$precision = null;
-		$scale     = null;
-		if (isset($sizes[1]) === true && in_array($type, ['decimal', 'numeric'], true) === true) {
-			$precision = (int)$sizes[1];
-			$scale     = (int)($sizes[2] ?? 0);
-		} else if (isset($sizes[1]) === true) {
-			$length = (int)$sizes[1];
-		}
+		[$length, $precision, $scale] = self::sizes(type: $type, declared: $declared);
 
 		$nullable = 'YES';
 		if ((int)($row['required'] ?? 0) === 1) {
@@ -184,4 +172,28 @@ final class SqliteCatalogue {
 			'column_default' => ($row['dflt_value'] ?? null),
 		];
 	}//end column()
+
+	/**
+	 * The length, or the precision and scale, a declared column type carries in parentheses.
+	 *
+	 * `decimal(10,2)` and `numeric(10,2)` give a precision and scale (scale 0 when left out);
+	 * any other type with a size, such as `varchar(255)`, gives a length.
+	 *
+	 * @param string $type     The lowercased type without its sizes.
+	 * @param string $declared The declared type as written.
+	 *
+	 * @return array{0: int|null, 1: int|null, 2: int|null} [length, precision, scale]
+	 */
+	private static function sizes(string $type, string $declared): array {
+		$sizes = [];
+		if (preg_match('/\(\s*(\d+)\s*(?:,\s*(\d+)\s*)?\)/', $declared, $sizes) !== 1) {
+			return [null, null, null];
+		}
+
+		if (in_array($type, ['decimal', 'numeric'], true) === true) {
+			return [null, (int)$sizes[1], (int)($sizes[2] ?? 0)];
+		}
+
+		return [(int)$sizes[1], null, null];
+	}//end sizes()
 }//end class
