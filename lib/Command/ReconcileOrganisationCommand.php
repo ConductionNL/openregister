@@ -96,23 +96,12 @@ class ReconcileOrganisationCommand extends Command {
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$apply = ($input->getOption('apply') === true);
-		$registerId = $input->getOption('register');
-		$schemaId = $input->getOption('schema');
-		if (is_string($registerId) === false || is_string($schemaId) === false) {
-			$output->writeln('<error>--register and --schema are both required.</error>');
+		$table = $this->resolveTable(input: $input, output: $output);
+		if ($table === null) {
 			return Command::FAILURE;
 		}
 
-		try {
-			$register = $this->catalog->registers()->find($registerId, _multitenancy: false);
-			$schema = $this->catalog->schemas()->find($schemaId, _multitenancy: false);
-		} catch (\Throwable $e) {
-			$output->writeln('<error>' . $e->getMessage() . '</error>');
-			return Command::FAILURE;
-		}
-
-		$property = OrganisationAnnotation::propertyOf(schema: $schema);
+		$property = OrganisationAnnotation::propertyOf(schema: $table->schema);
 		if ($property === null) {
 			$output->writeln(
 				'<comment>This schema declares no ' . OrganisationAnnotation::ANNOTATION . ' — nothing to reconcile.</comment>'
@@ -120,13 +109,49 @@ class ReconcileOrganisationCommand extends Command {
 			return Command::SUCCESS;
 		}
 
-		return $this->reconcile(
-			table: new RegisterSchema(register: $register, schema: $schema),
-			property: $property,
-			apply: $apply,
-			output: $output
-		);
+		return $this->reconcile(table: $table, property: $property, apply: ($input->getOption('apply') === true), output: $output);
 	}//end execute()
+
+	/**
+	 * The register and schema the options name, or null after printing why there is none.
+	 *
+	 * @param InputInterface  $input  The options.
+	 * @param OutputInterface $output Where the error goes.
+	 *
+	 * @return RegisterSchema|null The register and schema, or null when an option is missing or unknown.
+	 */
+	private function resolveTable(InputInterface $input, OutputInterface $output): ?RegisterSchema {
+		$registerId = $input->getOption('register');
+		$schemaId = $input->getOption('schema');
+		if (is_string($registerId) === false || is_string($schemaId) === false) {
+			$output->writeln('<error>--register and --schema are both required.</error>');
+			return null;
+		}
+
+		try {
+			return $this->findTable(registerId: $registerId, schemaId: $schemaId);
+		} catch (\Throwable $e) {
+			$output->writeln('<error>' . $e->getMessage() . '</error>');
+			return null;
+		}
+	}//end resolveTable()
+
+	/**
+	 * Look up a register and a schema across organisations, the register first.
+	 *
+	 * @param string $registerId Register slug, uuid or id.
+	 * @param string $schemaId   Schema slug, uuid or id.
+	 *
+	 * @return RegisterSchema The register and schema.
+	 *
+	 * @throws \Throwable When either is not found.
+	 */
+	private function findTable(string $registerId, string $schemaId): RegisterSchema {
+		$register = $this->catalog->registers()->find($registerId, _multitenancy: false);
+		$schema = $this->catalog->schemas()->find($schemaId, _multitenancy: false);
+
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end findTable()
 
 	/**
 	 * Walk one register and schema, reporting and optionally repairing.
@@ -143,49 +168,94 @@ class ReconcileOrganisationCommand extends Command {
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	private function reconcile(RegisterSchema $table, string $property, bool $apply, OutputInterface $output): int {
-		$objects = $this->catalog->tables()->findAllInRegisterSchemaTable(
-			table: $table,
-			listing: new ListQuery(limit: ListQuery::UNBOUNDED)
-		);
-
-		$disagreeing = 0;
+		$disagreements = $this->disagreementsOf(table: $table, property: $property);
 		$changed = 0;
-		foreach ($objects as $object) {
-			if (($object instanceof ObjectEntity) === false) {
-				continue;
-			}
-
-			$named = OrganisationFromProperty::disagreement(object: $object, property: $property);
-			if ($named === null) {
-				continue;
-			}
-
-			$disagreeing += 1;
-			$output->writeln(
-				sprintf(
-					'  %s: %s=%s @self.organisation=%s',
-					(string)$object->getUuid(),
-					$property,
-					$named,
-					self::scopeOf(object: $object)
-				)
-			);
+		foreach ($disagreements as [$object, $named]) {
+			$output->writeln(self::disagreementLine(object: $object, property: $property, named: $named));
 			if ($apply === true && $this->moveObject(object: $object, table: $table, organisation: $named) === true) {
 				$changed += 1;
 			}
 		}
 
-		$note = ' (dry run, nothing written; add --apply to write)';
-		if ($apply === true) {
-			$note = '';
-		}
-
 		$output->writeln(
-			sprintf('<info>Disagreeing %d, changed %d%s</info>', $disagreeing, $changed, $note)
+			sprintf('<info>Disagreeing %d, changed %d%s</info>', count($disagreements), $changed, self::dryRunNote(apply: $apply))
 		);
 
 		return Command::SUCCESS;
 	}//end reconcile()
+
+	/**
+	 * The objects of one register and schema whose property names another organisation than
+	 * their rights follow, each with the organisation it names.
+	 *
+	 * @param RegisterSchema $table    The register and schema.
+	 * @param string         $property The property the schema names.
+	 *
+	 * @return array<int, array{0: ObjectEntity, 1: string}> Object and named organisation, in stored order.
+	 */
+	private function disagreementsOf(RegisterSchema $table, string $property): array {
+		$found = [];
+		foreach ($this->objectsOf(table: $table) as $object) {
+			$named = OrganisationFromProperty::disagreement(object: $object, property: $property);
+			if ($named !== null) {
+				$found[] = [$object, $named];
+			}
+		}
+
+		return $found;
+	}//end disagreementsOf()
+
+	/**
+	 * Every stored object of one register and schema; rows that are not objects are passed over.
+	 *
+	 * @param RegisterSchema $table The register and schema.
+	 *
+	 * @return ObjectEntity[] The objects.
+	 */
+	private function objectsOf(RegisterSchema $table): array {
+		$rows = $this->catalog->tables()->findAllInRegisterSchemaTable(
+			table: $table,
+			listing: new ListQuery(limit: ListQuery::UNBOUNDED)
+		);
+
+		return array_filter($rows, static fn ($row): bool => $row instanceof ObjectEntity);
+	}//end objectsOf()
+
+	/**
+	 * The report line of one disagreeing object.
+	 *
+	 * @param ObjectEntity $object   The stored object.
+	 * @param string       $property The property the schema names.
+	 * @param string       $named    The organisation the property names.
+	 *
+	 * @return string
+	 */
+	private static function disagreementLine(ObjectEntity $object, string $property, string $named): string {
+		return sprintf(
+			'  %s: %s=%s @self.organisation=%s',
+			(string)$object->getUuid(),
+			$property,
+			$named,
+			self::scopeOf(object: $object)
+		);
+	}//end disagreementLine()
+
+	/**
+	 * The note closing the summary of a dry run; empty when the run writes.
+	 *
+	 * @param bool $apply Whether the run writes.
+	 *
+	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The dry-run flag mirrors the other repair commands.
+	 */
+	private static function dryRunNote(bool $apply): string {
+		if ($apply === true) {
+			return '';
+		}
+
+		return ' (dry run, nothing written; add --apply to write)';
+	}//end dryRunNote()
 
 	/**
 	 * The organisation an object's rights follow today, for the report.
@@ -226,17 +296,28 @@ class ReconcileOrganisationCommand extends Command {
 
 		return (bool)WriteCause::runAs(
 			frame: new CauseFrame(cause: WriteCause::MIGRATION),
-			operation: function () use ($object, $before, $table): bool {
-				$this->catalog->tables()->update(
-					$object,
-					$table->register,
-					$table->schema,
-					$before
-				);
-				$this->audit->createAuditTrail(old: $before, new: $object, action: 'update');
-
-				return true;
-			}
+			operation: fn (): bool => $this->writeRepair(object: $object, before: $before, table: $table)
 		);
 	}//end moveObject()
+
+	/**
+	 * Write one repaired object and its audit row; runs inside the migration cause frame.
+	 *
+	 * @param ObjectEntity   $object The object with its new organisation.
+	 * @param ObjectEntity   $before The object as it was stored.
+	 * @param RegisterSchema $table  The register and schema it belongs to.
+	 *
+	 * @return bool True once written.
+	 */
+	private function writeRepair(ObjectEntity $object, ObjectEntity $before, RegisterSchema $table): bool {
+		$this->catalog->tables()->update(
+			$object,
+			$table->register,
+			$table->schema,
+			$before
+		);
+		$this->audit->createAuditTrail(old: $before, new: $object, action: 'update');
+
+		return true;
+	}//end writeRepair()
 }//end class

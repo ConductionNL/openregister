@@ -1,0 +1,303 @@
+{
+    "empty-list": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-empty-list",
+                "ruleKey": "rule",
+                "field": "tags",
+                "value": [],
+                "message": "Notification \"rule\" trigger.filter.tags is an empty list; a membership test over no values can never match."
+            }
+        ]
+    },
+    "unknown-operator": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-operator",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.operator",
+                "value": "like",
+                "message": "Notification \"rule\" trigger.filter.a.operator must be one of [equals, notEquals, withinNext, olderThan, in, notIn, before, after]; got \"like\"."
+            }
+        ]
+    },
+    "missing-operand": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-missing-value",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.values",
+                "value": null,
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"in\" and therefore requires a \"values\" key."
+            }
+        ]
+    },
+    "op-key": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-operator-key",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a",
+                "value": "lt",
+                "message": "Notification \"rule\" trigger.filter.a names the operator under \"op\"; the expected key is \"operator\" (got \"op\": 'lt')."
+            }
+        ]
+    },
+    "shape": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-shape",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a",
+                "value": {
+                    "foo": "bar"
+                },
+                "message": "Notification \"rule\" trigger.filter.a is a map without an \"operator\" key; it is neither a scalar, a list, nor an operator object."
+            }
+        ]
+    },
+    "bad-values": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-values",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.values",
+                "value": [],
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"in\" and therefore requires \"values\" to be a non-empty list."
+            }
+        ]
+    },
+    "bad-duration": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-duration",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": "soon",
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"olderThan\" and therefore requires an ISO-8601 duration (e.g. \"P7D\", \"PT24H\"); got 'soon'."
+            }
+        ]
+    },
+    "double-minus-duration": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-duration",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": "--P7D",
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"olderThan\" and therefore requires an ISO-8601 duration (e.g. \"P7D\", \"PT24H\"); got '--P7D'."
+            }
+        ]
+    },
+    "negative-duration": {
+        "ast": {
+            "type": "all",
+            "clauses": [
+                {
+                    "type": "leaf",
+                    "field": "a",
+                    "operator": "olderThan",
+                    "operand": "-P7D"
+                }
+            ]
+        },
+        "errors": []
+    },
+    "bad-instant": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-instant",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": "never ever",
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"before\" and therefore requires \"now\", an ISO-8601 date/date-time, or a signed ISO-8601 duration (\"P7D\" future, \"-P7D\" past); got 'never ever'."
+            }
+        ]
+    },
+    "double-minus-instant": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-instant",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": "--P1D",
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"before\" and therefore requires \"now\", an ISO-8601 date/date-time, or a signed ISO-8601 duration (\"P7D\" future, \"-P7D\" past); got '--P1D'."
+            }
+        ]
+    },
+    "empty-duration": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-duration",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": "",
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"olderThan\" and therefore requires an ISO-8601 duration (e.g. \"P7D\", \"PT24H\"); got ''."
+            }
+        ]
+    },
+    "scalar-array": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-filter-value",
+                "ruleKey": "rule",
+                "field": "trigger.filter.a.value",
+                "value": [
+                    1
+                ],
+                "message": "Notification \"rule\" trigger.filter.a uses operator \"equals\" and therefore requires a scalar \"value\"; got an array."
+            }
+        ]
+    },
+    "bad-combinator": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-combinator",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all",
+                "value": "x",
+                "message": "Notification \"rule\" trigger.filter.all must be a list of clauses."
+            }
+        ]
+    },
+    "map-combinator": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-combinator",
+                "ruleKey": "rule",
+                "field": "trigger.filter.any",
+                "value": {
+                    "a": 1
+                },
+                "message": "Notification \"rule\" trigger.filter.any must be a list of clauses."
+            }
+        ]
+    },
+    "bad-clause": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-clause",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all[0]",
+                "value": "x",
+                "message": "Notification \"rule\" trigger.filter.all[0] must be a clause object."
+            }
+        ]
+    },
+    "bad-clause-field": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-clause-field",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all[0].field",
+                "value": 3,
+                "message": "Notification \"rule\" trigger.filter.all[0] requires a string \"field\"."
+            }
+        ]
+    },
+    "nested": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-bad-clause",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all[0].any[1]",
+                "value": "bad",
+                "message": "Notification \"rule\" trigger.filter.all[0].any[1] must be a clause object."
+            }
+        ]
+    },
+    "mixed-top": {
+        "ast": {
+            "type": "all",
+            "clauses": [
+                {
+                    "type": "leaf",
+                    "field": "a",
+                    "operator": "equals",
+                    "operand": 1
+                },
+                {
+                    "type": "leaf",
+                    "field": "b",
+                    "operator": "in",
+                    "operand": [
+                        1,
+                        2
+                    ]
+                },
+                {
+                    "type": "leaf",
+                    "field": "c",
+                    "operator": "notIn",
+                    "operand": [
+                        "x"
+                    ]
+                },
+                {
+                    "type": "any",
+                    "clauses": [
+                        {
+                            "type": "leaf",
+                            "field": "d",
+                            "operator": "before",
+                            "operand": "now"
+                        }
+                    ]
+                }
+            ]
+        },
+        "errors": []
+    },
+    "many-errors": {
+        "ast": null,
+        "errors": [
+            {
+                "code": "notification-scheduled-empty-list",
+                "ruleKey": "rule",
+                "field": "a",
+                "value": [],
+                "message": "Notification \"rule\" trigger.filter.a is an empty list; a membership test over no values can never match."
+            },
+            {
+                "code": "notification-scheduled-bad-filter-operator-key",
+                "ruleKey": "rule",
+                "field": "trigger.filter.b",
+                "value": "x",
+                "message": "Notification \"rule\" trigger.filter.b names the operator under \"op\"; the expected key is \"operator\" (got \"op\": 'x')."
+            },
+            {
+                "code": "notification-scheduled-bad-clause",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all[0]",
+                "value": 3,
+                "message": "Notification \"rule\" trigger.filter.all[0] must be a clause object."
+            },
+            {
+                "code": "notification-scheduled-bad-filter-shape",
+                "ruleKey": "rule",
+                "field": "trigger.filter.all[1]",
+                "value": {
+                    "field": "q"
+                },
+                "message": "Notification \"rule\" trigger.filter.all[1] is a map without an \"operator\" key; it is neither a scalar, a list, nor an operator object."
+            }
+        ]
+    }
+}

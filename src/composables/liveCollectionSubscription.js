@@ -23,6 +23,46 @@ import {
 } from '../store/store.js'
 
 /**
+ * Give a type another view registered the register and schema slugs the
+ * stores hold, so subscribe() does not read them again.
+ *
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+ * @param {string} type The collection type
+ * @param {object} known Its registry entry: { register, schema, ... }
+ * @return {void}
+ */
+function fillKnownTypeSlugs(type, known) {
+	ensureTypeWithSlugs(objectStore, type, known.schema, known.register, slugsOfPair(
+		registerStore.registerItem,
+		schemaStore.schemaItem,
+		known.register,
+		known.schema,
+	))
+}
+
+/**
+ * Register the type for the register and schema in scope, with their slugs
+ * too, so subscribe() does not read the register and schema again to learn
+ * them.
+ *
+ * @spec openspec/specs/realtime-updates/spec.md
+ * @param {string} type The collection type
+ * @return {boolean} False when the register or schema is not in scope
+ */
+function registerCurrentPairType(type) {
+	const registerId = registerStore.registerItem?.id
+	const schemaId = schemaStore.schemaItem?.id
+	if (!registerId || !schemaId) {
+		return false
+	}
+	objectStore.registerObjectType(type, schemaId, registerId, {
+		registerSlug: registerStore.registerItem?.slug || null,
+		schemaSlug: schemaStore.schemaItem?.slug || null,
+	})
+	return true
+}
+
+/**
  * Build the live collection methods.
  *
  * @spec openspec/specs/realtime-updates/spec.md
@@ -102,29 +142,10 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 		ensureLiveObjectType(type) {
 			const known = objectStore.objectTypeRegistry?.[type]
 			if (known) {
-				ensureTypeWithSlugs(objectStore, type, known.schema, known.register, slugsOfPair(
-					registerStore.registerItem,
-					schemaStore.schemaItem,
-					known.register,
-					known.schema,
-				))
+				fillKnownTypeSlugs(type, known)
 				return true
 			}
-			if (objectStore.objectTypes.includes(type)) {
-				return true
-			}
-			const registerId = registerStore.registerItem?.id
-			const schemaId = schemaStore.schemaItem?.id
-			if (!registerId || !schemaId) {
-				return false
-			}
-			// The slugs too, so subscribe() does not read the register and
-			// schema again to learn them.
-			objectStore.registerObjectType(type, schemaId, registerId, {
-				registerSlug: registerStore.registerItem?.slug || null,
-				schemaSlug: schemaStore.schemaItem?.slug || null,
-			})
-			return true
+			return objectStore.objectTypes.includes(type) || registerCurrentPairType(type)
 		},
 
 		/**

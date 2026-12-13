@@ -30,13 +30,13 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\ConnectionSeamReportJob;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReporter;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistry;
-use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistryInterface;
 use OCA\OpenRegister\Service\Gdpr\Identity\NullIdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Regulator\NullRegulatorEscalateProvider;
 use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry;
-use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCA\OpenRegister\Service\Translation\GlossaryService;
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
@@ -92,8 +92,8 @@ class ConnectionSeamReportJobTest extends TestCase {
 		$this->reports = [];
 		$this->services = [
 			TranslationProviderInterface::class => new IdentityTranslationProvider(),
-			IdentityVerifyRegistryInterface::class => new IdentityVerifyRegistry(logger: $logger, default: new NullIdentityVerifyProvider()),
-			RegulatorEscalateRegistryInterface::class => new RegulatorEscalateRegistry(logger: $logger, default: new NullRegulatorEscalateProvider()),
+			IdentityVerifyProviderIdsInterface::class => new IdentityVerifyRegistry(logger: $logger, default: new NullIdentityVerifyProvider()),
+			RegulatorEscalateProviderIdsInterface::class => new RegulatorEscalateRegistry(logger: $logger, default: new NullRegulatorEscalateProvider()),
 		];
 	}//end setUp()
 
@@ -243,7 +243,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 	public function testARegisteredIdentityProviderReadsConfigured(): void {
 		$provider = $this->createMock(IdentityVerifyProvider::class);
 		$provider->method('getProviderId')->willReturn('pipelinq.digid');
-		$this->services[IdentityVerifyRegistryInterface::class]->addProvider($provider);
+		$this->services[IdentityVerifyProviderIdsInterface::class]->addProvider($provider);
 
 		$this->runJob();
 
@@ -275,7 +275,7 @@ class ConnectionSeamReportJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testABrokenBindingReportsOnlyItself(): void {
-		$this->services[RegulatorEscalateRegistryInterface::class] = new RuntimeException('factory closure failed');
+		$this->services[RegulatorEscalateProviderIdsInterface::class] = new RuntimeException('factory closure failed');
 
 		$this->runJob();
 
