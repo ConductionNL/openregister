@@ -16685,3 +16685,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:20:09Z helper-portaliq-1 (cloud helper portaliq 1 clyde, routine trig_01FyiCJmGWR4TmU8q1iS9CNw) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:20:43Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-13T20:21:17Z or-unit-U05 frontend: PR 15657 files src/modals/webhook/webhookDefaults.js js size >15 lines in the file 16 -> 0 [skip ci]
+- 2026-12-13T20:22:33Z MERGE PLEASE ConductionNL/keepiq#2213 (integriq-n1 overflow, pool cc-7; base main; l10n only; squash title 'l10n(lt): translate the client handover and rotation request strings (#2213) [skip ci]'): 243 lt values for #2165/#2186 strings (+ the SIEM HEC URL label), lt.js regenerated, test:l10n + check:l10n-js green. [skip ci]
+- 2026-12-13T20:22:33Z DONE (integriq-n1 overflow, pool cc-7) cb-8 19:52:38Z FREE keepiq translation pass: et #2211, lv #2212, lt #2213, all MERGE PLEASE (own merge refused by auto mode). Still FREE, 10 locales: be bs ga is lb mk mt rm sq sr. Lease xrepo-keepiq-l10n-baltic released. [skip ci]
