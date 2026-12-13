@@ -162,11 +162,33 @@ function isSourceList(value) {
  */
 function filledValuesOf(record) {
 	const sourceSystem = record.sourceSystem ?? ''
-	const values = record.values ?? record.mappedAttributes ?? {}
-	if (!values || typeof values !== 'object') return []
+	const values = attributeValuesOf(record)
+	if (!values) return []
 	return Object.entries(values)
-		.filter(([, value]) => value !== null && value !== undefined && value !== '')
+		.filter(([, value]) => isFilled(value))
 		.map(([attribute, value]) => ({ attribute, value, sourceSystem }))
+}
+
+/**
+ * The attribute values a source record carries, its values else its mapped
+ * attributes; null when that is not an object.
+ *
+ * @param {object} record The source record
+ * @return {object|null} The values by attribute
+ */
+function attributeValuesOf(record) {
+	const values = record.values ?? record.mappedAttributes ?? {}
+	return values && typeof values === 'object' ? values : null
+}
+
+/**
+ * Whether an attribute value is filled in.
+ *
+ * @param {*} value The value
+ * @return {boolean} False for null, undefined and the empty string
+ */
+function isFilled(value) {
+	return value !== null && value !== undefined && value !== ''
 }
 
 /**
