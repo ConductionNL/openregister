@@ -68,6 +68,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
 					'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.' => 'Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.',
+					'Nothing may be destroyed now, so no list was drawn up.' => 'Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.',
 					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
