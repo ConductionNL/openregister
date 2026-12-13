@@ -68,17 +68,13 @@ final class DmnImportColumns {
 		$name = trim($input->getAttribute('label'));
 		$type = '';
 		foreach ($this->dom->children(parent: $input) as $child) {
-			if ($child->localName === 'inputExpression') {
-				$type = $child->getAttribute('typeRef');
-				$text = $this->dom->text(element: $child);
-				if ($text !== '') {
-					$name = $text;
-				}
-
+			if ($child->localName !== 'inputExpression') {
+				$this->report->refuse(element: $this->dom->named(element: $child), reason: 'Input values and other input constraints are not imported.');
 				continue;
 			}
 
-			$this->report->refuse(element: $this->dom->named(element: $child), reason: 'Input values and other input constraints are not imported.');
+			$type = $child->getAttribute('typeRef');
+			$name = self::orFallback(text: $this->dom->text(element: $child), fallback: $name);
 		}
 
 		return ['name' => $name, 'type' => $this->type(typeRef: $type, where: $this->dom->named(element: $input))];
@@ -95,19 +91,32 @@ final class DmnImportColumns {
 	 */
 	public function output(DOMElement $output): array {
 		$where  = $this->dom->named(element: $output);
-		$name   = trim($output->getAttribute('name'));
-		if ($name === '') {
-			$name = trim($output->getAttribute('label'));
-		}
-
 		$column = [
-			'name' => $name,
+			'name' => self::orFallback(text: trim($output->getAttribute('name')), fallback: trim($output->getAttribute('label'))),
 			'type' => $this->type(typeRef: $output->getAttribute('typeRef'), where: $where),
 		];
 
+		$values = $this->outputValues(output: $output, where: $where);
+		if ($values !== null) {
+			$column['values'] = $values;
+		}
+
+		return $column;
+	}//end output()
+
+	/**
+	 * The declared values of an output column; any other output content is refused.
+	 *
+	 * @param DOMElement $output The output.
+	 * @param string     $where  The output, for the refusals.
+	 *
+	 * @return array<int, mixed>|null The values of the last `outputValues`, null when there is none.
+	 */
+	private function outputValues(DOMElement $output, string $where): ?array {
+		$values = null;
 		foreach ($this->dom->children(parent: $output) as $child) {
 			if ($child->localName === 'outputValues') {
-				$column['values'] = $this->literalList(text: $this->dom->text(element: $child), where: $where . ' outputValues');
+				$values = $this->literalList(text: $this->dom->text(element: $child), where: $where . ' outputValues');
 				continue;
 			}
 
@@ -117,8 +126,24 @@ final class DmnImportColumns {
 			);
 		}
 
-		return $column;
-	}//end output()
+		return $values;
+	}//end outputValues()
+
+	/**
+	 * The text, or the fallback when the text is empty.
+	 *
+	 * @param string $text     The text.
+	 * @param string $fallback The fallback.
+	 *
+	 * @return string The text or the fallback.
+	 */
+	private static function orFallback(string $text, string $fallback): string {
+		if ($text === '') {
+			return $fallback;
+		}
+
+		return $text;
+	}//end orFallback()
 
 	/**
 	 * One rule.
@@ -132,28 +157,66 @@ final class DmnImportColumns {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function rule(DOMElement $rule, string $key, array $outputs): array {
-		$id     = $this->ruleId(rule: $rule, key: $key);
-		$result = ['id' => $id, 'inputEntries' => [], 'outputEntries' => []];
+		$result = ['id' => $this->ruleId(rule: $rule, key: $key), 'inputEntries' => [], 'outputEntries' => []];
 		foreach ($this->dom->children(parent: $rule) as $child) {
-			match ($child->localName) {
-				'inputEntry' => $result['inputEntries'][] = $this->inputEntry(
-					text: $this->dom->text(element: $child),
-					where: sprintf('rule %s, input %d', $id, (count($result['inputEntries']) + 1))
-				),
-				'outputEntry' => $result['outputEntries'][] = $this->literal(
-					text: $this->dom->text(element: $child),
-					where: sprintf('rule %s, output %s', $id, (string)($outputs[count($result['outputEntries'])]['name'] ?? count($result['outputEntries'])))
-				),
-				'description' => $result['description'] = trim((string)$child->textContent),
-				default => $this->report->refuse(
-					element: sprintf('rule %s %s', $id, (string)$child->localName),
-					reason: 'Annotation columns and other rule content are not imported.'
-				),
-			};
+			$result = $this->ruleContent(child: $child, rule: $result, outputs: $outputs);
 		}
 
 		return $result;
 	}//end rule()
+
+	/**
+	 * One child of a rule read into the rule: an input cell, an output cell or the description; anything else is refused.
+	 *
+	 * @param DOMElement                       $child   The child.
+	 * @param array<string, mixed>             $rule    The rule read so far.
+	 * @param array<int, array<string, mixed>> $outputs The output columns, to name a cell's column.
+	 *
+	 * @return array<string, mixed> The rule with the child read.
+	 */
+	private function ruleContent(DOMElement $child, array $rule, array $outputs): array {
+		match ($child->localName) {
+			'inputEntry' => $rule['inputEntries'][] = $this->inputEntry(
+				text: $this->dom->text(element: $child),
+				where: sprintf('rule %s, input %d', $rule['id'], (count($rule['inputEntries']) + 1))
+			),
+			'outputEntry' => $rule['outputEntries'][] = $this->literal(
+				text: $this->dom->text(element: $child),
+				where: sprintf('rule %s, output %s', $rule['id'], self::columnName(outputs: $outputs, index: count($rule['outputEntries'])))
+			),
+			'description' => $rule['description'] = trim((string)$child->textContent),
+			default => $this->refuseRuleContent(id: $rule['id'], child: $child),
+		};
+
+		return $rule;
+	}//end ruleContent()
+
+	/**
+	 * The name of an output column, its position when it has none.
+	 *
+	 * @param array<int, array<string, mixed>> $outputs The output columns.
+	 * @param int                              $index   The column's position.
+	 *
+	 * @return string The name.
+	 */
+	private static function columnName(array $outputs, int $index): string {
+		return (string)($outputs[$index]['name'] ?? $index);
+	}//end columnName()
+
+	/**
+	 * Refuse rule content the import does not take.
+	 *
+	 * @param string     $id    The rule id.
+	 * @param DOMElement $child The content.
+	 *
+	 * @return void
+	 */
+	private function refuseRuleContent(string $id, DOMElement $child): void {
+		$this->report->refuse(
+			element: sprintf('rule %s %s', $id, (string)$child->localName),
+			reason: 'Annotation columns and other rule content are not imported.'
+		);
+	}//end refuseRuleContent()
 
 	/**
 	 * A rule id without the prefix an export wrote.
@@ -196,19 +259,46 @@ final class DmnImportColumns {
 			return $text;
 		}
 
-		foreach ($members as $member) {
-			$literal = self::parseLiteral(text: $member);
-			if ($literal['ok'] === false || $literal['value'] === null) {
-				$this->report->refuse(
-					element: $where,
-					reason: sprintf('"%s" is a list of tests; the evaluator only reads a list whose members are all values.', $text)
-				);
-				return $text;
-			}
+		if (self::allValues(members: $members) === false) {
+			return $this->refuseTestList(text: $text, where: $where);
 		}
 
 		return 'in (' . implode(', ', $members) . ')';
 	}//end inputEntry()
+
+	/**
+	 * Refuse a list of tests the evaluator does not run, and keep the cell as written.
+	 *
+	 * @param string $text  The cell.
+	 * @param string $where The cell, for the refusal.
+	 *
+	 * @return string The cell as written.
+	 */
+	private function refuseTestList(string $text, string $where): string {
+		$this->report->refuse(
+			element: $where,
+			reason: sprintf('"%s" is a list of tests; the evaluator only reads a list whose members are all values.', $text)
+		);
+		return $text;
+	}//end refuseTestList()
+
+	/**
+	 * Whether every member is a FEEL literal other than null.
+	 *
+	 * @param array<int, string> $members The members.
+	 *
+	 * @return bool True when all are values.
+	 */
+	private static function allValues(array $members): bool {
+		foreach ($members as $member) {
+			$literal = self::parseLiteral(text: $member);
+			if ($literal['ok'] === false || $literal['value'] === null) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allValues()
 
 	/**
 	 * The evaluator type for a DMN typeRef; an unknown one is refused.
@@ -285,29 +375,41 @@ final class DmnImportColumns {
 	 * @return array<int, string> The trimmed members.
 	 */
 	private static function splitTopLevel(string $text): array {
-		$members  = [''];
-		$inQuotes = false;
-		$depth    = 0;
-		$escaped  = false;
+		$members = [''];
+		$state   = ['quoted' => false, 'escaped' => false, 'depth' => 0];
 		foreach (str_split($text) as $char) {
-			if ($inQuotes === false && $char === ',' && $depth === 0) {
+			if ($state['quoted'] === false && $char === ',' && $state['depth'] === 0) {
 				$members[] = '';
 				continue;
 			}
 
 			$members[array_key_last($members)] .= $char;
-			if ($inQuotes === true) {
-				$inQuotes = ($escaped === true || $char !== '"');
-				$escaped  = ($escaped === false && $char === '\\');
-				continue;
-			}
-
-			$inQuotes = ($char === '"');
-			$depth   += (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
+			$state = self::scanned(state: $state, char: $char);
 		}
 
 		return array_map('trim', $members);
 	}//end splitTopLevel()
+
+	/**
+	 * The scanner state after one character: inside quotes, after a backslash, and the bracket depth.
+	 *
+	 * @param array{quoted: bool, escaped: bool, depth: int} $state The state before the character.
+	 * @param string                                         $char  The character.
+	 *
+	 * @return array{quoted: bool, escaped: bool, depth: int} The state after it.
+	 */
+	private static function scanned(array $state, string $char): array {
+		if ($state['quoted'] === true) {
+			return [
+				'quoted'  => ($state['escaped'] === true || $char !== '"'),
+				'escaped' => ($state['escaped'] === false && $char === '\\'),
+				'depth'   => $state['depth'],
+			];
+		}
+
+		$depth = $state['depth'] + (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
+		return ['quoted' => ($char === '"'), 'escaped' => false, 'depth' => $depth];
+	}//end scanned()
 
 	/**
 	 * Parse one FEEL literal.
@@ -329,6 +431,17 @@ final class DmnImportColumns {
 			return ['ok' => true, 'value' => (string)preg_replace('/\\\\(.)/s', '$1', $string[1])];
 		}
 
+		return self::parseNumber(text: $text);
+	}//end parseLiteral()
+
+	/**
+	 * Parse one FEEL number literal.
+	 *
+	 * @param string $text The trimmed text.
+	 *
+	 * @return array{ok: bool, value: mixed} Whether it is a number, and its value.
+	 */
+	private static function parseNumber(string $text): array {
 		if (preg_match('/^-?\d+$/', $text) === 1) {
 			return ['ok' => true, 'value' => (int)$text];
 		}
@@ -338,5 +451,5 @@ final class DmnImportColumns {
 		}
 
 		return ['ok' => false, 'value' => null];
-	}//end parseLiteral()
+	}//end parseNumber()
 }//end class
