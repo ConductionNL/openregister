@@ -1,1 +1,1 @@
-2026-12-13T16:06:15Z cc-4 integriq#4780 open (dso-omgevingsloket failed-application page scenario, green + mutation-checked), merge refused (protected), queued; stack recipe as cc-1: NC34 copy, composer install --ignore-platform-req=ext-soap for integriq, PW browsers symlink 1243->1248, E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080
+2026-12-13T22:01:31Z cc-8 +4 scenarios: integriq#4803 #4804 MERGE PLEASE (280->284); endpoint-job-editor-ui + app-shell sync/job run scenarios are unmounted UI (queue NOTE)

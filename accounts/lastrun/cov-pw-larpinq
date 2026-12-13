@@ -1,1 +1,1 @@
-2026-12-13T17:14:00Z cc-5 user-settings dialog spec larpinq#1318 open (green locally, merge refused); dashboard theme scenarios stale vs nc-vue grid; user-settings Configuration/re-import scenarios drifted (dialog has only General); pdf-export uncovered are API-only (newman)
+2026-12-13T22:07:12Z cb-3 no spec written: full git fetch of the state branch hung ~25 min (use git fetch --depth=20 + reset, not a full fetch); larpinq cloned, NC stack not started. Next run: build stack per cov-lane.md, then cover specs from measure-2026-12-13.json

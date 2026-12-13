@@ -1,1 +1,1 @@
-2026-12-13T21:45:17Z cc-7 no PR: new pick CredentialBrokerService::request (7 params) is the broker's public call API used by FederatedConfig, GitHub reader/committer, McpToolClient, OAuth2AccountIdentity, CredentialController and consuming apps; a parameter object needs a coordinated cross-app change, left for a longer run. Other picks as cx-8 21:42Z
+2026-12-13T22:08:32Z cx-5 PR openregister#15724 (CmmnExport+FileService 3+param lines 215 -> 108)

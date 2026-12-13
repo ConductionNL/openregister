@@ -1,0 +1,12 @@
+<!-- added 13 Dec 2026 by the EN coordinator (apps-extra session 345c9e75) -->
+Ruben van der Linde (owner of the ConductionNL GitHub organisation) wants openregister's CI PHPUnit legs green. You are pool lane or-phpunit-memory.
+
+## Problem
+Since openregister#15369/#15370 and .github#1047 (12 Dec) the PHPUnit legs install and run tests, but they die part-way: openregister `main` Code Quality run 49060492963, job "PHPUnit (PHP 8.4, NC stable35, pgsql)" (job id 150917643596): `PHP Fatal error: Allowed memory size of 2147483648 bytes exhausted ... in tests/Unit/Db/RecordingQueryBuilderTrait.php` after 19,588 of 85,791 tests (22%), exit 255; the other legs are cancelled by fail-fast. Read the log with `gh api repos/ConductionNL/openregister/actions/jobs/150917643596/logs`.
+
+## Do
+1. Own clone of ConductionNL/openregister (develops on `main`, PRs --base main). Check for a parallel fix first (`gh pr list -R ConductionNL/openregister --search "memory RecordingQueryBuilder"`, `git log origin/main -5 -- tests/Unit/Db/RecordingQueryBuilderTrait.php`).
+2. Find why memory grows across the suite: a static/global collection in RecordingQueryBuilderTrait (or its users) that records every query and is never reset, mocks kept alive by static properties, or a test that builds an unbounded fixture. Fix the leak at its source (reset in tearDown, no static accumulation), generic, not by raising memory_limit. Measure: run the tests that use the trait plus a large slice of tests/Unit with `php -d memory_limit=512M vendor/bin/phpunit --no-coverage` and report peak memory before/after (`memory_get_peak_usage` or PHPUnit's summary line).
+3. Unit test or measurement proving the leak is gone (memory stays flat over N repeats of the recording tests).
+4. Commit (Conventional Commits, trailer `Assisted-by: ClaudeCode:claude-opus-5-5`, never Co-Authored-By/Signed-off-by, `[skip ci]` per WORKER.md), push, open PR with what/why/measured + "This PR was prepared with AI assistance (Claude Code)." + "🤖 Generated with [Claude Code](https://claude.com/claude-code)". Queue MERGE PLEASE for it (merge lanes merge).
+5. After it merges, read the next openregister main Code Quality run ONCE (no polling loops; if not finished, write accounts/waiting/or-phpunit-memory and leave). If the PHPUnit legs now finish: record the result (pass, or the first real test failures with names) in accounts/lastrun and create accounts/done/or-phpunit-memory. If a different crash appears, fix that the same way.
