@@ -26,6 +26,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(TiffPageRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\TiffBytes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
 final class TiffPageRowsTest extends TestCase {
 
 	private static function rows(int $width, int $height, array $more = [], string $bytes = 'II'): TiffPageRows {

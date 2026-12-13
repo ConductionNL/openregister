@@ -25,6 +25,7 @@ use ReflectionMethod;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(TiffCodec::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
 final class TiffCodecGreyModelTest extends TestCase {
 
 	public function testEveryLayoutReadsAsGreyExactlyWhenTheRuleSaysSo(): void {

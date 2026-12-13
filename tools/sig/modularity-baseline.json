@@ -424,6 +424,7 @@
   "lib/Kernel/Contracts/Configuration/MovedJobStateInterface.php",
   "lib/Kernel/Contracts/Configuration/SeedDirectoryInterface.php",
   "lib/Kernel/Contracts/Configuration/SeedOutcomeInterface.php",
+  "lib/Kernel/Contracts/ConfigurationFlowTransferInterface.php",
   "lib/Kernel/Contracts/ConfigurationInterface.php",
   "lib/Kernel/Contracts/ConfigurationMembershipInterface.php",
   "lib/Kernel/Contracts/ConnectionStatusReportInterface.php",
@@ -1299,11 +1300,11 @@
  ],
  "exposed_loc": {
   "Compliance": 1933,
-  "Configuration": 534,
+  "Configuration": 539,
   "Core": 21469,
   "Files": 283,
   "Integrations": 3148,
-  "Kernel": 12047,
+  "Kernel": 12058,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 693,
@@ -1607,6 +1608,7 @@
   "lib/Kernel/Contracts/ChatServiceInterface.php",
   "lib/Kernel/Contracts/ChatStreamChannelInterface.php",
   "lib/Kernel/Contracts/ChunkMapperInterface.php",
+  "lib/Kernel/Contracts/ConfigurationFlowTransferInterface.php",
   "lib/Kernel/Contracts/ConfigurationInterface.php",
   "lib/Kernel/Contracts/ConfigurationMembershipInterface.php",
   "lib/Kernel/Contracts/ConnectionStatusReportInterface.php",
@@ -1940,7 +1942,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14168,
- "total_loc": 563800,
+ "kernel_loc": 14179,
+ "total_loc": 564400,
  "violation_degree": 0.0039
 }
