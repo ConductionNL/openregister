@@ -38,7 +38,7 @@ Each object MUST carry archival metadata fields conforming to the MDTO standard 
 Administrators MUST be able to configure selection lists that map object types to retention periods and archival actions.
 
 #### Scenario: Configure a selection list entry
-@e2e exclude no screen exists yet for managing selection list entries; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for managing selection list entries; the Archival page's Selection list tab only lists versions
 - GIVEN an admin configuring archival rules
 - WHEN they create a selection list entry with category `B1`, bewaartermijn `5 jaar`, and action `vernietigen`
 - THEN all objects mapped to category B1 MUST use these retention rules
@@ -62,7 +62,6 @@ Objects that have reached their archiefactiedatum with archiefnominatie `verniet
 - AND the list MUST include object title, schema, register, and archiefactiedatum
 
 #### Scenario: Approve destruction list
-@e2e exclude no screen exists yet for reviewing and approving a destruction list; the behaviour is reachable only through the API
 - GIVEN a destruction list with 15 objects pending approval
 - WHEN the archivist approves the list
 - THEN the system MUST permanently delete all 15 objects
@@ -70,7 +69,7 @@ Objects that have reached their archiefactiedatum with archiefnominatie `verniet
 - AND the destruction list itself MUST be retained as an archival record
 
 #### Scenario: Partially reject destruction list
-@e2e exclude no screen exists yet for excluding objects from a destruction list; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for excluding individual objects from a destruction list; the Archival page approves or rejects a list only as a whole
 - GIVEN a destruction list with 15 objects
 - WHEN the archivist removes 3 objects from the list and approves the remaining 12
 - THEN only the 12 approved objects MUST be destroyed
@@ -80,7 +79,6 @@ Objects that have reached their archiefactiedatum with archiefnominatie `verniet
 Objects with archiefnominatie `bewaren` MUST be exportable to external e-Depot systems in a standardized format.
 
 #### Scenario: Export objects to e-Depot
-@e2e exclude no screen exists yet for initiating an e-Depot transfer; the behaviour is reachable only through the API
 - GIVEN 5 objects with archiefnominatie `bewaren` and archiefactiedatum reached
 - WHEN the archivist initiates e-Depot transfer
 - THEN the system MUST generate a SIP (Submission Information Package) containing:
@@ -243,7 +241,7 @@ Each object MUST carry archival metadata fields conforming to the MDTO standard 
 Administrators MUST be able to configure selectielijsten that map object types or zaaktypen to retention periods and archival actions, conforming to the Selectielijst gemeenten en intergemeentelijke organen (VNG) or custom organisational selection lists. Selectielijsten MUST be manageable as register objects within OpenRegister itself.
 
 #### Scenario: Configure a selectielijst entry
-@e2e exclude no screen exists yet for managing selectielijst entries; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for creating selectielijst entries; the Archival page's Selection list tab only lists versions
 - **GIVEN** an admin configuring archival rules in a register designated for selectielijst management
 - **WHEN** they create a selectielijst entry with:
   - `categorie`: `B1`
@@ -255,7 +253,7 @@ Administrators MUST be able to configure selectielijsten that map object types o
 - **THEN** all objects mapped to category B1 MUST use these retention rules when their `archiefactiedatum` is calculated
 
 #### Scenario: Import VNG selectielijst
-@e2e exclude no screen exists yet for importing a VNG selectielijst; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for importing a VNG selectielijst; the Archival page's Selection list tab has no Import dialog
 - **GIVEN** the VNG publishes an updated selectielijst for gemeenten
 - **WHEN** an admin imports the selectielijst via CSV or JSON upload
 - **THEN** all categories MUST be created as objects in the selectielijst register
@@ -271,7 +269,7 @@ Administrators MUST be able to configure selectielijsten that map object types o
 - **AND** the override MUST be recorded in the audit trail with the reason for deviation
 
 #### Scenario: Selectielijst version management
-@e2e exclude no screen exists yet for activating a selectielijst version; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for activating a selectielijst version; the Archival page's Selection list tab lists versions read-only
 - **GIVEN** the VNG publishes a new version of the selectielijst (e.g., 2025 edition replacing 2020 edition)
 - **WHEN** the admin activates the new selectielijst version
 - **THEN** existing objects MUST retain their original selectielijst reference (no retroactive changes)
@@ -354,7 +352,6 @@ Objects that have reached their `archiefactiedatum` with `archiefnominatie` set 
 Destruction of objects MUST NOT occur automatically. A destruction list MUST be reviewed and approved by at least one authorized archivist before any objects are permanently deleted, conforming to Archiefbesluit 1995 Articles 6-8.
 
 #### Scenario: Approve destruction list (full approval)
-@e2e exclude no screen exists yet for approving a destruction list; the behaviour is reachable only through the API
 - **GIVEN** a destruction list with 15 objects and status `in_review`
 - **WHEN** an archivist with the `archivaris` role approves the entire list
 - **THEN** the destruction list status MUST change to `approved`
@@ -364,7 +361,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** the destruction list itself MUST be retained permanently as an archival record (verklaring van vernietiging)
 
 #### Scenario: Partially reject destruction list in the multi-step workflow
-@e2e exclude no screen exists yet for excluding objects from a destruction list; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for excluding individual objects from a destruction list; the Archival page approves or rejects a list only as a whole
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist removes 3 objects from the list (marking them as `uitgezonderd`) and approves the remaining 12
 - **THEN** only the 12 approved objects MUST be destroyed
@@ -373,7 +370,6 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** the destruction list MUST record both the approved and excluded objects
 
 #### Scenario: Reject entire destruction list
-@e2e exclude no screen exists yet for rejecting a destruction list; the behaviour is reachable only through the API
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist rejects the entire list
 - **THEN** no objects MUST be destroyed
@@ -382,7 +378,6 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** all objects on the list MUST have their `archiefactiedatum` extended by a configurable period
 
 #### Scenario: Two-step approval for sensitive schemas
-@e2e exclude no screen exists yet for two-step destruction approval; the behaviour is reachable only through the API
 - **GIVEN** schema `bezwaarschriften` is configured to require two-step destruction approval
 - **AND** a destruction list contains objects from this schema
 - **WHEN** the first archivist approves the list
@@ -405,7 +400,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 Objects under legal hold MUST be exempt from all destruction processes, regardless of their `archiefactiedatum` or `archiefnominatie`. Legal holds support litigation, WOB/WOO requests, and regulatory investigations.
 
 #### Scenario: Place legal hold on an object
-@e2e exclude no screen exists yet for placing a legal hold on an object; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for placing a legal hold; the Archival page's Legal holds tab only lists and releases holds
 - **GIVEN** object `zaak-456` has `archiefactiedatum` of 2026-01-01 (in the past) and `archiefnominatie` `vernietigen`
 - **WHEN** an authorized user places a legal hold with reason `WOO-verzoek 2025-0142`
 - **THEN** the object's `retention` field MUST include `legalHold: { active: true, reason: "WOO-verzoek 2025-0142", placedBy: "user-id", placedDate: "2026-03-19T..." }`
@@ -413,7 +408,6 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_placed`
 
 #### Scenario: Legal hold prevents destruction even when on destruction list
-@e2e exclude a server-side rule (legal hold excluding an object from destruction) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a destruction list containing object `zaak-456`
 - **AND** a legal hold is placed on `zaak-456` after the destruction list was created but before approval
 - **WHEN** the archivist approves the destruction list
@@ -421,7 +415,6 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **AND** the archivist MUST be notified that 1 object was excluded due to legal hold
 
 #### Scenario: Release legal hold
-@e2e exclude no screen exists yet for releasing a legal hold; the behaviour is reachable only through the API
 - **GIVEN** object `zaak-456` has an active legal hold
 - **WHEN** an authorized user releases the legal hold with reason `WOO-verzoek afgehandeld`
 - **THEN** the `legalHold.active` MUST be set to `false`
@@ -430,7 +423,7 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
 
 #### Scenario: Bulk legal hold on schema
-@e2e exclude no screen exists yet for placing a bulk legal hold on a schema; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for placing a bulk legal hold on a schema; the Archival page's Legal holds tab only lists and releases holds
 - **GIVEN** schema `subsidie-aanvragen` contains 200 objects
 - **WHEN** an authorized user places a legal hold on all objects in this schema with reason `Rekenkameronderzoek 2026`
 - **THEN** all 200 objects MUST receive a legal hold
@@ -441,7 +434,7 @@ Objects under legal hold MUST be exempt from all destruction processes, regardle
 Objects with `archiefnominatie` set to `bewaren` that have reached their `archiefactiedatum` MUST be exportable to external e-Depot systems in a standardized SIP (Submission Information Package) format, conforming to the OAIS reference model (ISO 14721) and MDTO metadata standard.
 
 #### Scenario: Export objects to e-Depot as SIP package
-@e2e exclude a server-side rule (SIP package generation for e-Depot) with no screen of its own; asserted by PHPUnit
+@e2e exclude a server-side rule (SIP package contents: MDTO XML, mets.xml, premis.xml, sip-manifest.json checksums) that no screen shows, though the transfer starts from the Archival page; asserted by PHPUnit
 - **GIVEN** 5 objects with `archiefnominatie` `bewaren` and `archiefactiedatum` reached
 - **WHEN** the archivist initiates e-Depot transfer
 - **THEN** the system MUST generate a SIP (Submission Information Package) containing:
@@ -483,7 +476,7 @@ Objects with `archiefnominatie` set to `bewaren` that have reached their `archie
 - **AND** the configuration MUST be stored securely in the app configuration
 
 #### Scenario: e-Depot transfer via OpenConnector
-@e2e exclude an external system (OpenConnector transmission of the SIP) with no screen of its own; asserted by PHPUnit
+@e2e exclude an external system (OpenConnector transmitting the SIP and its call log) with no screen of its own, though the transfer starts from the Archival page; asserted by PHPUnit
 - **GIVEN** an OpenConnector source is configured for the e-Depot endpoint
 - **WHEN** the archivist initiates e-Depot transfer
 - **THEN** the system MUST use the OpenConnector synchronization mechanism to transmit the SIP
@@ -545,7 +538,7 @@ Objects that have been published under the Wet open overheid (WOO) MUST follow a
 - **AND** the original `archiefactiedatum` MUST be preserved in `retention.originalArchiefactiedatum`
 
 #### Scenario: WOO-published object excluded from bulk destruction
-@e2e exclude no screen exists yet for the exclude-WOO-publications filter on a destruction list; the behaviour is reachable only through the API
+@e2e exclude no screen exists yet for an exclude-WOO-publications filter; the Archival page's Destruction lists tab has none
 - **GIVEN** a destruction list of 20 objects, 3 of which are WOO-published
 - **WHEN** the archivist uses the "exclude WOO publications" filter
 - **THEN** the 3 WOO-published objects MUST be automatically excluded from the destruction list

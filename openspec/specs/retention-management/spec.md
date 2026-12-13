@@ -155,7 +155,6 @@ Objects past their `archiefactiedatum` with `archiefnominatie` `vernietigen` MUS
 Destruction lists MUST be reviewed and approved by authorized users before objects are permanently deleted, per Archiefbesluit 1995 Articles 6-8.
 
 #### Scenario: Approve entire destruction list
-@e2e exclude an HTTP contract (POST /api/retention/destruction-lists/{id}/approve queues DestructionExecutionJob); no screen exists yet for destruction lists
 - **GIVEN** a destruction list with 15 objects and status `in_review`
 - **WHEN** a user in the `archivaris` group approves the list via `POST /api/retention/destruction-lists/{id}/approve`
 - **THEN** the status MUST change to `approved`
@@ -163,7 +162,7 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** an audit trail entry MUST be created with action `archival.destruction_approved`
 
 #### Scenario: Partially reject destruction list
-@e2e exclude no screen exists yet for destruction list review; partial approval with per-entry exclusion is an API and job path, asserted by PHPUnit
+@e2e exclude no screen exists yet for excluding single entries from a destruction list; the Archival page approves or rejects whole lists only, partial approval is asserted by PHPUnit
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist excludes 3 objects (with reasons) and approves the remaining 12
 - **THEN** only the 12 approved objects MUST be queued for destruction
@@ -171,7 +170,6 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** each exclusion reason MUST be recorded in the destruction list object
 
 #### Scenario: Reject entire destruction list
-@e2e exclude an HTTP contract (POST /api/retention/destruction-lists/{id}/reject extends archiefactiedatum); no screen exists yet for destruction lists
 - **GIVEN** a destruction list with 15 objects
 - **WHEN** the archivist rejects the list with a reason via `POST /api/retention/destruction-lists/{id}/reject`
 - **THEN** no objects MUST be destroyed
@@ -179,7 +177,6 @@ Destruction lists MUST be reviewed and approved by authorized users before objec
 - **AND** all objects MUST have `archiefactiedatum` extended by the configured extension period
 
 #### Scenario: Two-step approval for sensitive schemas
-@e2e exclude a server-side rule (archive.requireDualApproval moves the list to awaiting_second_approval) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a schema with `archive.requireDualApproval` set to `true`
 - **AND** a destruction list contains objects from this schema
 - **WHEN** the first archivist approves
@@ -214,7 +211,7 @@ After a destruction list is fully executed, the system MUST produce a destructio
 Objects under legal hold MUST be exempt from all destruction processes regardless of their archiefactiedatum or archiefnominatie.
 
 #### Scenario: Place legal hold on an object
-@e2e exclude an HTTP contract (POST /api/retention/legal-holds sets retention.legalHold); no screen exists yet for legal holds
+@e2e exclude an HTTP contract (POST /api/retention/legal-holds sets retention.legalHold); no screen exists yet for placing a legal hold, the Archival page only lists and releases them
 - **GIVEN** an object eligible for destruction
 - **WHEN** an authorized user places a legal hold via `POST /api/retention/legal-holds` with `objectId`, `reason`
 - **THEN** the object's `retention.legalHold` MUST be set to `{ active: true, reason: "<reason>", placedBy: "<userId>", placedDate: "<timestamp>" }`
@@ -230,7 +227,6 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** the archivist MUST be notified that 1 object was excluded due to legal hold
 
 #### Scenario: Release legal hold
-@e2e exclude an HTTP contract (DELETE /api/retention/legal-holds/{id} moves the hold to history); no screen exists yet for legal holds
 - **GIVEN** an object with an active legal hold
 - **WHEN** an authorized user releases the hold via `DELETE /api/retention/legal-holds/{id}` with `reason`
 - **THEN** `retention.legalHold.active` MUST be set to `false`
@@ -239,7 +235,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
 
 #### Scenario: Bulk legal hold on schema
-@e2e exclude an HTTP contract (POST /api/retention/legal-holds/bulk queued per schema); no screen exists yet for legal holds
+@e2e exclude an HTTP contract (POST /api/retention/legal-holds/bulk queued per schema); no screen exists yet for a bulk legal hold on a schema
 - **GIVEN** a schema containing 200 objects
 - **WHEN** an authorized user places a legal hold on all objects in the schema via `POST /api/retention/legal-holds/bulk` with `schemaId`, `reason`
 - **THEN** all 200 objects MUST receive a legal hold
@@ -326,7 +322,7 @@ When an object is destroyed via an approved destruction list, the system MUST ev
 - **AND** each cascaded destruction MUST produce an audit trail entry with action `archival.cascade_destroyed`
 
 #### Scenario: RESTRICT prevents destruction
-@e2e exclude no screen exists yet for destruction lists, where the RESTRICT warning would show
+@e2e exclude no screen exists yet for the entries of a destruction list, where the RESTRICT warning would show; the Archival page lists whole lists only
 - **GIVEN** an object references another object with `onDelete: RESTRICT`
 - **WHEN** the referenced object appears on a destruction list
 - **THEN** the destruction list MUST flag the object with a warning about RESTRICT references
@@ -559,7 +555,7 @@ configuration once rather than by a person per record.
 - **THEN** those records are nominated for anonymising, not for destruction
 
 #### Scenario: a reviewer may answer with it
-@e2e exclude no screen exists yet for destruction list review; the anonymise decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
+@e2e exclude no screen exists yet for per-entry review decisions, the Archival page approves or rejects whole lists only; the anonymise decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
 
 - **GIVEN** a destruction list entry
 - **WHEN** the reviewer answers anonymise with a reason
@@ -825,7 +821,7 @@ declared frequency.
 - **THEN** the entries from both lists are returned
 
 #### Scenario: an unassigned entry is named
-@e2e exclude an HTTP contract (GET /api/archival/destruction-lists/{id} names unassigned entries); no screen exists yet for destruction lists
+@e2e exclude an HTTP contract (GET /api/archival/destruction-lists/{id} names unassigned entries); no screen exists yet for the entries of a destruction list
 
 - **GIVEN** a destruction list of 15 entries, 3 of them with no reviewer
 - **WHEN** the list is read
@@ -848,7 +844,7 @@ e-depot transfer path while the record of the decision stays with the
 object.
 
 #### Scenario: transfer is a decision, not a separate errand
-@e2e exclude no screen exists yet for destruction list review; the transfer decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
+@e2e exclude no screen exists yet for per-entry review decisions, the Archival page approves or rejects whole lists only; the transfer decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
 
 - **GIVEN** a destruction list entry for a permanently preserved dossier
 - **WHEN** the reviewer answers transfer
@@ -856,7 +852,7 @@ object.
 - **AND** the item is handed to the transfer path
 
 #### Scenario: retaining moves the date and says why
-@e2e exclude no screen exists yet for destruction list review; the retain decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
+@e2e exclude no screen exists yet for per-entry review decisions, the Archival page approves or rejects whole lists only; the retain decision is POST /api/archival/destruction-lists/{id}/entries/{entryId}/decision
 
 - **GIVEN** an entry a reviewer wants to keep for two more years
 - **WHEN** the reviewer answers retain with a new date and a reason
@@ -893,7 +889,7 @@ version in use.
 - **AND** nothing was sent to the e-depot
 
 #### Scenario: a new selectielijst is compared before it is used
-@e2e exclude no screen exists yet for comparing selectielijst versions
+@e2e exclude no screen exists yet for comparing selectielijst versions; the Archival page Selection list tab only lists them
 
 - **GIVEN** a selectielijst in use and a newer version imported from a file
 - **WHEN** the two versions are compared
