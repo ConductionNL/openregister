@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "c10572a3a922",
+ "generated_on": "eec8d7efc123",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -711,8 +711,6 @@
   "lib/Listener/DependentValueListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/FilesSidebarListener.php -> lib/Service/EntryScripts.php",
   "lib/Listener/FrozenObjectDeleteGuardListener.php -> lib/Listener/Support/ConflictVeto.php",
-  "lib/Listener/HandoffDeclarationChecksListener.php -> lib/Db/SchemaMapper/PositionedDeclarationCheck.php",
-  "lib/Listener/HandoffDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Listener/HandoffDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Listener/HandoffLifecycleListener.php -> lib/Listener/Support/EventSchemaLookup.php",
   "lib/Listener/HandoffLifecycleListener.php -> lib/Service/Handoff/HandoffServiceInterface.php",
