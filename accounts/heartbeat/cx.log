@@ -340,3 +340,4 @@
 2026-12-13T17:27:23Z cx-8 end ovf-d1 portaliq#4484 hermiq#2369 merged
 2026-12-13T17:26:34Z cx-7 end audit-excl-n1 shillinq#3866
 2026-12-13T17:27:45Z cx-8 run end: dossiq#9921 pipelinq#5191 filinq#2854 stackiq#2708 decidiq#3016 portaliq#4484 hermiq#2369 merged (exclusion audit, 6 re-opened); NOTEs dossiq #3452 still blocked, shillinq VAT guard not wired (spec rate matrix wrong), keepiq extension anchoring needs gate-19 multi-suite; no leases held
+2026-12-13T17:28:02Z cx-7 end audit-excl-n2 humaniq#1536 learniq#3365
