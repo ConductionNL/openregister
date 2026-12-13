@@ -364,6 +364,18 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertNotSame('999', $results[0]['tokens'][0]['tokenId']);
 	}//end testATokenInTheIndexWithoutAStoredGrantIsLeftOut()
 
+	public function testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry(): void {
+		$this->controller('admin', true, self::supplier())->create();
+		$index   = json_decode($this->appValues[PersonalTokenGrantStore::INDEX_KEY], true);
+		$tokenId = (string) $index[0]['tokenId'];
+		$this->userValues['svc-leverancier-scan/'.PersonalTokenGrantStore::KEY_PREFIX.$tokenId] = '{not json';
+
+		$tokens = $this->controller('admin', true)->index()->getData()['results'][0]['tokens'];
+
+		$this->assertCount(1, $tokens);
+		$this->assertSame([$tokenId, false, null], [$tokens[0]['tokenId'], $tokens[0]['grant'], $tokens[0]['expiresAt']]);
+	}//end testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry()
+
 	public function testAnAuditFailureThatEscapesTheRecorderIsLoggedAndTheChangeStands(): void {
 		$messages = [];
 		$logger   = $this->createMock(LoggerInterface::class);
