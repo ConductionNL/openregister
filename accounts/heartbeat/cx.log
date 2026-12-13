@@ -469,3 +469,4 @@
 2026-12-13T19:48:32Z cx-2 start build-hermiq
 2026-12-13T19:49:46Z cx-4 end bench idle (nothing to dispatch or read)
 2026-12-13T19:50:07Z cx-4 end or-n1 waiting renewed (#1904 chain open)
+2026-12-13T19:50:29Z cx-1 end unit-lane-u03-complexity PR 15640
