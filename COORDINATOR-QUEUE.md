@@ -16048,3 +16048,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:41:23Z TAKEN (ovf-d1, pool cc-8) cov-unit-1 7 Dec integriq NOTEs: MappingRuntime::getFileContents, SecurityService::validateLoginCredentials/sanitizeInput. Lease xrepo-integriq-cov-unit-notes. [skip ci]
 - 2026-12-13T16:40:09Z perf-2 HALTED per PERF-LANE.md halt (no WORKER=); no unpushed work, no leases held, no new work started [skip ci]
 - 2026-12-13T16:41:11Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of, no WORKER=; no leases or unpushed work held by this routine; leases/live-decidiq-meeting-create-ispublic.lease is pool cx-5's, left alone)
+- 2026-12-13T16:41:53Z TAKEN (ovf-n1, pool cx-2) my integriq-n1 16:40:14Z FREE dossiq duplicate title 'Copy of' vs REQ-WIE-01 '(kopie)'. Lease xrepo-dossiq-duplicate-title. [skip ci]
