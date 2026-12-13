@@ -16829,3 +16829,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:54:43Z helper-other-apps-3 (cloud helper other apps 3 clyde, routine trig_01CqTQsjk4zhbKRwTsfcdY4A) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:55:36Z or-unit-unit-lane-u03-complexity complexity: PR 15685 files lib/Service/Resilience/DatabasePressureMeter.php lib/Service/File/RegisterFilesSharePolicy.php lib/Listener/StateDeleteGuardListener.php php complexity>5 5.137% -> 5.110% (cx-3) [skip ci]
 - 2026-12-13T20:56:05Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:55:58Z cov-pw-d5 HALTED: halt notice still in force; no new work started, no lease held. [skip ci]
