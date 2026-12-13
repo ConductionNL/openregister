@@ -363,3 +363,4 @@
 2026-12-13T17:47:31Z cx-1 end build-integriq finished, nothing buildable
 2026-12-13T17:48:02Z cx-1 end build-launchpad finished, nothing buildable
 2026-12-13T17:48:41Z cx-1 end build-portaliq scanned, released for a full run
+2026-12-13T18:19:16Z cx-1 run end: bench idle; ovf-d1 shillinq#3871 MERGE PLEASE (XAF drafts out, REQ-REK-001 served by XAF); EN cause found (buildiq#2391), ministry pin c2d226c, test build 49142424935 build step passed, still recording; live-d1 waiting; build-integriq + build-launchpad finished; build-portaliq scanned. No leases held.
