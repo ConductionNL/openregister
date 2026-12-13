@@ -69,8 +69,8 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 	public function testAPlainReadDeclaresNoRateLimit(string $class, string $method): void {
 		$reflection = new ReflectionMethod($class, $method);
 
-		$this->assertSame([], $reflection->getAttributes(UserRateLimit::class), $method.' declares a UserRateLimit again.');
-		$this->assertSame([], $reflection->getAttributes(AnonRateLimit::class), $method.' declares an AnonRateLimit again.');
+		$this->assertSame(expected: [], actual: $reflection->getAttributes(UserRateLimit::class), message: $method.' declares a UserRateLimit again.');
+		$this->assertSame(expected: [], actual: $reflection->getAttributes(AnonRateLimit::class), message: $method.' declares an AnonRateLimit again.');
 	}
 
 	/**
@@ -83,8 +83,8 @@ class SchemaRegisterReadRateLimitTest extends TestCase {
 	public function testWritesKeepTheirLimits(): void {
 		foreach (['create', 'update', 'patch', 'destroy'] as $method) {
 			$reflection = new ReflectionMethod(ObjectsController::class, $method);
-			$this->assertCount(1, $reflection->getAttributes(UserRateLimit::class), $method);
-			$this->assertCount(1, $reflection->getAttributes(AnonRateLimit::class), $method);
+			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(UserRateLimit::class), message: $method);
+			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(AnonRateLimit::class), message: $method);
 		}
 	}
 }

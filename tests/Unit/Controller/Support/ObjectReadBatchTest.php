@@ -302,15 +302,15 @@ final class ObjectReadBatchTest extends TestCase {
 	}
 
 	public function testReadsAreNotCountedWhileTheGetDeclaresNoRateLimit(): void {
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->expects($this->never())->method('registerUserRequest');
+		$limiter = $this->createMock(originalClassName: ILimiter::class);
+		$limiter->expects($this->never())->method(constraint: 'registerUserRequest');
 
-		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(IUser::class))->respond(reads: [
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
 		]));
 
-		$this->assertCount(2, $results);
+		$this->assertCount(expectedCount: 2, haystack: $results);
 	}
 
 	public function testAnErrorInTheReadIsALogged500WithoutItsMessage(): void {
