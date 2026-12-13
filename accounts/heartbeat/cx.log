@@ -515,3 +515,5 @@
 2026-12-13T20:25:11Z cx-5 end unit-lane-u05-frontend PR 15659
 2026-12-13T20:25:55Z cx-1 start
 2026-12-13T20:27:04Z cx-8 end unit-lane-u01-size-service PR 15660
+2026-12-13T20:27:35Z cx-5 end unit-lane-u05-frontend PR 15661
+2026-12-13T20:27:35Z cx-5 run end: build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 checks (waiting), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, PRs openregister#15655 (U04) #15657 #15659 #15661 (U05)
