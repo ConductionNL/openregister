@@ -40,3 +40,4 @@
 - 2026-12-13T07:44:29Z OVERFLOW run end (ovf-d1 run 10). Open: hermiq#2361, larpinq#1316, launchpad#4320, nextcloud-vue#3554, #3550, .github#1055 MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-13T08:36:10Z nextcloud-vue#3554 merged by a coordinator (CnPageEditor widget menu closes after click); portaliq needs the next -dev bump to get it. [skip ci]
 - 2026-12-13T08:36:08Z OVERFLOW run start (ovf-d1 run 11). START OVERFLOW pipelinq nextcloud-vue bump for #3547 (cov-pw-d1 NOTE), lease xrepo-pipelinq-ncvue-bump-3547, branch app-lane/ovf-d1/pipelinq-ncvue-bump-3547 [skip ci]
+- 2026-12-13T08:36:53Z MERGED hermiq#2361 (9aa3ab88, coordinator merge, main): tool-discovery-and-access-requests main spec. [skip ci]
