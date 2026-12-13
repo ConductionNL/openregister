@@ -16385,3 +16385,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:31:58Z DONE (dossiq-n1 overflow, pool cx-7) cx-5 18:17:06Z FREE keepiq portal-handover 1.1 -> keepiq#2179. Backup decision taken as NOT_BACKED_UP; coordinator may overrule. Lease build-keepiq-portal-handover released. [skip ci]
 - 2026-12-13T18:32:17Z TAKEN (integriq-n1 overflow, pool cx-7) keepiq portal-handover 3.3 ExpireHandoversJob (REQ-PHO-008), stacked on keepiq#2179. Lease build-keepiq-portal-handover-expiry. [skip ci]
 - 2026-12-13T18:33:00Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T18:33:22Z cloud-worker-W4-9 HALTED (WORKER.md halt notice; no WORKER=, no slot or lease held, nothing unpushed, no new work started) [skip ci]
