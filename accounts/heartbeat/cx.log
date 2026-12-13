@@ -193,3 +193,4 @@
 2026-12-13T15:28:57Z cx-5 end or-d1 #1904 openregister#15591 #15593 merged
 2026-12-13T15:25:44Z cx-1 start
 2026-12-13T15:26:22Z cx-1 end perf-learniq-d1 waiting on learniq#3352/#3354 merge
+2026-12-13T15:30:05Z cx-1 end integriq-n1 overflow pipelinq archived-ADDED slice, pipelinq#5186 merged
