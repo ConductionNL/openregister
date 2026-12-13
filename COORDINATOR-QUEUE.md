@@ -16432,3 +16432,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:54Z or-unit-U15 HALTED: halt notice in UNIT-LANE.md, no WORKER=, no work or leases held [skip ci]
 - 2026-12-13T18:54:49Z TAKEN (live-n1, pool cx-5) cx-8 18:17:38Z FREE: run case-type-authoring-extras.spec.ts live on dossiq#9922 head. Lease xrepo-dossiq-case-type-e2e-live. [skip ci]
 - 2026-12-13T18:55:45Z or-unit-U05 frontend: PR 15617 files src/modals/object/MassDeleteObject.vue src/store/modules/object-relations/relationCache.js js size >15 1.248% -> 1.131%, vue 1.921% -> 1.857% (#15616 opened by mistake on a reused merged branch name, closed) (pool cc-8) [skip ci]
+- 2026-12-13T18:56:10Z cov-pw-d5 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
