@@ -64,39 +64,75 @@ class BaseImportViews {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function save(BaseSet $set, int $registerId, array $schemaIds, string $owner): array {
-		$result = ['saved' => 0, 'failed' => 0, 'ids' => []];
+		$outcomes = [];
 		foreach ($set->tables as $table) {
 			$schemaId = ($schemaIds[$table->name] ?? null);
-			if ($schemaId === null) {
-				continue;
+			if ($schemaId !== null) {
+				$query = self::viewQuery(registerId: $registerId, schemaId: (int) $schemaId);
+				array_push($outcomes, ...$this->saveTableViews(table: $table, query: $query, owner: $owner));
 			}
+		}
 
-			foreach ($table->views as $name) {
-				try {
-					$viewId = $this->views->createPrivateView(
-						name: $name,
-						description: $table->name,
-						query: [
-							'registers'     => [$registerId],
-							'schemas'       => [(int) $schemaId],
-							'source'        => 'auto',
-							'searchTerms'   => [],
-							'facetFilters'  => [],
-							'enabledFacets' => [],
-						],
-						owner: $owner
-					);
-					$result['saved']++;
-					$result['ids'][] = $viewId;
-				} catch (Throwable $error) {
-					$result['failed']++;
-					$this->logger->warning(
-						message: '[BaseImportViews] View "'.$name.'" of table "'.$table->name.'" was not saved: '.$error->getMessage()
-					);
-				}
-			}//end foreach
-		}//end foreach
+		$ids = array_values(array_filter($outcomes, static fn (?int $id): bool => $id !== null));
 
-		return $result;
+		return ['saved' => count($ids), 'failed' => count($outcomes) - count($ids), 'ids' => $ids];
 	}//end save()
+
+	/**
+	 * The saved-search query of a view over one imported table.
+	 *
+	 * @param int $registerId The register the base became.
+	 * @param int $schemaId   The type the table became.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private static function viewQuery(int $registerId, int $schemaId): array {
+		return [
+			'registers'     => [$registerId],
+			'schemas'       => [$schemaId],
+			'source'        => 'auto',
+			'searchTerms'   => [],
+			'facetFilters'  => [],
+			'enabledFacets' => [],
+		];
+	}//end viewQuery()
+
+	/**
+	 * Save every view of one table.
+	 *
+	 * @param BaseTable            $table The imported table.
+	 * @param array<string, mixed> $query The query of its views.
+	 * @param string               $owner Who imported it.
+	 *
+	 * @return array<int, int|null> Per view, in order, the saved id or null when it was not saved.
+	 */
+	private function saveTableViews(BaseTable $table, array $query, string $owner): array {
+		$outcomes = [];
+		foreach ($table->views as $name) {
+			$outcomes[] = $this->saveView(name: $name, table: $table, query: $query, owner: $owner);
+		}
+
+		return $outcomes;
+	}//end saveTableViews()
+
+	/**
+	 * Save one view, or note why it could not be saved.
+	 *
+	 * @param string               $name  The view name.
+	 * @param BaseTable            $table The imported table, its name the view's description.
+	 * @param array<string, mixed> $query The query of the view.
+	 * @param string               $owner Who imported it.
+	 *
+	 * @return int|null The saved view id, or null when it was not saved.
+	 */
+	private function saveView(string $name, BaseTable $table, array $query, string $owner): ?int {
+		try {
+			return $this->views->createPrivateView(name: $name, description: $table->name, query: $query, owner: $owner);
+		} catch (Throwable $error) {
+			$this->logger->warning(
+				message: '[BaseImportViews] View "'.$name.'" of table "'.$table->name.'" was not saved: '.$error->getMessage()
+			);
+			return null;
+		}
+	}//end saveView()
 }//end class
