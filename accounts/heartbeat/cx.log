@@ -577,3 +577,4 @@
 2026-12-13T21:13:55Z cx-5 end unit-lane-u02-size-other PR openregister#15694 units >15 lines 299 -> 0
 2026-12-13T21:14:22Z cx-7 end coordinator 3 DECIDED, health unchanged
 2026-12-13T21:14:48Z cx-8 start
+2026-12-13T21:15:47Z cx-7 end bench idle (no requests)
