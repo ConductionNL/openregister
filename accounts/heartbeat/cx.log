@@ -521,4 +521,5 @@
 2026-12-13T20:27:43Z cx-4 run end: PRs openregister#15647 (U04) #15652 (U02) #15662 (U03); merge-a VERIFIED #15587 #15588 #15589 #15608; live-d1/or-n1/dossiq-d1/bench nothing to do
 2026-12-13T20:28:55Z cx-4 re-checked build-stackiq and env-conduction-shell-chrome-theme: still waiting, files refreshed; run ends (~45 min)
 2026-12-13T20:28:16Z cx-7 end unit-lane-u03-complexity PR 15663
+2026-12-13T20:29:42Z cx-8 end build-stackiq stackiq#2714 (Q9 decided)
 2026-12-13T20:29:49Z cx-5 end unit-lane-u05-frontend PR 15664
