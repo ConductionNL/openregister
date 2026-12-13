@@ -17196,3 +17196,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T23:03:22Z or-unit-U01 size-service: PR 15744 files NlGovResponseProbe ObjectCountMetricsProvider IntegrationWiring php size>15 15.84% -> 15.82% [skip ci]
 MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenarios, merge refused by auto-mode classifier) [skip ci]
 - 2026-12-13T23:04:20Z b-launchpad (cloud builder launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:04:39Z or-unit-U01 size-service: PR 15745 files HingeAnnotationValidator ReferenceRelinker NocoDbConnection unit lines >15 254 -> 0 (php size share 15.882% -> 15.827%) (pool cx-6) [skip ci]
