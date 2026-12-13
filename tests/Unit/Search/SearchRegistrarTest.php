@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Search\SearchRegistrar
  * @uses   \OCA\OpenRegister\Search\Service\VectorizationService
  * @uses \OCA\OpenRegister\Search\SearchWiring
+ * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
  */
 final class SearchRegistrarTest extends TestCase {
 
@@ -89,7 +90,8 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(32, $expected);
+		$this->assertCount(33, $expected);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);

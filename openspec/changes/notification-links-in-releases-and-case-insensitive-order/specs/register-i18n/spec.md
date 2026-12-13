@@ -14,4 +14,3 @@ SQLite, so the order matches OpenRegister's own lists.
 - **GIVEN** objects titled "Leverancier IBAN-wijziging" and "Leverancier accreditatie"
 - **WHEN** a client orders by `title` ascending
 - **THEN** "Leverancier accreditatie" comes first
-- @e2e exclude {query ordering; covered by tests/Unit/Db/MagicSearchHandlerTranslatableSortTest.php}

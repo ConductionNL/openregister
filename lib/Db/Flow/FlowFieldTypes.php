@@ -53,6 +53,7 @@ final class FlowFieldTypes {
 		'nodes' => 'json',
 		'edges' => 'json',
 		'annotations' => 'json',
+		'pins' => 'json',
 		'limits' => 'json',
 		'retentionDays' => 'integer',
 		'auditEnabled' => 'boolean',

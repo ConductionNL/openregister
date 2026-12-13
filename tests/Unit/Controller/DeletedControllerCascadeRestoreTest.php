@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreItem;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
+use OCA\OpenRegister\Service\Deletion\CascadeRelink;
 use OCA\OpenRegister\Service\Deletion\CascadeRestorePlan;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
@@ -65,6 +67,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class DeletedControllerCascadeRestoreTest extends TestCase {
 	private const ROOT = 'lead-0000-0000-0000-000000000001';
@@ -162,10 +168,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 			root: self::ROOT,
 			cascadeKnown: true,
 			items: [
-				new CascadeRestoreItem(uuid: 'act-1', class: 'restore', reason: 'deleted with this object', schema: 'activity', visible: true),
-				new CascadeRestoreItem(uuid: 'act-2', class: 'restore', reason: 'deleted with this object', schema: 'activity', visible: true),
-				new CascadeRestoreItem(uuid: 'quote-1', class: 'relink', reason: 'the field still holds what the delete wrote', schema: 'quote', visible: true, property: 'lead'),
-				new CascadeRestoreItem(uuid: 'quote-2', class: 'changed', reason: 'the field was changed since the delete', schema: 'quote', visible: true, property: 'lead'),
+				new CascadeRestoreItem(class: 'restore', reason: 'deleted with this object', subject: new CascadeRestoreSubject(uuid: 'act-1', schema: 'activity', visible: true)),
+				new CascadeRestoreItem(class: 'restore', reason: 'deleted with this object', subject: new CascadeRestoreSubject(uuid: 'act-2', schema: 'activity', visible: true)),
+				new CascadeRestoreItem(class: 'relink', reason: 'the field still holds what the delete wrote', subject: new CascadeRestoreSubject(uuid: 'quote-1', schema: 'quote', visible: true), relink: new CascadeRelink(property: 'lead')),
+				new CascadeRestoreItem(class: 'changed', reason: 'the field was changed since the delete', subject: new CascadeRestoreSubject(uuid: 'quote-2', schema: 'quote', visible: true), relink: new CascadeRelink(property: 'lead')),
 			]
 		);
 	}//end plan()
@@ -216,7 +222,7 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		$plan = new CascadeRestorePlan(
 			root: self::ROOT,
 			cascadeKnown: true,
-			items: [new CascadeRestoreItem(uuid: 'act-secret', class: 'forbidden', reason: 'you may not update it', schema: 'activity')]
+			items: [new CascadeRestoreItem(class: 'forbidden', reason: 'you may not update it', subject: new CascadeRestoreSubject(uuid: 'act-secret', schema: 'activity'))]
 		);
 		$this->cascade->method('restore')->willThrowException(CascadeRestoreRefusedException::forbidden(plan: $plan));
 
@@ -296,6 +302,22 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 
 		self::assertSame(409, $this->controller()->restorePreview(self::ROOT)->getStatus());
 	}//end testThePreviewOverTheCapAnswers409()
+
+	public function testRestoreAndPreviewAnswerTheSameRefusalBodies(): void {
+		$this->mayUpdate(may: false);
+		$denied = ['error' => 'User does not have permission to restore this object'];
+		self::assertSame([403, $denied], [$this->controller()->restore(self::ROOT)->getStatus(), $this->controller()->restore(self::ROOT)->getData()]);
+		self::assertSame([403, $denied], [$this->controller()->restorePreview(self::ROOT)->getStatus(), $this->controller()->restorePreview(self::ROOT)->getData()]);
+
+		$live = new ObjectEntity();
+		$live->setUuid('live');
+		$objects = $this->createMock(MagicMapper::class);
+		$objects->method('find')->willReturn($live);
+		$this->objects = $objects;
+		$notDeleted = ['error' => 'Object is not deleted'];
+		self::assertSame([400, $notDeleted], [$this->controller()->restore('live')->getStatus(), $this->controller()->restore('live')->getData()]);
+		self::assertSame([400, $notDeleted], [$this->controller()->restorePreview('live')->getStatus(), $this->controller()->restorePreview('live')->getData()]);
+	}//end testRestoreAndPreviewAnswerTheSameRefusalBodies()
 
 	public function testABulkRestoreRestoresEachRootWithItsCascade(): void {
 		$this->mayUpdate(may: true);

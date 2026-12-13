@@ -83,5 +83,4 @@ Processes and reaches the client through the Kernel contract
 - **WHEN** a run whose credential identity is the flow owner calls the tool
 - **THEN** the broker resolves `cred-1` for the owner and the flow document holds only the id
 
-@e2e exclude MCP tool behaviour is backend-only — covered by PHPUnit and a live
 catalogue + invoke check
