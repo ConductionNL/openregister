@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Config\FederatedConfigService
  * @uses   \OCA\OpenRegister\Service\Config\FederatedConfigTransport
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigServiceKeysTest extends TestCase {
 
