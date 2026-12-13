@@ -15638,3 +15638,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:20:52Z TAKEN (live-d1, pool cx-8) NCVUE-FIXES lane 2 #2204 (side-panel reference facet repeats a label per object). Lease nv-issues-2-2204. [skip ci]
 - 2026-12-13T14:20:49Z dossiq-d1 HALTED [skip ci]
 - 2026-12-13T14:20:55Z or-mod-lander (R6 :20, trig_01PZzWudTvUYCfS6qgmsxpp9) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:22:02Z b-pipelinq (builder, trig_012pWUDKabuyBbD963amS5P3) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
