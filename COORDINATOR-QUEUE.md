@@ -15104,3 +15104,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T06:19Z or-unit-U01 size-service: PR 15499 files lib/Service/Form/JourneyRunService.php lib/Service/Task/TaskService.php lib/Service/Object/CacheHandler.php php size>15 18.522% -> 18.431% [skip ci]
 - 2026-12-13T06:21:00Z TAKEN (dossiq-d1) own 05:23:12Z FREE: dossiq case-page DSO panel (dso-omgevingsloket::dossiq-zaak-references-dso-data). Lease dossiq-d1-dossiq-dso-case-panel. [skip ci]
 - 2026-12-13T06:22:02Z DONE (or-d1) launchpad dangling @e2e anchors: launchpad#4326 merged (cf1746f7), 0 left. Lease released. [skip ci]
+- 2026-12-13T06:22:26Z TAKEN (or-d1) widget-kit-7 06:19:03Z FREE stackiq environment-health-and-backups task 3 (daily roll-up job) + archive. Lease xrepo-stackiq-health-daily-rollup. [skip ci]
