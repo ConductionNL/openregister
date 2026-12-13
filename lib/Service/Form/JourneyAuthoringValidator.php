@@ -260,7 +260,7 @@ class JourneyAuthoringValidator {
 		}
 
 		foreach ((array)($step['next'] ?? []) as $rule) {
-			$findings = array_merge($findings, $this->ruleFindings(rule: $rule, stepId: $id, journey: $journey));
+			$findings = array_merge($findings, $this->ruleFindings(rule: $rule, step: new JourneyStepContext(stepId: $id, journey: $journey)));
 		}
 
 		return array_merge($findings, $this->stepWriteFindings(stepId: $id, journey: $journey));
@@ -318,7 +318,7 @@ class JourneyAuthoringValidator {
 		$findings = [];
 		$made     = [];
 		foreach ($writes as $index => $write) {
-			$findings = array_merge($findings, $this->writeFindings(write: $write, stepId: $stepId, made: $made));
+			$findings = array_merge($findings, $this->writeFindings(write: $write, step: new JourneyStepContext(stepId: $stepId, journey: $journey, made: $made)));
 			$made[$this->repeats->nameOf(write: $write, index: $index)] = true;
 		}
 
@@ -328,31 +328,30 @@ class JourneyAuthoringValidator {
 	/**
 	 * The findings of one next rule.
 	 *
-	 * @param mixed             $rule    The rule `{ when?, step }`.
-	 * @param string            $stepId  The step declaring it.
-	 * @param JourneyDefinition $journey The journey.
+	 * @param mixed              $rule The rule `{ when?, step }`.
+	 * @param JourneyStepContext $step The step declaring it, and the journey.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function ruleFindings(mixed $rule, string $stepId, JourneyDefinition $journey): array {
+	private function ruleFindings(mixed $rule, JourneyStepContext $step): array {
 		$findings = [];
 		$target   = $this->stringField(item: $rule, key: 'step');
-		if ($journey->hasStep(stepId: $target) === false) {
+		if ($step->journey->hasStep(stepId: $target) === false) {
 			$findings[] = [
-				'step' => $stepId,
+				'step' => $step->stepId,
 				'code' => self::NEXT_TARGET,
-				'message' => $this->l10n->t('A next rule of step %1$s leads to %2$s, which this journey does not declare.', [$stepId, $target]),
+				'message' => $this->l10n->t('A next rule of step %1$s leads to %2$s, which this journey does not declare.', [$step->stepId, $target]),
 			];
 		}
 
 		$unknown = $this->conditions->unknownOperators(condition: $this->whenOf(rule: $rule));
 		if ($unknown !== []) {
 			$findings[] = [
-				'step' => $stepId,
+				'step' => $step->stepId,
 				'code' => self::NEXT_OPERATOR,
 				'message' => $this->l10n->t(
 					'A next rule of step %1$s uses %2$s; the accepted operators are %3$s.',
-					[$stepId, implode(', ', $unknown), implode(', ', LocalConditionEvaluator::OPERATORS)]
+					[$step->stepId, implode(', ', $unknown), implode(', ', LocalConditionEvaluator::OPERATORS)]
 				),
 			];
 		}
@@ -385,20 +384,19 @@ class JourneyAuthoringValidator {
 	 * same step, filled in at submit (FormWriteReferences): it is judged as an
 	 * id, and refused when no earlier write of the step carries that name.
 	 *
-	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`, or with `targets`.
-	 * @param string               $stepId The step declaring it.
-	 * @param array<string, true>  $made   The names of the step's earlier writes.
+	 * @param array<string, mixed> $write The write `{ register, schema, mapping?, as? }`, or with `targets`.
+	 * @param JourneyStepContext   $step  The step declaring it, and the names of its earlier writes.
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
-	private function writeFindings(array $write, string $stepId, array $made=[]): array {
-		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, stepId: $stepId, made: $made);
+	private function writeFindings(array $write, JourneyStepContext $step): array {
+		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, step: $step);
 
 		$targets = $this->repeats->targetsOf(write: $write);
 		if ($targets === []) {
-			return array_merge($findings, $this->destinationFindings(write: $write, stepId: $stepId));
+			return array_merge($findings, $this->destinationFindings(write: $write, stepId: $step->stepId));
 		}
 
 		foreach ($targets as $value => $target) {
@@ -408,7 +406,7 @@ class JourneyAuthoringValidator {
 			}
 
 			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-			foreach ($this->destinationFindings(write: $targetWrite, stepId: $stepId) as $finding) {
+			foreach ($this->destinationFindings(write: $targetWrite, stepId: $step->stepId) as $finding) {
 				$finding['product'] = $value;
 				$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
 				$findings[] = $finding;
@@ -421,13 +419,12 @@ class JourneyAuthoringValidator {
 	/**
 	 * The write with each fixed `{ "$write": "<as>" }` value replaced by a placeholder id, and a finding per unknown name.
 	 *
-	 * @param array<string, mixed> $write  The write.
-	 * @param string               $stepId The step declaring it.
-	 * @param array<string, true>  $made   The names of the step's earlier writes.
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step declaring it, and the names of its earlier writes.
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>} The write to judge, and the findings.
 	 */
-	private function withReferencesJudgedAsIds(array $write, string $stepId, array $made): array {
+	private function withReferencesJudgedAsIds(array $write, JourneyStepContext $step): array {
 		$fixed = (($write['mapping'] ?? [])['fixed'] ?? null);
 		if (is_array($fixed) === false) {
 			return [$write, []];
@@ -439,14 +436,14 @@ class JourneyAuthoringValidator {
 				continue;
 			}
 
-			if (isset($made[$value['$write']]) === false) {
+			if (isset($step->made[$value['$write']]) === false) {
 				$findings[] = [
-					'step' => $stepId,
+					'step' => $step->stepId,
 					'property' => (string)$property,
 					'code' => self::WRITE_REFERENCE,
 					'message' => $this->l10n->t(
 						'Step %1$s fills %2$s with the id of write %3$s, which the step does not make before it.',
-						[$stepId, (string)$property, $value['$write']]
+						[$step->stepId, (string)$property, $value['$write']]
 					),
 				];
 			}

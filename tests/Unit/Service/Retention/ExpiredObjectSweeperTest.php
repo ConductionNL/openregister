@@ -265,7 +265,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	 */
 	public function testAFailedWriteIsCountedAndNotAudited(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with($this->stringContains('anonymise failed for object broken: disk full'));
+		$logger->expects($this->once())->method('error')->with('[ExpiredObjectSweep] anonymise failed for object broken: disk full', $this->arrayHasKey('exception'));
 		$sweeper = $this->sweeper(objects: [self::submission('broken', 'anonymise'), self::submission('undeletable', 'delete')], logger: $logger);
 
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));

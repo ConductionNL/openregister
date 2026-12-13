@@ -296,7 +296,7 @@ class BaseImportRun {
 				throw new InvalidArgumentException('The staged base export is gone.');
 			}
 
-			$report = $this->import(job: $job, path: $path, user: $user);
+			$report = $this->import(staged: new BaseStagedImport(job: $job, path: $path, user: $user));
 			$report['finishedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
 			$state = RunRecordsInterface::STATE_COMPLETED;
 		} catch (Throwable $error) {
@@ -312,15 +312,13 @@ class BaseImportRun {
 	/**
 	 * Write the register, the schemas and every table.
 	 *
-	 * @param array<string, mixed> $job  The job.
-	 * @param string               $path The staged export.
-	 * @param IUser|null           $user The actor.
+	 * @param BaseStagedImport $staged The job, its staged export and the actor.
 	 *
 	 * @return array<string, mixed> The report.
 	 */
-	private function import(array $job, string $path, ?IUser $user): array {
-		$parameters = (array) ($job['parameters'] ?? []);
-		$read       = $this->readExport(parameters: $parameters, path: $path);
+	private function import(BaseStagedImport $staged): array {
+		$parameters = $staged->parameters();
+		$read       = $this->readExport(parameters: $parameters, path: $staged->path);
 		$history    = BaseHistoryTables::detect(set: $read);
 		$set        = BaseHistoryTables::without(set: $read, history: $history);
 
@@ -335,44 +333,44 @@ class BaseImportRun {
 			registerId: $registerId,
 			schemaIds: $schemaIds,
 			policy: (string) ($parameters['policy'] ?? ConflictPolicyNames::UPSERT),
-			user: $user
+			user: $staged->user
 		);
 		$report = [
 			'register' => $registerId,
 			'schemas'  => $schemaIds,
 			'order'    => $order['order'],
-			'tables'   => $this->importTables(pass: $pass, order: $order['order'], jobId: (int) $job['id'], path: $path),
+			'tables'   => $this->importTables(pass: $pass, order: $order['order'], staged: $staged),
 			'links'    => $proposal['outcomes'],
 		];
 		if ($history !== [] && $this->history !== null) {
-			$report['history'] = $this->writeHistory(read: $read, history: $history, pass: $pass, user: $user);
+			$report['history'] = $this->writeHistory(read: $read, history: $history, pass: $pass);
 		}
 
-		return $this->withViews(report: $report, job: $job, set: $set, user: $user);
+		return $report + $this->views(staged: $staged, pass: $pass);
 	}//end import()
 
 	/**
-	 * The report with the saved views, when the administrator asked for them.
+	 * The saved views, when the administrator asked for them, as the report's `views` entry.
 	 *
-	 * @param array<string, mixed> $report The report so far, holding the register and schema ids.
-	 * @param array<string, mixed> $job    The job.
-	 * @param BaseSet              $set    The base without its history tables.
-	 * @param IUser|null           $user   The actor, who owns the views.
+	 * @param BaseStagedImport $staged The job, whose actor (or starter) owns the views.
+	 * @param BaseImportPass   $pass   The pass: the base without its history tables, the register and schema ids.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> `['views' => ...]`, or nothing.
 	 */
-	private function withViews(array $report, array $job, BaseSet $set, ?IUser $user): array {
-		if ((($job['parameters']['views'] ?? false) === true) && $this->views !== null) {
-			$report['views'] = $this->views->save(
-				set: $set,
-				registerId: $report['register'],
-				schemaIds: $report['schemas'],
-				owner: (string) ($user?->getUID() ?? ($job['startedBy'] ?? ''))
-			);
+	private function views(BaseStagedImport $staged, BaseImportPass $pass): array {
+		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {
+			return [];
 		}
 
-		return $report;
-	}//end withViews()
+		return [
+			'views' => $this->views->save(
+				set: $pass->set,
+				registerId: $pass->registerId,
+				schemaIds: $pass->schemaIds,
+				owner: $staged->owner()
+			),
+		];
+	}//end views()
 
 	/**
 	 * The proposal for the base, with the administrator's changes.
@@ -409,22 +407,21 @@ class BaseImportRun {
 	/**
 	 * Import every table in load order, reporting progress after each, then write the deferred links.
 	 *
-	 * @param BaseImportPass $pass  The run so far.
-	 * @param list<string>   $order The tables in load order.
-	 * @param int            $jobId The job.
-	 * @param string         $path  The staged export.
+	 * @param BaseImportPass   $pass   The run so far.
+	 * @param list<string>     $order  The tables in load order.
+	 * @param BaseStagedImport $staged The job and its staged export.
 	 *
 	 * @return list<array<string, mixed>> The table outcomes.
 	 */
-	private function importTables(BaseImportPass $pass, array $order, int $jobId, string $path): array {
+	private function importTables(BaseImportPass $pass, array $order, BaseStagedImport $staged): array {
 		$tables = [];
 		foreach ($order as $table) {
-			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: false, path: $path);
-			$this->progress(jobId: $jobId, tables: $tables);
+			$tables[] = $this->importTable(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: false, path: $staged->path));
+			$this->progress(jobId: $staged->id(), tables: $tables);
 		}
 
 		foreach ($pass->pendingLinks() as $table) {
-			$tables[] = $this->importTable(pass: $pass, table: $table, withDeferred: true);
+			$tables[] = $this->importTable(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: true));
 		}
 
 		return $tables;
@@ -435,12 +432,11 @@ class BaseImportRun {
 	 *
 	 * @param BaseSet                                              $read    The base as read, history tables included.
 	 * @param array<string, array{parent: string, column: string}> $history The history tables found.
-	 * @param BaseImportPass                                       $pass    The pass that imported the parents.
-	 * @param IUser|null                                           $user    The importing user.
+	 * @param BaseImportPass                                       $pass    The pass that imported the parents, and its user.
 	 *
 	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
 	 */
-	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass, ?IUser $user): array {
+	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass): array {
 		$outcomes = [];
 		foreach ($history as $name => $entry) {
 			$table = $read->table(name: (string) $name);
@@ -449,7 +445,7 @@ class BaseImportRun {
 			}
 
 			$outcomes[] = $this->history->write(
-				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $user),
+				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
 				pass: $pass
 			);
 		}
@@ -610,24 +606,22 @@ class BaseImportRun {
 	/**
 	 * Preview and commit one table, and remember which object each row became.
 	 *
-	 * @param BaseImportPass $pass         The run so far.
-	 * @param string         $table        The table.
-	 * @param bool           $withDeferred Whether links into tables written later are written too.
-	 * @param string         $path         The staged export, read for the attachments its archive holds.
+	 * @param BaseTableStep $step The pass, the table, whether links into tables written later are written too,
+	 *                            and the staged export read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
 	 */
-	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred, string $path=''): array {
-		$preview      = $this->commitTable(pass: $pass, table: $table, withDeferred: $withDeferred);
-		[$created, $createdByRow] = $this->rememberRows(pass: $pass, table: $table, previewId: (int) $preview->getId(), withDeferred: $withDeferred);
+	private function importTable(BaseTableStep $step): array {
+		$preview = $this->commitTable(step: $step);
+		[$created, $createdByRow] = $this->rememberRows(step: $step, preview: $preview);
 
 		$passName = 'rows';
-		if ($withDeferred === true) {
+		if ($step->withDeferred === true) {
 			$passName = 'links';
 		}
 
 		$outcome = [
-			'table'    => $table,
+			'table'    => $step->table,
 			'pass'     => $passName,
 			'preview'  => $preview->getUuid(),
 			'state'    => $preview->getState(),
@@ -640,45 +634,43 @@ class BaseImportRun {
 			'createdUuids' => $created,
 		];
 
-		if ($withDeferred === true) {
+		if ($step->withDeferred === true) {
 			return $outcome;
 		}
 
-		return $this->withFiles(outcome: $outcome, source: $pass->set->table(name: $table), uuids: $createdByRow, path: $path);
+		return $outcome + $this->files(step: $step, uuids: $createdByRow);
 	}//end importTable()
 
 	/**
 	 * Write one table's rows to a temp file, then preview and commit it.
 	 *
-	 * @param BaseImportPass $pass         The run so far.
-	 * @param string         $table        The table.
-	 * @param bool           $withDeferred Whether links into tables written later are written too.
+	 * @param BaseTableStep $step The pass, the table and whether links into tables written later are written too.
 	 *
 	 * @return ImportPreview The committed preview.
 	 *
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
-	private function commitTable(BaseImportPass $pass, string $table, bool $withDeferred): ImportPreview {
+	private function commitTable(BaseTableStep $step): ImportPreview {
 		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');
-		file_put_contents($file, json_encode($pass->rowsOf(table: $table, withDeferred: $withDeferred), JSON_THROW_ON_ERROR));
+		file_put_contents($file, json_encode($step->pass->rowsOf(table: $step->table, withDeferred: $step->withDeferred), JSON_THROW_ON_ERROR));
 
 		try {
 			$preview = $this->previews->createPreview(
 				params: [
-					'register'   => $pass->registerId,
-					'schema'     => $pass->schemaIds[$table],
+					'register'   => $step->pass->registerId,
+					'schema'     => $step->pass->schemaIds[$step->table],
 					'filePath'   => $file,
-					'sourceName' => $table.'.json',
+					'sourceName' => $step->table.'.json',
 					'format'     => SourceRowReader::FORMAT_JSON,
-					'policy'     => $pass->policy,
+					'policy'     => $step->pass->policy,
 					'matchKey'   => [self::SOURCE_ID],
 				],
-				currentUser: $pass->user
+				currentUser: $step->pass->user
 			);
 			$preview = $this->previews->runPreview(preview: $preview);
 			$preview = $this->previews->commit(
 				preview: $preview,
-				commit: new ImportCommit(sourceHash: $preview->getSourceHash(), currentUser: $pass->user)
+				commit: new ImportCommit(sourceHash: $preview->getSourceHash(), currentUser: $step->pass->user)
 			);
 		} finally {
 			@unlink($file);
@@ -690,25 +682,23 @@ class BaseImportRun {
 	/**
 	 * Remember which object each committed row became, and collect what this pass created.
 	 *
-	 * @param BaseImportPass $pass         The run so far.
-	 * @param string         $table        The table.
-	 * @param int            $previewId    The committed preview.
-	 * @param bool           $withDeferred Whether this is the links pass, which creates nothing a rollback removes.
+	 * @param BaseTableStep $step    The pass and the table; the links pass creates nothing a rollback removes.
+	 * @param ImportPreview $preview The committed preview.
 	 *
 	 * @return array{0: list<string>, 1: array<string, string>} The created uuids, and the same by source row id.
 	 */
-	private function rememberRows(BaseImportPass $pass, string $table, int $previewId, bool $withDeferred): array {
+	private function rememberRows(BaseTableStep $step, ImportPreview $preview): array {
 		$created      = [];
 		$createdByRow = [];
-		foreach ($this->rows->findByPreview($previewId, new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
+		foreach ($this->rows->findByPreview((int) $preview->getId(), new ListQuery(limit: ListQuery::UNBOUNDED)) as $row) {
 			$payload = (array) $row->getPayload();
 			$uuid    = ($row->getTargetUuid() ?? ($payload['@self']['id'] ?? null));
 			if (isset($payload[self::SOURCE_ID]) === true && is_string($uuid) === true) {
-				$pass->remember(table: $table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
+				$step->pass->remember(table: $step->table, rowId: (string) $payload[self::SOURCE_ID], uuid: $uuid);
 			}
 
 			// What this import created is what a rollback removes; updated objects are left alone.
-			if ($withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
+			if ($step->withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
 				$created[] = $uuid;
 				$createdByRow[(string) ($payload[self::SOURCE_ID] ?? '')] = $uuid;
 			}
@@ -718,32 +708,32 @@ class BaseImportRun {
 	}//end rememberRows()
 
 	/**
-	 * Write a table's attachments onto the objects its rows became, and add what happened to its outcome.
+	 * Write a table's attachments onto the objects its rows became, and report what happened.
 	 *
 	 * The bulk write stores no file, so a created row's attachments are written here.
 	 *
-	 * @param array<string, mixed>  $outcome The table's outcome.
-	 * @param BaseTable|null        $source  The source table.
-	 * @param array<string, string> $uuids   The uuid of each created object by source row id.
-	 * @param string                $path    The staged export.
+	 * @param BaseTableStep         $step  The table and the staged export.
+	 * @param array<string, string> $uuids The uuid of each created object by source row id.
 	 *
-	 * @return array<string, mixed> The outcome, with the files when the table has attachments.
+	 * @return array<string, mixed> The files entries of the table's outcome, or nothing when the table has no attachments.
 	 */
-	private function withFiles(array $outcome, ?BaseTable $source, array $uuids, string $path): array {
+	private function files(BaseTableStep $step, array $uuids): array {
+		$source = $step->source();
 		if ($this->files === null || $source === null || BaseAttachments::declaredIn(table: $source)['count'] === 0) {
-			return $outcome;
+			return [];
 		}
 
-		$files   = $this->files->attach(table: $source, uuids: $uuids, exportPath: $path);
-		$tooBig  = array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE);
-		$outcome['files']         = $files['files'];
-		$outcome['fileBytes']     = $files['bytes'];
-		$outcome['filesSkipped']  = count($files['skipped']);
-		$outcome['filesTooLarge'] = count($tooBig);
-		$outcome['fileSkips']     = array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED);
+		$files  = $this->files->attach(table: $source, uuids: $uuids, exportPath: $step->path);
+		$tooBig = array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE);
 
-		return $outcome;
-	}//end withFiles()
+		return [
+			'files'         => $files['files'],
+			'fileBytes'     => $files['bytes'],
+			'filesSkipped'  => count($files['skipped']),
+			'filesTooLarge' => count($tooBig),
+			'fileSkips'     => array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED),
+		];
+	}//end files()
 
 	/**
 	 * Report progress after a table.
