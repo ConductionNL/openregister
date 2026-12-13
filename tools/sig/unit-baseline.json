@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.019331, 0.0, 0.0], "unit_interfacing": [0.025449, 0.000195, 0.0], "unit_size": [0.012497, 0.0, 0.0]},
   "php": {"unit_complexity": [0.052385, 0.00084, 0.0], "unit_interfacing": [0.101744, 0.009328, 0.000946], "unit_size": [0.166161, 0.01, 0.000141]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.008652, 0.0, 0.0], "unit_interfacing": [0.002198, 0.0, 0.0], "unit_size": [0.022303, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.007872, 0.0, 0.0], "unit_interfacing": [0.002198, 0.0, 0.0], "unit_size": [0.020637, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9266,10 +9266,10 @@
   "src/components/WebhooksSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 28, "s": [19, 0, 0], "sha": "917b7f0a7a49"},
   "src/components/access-links/LinkJourneyForm.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [19, 0, 0], "sha": "3215a47bd48f"},
   "src/components/access-links/ObjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "1fe3ad6a5f02"},
-  "src/components/access-links/SubjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 168, "s": [27, 0, 0], "sha": "9d67ceeea6dd"},
+  "src/components/access-links/SubjectAccessLinks.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 171, "s": [0, 0, 0], "sha": "5359e6c8fe3e"},
   "src/components/access-links/refusalMessage.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 4, "s": [0, 0, 0], "sha": "0f7a4d67d6e2"},
   "src/components/audit/EntityChangesList.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 60, "s": [17, 0, 0], "sha": "d583695acb31"},
-  "src/components/cards/ConfigurationCard.vue": {"c": [22, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 366, "s": [0, 0, 0], "sha": "35a67086c895"},
+  "src/components/cards/ConfigurationCard.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 360, "s": [0, 0, 0], "sha": "d8182773f424"},
   "src/components/cards/RegisterSchemaCard.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 618, "s": [0, 0, 0], "sha": "b2c34163ba5b"},
   "src/components/files-sidebar/ExtractNowButton.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "ac1ad24737d0"},
   "src/components/files-sidebar/ExtractionTab.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 62, "s": [0, 0, 0], "sha": "f9b59f8f1c6f"},
@@ -9867,7 +9867,7 @@
   "src/views/settings/sections/LoadSheddingConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 106, "s": [0, 0, 0], "sha": "dd8e6455df56"},
   "src/views/settings/sections/LogIntegrity.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 69, "s": [0, 0, 0], "sha": "47237f2e8a60"},
   "src/views/settings/sections/MachineCredentials.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 104, "s": [18, 0, 0], "sha": "20441a628927"},
-  "src/views/settings/sections/MalwareScanStatus.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 27, "s": [20, 0, 0], "sha": "072a4cea9e71"},
+  "src/views/settings/sections/MalwareScanStatus.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 30, "s": [0, 0, 0], "sha": "16227bd6d4b1"},
   "src/views/settings/sections/MaskFormSettings.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 51, "s": [0, 0, 0], "sha": "d4f9586124c8"},
   "src/views/settings/sections/MonitoringOverview.vue": {"c": [12, 0, 0], "i": [14, 0, 0], "lang": "vue", "loc": 93, "s": [0, 0, 0], "sha": "eb62709dcdd5"},
   "src/views/settings/sections/MultitenancyConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 14, "s": [0, 0, 0], "sha": "4a9b0aa66236"},
