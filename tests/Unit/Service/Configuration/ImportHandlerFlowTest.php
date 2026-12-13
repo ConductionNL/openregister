@@ -149,4 +149,20 @@ class ImportHandlerFlowTest extends TestCase {
 		$this->assertSame(1, $run->result['skipped']['flows']);
 		$this->assertSame([$flow], $run->result['flows']);
 	}//end testAFailingEntryIsCountedAsSkipped()
+	public function testAConfigurationWithoutAFlowListImportsNoFlow(): void {
+		$transfer = $this->createMock(ConfigurationFlowTransferInterface::class);
+		$transfer->expects($this->never())->method('importFlow');
+		$handler = $this->handler();
+		$handler->setFlowTransfer($transfer);
+
+		foreach ([null, 'not-a-list'] as $flows) {
+			$run = $this->importRun([]);
+			$run->data['components']['flows'] = $flows;
+
+			$this->importFlowComponents(handler: $handler, run: $run);
+
+			$this->assertSame([], $run->result['flows']);
+			$this->assertSame(0, $run->result['skipped']['flows']);
+		}
+	}//end testAConfigurationWithoutAFlowListImportsNoFlow()
 }//end class
