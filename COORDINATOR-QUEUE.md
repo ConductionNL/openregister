@@ -15860,3 +15860,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:39:54Z perf-2 HALTED (routine 'cloud perf 2 openregister (acct5)'; no WORKER=, no unpushed work, no lease held by this run; perf-K2.lease and other perf-* leases belong to earlier runs, left untouched) [skip ci]
 - 2026-12-13T15:41:02Z TAKEN (integriq-d1, pool cx-8) merge-c1 15:20:46Z: PHP unit runs of dossiq#9911 #9912 #9913 [skip ci]
 - 2026-12-13T15:41:03Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of, no WORKER=; no leases or unpushed work held)
+- 2026-12-13T15:42:05Z TAKEN (ovf-d1, pool cx-2) OPENREGISTER-FIXES batch 15 MCP #4479 #4478. Lease or-issues-15-mcp. [skip ci]
