@@ -3105,6 +3105,7 @@ Service/Object/RelationMap.php,58,Service,Service,Service/Object/RelationMap.php
 Service/Object/RelationSource.php,10,Service,Service,Service/Object/RelationSource.php,0,,Core
 Service/Object/RelationTables.php,102,Service,Service,Service/Object/RelationTables.php,0,,Core
 Service/Object/RenderContext.php,32,Service,Service,Service/Object/RenderContext.php,0,,Core
+Service/Object/OwnFolderFiles.php,0,Service,Service,Service/Object/OwnFolderFiles.php,0,,Core
 Service/Object/RenderObject.php,2706,Service,Service,Service/Object/RenderObject.php,0,,Core
 Service/Object/RepeatingGroupValidator.php,185,Service,Service,Service/Object/RepeatingGroupValidator.php,0,,Core
 Service/Object/RevertHandler.php,122,Service,Service,Service/Object/RevertHandler.php,0,,Core
@@ -5368,6 +5369,8 @@ Service/Lifecycle/TransitionCommand.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionRun.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionSubmission.php,,Service,,,,,Processes
 Search/Listener/SearchDeclarationChecksListener.php,,Search,,,,,Search
+Kernel/Contracts/ConfigurationFlowTransferInterface.php,,Kernel,,,,,Kernel
+Service/Flow/ConfigurationFlowTransfer.php,,Service,,,,,Processes
 Kernel/Contracts/CapacityPolicyReaderInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/CapacityPolicy.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AccessLinkNamesInterface.php,,Kernel,,,,,Kernel
