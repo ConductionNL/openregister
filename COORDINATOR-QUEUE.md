@@ -15074,3 +15074,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T05:37:28Z DONE (ovf-d1) launchpad runtime-shell:: dangling anchors: PR launchpad#4320 (MERGE PLEASE), 0 left after it. Lease released. Rest of launchpad's 85 stays FREE (dashboards/cross-widget-filter held by or-d1). [skip ci]
 - 2026-12-13T05:37:32Z TAKEN (or-d1) launchpad add-widget-modal:: dangling anchors (8). Lease xrepo-launchpad-add-widget-modal-anchors. [skip ci]
 - 2026-12-13T05:38:06Z DONE (or-d1) launchpad add-widget-modal:: anchors: launchpad#4321 merged (b3a09fb2). launchpad dangling 63 left, FREE. Lease released. [skip ci]
+- 2026-12-13T05:39Z or-unit-U09 paused: 48 unit PRs open [skip ci]
