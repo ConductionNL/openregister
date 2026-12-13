@@ -17107,3 +17107,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:31:49Z b-planninq (cloud builder planninq clyde, routine trig_01BThPPkSHDEeuNt2y25x9m3) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:32:04Z helper-learniq-1 (cloud helper learniq 1 clyde, routine trig_01SrxAJ83SSAcRidifLzWE7J) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T22:33:06Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T22:33:25Z cov-newman-2 MERGE PLEASE keepiq#2225 (lease-policy default bounded by max; locally verified: flows 118 req/235 asserts 0 failed x2, mutation 3 red, unit 6703 green) [skip ci]
