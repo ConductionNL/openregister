@@ -17276,3 +17276,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:31:48Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:32:41Z helper-planninq-2 HALTED (cloud helper lane H=2 planninq, routine trig_01GrxweH5DiT1BBtZkgLuVWD; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:32:54Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T23:33:17Z helper-learniq-2 (cloud helper learniq 2 clyde, routine trig_01D6nvar3xT8YiswTqdKgnZL) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, its two learniq-2 leases expired 7 Dec (old session), no work started; routine paused) [skip ci]
