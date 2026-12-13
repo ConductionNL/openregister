@@ -17319,6 +17319,8 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:43:20Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease b-stackiq-shared-organisation-4-3-manifest (7 Dec), no work started; stackiq continues as build-stackiq in accounts/LANES.tsv) [skip ci]
 - 2026-12-13T23:46:51Z cov-pw-learniq-3 (pool cc-7) learniq#3371 now also carries school-structure-staff-roles.spec.ts (roles picker labels in Dutch, l10n-mutation red); 4 scenarios in total, gate-19 276 -> 280; MERGE PLEASE stands [skip ci]
 - 2026-12-13T23:45:12Z live-dossiq-1 HALTED (cloud live lane K=1 dossiq, routine trig_01LpwvtJpnYk1S1fPAiC4CZr; LIVE-LANE.md halt notice; no WORKER=; nothing unpushed, no live-dossiq-1 lease held, no new work started) [skip ci]
+- 2026-12-13T23:46:44Z widget-kit-7 HALTED [skip ci]
 - 2026-12-13T23:46:38Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T23:47:12Z live-launchpad-1 (cloud live lane K=1, routine trig_01Fojk36m61AhhZyFJ1cgb3z) HALTED (LIVE-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:48:22Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
