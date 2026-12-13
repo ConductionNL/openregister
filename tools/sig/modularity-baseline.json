@@ -1299,7 +1299,7 @@
   "Compliance": 1933,
   "Configuration": 534,
   "Core": 21425,
-  "Files": 280,
+  "Files": 283,
   "Integrations": 3143,
   "Kernel": 11992,
   "Notifications": 1195,
@@ -1939,6 +1939,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14113,
- "total_loc": 561916,
+ "total_loc": 561977,
  "violation_degree": 0.0039
 }

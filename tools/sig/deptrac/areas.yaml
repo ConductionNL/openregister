@@ -518,6 +518,12 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/PurgeRequest[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RecordImportControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportOutcome[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/RecordImportReading[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/RecordImportTargets[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ReferenceOptionsAnswer[.]php$'
@@ -5882,6 +5888,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SourcesPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SyncRecordsCaller[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SyncRecordsControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TalkLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TimeCaptureEndpoint[.]php$'
@@ -6231,6 +6241,8 @@ deptrac:
           value: 'lib/Files/Service/NoteReplies[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteService[.]php$'
+        - type: directory
+          value: 'lib/Files/Service/NoteTimeline[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteVersionService[.]php$'
         - type: directory
