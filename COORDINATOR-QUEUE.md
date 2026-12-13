@@ -16880,3 +16880,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:19:02Z live-launchpad-1 HALTED (no WORKER=, no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T21:20:00Z or-unit-U05 frontend: PR 15697 files DocumentStoreStatus.vue schemaTitles.js objectRow.js McCabe>5 lines 42 -> 0; js complexity>5 1.761% -> 1.579% (15696 closed: opened by mistake on a stale same-named branch) [skip ci]
 - 2026-12-13T21:20:31Z helper-pipelinq-1 (cloud helper pipelinq 1 clyde, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:20:55Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
