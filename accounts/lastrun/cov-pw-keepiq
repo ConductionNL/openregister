@@ -1,0 +1,1 @@
+2026-12-13T16:23:17Z cc-6 keepiq#2173 open (login-one-time-codes: restoring-a-version-without-a-seed scenario, passes locally; mutation did not turn it red); merge not attempted. 26 scenarios of that spec still uncovered. Stack recipe works: composer-cloud.sh, npm ci/build, PW browsers symlink 1243->1234, KEEPIQ_E2E_ALLOW_SHARED_INSTANCE

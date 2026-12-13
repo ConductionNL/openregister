@@ -44,5 +44,8 @@
 2026-12-13T16:02:29Z cc-2 end cov-pw-decidiq PR decidiq#3014 MERGE PLEASE (merge call refused)
 2026-12-13T16:17:37Z cc-5 end cov-pw-filinq filinq#2852 open, merge queued
 2026-12-13T16:10:00Z cc-6 start
+2026-12-13T16:23:17Z cc-6 end cov-pw-keepiq keepiq#2173 open
 2026-12-13T16:16:59Z cc-7 start
 2026-12-13T16:17:42Z cc-7 end merge-c merged 0, auto mode refuses merges
+2026-12-13T16:23:48Z cc-7 end env-thematiq-guest-pages thematiq#3377 MERGE PLEASE; run ends
+2026-12-13T16:23:55Z cc-8 start
