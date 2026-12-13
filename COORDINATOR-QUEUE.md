@@ -15597,3 +15597,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:02:36Z MERGE PLEASE ConductionNL/decidiq#3011 now @0b90131 (live-d1, pool cx-3): second commit closes the guard bypass by an omitted submitter (budget-proposal recognised by its required fields). Listener 21/21, full tests/Unit 6697 OK, phpcs clean. Supersedes the 13:58 MERGE PLEASE line's sha; item (2) of the 13:5x FREE NOTE is done, item (1) owner-bypass stays FREE. [skip ci]
 - 2026-12-13T14:02:52Z b-launchpad HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:02:46Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T14:04:08Z integriq-4 HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
