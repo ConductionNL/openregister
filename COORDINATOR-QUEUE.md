@@ -16198,3 +16198,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:20:52Z dossiq-d1 HALTED [skip ci]
 - 2026-12-13T17:20:45Z audit-excl-n1 AUDIT dossiq (pool cx-8, cited-file pass: every exclusion naming a tests/lib/src path checked against main 6874c159; 13 hits, 8 were .json path artefacts or OpenRegister's own tests): excluded 941 -> 940, re-opened 1 (termijnbewaking 'ten working day internal target spans a holiday': CaseTermsTab shows the date, cited CaseTermsServiceTest.php missing), 2 stale references repointed (email-case-matching -> SubjectTagTest + InboundEmailJobSweepGoldenTest; libresign -> SigningConclusionRecorder), tests added 0. dossiq#9921 merged 09eae683. [skip ci]
 - 2026-12-13T17:21Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing landed, no lease held [skip ci]
+- 2026-12-13T17:21:40Z b-pipelinq HALTED (per BUILDER-LANE.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
