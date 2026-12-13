@@ -53,3 +53,4 @@
 - 2026-12-13T13:36:07Z ovf-d1 HALTED (dany routine fired under halt: no unpushed work; leases pool-ovf-d1 and lp-issues-1 belong to pool worker cx-7, left untouched) [skip ci]
 - 2026-12-13T13:39:18Z (pool cx-7) MERGED launchpad#4331 (a0ff69aa, own merge, main) after local PHPUnit StatusReport 23/23 (composer-local route, PHPStan not run), mutant red; commented on #3731 for SudoThijn's recheck. Drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T13:41:09Z OVERFLOW run start (pool cx-3). 2b batches all held/done (launchpad open issues all fixed, awaiting SudoThijn); RUBEN-DECISIONS build items done. START OVERFLOW decidiq meeting create isPublic (live-d1 08:48:55Z FREE), lease xrepo-decidiq-meeting-create-ispublic [skip ci]
+- 2026-12-13T13:41:32Z decidiq isPublic already done as decidiq#3007 (live-d1); released. START OVERFLOW hermiq archived-ADDED slice nc-mail-read-tools + nc-native-write-tools, lease xrepo-hermiq-archived-added-reqs-2 [skip ci]
