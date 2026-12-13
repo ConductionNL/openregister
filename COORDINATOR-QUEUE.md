@@ -16299,3 +16299,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:51:03Z cov-pw-d4 HALTED [skip ci]
 - 2026-12-13T17:51Z or-mod-builder B6 HALTED: no WORKER=, no work or leases held [skip ci]
 - 2026-12-13T17:51Z or-mod-lander HALTED per LANDER.md halt notice; no unpushed work, no lease held [skip ci]
+- 2026-12-13T17:51:51Z b-buildiq HALTED [skip ci]
