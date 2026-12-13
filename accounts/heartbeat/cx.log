@@ -447,7 +447,11 @@
 2026-12-13T19:26:31Z cx-1 end bench idle
 2026-12-13T19:26:14Z cx-5 end live-n1 facet NOTE; run end (dossiq#9923 MERGE PLEASE, keepiq#2186 merged, keepiq#2184 closed)
 <<<<<<< HEAD
+<<<<<<< HEAD
 2026-12-13T19:27:56Z cx-7 end unit-lane-u08-size-other throttled 45 open
 =======
 2026-12-13T19:27:40Z cx-4 start unit-lane-u04-interfacing (2nd)
 >>>>>>> 1a40ac98712594b19948bc402187051928b72f28
+=======
+2026-12-13T19:28:20Z cx-4 restored cb-7's u04 lease (overwrote it by mistake at 19:29Z); run end
+>>>>>>> e72f007ad24dc3b0d8af19580fa4d1ee3ebc5038
