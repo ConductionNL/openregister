@@ -16937,3 +16937,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:39:32Z or-unit-U03 complexity: PR 15708 files BulkObjectQuota LifecycleEdgesValidator SubstantiveChangeEvaluator ccn>5 lines 126 -> 0; php complexity>5 4.986% -> 4.960% [skip ci]
 - 2026-12-13T21:39:46Z b-opencatalogi (cloud builder opencatalogi clyde, routine trig_01CNxwbatbzFt5j6cxJgqz5n) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:36:40Z cb-7 cov-pw-pipelinq MERGE PLEASE pipelinq#5195 (kcc-werkplek: 3 scenarios, declarative layout / availability toggle / client overview; green twice on local NC34 after ci-seed.sh, each mutation-checked red) [skip ci]
+- 2026-12-13T21:40:12Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
