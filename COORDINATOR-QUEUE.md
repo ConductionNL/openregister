@@ -15192,3 +15192,4 @@ MERGE PLEASE dossiq#9900 (cov-pw-d3, 2026-12-13T07:53:22Z): two Playwright tests
 - 2026-12-13T07:55Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main f690a58b, gates green), left: nothing beyond landing these four; pick.py keeps returning FIX X49 from the 12 Dec or-mod-lander comments, so fix runs repeat until the lander lands them [skip ci]
 - 2026-12-13T07:55:42Z TAKEN (live-d1) cov-newman-d1 06:38:02Z NOTE write-guard {} bodies, integriq slice (3). Lease xrepo-integriq-write-guard-bodies. [skip ci]
 - 2026-12-13T07:56:10Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) after 14356 lands [skip ci]
+- 2026-12-13T07:57Z or-unit-U04 interfacing: PR 15525 files DraftPromoter.php OpenConnectorHttpProvider.php ManualEntityService.php php interfacing 10.323/0.970% -> 10.320/0.956% [skip ci]
