@@ -586,3 +586,6 @@
 2026-12-13T21:22:16Z cx-3 run end (about 50 min): 7 PRs openregister#15683 #15685 #15688 #15693 #15695 #15698 (unit lanes), WSP3 DONE
 2026-12-13T21:25:35Z cx-5 end unit-lane-u05-frontend PR openregister#15699 McCabe>5 lines 40 -> 0
 2026-12-13T21:25:57Z cx-1 start
+2026-12-13T21:29:30Z cx-5 end unit-lane-u03-complexity PR openregister#15700 McCabe>5 lines 43 -> 0
+2026-12-13T21:29:30Z cx-5 run end: PRs openregister#15689 (U01) #15694 (U02) #15697 #15699 (U05) #15700 (U03); #15696 closed (stale same-named branch); bench idle; U06/U07 throttled (95); MOV, ovf-n1 waiting refreshed; lost merge-b to cb-7; no leases held
+2026-12-13T21:29:49Z cx-5 start unit-lane-u03-complexity (2nd, supersedes run end above)
