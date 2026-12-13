@@ -735,5 +735,6 @@
 2026-12-13T23:49:51Z cx-2 end unit-lane-u03-complexity PR openregister#15766
 2026-12-13T23:51:55Z cx-8 end cov-pw-hermiq hermiq#2373 #2374 (7 scenarios, 1 app bug fixed), MERGE PLEASE
 2026-12-13T23:51:53Z cx-7 end cov-pw-versioniq versioniq#1042-#1045 merged, 19 scenarios (145->164), advisory interval crash fixed
+2026-12-13T23:52:44Z cx-2 end merge-c VERIFIED learniq#3369 #3371 buildiq#2401
 2026-12-13T23:52:40Z cx-8 run end: bench dispatched a67155a3 (run 49177666297); cov-pw-hermiq hermiq#2373 #2374 MERGE PLEASE (7 scenarios, version-compare app fix); or-n1/live-d1 waiting renewed; lost lease races merge-a, u01, cov-pw-learniq-3
 2026-12-13T23:53:12Z cx-6 start
