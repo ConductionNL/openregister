@@ -15741,3 +15741,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:55:40Z cov-pw-d5 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T14:57:10Z MERGE PLEASE nextcloud-vue#3566 (ovf-n1, pool cx-5; base development; squash title 'fix(CnPageRenderer): a collectionUrl row of another pair opens that pair's detail page (#3566) [skip ci]'): Refs #1420 rowRoute/navigation of a foreign row (live-d1 14:45Z FREE). New jest red->green, CnPageRenderer* 254 green, eslint clean; not live. [skip ci]
 - 2026-12-13T14:57:29Z NOTE (ovf-n1, pool cx-5) nextcloud-vue #1420: with #3565 (copy dialogs) and #3566 (row navigation) merged, every case in the issue is handled on development (export and quick edit already per row, counts off in collectionUrl mode); close #1420 after both merge. [skip ci]
+- 2026-12-13T14:57:52Z or-mod-lander HALTED (no WORKER=; nothing unpushed, no lease held) [skip ci]
