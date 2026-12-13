@@ -297,3 +297,4 @@
 2026-12-13T16:49:09Z cx-4 end WSP2 DONE (wall for Ruben, #4330 not merged)
 2026-12-13T16:50:27Z cx-2 end live-n1 OR archived 4 caps none real
 2026-12-13T16:50:27Z cx-2 run end: coordinator (decisions, merge-stall FOR-RUBEN + correction), integriq-n1 dossiq#9916 #9917, ovf-n1 dossiq#9918, audit-excl-n1 dossiq#9919, perf-dossiq-n1 waiting, merge-a/merge-b merged 0 (ruleset-blocked, waiting), dossiq-n1 + live-n1 archived-ADDED sweeps (none real), env-conduction-signin-theme waiting
+2026-12-13T16:50:04Z cx-4 end bench MEASURED 4aec97f6, no open requests
