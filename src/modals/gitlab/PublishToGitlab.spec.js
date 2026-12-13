@@ -83,6 +83,24 @@ describe('PublishToGitlab', () => {
 		expect(configurationStore.refreshConfigurationList).toHaveBeenCalled()
 	})
 
+	it('shows only the server\'s message when it names no file', async () => {
+		global.fetch.mockResolvedValue({ ok: true, json: async () => ({ success: true, message: 'Published' }) })
+		const wrapper = mountDialog()
+		await wrapper.setData({ repository: 'conduction/config' })
+
+		await wrapper.vm.publish()
+		await flush()
+
+		expect(wrapper.vm.successMessage).toBe('Published')
+		expect(wrapper.vm.loading).toBe(false)
+	})
+
+	it('posts nothing while no project is named', async () => {
+		const wrapper = mountDialog()
+		await wrapper.vm.publish()
+		expect(global.fetch).not.toHaveBeenCalled()
+	})
+
 	it('shows the server\'s refusal and refreshes nothing', async () => {
 		global.fetch.mockResolvedValue({ ok: false, json: async () => ({ error: 'Only local configurations can be published' }) })
 		const wrapper = mountDialog()

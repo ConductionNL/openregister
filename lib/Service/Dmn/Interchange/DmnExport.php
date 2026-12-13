@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Dmn\Interchange;
 
 use DOMDocument;
+use DOMElement;
 use JsonException;
 
 /**
@@ -74,50 +75,133 @@ final class DmnExport {
 		$doc = new DOMDocument(version: '1.0', encoding: 'UTF-8');
 		$doc->formatOutput = true;
 
-		$key  = DmnTableWriter::identifier(value: (string)($table['key'] ?? 'decision'));
-		$name = (string)($table['name'] ?? $key);
+		$decision = $this->decision(root: $this->definitions(doc: $doc, table: $table), table: $table);
+		$this->appendRoundTripCopy(decision: $decision, table: $table);
+		$this->appendDecisionTable(decision: $decision, table: $table);
 
+		return (string)$doc->saveXML();
+
+	}//end export()
+
+	/**
+	 * The `definitions` root of the document, appended to it.
+	 *
+	 * @param DOMDocument          $doc   The document.
+	 * @param array<string, mixed> $table The stored table.
+	 *
+	 * @return DOMElement The root.
+	 */
+	private function definitions(DOMDocument $doc, array $table): DOMElement {
+		$key  = DmnTableWriter::identifier(value: (string)($table['key'] ?? 'decision'));
 		$root = $doc->createElementNS(self::NS_DMN, 'definitions');
 		$root->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:' . self::EXTENSION_PREFIX, self::NS_EXTENSION);
 		$root->setAttribute('id', 'definitions-' . $key);
-		$root->setAttribute('name', $name);
+		$root->setAttribute('name', (string)($table['name'] ?? $key));
 		$root->setAttribute('namespace', self::NS_EXTENSION . '/' . $key);
 		$doc->appendChild($root);
 
+		return $root;
+
+	}//end definitions()
+
+	/**
+	 * The `decision` element, with its description when the table has one.
+	 *
+	 * @param DOMElement           $root  The `definitions` root.
+	 * @param array<string, mixed> $table The stored table.
+	 *
+	 * @return DOMElement The decision.
+	 */
+	private function decision(DOMElement $root, array $table): DOMElement {
+		$key      = DmnTableWriter::identifier(value: (string)($table['key'] ?? 'decision'));
 		$decision = DmnTableWriter::element(parent: $root, name: 'decision');
 		$decision->setAttribute('id', $key);
-		$decision->setAttribute('name', $name);
+		$decision->setAttribute('name', (string)($table['name'] ?? $key));
 
 		$description = (string)($table['description'] ?? '');
 		if ($description !== '') {
 			DmnTableWriter::element(parent: $decision, name: 'description')->textContent = $description;
 		}
 
+		return $decision;
+
+	}//end decision()
+
+	/**
+	 * The table's own JSON in the decision's `extensionElements`, for an exact round trip.
+	 *
+	 * @param DOMElement           $decision The decision.
+	 * @param array<string, mixed> $table    The stored table.
+	 *
+	 * @return void
+	 *
+	 * @throws JsonException When the table cannot be encoded.
+	 */
+	private function appendRoundTripCopy(DOMElement $decision, array $table): void {
+		$doc       = ($decision->ownerDocument ?? new DOMDocument());
 		$extension = DmnTableWriter::element(parent: $decision, name: 'extensionElements');
 		$copy      = $doc->createElementNS(self::NS_EXTENSION, self::EXTENSION_PREFIX . ':table');
 		$copy->appendChild($doc->createTextNode(json_encode($table, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)));
 		$extension->appendChild($copy);
 
+	}//end appendRoundTripCopy()
+
+	/**
+	 * The `decisionTable` with its inputs, outputs and rules.
+	 *
+	 * @param DOMElement           $decision The decision.
+	 * @param array<string, mixed> $table    The stored table.
+	 *
+	 * @return void
+	 *
+	 * @throws JsonException When an output value cannot be written as a literal.
+	 */
+	private function appendDecisionTable(DOMElement $decision, array $table): void {
+		$key           = DmnTableWriter::identifier(value: (string)($table['key'] ?? 'decision'));
 		$decisionTable = DmnTableWriter::element(parent: $decision, name: 'decisionTable');
 		$decisionTable->setAttribute('id', $key . '-table');
 		$decisionTable->setAttribute('hitPolicy', strtoupper((string)($table['hitPolicy'] ?? 'UNIQUE')));
 
-		$writer = new DmnTableWriter(table: $decisionTable, key: $key);
-		foreach (array_values((array)($table['inputs'] ?? [])) as $position => $input) {
+		$this->writeEntries(writer: new DmnTableWriter(table: $decisionTable, key: $key), table: $table);
+
+	}//end appendDecisionTable()
+
+	/**
+	 * The table's input and output columns and its rules, in that order.
+	 *
+	 * @param DmnTableWriter       $writer The writer of the `decisionTable`.
+	 * @param array<string, mixed> $table  The stored table.
+	 *
+	 * @return void
+	 *
+	 * @throws JsonException When an output value cannot be written as a literal.
+	 */
+	private function writeEntries(DmnTableWriter $writer, array $table): void {
+		foreach (self::listOf(value: $table['inputs'] ?? []) as $position => $input) {
 			$writer->input(position: $position, input: (array)$input);
 		}
 
-		foreach (array_values((array)($table['outputs'] ?? [])) as $position => $output) {
+		foreach (self::listOf(value: $table['outputs'] ?? []) as $position => $output) {
 			$writer->output(position: $position, output: (array)$output);
 		}
 
-		foreach (array_values((array)($table['rules'] ?? [])) as $position => $rule) {
+		foreach (self::listOf(value: $table['rules'] ?? []) as $position => $rule) {
 			$writer->rule(position: $position, rule: (array)$rule);
 		}
 
-		return (string)$doc->saveXML();
+	}//end writeEntries()
 
-	}//end export()
+	/**
+	 * A stored column or rule list, renumbered from zero.
+	 *
+	 * @param mixed $value The stored list.
+	 *
+	 * @return array<int, mixed> The entries.
+	 */
+	private static function listOf(mixed $value): array {
+		return array_values((array)$value);
+
+	}//end listOf()
 
 	/**
 	 * A value as a FEEL literal: a string quoted, a number bare, true/false/null as words.
@@ -131,27 +215,16 @@ final class DmnExport {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
 	 */
 	public static function literal(mixed $value): string {
-		if ($value === null) {
-			return 'null';
-		}
-
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
+		if (is_string($value) === true) {
+			return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $value) . '"';
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {
 			return (string)$value;
 		}
 
-		if (is_string($value) === true) {
-			return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $value) . '"';
-		}
-
-		// A list or object has no plain FEEL literal here; the round-trip copy keeps it exact.
+		// JSON spells null, true and false exactly as FEEL does. A list or object has no
+		// plain FEEL literal here; the round-trip copy keeps it exact.
 		return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 	}//end literal()

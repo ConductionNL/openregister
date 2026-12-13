@@ -1372,15 +1372,21 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/DangerousFileExtensions[.]php$'
         - type: directory
+          value: 'lib/Service/File/DocumentColumnRewriter[.]php$'
+        - type: directory
           value: 'lib/Service/File/DocumentCopyInto[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentCopyRun[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentMoveLedger[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentMoveOutcome[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentMoveTarget[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentReferenceMap[.]php$'
+        - type: directory
+          value: 'lib/Service/File/DocumentShareCarrier[.]php$'
         - type: directory
           value: 'lib/Service/File/DocumentStore[.]php$'
         - type: directory
@@ -1430,9 +1436,15 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/RegisterFilesSharePolicy[.]php$'
         - type: directory
+          value: 'lib/Service/File/TiffBytes[.]php$'
+        - type: directory
           value: 'lib/Service/File/TiffCodec[.]php$'
         - type: directory
           value: 'lib/Service/File/TiffLzwDecoder[.]php$'
+        - type: directory
+          value: 'lib/Service/File/TiffPageRows[.]php$'
+        - type: directory
+          value: 'lib/Service/File/TiffPageShape[.]php$'
         - type: directory
           value: 'lib/Service/Form/FormPayloadFindings[.]php$'
         - type: directory
@@ -1650,11 +1662,19 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeletionAttribution[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeletionChecks[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionDelegates[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeletionIntegrity[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionRecording[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRequest[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/DeletionStore[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeletionTarget[.]php$'
         - type: directory
@@ -1957,6 +1977,8 @@ deptrac:
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnDraftSearch[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
           value: 'lib/Service/Object/PageRender[.]php$'
         - type: directory
@@ -2536,6 +2558,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/DbalObjectSourceProvider[.]php$'
         - type: directory
+          value: 'lib/Service/ObjectSource/DbalReadGuards[.]php$'
+        - type: directory
           value: 'lib/Service/ObjectSource/DbalStatement[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/DbalTarget[.]php$'
@@ -3026,6 +3050,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/PartyRelationshipGrantResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/PartyRelationshipSources[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlotResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlots[.]php$'
@@ -3097,6 +3123,8 @@ deptrac:
           value: 'lib/Service/Rbac/ReadRuleTenancy[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
@@ -3616,7 +3644,13 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/FlowWebhookCallReaders[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FlowWebhookControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FlowWebhookDeliveryStores[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookRunning[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FlowWebhookTargets[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FormsControllerServices[.]php$'
         - type: directory
@@ -5965,6 +5999,10 @@ deptrac:
           value: 'lib/Db/SchemaMapper/McpDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/Source/[^/]*$'
+        - type: directory
+          value: 'lib/Db/Support/ConsumerRowsByName[.]php$'
+        - type: directory
+          value: 'lib/Db/Support/OpenedSecretMemo[.]php$'
         - type: directory
           value: 'lib/Db/Support/SealedSecret[.]php$'
         - type: directory
