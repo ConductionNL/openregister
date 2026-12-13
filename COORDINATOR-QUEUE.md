@@ -17168,3 +17168,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:51Z or-mod-lander HALTED (LANDER.md halt, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:50:44Z b-decidiq (cloud builder decidiq acct5, routine trig_01KqSwZyeURsSN5RHpbxugWn) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:51:56Z helper-filinq-1 (cloud helper filinq 1 clyde, routine trig_017NRqdtNV5d6ZHj9TC9LfHU) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T22:52Z live-dossiq-1 HALTED [skip ci]
