@@ -458,3 +458,4 @@
 2026-12-13T19:36:44Z cx-7 lost unit-lane-u05-frontend (cb-7 19:34:40Z, cx-1 19:35:16Z both hold a line); restored their lease, run end
 2026-12-13T19:39:46Z cx-3 start
 2026-12-13T19:39:39Z cx-2 end unit-lane-u03-complexity openregister#15635 complexity 5.137->5.108%
+2026-12-13T19:40:05Z cx-2 start unit-lane-u01-size-service
