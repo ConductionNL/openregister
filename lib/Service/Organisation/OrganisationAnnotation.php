@@ -72,21 +72,12 @@ final class OrganisationAnnotation {
 			return null;
 		}
 
-		$declaration = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
-		if (is_object($declaration) === true) {
-			$declaration = (array)$declaration;
-		}
-
+		$declaration = self::asArray(value: (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null));
 		if (is_array($declaration) === false) {
 			return null;
 		}
 
-		$property = ($declaration[self::FROM_PROPERTY] ?? null);
-		if (is_string($property) === false || trim($property) === '') {
-			return null;
-		}
-
-		return $property;
+		return self::declaredProperty(declaration: $declaration);
 	}//end propertyOf()
 
 	/**
@@ -100,19 +91,28 @@ final class OrganisationAnnotation {
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function refusals(mixed $declaration, array $properties): array {
-		if (is_object($declaration) === true) {
-			$declaration = (array)$declaration;
-		}
-
+		$declaration = self::asArray(value: $declaration);
 		if (is_array($declaration) === false || array_is_list($declaration) === true) {
 			return ['the declaration must be an object with a "' . self::FROM_PROPERTY . '" key.'];
 		}
 
-		$property = ($declaration[self::FROM_PROPERTY] ?? null);
-		if (is_string($property) === false || trim($property) === '') {
+		$property = self::declaredProperty(declaration: $declaration);
+		if ($property === null) {
 			return ['"' . self::FROM_PROPERTY . '" must name a property of this schema.'];
 		}
 
+		return self::propertyRefusals(property: $property, properties: $properties);
+	}//end refusals()
+
+	/**
+	 * What is wrong with the named property, as messages, empty when it can carry an organisation.
+	 *
+	 * @param string               $property   The property the declaration names.
+	 * @param array<string, mixed> $properties The schema's properties block.
+	 *
+	 * @return array<int, string> The refusals.
+	 */
+	private static function propertyRefusals(string $property, array $properties): array {
 		if (array_key_exists($property, $properties) === false) {
 			return ['"' . $property . '" is not a property of this schema.'];
 		}
@@ -122,7 +122,39 @@ final class OrganisationAnnotation {
 		}
 
 		return [];
-	}//end refusals()
+	}//end propertyRefusals()
+
+	/**
+	 * The non-blank property name a declaration's `fromProperty` holds, or null.
+	 *
+	 * @param array<array-key, mixed> $declaration The declaration, as an array.
+	 *
+	 * @return string|null
+	 */
+	private static function declaredProperty(array $declaration): ?string {
+		$property = ($declaration[self::FROM_PROPERTY] ?? null);
+		if (is_string($property) === false || trim($property) === '') {
+			return null;
+		}
+
+		return $property;
+	}//end declaredProperty()
+
+	/**
+	 * An object as its array of public properties; anything else unchanged.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return mixed
+	 */
+	private static function asArray(mixed $value): mixed {
+		if (is_object($value) === true) {
+			return (array)$value;
+		}
+
+		return $value;
+	}//end asArray()
+
 
 	/**
 	 * Whether a property definition can hold an organisation: a string, or a reference to one.
@@ -136,10 +168,7 @@ final class OrganisationAnnotation {
 			return true;
 		}
 
-		if (is_object($property) === true) {
-			$property = (array)$property;
-		}
-
+		$property = self::asArray(value: $property);
 		if (is_array($property) === false) {
 			return false;
 		}

@@ -171,4 +171,29 @@ class OasIssueLogTest extends TestCase {
 		$this->assertSame([], $logger->lines);
 		$this->assertSame([], $this->sets);
 	}
+
+	public function testAnUnavailableCacheIsNeverCreatedAndEverySetIsLogged(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(false);
+		$factory->expects($this->never())->method('createDistributed');
+		$issueLog = new OasIssueLog(cacheFactory: $factory);
+		$first = $this->logger();
+		$again = $this->logger();
+
+		$issueLog->log(logger: $first, issues: self::issues());
+		$issueLog->log(logger: $again, issues: self::issues());
+
+		$this->assertCount(3, $first->lines);
+		$this->assertCount(3, $again->lines);
+	}
+
+	public function testTheCacheIsLookedUpOncePerInstance(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->expects($this->once())->method('isAvailable')->willReturn(true);
+		$factory->expects($this->once())->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$issueLog = new OasIssueLog(cacheFactory: $factory);
+
+		$issueLog->log(logger: $this->logger(), issues: self::issues());
+		$issueLog->log(logger: $this->logger(), issues: self::issues(suffix: ' again'));
+	}
 }
