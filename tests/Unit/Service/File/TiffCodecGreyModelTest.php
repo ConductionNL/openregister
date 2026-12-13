@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\File\TiffCodec;
+use OCA\OpenRegister\Service\File\TiffPageShape;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -37,7 +38,7 @@ final class TiffCodecGreyModelTest extends TestCase {
 							&& ($samples === 1 || ($samples === 2 && $bits === 8 && $alpha === true));
 						$this->assertSame(
 							$expected,
-							$method->invoke(null, sprintf('%d/%d/%d', $photometric, $samples, $bits), $alpha),
+							$method->invoke(null, self::shape($photometric, $samples, $bits), $alpha),
 							sprintf('%d/%d/%d alpha=%s', $photometric, $samples, $bits, var_export($alpha, true))
 						);
 					}
@@ -45,4 +46,10 @@ final class TiffCodecGreyModelTest extends TestCase {
 			}
 		}
 	}//end testEveryLayoutReadsAsGreyExactlyWhenTheRuleSaysSo()
+
+	private static function shape(int $photometric, int $samples, int $bits): TiffPageShape {
+		return new TiffPageShape(
+			[TiffCodec::TAG_PHOTOMETRIC => [$photometric], TiffCodec::TAG_SAMPLES => [$samples], TiffCodec::TAG_BITS => [$bits]]
+		);
+	}//end shape()
 }//end class

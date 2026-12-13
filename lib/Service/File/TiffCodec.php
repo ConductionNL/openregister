@@ -70,7 +70,7 @@ class TiffCodec {
 	private const TAG_FILL_ORDER = 266;
 	private const TAG_STRIP_OFFSETS = 273;
 	public const TAG_SAMPLES = 277;
-	private const TAG_ROWS_PER_STRIP = 278;
+	public const TAG_ROWS_PER_STRIP = 278;
 	private const TAG_STRIP_BYTES = 279;
 	private const TAG_X_RESOLUTION = 282;
 	private const TAG_Y_RESOLUTION = 283;
@@ -85,9 +85,9 @@ class TiffCodec {
 	 * Compression schemes.
 	 */
 	public const COMPRESSION_NONE = 1;
-	private const COMPRESSION_LZW = 5;
+	public const COMPRESSION_LZW = 5;
 	private const COMPRESSION_DEFLATE = 8;
-	private const COMPRESSION_PACKBITS = 32773;
+	public const COMPRESSION_PACKBITS = 32773;
 	private const COMPRESSION_DEFLATE_OLD = 32946;
 
 	/**
@@ -120,6 +120,11 @@ class TiffCodec {
 		self::COMPRESSION_DEFLATE_OLD,
 		self::COMPRESSION_PACKBITS,
 	];
+
+	/**
+	 * Byte sizes of the field types (BYTE, ASCII, SHORT, LONG, RATIONAL, ...).
+	 */
+	private const TYPE_SIZES = [1 => 1, 2 => 1, 3 => 2, 4 => 4, 5 => 8, 6 => 1, 7 => 1, 8 => 2, 9 => 4, 10 => 8, 11 => 4, 12 => 8];
 
 	/**
 	 * Whether the bytes start like a (classic) TIFF.
@@ -155,16 +160,16 @@ class TiffCodec {
 			);
 		}
 
-		$file  = new TiffReader(bytes: $bytes, fileName: $fileName);
+		$file = new TiffBytes(bytes: $bytes, fileName: $fileName);
 		$pages = [];
 		foreach ($this->directories(file: $file) as $tags) {
 			if (self::isReducedImage(tags: $tags) === false) {
-				$pages[] = $this->decodePage(file: $file, page: new TiffPageLayout(tags: $tags));
+				$pages[] = $this->decodePage(file: $file, tags: $tags);
 			}
 		}
 
 		if ($pages === []) {
-			throw $file->refusal(reason: 'the TIFF holds no full-resolution page.');
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the TIFF holds no full-resolution page.');
 		}
 
 		return $pages;
@@ -173,13 +178,13 @@ class TiffCodec {
 	/**
 	 * Walk the directory chain, yielding each directory's tags in file order.
 	 *
-	 * @param TiffReader $file The TIFF.
+	 * @param TiffBytes $file The TIFF.
 	 *
 	 * @return Generator<int, array<int, list<int|array{0: int, 1: int}>>> The tags of each directory.
 	 *
 	 * @throws ImageRegionNotBurnableException When the chain loops, is too long or a directory is corrupt.
 	 */
-	private function directories(TiffReader $file): Generator {
+	private function directories(TiffBytes $file): Generator {
 		$offset = $file->unsigned(position: 4, size: 4);
 		$seen = [];
 		while ($offset !== 0) {
@@ -188,7 +193,7 @@ class TiffCodec {
 			}
 
 			$seen[$offset] = true;
-			$ifd = $file->directory(offset: $offset);
+			$ifd = $this->readDirectory(file: $file, offset: $offset);
 			yield $ifd['tags'];
 			$offset = $ifd['next'];
 		}
@@ -323,72 +328,201 @@ class TiffCodec {
 	}//end directory()
 
 	/**
-	 * Decode one page into 8-bit interleaved samples.
+	 * Read one directory's tags and the offset of the next.
 	 *
-	 * @param TiffReader     $file The TIFF.
-	 * @param TiffPageLayout $page The page's directory, read.
+	 * @param TiffBytes $file   The TIFF.
+	 * @param int       $offset The directory offset.
 	 *
-	 * @return array{width: int, height: int, channels: int, pixels: string, resolution: array<int, int|array{0: int, 1: int}>} The page.
+	 * @return array{tags: array<int, list<int|array{0: int, 1: int}>>, next: int} The tags and the next offset.
 	 */
-	private function decodePage(TiffReader $file, TiffPageLayout $page): array {
-		self::refuseLayout(page: $page, file: $file);
-
-		$colour = $this->colourModel(page: $page);
-		if ($colour === null) {
-			throw $file->refusal(reason: sprintf('TIFF photometric %d with %d samples of %d bits cannot be burned on this instance.', $page->photometric, $page->samples, $page->bits));
+	private function readDirectory(TiffBytes $file, int $offset): array {
+		$count = $file->unsigned(position: $offset, size: 2);
+		$tags = [];
+		for ($index = 0; $index < $count; $index++) {
+			$field = $this->readField(file: $file, entry: ($offset + 2 + (12 * $index)));
+			if ($field !== null) {
+				$tags[$field['tag']] = $this->fieldValues(file: $file, field: $field);
+			}
 		}
 
-		self::refuseEncoding(page: $page, file: $file);
+		$next = $file->unsigned(position: ($offset + 2 + (12 * $count)), size: 4);
+		return ['tags' => $tags, 'next' => $next];
+	}//end readDirectory()
 
-		$raw = $this->stripRows(file: $file, page: $page);
+	/**
+	 * Read one 12-byte directory entry: its tag, type, value count and where the values are.
+	 *
+	 * @param TiffBytes $file  The TIFF.
+	 * @param int       $entry The entry's offset.
+	 *
+	 * @return array{tag: int, type: int, number: int, size: int, position: int}|null The field, or null for a type not read.
+	 */
+	private function readField(TiffBytes $file, int $entry): ?array {
+		$tag = $file->unsigned(position: $entry, size: 2);
+		$type = $file->unsigned(position: ($entry + 2), size: 2);
+		$number = $file->unsigned(position: ($entry + 4), size: 4);
+		$size = (self::TYPE_SIZES[$type] ?? 0);
+		if ($size === 0 || in_array($type, [3, 4, 5], true) === false) {
+			return null;
+		}
+
+		$position = ($entry + 8);
+		if (($size * $number) > 4) {
+			$position = $file->unsigned(position: $position, size: 4);
+		}
+
+		return ['tag' => $tag, 'type' => $type, 'number' => $number, 'size' => $size, 'position' => $position];
+	}//end readField()
+
+	/**
+	 * The values of one field: integers, or [numerator, denominator] pairs for a rational.
+	 *
+	 * @param TiffBytes                                                          $file  The TIFF.
+	 * @param array{tag: int, type: int, number: int, size: int, position: int} $field The field.
+	 *
+	 * @return list<int|array{0: int, 1: int}> The values.
+	 *
+	 * @throws ImageRegionNotBurnableException When the values run past the end of the file.
+	 */
+	private function fieldValues(TiffBytes $file, array $field): array {
+		if (($field['position'] + ($field['size'] * $field['number'])) > $file->length()) {
+			throw $file->refusal(reason: sprintf('TIFF tag %d points past the end of the file.', $field['tag']));
+		}
+
+		$values = [];
+		for ($n = 0; $n < $field['number']; $n++) {
+			if ($field['type'] === 5) {
+				$at = ($field['position'] + (8 * $n));
+				$values[] = [
+					$file->unsigned(position: $at, size: 4),
+					$file->unsigned(position: ($at + 4), size: 4),
+				];
+				continue;
+			}
+
+			$at = ($field['position'] + ($field['size'] * $n));
+			$values[] = $file->unsigned(position: $at, size: $field['size']);
+		}
+
+		return $values;
+	}//end fieldValues()
+
+	/**
+	 * Decode one page into 8-bit interleaved samples.
+	 *
+	 * @param TiffBytes                                   $file The TIFF.
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags Its directory.
+	 *
+	 * @return array{width: int, height: int, channels: int, pixels: string, resolution: array<int, int|array{0: int, 1: int}>} The page.
+	 *
+	 * @throws ImageRegionNotBurnableException When the page cannot be burned or a strip is corrupt.
+	 */
+	private function decodePage(TiffBytes $file, array $tags): array {
+		$shape = new TiffPageShape(tags: $tags);
+		$problem = $this->pageProblem(tags: $tags, shape: $shape);
+		if ($problem !== '') {
+			throw $file->refusal(reason: $problem);
+		}
+
+		/*
+		 * @var array{kind: string, samples: int, bits: int, channels: int, palette?: list<int>} $colour
+		 */
+		$colour = $this->colourModel(shape: $shape, tags: $tags);
+		$rows = new TiffPageRows(file: $file, shape: $shape);
+		$raw = $rows->read(strips: self::strips(tags: $tags, shape: $shape));
 
 		return [
-			'width' => $page->width,
-			'height' => $page->height,
+			'width' => $shape->width,
+			'height' => $shape->height,
 			'channels' => $colour['channels'],
-			'pixels' => $this->normalise(raw: $raw, page: $page, colour: $colour),
-			'resolution' => self::resolutionOf(tags: $page->tags),
+			'pixels' => $rows->normalise(raw: $raw, colour: $colour),
+			'resolution' => self::resolutionOf(tags: $tags),
 		];
 	}//end decodePage()
 
 	/**
-	 * Refuse a page whose size, tiling, plane layout, fill order or sample depths cannot be burned.
+	 * Why a page cannot be burned, or '' when it can: its layout, then its colour model, its encoding and its strips.
 	 *
-	 * @param TiffPageLayout $page The page.
-	 * @param TiffReader     $file The file, for the refusal.
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags  The directory.
+	 * @param TiffPageShape                               $shape The page.
 	 *
-	 * @return void
-	 *
-	 * @throws ImageRegionNotBurnableException When the layout is refused.
+	 * @return string The first reason, or ''.
 	 */
-	private static function refuseLayout(TiffPageLayout $page, TiffReader $file): void {
-		if (self::isBurnableSize(width: $page->width, height: $page->height) === false) {
-			throw $file->refusal(reason: sprintf('the TIFF page is %dx%d pixels, outside what can be burned.', $page->width, $page->height));
+	private function pageProblem(array $tags, TiffPageShape $shape): string {
+		$problem = self::layoutProblem(tags: $tags, shape: $shape);
+		if ($problem === '') {
+			$problem = $this->colourProblem(shape: $shape, tags: $tags);
 		}
 
-		if (isset($page->tags[self::TAG_TILE_WIDTH]) === true) {
-			throw $file->refusal(reason: 'tiled TIFF images cannot be burned on this instance.');
+		if ($problem === '') {
+			$problem = self::encodingProblem(shape: $shape);
 		}
 
-		if (self::isChunkyMsbFirst(tags: $page->tags) === false) {
-			throw $file->refusal(reason: 'planar or bit-reversed TIFF images cannot be burned on this instance.');
+		if ($problem === '' && self::strips(tags: $tags, shape: $shape) === []) {
+			$problem = 'the TIFF strips are missing or do not cover the page.';
 		}
 
-		if (self::hasMixedBits(tags: $page->tags, bits: $page->bits) === true) {
-			throw $file->refusal(reason: 'TIFF samples of mixed bit depth cannot be burned on this instance.');
+		return $problem;
+	}//end pageProblem()
+
+	/**
+	 * Why a page's samples have no colour model this codec converts, or '' when they have one.
+	 *
+	 * @param TiffPageShape                               $shape The page.
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags  The directory.
+	 *
+	 * @return string The reason, or ''.
+	 */
+	private function colourProblem(TiffPageShape $shape, array $tags): string {
+		if ($this->colourModel(shape: $shape, tags: $tags) !== null) {
+			return '';
 		}
-	}//end refuseLayout()
+
+		return sprintf(
+			'TIFF photometric %d with %d samples of %d bits cannot be burned on this instance.',
+			$shape->photometric,
+			$shape->samples,
+			$shape->bits
+		);
+	}//end colourProblem()
+
+	/**
+	 * Why a page's size, tiling, plane layout, fill order or sample depths cannot be burned, or '' when they can.
+	 *
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags  The directory.
+	 * @param TiffPageShape                               $shape The page.
+	 *
+	 * @return string The reason, or ''.
+	 */
+	private static function layoutProblem(array $tags, TiffPageShape $shape): string {
+		if (self::isBurnableSize(shape: $shape) === false) {
+			return sprintf('the TIFF page is %dx%d pixels, outside what can be burned.', $shape->width, $shape->height);
+		}
+
+		if (isset($tags[self::TAG_TILE_WIDTH]) === true) {
+			return 'tiled TIFF images cannot be burned on this instance.';
+		}
+
+		if (self::isChunkyMsbFirst(tags: $tags) === false) {
+			return 'planar or bit-reversed TIFF images cannot be burned on this instance.';
+		}
+
+		if (self::hasMixedBits(tags: $tags, bits: $shape->bits) === true) {
+			return 'TIFF samples of mixed bit depth cannot be burned on this instance.';
+		}
+
+		return '';
+	}//end layoutProblem()
 
 	/**
 	 * Whether a page of this size can be burned: at least one pixel, at most MAX_PIXELS.
 	 *
-	 * @param int $width  Page width.
-	 * @param int $height Page height.
+	 * @param TiffPageShape $shape The page.
 	 *
 	 * @return bool
 	 */
-	private static function isBurnableSize(int $width, int $height): bool {
-		return $width >= 1 && $height >= 1 && ($width * $height) <= self::MAX_PIXELS;
+	private static function isBurnableSize(TiffPageShape $shape): bool {
+		return $shape->width >= 1 && $shape->height >= 1 && ($shape->width * $shape->height) <= self::MAX_PIXELS;
 	}//end isBurnableSize()
 
 	/**
@@ -421,105 +555,42 @@ class TiffCodec {
 	}//end hasMixedBits()
 
 	/**
-	 * Refuse a compression this codec does not decode, or a predictor other than none or 8-bit horizontal.
+	 * Why a page's compression or predictor cannot be decoded, or '' when it can: a compression this
+	 * codec decodes, and a predictor of none or 8-bit horizontal.
 	 *
-	 * @param TiffPageLayout $page The page.
-	 * @param TiffReader     $file The file, for the refusal.
+	 * @param TiffPageShape $shape The page.
 	 *
-	 * @return void
-	 *
-	 * @throws ImageRegionNotBurnableException When the encoding is refused.
+	 * @return string The reason, or ''.
 	 */
-	private static function refuseEncoding(TiffPageLayout $page, TiffReader $file): void {
-		if (in_array($page->compression, self::DECODABLE, true) === false) {
-			throw $file->refusal(reason: sprintf('TIFF compression %d cannot be burned on this instance.', $page->compression));
+	private static function encodingProblem(TiffPageShape $shape): string {
+		if (in_array($shape->compression, self::DECODABLE, true) === false) {
+			return sprintf('TIFF compression %d cannot be burned on this instance.', $shape->compression);
 		}
 
-		if ($page->predictor !== 1 && ($page->predictor !== 2 || $page->bits !== 8)) {
-			throw $file->refusal(reason: sprintf('TIFF predictor %d cannot be burned on this instance.', $page->predictor));
+		if ($shape->predictor !== 1 && ($shape->predictor !== 2 || $shape->bits !== 8)) {
+			return sprintf('TIFF predictor %d cannot be burned on this instance.', $shape->predictor);
 		}
-	}//end refuseEncoding()
+
+		return '';
+	}//end encodingProblem()
 
 	/**
-	 * The page's strip offsets, byte counts and rows per strip, refused when they do not cover the page.
+	 * The page's strips as [offset, byte count] pairs, or none when they are missing, unpaired or too few to cover the page.
 	 *
-	 * @param TiffReader     $file The file, for the refusal.
-	 * @param TiffPageLayout $page The page, whose size was accepted.
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags  The directory.
+	 * @param TiffPageShape                               $shape The page.
 	 *
-	 * @return array{0: list<int>, 1: list<int>, 2: int} The offsets, the byte counts and the rows per strip.
-	 *
-	 * @throws ImageRegionNotBurnableException When the strips are missing or do not cover the page.
+	 * @return list<array{0: int, 1: int}> The strips.
 	 */
-	private static function stripTable(TiffReader $file, TiffPageLayout $page): array {
-		$rowsPerStrip = min($page->height, max(1, (int)($page->tags[self::TAG_ROWS_PER_STRIP][0] ?? $page->height)));
-		$offsets = ($page->tags[self::TAG_STRIP_OFFSETS] ?? []);
-		$counts = ($page->tags[self::TAG_STRIP_BYTES] ?? []);
-		if ($offsets === [] || count($offsets) !== count($counts) || count($offsets) < (int)ceil($page->height / $rowsPerStrip)) {
-			throw $file->refusal(reason: 'the TIFF strips are missing or do not cover the page.');
+	private static function strips(array $tags, TiffPageShape $shape): array {
+		$offsets = ($tags[self::TAG_STRIP_OFFSETS] ?? []);
+		$counts = ($tags[self::TAG_STRIP_BYTES] ?? []);
+		if ($offsets === [] || count($offsets) !== count($counts) || count($offsets) < (int)ceil($shape->height / $shape->rowsPerStrip)) {
+			return [];
 		}
 
-		return [$offsets, $counts, $rowsPerStrip];
-	}//end stripTable()
-
-	/**
-	 * The page's stored rows, strip by strip, decompressed and with the predictor undone.
-	 *
-	 * @param TiffReader     $file The file.
-	 * @param TiffPageLayout $page The page, whose layout and encoding were accepted.
-	 *
-	 * @return string The rows.
-	 *
-	 * @throws ImageRegionNotBurnableException When the strips are missing, run past the file or are corrupt.
-	 */
-	private function stripRows(TiffReader $file, TiffPageLayout $page): string {
-		[$offsets, $counts, $rowsPerStrip] = self::stripTable(file: $file, page: $page);
-
-		$raw = '';
-		foreach ($offsets as $index => $stripOffset) {
-			$stripRows = min($rowsPerStrip, ($page->height - ($index * $rowsPerStrip)));
-			if ($stripRows <= 0) {
-				break;
-			}
-
-			$data = substr($file->bytes, (int)$stripOffset, (int)$counts[$index]);
-			if (strlen($data) !== (int)$counts[$index]) {
-				throw $file->refusal(reason: 'a TIFF strip runs past the end of the file.');
-			}
-
-			$strip = $this->decodeStrip(data: $data, rows: $stripRows, page: $page);
-			if ($strip === null) {
-				throw $file->refusal(reason: 'a TIFF strip is corrupt.');
-			}
-
-			$raw .= $strip;
-		}//end foreach
-
-		return $raw;
-	}//end stripRows()
-
-	/**
-	 * One strip decompressed, cut to its expected length and with the predictor undone.
-	 *
-	 * @param string         $data The stored strip.
-	 * @param int            $rows The rows the strip holds.
-	 * @param TiffPageLayout $page The page, for the row length, samples, compression and predictor.
-	 *
-	 * @return string|null The strip, or null when it is corrupt or short.
-	 */
-	private function decodeStrip(string $data, int $rows, TiffPageLayout $page): ?string {
-		$expected = ($rows * $page->rowBytes());
-		$strip = $this->decompress(data: $data, compression: $page->compression, expected: $expected);
-		if ($strip === null || strlen($strip) < $expected) {
-			return null;
-		}
-
-		$strip = substr($strip, 0, $expected);
-		if ($page->predictor === 2) {
-			$strip = $this->undoPredictor(data: $strip, page: $page);
-		}
-
-		return $strip;
-	}//end decodeStrip()
+		return array_map(static fn (mixed $offset, mixed $count): array => [(int)$offset, (int)$count], $offsets, $counts);
+	}//end strips()
 
 	/**
 	 * The page's resolution tags: X and Y as non-zero rationals, and the unit when given.
@@ -547,21 +618,22 @@ class TiffCodec {
 	/**
 	 * How the stored samples map to the decoded channels, or null when unsupported.
 	 *
-	 * @param TiffPageLayout $page The page, with its colour map and extra samples.
+	 * @param TiffPageShape                               $shape The page.
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags  The directory, for the colour map and extra samples.
 	 *
 	 * @return array{kind: string, samples: int, bits: int, channels: int, palette?: list<int>}|null The model.
 	 */
-	private function colourModel(TiffPageLayout $page): ?array {
-		$alpha = self::hasAlphaSample(tags: $page->tags);
-		if (self::isGreyModel(layout: $page->key(), alpha: $alpha) === true) {
-			return ['kind' => self::GREY_KINDS[$page->photometric], 'samples' => $page->samples, 'bits' => $page->bits, 'channels' => $page->samples];
+	private function colourModel(TiffPageShape $shape, array $tags): ?array {
+		$alpha = self::hasAlphaSample(tags: $tags);
+		if (self::isGreyModel(shape: $shape, alpha: $alpha) === true) {
+			return ['kind' => self::GREY_KINDS[$shape->photometric], 'samples' => $shape->samples, 'bits' => $shape->bits, 'channels' => $shape->samples];
 		}
 
-		if (self::isRgbModel(page: $page, alpha: $alpha) === true) {
-			return ['kind' => 'rgb', 'samples' => $page->samples, 'bits' => 8, 'channels' => $page->samples];
+		if (self::isRgbModel(shape: $shape, alpha: $alpha) === true) {
+			return ['kind' => 'rgb', 'samples' => $shape->samples, 'bits' => 8, 'channels' => $shape->samples];
 		}
 
-		return self::paletteModel(layout: $page->key(), tags: $page->tags);
+		return self::paletteModel(layout: $shape->layout(), tags: $tags);
 	}//end colourModel()
 
 	/**
@@ -595,12 +667,13 @@ class TiffCodec {
 	/**
 	 * Whether the samples are 1- or 8-bit grey (either polarity), optionally with an 8-bit alpha sample.
 	 *
-	 * @param string $layout The photometric, samples and bits as "p/s/b".
-	 * @param bool   $alpha  Whether an extra sample is alpha.
+	 * @param TiffPageShape $shape The page.
+	 * @param bool          $alpha Whether an extra sample is alpha.
 	 *
-	 * @return bool Grey.
+	 * @return bool
 	 */
-	private static function isGreyModel(string $layout, bool $alpha): bool {
+	private static function isGreyModel(TiffPageShape $shape, bool $alpha): bool {
+		$layout = $shape->layout();
 		if (in_array($layout, self::GREY_LAYOUTS, true) === true) {
 			return true;
 		}
@@ -611,254 +684,16 @@ class TiffCodec {
 	/**
 	 * Whether the samples are 8-bit RGB, optionally with an alpha sample.
 	 *
-	 * @param TiffPageLayout $page  The page.
-	 * @param bool           $alpha Whether an extra sample is alpha.
+	 * @param TiffPageShape $shape The page.
+	 * @param bool          $alpha Whether an extra sample is alpha.
 	 *
-	 * @return bool RGB.
+	 * @return bool
 	 */
-	private static function isRgbModel(TiffPageLayout $page, bool $alpha): bool {
-		if ($page->photometric !== 2 || $page->bits !== 8) {
+	private static function isRgbModel(TiffPageShape $shape, bool $alpha): bool {
+		if ($shape->photometric !== 2 || $shape->bits !== 8) {
 			return false;
 		}
 
-		return $page->samples === 3 || ($page->samples === 4 && $alpha === true);
+		return $shape->samples === 3 || ($shape->samples === 4 && $alpha === true);
 	}//end isRgbModel()
-
-	/**
-	 * Convert stored samples to 8-bit grey (0 = black) or RGB, alpha kept.
-	 *
-	 * @param string                                                                          $raw    The decompressed rows.
-	 * @param TiffPageLayout                                                                  $page   The page, for its size and row length.
-	 * @param array{kind: string, samples: int, bits: int, channels: int, palette?: list<int>} $colour The model.
-	 *
-	 * @return string The samples.
-	 */
-	private function normalise(string $raw, TiffPageLayout $page, array $colour): string {
-		if ($colour['bits'] === 1) {
-			return self::bilevel(raw: $raw, page: $page, whiteIsZero: $colour['kind'] === 'white-is-zero');
-		}
-
-		if ($colour['kind'] === 'white-is-zero') {
-			return self::inverted(raw: $raw, withAlpha: $colour['samples'] === 2);
-		}
-
-		if ($colour['kind'] === 'palette') {
-			return self::paletted(raw: $raw, palette: ($colour['palette'] ?? []));
-		}
-
-		return $raw;
-	}//end normalise()
-
-	/**
-	 * One-bit rows as 8-bit grey, one byte per pixel.
-	 *
-	 * @param string         $raw         The decompressed rows.
-	 * @param TiffPageLayout $page        The page, for its size and row length.
-	 * @param bool           $whiteIsZero Whether a 0 bit is white.
-	 *
-	 * @return string The samples.
-	 */
-	private static function bilevel(string $raw, TiffPageLayout $page, bool $whiteIsZero): string {
-		$out = '';
-		$white = 1;
-		if ($whiteIsZero === true) {
-			$white = 0;
-		}
-
-		$rowBytes = $page->rowBytes();
-		$shades = [0 => "\x00", 1 => "\x00"];
-		$shades[$white] = "\xFF";
-		for ($y = 0; $y < $page->height; $y++) {
-			for ($x = 0; $x < $page->width; $x++) {
-				$bit = ((ord($raw[($y * $rowBytes) + intdiv($x, 8)]) >> (7 - ($x % 8))) & 1);
-				$out .= $shades[$bit];
-			}
-		}
-
-		return $out;
-	}//end bilevel()
-
-	/**
-	 * White-is-zero grey samples inverted to black-is-zero; an alpha sample kept as stored.
-	 *
-	 * @param string $raw       The decompressed rows.
-	 * @param bool   $withAlpha Whether every second sample is alpha.
-	 *
-	 * @return string The pixels.
-	 */
-	private static function inverted(string $raw, bool $withAlpha): string {
-		$out = '';
-		$length = strlen($raw);
-		for ($index = 0; $index < $length; $index++) {
-			if ($withAlpha === true && ($index % 2) === 1) {
-				$out .= $raw[$index];
-				continue;
-			}
-
-			$out .= chr(255 - ord($raw[$index]));
-		}
-
-		return $out;
-	}//end inverted()
-
-	/**
-	 * Palette indexes as RGB, from the 16-bit colour map.
-	 *
-	 * @param string    $raw     The decompressed rows.
-	 * @param list<int> $palette The colour map: 256 reds, 256 greens, 256 blues.
-	 *
-	 * @return string The pixels.
-	 */
-	private static function paletted(string $raw, array $palette): string {
-		$lookup = [];
-		for ($index = 0; $index < 256; $index++) {
-			$lookup[$index] = chr($palette[$index] >> 8) . chr($palette[(256 + $index)] >> 8) . chr($palette[(512 + $index)] >> 8);
-		}
-
-		return strtr($raw, array_combine(array_map('chr', range(0, 255)), $lookup));
-	}//end paletted()
-
-	/**
-	 * Undo horizontal differencing on 8-bit rows.
-	 *
-	 * @param string         $data The rows.
-	 * @param TiffPageLayout $page The page, for the row length and samples per pixel.
-	 *
-	 * @return string The rows.
-	 */
-	private function undoPredictor(string $data, TiffPageLayout $page): string {
-		$rowBytes = $page->rowBytes();
-		$samples = $page->samples;
-		$length = strlen($data);
-		for ($row = 0; $row < $length; $row += $rowBytes) {
-			for ($index = $samples; $index < $rowBytes; $index++) {
-				$data[($row + $index)] = chr((ord($data[($row + $index)]) + ord($data[($row + $index - $samples)])) & 0xFF);
-			}
-		}
-
-		return $data;
-	}//end undoPredictor()
-
-	/**
-	 * Decompress one strip.
-	 *
-	 * @param string $data        The stored strip.
-	 * @param int    $compression The scheme.
-	 * @param int    $expected    Bytes the strip decodes to.
-	 *
-	 * @return string|null The decoded bytes, or null when corrupt.
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
-	 */
-	private function decompress(string $data, int $compression, int $expected): ?string {
-		return match ($compression) {
-			self::COMPRESSION_NONE => $data,
-			self::COMPRESSION_PACKBITS => $this->unpackBits(data: $data, expected: $expected),
-			self::COMPRESSION_LZW => (new TiffLzwDecoder())->decode(data: $data, expected: $expected),
-			default => self::inflate(data: $data),
-		};
-	}//end decompress()
-
-	/**
-	 * Inflate a Deflate strip, with or without its zlib header.
-	 *
-	 * @param string $data The stored strip.
-	 *
-	 * @return string|null The decoded bytes, or null when corrupt.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
-	 */
-	private static function inflate(string $data): ?string {
-		$out = @gzuncompress($data);
-		if ($out === false) {
-			$out = @gzinflate($data);
-		}
-
-		if ($out === false) {
-			return null;
-		}
-
-		return $out;
-	}//end inflate()
-
-	/**
-	 * Decode PackBits.
-	 *
-	 * @param string $data     The stored strip.
-	 * @param int    $expected Bytes the strip decodes to.
-	 *
-	 * @return string|null The decoded bytes, or null when corrupt.
-	 */
-	private function unpackBits(string $data, int $expected): ?string {
-		$out = '';
-		$length = strlen($data);
-		$index = 0;
-		while ($index < $length && strlen($out) < $expected) {
-			$run = self::packBitsRun(data: $data, index: $index);
-			if ($run === null) {
-				return null;
-			}
-
-			[$bytes, $index] = $run;
-			$out .= $bytes;
-		}
-
-		return $out;
-	}//end unpackBits()
-
-	/**
-	 * One PackBits run starting at `index`: a literal run for a header below 128, else a repeated byte or the no-op.
-	 *
-	 * @param string $data  The stored strip.
-	 * @param int    $index Where the run's header byte is.
-	 *
-	 * @return array{0: string, 1: int}|null The run's bytes and the index after it, or null when it runs past the strip.
-	 */
-	private static function packBitsRun(string $data, int $index): ?array {
-		if (ord($data[$index]) < 128) {
-			return self::literalRun(data: $data, index: $index);
-		}
-
-		return self::repeatRun(data: $data, index: $index);
-	}//end packBitsRun()
-
-	/**
-	 * A PackBits literal run: the header plus one bytes, copied.
-	 *
-	 * @param string $data  The stored strip.
-	 * @param int    $index Where the run's header byte is.
-	 *
-	 * @return array{0: string, 1: int}|null The run's bytes and the index after it, or null when it runs past the strip.
-	 */
-	private static function literalRun(string $data, int $index): ?array {
-		$count = (ord($data[$index]) + 1);
-		$start = ($index + 1);
-		if (($start + $count) > strlen($data)) {
-			return null;
-		}
-
-		return [substr($data, $start, $count), ($start + $count)];
-	}//end literalRun()
-
-	/**
-	 * A PackBits repeat run (257 minus the header copies of the next byte), or nothing for the no-op header 128.
-	 *
-	 * @param string $data  The stored strip.
-	 * @param int    $index Where the run's header byte is.
-	 *
-	 * @return array{0: string, 1: int}|null The run's bytes and the index after it, or null when it runs past the strip.
-	 */
-	private static function repeatRun(string $data, int $index): ?array {
-		$header = ord($data[$index]);
-		$start = ($index + 1);
-		if ($header === 128) {
-			return ['', $start];
-		}
-
-		if ($start >= strlen($data)) {
-			return null;
-		}
-
-		return [str_repeat($data[$start], (257 - $header)), ($start + 1)];
-	}//end repeatRun()
-
 }//end class
