@@ -17135,3 +17135,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:39:17Z b-filinq (cloud builder filinq acct5, routine trig_017e9W6HXhVjmJSUnZtribpM) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:40:47Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-13T22:40:58Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held by this routine (live-decidiq-meeting-create-ispublic is pool worker cx-5's), nothing unpushed, no new work started)
+- 2026-12-13T22:41:12Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
