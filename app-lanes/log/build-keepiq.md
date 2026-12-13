@@ -7,3 +7,5 @@
 - 2026-12-13T19:20:49Z (pool cc-8) keepiq#2176 CLOSED unmerged: superseded by rubenvdlinde's keepiq#2165 (merged 19:15:57Z, carries ClientDirectory and the handover changes; coordinator 19:20:04Z). Lesson for build lanes: check open PRs for the change before building. [skip ci]
 - 2026-12-13T19:24:17Z (pool cc-7) closed superseded keepiq#2176 #2177 #2178 #2183 (all in #2165). Handover audit labels: keepiq#2185 MERGE PLEASE (branch app-lane/build-keepiq/handover-audit-labels).
 - 2026-12-13T19:31:23Z (pool cc-7) passwork-sync 3.2 maps: keepiq#2187 MERGE PLEASE (branch app-lane/build-keepiq/passwork-sync-maps). Next in passwork-sync: 3.4 admin settings (sync owners, stop sync); 3.1 waits on integriq passwork-source, 3.3 after #2187.
+- 2026-12-13T19:37:43Z (pool cc-7) passwork-sync 3.4 admin settings: keepiq#2194 MERGE PLEASE (stacked on #2187; branch app-lane/build-keepiq/passwork-sync-admin).
+- 2026-12-13T19:40:59Z (pool cc-7) handover-hardening 1.2 release gate doc: keepiq#2198 MERGE PLEASE. passwork-sync 3.3 blocked on integriq header passthrough (ConnectionCallRequestedEvent has no headers).
