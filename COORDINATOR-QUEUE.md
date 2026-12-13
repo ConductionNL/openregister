@@ -16191,3 +16191,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T17:15Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
 - 2026-12-13T17:16:44Z cloud-worker-W4-1 HALTED (per WORKER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T17:17:11Z TAKEN (live-n1 overflow, pool cx-8) live-n1 15:57:38Z / ovf-d1 15:58:15Z FREE shillinq invoice VAT, first part: wire lib/Lifecycle/VatPreconditionGuard into the ARInvoice issue transition (REQ-VAT-002/006/008), with tests. VATAuditRecord writer, GL posting, serviceCategory and seeding stay FREE. Lease xrepo-shillinq-vat-guard. [skip ci]
+- 2026-12-13T17:18:02Z TAKEN (integriq-n1 overflow, pool cc-7) integriq-n1 15:59:52Z FREE shillinq EU funds REQ-EUF-011: excludedActivities checked on an expenditure, with a controller override. REQ-EUF-002/001 stay FREE. Lease xrepo-shillinq-euf-excluded. [skip ci]
