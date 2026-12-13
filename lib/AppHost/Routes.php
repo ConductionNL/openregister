@@ -81,6 +81,61 @@ use InvalidArgumentException;
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
  */
 class Routes {
+
+	/**
+	 * The canonical AppHost routes (everything except the SPA catch-all).
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const CANONICAL_ROUTES = [
+		// Dashboard page.
+		['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
+
+		// Settings API. `create` (POST) is the fleet's legacy write verb;
+		// `update` (PUT) is the canonical ADR-066 write. Both dispatch to
+		// the same write path on the generic controllers.
+		['name' => 'settings#index', 'url' => '/api/settings', 'verb' => 'GET'],
+		['name' => 'settings#create', 'url' => '/api/settings', 'verb' => 'POST'],
+		['name' => 'settings#update', 'url' => '/api/settings', 'verb' => 'PUT'],
+		['name' => 'settings#load', 'url' => '/api/settings/load', 'verb' => 'POST'],
+
+		// Generic per-user preferences (shared nextcloud-vue widgets).
+		['name' => 'preferences#getPreference', 'url' => '/api/preferences/{key}', 'verb' => 'GET'],
+		['name' => 'preferences#setPreference', 'url' => '/api/preferences/{key}', 'verb' => 'PUT'],
+
+		// Observability (ADR-006 / ADR-040).
+		['name' => 'metrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
+		['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
+
+		// Store plane (ADR-080, ADR-114 Decision 4). Declaring these here
+		// is only HALF the wiring: the leaf app's `Controller\StoreController`
+		// must ALSO be aliased at the engine's GenericStoreController, or
+		// the router resolves a class that does not exist and every store
+		// request 500s at dispatch time.
+		//
+		// 🔴 AND NOT EVERY ADOPTER CALLS `Bootstrap::register()`. This
+		// table is adopted independently of that bootstrap, and an app that
+		// binds its controllers by hand gets the routes and none of the
+		// bindings. Measured 2026-09-03 on a running instance: decidiq,
+		// filinq and planninq each returned HTTP 500 here, on a route none
+		// of them had asked for, while keepiq answered fine because it does
+		// call `register()`. Such an app needs exactly one line,
+		// `Bootstrap::aliasStoreController()`, which is public for this.
+		//
+		// An app that declares no `store` block in its manifest still gets
+		// these routes, and the controller answers `not_configured` for
+		// them. That is deliberate: a route table that varies per app by
+		// manifest content would make the SPA catch-all's position depend
+		// on configuration, and the catch-all's position is load-bearing.
+		['name' => 'store#search', 'url' => '/api/store/items', 'verb' => 'GET'],
+		[
+			'name' => 'store#install',
+			'url' => '/api/store/items/{slug}/install',
+			'verb' => 'POST',
+			'requirements' => ['slug' => '[a-z0-9][a-z0-9-]*[a-z0-9]'],
+		],
+		['name' => 'store#publish', 'url' => '/api/store/publish', 'verb' => 'POST'],
+	];
 	/**
 	 * Return the canonical route array, merging app-specific `$extra` routes.
 	 *
@@ -149,29 +204,8 @@ class Routes {
 	private static function build(array $extra, bool $publicPages): array {
 		self::assertNoDuplicateNames(extra: $extra);
 
-		$extraKeys = [];
-		foreach ($extra as $route) {
-			if (isset($route['name']) === true) {
-				$extraKeys[self::registrationKey(route: $route)] = true;
-			}
-		}
-
 		// Canonical routes, minus the SPA catch-all (appended last).
-		$canonical = [];
-		foreach (self::canonicalRoutes() as $route) {
-			// An $extra route that registers under the same key overrides the
-			// canonical one. The key, not the name: an $extra entry carrying a
-			// `postfix` registers under a DIFFERENT name, so it replaces
-			// nothing, and dropping the canonical entry for it would delete a
-			// route no one asked to delete.
-			if (isset($extraKeys[self::registrationKey(route: $route)]) === true) {
-				continue;
-			}
-
-			$canonical[] = $route;
-		}
-
-		$merged = array_merge($canonical, $extra);
+		$merged = array_merge(self::canonicalNotOverridden(extra: $extra), $extra);
 		if ($publicPages === true) {
 			$merged[] = self::publicPageRoute();
 		}
@@ -187,6 +221,35 @@ class Routes {
 
 		return ['routes' => $merged];
 	}//end build()
+
+	/**
+	 * The canonical routes that no `$extra` route overrides.
+	 *
+	 * An $extra route that registers under the same key overrides the
+	 * canonical one. The key, not the name: an $extra entry carrying a
+	 * `postfix` registers under a DIFFERENT name, so it replaces nothing, and
+	 * dropping the canonical entry for it would delete a route no one asked
+	 * to delete.
+	 *
+	 * @param array<int, array<string, mixed>> $extra App-specific routes.
+	 *
+	 * @return array<int, array<string, mixed>> The canonical routes kept, in order.
+	 */
+	private static function canonicalNotOverridden(array $extra): array {
+		$extraKeys = [];
+		foreach ($extra as $route) {
+			if (isset($route['name']) === true) {
+				$extraKeys[self::registrationKey(route: $route)] = true;
+			}
+		}
+
+		return array_values(
+			array_filter(
+				self::CANONICAL_ROUTES,
+				static fn (array $route): bool => isset($extraKeys[self::registrationKey(route: $route)]) === false
+			)
+		);
+	}//end canonicalNotOverridden()
 
 	/**
 	 * The route that serves a declared public page without a session.
@@ -209,62 +272,6 @@ class Routes {
 		];
 	}//end publicPageRoute()
 
-	/**
-	 * The canonical AppHost routes (everything except the SPA catch-all).
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function canonicalRoutes(): array {
-		return [
-			// Dashboard page.
-			['name' => 'dashboard#page', 'url' => '/', 'verb' => 'GET'],
-
-			// Settings API. `create` (POST) is the fleet's legacy write verb;
-			// `update` (PUT) is the canonical ADR-066 write. Both dispatch to
-			// the same write path on the generic controllers.
-			['name' => 'settings#index', 'url' => '/api/settings', 'verb' => 'GET'],
-			['name' => 'settings#create', 'url' => '/api/settings', 'verb' => 'POST'],
-			['name' => 'settings#update', 'url' => '/api/settings', 'verb' => 'PUT'],
-			['name' => 'settings#load', 'url' => '/api/settings/load', 'verb' => 'POST'],
-
-			// Generic per-user preferences (shared nextcloud-vue widgets).
-			['name' => 'preferences#getPreference', 'url' => '/api/preferences/{key}', 'verb' => 'GET'],
-			['name' => 'preferences#setPreference', 'url' => '/api/preferences/{key}', 'verb' => 'PUT'],
-
-			// Observability (ADR-006 / ADR-040).
-			['name' => 'metrics#index', 'url' => '/api/metrics', 'verb' => 'GET'],
-			['name' => 'health#index', 'url' => '/api/health', 'verb' => 'GET'],
-
-			// Store plane (ADR-080, ADR-114 Decision 4). Declaring these here
-			// is only HALF the wiring: the leaf app's `Controller\StoreController`
-			// must ALSO be aliased at the engine's GenericStoreController, or
-			// the router resolves a class that does not exist and every store
-			// request 500s at dispatch time.
-			//
-			// 🔴 AND NOT EVERY ADOPTER CALLS `Bootstrap::register()`. This
-			// table is adopted independently of that bootstrap, and an app that
-			// binds its controllers by hand gets the routes and none of the
-			// bindings. Measured 2026-09-03 on a running instance: decidiq,
-			// filinq and planninq each returned HTTP 500 here, on a route none
-			// of them had asked for, while keepiq answered fine because it does
-			// call `register()`. Such an app needs exactly one line,
-			// `Bootstrap::aliasStoreController()`, which is public for this.
-			//
-			// An app that declares no `store` block in its manifest still gets
-			// these routes, and the controller answers `not_configured` for
-			// them. That is deliberate: a route table that varies per app by
-			// manifest content would make the SPA catch-all's position depend
-			// on configuration, and the catch-all's position is load-bearing.
-			['name' => 'store#search', 'url' => '/api/store/items', 'verb' => 'GET'],
-			[
-				'name' => 'store#install',
-				'url' => '/api/store/items/{slug}/install',
-				'verb' => 'POST',
-				'requirements' => ['slug' => '[a-z0-9][a-z0-9-]*[a-z0-9]'],
-			],
-			['name' => 'store#publish', 'url' => '/api/store/publish', 'verb' => 'POST'],
-		];
-	}//end canonicalRoutes()
 
 	/**
 	 * The SPA catch-all route — same controller as `dashboard#page`, distinct
@@ -335,10 +342,7 @@ class Routes {
 			$key = self::registrationKey(route: $route);
 			if (isset($seen[$key]) === true) {
 				throw new InvalidArgumentException(
-					sprintf(
-						'Duplicate route name "%s" in AppHost Routes::standard($extra). Give one of them its own "postfix".',
-						$key
-					)
+					sprintf('Duplicate route name "%s" in AppHost Routes::standard($extra). Give one of them its own "postfix".', $key)
 				);
 			}
 
@@ -360,19 +364,31 @@ class Routes {
 		foreach ($routes as $route) {
 			$key = self::registrationKey(route: $route);
 			if (isset($seen[$key]) === true) {
-				throw new InvalidArgumentException(
-					sprintf(
-						'Route "%s" registers twice in AppHost Routes::standard(): %s %s replaces %s %s. Give one of them its own "postfix".',
-						$key,
-						(string)($route['verb'] ?? 'GET'),
-						(string)($route['url'] ?? '?'),
-						(string)($seen[$key]['verb'] ?? 'GET'),
-						(string)($seen[$key]['url'] ?? '?')
-					)
-				);
+				throw self::registersTwice(route: $route, replaced: $seen[$key]);
 			}
 
 			$seen[$key] = $route;
 		}
 	}//end assertEveryRouteRegisters()
+
+	/**
+	 * The refusal of a route that registers under the same key as an earlier one.
+	 *
+	 * @param array<string, mixed> $route    The later route, which wins at registration.
+	 * @param array<string, mixed> $replaced The earlier route it would replace.
+	 *
+	 * @return InvalidArgumentException The refusal to throw.
+	 */
+	private static function registersTwice(array $route, array $replaced): InvalidArgumentException {
+		return new InvalidArgumentException(
+			sprintf(
+				'Route "%s" registers twice in AppHost Routes::standard(): %s %s replaces %s %s. Give one of them its own "postfix".',
+				self::registrationKey(route: $route),
+				(string)($route['verb'] ?? 'GET'),
+				(string)($route['url'] ?? '?'),
+				(string)($replaced['verb'] ?? 'GET'),
+				(string)($replaced['url'] ?? '?')
+			)
+		);
+	}//end registersTwice()
 }//end class
