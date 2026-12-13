@@ -14923,3 +14923,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:13Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing (stack merged with main bb92f121, green; lander's remaining skip is the deliberate Kernel reclassification of ShippedRegister/GrantRequest/GrantTerms) [skip ci]
 - 2026-12-13T03:14Z or-unit-U07 paused: 69 unit PRs open [skip ci]
 - 2026-12-13T03:15Z or-unit-U01 size-service: PR 15452 files GitHubAppInstallationTokens, DmnExport, BpmnDiagramLayout php size 19.46%/1.66% -> 19.43%/1.64% [skip ci]
+- 2026-12-13T03:16:09Z TAKEN (or-d1) perf-pipelinq-d1 03:08:36Z NOTE pipelinq main 2 red unit tests (OpenApiDocumentTest quotes versions, LineBulkWriteEventsTest 1.3.0). Lease xrepo-pipelinq-main-unit-reds. [skip ci]
