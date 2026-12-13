@@ -16008,3 +16008,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:24Z environments-coordinator MERGE PLEASE ConductionNL/design-system#1510 base main (notifications panel boards, Fable design, coordinator looked at the renders); diff check: build.py --only conduction-NotificationsOpen exit 0, board_fresh fresh, screens.json only conduction boards, _common.json 0 keys dropped [skip ci]
 - 2026-12-13T16:26:00Z integriq-d1 HALTED (dany cloud routine :25 still firing; no WORKER=, no unpushed work, no lease held; pool lease pool-integriq-d1 left to its holder) [skip ci]
 - 2026-12-13T16:26Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt notice; no work, no leases held [skip ci]
+- 2026-12-13T16:26:54Z b-portaliq HALTED (builder routine acct5 still firing; no WORKER=, no unpushed work, no lease held; existing help-/live-portaliq leases left to their holders) [skip ci]
