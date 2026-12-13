@@ -48,3 +48,5 @@
 - 2026-12-13T19:14:42Z dossiq-d1 (pool cb-7): own scope empty (no new DOSSIQ-FIXES / RUBEN-DECISIONS / TASK-TRIAGE dossiq rows since 14:25Z); dossiq#9911 still open, ruleset-blocked. Waiting refreshed. [skip ci]
 - 2026-12-13T19:20:59Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-13T19:57:07Z dossiq-d1 (pool cx-2): dossiq#9911 merged (nextcloud-vue dev.128 on dossiq main); waiting file removed. [skip ci]
+- 2026-12-13T20:20:43Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
+- 2026-12-13T21:20:55Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
