@@ -500,4 +500,5 @@
 2026-12-13T20:06:23Z cx-1 run end (final): PRs 15632 15649 15653 (U01), 15638 (U04), 15640 (U03), 15643 15651 (U05); closed superseded #15456 #15045; U08 throttled; no leases held
 2026-12-13T20:08:55Z cx-1 end unit-lane-u05-frontend PR 15654
 2026-12-13T20:08:55Z cx-1 run end (final): PRs 15632 15649 15653 (U01), 15638 (U04), 15640 (U03), 15643 15651 15654 (U05); closed superseded #15456 #15045; U08 throttled (57 unit PRs); merge-c marked waiting (merges refused in pool sessions); no leases held
+2026-12-13T20:10:21Z cx-5 end merge-b 2 VERIFIED (stackiq#2709 launchpad#4335), 4 superseded noted
 2026-12-13T20:10:12Z cx-7 start
