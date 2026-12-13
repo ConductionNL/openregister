@@ -33,31 +33,39 @@ async function csvImportSchemaId(file) {
 const IMPORT_FLAGS = ['includeObjects', 'validation', 'events']
 
 /**
+ * Append the import flags the caller gave to the form, as 'true'/'false'.
+ * A flag left out (or not a boolean) keeps the server's default.
+ *
+ * @param {FormData} formData The form.
+ * @param {{includeObjects?: boolean, validation?: boolean, events?: boolean}|null} options The import flags the dialog set.
+ */
+function appendImportFlags(formData, options) {
+	const flags = IMPORT_FLAGS.filter((flag) => typeof options?.[flag] === 'boolean')
+	for (const flag of flags) {
+		formData.append(flag, options[flag] ? 'true' : 'false')
+	}
+}
+
+/**
  * The endpoint and form an import posts.
  *
  * The import flags the server reads (RegistersController::IMPORT_FLAG_DEFAULTS)
  * are sent as form fields when the caller gives them; a flag left out keeps the
  * server's default.
  *
- * @param {File} file The file to import.
- * @param {{registerId: string|number, schemaId: string|number|null}} target The register, and the schema for a CSV file.
- * @param {{includeObjects?: boolean, validation?: boolean, events?: boolean}|null} options The import flags the dialog set.
+ * @param {{file: File, registerId: string|number, schemaId: string|number|null, options?: object|null}} input The file, the register, the schema for a CSV file and the import flags the dialog set.
  * @return {{endpoint: string, formData: FormData}} The request.
  * @spec openspec/specs/data-import-export/spec.md#scenario-validation-errors-with-partial-success
  */
-function importRequest(file, target, options = null) {
-	let endpoint = `/index.php/apps/openregister/api/v1/registers/${target.registerId}/import`
+function importRequest({ file, registerId, schemaId, options }) {
+	let endpoint = `/index.php/apps/openregister/api/v1/registers/${registerId}/import`
 	const formData = new FormData()
 	formData.append('file', file)
-	if (target.schemaId) {
-		endpoint += `?schema=${target.schemaId}`
-		formData.append('schema', target.schemaId)
+	if (schemaId) {
+		endpoint += `?schema=${schemaId}`
+		formData.append('schema', schemaId)
 	}
-	for (const flag of IMPORT_FLAGS) {
-		if (options && typeof options[flag] === 'boolean') {
-			formData.append(flag, options[flag] ? 'true' : 'false')
-		}
-	}
+	appendImportFlags(formData, options)
 	return { endpoint, formData }
 }
 
@@ -239,19 +247,31 @@ async function schemaListForJoin() {
  */
 async function readRegisterList(search) {
 	if (search === null || search === '') {
-		const [response, schemas] = await Promise.all([
-			fetch(REGISTER_BOOT_LIST, { method: 'GET' }),
-			schemaListForJoin(),
-		])
-		if (response.ok && schemas !== null) {
-			const joined = joinRegisterSchemas((await response.json()).results, schemas)
-			if (joined !== null) {
-				return { response, data: joined }
-			}
+		const joined = await readJoinedBootList()
+		if (joined !== null) {
+			return joined
 		}
 	}
 	const response = await fetch(registerListUrl(search), { method: 'GET' })
 	return { response, data: (await response.json()).results }
+}
+
+/**
+ * The boot read joined with the schema list, or null when a read fails or the
+ * join cannot place every schema.
+ *
+ * @return {Promise<{response: Response, data: Array<object>}|null>} The answer and the registers, or null.
+ */
+async function readJoinedBootList() {
+	const [response, schemas] = await Promise.all([
+		fetch(REGISTER_BOOT_LIST, { method: 'GET' }),
+		schemaListForJoin(),
+	])
+	if (!response.ok || schemas === null) {
+		return null
+	}
+	const joined = joinRegisterSchemas((await response.json()).results, schemas)
+	return joined === null ? null : { response, data: joined }
 }
 
 /**
@@ -555,7 +575,7 @@ export const useRegisterStore = defineStore('register', {
 		async importRegister(file, heartbeatCallback = null, options = null) {
 			const registerId = importTargetId(this, file)
 			const schemaId = await csvImportSchemaId(file)
-			const request = importRequest(file, { registerId, schemaId }, options)
+			const request = importRequest({ file, registerId, schemaId, options })
 			// Heartbeats every 15 seconds keep large imports past the gateway timeout.
 			const heartbeat = this.startImportHeartbeat(15000, heartbeatCallback)
 			try {

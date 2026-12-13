@@ -79,7 +79,7 @@ final class A18InterfaceBindingsTest extends TestCase {
 		ObjectRetentionHandler::class => [
 			'Service/Configuration/ConfigurationServiceRegistrar.php',
 			'Service/ContractBindings.php',
-			'Service/SettingsService.php',
+			'Service/Settings/SettingsStoreHandlers.php',
 		],
 		PartyService::class => [
 			'Service/ProcessesServiceBindings.php',

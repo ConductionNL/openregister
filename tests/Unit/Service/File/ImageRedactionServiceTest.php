@@ -75,6 +75,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
  */
 final class ImageRedactionServiceTest extends TestCase {
 
