@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -48,6 +49,21 @@ use OCP\IDBConnection;
  * shared lookup answers (FlowReadCache) on every flow write.
  */
 class FlowMapper extends QBMapper implements FlowMapperInterface {
+
+	/**
+	 * The release's separate arguments of findAllFlows() after the first two slots, in its positional
+	 * order, with their defaults; `app` and `applicationSlug` were its first two and are also taken by name.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public const FIND_ALL_FLOWS_RELEASED = [
+		'organisation'    => null,
+		'enabled'         => null,
+		'limit'           => 100,
+		'offset'          => 0,
+		'app'             => null,
+		'applicationSlug' => null,
+	];
 	/**
 	 * Constructor.
 	 *
@@ -214,53 +230,76 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * @param FlowSelection|string|null $selection       Which flows: owning app id, OpenBuild virtual-app slug, organisation uuid and enabled
 	 *                                                   state; a string here is the release's positional `$app`.
 	 * @param ListQuery|string|null     $query           The page size and offset; a string here is the release's positional `$applicationSlug`.
-	 * @param string|null               $organisation    Only flows of this organisation.
-	 * @param bool|null                 $enabled         Only enabled (true) or disabled (false) flows.
-	 * @param int                       $limit           The page size.
-	 * @param int                       $offset          The offset.
-	 * @param string|null               $app             Only flows of this app.
-	 * @param string|null               $applicationSlug Only flows of this OpenBuild virtual app.
+	 * @param mixed                     ...$released     The release's separate filters and page (see FIND_ALL_FLOWS_RELEASED), by
+	 *                                                   name or by position after the first two.
 	 *
 	 * @return array<int, Flow> The flows.
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Main's form plus the release's separate arguments.
+	 * @throws \Error When a released argument is named that the release did not take.
 	 *
-	 * @SuppressWarnings(PHPMD.NPathComplexity) The release's positional form is told apart by type.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The release's flag.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the released arguments.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function findAllFlows(
 		FlowSelection|string|null $selection = new FlowSelection(),
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
-		string|null $organisation = null,
-		bool|null $enabled = null,
-		int $limit = 100,
-		int $offset = 0,
-		string|null $app = null,
-		string|null $applicationSlug = null,
+		mixed ...$released,
 	): array {
+		$values = ReleasedArguments::read(given: $released, defaults: self::FIND_ALL_FLOWS_RELEASED)->all();
 		if (is_string($selection) === true || $selection === null) {
-			$app       ??= $selection;
-			$selection   = null;
+			$values['app'] ??= $selection;
+			$selection       = null;
 		}
 
 		if (is_string($query) === true || $query === null) {
-			$applicationSlug ??= $query;
-			$query             = null;
+			$values['applicationSlug'] ??= $query;
+			$query                       = null;
 		}
 
-		if ($selection === null || [$organisation, $enabled, $app, $applicationSlug] !== [null, null, null, null]) {
-			$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation, enabled: $enabled);
-		}
-
-		if ($query === null || [$limit, $offset] !== [100, 0]) {
-			$query = new ListQuery(limit: $limit, offset: $offset);
-		}
-
-		return $this->findPage(selection: $selection, query: $query);
+		return $this->findPage(
+			selection: self::releasedSelection(selection: $selection, values: $values),
+			query: self::releasedQuery(query: $query, values: $values)
+		);
 	}//end findAllFlows()
+
+	/**
+	 * Main's FlowSelection, unless it was not given or the release's separate filters were.
+	 *
+	 * @param FlowSelection|null  $selection Main's selection, null when a string or nothing stood in its slot.
+	 * @param array<string,mixed> $values    The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 *
+	 * @return FlowSelection The selection to apply.
+	 */
+	private static function releasedSelection(?FlowSelection $selection, array $values): FlowSelection {
+		$filters = [
+			'app'             => $values['app'],
+			'applicationSlug' => $values['applicationSlug'],
+			'organisation'    => $values['organisation'],
+			'enabled'         => $values['enabled'],
+		];
+		if ($selection !== null && $filters === array_fill_keys(array_keys($filters), null)) {
+			return $selection;
+		}
+
+		return new FlowSelection(...$filters);
+	}//end releasedSelection()
+
+	/**
+	 * Main's ListQuery, unless it was not given or the release's separate page was.
+	 *
+	 * @param ListQuery|null      $query  Main's page, null when a string or nothing stood in its slot.
+	 * @param array<string,mixed> $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 *
+	 * @return ListQuery The page to read.
+	 */
+	private static function releasedQuery(?ListQuery $query, array $values): ListQuery {
+		if ($query !== null && [$values['limit'], $values['offset']] === [100, 0]) {
+			return $query;
+		}
+
+		return new ListQuery(limit: $values['limit'], offset: $values['offset']);
+	}//end releasedQuery()
 
 	/**
 	 * One page of the selected flows, newest first.
