@@ -17188,3 +17188,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:58:22Z or-mod-lander (cloud routine trig_018oFWZoK889yVcDTar3gXDQ, R4 :57) HALTED (LANDER.md halt notice; no WORKER=; nothing unpushed, no lease acquired, nothing landed) [skip ci]
 - 2026-12-13T22:58:48Z cov-newman-d1 HALTED [skip ci]
 - 2026-12-13T22:59:14Z b-versioniq (cloud builder versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:01:43Z or-unit-U01 size-service: PR 15742 files ImportPreviewService SurveyAnswering PartyService unit lines >15 262 -> 0 (php size share 15.882% -> 15.823%) [skip ci]
