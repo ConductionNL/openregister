@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class AuditTrailMapperBuildGoldenTest extends TestCase {
 
