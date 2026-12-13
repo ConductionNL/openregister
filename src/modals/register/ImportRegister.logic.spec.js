@@ -124,12 +124,27 @@ describe('ImportRegister import', () => {
 		const ctx = context()
 		ctx.selectedFile = file('r.json')
 		await ctx.importRegister()
-		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function))
+		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function), {
+			includeObjects: ctx.includeObjects,
+			validation: ctx.validation,
+			events: ctx.events,
+		})
 		expect(ctx.importSummary).toEqual(summary)
 		expect(ctx.importResults).toEqual(summary)
 		expect(ctx.success).toBe(true)
 		expect(ctx.loading).toBe(false)
 		expect(ctx.error).toBeNull()
+	})
+
+	it('lists only the sheets of an Excel summary, not its importJobId', async () => {
+		const sheets = { personen: { found: 2, created: [1, 2] }, adressen: { found: 1, created: [3] } }
+		registerStore.importRegister.mockResolvedValue({ summary: { ...sheets, importJobId: 'f3b1c2d4-0000-4000-8000-000000000000' } })
+		const ctx = context()
+		ctx.selectedFile = file('gemeente.xlsx')
+		await ctx.importRegister()
+		expect(ctx.importSummary.importJobId).toBe('f3b1c2d4-0000-4000-8000-000000000000')
+		expect(ctx.importResults).toEqual(sheets)
+		expect(Object.keys(ctx.importResults)).toEqual(['personen', 'adressen'])
 	})
 
 	it('shows the heartbeat for a large file while the import runs and passes its status on', async () => {

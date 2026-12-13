@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use Closure;
 use Exception;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -72,12 +73,16 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @param IAppConfig                     $appConfig       App configuration for feature flags
 	 * @param MagicMapperInterface           $magicMapper     Parent MagicMapper for callback access to helpers
 	 * @param MagicMetadataColumnHealer|null $metadataColumns Adds missing metadata columns on first use of a table
+	 * @param MagicCatalogueCache|null       $catalogue       Keeps the "columns verified" answer across requests
+	 * @param Closure|null                   $buildLocks      Gives the shared memory cache the build lock lives in, or null for the database lock
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IAppConfig $appConfig,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
+		private readonly ?MagicCatalogueCache $catalogue = null,
+		private readonly ?Closure $buildLocks = null,
 	) {
 	}//end __construct()
 
@@ -144,9 +149,49 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return bool True when the table needs no work.
 	 */
 	private function isVerifiedAndCurrent(MagicTableTarget $target): bool {
-		return MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true
+		return $this->isColumnsVerified(cacheKey: $target->cacheKey) === true
 			&& $this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === false;
 	}//end isVerifiedAndCurrent()
+
+	/**
+	 * Whether a table's columns were verified, in this process or by an earlier request.
+	 *
+	 * The cross-request answer is dropped by every structure change
+	 * (MagicCatalogueCache::bump()), and the callers still compare the schema
+	 * version, so a changed schema re-syncs as before.
+	 *
+	 * @param string $cacheKey The register+schema cache key.
+	 *
+	 * @return bool True when the columns are known to match the schema.
+	 *
+	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
+	 */
+	private function isColumnsVerified(string $cacheKey): bool {
+		if (MagicMapper::isTableColumnsVerified(cacheKey: $cacheKey) === true) {
+			return true;
+		}
+
+		if ($this->catalogue?->get(kind: 'verified', table: $cacheKey) === true) {
+			MagicMapper::setTableColumnsVerified(cacheKey: $cacheKey);
+			return true;
+		}
+
+		return false;
+	}//end isColumnsVerified()
+
+	/**
+	 * Record that a table's columns match its schema, for this process and later requests.
+	 *
+	 * @param string $cacheKey The register+schema cache key.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
+	 */
+	private function markColumnsVerified(string $cacheKey): void {
+		MagicMapper::setTableColumnsVerified(cacheKey: $cacheKey);
+		$this->catalogue?->set(kind: 'verified', table: $cacheKey, value: true);
+	}//end markColumnsVerified()
 
 	/**
 	 * Log that a table is being created or updated.
@@ -189,7 +234,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Creating or syncing: one request at a time per table, and whoever
 		// waited decides again from the database, not from what it saw before.
-		return (new MagicTableBuildLock(sql: $this->sql))->hold(
+		return (new MagicTableBuildLock(sql: $this->sql, locks: $this->buildLocks?->__invoke()))->hold(
 			table: $target->tableName,
 			work: function () use ($target, $force): bool {
 				$this->forgetTableState(target: $target);
@@ -317,7 +362,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	private function handleExistingTable(MagicTableTarget $target): bool {
 		// Fast path: schema unchanged and columns already verified this process.
 		if ($this->magicMapper->hasRegisterSchemaChanged(register: $target->register, schema: $target->schema) === false) {
-			if (MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true) {
+			if ($this->isColumnsVerified(cacheKey: $target->cacheKey) === true) {
 				return true;
 			}
 
@@ -354,7 +399,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		$missingColumns = $this->magicMapper->findMissingColumns(currentColumns: $columns['current'], requiredColumns: $columns['required']);
 		$retypeColumns = $this->retypeColumns(tableName: $target->tableName, columns: $columns);
 		if (empty($missingColumns) === true && empty($retypeColumns) === true) {
-			MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
+			$this->markColumnsVerified(cacheKey: $target->cacheKey);
 			return true;
 		}
 
@@ -665,7 +710,9 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		$this->magicMapper->storeRegisterSchemaVersion(register: $target->register, schema: $target->schema);
 		MagicMapper::setTableExistsCache(key: $target->cacheKey, value: time());
 
-		MagicMapper::setTableColumnsVerified(cacheKey: $target->cacheKey);
+		// The sync may have altered the table: drop every cross-request catalogue answer first.
+		$this->catalogue?->bump();
+		$this->markColumnsVerified(cacheKey: $target->cacheKey);
 	}//end markSynced()
 
 
@@ -739,6 +786,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function clearAllCaches(): void {
 		MagicMapper::clearAllStaticCaches();
+		$this->catalogue?->bump();
 
 		$this->sql->logger->debug(message: '[MagicTableHandler] Cleared all MagicMapper caches', context: ['file' => __FILE__, 'line' => __LINE__]);
 	}//end clearAllCaches()

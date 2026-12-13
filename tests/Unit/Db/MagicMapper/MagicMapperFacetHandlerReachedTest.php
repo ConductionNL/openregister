@@ -83,6 +83,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  *
  * @spec openspec/specs/magic-table-reads/spec.md
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 class MagicMapperFacetHandlerReachedTest extends TestCase {
 
