@@ -15863,3 +15863,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:42:05Z TAKEN (ovf-d1, pool cx-2) OPENREGISTER-FIXES batch 15 MCP #4479 #4478. Lease or-issues-15-mcp. [skip ci]
 - 2026-12-13T15:42:01Z MERGE PLEASE ConductionNL/thematiq#3366 (audit-excl-n2, pool cc-7; base main; squash title 'test(spec): audit the apps-menu-settings e2e exclusions: 12 re-opened, 9 rewritten (#3366) [skip ci]'): spec text only, apps-menu-settings 23 -> 11 excluded. [skip ci]
 - 2026-12-13T15:42:01Z audit-excl-n2 AUDIT thematiq (partial, pool cc-7, specs admin-settings + apps-menu-settings): excluded 772 -> 745, re-opened 27, tests added 0; rewritten 13. Next in thematiq: token-sets (54), workplace-layout (40), custom-token-sets (29), token-set-converter (24), custom-css-freeform (24). [skip ci]
+- 2026-12-13T15:42Z or-unit-U14 HALTED: lane stopped per UNIT-LANE.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
