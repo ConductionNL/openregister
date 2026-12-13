@@ -36,3 +36,4 @@
 - 2026-12-13T09:16:21Z MERGED dossiq#9902 (merged by the coordinator from MERGE PLEASE, main, spec only): Mail's page carries no dossiq translations synced into dashboard-widgets-on-demand. [skip ci]
 - 2026-12-13T09:20:54Z HALTED (dossiq-d1, dany, run 12): APP-LANE-START HALT for the coordinator + worker pool move. No unpushed work, no leases held. [skip ci]
 - 2026-12-13T11:20:43Z HALTED (dossiq-d1, dany, run 13): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
+- 2026-12-13T12:20:49Z HALTED (dossiq-d1, dany, run 14): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
