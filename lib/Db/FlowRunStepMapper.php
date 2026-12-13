@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use DateTimeInterface;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -191,38 +192,13 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
 		$qb = $this->db->getQueryBuilder();
-		$status = $this->quoted(identifier: 'status');
-		$failed = $qb->createNamedParameter(FlowRunStep::STATUS_FAILED);
-		$succeeded = $qb->createNamedParameter(FlowRunStep::STATUS_OK);
-		$failures = sprintf('SUM(CASE WHEN %s = %s THEN 1 ELSE 0 END)', $status, $failed);
-		$average = sprintf('AVG(CASE WHEN %s = %s THEN %s END)', $status, $succeeded, $this->quoted(identifier: 'duration_ms'));
-		$qb->select('node_id')
-			->selectAlias($qb->func()->count('id'), 'executions')
-			->selectAlias($qb->createFunction($failures), 'failed')
-			->selectAlias($qb->createFunction($average), 'average_ms')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
-			->andWhere(
-				$qb->expr()->in(
-					'run_uuid',
-					$qb->createFunction($this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: null))
-				)
-			)
-			->groupBy('node_id');
+		$this->selectNodeAggregates(qb: $qb);
+		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: null)->groupBy('node_id');
 
 		$aggregates = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
-			$average = null;
-			if (($row['average_ms'] ?? null) !== null) {
-				$average = (float)$row['average_ms'];
-			}
-
-			$aggregates[(string)$row['node_id']] = [
-				'executions' => (int)$row['executions'],
-				'failed' => (int)($row['failed'] ?? 0),
-				'averageMs' => $average,
-			];
+			$aggregates[(string)$row['node_id']] = $this->nodeAggregate(row: $row);
 		}
 
 		$result->closeCursor();
@@ -249,21 +225,22 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('run_uuid')
-			->selectAlias($qb->func()->max('finished'), 'last_finished')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($flowId)))
-			->andWhere(
-				$qb->expr()->in(
-					'run_uuid',
-					$qb->createFunction(
-						$this->windowRunsSql(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: FlowRun::STATUS_COMPLETED)
-					)
-				)
-			)
+			->selectAlias($qb->func()->max('finished'), 'last_finished');
+		$this->fromWindowRuns(qb: $qb, scope: [$flowId, $organisation], between: [$from, $to], status: FlowRun::STATUS_COMPLETED)
 			->groupBy('run_uuid');
 
+		return $this->lastFinishes(result: $qb->executeQuery());
+	}//end lastFinishedByRun()
+
+	/**
+	 * The readable last finish of each run in a grouped result; the cursor is closed after.
+	 *
+	 * @param IResult $result Rows of `run_uuid` and `last_finished`.
+	 *
+	 * @return array<string, DateTime> Last finish keyed by run uuid.
+	 */
+	private function lastFinishes(IResult $result): array {
 		$finished = [];
-		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$moment = $this->storedMoment(value: $row['last_finished'] ?? null);
 			if ($moment !== null) {
@@ -274,7 +251,70 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 		$result->closeCursor();
 
 		return $finished;
-	}//end lastFinishedByRun()
+	}//end lastFinishes()
+
+	/**
+	 * Select per node: executions, failures and the average duration of the successful steps.
+	 *
+	 * @param IQueryBuilder $qb The step query, which carries the parameters.
+	 *
+	 * @return void
+	 */
+	private function selectNodeAggregates(IQueryBuilder $qb): void {
+		$status = $this->quoted(identifier: 'status');
+		$failures = sprintf('SUM(CASE WHEN %s = %s THEN 1 ELSE 0 END)', $status, $qb->createNamedParameter(FlowRunStep::STATUS_FAILED));
+		$average = sprintf(
+			'AVG(CASE WHEN %s = %s THEN %s END)',
+			$status,
+			$qb->createNamedParameter(FlowRunStep::STATUS_OK),
+			$this->quoted(identifier: 'duration_ms')
+		);
+		$qb->select('node_id')
+			->selectAlias($qb->func()->count('id'), 'executions')
+			->selectAlias($qb->createFunction($failures), 'failed')
+			->selectAlias($qb->createFunction($average), 'average_ms');
+	}//end selectNodeAggregates()
+
+	/**
+	 * One node's aggregate row as the progress report reads it.
+	 *
+	 * @param array<string, mixed> $row The grouped row.
+	 *
+	 * @return array{executions: int, failed: int, averageMs: float|null} The aggregate.
+	 */
+	private function nodeAggregate(array $row): array {
+		$average = null;
+		if (($row['average_ms'] ?? null) !== null) {
+			$average = (float)$row['average_ms'];
+		}
+
+		return [
+			'executions' => (int)$row['executions'],
+			'failed' => (int)($row['failed'] ?? 0),
+			'averageMs' => $average,
+		];
+	}//end nodeAggregate()
+
+	/**
+	 * Restrict a step query to one flow's steps of the window's runs.
+	 *
+	 * @param IQueryBuilder                   $qb      The step query.
+	 * @param array{0: string, 1: string}     $scope   The flow and the organisation.
+	 * @param array{0: DateTime, 1: DateTime} $between The window's first and last moment.
+	 * @param string|null                     $status  Only runs in this status, or null for every run.
+	 *
+	 * @return IQueryBuilder The same query, for chaining.
+	 */
+	private function fromWindowRuns(IQueryBuilder $qb, array $scope, array $between, ?string $status): IQueryBuilder {
+		return $qb->from($this->getTableName())
+			->where($qb->expr()->eq('flow_id', $qb->createNamedParameter($scope[0])))
+			->andWhere(
+				$qb->expr()->in(
+					'run_uuid',
+					$qb->createFunction($this->windowRunsSql(qb: $qb, scope: $scope, between: $between, status: $status))
+				)
+			);
+	}//end fromWindowRuns()
 
 	/**
 	 * The uuids of the window's runs, as subquery SQL bound on the outer query.

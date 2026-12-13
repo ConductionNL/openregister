@@ -88,33 +88,33 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 			return [];
 		}
 
-		return array_map(fn (View $view): array => $this->portable(view: $view), $this->owned(userId: $userId));
-		}//end export()
+		$result = $this->ownedBy(userId: $userId)->executeQuery();
+		$rows   = [];
+		while (($row = $result->fetch()) !== false) {
+			$rows[] = $this->portable(view: View::fromRow($row));
+		}
+
+		$result->closeCursor();
+
+		return $rows;
+	}//end export()
 
 	/**
-	 * The views a user owns, oldest first, read straight from the table.
+	 * The read of the views one user owns, oldest first.
 	 *
 	 * @param string $userId The owner.
 	 *
-	 * @return list<View>
+	 * @return IQueryBuilder
 	 */
-	private function owned(string $userId): array {
+	private function ownedBy(string $userId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from(self::TABLE)
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC');
 
-		$result = $qb->executeQuery();
-		$views  = [];
-		while (($row = $result->fetch()) !== false) {
-			$views[] = View::fromRow($row);
-		}
-
-		$result->closeCursor();
-
-		return $views;
-	}//end owned()
+		return $qb;
+	}//end ownedBy()
 
 	/**
 	 * Restore one view for the user, private; false when a reference is not on this instance or the insert fails.
@@ -127,13 +127,10 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
 	public function restore(string $userId, array $row): bool {
-		$query = $this->localQuery(query: (self::arrayOrNull(value: ($row['query'] ?? null)) ?? []));
-		if ($query === null) {
+		$view = $this->localView(userId: $userId, row: $row);
+		if ($view === null) {
 			return false;
 		}
-
-		$view = $this->privateView(userId: $userId, row: $row);
-		$view->setQuery($query);
 
 		try {
 			$this->views->insert($view);
@@ -145,7 +142,33 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	}//end restore()
 
 	/**
-	 * The archived query with its register and schema slugs back to local ids, or null when one is not here.
+	 * The private view a row restores to for the user, or null when one of its references is not on this instance.
+	 *
+	 * @param string               $userId The owner on this instance.
+	 * @param array<string, mixed> $row    The view as export() wrote it.
+	 *
+	 * @return View|null
+	 */
+	private function localView(string $userId, array $row): ?View {
+		$query = $this->localQuery(query: (self::arrayOrNull(value: ($row['query'] ?? null)) ?? []));
+		if ($query === null) {
+			return null;
+		}
+
+		$view = new View();
+		$view->setName((string)($row['name'] ?? ''));
+		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
+		$view->setOwner($userId);
+		$view->setIsPublic(false);
+		$view->setIsDefault(($row['isDefault'] ?? false) === true);
+		$view->setQuery($query);
+		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
+
+		return $view;
+	}//end localView()
+
+	/**
+	 * An archived query with its register and schema slugs turned into local ids, or null when one is not here.
 	 *
 	 * @param array<mixed> $query The query as export() wrote it.
 	 *
@@ -169,10 +192,10 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	}//end localQuery()
 
 	/**
-	 * The local ids of archived references of one kind, or null at the first one this instance does not hold.
+	 * The local ids of archived slugs of one kind, or null when one of them is not here.
 	 *
 	 * @param string       $kind       'register' or 'schema'.
-	 * @param array<mixed> $references The references as export() wrote them.
+	 * @param array<mixed> $references The slugs.
 	 *
 	 * @return list<string>|null
 	 */
@@ -189,26 +212,6 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 
 		return $local;
 	}//end localIds()
-
-	/**
-	 * A new private view owned by the user, from an archived row; the caller sets its localised query.
-	 *
-	 * @param string               $userId The owner on this instance.
-	 * @param array<string, mixed> $row    The view as export() wrote it.
-	 *
-	 * @return View
-	 */
-	private function privateView(string $userId, array $row): View {
-		$view = new View();
-		$view->setName((string)($row['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($row['description'] ?? null)));
-		$view->setOwner($userId);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($row['isDefault'] ?? false) === true);
-		$view->setPresentation(self::arrayOrNull(value: ($row['presentation'] ?? null)));
-
-		return $view;
-	}//end privateView()
 
 	/**
 	 * A view as the archive holds it, its register and schema references as slugs.
@@ -228,9 +231,9 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	}//end portable()
 
 	/**
-	 * A view's query with its register and schema references as slugs.
+	 * A query with its register and schema references as slugs.
 	 *
-	 * @param array<mixed> $query The query as stored.
+	 * @param array<mixed> $query The stored query.
 	 *
 	 * @return array<mixed>
 	 */

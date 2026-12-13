@@ -234,6 +234,11 @@ export default defineConfig({
 		// delete, favorite, list filter, default view). Seeds its own schema,
 		// register, objects and views, removed in afterAll.
 		'spec-coverage/saved-search-views-sidebar.spec.ts',
+		// Admitted 2026-12-12. The save form's "Show as" choices (saved-search-views):
+		// calendar refused without a date field, Board and Calendar field pickers.
+		// Seeds two schemas, a register and two objects, removed in afterAll;
+		// saves nothing. No `test.skip`, no conditional asserts.
+		'spec-coverage/saved-search-views-save-form.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in

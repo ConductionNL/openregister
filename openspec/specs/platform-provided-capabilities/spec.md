@@ -91,7 +91,6 @@ Every user-facing string in OpenRegister's pages SHALL pass through `t('openregi
 - **GIVEN** a user whose Nextcloud language is Nederlands
 - **WHEN** the user opens the OpenRegister dashboard
 - **THEN** the navigation and headings are shown in Dutch
-- @e2e exclude {asserted by the translation lint in task 3.1}
 
 #### Scenario: A hard-coded string is added
 - **GIVEN** a component in `src/` with literal user-facing text outside `t()`

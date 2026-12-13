@@ -117,6 +117,27 @@ import {
 } from '../../store/modules/avg.js'
 import { avgStore } from '../../store/store.js'
 
+/**
+ * The Art-30 defaults of a new processing activity, one fresh copy per call.
+ *
+ * @return {object} The default value per form field
+ */
+function activityDefaults() {
+	return {
+		name: '',
+		code: '',
+		description: '',
+		purpose: '',
+		legalBasis: 'public_task',
+		retentionPeriod: '',
+		status: 'concept',
+		dataSubjectCategories: [],
+		personalDataCategories: [],
+		technicalMeasures: '',
+		organisationalMeasures: '',
+	}
+}
+
 export default {
 	name: 'EditActivityDialog',
 
@@ -224,20 +245,12 @@ export default {
 		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		makeForm(activity) {
-			return {
-				name: activity?.name ?? '',
-				code: activity?.code ?? '',
-				description: activity?.description ?? '',
-				purpose: activity?.purpose ?? '',
-				legalBasis: activity?.legalBasis ?? 'public_task',
-				retentionPeriod: activity?.retentionPeriod ?? '',
-				status: activity?.status ?? 'concept',
-				dataSubjectCategories: activity?.dataSubjectCategories ?? [],
-				personalDataCategories: activity?.personalDataCategories ?? [],
-
-				technicalMeasures: activity?.technicalMeasures ?? '',
-				organisationalMeasures: activity?.organisationalMeasures ?? '',
-			}
+			return Object.fromEntries(
+				Object.entries(activityDefaults()).map(([field, fallback]) => [
+					field,
+					activity?.[field] ?? fallback,
+				]),
+			)
 		},
 
 		/**

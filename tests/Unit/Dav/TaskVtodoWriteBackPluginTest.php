@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -166,6 +167,24 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 		$this->assertIsResource($stream);
 		$this->assertFalse($modified);
 		$this->assertSame($standalone, stream_get_contents($stream), 'the stream is rewound for the next handler');
+	}
+
+	public function testAnUnreadableStreamBodyIsNotInspected(): void {
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, $this->projected('COMPLETED'));
+		rewind($stream);
+		$this->gate->expects($this->never())->method('isProjected');
+		$this->gate->expects($this->never())->method('handleWrite');
+		$modified = false;
+
+		try {
+			FunctionShadow::override('stream_get_contents', static fn (): bool => false);
+			$this->plugin()->beforeWriteContent('calendars/a/p/x.ics', $this->createMock(INode::class), $stream, $modified);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertFalse($modified, 'an unreadable body is left to the next handler');
 	}
 
 	public function testANonCalendarPathIsNotInspected(): void {

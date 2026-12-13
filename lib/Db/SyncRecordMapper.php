@@ -29,6 +29,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
@@ -219,10 +220,13 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	public function markTombstones(int $sourceId, array $seenIds, DateTime $at): int {
-		[$toTombstone, $toClear] = $this->tombstoneChanges(latest: $this->latestPerExternalId(sourceId: $sourceId), seenIds: $seenIds);
+		[$toTombstone, $toClear] = self::partitionBySeen(
+			latest: $this->latestPerExternalId(sourceId: $sourceId),
+			seenIds: $seenIds
+		);
 
 		foreach (array_chunk($toTombstone, 500) as $chunk) {
-			$this->tombstoneRecords(ids: $chunk, at: $at);
+			$this->tombstoneRecords(recordIds: $chunk, at: $at);
 		}
 
 		foreach (array_chunk($toClear, 500) as $chunk) {
@@ -233,14 +237,14 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end markTombstones()
 
 	/**
-	 * Which latest records to tombstone (unseen and live) and which external ids to clear (seen).
+	 * Split a source's latest records into the record ids to tombstone and the external ids to revive.
 	 *
-	 * @param array<string, array{id: int|string, tombstoned: mixed}> $latest  Latest row per external id.
+	 * @param array<string, array{id: int|string, tombstoned: mixed}> $latest  Row per external id.
 	 * @param array<string, true>                                     $seenIds External ids the run saw, as keys.
 	 *
-	 * @return array{0: list<int>, 1: list<string>} Record ids to tombstone, external ids to clear.
+	 * @return array{0: list<int>, 1: list<string>} Record ids of unseen live ids, then the seen external ids.
 	 */
-	private function tombstoneChanges(array $latest, array $seenIds): array {
+	private static function partitionBySeen(array $latest, array $seenIds): array {
 		$toTombstone = [];
 		$toClear     = [];
 		foreach ($latest as $externalId => $row) {
@@ -255,24 +259,24 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 		}
 
 		return [$toTombstone, $toClear];
-	}//end tombstoneChanges()
+	}//end partitionBySeen()
 
 	/**
-	 * Tombstone records by id at one moment.
+	 * Mark records tombstoned at one moment.
 	 *
-	 * @param list<int> $ids The record ids.
-	 * @param DateTime  $at  The tombstone time.
+	 * @param list<int> $recordIds The records.
+	 * @param DateTime  $at        The tombstone time.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $at matches the public markTombstones() parameter.
+	 * @SuppressWarnings(PHPMD.ShortVariable) $at matches markTombstones().
 	 */
-	private function tombstoneRecords(array $ids, DateTime $at): void {
+	private function tombstoneRecords(array $recordIds, DateTime $at): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('tombstoned', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
 			->set('tombstoned_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE))
-			->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+			->where($qb->expr()->in('id', $qb->createNamedParameter($recordIds, IQueryBuilder::PARAM_INT_ARRAY)));
 		$qb->executeStatement();
 	}//end tombstoneRecords()
 
@@ -280,7 +284,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 * Clear the tombstone of every tombstoned record of a source with one of the given external ids.
 	 *
 	 * @param int          $sourceId    The source.
-	 * @param list<string> $externalIds The external ids a run saw.
+	 * @param list<string> $externalIds The external ids.
 	 *
 	 * @return void
 	 */
@@ -307,7 +311,8 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 */
 	public function findLatestBySource(int $sourceId, ?string $status=null): array {
 		$latest = [];
-		foreach ($this->findEntities(query: $this->externalIdsOfSource(sourceId: $sourceId, columns: ['*'])) as $record) {
+		$query  = $this->externalIdsInIdOrder(sourceId: $sourceId, columns: ['*']);
+		foreach ($this->findEntities(query: $query) as $record) {
 			// Ascending ids: the last record seen per external id is its latest.
 			$latest[(string)$record->getExternalId()] = $record;
 		}
@@ -375,29 +380,29 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 			->andWhere($qb->expr()->eq('tombstoned_at', $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE)))
 			->andWhere($qb->expr()->isNotNull('object_uuid'));
 
-		return $this->nonEmptyObjectUuids(qb: $qb);
+		return self::nonEmptyColumn(result: $qb->executeQuery(), column: 'object_uuid');
 	}//end objectUuidsTombstonedAt()
 
 	/**
-	 * The non-empty `object_uuid` values a query reads, in order.
+	 * The non-empty values of one column of a result, in row order; closes the result.
 	 *
-	 * @param IQueryBuilder $qb The query.
+	 * @param IResult $result The result.
+	 * @param string  $column The column.
 	 *
 	 * @return list<string>
 	 */
-	private function nonEmptyObjectUuids(IQueryBuilder $qb): array {
-		$uuids  = [];
-		$result = $qb->executeQuery();
+	private static function nonEmptyColumn(IResult $result, string $column): array {
+		$values = [];
 		while (($row = $result->fetch()) !== false) {
-			if ((string)$row['object_uuid'] !== '') {
-				$uuids[] = (string)$row['object_uuid'];
+			if ((string)$row[$column] !== '') {
+				$values[] = (string)$row[$column];
 			}
 		}
 
 		$result->closeCursor();
 
-		return $uuids;
-	}//end nonEmptyObjectUuids()
+		return $values;
+	}//end nonEmptyColumn()
 
 	/**
 	 * The latest record (id and tombstone flag) per external id of a source.
@@ -408,7 +413,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 */
 	private function latestPerExternalId(int $sourceId): array {
 		$latest = [];
-		$result = $this->externalIdsOfSource(sourceId: $sourceId, columns: ['id', 'external_id', 'tombstoned'])->executeQuery();
+		$result = $this->externalIdsInIdOrder(sourceId: $sourceId, columns: ['id', 'external_id', 'tombstoned'])->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			// Ascending ids: the last row seen per external id is its latest record.
 			$latest[(string)$row['external_id']] = ['id' => $row['id'], 'tombstoned' => $row['tombstoned']];
@@ -420,14 +425,14 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	}//end latestPerExternalId()
 
 	/**
-	 * A query for the given columns of a source's records that carry an external id, oldest first.
+	 * A read of a source's records that carry an external id, in ascending id order.
 	 *
 	 * @param int          $sourceId The source.
 	 * @param list<string> $columns  The columns to select.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function externalIdsOfSource(int $sourceId, array $columns): IQueryBuilder {
+	private function externalIdsInIdOrder(int $sourceId, array $columns): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(...$columns)
 			->from($this->getTableName())
@@ -436,5 +441,5 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 			->orderBy('id', 'ASC');
 
 		return $qb;
-	}//end externalIdsOfSource()
+	}//end externalIdsInIdOrder()
 }//end class

@@ -56,9 +56,7 @@ final class OoxmlCommonParts {
 	private const NS_CUSTOM = 'http://schemas.openxmlformats.org/officeDocument/2006/custom-properties';
 
 	/**
-	 * The identity fields per package part, replaced by the sentinel.
-	 *
-	 * @var array<string, list<array{0: string, 1: string}>>
+	 * The identity fields per properties part, scrubbed to the sentinel.
 	 */
 	private const IDENTITY_FIELDS = [
 		'docProps/core.xml' => [
@@ -71,17 +69,13 @@ final class OoxmlCommonParts {
 	];
 
 	/**
-	 * The descriptive fields per package part, masked with the run's map.
-	 *
-	 * @var array<string, list<array{0: string, 1: string}>>
+	 * The descriptive fields of the core properties, masked with the run's map.
 	 */
 	private const DESCRIPTIVE_FIELDS = [
-		'docProps/core.xml' => [
-			[self::NS_DC, 'title'],
-			[self::NS_DC, 'subject'],
-			[self::NS_CP, 'keywords'],
-			[self::NS_DC, 'description'],
-		],
+		[self::NS_DC, 'title'],
+		[self::NS_DC, 'subject'],
+		[self::NS_CP, 'keywords'],
+		[self::NS_DC, 'description'],
 	];
 
 	/**
@@ -111,18 +105,6 @@ final class OoxmlCommonParts {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function scrubMetadata(OoxmlPackage $package, MetadataMask $mask): int {
-		return ($this->scrubPropertyParts(package: $package, mask: $mask) + $this->scrubCustomPart(package: $package, mask: $mask));
-	}//end scrubMetadata()
-
-	/**
-	 * Scrub the identity fields of `docProps/core.xml` and `docProps/app.xml`, and mask the descriptive ones.
-	 *
-	 * @param OoxmlPackage $package The package.
-	 * @param MetadataMask $mask    The run's substitution map.
-	 *
-	 * @return int The number of fields scrubbed.
-	 */
-	private function scrubPropertyParts(OoxmlPackage $package, MetadataMask $mask): int {
 		$count = 0;
 		foreach (self::IDENTITY_FIELDS as $name => $fields) {
 			$dom = $package->dom(name: $name);
@@ -131,12 +113,15 @@ final class OoxmlCommonParts {
 			}
 
 			$count += $this->surgery->scrubElements(dom: $dom, fields: $fields);
-			$count += $this->surgery->maskElements(dom: $dom, fields: (self::DESCRIPTIVE_FIELDS[$name] ?? []), mask: $mask);
+			if ($name === 'docProps/core.xml') {
+				$count += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
+			}
+
 			$package->putDom(name: $name, dom: $dom);
 		}
 
-		return $count;
-	}//end scrubPropertyParts()
+		return ($count + $this->scrubCustomPart(package: $package, mask: $mask));
+	}//end scrubMetadata()
 
 	/**
 	 * Scrub `docProps/custom.xml` when the package has it.
@@ -212,7 +197,7 @@ final class OoxmlCommonParts {
 		}
 
 		foreach ($package->names(pattern: '#(^|/)_rels/[^/]*\.rels$#') as $relsName) {
-			$source = self::sourcePart(relsName: $relsName);
+			$source = self::relationshipSource(relsName: $relsName);
 			$ids    = [];
 			foreach ($package->relationships(part: $source) as $relationship) {
 				if (in_array($relationship['target'], $targets, true) === true) {
@@ -225,14 +210,13 @@ final class OoxmlCommonParts {
 	}//end removeRelationshipsTo()
 
 	/**
-	 * The part a relationships file belongs to: `word/_rels/document.xml.rels` to `word/document.xml`,
-	 * the package root's `_rels/.rels` to the empty name.
+	 * The part a relationships file belongs to: `word/_rels/document.xml.rels` to `word/document.xml`.
 	 *
 	 * @param string $relsName The relationships file.
 	 *
 	 * @return string
 	 */
-	private static function sourcePart(string $relsName): string {
+	private static function relationshipSource(string $relsName): string {
 		$directory = dirname(dirname($relsName));
 		$source    = substr(basename($relsName), 0, -strlen('.rels'));
 		if ($directory === '.') {
@@ -240,5 +224,5 @@ final class OoxmlCommonParts {
 		}
 
 		return $directory . '/' . $source;
-	}//end sourcePart()
+	}//end relationshipSource()
 }//end class
