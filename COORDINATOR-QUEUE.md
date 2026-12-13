@@ -16377,3 +16377,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:28:03Z or-mod-lander HALTED (R2 :27 run, per LANDER.md halt; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T18:28:49Z cloud-worker-W4-7 HALTED (WORKER.md halt notice; no WORKER=, no slot or lease held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T18:29:09Z cov-unit-d2 HALTED (no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T18:29Z or-unit-U13 interfacing: HALTED (no WORKER=, nothing unpushed, no leases held) [skip ci]
