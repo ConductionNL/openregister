@@ -92,3 +92,5 @@
 2026-12-13T17:55:29Z cc-8 end ovf-n1 thematiq#3382 MERGE PLEASE
 2026-12-13T17:55:55Z cc-4 start
 2026-12-13T17:55:53Z cc-8 end perf-stackiq-n1 check, nothing new
+2026-12-13T17:56:20Z cc-8 end perf-portaliq-n1 check, nothing new
+2026-12-13T17:56:36Z cc-8 run end: WSP3 nextcloud-vue#3568, coordinator (4 decisions), bench idle, ovf-d1 filinq#2856, build-filinq/buildiq/humaniq done, build-hermiq/opencatalogi/pipelinq waiting, build-keepiq keepiq#2176, ovf-n1 thematiq#3382, perf-stackiq/portaliq checks
