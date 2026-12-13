@@ -17124,3 +17124,5 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:37:17Z merge-c VERIFIED humaniq#1537 a test-only newman PR (pool cb-8, its author: green on local NC34, mutation-checked) [skip ci]
 - 2026-12-13T22:37:17Z merge-c NOTE (pool cb-8) pass: every other open rubenvdlinde PR in merge-c repos is MERGEABLE (blocked = ruleset) except design-system#1505/#1509/#1510/#1511, red only on branch-protection/check-branch (branch name), and thematiq#3229 (dirty, superseded 09:02Z). Left to the laptop merge. [skip ci]
 - 2026-12-13T22:37:28Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T22:37:16Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T22:36:52Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
