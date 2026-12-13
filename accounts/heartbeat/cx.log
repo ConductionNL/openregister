@@ -57,3 +57,4 @@
 2026-12-13T13:13:51Z cx-5 end perf-decidiq-d1 closed (slice done)
 2026-12-13T13:13:51Z cx-5 end perf-pipelinq-d1 closed (fan-out listener declined)
 2026-12-13T13:15:01Z cx-8 start
+2026-12-13T13:19:53Z cx-6 end dossiq-d1 dossiq#9909 MERGE PLEASE (own merge refused by auto mode)
