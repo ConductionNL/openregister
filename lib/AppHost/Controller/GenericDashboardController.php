@@ -98,7 +98,7 @@ class GenericDashboardController extends Controller {
 	/**
 	 * Hand the app's merged feature toggles to the SPA as initial state `features`.
 	 *
-	 * nextcloud-vue's CnAppRoot reads that state (readFeatureState) to decide
+	 * The library's CnAppRoot reads that state (readFeatureState) to decide
 	 * `visibleIf.feature`; without it every toggle follows its manifest
 	 * default, so an admin's override on the settings plane never reached the
 	 * page of an app served by this controller (feature-toggle-surface 1.3b
