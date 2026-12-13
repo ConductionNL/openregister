@@ -18,7 +18,7 @@ jest.mock('../../services/accessLinks.js', () => ({
 }))
 
 /**
- * A bare form carrying the component's data and methods.
+ * A bare form carrying the component's data, computed properties and methods.
  *
  * @param {object} props The props
  * @return {object} The form
@@ -28,6 +28,9 @@ function form(props = {}) {
 	const vm = { anchor: 'abc', password: '', ...LinkJourneyForm.data(), ...props, $emit: (...args) => emitted.push(args) }
 	for (const [name, method] of Object.entries(LinkJourneyForm.methods)) {
 		vm[name] = typeof method === 'function' ? method.bind(vm) : method
+	}
+	for (const [name, getter] of Object.entries(LinkJourneyForm.computed)) {
+		Object.defineProperty(vm, name, { get: getter.bind(vm) })
 	}
 	vm.emitted = emitted
 	return vm

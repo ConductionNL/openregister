@@ -17,8 +17,31 @@ export const TRAINING_USES = ['excluded', 'permitted', 'unknown']
 const DURATION = /^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/
 
 /**
- * Which version of the detector a record names: the pattern set for the
- * pattern backend, else the model with its version, else the engine's.
+ * Whether a detector field holds a real value: a non-empty string other than `unknown`.
+ *
+ * @param {unknown} value The field.
+ * @return {boolean}
+ */
+function isKnown(value) {
+	return typeof value === 'string' && value !== '' && value !== 'unknown'
+}
+
+/**
+ * The label of an engine-only detector: the engine with its version when known.
+ *
+ * @param {object} detector A detector version record.
+ * @return {string}
+ */
+function engineLabel(detector) {
+	if (isKnown(detector.engineVersion)) {
+		return `${detector.engine} ${detector.engineVersion}`
+	}
+	return detector.engine || 'unknown'
+}
+
+/**
+ * Which version of the detector a record names: the model with its version,
+ * else the pattern set for the pattern backend, else the engine's.
  *
  * @param {object|null} detector A detector version record.
  * @return {string}
@@ -28,14 +51,13 @@ export function detectorLabel(detector) {
 	if (!detector) {
 		return 'unknown'
 	}
-	const known = (value) => typeof value === 'string' && value !== '' && value !== 'unknown'
-	if (known(detector.patternSetVersion) && !known(detector.model)) {
+	if (isKnown(detector.model)) {
+		return isKnown(detector.modelVersion) ? `${detector.model} ${detector.modelVersion}` : detector.model
+	}
+	if (isKnown(detector.patternSetVersion)) {
 		return `${detector.engine || 'regex'} ${detector.patternSetVersion}`
 	}
-	if (known(detector.model)) {
-		return known(detector.modelVersion) ? `${detector.model} ${detector.modelVersion}` : detector.model
-	}
-	return known(detector.engineVersion) ? `${detector.engine} ${detector.engineVersion}` : (detector.engine || 'unknown')
+	return engineLabel(detector)
 }
 
 /**
@@ -115,21 +137,29 @@ export function isRetention(value) {
 }
 
 /**
+ * Whether a backend carries a statement an administrator made: not the
+ * product's own, and not the composed hybrid backend.
+ *
+ * @param {object} backend A backend from backend-state.
+ * @return {boolean}
+ */
+function hasAdminStatement(backend) {
+	return Boolean(backend.statement) && backend.statement.declaredBy !== 'product' && backend.name !== 'hybrid'
+}
+
+/**
  * The `statements` to save: every statement an administrator made, with the
  * given backend's replaced. The product's own statements are never sent.
  *
  * @param {object|null} backendState GET backend-state.
- * @param {string} name The backend being stated.
- * @param {{trainingUse: string, retention: string}} statement Its new statement.
+ * @param {{name: string, statement: {trainingUse: string, retention: string}}} change The backend being stated and its new statement.
  * @return {object} `{ <backend>: { trainingUse, retention } }`
  * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
-export function statementsPayload(backendState, name, statement) {
+export function statementsPayload(backendState, { name, statement }) {
 	const statements = {}
-	for (const backend of Object.values(backendState?.backends || {})) {
-		if (backend.statement && backend.statement.declaredBy !== 'product' && backend.name !== 'hybrid') {
-			statements[backend.name] = { trainingUse: backend.statement.trainingUse, retention: backend.statement.retention }
-		}
+	for (const backend of Object.values(backendState?.backends || {}).filter(hasAdminStatement)) {
+		statements[backend.name] = { trainingUse: backend.statement.trainingUse, retention: backend.statement.retention }
 	}
 	statements[name] = { trainingUse: statement.trainingUse, retention: String(statement.retention).trim() }
 	return statements

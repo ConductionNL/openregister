@@ -1757,7 +1757,7 @@ export default {
 			try {
 				await this.settingsStore.saveFileSettings({
 					...this.fileSettingsPayload(),
-					anonymisation: { statements: statementsPayload(this.backendState, row.name, draft) },
+					anonymisation: { statements: statementsPayload(this.backendState, { name: row.name, statement: draft }) },
 				})
 				const { [row.name]: saved, ...rest } = this.statementDrafts
 				this.statementDrafts = rest

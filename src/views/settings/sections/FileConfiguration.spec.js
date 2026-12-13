@@ -177,7 +177,7 @@ describe('anonymisationDisclosure helpers', () => {
 	})
 
 	it('never sends the product\'s own statements', () => {
-		expect(Object.keys(statementsPayload(backendState(), 'presidio', { trainingUse: 'permitted', retention: 'none' }))).toEqual(['presidio', 'llm'])
+		expect(Object.keys(statementsPayload(backendState(), { name: 'presidio', statement: { trainingUse: 'permitted', retention: 'none' } }))).toEqual(['presidio', 'llm'])
 	})
 })
 
