@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "35a21298ceb2",
+ "generated_on": "67c0d3e41760",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -222,7 +222,6 @@
   "lib/BackgroundJob/Support/LogCleanUpTrails.php -> lib/Db/StateHistoryMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/MagicMapperInterface.php",
   "lib/BackgroundJob/Support/RelatedRetentionLookup.php -> lib/Db/SchemaCatalogInterface.php",
-  "lib/BackgroundJob/Support/ViewAlertCheck.php -> lib/Service/View/ViewAlert.php",
   "lib/BackgroundJob/Support/ViewAlertSweepSources.php -> lib/Service/View/ViewObjectQueryInterface.php",
   "lib/BackgroundJob/SweepExpiredExportRunsJob.php -> lib/BackgroundJob/JobRuntime.php",
   "lib/BackgroundJob/SyncConfigurationsJob.php -> lib/Service/AppConfigurationImporterInterface.php",
@@ -897,10 +896,7 @@
   "lib/Search/Controller/Support/AggregationControllerServices.php -> lib/Service/Aggregation/AggregationRunnerInterface.php",
   "lib/Search/Controller/Support/DashboardControllerServices.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Search/Controller/Support/DuplicateControllerServices.php -> lib/Controller/Support/ControllerSession.php",
-  "lib/Search/Controller/Support/ViewsControllerServices.php -> lib/Service/Rbac/ViewerReachCheckInterface.php",
   "lib/Search/Controller/ViewsController.php -> lib/Service/Rbac/ReachedView.php",
-  "lib/Search/Controller/ViewsController.php -> lib/Service/Rbac/ViewerReachCheckInterface.php",
-  "lib/Search/Controller/ViewsController.php -> lib/Service/View/ViewAlert.php",
   "lib/Search/Db/View.php -> lib/Db/IsoTimestampsTrait.php",
   "lib/Search/Db/View.php -> lib/Db/Organisation.php",
   "lib/Search/Db/ViewMapper.php -> lib/Db/MultiTenancyTrait.php",
