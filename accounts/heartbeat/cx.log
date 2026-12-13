@@ -657,3 +657,4 @@
 2026-12-13T22:27:57Z cx-8 end unit-lane-u01-size-service PR openregister#15731 (3 files, unit lines >15 396 -> 0)
 2026-12-13T22:28:40Z cx-8 end bench idle (no MEASURE lines)
 2026-12-13T22:27:26Z cx-6 end merge-a 2 PRs made mergeable/green, 23 VERIFIED
+2026-12-13T22:29:37Z cx-6 run end: merge-a (integriq#4773 lint fix + main merged, openregister#15605 conflict fixed, 23 PRs VERIFIED, integriq duplicate pairs #4790/#4792/#4794 noted); next free lanes are 50-band stacks, too little time left to reach a test; no leases held
