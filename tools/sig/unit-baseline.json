@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.051888, 0.000591, 0.0], "unit_interfacing": [0.034877, 0.002562, 0.0], "unit_size": [0.03803, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.047547, 0.00059, 0.0], "unit_interfacing": [0.034824, 0.002558, 0.0], "unit_size": [0.035283, 0.0, 0.0]},
   "php": {"unit_complexity": [0.066065, 0.001077, 0.0], "unit_interfacing": [0.106062, 0.011207, 0.001598], "unit_size": [0.196949, 0.017779, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.024839, 0.0, 0.0], "unit_interfacing": [0.003665, 0.0, 0.0], "unit_size": [0.051778, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.023473, 0.0, 0.0], "unit_interfacing": [0.003663, 0.0, 0.0], "unit_size": [0.051177, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9436,7 +9436,7 @@
   "src/modals/schema/schemaPropertyForm.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 176, "s": [0, 0, 0], "sha": "47a586dbeb4c"},
   "src/modals/settings/CalendarRowButton.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "eb0dd1c6e040"},
   "src/modals/settings/ClearCacheModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 17, "s": [0, 0, 0], "sha": "614f9f1925dc"},
-  "src/modals/settings/EditWorkingCalendarModal.vue": {"c": [38, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 281, "s": [16, 0, 0], "sha": "a2a46c35cd80"},
+  "src/modals/settings/EditWorkingCalendarModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 298, "s": [0, 0, 0], "sha": "c7874b9aba15"},
   "src/modals/settings/FileManagementModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 47, "s": [0, 0, 0], "sha": "7f730b3edc48"},
   "src/modals/settings/FileVectorizationModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 150, "s": [0, 0, 0], "sha": "b38145d5ff04"},
   "src/modals/settings/LLMConfigModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 225, "s": [0, 0, 0], "sha": "300dab19e87c"},
@@ -9601,7 +9601,7 @@
   "src/store/modules/organisation.js": {"c": [0, 0, 0], "i": [12, 0, 0], "lang": "javascript", "loc": 333, "s": [0, 0, 0], "sha": "6c50706dc13a"},
   "src/store/modules/quality.js": {"c": [0, 0, 0], "i": [41, 0, 0], "lang": "javascript", "loc": 345, "s": [0, 0, 0], "sha": "e98ac1769d33"},
   "src/store/modules/register.js": {"c": [31, 0, 0], "i": [26, 0, 0], "lang": "javascript", "loc": 329, "s": [16, 0, 0], "sha": "1ee6b1ebbdbb"},
-  "src/store/modules/registerSchemaJoin.js": {"c": [32, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 39, "s": [21, 0, 0], "sha": "4c77d2f3f92a"},
+  "src/store/modules/registerSchemaJoin.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 50, "s": [0, 0, 0], "sha": "3f88983a36de"},
   "src/store/modules/reports.js": {"c": [41, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 152, "s": [0, 0, 0], "sha": "6ee6929f6ab4"},
   "src/store/modules/schema.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 306, "s": [0, 0, 0], "sha": "30a9301925c8"},
   "src/store/modules/search.ts": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "typescript", "loc": 142, "s": [0, 0, 0], "sha": "b2db1b09d0f5"},
@@ -9686,7 +9686,7 @@
   "src/views/operations/SeedReportSection.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 58, "s": [0, 0, 0], "sha": "bfb8db1529b3"},
   "src/views/operations/indexHealth.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 25, "s": [0, 0, 0], "sha": "55585cfd1410"},
   "src/views/operations/queryConsoleRequest.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 39, "s": [0, 0, 0], "sha": "903f7aa8665e"},
-  "src/views/operations/queryConsoleTable.js": {"c": [33, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 52, "s": [20, 0, 0], "sha": "a9bfaf1accf7"},
+  "src/views/operations/queryConsoleTable.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 64, "s": [0, 0, 0], "sha": "b7fae45f5582"},
   "src/views/organisation/OrganisationsIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 353, "s": [0, 0, 0], "sha": "a9cbf5d45dee"},
   "src/views/pageShell.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 0, "s": [0, 0, 0], "sha": "ec5200049bc4"},
   "src/views/publicForm/PublicFormPage.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 9, "s": [0, 0, 0], "sha": "2507088b6ac2"},
