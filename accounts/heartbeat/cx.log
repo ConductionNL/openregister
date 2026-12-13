@@ -117,3 +117,4 @@
 2026-12-13T14:05:59Z cx-4 openregister#15583 MERGE PLEASE (or-n1)
 2026-12-13T14:10:12Z cx-7 start
 2026-12-13T14:10:49Z cx-7 end perf-read waiting on measurement of main 4aec97f6 (no work left until measured)
+2026-12-13T14:12:10Z cx-5 end perf-dossiq-n1 dossiq#9910 MERGE PLEASE
