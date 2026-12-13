@@ -16643,3 +16643,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:03:53Z or-unit-U05 frontend: PR 15651 files ViewPresentationSwitch.vue RegisterModelDiagram.vue vue size>15 1.921% -> 1.808% (cx-1) [skip ci]
 - 2026-12-13T20:04:16Z or-unit-U03 complexity: PR 15650 files lib/AppHost/Listener/GenericDeepLinkRegistrationListener.php php complexity >5 5.137% -> 5.129% (file 47 -> 0 lines above McCabe 5 and above 15 lines) (pool cc-7) [skip ci]
 - 2026-12-13T20:04:38Z or-unit-U02 size-other: PR 15652 files lib/Command/DedupCollidedSchemasCommand.php lib/Controller/FederatedConfigController.php php size >15 16.387->16.334% (pool cx-4; AccessLinkReader picked but left for its own change) [skip ci]
+- 2026-12-13T20:06:02Z cov-pw-d1 HALTED (APP-LANE-START.md halt notice; routine trig_01VrhfmRUyKW9jpmbBLNGy68 has no WORKER=; nothing unpushed, no lease held) [skip ci]
