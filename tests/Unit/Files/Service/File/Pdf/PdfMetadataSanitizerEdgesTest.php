@@ -132,4 +132,32 @@ final class PdfMetadataSanitizerEdgesTest extends TestCase {
 		$expected = ['info_fields_stripped' => 0, 'xmp_stripped' => false];
 		$this->assertSame($expected, $this->sanitizer($expected)->sanitize($doc));
 	}//end testAMetadataObjectWithoutStreamIsLeftAlone()
+
+	/**
+	 * When PCRE gives up on the XMP packet (here: a long element under a
+	 * backtrack limit that sapp's own small patterns still fit in), the packet
+	 * is kept as it was instead of being emptied.
+	 *
+	 * @return void
+	 */
+	public function testAPcreFailureKeepsTheXmpPacket(): void {
+		$xmp = '<dc:creator>' . str_repeat('Jan Smit ', 500) . '</dc:creator>';
+		$doc = self::document(
+			[
+				1 => '<< /Type /Catalog /Metadata 2 0 R >>',
+				2 => '<< /Type /Metadata /Subtype /XML /Length ' . strlen($xmp) . " >>\nstream\n" . $xmp . "\nendstream",
+			]
+		);
+
+		$limit = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.backtrack_limit', '100');
+		try {
+			$expected = ['info_fields_stripped' => 0, 'xmp_stripped' => false];
+			$this->assertSame($expected, $this->sanitizer($expected)->sanitize($doc));
+		} finally {
+			ini_set('pcre.backtrack_limit', (string) $limit);
+		}
+
+		$this->assertSame($xmp, $doc->get_object(2)->get_stream(false));
+	}//end testAPcreFailureKeepsTheXmpPacket()
 }//end class

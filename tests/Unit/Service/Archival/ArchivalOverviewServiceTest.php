@@ -219,6 +219,40 @@ class ArchivalOverviewServiceTest extends TestCase {
 		$this->assertFalse($accept($plain));
 	}
 
+	public function testEveryStoredSelectionListAndAPartlyFailedTransferAreShownAsRows(): void {
+		$this->lists->method('isConfigured')->willReturn(false);
+		$this->retention->method('scanObjectsWithRetention')->willReturn(['objects' => [], 'scanned' => 0, 'truncated' => false]);
+		$this->transfers->method('listTransferLists')->willReturn([
+			['id' => 't-9', 'status' => 'partially_failed', 'objectCount' => 7, 'createdAt' => '2026-11-01T08:00:00+00:00', 'attempts' => [], 'transferResult' => 'none'],
+		]);
+		$this->selectielijst->method('versions')->willReturn(['2020' => 412, '2017' => 380]);
+		$this->settings->method('getArchivalSettingsOnly')->willReturn(['selectielijstVersion' => ' 2017 ']);
+
+		$overview = $this->service->overview();
+
+		$this->assertSame(
+			[
+				['version' => '2020', 'categoryCount' => 412, 'categories' => '412 categories', 'active' => false, 'statusLabel' => 'Stored'],
+				['version' => '2017', 'categoryCount' => 380, 'categories' => '380 categories', 'active' => true, 'statusLabel' => 'Active'],
+			],
+			$overview['selectionListVersions']
+		);
+		$this->assertSame(
+			['version' => '2017', 'categoryCount' => 380, 'categories' => '380 categories', 'statusLabel' => 'Active'],
+			$overview['selectionList']
+		);
+
+		$transfer = $overview['transfers'][0];
+		$this->assertSame('t-9', $transfer['uuid'], 'without a uuid the id names the list');
+		$this->assertSame(7, $transfer['recordCount']);
+		$this->assertNull($transfer['completedAt'], 'a transfer result that is not a record has no completion time');
+		$this->assertNull($transfer['lastAttempt'], 'no attempts, no last attempt');
+		$this->assertNull($overview['edepot']['lastTransferAt']);
+		$this->assertNull($overview['edepot']['lastTransferRecords']);
+		$this->assertSame('Partly failed', $overview['edepot']['lastFailure']);
+		$this->assertSame('2026-11-01T08:00:00+00:00', $overview['edepot']['lastFailureAt'], 'without an attempt the failure dates from the list');
+	}
+
 	public function testDrawingUpAListNamesEveryEligibleRecord(): void {
 		$this->retention->method('getObjectsOnPendingDestructionLists')->willReturn(['on-a-list']);
 		$this->retention->expects($this->once())->method('findEligibleForDestruction')
