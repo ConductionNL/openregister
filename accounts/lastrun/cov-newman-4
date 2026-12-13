@@ -1,1 +1,1 @@
-2026-12-13T19:53:45Z cx-8 shillinq#3877 (spend 500 fix + 15-request success-path collection) MERGE PLEASE queued; 334/373 routes still lack depth
+2026-12-13T22:38:10Z cc-8 shillinq#3880-#3883 (37 routes got a Newman success path, all mutation-checked) MERGE PLEASE queued; 253/374 routes still lack a 2xx
