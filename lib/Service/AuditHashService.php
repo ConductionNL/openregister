@@ -382,15 +382,26 @@ class AuditHashService implements
 		}
 
 		try {
-			$unkeyedChain = $this->verifyChain();
-			$keyedFrom    = ($this->maxAuditId() + 1);
-			$this->chainKey->startAt(id: $keyedFrom);
-
-			return ['started' => true, 'keyedFrom' => $keyedFrom, 'unkeyedChain' => $unkeyedChain];
+			return $this->startKeyedChainLocked(chainKey: $this->chainKey);
 		} finally {
 			$this->releaseSealLock();
 		}
 	}//end startKeyedChain()
+
+	/**
+	 * Verify the unkeyed rows and start the keyed chain after the last of them; the seal lock is held.
+	 *
+	 * @param AuditChainKey $chainKey The chain key to start.
+	 *
+	 * @return array{started: bool, keyedFrom: int|null, unkeyedChain: array<string, mixed>|null}
+	 */
+	private function startKeyedChainLocked(AuditChainKey $chainKey): array {
+		$unkeyedChain = $this->verifyChain();
+		$keyedFrom    = ($this->maxAuditId() + 1);
+		$chainKey->startAt(id: $keyedFrom);
+
+		return ['started' => true, 'keyedFrom' => $keyedFrom, 'unkeyedChain' => $unkeyedChain];
+	}//end startKeyedChainLocked()
 
 	/**
 	 * The highest audit row id, or 0 when there are none.
@@ -876,17 +887,28 @@ class AuditHashService implements
 		}
 
 		try {
-			$totals = $this->rechainEveryWindow(
-				batchSize: $batchSize,
-				window: ['previousHash' => $this->getGenesisHash(), 'lastId' => 0]
-			);
-			$this->logRechainComplete(totals: $totals);
-
-			return $totals;
+			return $this->rechainAllLocked(batchSize: $batchSize);
 		} finally {
 			$this->releaseSealLock();
-		}//end try
+		}
 	}//end rechainAll()
+
+	/**
+	 * Re-chain every row from genesis and log the totals; the seal lock is held.
+	 *
+	 * @param int $batchSize Rows re-chained per query window.
+	 *
+	 * @return array{rechained: int, tombstonesPreserved: int} Rows rewritten, and tombstones left alone.
+	 */
+	private function rechainAllLocked(int $batchSize): array {
+		$totals = $this->rechainEveryWindow(
+			batchSize: $batchSize,
+			window: ['previousHash' => $this->getGenesisHash(), 'lastId' => 0]
+		);
+		$this->logRechainComplete(totals: $totals);
+
+		return $totals;
+	}//end rechainAllLocked()
 
 
 	/**
@@ -921,20 +943,31 @@ class AuditHashService implements
 		}
 
 		try {
-			$totals = $this->rechainEveryWindow(
-				batchSize: self::SWEEP_BATCH_SIZE,
-				window: ['previousHash' => ($this->getHashBefore(id: $fromId) ?? $this->getGenesisHash()), 'lastId' => ($fromId - 1)]
-			);
-			$this->logger->info(
-				message: sprintf('[AuditHashService] Re-sealed %d audit row(s) from row %d after a recorded rewrite.', $totals['rechained'], $fromId),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister']
-			);
-
-			return $totals;
+			return $this->resealFromLocked(fromId: $fromId);
 		} finally {
 			$this->releaseSealLock();
-		}//end try
+		}
 	}//end resealFrom()
+
+	/**
+	 * Re-chain from one row to the end, onto the last sealed row before it, and log it; the seal lock is held.
+	 *
+	 * @param int $fromId The first row whose content changed.
+	 *
+	 * @return array{rechained: int, tombstonesPreserved: int} Rows rewritten, and tombstones left alone.
+	 */
+	private function resealFromLocked(int $fromId): array {
+		$totals = $this->rechainEveryWindow(
+			batchSize: self::SWEEP_BATCH_SIZE,
+			window: ['previousHash' => ($this->getHashBefore(id: $fromId) ?? $this->getGenesisHash()), 'lastId' => ($fromId - 1)]
+		);
+		$this->logger->info(
+			message: sprintf('[AuditHashService] Re-sealed %d audit row(s) from row %d after a recorded rewrite.', $totals['rechained'], $fromId),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => 'openregister']
+		);
+
+		return $totals;
+	}//end resealFromLocked()
 
 	/**
 	 * Log, at warning level, that a full re-chain starts.
@@ -1720,16 +1753,13 @@ class AuditHashService implements
 	 */
 	private function verifyTombstone(array $walk, array $row, ?array $ledger): array {
 		$id = (int)$row['id'];
-		if ($ledger !== null) {
-			$entry = ($ledger[$id] ?? null);
-			if (self::provesTombstone(entry: $entry, row: $row) === false) {
-				$walk['brokenAt'] = $id;
-				return $walk;
-			}
+		if ($ledger !== null && self::provesTombstone(entry: ($ledger[$id] ?? null), row: $row) === false) {
+			$walk['brokenAt'] = $id;
+			return $walk;
+		}
 
-			if ($entry['reason'] === AuditTombstoneLedgerInterface::REASON_PRE_LEDGER) {
-				$walk['unprovenTombstones']++;
-			}
+		if ($ledger !== null && $ledger[$id]['reason'] === AuditTombstoneLedgerInterface::REASON_PRE_LEDGER) {
+			$walk['unprovenTombstones']++;
 		}
 
 		$walk['purgedTombstones']++;
@@ -1851,15 +1881,7 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verifySealedRow(array $walk, array $row): array {
-		$entry = new AuditTrail();
-		$entry->hydrate(object: $this->mapRowToEntity(row: $row));
-
-		// Determine the previous hash for verification.
-		$previousHash = ($walk['previousHash'] ?? $this->getGenesisHash());
-
-		$computedHash = $this->computeHash(entry: $entry, previousHash: $previousHash);
-
-		if ($computedHash !== $row['hash']) {
+		if ($this->rowHashMatches(walk: $walk, row: $row) === false) {
 			$walk['brokenAt'] = (int)$row['id'];
 			return $walk;
 		}
@@ -1872,6 +1894,22 @@ class AuditHashService implements
 
 		return $walk;
 	}//end verifySealedRow()
+
+	/**
+	 * Whether a sealed row's stored hash is its content re-hashed over the walk's previous hash.
+	 *
+	 * @param ChainWalk            $walk The walk so far.
+	 * @param array<string, mixed> $row  The row, carrying a non-empty hash.
+	 *
+	 * @return bool True when the hashes match.
+	 */
+	private function rowHashMatches(array $walk, array $row): bool {
+		$entry = new AuditTrail();
+		$entry->hydrate(object: $this->mapRowToEntity(row: $row));
+		$previousHash = ($walk['previousHash'] ?? $this->getGenesisHash());
+
+		return $this->computeHash(entry: $entry, previousHash: $previousHash) === $row['hash'];
+	}//end rowHashMatches()
 
 	/**
 	 * Read one window of the chain, in id order, after the given id.
@@ -1950,27 +1988,66 @@ class AuditHashService implements
 	 * }
 	 */
 	private function buildChainReport(array $walk): array {
-		$brokenAt = $walk['brokenAt'];
 		$boundaryIntact = ($this->chainKey?->boundaryIntact() ?? true);
-		$ledger = $this->tombstoneLedger?->verify();
+		$ledger         = $this->tombstoneLedger?->verify();
+		$response       = array_merge(
+			['valid' => self::chainValid(walk: $walk, boundaryIntact: $boundaryIntact, ledger: $ledger)],
+			self::walkCounters(walk: $walk),
+			$this->keyAndCutoverFields(walk: $walk, boundaryIntact: $boundaryIntact, ledger: $ledger)
+		);
+
+		return self::withRange(response: $response, walk: $walk);
+	}//end buildChainReport()
+
+	/**
+	 * Whether a finished walk, the key boundary and the tombstone ledger together make an intact chain.
+	 *
+	 * @param ChainWalk                 $walk           The finished walk.
+	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
+	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 *
+	 * @return bool True when the chain is valid.
+	 */
+	private static function chainValid(array $walk, bool $boundaryIntact, ?array $ledger): bool {
 		$ledgerValid = ($ledger === null || $ledger['valid'] === true);
-		$response = [
-			'valid' => ($brokenAt === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true),
-			'entriesVerified' => $walk['entriesVerified'],
-			'brokenAt' => $brokenAt,
-			'skippedNullHashes' => $walk['skippedNullHashes'],
-			'purgedTombstones' => $walk['purgedTombstones'],
-			'unprovenTombstones' => $walk['unprovenTombstones'],
-			'unkeyedEntries' => $walk['unkeyedEntries'],
+
+		return ($walk['brokenAt'] === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true);
+	}//end chainValid()
+
+	/**
+	 * The walk's counters as the report carries them, in report order.
+	 *
+	 * @param ChainWalk $walk The finished walk.
+	 *
+	 * @return array<string, int|null> The counters.
+	 */
+	private static function walkCounters(array $walk): array {
+		$counters = [];
+		foreach (['entriesVerified', 'brokenAt', 'skippedNullHashes', 'purgedTombstones', 'unprovenTombstones', 'unkeyedEntries'] as $key) {
+			$counters[$key] = $walk[$key];
+		}
+
+		return $counters;
+	}//end walkCounters()
+
+	/**
+	 * The report's key-boundary, cutover and ledger fields, in report order.
+	 *
+	 * @param ChainWalk                 $walk           The finished walk.
+	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
+	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 *
+	 * @return array<string, mixed> The fields.
+	 */
+	private function keyAndCutoverFields(array $walk, bool $boundaryIntact, ?array $ledger): array {
+		return [
 			'keyedFrom' => $this->chainKey?->keyedFrom(),
 			'keyBoundaryIntact' => $boundaryIntact,
 			'unsealedAfterCutover' => $walk['unsealedAfterCutover'],
 			'sealCutoverId' => $this->sealCutoverId(),
 			'tombstoneLedger' => $ledger,
 		];
-
-		return self::withRange(response: $response, walk: $walk);
-	}//end buildChainReport()
+	}//end keyAndCutoverFields()
 
 	/**
 	 * A chain report with the range it covered, when the walk was bounded.
