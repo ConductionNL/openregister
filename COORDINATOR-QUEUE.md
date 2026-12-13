@@ -15869,3 +15869,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:42:43Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T15:42:30Z b-stackiq HALTED (routine 'cloud builder stackiq (acct5)'; no WORKER=, no unpushed work, no lease held by this run; existing stackiq leases belong to other runs, left untouched) [skip ci]
 - 2026-12-13T15:43Z or-mod-lander HALTED (wave5/LANDER.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T15:43:46Z DONE (ovf-d1, pool cx-2) OPENREGISTER-FIXES batch 15 #4479 #4478: both already fixed on main 85f032e4 (SchemaDerivedToolProvider empty filters -> stdClass incl. default branch; McpServerController 404 + sliding TTL in validateSession), Ruben commented live checks 11 Dec (#14061); alex-di-96 closes. #4374 (OAuth MCP route, M) left. No PR. [skip ci]
