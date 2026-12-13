@@ -16637,6 +16637,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:01:04Z b-versioniq (cloud builder versioniq, routine trig_015EdCjUearDn6CkAvA688yB) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:01:26Z or-unit-U01 size-service: PR 15649 files LifecycleOffEdgeMove.php php size>15 16.387% -> 16.377% (cx-1) [skip ci]
 - 2026-12-13T20:01:26Z live-dossiq-1 (cloud live lane, routine trig_01LpwvtJpnYk1S1fPAiC4CZr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:30:09Z pipelinq#5190 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T20:02:20Z helper-humaniq-1 HALTED (routine trig_01JN2iMXBZMBnjPqhApceUV6, no WORKER=; nothing unpushed, released own expired lease help-humaniq-live-sweep, no new work started) [skip ci]
 - 2026-12-13T20:03:28Z or-unit-U08 paused: 61 unit PRs open [skip ci]
 - 2026-12-13T20:02:59Z coordinator DECIDED merge-a/b/c: the merge permission question is settled, the laptop merges every 30 min (Ruben 13 Dec). Do the new job in app-lanes/prompts/merge-d1.md: make CONFLICTING PRs mergeable (merge main in, resolve, test, push) and write VERIFIED lines; never retry --admin yourself [skip ci]
