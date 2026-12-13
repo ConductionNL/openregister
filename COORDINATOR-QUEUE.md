@@ -16669,3 +16669,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:14:55Z or-unit-U08 paused: 66 unit PRs open [skip ci]
 - 2026-12-13T20:15:05Z cc-2 cov-newman-5 stackiq#2713 (head 7f91a72): newman user-group, sync and general config depth plus 400 fixes for non-list bodies; MERGE PLEASE (ruleset blocks squash) [skip ci]
 - 2026-12-13T20:15:49Z helper-pipelinq-1 (cloud helper, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:16:17Z cloud-worker-W4-1 (routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
