@@ -11,3 +11,8 @@ The session then does (it MUST be interactive: creating a routine asks Ruben for
    "Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (13 Dec 2026). You are pool worker WORKER=<short>-<n> MODEL=<sonnet|opus> on account <short>. In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then cd ~/st, read accounts/WORKER.md and follow it exactly. Decide everything yourself; never ask."
 5. `RemoteTrigger run` on `pool <short>-1`; a few minutes later `get_run_log` must show the clone and a heartbeat push. Fix and retry if not.
 6. Fill the environment and set status `active` in the ROSTER row, push (fetch/merge/push), and tell Ruben the 8 routine ids. Then the session can be closed.
+
+## Before the setup: the account's cloud environment (Ruben, at claude.ai/code)
+- Network access: Full.
+- Setup script: paste `accounts/ENV-INSTALL.sh` (PHP 8.3, MariaDB/Postgres, nginx, Redis, Nextcloud 34 at /opt/nextcloud-34, Playwright Chromium, gitleaks). Without it workers cannot run a Nextcloud or browser tests.
+- Optional: `COMPOSER_AUTH` with a read-only GitHub token (see WORKER.md, composer section).
