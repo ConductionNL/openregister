@@ -97,3 +97,4 @@
 - 2026-12-13T17:06:03Z PR integriq#4795 (branch app-lane/ovf-d1/flowtoken-multipart-php83, main): FlowToken multipart path no longer needs PHP 8.4 request_parse_body; test red on main/green. Own merge refused by auto mode: MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T17:13:10Z OVERFLOW run start (pool cx-7). START shillinq EU funds gaps (REQ-EUF-008, -005), lease xrepo-shillinq-euf-gaps [skip ci]
 - 2026-12-13T17:24:39Z PR shillinq#3864 (branch app-lane/ovf-d1/shillinq-euf-procurement-threshold, main): REQ-EUF-005 procurement threshold derivation + test + spec. MERGE PLEASE queued (own merge refused by auto mode). Lease xrepo-shillinq-euf-gaps RELEASED. OVERFLOW run end (pool cx-7). [skip ci]
+- 2026-12-13T17:26:46Z OVERFLOW run start (pool cx-1). START shillinq REQ-REK-001 NIVRA export, lease xrepo-shillinq-rekenkamer-nivra [skip ci]
