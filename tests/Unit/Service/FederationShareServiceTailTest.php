@@ -39,6 +39,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(FederationShareService::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ShareLifetime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRuntime::class)]
 class FederationShareServiceTailTest extends TestCase {
 
 	/**
