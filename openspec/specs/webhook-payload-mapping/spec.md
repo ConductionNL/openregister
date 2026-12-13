@@ -532,7 +532,7 @@ The `mapping` column MUST be added to the `oc_openregister_webhooks` table via m
 - **AND** existing webhooks MUST have `mapping = null` (no change to existing behavior)
 
 #### Scenario: Migration is idempotent
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a database migration run twice; no UI exists for it
 - **GIVEN** the `mapping` column already exists
 - **WHEN** the migration runs again
 - **THEN** it MUST return `null` without modifying the schema (checked via `$table->hasColumn('mapping')`)
