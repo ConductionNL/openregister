@@ -26,7 +26,7 @@ and `description` (schema-property-titles gate). Reads MUST be public;
 writes MUST be admin-gated.
 
 #### Scenario: concept round-trips with hierarchy intact
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a storage rule (broader, narrower and inScheme of a concept resolve per the canonical relation dialect on object read) with no screen of its own
 
 - GIVEN a scheme with concepts A (broader of B) and B,
 - WHEN B is fetched via the objects API,
@@ -46,7 +46,7 @@ register but absent from the re-imported source MUST be flagged (deprecated
 marker), never hard-deleted, so leaf references cannot dangle.
 
 #### Scenario: re-import is a no-op on unchanged source
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (a URI-keyed re-import of an unchanged source reports 0 created, 0 updated); no screen exists yet for vocabulary import
 
 - GIVEN a scheme imported from a TOOI value list,
 - WHEN the identical source is imported again,
@@ -55,7 +55,7 @@ marker), never hard-deleted, so leaf references cannot dangle.
 
 
 #### Scenario: removed concept is deprecated, not deleted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (a concept absent from the re-imported source is marked deprecated, not deleted, and still resolves by URI); no screen exists yet for vocabulary import
 
 - GIVEN a scheme whose re-imported source no longer contains concept X,
 - WHEN the import completes,
@@ -73,7 +73,7 @@ without network access. Seeding MUST reuse the idempotent importer (SKOS-002)
 and therefore MUST be safe to run repeatedly.
 
 #### Scenario: fresh install serves the 17 informatiecategorieën
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a seed-data rule (the repair step seeds the 17 TOOI informatiecategorieën into the vocabulary register) with no screen of its own
 
 - GIVEN a fresh install after the repair step ran,
 - WHEN the informatiecategorie scheme's concepts are listed,
@@ -90,7 +90,7 @@ in any language). Responses MUST use the standard objects envelope. Unknown
 URIs MUST return HTTP 404 with the standard error shape, never an empty 200.
 
 #### Scenario: resolve by URI
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/vocabulary/concept by exact TOOI URI returns prefLabel and inScheme) with no screen of its own
 
 - GIVEN the seeded TOOI informatiecategorie scheme,
 - WHEN a concept is requested by its exact TOOI URI,
@@ -98,7 +98,7 @@ URIs MUST return HTTP 404 with the standard error shape, never an empty 200.
 
 
 #### Scenario: label search within a scheme
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (label search on GET /api/vocabulary/concepts in the paginated envelope) with no screen of its own
 
 - GIVEN the seeded scheme,
 - WHEN concepts are listed with a label query matching one concept's Dutch prefLabel,
@@ -118,7 +118,7 @@ scheme MAY declare an exclusive group, and an object holding two concepts
 of one group SHALL be refused.
 
 #### Scenario: a retired value keeps working on old records
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (an expired concept still resolves with its label on object read and is left out of GET /api/vocabulary/options) with no screen of its own
 
 - **GIVEN** a concept whose `validUntil` has passed and an object saved with it last year
 - **WHEN** the object is read and the property's options are read
@@ -126,21 +126,21 @@ of one group SHALL be refused.
 - **AND** the options do not offer it
 
 #### Scenario: a retired value cannot be written today
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (422 naming the concept and its validity window when an expired concept is saved on an object) with no screen of its own
 
 - **GIVEN** the same concept
 - **WHEN** a new object is saved with it
 - **THEN** the save fails with 422 naming the concept and its window
 
 #### Scenario: a list item carries its own fields
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an import rule (a concept missing a field its scheme declares is reported invalid, naming the field); no screen exists yet for vocabulary import
 
 - **GIVEN** a scheme declaring concepts with `bewaartermijn` and `grondslag`
 - **WHEN** a concept is imported without `grondslag`
 - **THEN** the import reports that concept as invalid, naming `grondslag`
 
 #### Scenario: two concepts of one exclusive group are refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (422 naming the group and both concepts when an object holds two concepts of one exclusive group) with no screen of its own
 
 - **GIVEN** a scheme with concepts `spoed` and `regulier` in one exclusive group
 - **WHEN** an object is saved holding both
@@ -158,28 +158,28 @@ declare a score rolled up from the weights of the concepts it holds,
 evaluated by the calculation engine.
 
 #### Scenario: filtering by a branch finds the leaves
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a query rule (a filter on a concept branch matches objects holding a narrower concept); no screen exists yet for filtering the object list by concept branch
 
 - **GIVEN** a scheme where `vergunning` is broader of `kapvergunning` and objects holding the narrower concept
 - **WHEN** the object list is filtered on the branch `vergunning`
 - **THEN** the objects holding `kapvergunning` are returned
 
 #### Scenario: one property serves two case types with different values
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (GET /api/vocabulary/options narrowed by the value of a context property such as zaaktype) with no screen of its own
 
 - **GIVEN** a property whose option subset is bound to the value of `zaaktype`
 - **WHEN** the options are read for `zaaktype: bezwaar` and for `zaaktype: melding`
 - **THEN** each read returns only its own subset
 
 #### Scenario: a leaf rule refuses a broader value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (422 naming the concept when a leaf-only property is saved with a concept that has narrower concepts) with no screen of its own
 
 - **GIVEN** a property declaring leaf concepts only
 - **WHEN** an object is saved with a concept that has narrower concepts
 - **THEN** the save fails with 422 naming the concept
 
 #### Scenario: the weights roll up to a score
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude a computation (a multi-valued coded property rolls its concept weights up into a score on object read) with no screen of its own
 
 - **GIVEN** a multi-valued coded property with weights 3 and 5 on the concepts held, and a declared rolled-up score
 - **WHEN** the object is read
@@ -194,21 +194,20 @@ name how many objects hold it. A concept nothing holds, and that the product
 does not define, SHALL stay deletable.
 
 #### Scenario: a system-defined value cannot be deleted
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a system-defined concept is refused, pointing at the validity window) with no screen of its own
 
 - **GIVEN** a concept marked as system-defined
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused and the message points at the validity window
 
 #### Scenario: a value in use cannot be deleted, and the refusal names the count
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (DELETE /api/objects/{id} of a concept objects still hold is refused, naming the holder count) with no screen of its own
 
 - **GIVEN** a concept and objects holding it
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused naming how many objects hold it
 
 #### Scenario: a value nothing holds stays deletable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a concept no object holds and the product does not define
 - **WHEN** it is deleted
@@ -245,14 +244,14 @@ concept of the scheme in the declared form, a deprecated concept SHALL be
 refused unless allowed, and the error SHALL name the scheme.
 
 #### Scenario: A URI outside the scheme is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (422 naming the property and the scheme when a URI outside the x-openregister-concepts scheme is saved) with no screen of its own
 
 - **GIVEN** a property with `x-openregister-concepts: {scheme: "https://example.org/themes"}` and a save with a URI the scheme does not hold
 - **WHEN** the object is saved
 - **THEN** the response is 422 naming the property and the scheme
 
 #### Scenario: a new concept is accepted without a schema save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (a concept added to the scheme is accepted on object save without a schema save) with no screen of its own
 
 - **GIVEN** the same property and a concept added to the scheme a minute ago
 - **WHEN** an object is saved with it
@@ -267,7 +266,7 @@ and a count, and object reads SHALL carry the concept label under
 SHALL group by concept and show labels.
 
 #### Scenario: a form renders a select without knowing SKOS
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+@e2e exclude an HTTP contract (schema read with Accept-Language: nl carries the property options with Dutch labels) with no screen of its own
 
 - **GIVEN** a scheme of twelve concepts with Dutch and English labels
 - **WHEN** the schema is read with `Accept-Language: nl`
@@ -282,14 +281,13 @@ fail with HTTP 422, naming the property, rather than creating a field that
 can never be filled correctly.
 
 #### Scenario: an empty choice is refused at schema save
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a validation rule (422 naming the property on schema save of a choice with an empty enum and no scheme); no screen exists yet for declaring an enum on a property
 
 - **GIVEN** a property declared as a choice with an empty `enum` and no concept scheme
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the property
 
 #### Scenario: a scheme is a valid source
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the same property with `x-openregister-concepts` naming a scheme and no `enum`
 - **WHEN** the schema is saved

@@ -193,7 +193,7 @@ The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requir
 - **AND** the response MUST return HTTP 201 with the created link including resolved `objectTitle`, `registerTitle`, `schemaTitle`
 
 #### Scenario: Quick-link with non-existent object
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the 404 answer of the quick-link API for an unknown uuid; the sidebar only offers existing objects, so no page path sends one
 - **GIVEN** a POST with `objectUuid: "nonexistent-uuid"`
 - **WHEN** the system validates the object
 - **THEN** the response MUST return HTTP 404 with `{"error": "Object not found"}`
@@ -681,7 +681,6 @@ The original "Email URL observation for automatic context switching" REQ covered
 - **THEN** it MUST return `{ accountId: null, messageId: null, sender: null }`
 
 #### Scenario: Detect pushState navigation via polling
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the Mail app navigates from `/apps/mail/box/2/thread/42` to `/apps/mail/box/2/thread/43` via Vue Router pushState (no `hashchange`, no `popstate`)
 - **WHEN** the next 500ms poll tick fires
 - **THEN** the observer MUST detect the URL change
@@ -756,7 +755,6 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **AND** `entities` MUST be populated from `response.data.data` or `response.data.results` (whichever is present)
 
 #### Scenario: Group entities by type
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `entities = [{ type: 'PERSON', value: 'Jan de Vries', confidence: 0.92 }, { type: 'IBAN', value: 'NL91…', confidence: 0.99 }, { type: 'PERSON', value: 'Sara Bakker', confidence: 0.81 }]`
 - **WHEN** `groupedEntities` computes
 - **THEN** the result MUST be `{ PERSON: [Jan, Sara], IBAN: [NL91…] }`
@@ -832,7 +830,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **AND** no Vue instance MUST be created
 
 #### Scenario: DOMContentLoaded gating
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude script start-up order against document.readyState; a loaded page cannot show which branch ran
 - **GIVEN** `document.readyState === 'loading'`
 - **WHEN** the module top-level executes
 - **THEN** `mountSidebar` MUST be attached to `DOMContentLoaded` instead of being invoked immediately
