@@ -17,6 +17,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use Error;
 use OCA\OpenRegister\Controller\Support\CopyRun;
 use OCA\OpenRegister\Controller\Support\DerivedLineage;
+use OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices;
+use OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Controller\Support\ObjectCreate;
 use OCA\OpenRegister\Controller\Support\ObjectCreateControls;
@@ -46,6 +48,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\Support\CopyRun
  * @covers \OCA\OpenRegister\Controller\Support\DerivedLineage
+ * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
+ * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
  * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
  * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices
  * @covers \OCA\OpenRegister\Controller\Support\RecordImportTargets
@@ -116,20 +120,25 @@ final class ControllerSupportSixCarriersTest extends TestCase {
 		$trail     = $this->createMock(AuditEntryWriterInterface::class);
 		$logger    = $this->createMock(LoggerInterface::class);
 
-		$services = new MachineCredentialsServices($accounts, $passwords, $grants, $validator, $catalogue, $groups, $users, $trail, $logger);
+		$services = new MachineCredentialsServices(
+			$accounts,
+			$passwords,
+			new MachineCredentialGrantServices($grants, $validator, $catalogue),
+			new MachineCredentialPlatformServices($groups, $users, $trail, $logger)
+		);
 
 		$this->assertSame(
 			[$accounts, $passwords, $grants, $validator, $catalogue, $groups, $users, $trail, $logger],
 			[
 				$services->accounts,
 				$services->passwords,
-				$services->grants,
-				$services->validator,
-				$services->catalogue,
-				$services->groups,
-				$services->users,
-				$services->trail,
-				$services->logger,
+				$services->grants->store,
+				$services->grants->validator,
+				$services->grants->catalogue,
+				$services->platform->groups,
+				$services->platform->users,
+				$services->platform->trail,
+				$services->platform->logger,
 			]
 		);
 	}

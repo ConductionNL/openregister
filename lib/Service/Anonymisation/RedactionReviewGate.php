@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Db\RedactionReviewMark;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCP\IUserSession;
@@ -92,7 +93,7 @@ class RedactionReviewGate {
 
 		$detections = $this->relations->findDetectionsForReview(fileId: $fileId);
 		self::assertAllDecided(detections: $detections);
-		$checkedBy = $this->checkerOfCurrentRun(fileId: $fileId, detections: $detections);
+		$checkedBy = $this->currentCheckerOf(fileId: $fileId, detections: $detections);
 
 		if ($requireFourEyes === true) {
 			$this->assertSomeoneElseChecked(checkedBy: $checkedBy);
@@ -100,7 +101,7 @@ class RedactionReviewGate {
 	}//end assertMayAnonymise()
 
 	/**
-	 * Refuse while a detection has no decision.
+	 * Refuse while any detection has no decision.
 	 *
 	 * @param array<int, array<string, mixed>> $detections The detections for review.
 	 *
@@ -126,61 +127,50 @@ class RedactionReviewGate {
 	}//end assertAllDecided()
 
 	/**
-	 * Who checked the file's current run, refusing when no mark matches that run.
+	 * Who checked the file's current run: its latest review mark, which must match the detections.
 	 *
 	 * @param int                              $fileId     The file.
-	 * @param array<int, array<string, mixed>> $detections The current run's detections.
+	 * @param array<int, array<string, mixed>> $detections The detections for review.
 	 *
-	 * @return string The checker of the latest mark.
+	 * @return string The checker's user id.
 	 *
-	 * @throws ReviewRequiredException When there is no mark, or the latest one is of an earlier run.
+	 * @throws ReviewRequiredException When there is no mark, or the mark predates a change in the detections.
 	 */
-	private function checkerOfCurrentRun(int $fileId, array $detections): string {
+	private function currentCheckerOf(int $fileId, array $detections): string {
 		$mark = $this->marks->findLatestForFile(fileId: $fileId);
 		if ($mark === null) {
-			throw self::refusal(
+			throw new ReviewRequiredException(
 				reason: ReviewRequiredException::NO_MARK,
+				undecided: 0,
 				message: 'This document must be checked before it is anonymised: mark it as checked once every detection is decided.'
 			);
 		}
 
-		if (hash_equals($mark->getRunFingerprint(), RedactionRunFingerprint::of(detections: $detections)) === false) {
-			throw self::staleRefusal(checkedBy: $mark->getCheckedBy(), checkedOn: (string)$mark->getCheckedAt()?->format('Y-m-d'));
+		if (hash_equals($mark->getRunFingerprint(), RedactionRunFingerprint::of(detections: $detections)) === true) {
+			return $mark->getCheckedBy();
 		}
 
-		return $mark->getCheckedBy();
-	}//end checkerOfCurrentRun()
+		throw self::staleMarkRefusal(mark: $mark);
+	}//end currentCheckerOf()
 
 	/**
-	 * The refusal for a mark made before the detection changed.
+	 * The refusal for a mark made before the detections changed.
 	 *
-	 * @param string $checkedBy Who checked the earlier run.
-	 * @param string $checkedOn The day it was checked, as Y-m-d.
+	 * @param RedactionReviewMark $mark The latest review mark.
 	 *
 	 * @return ReviewRequiredException
 	 */
-	private static function staleRefusal(string $checkedBy, string $checkedOn): ReviewRequiredException {
-		return self::refusal(
+	private static function staleMarkRefusal(RedactionReviewMark $mark): ReviewRequiredException {
+		return new ReviewRequiredException(
 			reason: ReviewRequiredException::STALE_MARK,
+			undecided: 0,
 			message: sprintf(
 				'This document must be checked again: it was checked by %s on %s, before the detection changed.',
-				$checkedBy,
-				$checkedOn
+				$mark->getCheckedBy(),
+				(string)$mark->getCheckedAt()?->format('Y-m-d')
 			)
 		);
-	}//end staleRefusal()
-
-	/**
-	 * A refusal that is not about undecided detections.
-	 *
-	 * @param string $reason  The ReviewRequiredException reason.
-	 * @param string $message The explanation.
-	 *
-	 * @return ReviewRequiredException
-	 */
-	private static function refusal(string $reason, string $message): ReviewRequiredException {
-		return new ReviewRequiredException(reason: $reason, undecided: 0, message: $message);
-	}//end refusal()
+	}//end staleMarkRefusal()
 
 	/**
 	 * How many detections have no decision yet.
@@ -212,31 +202,33 @@ class RedactionReviewGate {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	private function assertSomeoneElseChecked(string $checkedBy): void {
-		if ($this->knownAnonymiser() === trim($checkedBy)) {
-			throw self::refusal(
+		if ($this->anonymiser() === trim($checkedBy)) {
+			throw new ReviewRequiredException(
 				reason: ReviewRequiredException::SAME_PERSON,
+				undecided: 0,
 				message: 'You checked the detections of this document yourself. Four eyes are required: a colleague must anonymise it.'
 			);
 		}
 	}//end assertSomeoneElseChecked()
 
 	/**
-	 * The signed-in user who is anonymising, refusing when nobody is.
+	 * Who is anonymising: the signed-in user.
 	 *
 	 * @return string The user id.
 	 *
 	 * @throws ReviewRequiredException When nobody is signed in.
 	 */
-	private function knownAnonymiser(): string {
+	private function anonymiser(): string {
 		$actor = trim((string)$this->userSession?->getUser()?->getUID());
-		if ($actor === '') {
-			throw self::refusal(
-				reason: ReviewRequiredException::ANONYMISER_UNKNOWN,
-				message: 'It is not known who is anonymising this document, so it cannot be shown that someone else checked it. '
-				. 'Sign in and try again.'
-			);
+		if ($actor !== '') {
+			return $actor;
 		}
 
-		return $actor;
-	}//end knownAnonymiser()
+		throw new ReviewRequiredException(
+			reason: ReviewRequiredException::ANONYMISER_UNKNOWN,
+			undecided: 0,
+			message: 'It is not known who is anonymising this document, so it cannot be shown that someone else checked it. '
+			. 'Sign in and try again.'
+		);
+	}//end anonymiser()
 }//end class

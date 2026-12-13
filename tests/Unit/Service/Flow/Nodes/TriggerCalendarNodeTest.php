@@ -105,11 +105,11 @@ class TriggerCalendarNodeTest extends TestCase {
 	}//end testTheDeclaration()
 
 	/**
-	 * The config form, field by field: its keys, labels, help texts and required flags.
+	 * The form, field for field: the editor receives exactly these keys, labels and help texts.
 	 *
 	 * @return void
 	 */
-	public function testTheConfigForm(): void {
+	public function testTheFormFieldForField(): void {
 		$this->assertSame(
 			[
 				['key' => 'register', 'label' => 'Register', 'type' => 'text', 'required' => true],
@@ -144,7 +144,7 @@ class TriggerCalendarNodeTest extends TestCase {
 			],
 			$this->node()->configForm()
 		);
-	}//end testTheConfigForm()
+	}//end testTheFormFieldForField()
 
 	/**
 	 * Valid configs pass: a date, a date-time, a positive offset, a working calendar.
