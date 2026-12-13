@@ -53,3 +53,4 @@
 - 2026-12-13T17:59:15Z OVERFLOW integriq/passwork-source (pool cx-3) done for now: openregister#15609 (spec) + integriq#4798 (2.1, 2.2) MERGE PLEASE; rest blocked or FREE (queue NOTE). Lease released. [skip ci]
 - 2026-12-13T18:34:04Z OVERFLOW (integriq-n1, pool cx-7) keepiq portal-handover 3.3 hourly -> keepiq#2180 MERGE PLEASE after #2179. Lease released. [skip ci]
 - 2026-12-13T18:47:49Z OVERFLOW run start (integriq-n1, pool cx-4). Own list empty. START keepiq handover audit-event labels (after #2181), lease xrepo-keepiq-handover-audit-labels, branch app-lane/integriq-n1/handover-audit-labels [skip ci]
+- 2026-12-13T18:50:02Z OVERFLOW keepiq#2184 MERGE PLEASE after #2181 (handover audit-event labels, 37 locales; not run live). Lease released. [skip ci]
