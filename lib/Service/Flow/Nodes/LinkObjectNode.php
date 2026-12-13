@@ -70,6 +70,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
 	IFlowNodeConfigForm
 {
+	use FormFieldsTrait;
 
 	/**
 	 * The step type.
@@ -180,73 +181,61 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	}//end configForm()
 
 	/**
-	 * The form field choosing the register a new object is created in.
+	 * Create mode: the register the new object is created in.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The field.
 	 */
 	private function registerField(): array {
-		return [
-			'key' => 'register',
-			'label' => $this->l10n->t('Register'),
-			'type' => 'select',
-			'help' => $this->l10n->t(
-				'Create mode: the register the new object is created in. Name a register and schema, or a handoff, '
-					. 'not both.'
-			),
-			'optionsFrom' => '/apps/openregister/api/v1/registers',
-		];
+		$help = $this->l10n->t(
+			'Create mode: the register the new object is created in. Name a register and schema, or a handoff, '
+				. 'not both.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'register', label: $this->l10n->t('Register'), type: 'select', help: $help))
+			+ ['optionsFrom' => '/apps/openregister/api/v1/registers'];
 	}//end registerField()
 
 	/**
-	 * The form field choosing the schema of a new object.
+	 * Create mode: the schema of the new object.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The field.
 	 */
 	private function schemaField(): array {
-		return [
-			'key' => 'schema',
-			'label' => $this->l10n->t('Schema'),
-			'type' => 'select',
-			'help' => $this->l10n->t(
-				'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
-					. 'placeholders such as {{uuid}} are filled in from each item.'
-			),
-			'optionsFrom' => '/apps/openregister/api/v1/schemas',
-		];
+		$help = $this->l10n->t(
+			'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
+				. 'placeholders such as {{uuid}} are filled in from each item.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'schema', label: $this->l10n->t('Schema'), type: 'select', help: $help))
+			+ ['optionsFrom' => '/apps/openregister/api/v1/schemas'];
 	}//end schemaField()
 
 	/**
-	 * The form field naming the relation that receives the new object.
+	 * Create mode: the property that receives the new object's uuid.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The field.
 	 */
 	private function relationField(): array {
-		return [
-			'key' => 'relation',
-			'label' => $this->l10n->t('Link through property'),
-			'type' => 'text',
-			'help' => $this->l10n->t(
-				'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to '
-					. 'create without linking.'
-			),
-		];
+		$help = $this->l10n->t(
+			'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to '
+				. 'create without linking.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'relation', label: $this->l10n->t('Link through property'), type: 'text', help: $help));
 	}//end relationField()
 
 	/**
-	 * The form field naming a declared handoff.
+	 * Handoff mode: the declared handoff to run.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The field.
 	 */
 	private function handoffField(): array {
-		return [
-			'key' => 'handoff',
-			'label' => $this->l10n->t('Handoff'),
-			'type' => 'text',
-			'help' => $this->l10n->t(
-				'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed '
-					. 'fails the step.'
-			),
-		];
+		$help = $this->l10n->t(
+			'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed '
+				. 'fails the step.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'handoff', label: $this->l10n->t('Handoff'), type: 'text', help: $help));
 	}//end handoffField()
 
 	/**
@@ -342,25 +331,26 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 				handoffId: $handoff
 			);
 		} catch (HandoffException $e) {
-			throw self::handOverFailure(refusal: $e);
+			throw self::stepFailure(refusal: $e);
 		}
 	}//end handOver()
 
 	/**
-	 * The step failure for a refused handoff: `not-available` when the implementer is absent,
+	 * The step failure for a handoff refusal: `not-available` when the implementer is absent,
 	 * otherwise the refusal's own message.
 	 *
 	 * @param HandoffException $refusal The handoff engine's refusal.
 	 *
-	 * @return RuntimeException The failure to throw.
+	 * @return RuntimeException
 	 */
-	private static function handOverFailure(HandoffException $refusal): RuntimeException {
+	private static function stepFailure(HandoffException $refusal): RuntimeException {
+		$message = $refusal->getMessage();
 		if ($refusal->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
-			return new RuntimeException(self::NOT_AVAILABLE . ': ' . $refusal->getMessage(), 0, $refusal);
+			$message = self::NOT_AVAILABLE . ': ' . $message;
 		}
 
-		return new RuntimeException($refusal->getMessage(), 0, $refusal);
-	}//end handOverFailure()
+		return new RuntimeException($message, 0, $refusal);
+	}//end stepFailure()
 
 	/**
 	 * Create the configured object and write its uuid into the relation.

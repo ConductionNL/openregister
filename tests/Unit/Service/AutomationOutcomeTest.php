@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\AutomationOutcome
  * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @covers \OCA\OpenRegister\Db\AutomationRecordPage
+ * @covers \OCA\OpenRegister\Db\AutomationRecordScope
+ * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  */
 final class AutomationOutcomeTest extends TestCase {

@@ -39,6 +39,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -116,13 +118,17 @@ class DefaultOrganisationCachingTest extends TestCase {
 		// Create service instance with mocked dependencies.
 		$this->organisationService = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			session: $this->session,
-			config: $this->config,
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->groupManager,
-			userManager: $this->createMock(IUserManager::class),
-			logger: $this->logger
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->logger
+			)
 		);
 	}
 
@@ -256,13 +262,17 @@ class DefaultOrganisationCachingTest extends TestCase {
 		// Create a second service instance.
 		$organisationService2 = new OrganisationService(
 			organisationMapper: $this->createMock(OrganisationMapper::class),
-			userSession: $this->createMock(IUserSession::class),
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: $this->createMock(LoggerInterface::class)
+			users: new OrganisationUserServices(
+				userSession: $this->createMock(IUserSession::class),
+				session: $this->createMock(ISession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		// Act: Second instance should hit the shared static cache.

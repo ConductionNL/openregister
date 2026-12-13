@@ -105,26 +105,46 @@ class TriggerCalendarNodeTest extends TestCase {
 	}//end testTheDeclaration()
 
 	/**
-	 * The form: which fields are required, which carry help, all as text fields.
+	 * The form, field for field: the editor receives exactly these keys, labels and help texts.
 	 *
 	 * @return void
 	 */
-	public function testTheConfigForm(): void {
-		$form = $this->node()->configForm();
-
-		$this->assertSame(['text'], array_values(array_unique(array_column($form, 'type'))));
+	public function testTheFormFieldForField(): void {
 		$this->assertSame(
-			['register', 'schema', 'dateProperty', 'offset', 'runAs'],
-			array_column(array_filter($form, static fn (array $field): bool => ($field['required'] ?? false) === true), 'key')
+			[
+				['key' => 'register', 'label' => 'Register', 'type' => 'text', 'required' => true],
+				['key' => 'schema', 'label' => 'Schema', 'type' => 'text', 'required' => true],
+				[
+					'key' => 'dateProperty',
+					'label' => 'Date property',
+					'type' => 'text',
+					'help' => 'A property of the schema with the format date or date-time.',
+					'required' => true,
+				],
+				[
+					'key' => 'offset',
+					'label' => 'Offset',
+					'type' => 'text',
+					'help' => 'An ISO 8601 duration from the date: "-P30D" is thirty days before, "P1W" a week after, "P0D" the date itself.',
+					'required' => true,
+				],
+				[
+					'key' => 'workingCalendar',
+					'label' => 'Working calendar',
+					'type' => 'text',
+					'help' => 'Optional: count the offset in this calendar\'s working time.',
+				],
+				[
+					'key' => 'runAs',
+					'label' => 'Run as user',
+					'type' => 'text',
+					'help' => 'The account the runs act as. Nobody is present when a date comes due, and the flow\'s author is never used in its place.',
+					'required' => true,
+				],
+			],
+			$this->node()->configForm()
 		);
-		$this->assertSame(
-			['dateProperty', 'offset', 'workingCalendar', 'runAs'],
-			array_column(array_filter($form, static fn (array $field): bool => isset($field['help'])), 'key')
-		);
-		$this->assertSame('Run as user', $form[5]['label']);
-		$this->assertStringContainsString('"-P30D" is thirty days before', $form[3]['help']);
-		$this->assertStringContainsString('the flow\'s author is never used in its place.', $form[5]['help']);
-	}//end testTheConfigForm()
+	}//end testTheFormFieldForField()
 
 	/**
 	 * Valid configs pass: a date, a date-time, a positive offset, a working calendar.

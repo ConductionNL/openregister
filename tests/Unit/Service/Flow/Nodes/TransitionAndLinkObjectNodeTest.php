@@ -184,6 +184,41 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 		$this->assertSame('req-1', $saved[1][4]);
 	}//end testACreatedObjectIsLinkedIntoTheRelation()
 
+	public function testTheLinkStepsConfigForm(): void {
+		$this->assertSame(
+			[
+				[
+					'key' => 'register',
+					'label' => 'Register',
+					'type' => 'select',
+					'help' => 'Create mode: the register the new object is created in. Name a register and schema, or a handoff, not both.',
+					'optionsFrom' => '/apps/openregister/api/v1/registers',
+				],
+				[
+					'key' => 'schema',
+					'label' => 'Schema',
+					'type' => 'select',
+					'help' => 'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
+						. 'placeholders such as {{uuid}} are filled in from each item.',
+					'optionsFrom' => '/apps/openregister/api/v1/schemas',
+				],
+				[
+					'key' => 'relation',
+					'label' => 'Link through property',
+					'type' => 'text',
+					'help' => 'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to create without linking.',
+				],
+				[
+					'key' => 'handoff',
+					'label' => 'Handoff',
+					'type' => 'text',
+					'help' => 'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed fails the step.',
+				],
+			],
+			$this->link()->configForm()
+		);
+	}//end testTheLinkStepsConfigForm()
+
 	public function testALinkStepNamesExactlyOneMode(): void {
 		$node = $this->link();
 

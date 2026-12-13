@@ -43,6 +43,7 @@ use Throwable;
  * @spec openspec/changes/flow-calendar-and-webhook-triggers
  */
 class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNodeInterface, IFlowNodeConfigForm {
+	use FormFieldsTrait;
 
 	/**
 	 * The schema formats a date property may have.
@@ -141,65 +142,70 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	}//end configForm()
 
 	/**
-	 * The form field naming the date property.
+	 * The required date-property field.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function datePropertyField(): array {
-		return [
-			'key' => 'dateProperty',
-			'label' => $this->l10n->t('Date property'),
-			'type' => 'text',
-			'help' => $this->l10n->t('A property of the schema with the format date or date-time.'),
-			'required' => true,
-		];
+		return $this->requiredField(
+			field: new NodeFormField(
+				key: 'dateProperty',
+				label: $this->l10n->t('Date property'),
+				type: 'text',
+				help: $this->l10n->t('A property of the schema with the format date or date-time.')
+			)
+		);
 	}//end datePropertyField()
 
 	/**
-	 * The form field for the offset from the date.
+	 * The required offset field.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function offsetField(): array {
-		return [
-			'key' => 'offset',
-			'label' => $this->l10n->t('Offset'),
-			'type' => 'text',
-			'help' => $this->l10n->t('An ISO 8601 duration from the date: "-P30D" is thirty days before, "P1W" a week after, "P0D" the date itself.'),
-			'required' => true,
-		];
+		return $this->requiredField(
+			field: new NodeFormField(
+				key: 'offset',
+				label: $this->l10n->t('Offset'),
+				type: 'text',
+				help: $this->l10n->t('An ISO 8601 duration from the date: "-P30D" is thirty days before, "P1W" a week after, "P0D" the date itself.')
+			)
+		);
 	}//end offsetField()
 
 	/**
-	 * The optional form field naming a working calendar.
+	 * The optional working-calendar field.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function workingCalendarField(): array {
-		return [
-			'key' => 'workingCalendar',
-			'label' => $this->l10n->t('Working calendar'),
-			'type' => 'text',
-			'help' => $this->l10n->t('Optional: count the offset in this calendar\'s working time.'),
-		];
+		return $this->field(
+			field: new NodeFormField(
+				key: 'workingCalendar',
+				label: $this->l10n->t('Working calendar'),
+				type: 'text',
+				help: $this->l10n->t('Optional: count the offset in this calendar\'s working time.')
+			)
+		);
 	}//end workingCalendarField()
 
 	/**
-	 * The form field naming the acting identity.
+	 * The required acting-identity field.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function runAsField(): array {
-		return [
-			'key' => 'runAs',
-			'label' => $this->l10n->t('Run as user'),
-			'type' => 'text',
-			'help' => $this->l10n->t(
-				'The account the runs act as. Nobody is present when a date comes due, '
-					. 'and the flow\'s author is never used in its place.'
-			),
-			'required' => true,
-		];
+		return $this->requiredField(
+			field: new NodeFormField(
+				key: 'runAs',
+				label: $this->l10n->t('Run as user'),
+				type: 'text',
+				help: $this->l10n->t(
+					'The account the runs act as. Nobody is present when a date comes due, '
+						. 'and the flow\'s author is never used in its place.'
+				)
+			)
+		);
 	}//end runAsField()
 
 	/**
@@ -246,54 +252,42 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 			throw new InvalidArgumentException('A calendar trigger must name the "dateProperty" whose value the moment is counted from.');
 		}
 
-		$definition = ($this->propertiesOf(schema: $schema)[$property] ?? null);
+		$definition = $this->propertyDefinition(schema: $schema, property: $property);
+		if (in_array(($definition['format'] ?? null), self::DATE_FORMATS, true) === false) {
+			throw new InvalidArgumentException(
+				sprintf(
+					'The calendar trigger\'s "dateProperty" names "%s", which is not a date. It accepts a property with the format %s.',
+					$property,
+					implode(' or ', self::DATE_FORMATS)
+				)
+			);
+		}
+	}//end assertDateProperty()
+
+	/**
+	 * The schema's definition of one property.
+	 *
+	 * @param string $schema   The schema id or slug.
+	 * @param string $property The property name.
+	 *
+	 * @return array<string, mixed> The definition.
+	 *
+	 * @throws InvalidArgumentException When the schema or the property is missing.
+	 */
+	private function propertyDefinition(string $schema, string $property): array {
+		try {
+			$properties = (array)$this->schemaMapper->find(id: $schema)->getProperties();
+		} catch (Throwable $e) {
+			throw new InvalidArgumentException(sprintf('The calendar trigger\'s schema "%s" cannot be found.', $schema));
+		}
+
+		$definition = ($properties[$property] ?? null);
 		if (is_array($definition) === false) {
 			throw new InvalidArgumentException(sprintf('The schema "%s" has no property "%s".', $schema, $property));
 		}
 
-		self::assertDateFormat(property: $property, definition: $definition);
-	}//end assertDateProperty()
-
-	/**
-	 * The property definitions of a schema.
-	 *
-	 * @param string $schema The schema id or slug.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the schema cannot be found.
-	 */
-	private function propertiesOf(string $schema): array {
-		try {
-			return (array)$this->schemaMapper->find(id: $schema)->getProperties();
-		} catch (Throwable $e) {
-			throw new InvalidArgumentException(sprintf('The calendar trigger\'s schema "%s" cannot be found.', $schema));
-		}
-	}//end propertiesOf()
-
-	/**
-	 * Refuse a property definition whose format is not a date.
-	 *
-	 * @param string               $property   The property name.
-	 * @param array<string, mixed> $definition The property's definition.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When it is not a date.
-	 */
-	private static function assertDateFormat(string $property, array $definition): void {
-		if (in_array(($definition['format'] ?? null), self::DATE_FORMATS, true) === true) {
-			return;
-		}
-
-		throw new InvalidArgumentException(
-			sprintf(
-				'The calendar trigger\'s "dateProperty" names "%s", which is not a date. It accepts a property with the format %s.',
-				$property,
-				implode(' or ', self::DATE_FORMATS)
-			)
-		);
-	}//end assertDateFormat()
+		return $definition;
+	}//end propertyDefinition()
 
 	/**
 	 * Refuse an offset that is not an ISO 8601 duration, optionally negative.
@@ -318,7 +312,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	}//end assertOffset()
 
 	/**
-	 * Whether a text is a non-empty ISO 8601 duration.
+	 * Whether a non-empty text parses as an ISO 8601 duration.
 	 *
 	 * @param string $duration The duration, without a leading minus.
 	 *
@@ -327,11 +321,10 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	private static function isDuration(string $duration): bool {
 		try {
 			new DateInterval($duration);
+			return ($duration !== '');
 		} catch (Throwable $e) {
 			return false;
 		}
-
-		return ($duration !== '');
 	}//end isDuration()
 
 	/**
