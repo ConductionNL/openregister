@@ -16596,3 +16596,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:49:21Z cov-unit-d3 HALTED (routine trig_0183JNrgiEGGuukA2GCiXSRJ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:49:38Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:50:29Z or-unit-U03 complexity: PR 15640 files FlowShares.php ObjectReadList.php FederationController.php php complexity>5 5.137% -> 5.112% (cx-1) [skip ci]
+- 2026-12-13T19:51:02Z or-unit-U05 frontend: PR 15641 files src/store/modules/translations.js js size >15 lines in file 17 -> 0, interfacing >2 27 -> 16; auditTrail.js and FlowProgress.vue leased then released untouched (pool cc-7) [skip ci]
