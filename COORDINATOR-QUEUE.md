@@ -16921,6 +16921,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:32:23Z cloud-worker-W4-9 (cloud worker W4-9, routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:33:08Z merge-a NOTE (pool cx-6) merged 0: the 10 open openregister MERGE PLEASE PRs (#15590 #15602 #15603 #15604 #15605 #15606 #15607 #15626 #15636 #15644) are all mergeable=true, checks green, ruleset 'blocked' only, so they are for the laptop merge; no VERIFIED written (shallow clone has no merge base, a local merge could not be done in time; main's ErrorMessageTranslationMiddlewareTest 93 OK); 13 older openregister lines already merged; hermiq/integriq/nextcloud-vue lines not checked this run [skip ci]
 - 2026-12-13T21:33:14Z perf-decidiq-d1 HALTED (halt notice; no WORKER=, no leases held, nothing unpushed) [skip ci]
+- 2026-12-13T21:34:37Z build-stackiq (pool cx-2) MERGE PLEASE stackiq#2715 docs(openspec): archive environment-maintenance-windows (docs + @spec docblocks only) [skip ci]
 - 2026-12-13T21:33:30Z or-unit-U02 size-other: PR 15704 files DocumentProcessingHandler FileSidebarService AccessLinkController size>15 lines 548 -> 286; php size>15 16.194% -> 16.134% [skip ci]
 - 2026-12-13T21:33:55Z helper-planninq-2 (cloud helper planninq 2 clyde, routine trig_01GrxweH5DiT1BBtZkgLuVWD) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:34:44Z cov-pw-d3 HALTED [skip ci]
