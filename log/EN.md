@@ -1,0 +1,2 @@
+# Lane EN log
+- 2026-12-13T08:23Z coordinator: lane created. Done before it: ws#296 merged (23d2f27c); ministry published (run 49033511490, ws#300 pin + ws#299 screenshots merged); kvk + frankendesk publish runs dispatched from main ~09:00Z (step 1). App PRs merged 12 Dec: launchpad#4303 (7c2eb43c), #4305 (d033cd32), thematiq#3332 (946eb403), dossiq#9778 (550f202f), openregister#15399 (7a43cf1f), buildiq#2390 (48b2b65e).
