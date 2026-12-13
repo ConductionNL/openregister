@@ -4258,6 +4258,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeList[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/LifecycleEdgeQuestion[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeResolver[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/LifecycleEdgeVerdicts[.]php$'
