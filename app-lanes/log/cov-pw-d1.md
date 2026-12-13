@@ -52,3 +52,4 @@
 - 2026-12-13T08:06:19Z RUN START cov-pw-d1 run 11 AXIS=playwright pipelinq/product-catalog-quoting (lease 90m). pipelinq#5170 still open (MERGE PLEASE). [skip ci]
 - 2026-12-13T08:06:42Z MERGED pipelinq#5170 (by the coordinator queue) quote auto-expire + expiry warning + Quotes awaiting response tile. gate-19 pipelinq covered 661 -> 664, product-catalog-quoting 24 -> 21. Drop its MERGE PLEASE line. [skip ci]
 - 2026-12-13T08:22:00Z MERGED pipelinq#5170 (9befaed8, run-10 leftover; drop its MERGE PLEASE). MERGED pipelinq#5171 (35dc43f9) two-rates: salesQuote.vatBreakdown (1.13.0) from LineRollUp, quote totals 'Of which 9%/21%' rows; tests/e2e/quote-vat-per-rate.spec.ts 1/1 x2, red with breakdown off; vitest 6241/6241. [skip ci]
+- 2026-12-13T08:25:45Z MERGED (coordinator) nextcloud-vue#3547 and pipelinq#5132: editing-locked-for-non-concept-quotes covered once pipelinq runs the -dev with #3547. [skip ci]
