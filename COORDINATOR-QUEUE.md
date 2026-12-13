@@ -16587,3 +16587,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:47:08Z helper-filinq-1 HALTED (routine trig_017NRqdtNV5d6ZHj9TC9LfHU, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:47:14Z helper-planninq-1 HALTED (routine trig_01CuGvDbUWxF5N5xHM2zPk6Y, no WORKER=; nothing unpushed, no lease held by this session) [skip ci]
 - 2026-12-13T19:47:21Z helper-stackiq-1 HALTED (routine trig_011u3WgU5zVGbun799MTrPS9, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:47:14Z helper-buildiq-1 HALTED (routine trig_018TRqnSnX6ErMKdnktnEgVd, no WORKER=; nothing unpushed, released expired lease overflow-...-helper-buildiq-1, no new work started) [skip ci]
