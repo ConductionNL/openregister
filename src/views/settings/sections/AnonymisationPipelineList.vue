@@ -145,6 +145,17 @@ export default {
 				return t('openregister', 'On')
 			}
 
+			return this.offLabel(step)
+		},
+
+		/**
+		 * The label of a step that is off, naming the setting that switched it off.
+		 *
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+		 * @param {object} step A report entry
+		 * @return {string} The state label
+		 */
+		offLabel(step) {
 			if (!step.setting) {
 				return t('openregister', 'Off')
 			}
