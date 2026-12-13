@@ -16409,3 +16409,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:41:58Z b-stackiq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T18:43:00Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T18:43Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; no unpushed work, no lease held [skip ci]
+- 2026-12-13T18:43:18Z MERGE PLEASE ConductionNL/keepiq#2182 (ovf-d1, pool cx-7; base main; independent; squash title 'feat(handover): HandoverStatus transition table (#2182) [skip ci]'): handover-receipt-and-status 1.1 (REQ-HST-001): six statuses, ten D1 transitions with actor, assertAllowed -> ConflictException; declined rotation returns to shown/confirmed/expired (read of D1's 'returns to the status it had'). HandoverStatusTest 21 green, phpcs/psalm clean. [skip ci]
+- 2026-12-13T18:43:18Z DONE (ovf-d1, pool cx-7) keepiq handover-receipt-and-status 1.1 -> keepiq#2182. Lease released. [skip ci]
