@@ -35,6 +35,8 @@ deptrac:
             - type: directory
               value: 'lib/Db/AuditTrail/AuditTrailSealedForm[.]php$'
             - type: directory
+              value: 'lib/Db/AuditTrail/AuditedChangeDetails[.]php$'
+            - type: directory
               value: 'lib/Db/MagicMapper/LinkedEntityRef[.]php$'
             - type: directory
               value: 'lib/Db/MagicMapper/MagicListRequest[.]php$'

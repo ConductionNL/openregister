@@ -22,6 +22,7 @@ components:
       - ".*/lib/Db/(AfterCommitQueue|AuditTrail|ColumnFiltersTrait|EmptyJsonHydration|FreezeTerms|HydrateEmptyJsonAsNullTrait|HydrationKey|JsonArrayColumn|JsonFieldsTrait|LinkedItemsTrait|LockTerms|ManagedByConfigurationTrait|ObjectEntity|QueryPage|Register|RegisterMapperInterface|RegisterSchema|Schema|SchemaMapperInterface|SoftDeletion|SourceMapperInterface|TypedFieldsJson)[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailFieldTypes[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailSealedForm[.]php"
+      - ".*/lib/Db/AuditTrail/AuditedChangeDetails[.]php"
       - ".*/lib/Db/MagicMapper/LinkedEntityRef[.]php"
       - ".*/lib/Db/MagicMapper/MagicListRequest[.]php"
       - ".*/lib/Db/MagicMapper/MagicObjectFinderInterface[.]php"

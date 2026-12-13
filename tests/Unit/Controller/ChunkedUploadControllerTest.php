@@ -23,7 +23,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices;
 use OCA\OpenRegister\Files\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -173,11 +175,12 @@ class ChunkedUploadControllerTest extends TestCase {
 					output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
 					logger: new NullLogger()
 				),
-				access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
-				writeGuard: $this->writeGuard,
-				userSession: $session,
-				fileReader: $this->createMock(FileReaderInterface::class),
-				body: $body,
+				guards: new ChunkedUploadAccessServices(
+					access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
+					writeGuard: $this->writeGuard,
+					userSession: $session
+				),
+				io: new ChunkedUploadIoServices(body: $body, fileReader: $this->createMock(FileReaderInterface::class)),
 				logger: new NullLogger()
 			)
 		);
