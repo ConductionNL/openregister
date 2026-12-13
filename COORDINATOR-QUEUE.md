@@ -17258,3 +17258,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:27:01Z b-portaliq HALTED (cloud builder lane APP=portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH; BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:28:17Z b-learniq (cloud builder learniq clyde, routine trig_01Qboh9P7nfwT4HZXQDeCJyv) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:28:42Z or-unit-U02 size-other: PR 15757 files SearchMetricsReader FlowTriggerListener GenericStoreService unit lines >15 219 -> 0 (php size share 15.882% -> 15.834%) (pool cx-6) [skip ci]
+- 2026-12-13T23:28:49Z cloud-worker-W4-7 (cloud worker routine trig_012RbWeojrY2rct19e29g6p3) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no slot or lease held, no work started) [skip ci]
