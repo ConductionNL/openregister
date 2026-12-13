@@ -183,6 +183,20 @@ class DmnExportTest extends TestCase {
 	}//end testLiterals()
 
 	/**
+	 * A whole float stays bare as PHP prints it, a backslash is escaped, and a list or
+	 * object is written as JSON.
+	 *
+	 * @return void
+	 */
+	public function testLiteralsForWholeFloatsBackslashesAndLists(): void {
+		$this->assertSame(expected: '3', actual: DmnExport::literal(value: 3.0));
+		$this->assertSame(expected: '"a\\\\b"', actual: DmnExport::literal(value: 'a\\b'));
+		$this->assertSame(expected: '["a",1]', actual: DmnExport::literal(value: ['a', 1]));
+		$this->assertSame(expected: '{"k":"é/x"}', actual: DmnExport::literal(value: ['k' => 'é/x']));
+
+	}//end testLiteralsForWholeFloatsBackslashesAndLists()
+
+	/**
 	 * A key that is not an XML name still gives valid ids.
 	 *
 	 * @return void

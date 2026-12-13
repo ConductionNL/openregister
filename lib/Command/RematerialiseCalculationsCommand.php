@@ -111,13 +111,36 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
-	 *                                                          to inject.
-	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
+		$table = $this->resolveTable(input: $input, output: $output);
+		if ($table === null) {
+			return Command::FAILURE;
+		}
+
+		$run = new RematerialiseRun(table: $table, output: $output);
+		$run->dryRun = (bool)$input->getOption('dry-run');
+		if ($this->hasNothingToDo(run: $run) === true) {
+			return Command::SUCCESS;
+		}
+
+		$this->announce(run: $run);
+		return $this->rematerialise(table: $table, run: $run);
+	}//end execute()
+
+	/**
+	 * Resolve the (register, schema) the arguments name, reporting a lookup failure.
+	 *
+	 * @param InputInterface  $input  Console input.
+	 * @param OutputInterface $output Console output stream.
+	 *
+	 * @return RegisterSchema|null The table, or null when either could not be found.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function resolveTable(InputInterface $input, OutputInterface $output): ?RegisterSchema {
 		try {
 			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);
 			// The slug is read inside the register just named: two apps may
@@ -126,30 +149,56 @@ class RematerialiseCalculationsCommand extends Command {
 				->find(schemaRef: (string)$input->getArgument('schema'), register: $register, _multitenancy: false);
 		} catch (\Throwable $e) {
 			$output->writeln('<error>' . $e->getMessage() . '</error>');
-			return Command::FAILURE;
+			return null;
 		}
 
-		$run = new RematerialiseRun(table: new RegisterSchema(register: $register, schema: $schema), output: $output);
-		$run->dryRun = (bool)$input->getOption('dry-run');
+		return new RegisterSchema(register: $register, schema: $schema);
+	}//end resolveTable()
+
+	/**
+	 * Say so and return true when the schema declares nothing to rematerialise.
+	 *
+	 * @param RematerialiseRun $run The run.
+	 *
+	 * @return bool True when there is nothing to do.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function hasNothingToDo(RematerialiseRun $run): bool {
 		if ($run->calculations === []) {
-			$output->writeln('<comment>Schema declares no x-openregister-calculations — nothing to do.</comment>');
-			return Command::SUCCESS;
+			$run->output->writeln('<comment>Schema declares no x-openregister-calculations — nothing to do.</comment>');
+			return true;
 		}
 
 		if ($run->materialised === []) {
-			$output->writeln('<comment>No materialised calculations declared — nothing to do.</comment>');
-			return Command::SUCCESS;
+			$run->output->writeln('<comment>No materialised calculations declared — nothing to do.</comment>');
+			return true;
 		}
 
-		$this->announce(run: $run);
+		return false;
+	}//end hasNothingToDo()
+
+	/**
+	 * Re-evaluate every row of the table and report the counts.
+	 *
+	 * @param RegisterSchema   $table The (register, schema) to walk.
+	 * @param RematerialiseRun $run   The run.
+	 *
+	 * @return int Symfony command exit code: failure when any row failed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection is an immutable value; its named constructor holds no state to inject.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function rematerialise(RegisterSchema $table, RematerialiseRun $run): int {
 		$result = $this->rematerialiser->run(
-			table: new RegisterSchema(register: $register, schema: $schema),
+			table: $table,
 			selection: RecomputeSelection::wholeSchema(),
 			dryRun: $run->dryRun,
-			output: $output
+			output: $run->output
 		);
 
-		$output->writeln(
+		$run->output->writeln(
 			sprintf('<info>Touched %d, unchanged %d, failed %d</info>', $result->touched, $result->unchanged, count($result->failed))
 		);
 		if ($result->failed !== []) {
@@ -157,7 +206,7 @@ class RematerialiseCalculationsCommand extends Command {
 		}
 
 		return Command::SUCCESS;
-	}//end execute()
+	}//end rematerialise()
 
 	/**
 	 * Say how many calculations the run re-evaluates, and on what.
