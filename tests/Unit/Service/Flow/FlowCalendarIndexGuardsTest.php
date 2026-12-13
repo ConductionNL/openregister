@@ -48,6 +48,7 @@ use RuntimeException;
  * Guards of the calendar-trigger index.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarIndex
+ * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarDue
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowMoment
@@ -56,6 +57,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowCalendarPlacement
  */
 class FlowCalendarIndexGuardsTest extends TestCase {
 
