@@ -1,2 +1,1 @@
-2026-12-13T20:27:43Z cx-4 PR openregister#15662 (ExactMultipleOfKeyword, CC>5 units 44 -> 0 lines)
-2026-12-13T20:28:16Z cx-7 openregister#15663 complexity>5 lines 45/45/45 -> 0 (LocalConditionEvaluator, DmnDecisionChoice, IdentityGuardListener)
+2026-12-13T21:11:02Z cx-1 PR openregister#15692 (ViewShareListValidator, BreakGlassDeclaration: complexity>5 lines 84 -> 0)

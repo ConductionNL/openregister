@@ -1,1 +1,1 @@
-2026-12-13T20:32:15Z cb-8 portaliq#4486 nlOwnFacts (env facts block, task 2 slice) MERGE PLEASE; next: own-area environment page placing it + apps/storage/availability/backup/changes/domain blocks (stackiq rows are on main); other 3 changes still wait on design decisions
+2026-12-13T20:51:59Z cx-2 portaliq#4487 health, #4488 availability, #4489 changes widgets MERGE PLEASE (stack on #4486, merge in order); next after merge: back-ups/apps/storage/domain blocks + own-area environment page placing the widgets
