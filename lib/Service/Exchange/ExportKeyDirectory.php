@@ -84,34 +84,12 @@ class ExportKeyDirectory {
 			return [];
 		}
 
-		$this->objectService->setRegister(self::CREDENTIAL_REGISTER)->setSchema(self::CREDENTIAL_SCHEMA);
-		$objects = $this->objectService->findAll(
-			config: ['filters' => ['provider' => BrokeredKeys::EXPORT_PROVIDER]],
-			_rbac: false,
-			_multitenancy: false
-		);
-
 		$keys = [];
-		foreach ($objects as $object) {
-			if ($object instanceof ObjectEntity === false) {
-				continue;
+		foreach ($this->exportKeyObjects() as $object) {
+			$row = self::keyRow(object: $object, organisation: $organisation);
+			if ($row !== null) {
+				$keys[] = $row;
 			}
-
-			$data = $object->getObject();
-			if (($data['provider'] ?? null) !== BrokeredKeys::EXPORT_PROVIDER || ($data['organisation'] ?? null) !== $organisation) {
-				continue;
-			}
-
-			$createdAt = null;
-			if (is_string($data['createdAt'] ?? null) === true && $data['createdAt'] !== '') {
-				$createdAt = $data['createdAt'];
-			}
-
-			$keys[] = [
-				'id' => (string) $object->getUuid(),
-				'fingerprint' => self::fingerprintOf(name: $data['name'] ?? null),
-				'createdAt' => $createdAt,
-			];
 		}
 
 		// ATOM timestamps sort as strings; a key that does not say when it was made sorts last.
@@ -122,6 +100,61 @@ class ExportKeyDirectory {
 
 		return $keys;
 	}//end list()
+
+	/**
+	 * Every credential object of the export provider, read past RBAC and multitenancy:
+	 * the caller has gated the organisation, and {@see self::keyRow()} narrows to it.
+	 *
+	 * @return array<int, mixed> The credential objects.
+	 */
+	private function exportKeyObjects(): array {
+		$this->objectService->setRegister(self::CREDENTIAL_REGISTER)->setSchema(self::CREDENTIAL_SCHEMA);
+		return $this->objectService->findAll(
+			config: ['filters' => ['provider' => BrokeredKeys::EXPORT_PROVIDER]],
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end exportKeyObjects()
+
+	/**
+	 * The listed row of one credential object, or null when it is not an export key of the organisation.
+	 *
+	 * @param mixed  $object       A credential object.
+	 * @param string $organisation The organisation UUID.
+	 *
+	 * @return array{id: string, fingerprint: string|null, createdAt: string|null}|null The row, or null.
+	 */
+	private static function keyRow(mixed $object, string $organisation): ?array {
+		if ($object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		$data = $object->getObject();
+		if (($data['provider'] ?? null) !== BrokeredKeys::EXPORT_PROVIDER || ($data['organisation'] ?? null) !== $organisation) {
+			return null;
+		}
+
+		return [
+			'id' => (string) $object->getUuid(),
+			'fingerprint' => self::fingerprintOf(name: $data['name'] ?? null),
+			'createdAt' => self::createdAtOf(data: $data),
+		];
+	}//end keyRow()
+
+	/**
+	 * When the key was made, as stored, or null when the credential does not say.
+	 *
+	 * @param array<string, mixed> $data The credential object's data.
+	 *
+	 * @return string|null The ATOM timestamp, or null.
+	 */
+	private static function createdAtOf(array $data): ?string {
+		if (is_string($data['createdAt'] ?? null) === true && $data['createdAt'] !== '') {
+			return $data['createdAt'];
+		}
+
+		return null;
+	}//end createdAtOf()
 
 	/**
 	 * The fingerprint an export key's credential name carries.
