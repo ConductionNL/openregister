@@ -7,7 +7,7 @@
   "javascript": {"unit_complexity": [0.054479, 0.000591, 0.0], "unit_interfacing": [0.035487, 0.002563, 0.0], "unit_size": [0.039232, 0.0, 0.0]},
   "php": {"unit_complexity": [0.069346, 0.001118, 0.0], "unit_interfacing": [0.106275, 0.011506, 0.001882], "unit_size": [0.201725, 0.019712, 0.000143]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.027415, 0.001034, 0.0], "unit_interfacing": [0.004135, 0.0, 0.0], "unit_size": [0.056613, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.025604, 0.000499, 0.0], "unit_interfacing": [0.004131, 0.0, 0.0], "unit_size": [0.053593, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9229,7 +9229,7 @@
   "src/dialogs/Dialogs.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 11, "s": [0, 0, 0], "sha": "340bd67223de"},
   "src/dialogs/avg/AvgFormFooter.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "2b55247eb417"},
   "src/dialogs/avg/DenialComposerDialog.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 27, "s": [0, 0, 0], "sha": "f87ddb17119b"},
-  "src/dialogs/avg/EditActivityDialog.vue": {"c": [15, 15, 0], "i": [0, 0, 0], "lang": "vue", "loc": 93, "s": [0, 0, 0], "sha": "561095a78e2d"},
+  "src/dialogs/avg/EditActivityDialog.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 102, "s": [0, 0, 0], "sha": "41f6c02861ca"},
   "src/dialogs/avg/RedactionDialog.vue": {"c": [13, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 31, "s": [0, 0, 0], "sha": "c956d4b9fcb6"},
   "src/dialogs/avg/caseDialog.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 3, "s": [0, 0, 0], "sha": "19deadc03d9a"},
   "src/dialogs/connections/ConnectionReportDialog.vue": {"c": [10, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 159, "s": [35, 0, 0], "sha": "ced149fd40c3"},
@@ -9331,7 +9331,7 @@
   "src/modals/application/DeleteApplication.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 21, "s": [0, 0, 0], "sha": "b9030f8850fd"},
   "src/modals/application/EditApplication.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 201, "s": [0, 0, 0], "sha": "9773e06df0e1"},
   "src/modals/configuration/DeleteConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 28, "s": [0, 0, 0], "sha": "1d887768d311"},
-  "src/modals/configuration/EditConfiguration.vue": {"c": [20, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 403, "s": [38, 0, 0], "sha": "cdc1e4b07f6e"},
+  "src/modals/configuration/EditConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 417, "s": [0, 0, 0], "sha": "ceb5dfb39d7b"},
   "src/modals/configuration/ExportConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 82, "s": [0, 0, 0], "sha": "fe79d43dfe61"},
   "src/modals/configuration/ImportConfiguration.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 430, "s": [0, 0, 0], "sha": "7d7eb884b1c7"},
   "src/modals/configuration/InstanceBackup.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 131, "s": [0, 0, 0], "sha": "d22c7f40c4bb"},
@@ -9371,7 +9371,7 @@
   "src/modals/object/LockObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 39, "s": [0, 0, 0], "sha": "6dc95ace22a2"},
   "src/modals/object/MassDeleteObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 61, "s": [18, 0, 0], "sha": "987ac8605977"},
   "src/modals/object/MassValidateObjects.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 65, "s": [16, 0, 0], "sha": "6aa67c09c236"},
-  "src/modals/object/MergeObject.vue": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 335, "s": [45, 0, 0], "sha": "87150cb052cd"},
+  "src/modals/object/MergeObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 344, "s": [0, 0, 0], "sha": "b27c92eaf24e"},
   "src/modals/object/MigrationObject.vue": {"c": [7, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 216, "s": [16, 0, 0], "sha": "e31ddaa2dbba"},
   "src/modals/object/SaveRecordTemplate.vue": {"c": [26, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 75, "s": [22, 0, 0], "sha": "7696d187b3cb"},
   "src/modals/object/SelectedObjectsDialogFrame.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "b57ae9b4ad65"},
