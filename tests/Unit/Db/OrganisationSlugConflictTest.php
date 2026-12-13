@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OC\DB\Exceptions\DbalException;
@@ -433,13 +435,17 @@ class OrganisationSlugConflictTest extends TestCase {
 
 		return new OrganisationService(
 			organisationMapper: $this->mapper,
-			userSession: $userSession,
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $appConfig,
-			groupManager: $this->createMock(IGroupManager::class),
-			userManager: $this->createMock(IUserManager::class),
-			logger: new NullLogger()
+			users: new OrganisationUserServices(
+				userSession: $userSession,
+				session: $this->createMock(ISession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $appConfig,
+				logger: new NullLogger()
+			)
 		);
 	}//end service()
 
