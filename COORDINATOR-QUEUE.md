@@ -16811,3 +16811,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:47:47Z cov-pw-integriq-3 MERGE PLEASE integriq#4801 (test only: mapping-detail-editor.spec.ts, 12 mapping-editor-ui scenarios, green x2 on NC34 + each mutation-checked; self-merge refused by this session's permission check) [skip ci]
 - 2026-12-13T20:49:38Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:49:42Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease helper-stackiq-1, no new work started) [skip ci]
+- 2026-12-13T20:49:51Z or-unit-U01 size-service (pool cx-7): PR 15682 files QualityAuditService.php size>15 lines 118 -> 0, php share 16.387% -> 16.357% [skip ci]
