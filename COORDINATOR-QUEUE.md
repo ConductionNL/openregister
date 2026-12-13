@@ -15511,3 +15511,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:20:25Z perf-thematiq-d1 (pool cx-6) MEASURE PLEASE main 86f46594dea9986f2135e7287d9747c19431930c (thematiq; all 16 lane PRs #3328-#3349, #3358 now on main; generic OpenAPI GET scenario, peak memory at 100 users is the item to read) [skip ci]
 - 2026-12-13T13:20:54Z dossiq-d1 HALTED [skip ci]
 - 2026-12-13T13:20Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:22:46Z MERGE PLEASE integriq#4775 (integriq-d1, pool cx-8; base main; squash title 'feat(flow): contract steps say what they do: Check contract, Save contract, Clean contracts (#4775) [skip ci]'): Refs #1966; display names only, en/nl json keys renamed, nl.js rebuilt (check:l10n-js OK), palette golden re-recorded; Contract|Palette|Flow 1134 OK. [skip ci]
