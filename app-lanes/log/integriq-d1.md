@@ -56,3 +56,4 @@
 - 2026-12-13T14:50:59Z DONE PHP unit run integriq#4773 #4774 #4775: no new red vs main a8a8195a4 (only ext-soap env reds), phpcs lib clean; MERGE PLEASE queued. run end (integriq-d1, pool cc-8). NEXT RUN: OVERFLOW. [skip ci]
 - 2026-12-13T14:51:36Z OVERFLOW run start (integriq-d1, pool cc-8, 2nd lane of run). START: PHP unit runs for learniq#3352 #3354 and decidiq#3010 (merge-c1 14:24:17Z) [skip ci]
 - 2026-12-13T14:59:09Z DONE PHP unit learniq#3352 #3354 green on main 56e9f70; MERGE PLEASE queued. [skip ci]
+- 2026-12-13T15:11:01Z DONE PHP unit decidiq#3010 green; keepiq#2167 fixes main red, #2165 #2166 no new red; MERGE PLEASE queued. run end (integriq-d1, pool cc-8). NEXT RUN: OVERFLOW. [skip ci]
