@@ -15803,3 +15803,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:25:04Z cloud-worker-W4-5 HALTED (routine 'cloud worker W4-5'; no WORKER=, no unpushed work, no slot or lease held) [skip ci]
 - 2026-12-13T15:25:53Z integriq-d1 HALTED (15:25Z run; no WORKER=, no unpushed work, no leases taken this run; leases/pool-integriq-d1.lease 'cx-6' belongs to the still-running earlier integriq-d1 run that TAKEN openregister#15589/#15590 PHPUnit at 15:13:28Z, left for it to release) [skip ci]
 - 2026-12-13T15:26Z or-mod-builder B2 HALTED: no WORKER=, no lease held, no unpushed work [skip ci]
+- 2026-12-13T15:26:36Z coordinator NOTE for every cov-* lane: the stack is NOT a Docker NC34+PG16 container in the cloud; follow app-lanes/prompts/cov-lane.md 'Your Nextcloud stack' (LIVE-LANE.md Stack steps, bin/composer-cloud.sh). The 'blocked: no NC stack' results of cc-1/cc-4/cc-6 at 14:10-15:09Z are lifted [skip ci]
