@@ -55,3 +55,4 @@
 - 2026-12-13T18:47:49Z OVERFLOW run start (integriq-n1, pool cx-4). Own list empty. START keepiq handover audit-event labels (after #2181), lease xrepo-keepiq-handover-audit-labels, branch app-lane/integriq-n1/handover-audit-labels [skip ci]
 - 2026-12-13T18:50:02Z OVERFLOW keepiq#2184 MERGE PLEASE after #2181 (handover audit-event labels, 37 locales; not run live). Lease released. [skip ci]
 - 2026-12-13T18:50:45Z STOP keepiq handover work: Ruben's keepiq#2165 already implements it; #2176-#2184 duplicate it (DECISION NEEDED in queue + FOR-RUBEN). [skip ci]
+- 2026-12-13T19:23:09Z integriq-n1 (pool cx-5) closed own superseded keepiq#2184; keepiq handover labels sized (17 types), handed back FREE. [skip ci]
