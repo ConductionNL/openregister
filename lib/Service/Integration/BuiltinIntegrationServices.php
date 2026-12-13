@@ -157,7 +157,7 @@ final class BuiltinIntegrationServices {
 			'l10n'         => \OCP\IL10N::class,
 		],
 		\OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider::class => [
-			'history' => \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class,
+			'history' => \OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface::class,
 			'l10n'    => \OCP\IL10N::class,
 		],
 		// @spec openspec/specs/integration-xwiki/spec.md
