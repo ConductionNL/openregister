@@ -4,10 +4,10 @@
  "unit_reader": 2,
  "tolerance_lines": 50,
  "ceiling": {
-  "javascript": {"unit_complexity": [0.030865, 0.0, 0.0], "unit_interfacing": [0.031387, 0.001436, 0.0], "unit_size": [0.0246, 0.0, 0.0]},
+  "javascript": {"unit_complexity": [0.028543, 0.0, 0.0], "unit_interfacing": [0.031346, 0.001434, 0.0], "unit_size": [0.024568, 0.0, 0.0]},
   "php": {"unit_complexity": [0.058907, 0.00096, 0.0], "unit_interfacing": [0.10383, 0.010348, 0.001226], "unit_size": [0.184469, 0.013713, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
-  "vue": {"unit_complexity": [0.014156, 0.0, 0.0], "unit_interfacing": [0.002703, 0.0, 0.0], "unit_size": [0.0345, 0.0, 0.0]}
+  "vue": {"unit_complexity": [0.013509, 0.0, 0.0], "unit_interfacing": [0.002702, 0.0, 0.0], "unit_size": [0.032564, 0.0, 0.0]}
  },
  "files": {
   "appinfo/routes.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "6b0c93b29c82"},
@@ -9449,7 +9449,7 @@
   "src/modals/object/CopyObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 90, "s": [0, 0, 0], "sha": "a6f42a3be579"},
   "src/modals/object/DeleteObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 63, "s": [17, 0, 0], "sha": "62920df94f37"},
   "src/modals/object/DownloadObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 34, "s": [0, 0, 0], "sha": "700a11f8d731"},
-  "src/modals/object/DraftEditModal.vue": {"c": [18, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 32, "s": [18, 0, 0], "sha": "5f6f3c0c8b6b"},
+  "src/modals/object/DraftEditModal.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 35, "s": [0, 0, 0], "sha": "e4137d31faa0"},
   "src/modals/object/LockObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 39, "s": [0, 0, 0], "sha": "6dc95ace22a2"},
   "src/modals/object/MassDeleteObject.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 61, "s": [18, 0, 0], "sha": "987ac8605977"},
   "src/modals/object/MassValidateObjects.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 65, "s": [16, 0, 0], "sha": "6aa67c09c236"},
@@ -9643,7 +9643,7 @@
   "src/sidebars/search/searchColumnMemory.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 33, "s": [0, 0, 0], "sha": "04c50cc9974c"},
   "src/store/modules/application.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 151, "s": [0, 0, 0], "sha": "8765821a226b"},
   "src/store/modules/auditTrail.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 162, "s": [17, 0, 0], "sha": "769de483ffca"},
-  "src/store/modules/avg.js": {"c": [35, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 406, "s": [0, 0, 0], "sha": "430d5fb96613"},
+  "src/store/modules/avg.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 426, "s": [0, 0, 0], "sha": "50eabe3ad871"},
   "src/store/modules/configuration.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 218, "s": [0, 0, 0], "sha": "8506296045bd"},
   "src/store/modules/dashboard.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 457, "s": [0, 0, 0], "sha": "70b148c7a8c3"},
   "src/store/modules/dashboardLoaded.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 10, "s": [0, 0, 0], "sha": "c563ae1791be"},
@@ -9708,7 +9708,7 @@
   "src/views/entities/EntitiesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 151, "s": [0, 0, 0], "sha": "07931bf330d0"},
   "src/views/entities/EntityDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 104, "s": [0, 0, 0], "sha": "5637de4461c6"},
   "src/views/entities/EntityStatsTable.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 22, "s": [0, 0, 0], "sha": "54939d667c9a"},
-  "src/views/files/FilesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 180, "s": [36, 0, 0], "sha": "4b15cba67f4b"},
+  "src/views/files/FilesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 190, "s": [0, 0, 0], "sha": "dc1723781b19"},
   "src/views/flows/FlowDetailSidebar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 0, "s": [0, 0, 0], "sha": "9388b62723c5"},
   "src/views/flows/FlowOverview.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 180, "s": [0, 0, 0], "sha": "19dc65d65300"},
   "src/views/flows/FlowProgress.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 54, "s": [17, 0, 0], "sha": "ef35be9e85f6"},
