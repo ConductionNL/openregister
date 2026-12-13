@@ -39,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
  */
 class AuditEntryWriterTest extends TestCase {
 
