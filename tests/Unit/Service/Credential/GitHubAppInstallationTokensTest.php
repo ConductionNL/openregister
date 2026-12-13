@@ -259,6 +259,23 @@ class GitHubAppInstallationTokensTest extends TestCase {
 	}//end testATokenAboutToExpireIsMintedAgain()
 
 	/**
+	 * A cached token that has dropped inside the reuse margin is not handed out: a new one is minted.
+	 *
+	 * @return void
+	 */
+	public function testACachedTokenInsideTheReuseMarginIsMintedAgain(): void {
+		$minter = $this->minter();
+		$minter->tokenFor(document: $this->document(), credentialId: 'cred-1');
+		$this->assertCount(1, $this->cached);
+		foreach (array_keys($this->cached) as $key) {
+			$this->cached[$key] = ['token' => 'stale-token', 'expires' => self::NOW + 100];
+		}
+
+		$this->assertSame(self::TOKEN, $minter->tokenFor(document: $this->document(), credentialId: 'cred-1'));
+		$this->assertCount(2, $this->posts);
+	}//end testACachedTokenInsideTheReuseMarginIsMintedAgain()
+
+	/**
 	 * Documents that would mint an un-narrowed or unsafe token.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
