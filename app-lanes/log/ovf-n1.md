@@ -78,3 +78,4 @@
 - 2026-12-13T15:49:13Z OVERFLOW run start (ovf-n1, pool cx-4). START shillinq archived-ADDED slice part 1, lease xrepo-shillinq-archived-added-1 [skip ci]
 - 2026-12-13T15:52:37Z shillinq#3851 (ZzpDeduction renamed-field fix) + #3852 (bookkeeping-operations SBK/ZZP spec sync) MERGE PLEASE; lease released. [skip ci]
 - 2026-12-13T15:55:25Z shillinq archived-ADDED part 3 vat-btw-filing: superseded by REQ-VBTW (code follows main), no PR. Lease released. [skip ci]
+- 2026-12-13T16:15:26Z ovf-n1 (pool cx-5) shillinq part 5 already done by ovf-d1 (#3859), released. humaniq archived-ADDED slice: humaniq#1534 MERGE PLEASE (6 CAOS reqs into cao-library); rest not real except one unchecked ia-navigation lead. Lease released. [skip ci]
