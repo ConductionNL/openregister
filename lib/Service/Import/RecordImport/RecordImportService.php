@@ -118,92 +118,88 @@ class RecordImportService {
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function run(RecordImportRequest $request, bool $dryRun): array {
-		$lines = [];
-		$refused = [];
+		$tally  = new RecordImportTally(statement: $request->mapping->statement(), dryRun: $dryRun);
 		$status = $this->objects->saveObjectsStreaming(
 			save: new StreamingSave(
 				register: $request->register,
 				schema: $request->schema,
-				rows: $this->objectRows(request: $request, lines: $lines, refused: $refused),
+				rows: $this->objectRows(request: $request, tally: $tally),
 				dryRun: $dryRun
 			)
 		);
 
-		$failures = $refused;
-		foreach ($status->getFailed() as $failure) {
-			$failures[] = ['line' => ($lines[$failure['index'] ?? -1] ?? null), 'reason' => $failure['message']];
-		}
-
-		usort($failures, static fn (array $a, array $b): int => ($a['line'] ?? PHP_INT_MAX) <=> ($b['line'] ?? PHP_INT_MAX));
-
-		$created = $status->getCreated();
-		if ($dryRun === true) {
-			$created = [];
-		}
-
-		return [
-			'dryRun'               => $dryRun,
-			'statement'            => $request->mapping->statement(),
-			'createdCount'         => $status->getCreatedCount(),
-			'updatedCount'         => $status->getUpdatedCount(),
-			'unchangedCount'       => $status->getUnchangedCount(),
-			'failedCount'          => count($failures),
-			'created'              => $created,
-			'updated'              => $status->getUpdated(),
-			'unchanged'            => $status->getUnchanged(),
-			'failures'             => $failures,
-			'referenceCacheHits'   => $status->getReferenceCacheHits(),
-			'referenceCacheMisses' => $status->getReferenceCacheMisses(),
-			'durationSeconds'      => $status->getDurationSeconds(),
-		];
+		return $tally->report(status: $status);
 	}//end run()
 
 	/**
 	 * The file's rows as object data, one at a time.
 	 *
-	 * Records, by the 0-based position of each row handed to the save (the
-	 * index the streaming save puts on a failed row), the
-	 * file line it came from, so a failure names the line the user sees.
+	 * Tells the tally the file line of each row handed to the save, so a
+	 * failure names the line the user sees, and every row refused before it.
 	 *
-	 * @param RecordImportRequest                          $request The import.
-	 * @param array<int, int>                              $lines   Filled: save position => file line.
-	 * @param list<array{line: int|null, reason: string}>  $refused Filled: rows refused before the save.
+	 * @param RecordImportRequest $request The import.
+	 * @param RecordImportTally   $tally   The run's bookkeeping.
 	 *
 	 * @return Generator<int, array<string, mixed>>
 	 */
-	private function objectRows(RecordImportRequest $request, array &$lines, array &$refused): Generator {
-		$position = 0;
-		$read     = 0;
+	private function objectRows(RecordImportRequest $request, RecordImportTally $tally): Generator {
+		$read = 0;
 		foreach ($this->reader->rows(path: $request->path, format: $request->format) as $row) {
 			$read++;
-			if ($read % ImportProgress::EVERY === 0) {
-				$this->reportProgress(request: $request, rows: $read, done: false);
+			$this->tick(request: $request, rows: $read);
+			$data = $this->rowData(request: $request, values: $row['values']);
+			if (is_string($data) === true) {
+				$tally->refuse(line: $row['line'], reason: $data);
+				continue;
 			}
 
-			$data = $request->mapping->apply(values: $row['values']);
-			$identifier = $request->mapping->identifier;
-			if ($identifier !== null && isset($data[$identifier]) === true) {
-				$matches = $this->existing(request: $request, property: $identifier, value: $data[$identifier]);
-				if (count($matches) > 1) {
-					$refused[] = [
-						'line'   => $row['line'],
-						'reason' => sprintf('More than one object has %s "%s"; this row is not imported.', $identifier, (string)$data[$identifier]),
-					];
-					continue;
-				}
-
-				if ($matches !== []) {
-					$data['id'] = $matches[0];
-				}
-			}
-
-			$lines[$position] = $row['line'];
-			$position++;
+			$tally->place(line: $row['line']);
 			yield $data;
-		}//end foreach
+		}
 
 		$this->reportProgress(request: $request, rows: $read, done: true);
 	}//end objectRows()
+
+	/**
+	 * One row as object data, renamed by the mapping and pointed at the one object its identifier matches.
+	 *
+	 * @param RecordImportRequest  $request The import.
+	 * @param array<string, mixed> $values  The row's values by column.
+	 *
+	 * @return array<string, mixed>|string The object data, or why the row is refused.
+	 */
+	private function rowData(RecordImportRequest $request, array $values): array|string {
+		$data       = $request->mapping->apply(values: $values);
+		$identifier = $request->mapping->identifier;
+		if ($identifier === null || isset($data[$identifier]) === false) {
+			return $data;
+		}
+
+		$matches = $this->existing(request: $request, property: $identifier, value: $data[$identifier]);
+		if (count($matches) > 1) {
+			return sprintf('More than one object has %s "%s"; this row is not imported.', $identifier, (string)$data[$identifier]);
+		}
+
+		if ($matches !== []) {
+			$data['id'] = $matches[0];
+		}
+
+		return $data;
+	}//end rowData()
+
+	/**
+	 * Report progress every `ImportProgress::EVERY` rows read.
+	 *
+	 * @param RecordImportRequest $request The import.
+	 * @param int                 $rows    The rows read so far.
+	 *
+	 * @return void
+	 */
+	private function tick(RecordImportRequest $request, int $rows): void {
+		if ($rows % ImportProgress::EVERY === 0) {
+			$this->reportProgress(request: $request, rows: $rows, done: false);
+		}
+	}//end tick()
 
 	/**
 	 * Report the rows read so far, when the import asked for progress and a reporter is wired.
@@ -247,18 +243,25 @@ class RecordImportService {
 			return [];
 		}
 
-		$uuids = [];
-		foreach ($found as $object) {
-			if ($object instanceof ObjectEntity) {
-				$uuids[] = (string)$object->getUuid();
-				continue;
-			}
+		return array_values(array_filter(array_map(self::uuidOf(...), $found), static fn (?string $uuid): bool => $uuid !== null));
+	}//end existing()
 
-			if (is_array($object) === true && isset($object['@self']['id']) === true) {
-				$uuids[] = (string)$object['@self']['id'];
-			}
+	/**
+	 * The uuid of one search hit, entity or serialised, or null when it carries none.
+	 *
+	 * @param mixed $object The hit.
+	 *
+	 * @return string|null The uuid.
+	 */
+	private static function uuidOf(mixed $object): ?string {
+		if ($object instanceof ObjectEntity) {
+			return (string)$object->getUuid();
 		}
 
-		return $uuids;
-	}//end existing()
+		if (is_array($object) === true && isset($object['@self']['id']) === true) {
+			return (string)$object['@self']['id'];
+		}
+
+		return null;
+	}//end uuidOf()
 }//end class

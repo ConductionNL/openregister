@@ -13,7 +13,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 class VectorizationServiceTest extends TestCase {
 	private VectorizationService $service;

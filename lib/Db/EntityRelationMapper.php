@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -105,7 +106,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
-	 * @param AuditTrailMapperInterface $auditTrailMapper Audit-trail persistence (used by updateDecisionMetadata).
+	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port (used by updateDecisionMetadata).
 	 * @param IUserSession $userSession Session user lookup for audit-trail actor.
 	 * @param EntityEventsInterface $entityEvents Announces the decision-metadata write to listeners
 	 *                                           (used by updateDecisionMetadata).
@@ -113,7 +114,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly RetainedAuditRowInterface $auditTrailMapper,
 		private readonly IUserSession $userSession,
 		private readonly EntityEventsInterface $entityEvents,
 		private readonly LoggerInterface $logger,

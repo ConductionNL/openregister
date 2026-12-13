@@ -390,12 +390,11 @@ describe('SearchIndex — presentation dispatch (REQ-VIEW-PRES-05)', () => {
 				rangeEnd: '2026-07-31',
 			})
 
-			expect(mockViewsStore.fetchCalendarObjects).toHaveBeenCalledWith(
-				'v2',
-				'2026-07-01',
-				'2026-07-31',
-				null,
-			)
+			expect(mockViewsStore.fetchCalendarObjects).toHaveBeenCalledWith('v2', {
+				rangeStart: '2026-07-01',
+				rangeEnd: '2026-07-31',
+				presentation: null,
+			})
 			expect(ctx.calendarObjects).toEqual([
 				{ id: 'o1', dueDate: '2026-07-10' },
 			])
@@ -703,7 +702,7 @@ describe('SearchIndex — map presentation and area search (REQ-GEOMAP-002)', ()
 
 		await methodCall('handleMapArea', ctx, POLYGON)
 
-		expect(mockSearchWithinArea).toHaveBeenCalledWith(mockObjectStore.searchParams, POLYGON, 'location')
+		expect(mockSearchWithinArea).toHaveBeenCalledWith(mockObjectStore.searchParams, { area: POLYGON, property: 'location' })
 		expect(ctx.mapAreaObjects).toEqual([{ '@self': { id: 'r-1' }, title: 'Inside' }])
 		expect(ctx.mapLoading).toBe(false)
 		expect(computedCall('mapObjects', { ...ctx, normalizedObjects: [{ id: 'r-2' }] })).toEqual([{ '@self': { id: 'r-1' }, title: 'Inside', id: 'r-1' }])

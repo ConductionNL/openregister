@@ -118,14 +118,15 @@ describe('views store search-state golden', () => {
 		],
 	])('createViewFromSearchState: %s', (_label, args) => {
 		const store = useViewsStore()
-		const view = store.createViewFromSearchState(...args)
+		const [state, name, description, isDefault, isPublic] = args
+		const view = store.createViewFromSearchState(state, { name, description, isDefault, isPublic })
 		expect(view).toMatchSnapshot()
 	})
 
 	it('createViewFromSearchState returns fresh default objects each call', () => {
 		const store = useViewsStore()
-		const a = store.createViewFromSearchState({}, 'a')
-		const b = store.createViewFromSearchState({}, 'b')
+		const a = store.createViewFromSearchState({}, { name: 'a' })
+		const b = store.createViewFromSearchState({}, { name: 'b' })
 		expect(a.configuration.pagination).not.toBe(b.configuration.pagination)
 		expect(a.configuration.registers).not.toBe(b.configuration.registers)
 	})

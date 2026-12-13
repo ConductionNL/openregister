@@ -54,13 +54,13 @@
 				"email": "ines@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Adviseur gedeelde werkplekken",
+				"function": "Shared workplace adviser",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Adviseur gedeelde werkplekken"
+					"Shared workplace adviser"
 				],
 				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt ines."
 			},
@@ -74,13 +74,13 @@
 				"email": "jonas@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Beheerder identiteit",
+				"function": "Identity administrator",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Beheerder identiteit"
+					"Identity administrator"
 				]
 			},
 			{
@@ -92,13 +92,13 @@
 				"familyName": "Oliveira",
 				"email": "sofia@joint-office.example",
 				"role": "employee",
-				"department": "Inkoop en contracten",
-				"function": "Inkoop en contracten",
+				"department": "Procurement and contracts",
+				"function": "Procurement and contracts",
 				"groups": [
 					"staff"
 				],
 				"roles": [
-					"Inkoop en contracten"
+					"Procurement and contracts"
 				]
 			},
 			{
@@ -111,13 +111,13 @@
 				"email": "piotr@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Adviseur gedeelde werkplekken",
+				"function": "Shared workplace adviser",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Adviseur gedeelde werkplekken"
+					"Shared workplace adviser"
 				]
 			},
 			{
@@ -130,13 +130,13 @@
 				"email": "nadia@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Adviseur gedeelde werkplekken",
+				"function": "Shared workplace adviser",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Adviseur gedeelde werkplekken"
+					"Shared workplace adviser"
 				]
 			},
 			{
@@ -149,13 +149,13 @@
 				"email": "anneli@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Auditor toegang",
+				"function": "Access auditor",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Auditor toegang"
+					"Access auditor"
 				]
 			},
 			{
@@ -168,13 +168,13 @@
 				"email": "lukas@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Hoofd Digital policy unit",
+				"function": "Head of the Digital policy unit",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Hoofd Digital policy unit"
+					"Head of the Digital policy unit"
 				],
 				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt lukas. Signs off the policy brief in the La Frankendesk movie (decidiq's route, the Deck board)."
 			},
@@ -188,13 +188,13 @@
 				"email": "matteo@joint-office.example",
 				"role": "employee",
 				"department": "Digital policy unit",
-				"function": "Juridisch adviseur",
+				"function": "Legal adviser",
 				"groups": [
 					"staff",
 					"digitalpolicy"
 				],
 				"roles": [
-					"Juridisch adviseur"
+					"Legal adviser"
 				],
 				"$comment": "Launchpad's frankendesk-boards seed makes this account first; the demo installs the set with --adopt matteo. Gives the legal advice on the policy brief in the La Frankendesk movie (decidiq's route)."
 			},
@@ -206,7 +206,7 @@
 				"familyName": "Lefèvre",
 				"email": "m.lefevre@freiburg.example",
 				"role": "business-contact",
-				"function": "Projectleider digitale werkplek",
+				"function": "Digital workplace project lead",
 				"organisation": "stadtfreiburg",
 				"address": {
 					"street": "Rathausplatz",
@@ -224,7 +224,7 @@
 				"familyName": "Berger",
 				"email": "k.berger@freiburg.example",
 				"role": "business-contact",
-				"function": "Hoofd IT",
+				"function": "Head of IT",
 				"organisation": "stadtfreiburg",
 				"address": {
 					"street": "Rathausplatz",
@@ -242,7 +242,7 @@
 				"familyName": "Schmitt",
 				"email": "a.schmitt@freiburg.example",
 				"role": "business-contact",
-				"function": "Functionaris gegevensbescherming",
+				"function": "Data protection officer",
 				"organisation": "stadtfreiburg",
 				"address": {
 					"street": "Rathausplatz",
@@ -260,7 +260,7 @@
 				"familyName": "Maier",
 				"email": "r.maier@freiburg.example",
 				"role": "business-contact",
-				"function": "Inkoop",
+				"function": "Procurement",
 				"organisation": "stadtfreiburg",
 				"address": {
 					"street": "Rathausplatz",

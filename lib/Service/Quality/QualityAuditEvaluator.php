@@ -106,61 +106,29 @@ class QualityAuditEvaluator {
 	/**
 	 * Evaluate an audit over its population.
 	 *
-	 * @param array<string, mixed>                  $audit      The audit definition; its faults are checked by the caller.
-	 * @param iterable<ObjectEntity|array>          $population The objects the population query answered.
-	 * @param DateTimeImmutable                     $now        The moment of the run.
-	 * @param string                                $startedBy  The user id, or `schedule`, that started the run.
-	 * @param callable|null                         $onFailure  Receives each failing record as `array{record, rules}`
-	 *                                                          instead of the result collecting it, so a large
-	 *                                                          population is never held in memory (ADR-009).
+	 * @param QualityAuditPass             $pass       The audit definition, the moment, who started it, and
+	 *                                                 where each failing record goes.
+	 * @param iterable<ObjectEntity|array> $population The objects the population query answered.
 	 *
 	 * @return array{startedAt: string, startedBy: string, evaluated: int, score: float, tolerance: float, verdict: string,
 	 *     failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
-	public function evaluate(array $audit, iterable $population, DateTimeImmutable $now, string $startedBy, ?callable $onFailure = null): array {
-		$rules = array_values((array)($audit['rules'] ?? []));
-		$tolerance = (float)($audit['tolerance'] ?? 1.0);
-
-		$evaluated = 0;
-		$total = 0.0;
-		$failed = 0;
-		$failures = [];
-		foreach ($population as $member) {
-			$object = $this->dataOf(member: $member);
-			$evaluated++;
-			$total += $this->scorer->score(object: $object, rules: $rules, now: $now);
-
-			$failedRules = $this->failedRules(object: $object, rules: $rules, now: $now);
-			if ($failedRules === []) {
-				continue;
-			}
-
-			$failed++;
-			$failure = ['record' => $this->idOf(member: $member, object: $object), 'rules' => $failedRules];
-			if ($onFailure !== null) {
-				$onFailure($failure);
-				continue;
-			}
-
-			$failures[] = $failure;
-		}
-
-		$score = 1.0;
-		if ($evaluated > 0) {
-			$score = round($total / $evaluated, 4);
-		}
+	public function evaluate(QualityAuditPass $pass, iterable $population): array {
+		$tolerance = (float)($pass->audit['tolerance'] ?? 1.0);
+		$tally = $this->tally(pass: $pass, population: $population);
+		$score = $this->scoreOf(tally: $tally);
 
 		return [
-			'startedAt' => $now->format(DATE_ATOM),
-			'startedBy' => $startedBy,
-			'evaluated' => $evaluated,
+			'startedAt' => $pass->now->format(DATE_ATOM),
+			'startedBy' => $pass->startedBy,
+			'evaluated' => $tally['evaluated'],
 			'score' => $score,
 			'tolerance' => $tolerance,
 			'verdict' => $this->verdict(score: $score, tolerance: $tolerance),
-			'failed' => $failed,
-			'failures' => $failures,
+			'failed' => $tally['failed'],
+			'failures' => $tally['failures'],
 		];
 	}//end evaluate()
 
@@ -239,14 +207,7 @@ class QualityAuditEvaluator {
 			return ['population: an audit needs a population naming a register and a schema.'];
 		}
 
-		$faults = [];
-		foreach (['register', 'schema'] as $key) {
-			$value = ($population[$key] ?? null);
-			if ((is_string($value) === false || trim($value) === '') && is_int($value) === false) {
-				$faults[] = sprintf('population.%s: the population names no %s.', $key, $key);
-			}
-		}
-
+		$faults = $this->populationNameFaults(population: $population);
 		$filters = ($population['filters'] ?? []);
 		if (is_array($filters) === false || ($filters !== [] && array_is_list($filters) === true)) {
 			$faults[] = 'population.filters: an object of field and value.';
@@ -269,18 +230,131 @@ class QualityAuditEvaluator {
 
 		$faults = [];
 		foreach (array_values($rules) as $index => $rule) {
-			if (is_array($rule) === false || in_array(($rule['type'] ?? null), self::RULE_TYPES, true) === false) {
-				$faults[] = sprintf('rules[%d]: the type is one of %s.', $index, implode(', ', self::RULE_TYPES));
-				continue;
-			}
-
-			if (trim((string)($rule['field'] ?? '')) === '') {
-				$faults[] = sprintf('rules[%d]: the rule names no field.', $index);
+			$fault = $this->ruleFault(index: $index, rule: $rule);
+			if ($fault !== null) {
+				$faults[] = $fault;
 			}
 		}
 
 		return $faults;
 	}//end ruleFaults()
+
+	/**
+	 * The fault of one rule: a type the scorer does not know, else a missing field.
+	 *
+	 * @param int   $index The rule's position.
+	 * @param mixed $rule  The declared rule.
+	 *
+	 * @return string|null The fault; null when the rule is sound.
+	 */
+	private function ruleFault(int $index, mixed $rule): ?string {
+		if (is_array($rule) === false || in_array(($rule['type'] ?? null), self::RULE_TYPES, true) === false) {
+			return sprintf('rules[%d]: the type is one of %s.', $index, implode(', ', self::RULE_TYPES));
+		}
+
+		if (trim((string)($rule['field'] ?? '')) === '') {
+			return sprintf('rules[%d]: the rule names no field.', $index);
+		}
+
+		return null;
+	}//end ruleFault()
+
+	/**
+	 * The faults of the register and the schema a population names.
+	 *
+	 * @param array<string, mixed> $population The declared population.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private function populationNameFaults(array $population): array {
+		$faults = [];
+		foreach (['register', 'schema'] as $key) {
+			$value = ($population[$key] ?? null);
+			if ((is_string($value) === false || trim($value) === '') && is_int($value) === false) {
+				$faults[] = sprintf('population.%s: the population names no %s.', $key, $key);
+			}
+		}
+
+		return $faults;
+	}//end populationNameFaults()
+
+	/**
+	 * Score every member of the population and collect the failing records.
+	 *
+	 * A failing record goes to the pass's `onFailure` when it has one, else into `failures`.
+	 *
+	 * @param QualityAuditPass             $pass       The audit definition, the moment and the failure sink.
+	 * @param iterable<ObjectEntity|array> $population The objects the population query answered.
+	 *
+	 * @return array{evaluated: int, total: float, failed: int, failures: array<int, array{record: string, rules: array<int, string>}>}
+	 */
+	private function tally(QualityAuditPass $pass, iterable $population): array {
+		$rules = array_values((array)($pass->audit['rules'] ?? []));
+		$tally = ['evaluated' => 0, 'total' => 0.0, 'failed' => 0, 'failures' => []];
+		foreach ($population as $member) {
+			$object = $this->dataOf(member: $member);
+			$tally['evaluated']++;
+			$tally['total'] += $this->scorer->score(object: $object, rules: $rules, now: $pass->now);
+			$failure = $this->failureOf(member: $member, pass: $pass);
+			if ($failure !== null) {
+				$tally['failed']++;
+				array_push($tally['failures'], ...$this->deliver(pass: $pass, failure: $failure));
+			}
+		}
+
+		return $tally;
+	}//end tally()
+
+	/**
+	 * The population score: the mean of the member scores, 1 for an empty population.
+	 *
+	 * @param array{evaluated: int, total: float} $tally The tally of the run.
+	 *
+	 * @return float The score, rounded to four decimals.
+	 */
+	private function scoreOf(array $tally): float {
+		if ($tally['evaluated'] > 0) {
+			return round($tally['total'] / $tally['evaluated'], 4);
+		}
+
+		return 1.0;
+	}//end scoreOf()
+
+	/**
+	 * The failing record a member makes: its identity and the rules it fails.
+	 *
+	 * @param mixed            $member The population member.
+	 * @param QualityAuditPass $pass   The pass with the rules and the moment.
+	 *
+	 * @return array{record: string, rules: array<int, string>}|null Null when the member fails no rule.
+	 */
+	private function failureOf(mixed $member, QualityAuditPass $pass): ?array {
+		$object = $this->dataOf(member: $member);
+		$rules = array_values((array)($pass->audit['rules'] ?? []));
+		$failedRules = $this->failedRules(object: $object, rules: $rules, now: $pass->now);
+		if ($failedRules === []) {
+			return null;
+		}
+
+		return ['record' => $this->idOf(member: $member, object: $object), 'rules' => $failedRules];
+	}//end failureOf()
+
+	/**
+	 * Hand a failing record to the pass's `onFailure`, or keep it for the run.
+	 *
+	 * @param QualityAuditPass                                 $pass    The pass.
+	 * @param array{record: string, rules: array<int, string>} $failure The failing record.
+	 *
+	 * @return array<int, array{record: string, rules: array<int, string>}> The record to keep; empty when it was handed on.
+	 */
+	private function deliver(QualityAuditPass $pass, array $failure): array {
+		if ($pass->onFailure !== null) {
+			($pass->onFailure)($failure);
+			return [];
+		}
+
+		return [$failure];
+	}//end deliver()
 
 	/**
 	 * The labels of the rules an object fails: those the scorer scores below 1 on their own.

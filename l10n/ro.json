@@ -4320,7 +4320,19 @@
         "The incoming-webhook trigger's \"runAs\" names \"%s\", which is not an existing user account.": "Câmpul \"runAs\" al declanșatorului de webhook de intrare indică \"%s\", care nu este un cont de utilizator existent.",
         "The schedule trigger's \"runAs\" names \"%s\", which is not an existing user account. A run that cannot resolve its acting identity is refused rather than started.": "Câmpul \"runAs\" al declanșatorului programat indică \"%s\", care nu este un cont de utilizator existent. O execuție care nu își poate determina identitatea sub care acționează este refuzată în loc să fie pornită.",
         "The schema \"%s\" has no property \"%s\".": "Schema \"%s\" nu are proprietatea \"%s\".",
-        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Declanșatorul webhook \"%s\" declară un răspuns, dar fluxul rulează asincron, așa că apelantul nu l-ar primi niciodată. Setați modul de execuție al fluxului la \"sync\" sau eliminați răspunsul."
+        "The webhook trigger \"%s\" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow's execution mode to \"sync\", or remove the response.": "Declanșatorul webhook \"%s\" declară un răspuns, dar fluxul rulează asincron, așa că apelantul nu l-ar primi niciodată. Setați modul de execuție al fluxului la \"sync\" sau eliminați răspunsul.",
+        "An object trigger must name one \"%s\". A trigger with no %s either matches nothing and never fires, or matches everything — and both are silent.": "Un declanșator de obiect trebuie să indice un singur \"%s\". Un declanșator fără %s fie nu se potrivește cu nimic și nu se declanșează niciodată, fie se potrivește cu tot — și ambele trec neobservate.",
+        "A \"transition\" filter is an object of lists: {\"actions\": [..], \"from\": [..], \"to\": [..]}. An empty object starts the flow on every transition.": "Un filtru \"transition\" este un obiect de liste: {\"actions\": [..], \"from\": [..], \"to\": [..]}. Un obiect gol pornește fluxul la fiecare tranziție.",
+        "A \"transition\" filter has no \"%s\" list; it holds: %s.": "Un filtru \"transition\" nu are nicio listă \"%s\"; conține: %s.",
+        "\"%s\" filters %s only; this trigger names \"%s\".": "\"%s\" filtrează doar %s; acest declanșator indică \"%s\".",
+        "\"%s\" must be a non-empty list of names. Leave it out to match every value.": "\"%s\" trebuie să fie o listă de nume nevidă. Omiteți-l pentru a accepta orice valoare.",
+        "\"%s\" holds only non-blank names.": "\"%s\" poate conține doar nume nevide.",
+        "An object trigger must name an \"event\" — one of: %s": "Un declanșator de obiect trebuie să indice un \"event\" — unul dintre: %s",
+        "Unknown trigger event \"%s\". The engine fires: %s.": "Eveniment de declanșator necunoscut \"%s\". Motorul emite: %s.",
+        "An object trigger scope names one \"property\" and one scalar \"value\", for example {\"property\": \"caseType\", \"value\": \"<uuid>\"}.": "Domeniul unui declanșator de obiect indică o singură \"property\" și o singură \"value\" scalară, de exemplu {\"property\": \"caseType\", \"value\": \"<uuid>\"}.",
+        "Invalid visibility — expected one of: %s": "\"visibility\" nevalidă — se aștepta una dintre: %s",
+        "Invalid chartType — expected one of: %s": "\"chartType\" nevalid — se aștepta unul dintre: %s",
+        "_cursor pages by UUID and cannot be combined with %s": "_cursor paginează după UUID și nu poate fi combinat cu %s"
     },
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));",
     "plurals": {

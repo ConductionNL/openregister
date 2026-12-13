@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,16 +64,13 @@ class PartyRelationshipGrantResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface             $schemas       Finds the schemas declaring relationship grants.
-	 * @param PartyRelationshipRecordsInterface $relationships The relationship records naming a party, and the parties of a record.
-	 * @param PartyRoleSlotResolver             $roles         Who acts for a party: the roles a user holds on its record.
-	 * @param ITimeFactory                      $clock         Today, for the period.
-	 * @param LoggerInterface                   $logger        Says why a lookup answered "no".
+	 * @param PartyRelationshipSources $sources The schemas declaring relationship grants, the relationship records
+	 *                                          naming a party, and who acts for a party.
+	 * @param ITimeFactory             $clock   Today, for the period.
+	 * @param LoggerInterface          $logger  Says why a lookup answered "no".
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemas,
-		private readonly PartyRelationshipRecordsInterface $relationships,
-		private readonly PartyRoleSlotResolver $roles,
+		private readonly PartyRelationshipSources $sources,
 		private readonly ITimeFactory $clock,
 		private readonly LoggerInterface $logger,
 	) {
@@ -93,24 +88,32 @@ class PartyRelationshipGrantResolver {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function grantFor(?string $userId, ObjectEntity $object, string $verb): ?array {
-		$objectUuid = $object->getUuid();
-		if ($userId === null || $userId === '' || $objectUuid === null || $objectUuid === ''
-			|| in_array($verb, RelationshipGrantDeclaration::REFUSED_VERBS, true) === true
-		) {
+		return $this->grantOn(ask: new RelationshipGrantAsk(userId: $userId, objectUuid: $object->getUuid(), verb: $verb));
+	}//end grantFor()
+
+	/**
+	 * The relationship that grants the asked verb to the caller on the record now, or null.
+	 *
+	 * @param RelationshipGrantAsk $ask The caller, the record and the verb.
+	 *
+	 * @return array<string, mixed>|null The relationship as the scopes read names it.
+	 */
+	private function grantOn(RelationshipGrantAsk $ask): ?array {
+		if ($ask->isAskable() === false) {
 			return null;
 		}
 
 		try {
-			return $this->firstGrant(userId: $userId, objectUuid: $objectUuid, verb: $verb);
+			return $this->firstGrant(ask: $ask);
 		} catch (Throwable $e) {
 			// Fail CLOSED: a relationship that cannot be read grants nothing.
 			$this->logger->warning(
 				message: '[PartyRelationshipGrantResolver] Could not read the party relationships; no relationship grants access',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'objectUuid' => $objectUuid, 'error' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'objectUuid' => $ask->objectUuid, 'error' => $e->getMessage()]
 			);
 			return null;
 		}
-	}//end grantFor()
+	}//end grantOn()
 
 	/**
 	 * Whether any schema declares relationship grants, so a relationship can grant anything at all.
@@ -159,13 +162,12 @@ class PartyRelationshipGrantResolver {
 	/**
 	 * The first relationship admitting the caller, walking the chain in the class docblock.
 	 *
-	 * @param string $userId     The caller.
-	 * @param string $objectUuid The record.
-	 * @param string $verb       The verb.
+	 * @param RelationshipGrantAsk $ask An askable ask: the caller, the record and the verb.
 	 *
 	 * @return array<string, mixed>|null The relationship's provenance.
 	 */
-	private function firstGrant(string $userId, string $objectUuid, string $verb): ?array {
+	private function firstGrant(RelationshipGrantAsk $ask): ?array {
+		$verb     = $ask->verb;
 		$declared = array_filter(
 			$this->declaredSchemas(),
 			static fn (array $entry): bool => $entry['declaration']->typesGranting(verb: $verb) !== []
@@ -174,14 +176,10 @@ class PartyRelationshipGrantResolver {
 			return null;
 		}
 
-		$today = $this->clock->getDateTime();
-		foreach ($declared as $entry) {
-			$parties = $this->relationships->partiesOfRecord(objectUuid: $objectUuid, roles: $entry['declaration']->recordRoles, today: $today);
-			foreach ($parties as $party) {
-				$grant = $this->grantThroughParty(userId: $userId, party: $party, verb: $verb, entry: $entry);
-				if ($grant !== null) {
-					return $grant;
-				}
+		foreach ($this->partiesOfRecord(objectUuid: (string)$ask->objectUuid, declared: $declared) as $candidate) {
+			$grant = $this->grantThroughParty(ask: $ask, candidate: $candidate);
+			if ($grant !== null) {
+				return $grant;
 			}
 		}
 
@@ -189,31 +187,38 @@ class PartyRelationshipGrantResolver {
 	}//end firstGrant()
 
 	/**
+	 * The record's parties under each declaring schema, in declaration order, read as they are asked for.
+	 *
+	 * @param string                                                                      $objectUuid The record.
+	 * @param array<int, array{schema: Schema, declaration: RelationshipGrantDeclaration}> $declared   The declaring schemas.
+	 *
+	 * @return \Generator<int, array{0: string, 1: array{schema: Schema, declaration: RelationshipGrantDeclaration}}> Party and schema pairs.
+	 */
+	private function partiesOfRecord(string $objectUuid, array $declared): \Generator {
+		$today = $this->clock->getDateTime();
+		foreach ($declared as $entry) {
+			$parties = $this->sources->relationships->partiesOfRecord(objectUuid: $objectUuid, roles: $entry['declaration']->recordRoles, today: $today);
+			foreach ($parties as $party) {
+				yield [$party, $entry];
+			}
+		}
+	}//end partiesOfRecord()
+
+	/**
 	 * The relationship to one party that admits the caller, or null.
 	 *
-	 * @param string                                                             $userId The caller.
-	 * @param string                                                             $party  The party whose record it is.
-	 * @param string                                                             $verb   The verb.
-	 * @param array{schema: Schema, declaration: RelationshipGrantDeclaration} $entry  The relationship schema.
+	 * @param RelationshipGrantAsk                                                                  $ask       The caller and the verb.
+	 * @param array{0: string, 1: array{schema: Schema, declaration: RelationshipGrantDeclaration}} $candidate The party whose
+	 *                                                                                                         record it is, and the relationship schema.
 	 *
 	 * @return array<string, mixed>|null The relationship's provenance.
 	 */
-	private function grantThroughParty(string $userId, string $party, string $verb, array $entry): ?array {
+	private function grantThroughParty(RelationshipGrantAsk $ask, array $candidate): ?array {
+		$entry       = $candidate[1];
 		$declaration = $entry['declaration'];
-		$types = $declaration->typesGranting(verb: $verb);
-		$now = $this->clock->getDateTime();
-		$records = $this->relationships->recordsNaming(schemaId: (int)$entry['schema']->getId(), property: $declaration->fields['to'], partyUuid: $party);
-		foreach ($records as $uuid => $data) {
-			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
-			if ($relationship === null || $relationship->to !== $party
-				|| in_array($relationship->type, $types, true) === false
-				|| $relationship->isCurrentOn(now: $now) === false
-			) {
-				continue;
-			}
-
+		foreach ($this->currentRelationships(verb: $ask->verb, candidate: $candidate) as $relationship) {
 			$actingAs = array_values(
-				array_intersect($declaration->actsAs, $this->roles->rolesHeldBy(userId: $userId, objectUuid: $relationship->from))
+				array_intersect($declaration->actsAs, $this->sources->roles->rolesHeldBy(userId: (string)$ask->userId, objectUuid: $relationship->from))
 			);
 			if ($actingAs !== []) {
 				return $relationship->provenance(schemaId: (string)$entry['schema']->getId()) + ['actsAs' => $actingAs[0]];
@@ -222,6 +227,53 @@ class PartyRelationshipGrantResolver {
 
 		return null;
 	}//end grantThroughParty()
+
+	/**
+	 * The relationships to one party that are of a type granting the verb and cover today.
+	 *
+	 * @param string                                                                                $verb      The verb.
+	 * @param array{0: string, 1: array{schema: Schema, declaration: RelationshipGrantDeclaration}} $candidate The party whose
+	 *                                                                                                         record it is, and the relationship schema.
+	 *
+	 * @return array<int, PartyRelationship> The current granting relationships, in record order.
+	 */
+	private function currentRelationships(string $verb, array $candidate): array {
+		[$party, $entry] = $candidate;
+		$declaration     = $entry['declaration'];
+		$types = $declaration->typesGranting(verb: $verb);
+		$now = $this->clock->getDateTime();
+		$records = $this->sources->relationships->recordsNaming(
+			schemaId: (int)$entry['schema']->getId(),
+			property: $declaration->fields['to'],
+			partyUuid: $party
+		);
+		$current = [];
+		foreach ($records as $uuid => $data) {
+			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
+			if (self::isGrantingTo(relationship: $relationship, party: $party, types: $types) === true
+				&& $relationship->isCurrentOn(now: $now) === true
+			) {
+				$current[] = $relationship;
+			}
+		}
+
+		return $current;
+	}//end currentRelationships()
+
+	/**
+	 * Whether a relationship record reads, names the party at its `to` end and is of a granting type.
+	 *
+	 * @param PartyRelationship|null $relationship The relationship, null when the record is malformed.
+	 * @param string                 $party        The party whose record it is.
+	 * @param array<int, string>     $types        The relationship types granting the verb.
+	 *
+	 * @return bool True when the relationship grants to the party, whatever its period.
+	 *
+	 * @phpstan-assert-if-true PartyRelationship $relationship
+	 */
+	private static function isGrantingTo(?PartyRelationship $relationship, string $party, array $types): bool {
+		return $relationship !== null && $relationship->to === $party && in_array($relationship->type, $types, true) === true;
+	}//end isGrantingTo()
 
 	/**
 	 * The schemas declaring relationship grants, with a well-formed declaration.
@@ -234,7 +286,7 @@ class PartyRelationshipGrantResolver {
 		}
 
 		$declared = [];
-		foreach ($this->schemas->findAllWithConfigurationKey(key: RelationshipGrantDeclaration::ANNOTATION, _multitenancy: false) as $schema) {
+		foreach ($this->sources->schemas->findAllWithConfigurationKey(key: RelationshipGrantDeclaration::ANNOTATION, _multitenancy: false) as $schema) {
 			$declaration = RelationshipGrantDeclaration::fromSchema(schema: $schema);
 			if ($declaration !== null) {
 				$declared[] = ['schema' => $schema, 'declaration' => $declaration];
