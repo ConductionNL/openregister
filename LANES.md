@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md) or your lane is coordinator-d1, merge-d1 or departed-prs-d1: push any unpushed work to its own branch, release your leases, append `- <UTC> <lane> HALTED [skip ci]` to COORDINATOR-QUEUE.md, and end. Do not start new work. Your work continues as a lane in accounts/LANES.tsv.
+
 # Lane board: who does what (Ruben, 7 Dec 2026: "coordinate between lanes")
 
 One board for every coordinator and lane on this branch (the laptop coordinator, the cloud coordinators "cloud" and "cloud B", the kvk-demo coordinator in session apps-extra-74). Read it at the start of every run, after APP-LANE.md. Update your own row when your job changes; a coordinator updates rows for lanes it creates, retires or repurposes.
