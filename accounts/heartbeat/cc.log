@@ -75,3 +75,9 @@
 2026-12-13T17:35:02Z cc-1 start
 2026-12-13T17:35:34Z cc-1 end dossiq-n1 own scope empty
 2026-12-13T17:36:15Z cc-1 end build-openregister nothing buildable (only live/external/gate tasks left); stopping, other lanes need repos outside this session
+2026-12-13T17:42:10Z cc-2 start
+2026-12-13T17:42:37Z cc-2 end live-d1 scope exhausted
+2026-12-13T17:43:10Z cc-2 end build-dossiq gated, waiting
+2026-12-13T17:44:57Z cc-8 end ovf-d1 filinq#2856 MERGE PLEASE
+2026-12-13T17:45:15Z cc-7 end ovf-n1 shillinq VAT #3869 #3870 #3873 #3874 MERGE PLEASE
+2026-12-13T17:45:34Z cc-8 end build-filinq/buildiq/humaniq done (no buildable change), build-hermiq waiting (live only)

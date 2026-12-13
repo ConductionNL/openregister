@@ -48,3 +48,4 @@
 - 2026-12-13T17:08:37Z OVERFLOW (integriq-n1, pool cx-6): integriq#4796 extend_input_fetch_object boolean (case 0 note), MERGE PLEASE. [skip ci]
 - 2026-12-13T17:18:02Z OVERFLOW run start (integriq-n1, pool cc-7). Own list empty. START shillinq REQ-EUF-011 excluded activities, lease xrepo-shillinq-euf-excluded, branch app-lane/integriq-n1/shillinq-euf-excluded [skip ci]
 - 2026-12-13T17:32:45Z OVERFLOW shillinq#3868 MERGE PLEASE (REQ-EUF-011 excluded activities + controller override; not run live). Lease released. Run end (integriq-n1, pool cc-7). [skip ci]
+- 2026-12-13T17:40:59Z OVERFLOW run start (integriq-n1, pool cx-3). Own list empty. START OVERFLOW integriq/passwork-source (unleased open change on main), task 1.1 first, lease overflow-integriq-passwork-source, branch app-lane/integriq-n1/passwork-source [skip ci]

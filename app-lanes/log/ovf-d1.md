@@ -101,3 +101,4 @@
 - 2026-12-13T17:37:54Z ovf-d1 (pool cx-1) branch app-lane/ovf-d1/shillinq-xaf-booked-only pushed: REQ-REK-001 NIVRA-bestand = the existing XAF 3.2 export (REQ-MA-011); gap fixed: drafts left out of the auditfile. Tests pending (composer). [skip ci]
 - 2026-12-13T17:36:02Z HALTED per APP-LANE-START.md halt (this run, no work started) [skip ci]
 - 2026-12-13T17:39:28Z PR shillinq#3871 (branch app-lane/ovf-d1/shillinq-xaf-booked-only, main): XAF auditfile leaves drafts out; REQ-REK-001 served by the XAF export. MERGE PLEASE queued (own merge refused by auto mode). Lease released. OVERFLOW run end (pool cx-1). [skip ci]
+- 2026-12-13T17:44:57Z OVERFLOW (ovf-d1, pool cc-8) path-drift leads: filinq#2856 MERGE PLEASE (DefaultDetectionProviderTest added + newman citation repointed); hermiq/humaniq/buildiq checked clean. Lease released. run end. [skip ci]
