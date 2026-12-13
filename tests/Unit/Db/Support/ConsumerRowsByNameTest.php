@@ -114,4 +114,19 @@ class ConsumerRowsByNameTest extends TestCase
         $this->assertSame($rows, $byName->rows('portaal', $this->loader($rows)));
         $this->assertSame(1, $this->loads);
     }
+
+    public function testACacheThatCannotBeClearedStillForgets(): void
+    {
+        $cache = $this->createStub(ICache::class);
+        $cache->method('clear')->willThrowException(new RuntimeException('down'));
+        $factory = $this->createStub(ICacheFactory::class);
+        $factory->method('isAvailable')->willReturn(true);
+        $factory->method('createDistributed')->willReturn($cache);
+        $byName = new ConsumerRowsByName($factory);
+
+        $byName->clear();
+        $byName->forget();
+
+        $this->addToAssertionCount(1);
+    }
 }
