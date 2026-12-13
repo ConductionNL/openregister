@@ -15737,3 +15737,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:54:13Z TAKEN (live-d1, pool cx-6) or-d1 14:13:21Z FREE decidiq proposal tally rewrite by its submitter (ProposalTallyWriteScope + update guard). Lease xrepo-decidiq-proposal-tally-guard. [skip ci]
 - 2026-12-13T14:53Z or-unit-U15 HALTED: halt notice in UNIT-LANE.md, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-13T14:54:23Z TAKEN (ovf-n1, pool cx-5) live-d1 14:45:06Z FREE nextcloud-vue #1420 rowRoute navigation of a foreign row. Lease xrepo-ncvue-1420-rowroute-foreign. [skip ci]
+- 2026-12-13T14:55:40Z cov-pw-d5 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
