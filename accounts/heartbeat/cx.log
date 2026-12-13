@@ -432,3 +432,4 @@
 2026-12-13T19:20:40Z cx-7 end unit-lane-u02-size-other PR openregister#15627
 2026-12-13T19:21:06Z cx-6 end unit-lane-u07-size-service PR 15628
 2026-12-13T19:21:49Z cx-5 end live-n1 facet remap WIP + NOTE; run end
+2026-12-13T19:22:42Z cx-6 end unit-lane-u08-size-other throttled; #15518 fixed, #15265 closed
