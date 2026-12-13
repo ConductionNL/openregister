@@ -124,8 +124,18 @@
 2026-12-13T14:14:57Z cx-7 end ovf-d1 archives pipelinq#5184 thematiq#3362 MERGE PLEASE
 2026-12-13T14:14:38Z cx-5 end perf-stackiq-n1 check, nothing to fix
 2026-12-13T14:15:01Z cx-5 end perf-portaliq-n1 recheck, nothing new
+2026-12-13T14:26:21Z cx-7 end integriq-d1 keepiq#2167 MERGE PLEASE (keepiq main red fixed)
 2026-12-13T14:16:38Z cx-4 end or-n1 openregister#15583 #15585 MERGE PLEASE
 2026-12-13T14:16:53Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
 2026-12-13T14:18:15Z cx-5 end audit-excl-n1 openregister#15584 extended
 2026-12-13T14:19:37Z cx-5 end audit-excl-n1 openregister#15584 MERGE PLEASE
 2026-12-13T14:19:37Z cx-5 end run: integriq-d1 (hermiq#2363), ovf-d1 (hermiq#2364), perf-dossiq-n1 (dossiq#9910), or-d1 (decidiq tally guard sized), perf-opencatalogi/stackiq/portaliq rechecks (nothing), audit-excl-n1 (openregister#15584); all MERGE PLEASE, no leases held
+2026-12-13T14:24:07Z cx-4 end or-d1 openregister#15586 MERGE PLEASE; run end
+2026-12-13T14:24:17Z cx-6 end merge merged 12; PHP-test PRs left open (no phpunit on cx)
+2026-12-13T14:25:31Z cx-6 end dossiq-d1 #9909 merged, waits on nc-vue dev release; widget-kit-7 done
+2026-12-13T14:25:50Z cx-6 run end (4 lanes: bench, perf-lean, merge, dossiq-d1 + widget-kit-7 closed; 12 PRs merged)
+2026-12-13T14:28:07Z cx-7 end env-pixel-fix-launchpad-r1 diagnosis notes only, released for a full run
+2026-12-13T14:30:22Z cx-7 end env-pixel-fix-specs-r1 design-system#1508 MERGE PLEASE (finished)
+2026-12-13T14:30:09Z cx-1 end env-pixel-fix-demo-r1 workspace-demo#314 MERGE PLEASE
+2026-12-13T14:32:00Z cx-7 end env-pixel-fix-portaliq-r1 diagnosis notes only, released for a full run
+2026-12-13T14:33:01Z cx-2 start
