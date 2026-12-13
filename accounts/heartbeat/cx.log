@@ -442,3 +442,4 @@
 2026-12-13T19:25:23Z cx-5 end live-n1 keepiq#2186 merged; run end
 2026-12-13T19:25:49Z cx-5 start live-n1 (facet narrow)
 2026-12-13T19:26:31Z cx-1 end bench idle
+2026-12-13T19:26:14Z cx-5 end live-n1 facet NOTE; run end (dossiq#9923 MERGE PLEASE, keepiq#2186 merged, keepiq#2184 closed)
