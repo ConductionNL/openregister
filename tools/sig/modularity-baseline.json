@@ -778,6 +778,7 @@
   "lib/Kernel/Contracts/RegisterSchemaRef.php",
   "lib/Kernel/Contracts/RegisterUpdate.php",
   "lib/Kernel/Contracts/RelationDecisionUpdate.php",
+  "lib/Kernel/Contracts/ReleasedArguments.php",
   "lib/Kernel/Contracts/RemoteRecipientDenialInterface.php",
   "lib/Kernel/Contracts/RenderSelection.php",
   "lib/Kernel/Contracts/ReportCaller.php",
@@ -1304,8 +1305,8 @@
   "Configuration": 540,
   "Core": 21469,
   "Files": 284,
-  "Integrations": 3149,
-  "Kernel": 12077,
+  "Integrations": 3157,
+  "Kernel": 12121,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 694,
@@ -1742,6 +1743,7 @@
   "lib/Kernel/Contracts/RegisterSchemaRef.php",
   "lib/Kernel/Contracts/RegisterUpdate.php",
   "lib/Kernel/Contracts/RelationDecisionUpdate.php",
+  "lib/Kernel/Contracts/ReleasedArguments.php",
   "lib/Kernel/Contracts/RemoteRecipientDenialInterface.php",
   "lib/Kernel/Contracts/RenderSelection.php",
   "lib/Kernel/Contracts/ReportCaller.php",
@@ -1944,7 +1946,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14198,
- "total_loc": 564420,
+ "kernel_loc": 14242,
+ "total_loc": 565014,
  "violation_degree": 0.0039
 }

@@ -176,12 +176,16 @@ final class ObjectSourceWiring {
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
 			'logger'         => 'Psr\Log\LoggerInterface',
 		],
+		// The DBAL provider's read guards: the default read-only scope and SQL guard, and each
+		// source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
+		DbalReadGuards::class => [
+			'breakers' => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+		],
 		DbalObjectSourceProvider::class => [
 			'sourceMapper'      => \OCA\OpenRegister\Db\SourceMapperInterface::class,
 			'connectionFactory' => DbalConnectionFactory::class,
 			'logger'            => 'Psr\Log\LoggerInterface',
-			// Each source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
-			'breakers'          => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+			'guards'            => DbalReadGuards::class,
 		],
 		// Tables provider stack: a guarded reader (the sole Tables boundary), pure mappers, a schema-sync reconciler and the provider.
 		TablesUuidDeriver::class => [],

@@ -178,24 +178,11 @@ class WooComplianceReport {
 				continue;
 			}
 
-			$categories = [];
-			foreach ($document['categories'] as $category) {
-				$categories[] = array_filter(['resource' => $category['uri'], 'label' => $category['label']], static fn (?string $v): bool => $v !== null);
-			}
-
-			$records[] = [
-				'identifier' => $document['identifier'],
-				'title' => $document['title'],
-				'category' => implode(', ', array_column($document['categories'], 'label')),
-				'publicationDate' => $document['publicationDate'],
-				'documentReference' => $reference($set['register'], $set['schema'], $document['identifier']),
-				'diwoo' => [
-					'identifiers' => [$document['identifier']],
-					'titelcollectie' => ['officieleTitel' => $document['title']],
-					'classificatiecollectie' => ['informatiecategorieen' => $categories],
-				],
-			];
-		}//end foreach
+			$records[] = self::publicationRecord(
+				document: $document,
+				documentReference: $reference($set['register'], $set['schema'], $document['identifier'])
+			);
+		}
 
 		return [
 			'register' => $set['register'],
@@ -206,6 +193,45 @@ class WooComplianceReport {
 			'documents' => $records,
 		];
 	}//end publicationPackage()
+
+	/**
+	 * One record of the publication package: the document with its DiWoo metadata.
+	 *
+	 * @param array<string, mixed> $document          The judged document.
+	 * @param string               $documentReference The document's URL.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function publicationRecord(array $document, string $documentReference): array {
+		return [
+			'identifier' => $document['identifier'],
+			'title' => $document['title'],
+			'category' => implode(', ', array_column($document['categories'], 'label')),
+			'publicationDate' => $document['publicationDate'],
+			'documentReference' => $documentReference,
+			'diwoo' => [
+				'identifiers' => [$document['identifier']],
+				'titelcollectie' => ['officieleTitel' => $document['title']],
+				'classificatiecollectie' => ['informatiecategorieen' => self::diwooCategories(categories: $document['categories'])],
+			],
+		];
+	}//end publicationRecord()
+
+	/**
+	 * The DiWoo information categories of a document: resource and label, leaving out what is unknown.
+	 *
+	 * @param array<int, array{uri: ?string, label: ?string}> $categories The document's categories.
+	 *
+	 * @return list<array<string, string>>
+	 */
+	private static function diwooCategories(array $categories): array {
+		$out = [];
+		foreach ($categories as $category) {
+			$out[] = array_filter(['resource' => $category['uri'], 'label' => $category['label']], static fn (?string $v): bool => $v !== null);
+		}
+
+		return $out;
+	}//end diwooCategories()
 
 	/**
 	 * Judge one document.
