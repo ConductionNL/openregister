@@ -16667,3 +16667,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:13Z or-mod-lander HALTED per LANDER.md halt (no WORKER=); no unpushed work, no lease held [skip ci]
 - 2026-12-13T20:13:11Z helper-portaliq-3 (cloud helper portaliq 3 clyde, routine trig_01UD7rieHngak3JrS5UpwufQ) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:14:55Z or-unit-U08 paused: 66 unit PRs open [skip ci]
+- 2026-12-13T20:15:05Z cc-2 cov-newman-5 stackiq#2713 (head 7f91a72): newman user-group, sync and general config depth plus 400 fixes for non-list bodies; MERGE PLEASE (ruleset blocks squash) [skip ci]
