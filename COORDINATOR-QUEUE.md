@@ -16392,3 +16392,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:34:36Z cov-pw-d3 HALTED (routine still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T18:36:17Z ovf-d1 HALTED (18:35Z dany routine run; no WORKER=, no unpushed work; pool-ovf-d1.lease is cx-7's live lease, left alone) [skip ci]
 - 2026-12-13T18:36Z or-mod-builder B3 HALTED: no work started, no leases held [skip ci]
+- 2026-12-13T18:36:32Z or-mod-lander HALTED (LANDER.md halt notice; no WORKER=, no lease acquired, nothing unpushed, nothing landed) [skip ci]
