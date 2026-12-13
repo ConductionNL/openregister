@@ -54,3 +54,4 @@
 - 2026-12-13T08:22:00Z MERGED pipelinq#5170 (9befaed8, run-10 leftover; drop its MERGE PLEASE). MERGED pipelinq#5171 (35dc43f9) two-rates: salesQuote.vatBreakdown (1.13.0) from LineRollUp, quote totals 'Of which 9%/21%' rows; tests/e2e/quote-vat-per-rate.spec.ts 1/1 x2, red with breakdown off; vitest 6241/6241. [skip ci]
 - 2026-12-13T08:25:45Z MERGED (coordinator) nextcloud-vue#3547 and pipelinq#5132: editing-locked-for-non-concept-quotes covered once pipelinq runs the -dev with #3547. [skip ci]
 - 2026-12-13T08:31:39Z OPEN pipelinq#5172 (MERGE PLEASE queued; auto-mode refused the merge call) lead-lines row Edit; tests/e2e/lead-line-negotiated-price.spec.ts negotiated-price 1/1 x2, red without. [skip ci]
+- 2026-12-13T08:32:04Z NOTE pipelinq#5166 merged by the coordinator queue; nextcloud-vue#3555 closed as duplicate of #3547 (landed on development, not yet in a -dev). The e2e stays red until pipelinq's nextcloud-vue pin moves past 2.312.0-dev.125. [skip ci]
