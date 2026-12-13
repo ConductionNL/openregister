@@ -57,3 +57,4 @@
 2026-12-13T21:06:49Z cb-6 start
 2026-12-13T21:13:07Z cb-5 end cov-pw-dossiq stack up, 0 tests added (3 case-management scenarios not matching build)
 2026-12-13T21:13:50Z cb-7 start
+2026-12-13T21:17:23Z cb-7 end merge-b VERIFIED pipelinq#5193, closed 4 superseded, rest mergeable
