@@ -16607,3 +16607,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:51:47Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:51Z or-mod-lander HALTED (LANDER.md halt for coordinator+worker-pool move; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:51Z or-mod-builder B6 HALTED: wave5/BUILDER.md halt (no WORKER=), no unpushed work, no leases held [skip ci]
+- 2026-12-13T19:51:57Z helper-decidiq-1 HALTED (routine trig_01QwVcHWL6k4dqzHwPSjCB5f, no WORKER=; nothing unpushed, released expired lease help-decidiq-strict-green, no new work started) [skip ci]
