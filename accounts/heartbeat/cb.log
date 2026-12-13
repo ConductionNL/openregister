@@ -26,4 +26,7 @@
 2026-12-13T19:45:47Z cb-7 end modularity-builder-b2 FIX Y44 #14814
 2026-12-13T19:47:41Z cb-3 start
 2026-12-13T19:48:24Z cb-7 end EN step 5 merged workspace-demo#316, publish run 49155493137
-2026-12-13T19:57:06Z cb-3 end cov-newman-6 stack proven, portaliq flows green, no PR
+2026-12-13T19:52:38Z cb-8 end ovf-n1 keepiq l10n 19 locale PRs #2188-#2210
+2026-12-13T19:52:59Z cb-4 start
+2026-12-13T19:53:46Z cb-4 end build-opencatalogi nothing buildable, #3722 still open
+2026-12-13T19:53:44Z cb-7 end unit-lane-u01-size-service PR openregister#15642

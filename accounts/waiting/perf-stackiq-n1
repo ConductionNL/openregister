@@ -1,1 +1,2 @@
-2026-12-13T17:55:53Z stackiq main code change past c9a2cbf (or benchmark pointing at stackiq)
+2026-12-13T19:56:44Z stackiq main code change past baf0ad6 on the object create/read path (baf0ad6 since c9a2cbf only touches environment reports; checked by cc-8)
+2026-12-13T19:56:34Z stackiq main code change past baf0ad60 (or benchmark pointing at stackiq)
