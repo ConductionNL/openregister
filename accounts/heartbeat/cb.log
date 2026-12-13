@@ -18,3 +18,5 @@
 2026-12-13T19:33:36Z cb-7 end modularity-builder-b1 still waiting
 2026-12-13T19:34:31Z cb-7 end unit-lane-u08-size-other throttled
 2026-12-13T19:38:35Z cb-7 end unit-lane-u05-frontend PR openregister#15634
+2026-12-13T19:38:53Z cb-7 end build-openregister nothing new
+2026-12-13T19:39:14Z cb-7 end build-thematiq still waiting on #3380
