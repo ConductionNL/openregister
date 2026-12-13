@@ -56,6 +56,8 @@ interface ObjectValidatorInterface {
 	 * @param Schema|int|null $schema The schema or schema ID to validate against.
 	 * @param object $schemaObject A custom schema object for validation.
 	 * @param array<string, string> $notSupplied Properties recorded as not supplied, mapped to their reason codes.
+	 * @param string|null $uuid The uuid of the stored object an update writes, which the unique-field check leaves
+	 *                          out of its count; null on a create.
 	 *
 	 * @return ValidationResult The result of the validation.
 	 *
@@ -64,7 +66,7 @@ interface ObjectValidatorInterface {
 	 */
 	public function validateObject(
 		array $object, Schema|int|string|null $schema = null, object $schemaObject = new stdClass(),
-		array $notSupplied = []
+		array $notSupplied = [], ?string $uuid = null
 	): ValidationResult;
 
 	/**
