@@ -16442,3 +16442,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:02:22Z helper-dossiq-4 HALTED (routine trig_01PW2NGS4R6xjut7sZD6m5zf, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:02:48Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T19:03:36Z b-launchpad HALTED (routine trig_016E2Wb5Kkaf6jhSHEzBwJVX, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:03:46Z helper-dossiq-5 HALTED (routine trig_01195NAwjS5pPL8MHAmqJtXB, no WORKER=; nothing unpushed; released expired lease help-dossiq-voorbeeldzaken-nota-without-seeded-stages) [skip ci]
