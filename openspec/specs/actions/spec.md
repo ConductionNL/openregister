@@ -18,7 +18,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude backend service/entity — covered by PHPUnit
 
 Actions are schema-attached, administrator-configured workflow triggers that execute external workflow engine payloads in response to object lifecycle events. Unlike inline schema hooks (which are attached to a schema's `hooks` array and execute sequentially), Actions are standalone entities that can target multiple schemas and registers, support both synchronous and asynchronous execution, and carry configurable failure handling and retry policies. Actions coexist with inline hooks via `ActionListener` and `HookListener` — hooks execute first, then Actions run, both respecting event propagation stop signals.
 
@@ -35,6 +34,7 @@ Required fields on create: `name`, `eventType`, `engine` (workflow engine ID), `
 Actions may be scoped to zero or more schemas (by UUID) and zero or more registers (by UUID). An empty schemas or registers list means "match all".
 
 #### Scenario: Create a minimal action
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an administrator wants to run workflow `wf-123` on engine `42` whenever an object is created
 - **WHEN** they POST to `/api/actions` with `{ "name": "Notify CRM", "eventType": "ObjectCreatedEvent", "engine": 42, "workflowId": "wf-123" }`
@@ -42,12 +42,14 @@ Actions may be scoped to zero or more schemas (by UUID) and zero or more registe
 - **AND** `status` defaults to `'draft'`, `mode` to `'sync'`, `timeout` to `30`
 
 #### Scenario: Missing required field
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a POST to `/api/actions` that omits `eventType`
 - **WHEN** `ActionService::createAction()` validates the input
 - **THEN** the system returns HTTP 400 with `{ "error": "Action eventType is required" }`
 
 #### Scenario: Soft delete
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an existing action with ID `7`
 - **WHEN** an administrator DELETEs `/api/actions/7`
@@ -73,18 +75,21 @@ The system SHALL execute matching workflow actions when object lifecycle events 
 Within `executeActions()`, actions execute in the order provided. If a previous action stops propagation mid-batch, remaining actions are skipped.
 
 #### Scenario: Matching action executes on object creation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an active action scoped to schema `schema-abc` with `eventType='ObjectCreatedEvent'`
 - **WHEN** an `ObjectCreatedEvent` fires for an object with schemaUuid `schema-abc`
 - **THEN** `ActionListener` finds the action and `ActionExecutor` executes it via the configured workflow engine
 
 #### Scenario: Propagation stop blocks action execution
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an inline hook that calls `$event->stopPropagation()`
 - **WHEN** `ActionListener::handle()` checks propagation at entry
 - **THEN** `ActionListener` returns immediately without executing any actions
 
 #### Scenario: Filter condition mismatch
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an action with `filterConditions: { "object.status": "published" }`
 - **WHEN** an event fires for an object with `status='draft'`
@@ -101,6 +106,7 @@ In **async mode**: `ActionExecutor` calls the workflow engine but does not proce
 The CloudEvents 1.0 envelope is built by `ActionExecutor::buildCloudEventPayload()` for every execution: `specversion: '1.0'`, `type: 'nl.openregister.action.{eventType}'`, `source: '/openregister/actions/{uuid}'`, `id: Uuid::v4()`, `time: now`, `datacontenttype: 'application/json'`, plus `data` (the event payload) and `action` metadata.
 
 #### Scenario: Sync action rejects object mutation
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an active sync action on `ObjectCreatingEvent`
 - **WHEN** the workflow engine returns a `WorkflowResult` with `isRejected() = true` and errors `["Duplicate case number"]`
@@ -108,6 +114,7 @@ The CloudEvents 1.0 envelope is built by `ActionExecutor::buildCloudEventPayload
 - **AND** `setErrors(["Duplicate case number"])` is called so the caller can surface the rejection reason
 
 #### Scenario: Async action does not block
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an active async action on `ObjectCreatedEvent`
 - **WHEN** the workflow engine call takes 5 seconds or throws an exception
@@ -115,6 +122,7 @@ The CloudEvents 1.0 envelope is built by `ActionExecutor::buildCloudEventPayload
 - **AND** the failure is handled by the configured `onFailure` policy
 
 #### Scenario: CloudEvents envelope
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an action with uuid `abc-123` and a triggering event of type `ObjectCreatedEvent`
 - **WHEN** `buildCloudEventPayload()` is called
@@ -136,12 +144,14 @@ Delay calculation (static `calculateDelay(policy, attempt)`):
 **Note**: `calculateDelay()` is defined but its return value is not currently used inside `ActionRetryJob::run()` to actually delay the re-queuing — the job is re-queued immediately without the calculated delay. This appears to be a bug; the delay should be applied via a `TimedJob` approach or by computing the scheduled run time. Surfaced here, not fixed.
 
 #### Scenario: Action queued for retry on failure
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an action with `onFailure='queue'`, `maxRetries=3`, `retryPolicy='exponential'`
 - **WHEN** the first execution fails
 - **THEN** `ActionRetryJob` is queued with `attempt=2`, `max_retries=3`, `retry_policy='exponential'`
 
 #### Scenario: Retry succeeds before max retries
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `ActionRetryJob` runs for attempt 2 out of 3 max retries
 - **WHEN** the retry execution succeeds
@@ -149,6 +159,7 @@ Delay calculation (static `calculateDelay(policy, attempt)`):
 - **AND** the action log records `status='success'`
 
 #### Scenario: Max retries exhausted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** `ActionRetryJob` runs for attempt 4 out of 3 max retries
 - **WHEN** `run()` checks `attempt > maxRetries`
@@ -166,18 +177,21 @@ Due actions are executed via `ActionExecutor::executeActions()` with a synthetic
 **Dependency**: `dragonmantank/cron-expression` is an optional runtime dependency. If the class is not available, `ActionScheduleJob` will throw an `UndefinedClass` error. The code currently does not guard against this case — `@psalm-suppress UndefinedClass` is used but no runtime check exists.
 
 #### Scenario: Action due on first run
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active action with `schedule='0 9 * * *'` and `lastExecutedAt=null`
 - **WHEN** `ActionScheduleJob` runs
 - **THEN** the action is executed immediately
 
 #### Scenario: Action not yet due
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active action with `schedule='0 9 * * *'` and `lastExecutedAt=today 09:00`
 - **WHEN** `ActionScheduleJob` runs before 09:00 tomorrow
 - **THEN** the action is skipped
 
 #### Scenario: Scheduled payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an action targeting schemas `['schema-abc']` with schedule `'*/5 * * * *'`
 - **WHEN** the action is executed by `ActionScheduleJob`

@@ -7207,6 +7207,32 @@ class RenderObjectTest extends TestCase {
 		$this->assertSame([], $asked);
 	}
 
+	/**
+	 * During a page render an external row is asked once for every row that names it; outside one, every time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testAPageRenderAsksEachExternalRowOnce(): void {
+		[, , $asked] = $this->runSourceRefExtend();
+		$this->assertCount(3, $asked);
+
+		$memo = (new \ReflectionMethod(RenderObject::class, 'memo'))->invoke($this->handler);
+		$memo->extendedRenders = [];
+		$this->sourceAsked = [];
+		[$first] = $this->runSourceRefExtend();
+		$entity = $this->createBasicEntity(2, 'aaaaaaaa-0000-0000-0000-000000000002');
+		[$second] = $this->extendSourceRefs($entity, ['org', 'orgs'], ['org' => 1, 'orgs' => [2, 9]]);
+
+		$this->assertSame($first['org'], $second['org']);
+		$this->assertSame(9, $second['orgs'][1]);
+		$this->assertSame(['1', '2', '9'], $this->sourceAsked);
+	}
+
+	/** Every key the source-ref fixture's provider was asked, across passes. */
+	private array $sourceAsked = [];
+
 	/** Whether the object-source provider of the source-ref fixture is enabled. */
 	private bool $sourceEnabled = true;
 
@@ -7239,6 +7265,7 @@ class RenderObjectTest extends TestCase {
 		$provider->method('isEnabled')->willReturn($this->sourceEnabled);
 		$provider->method('find')->willReturnCallback(function (\OCA\OpenRegister\Service\ObjectSource\SourcedTable $source, string $id) use (&$asked): ?ObjectEntity {
 			$asked[] = [$source->table->register->getId(), $source->table->schema->getId(), $id, $source->config];
+			$this->sourceAsked[] = $id;
 			if ($id === '9') {
 				return null;
 			}

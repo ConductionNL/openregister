@@ -51,25 +51,17 @@ class BaseImportHistory {
 	/**
 	 * Write every row of one history table onto its parent record.
 	 *
-	 * @param BaseTable                 $table   The history table.
-	 * @param array{parent: string, column: string} $entry The parent table and the link column to it.
-	 * @param BaseImportPass            $pass    The pass that imported the parent table.
-	 * @param string                    $source  The product the base came from.
-	 * @param string|null               $actorId The importing user.
-	 * @param string|null               $actorName The importing user's display name.
+	 * @param BaseHistoryWrite $write The history table, its parent table and link column, the product the
+	 *                                base came from and the importing user.
+	 * @param BaseImportPass   $pass  The pass that imported the parent table.
 	 *
 	 * @return array{table: string, parent: string, entries: int, skipped: int}
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
-	public function write(
-		BaseTable $table,
-		array $entry,
-		BaseImportPass $pass,
-		string $source,
-		?string $actorId=null,
-		?string $actorName=null
-	): array {
+	public function write(BaseHistoryWrite $write, BaseImportPass $pass): array {
+		$table   = $write->table;
+		$entry   = $write->entry;
 		$outcome = ['table' => $table->name, 'parent' => $entry['parent'], 'entries' => 0, 'skipped' => 0];
 		foreach ($table->rows as $rowId => $values) {
 			$parentRow = (array) ($values[$entry['column']] ?? []);
@@ -86,12 +78,12 @@ class BaseImportHistory {
 					objectUuid: $uuid,
 					action: self::ACTION,
 					context: [
-						'source' => $source,
+						'source' => $write->source,
 						'table' => $table->name,
 						'row' => (string) $rowId,
 						'values' => $values,
-						'importedBy' => $actorId,
-						'importedByName' => $actorName,
+						'importedBy' => $write->actor?->getUID(),
+						'importedByName' => $write->actor?->getDisplayName(),
 					]
 				);
 				$outcome['entries']++;

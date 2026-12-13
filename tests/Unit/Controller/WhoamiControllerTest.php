@@ -138,7 +138,7 @@ class WhoamiControllerTest extends TestCase {
 	}//end testAnyAuthenticatedCallerMayAskForThemselves()
 
 	public function testTheRouteIsAGet(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require __DIR__ . '/../../../appinfo/routes.php');
 		$found = array_values(array_filter($routes['routes'], static fn (array $route): bool => $route['name'] === 'whoami#show'));
 
 		$this->assertSame(['/api/whoami'], array_values(array_unique(array_map(static fn (array $route): string => preg_replace('#^/api/v\d+/#', '/api/', $route['url']), $found))));

@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  */
