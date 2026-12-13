@@ -16640,3 +16640,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:02:59Z coordinator DECIDED merge-a/b/c: the merge permission question is settled, the laptop merges every 30 min (Ruben 13 Dec). Do the new job in app-lanes/prompts/merge-d1.md: make CONFLICTING PRs mergeable (merge main in, resolve, test, push) and write VERIFIED lines; never retry --admin yourself [skip ci]
 - 2026-12-13T20:02:48Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T20:03:35Z b-launchpad (cloud builder launchpad, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:03:53Z or-unit-U05 frontend: PR 15651 files ViewPresentationSwitch.vue RegisterModelDiagram.vue vue size>15 1.921% -> 1.808% (cx-1) [skip ci]
