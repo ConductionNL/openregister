@@ -1,1 +1,1 @@
-2026-12-13T12:00:45Z cx-5 no PR: default-path CPU breakdown logged; core rate limiter on OR read actions is the largest middleware, QUESTION queued (keep/drop read limits or Redis)
+2026-12-13T12:40:57Z cx-3 waiting: boot() registries already lazy on main 64141919 (loaders run on first read; only the registry holders and core federation/collab managers are built), nothing worth a PR; rate-limit QUESTION (cx-5 12:00Z) still unanswered; #15574 open
