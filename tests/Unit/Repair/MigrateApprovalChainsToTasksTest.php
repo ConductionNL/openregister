@@ -48,6 +48,7 @@ use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
 /**
  * @covers \OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\TaskAudit
  * @uses \OCA\OpenRegister\Db\TaskSequence
  * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
@@ -520,4 +521,18 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		self::assertSame('ghost-user', $rejected->getCompletedBy(), 'the decider survives a missing decision time');
 		self::assertNotNull($this->sequences[(string)$rejected->getSequenceUuid()]->getOpenedAt(), 'the sequence opens now when no creation time is known');
 	}//end testEmptyAndUnparsableTimesReadAsNoTime()
+
+	/**
+	 * A legacy step without a role migrates as a task with no candidate groups, not with an empty group.
+	 *
+	 * @return void
+	 */
+	public function testAStepWithoutARoleMigratesWithoutCandidateGroups(): void {
+		$this->steps[3]['role'] = '  ';
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		self::assertNull($this->taskForStep(4)->getCandidateGroups());
+		self::assertSame(['managers'], $this->taskForStep(2)->getCandidateGroups(), 'a step with a role keeps it');
+	}//end testAStepWithoutARoleMigratesWithoutCandidateGroups()
 }//end class

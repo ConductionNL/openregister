@@ -45,6 +45,10 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord
  * @covers \OCA\OpenRegister\Service\Object\DeleteObject
+ * @uses \OCA\OpenRegister\Service\Object\DeletionStore
+ * @uses \OCA\OpenRegister\Service\Object\DeletionRecording
+ * @uses \OCA\OpenRegister\Service\Object\DeletionChecks
+ * @uses \OCA\OpenRegister\Service\Object\DeletionDelegates
  * @uses \OCA\OpenRegister\Service\Object\DeletionTarget
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
@@ -172,12 +176,18 @@ class DraftRemovalRecordTest extends TestCase {
 	 */
 	private function handler(AuditTrailMapper $auditTrail): DeleteObject {
 		return new DeleteObject(
-			$this->createMock(MagicMapper::class),
-			$this->createMock(CacheHandler::class),
-			new \OCA\OpenRegister\Service\Object\AuditRecording($auditTrail, $this->logger()),
-			$this->createMock(SettingsService::class),
-			new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $this->logger())
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $this->createMock(MagicMapper::class),
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new \OCA\OpenRegister\Service\Object\AuditRecording($auditTrail, $this->logger()),
+				settingsService: $this->createMock(SettingsService::class),
+				attribution: new \OCA\OpenRegister\Service\Object\DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $this->logger())
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new \OCA\OpenRegister\Service\Object\DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			)
 		);
 	}//end handler()
 

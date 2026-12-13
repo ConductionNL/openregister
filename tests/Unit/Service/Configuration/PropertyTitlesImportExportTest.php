@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -135,12 +136,15 @@ class PropertyTitlesImportExportTest extends TestCase {
 		);
 
 		$this->exporter = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$objectEntityMapper,
-			$configurationMapper,
-			$mappingMapper,
-			$logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $objectEntityMapper,
+				configurations: $configurationMapper
+			),
+			mappingMapper: $mappingMapper,
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			logger: $logger
 		);
 	}//end setUp()
 

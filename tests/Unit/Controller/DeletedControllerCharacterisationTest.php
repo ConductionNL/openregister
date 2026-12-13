@@ -62,6 +62,10 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class DeletedControllerCharacterisationTest extends TestCase {
 	private DeletedController $controller;

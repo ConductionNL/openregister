@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ReadableExportObjects;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
@@ -104,11 +105,14 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objects,
-			configurationMapper: $this->createMock(ConfigurationMapper::class),
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objects,
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
 			mappingMapper: $this->createMock(MappingMapper::class),
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: new NullLogger(),
 			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups, reveal: self::maskingReveal())
 		);

@@ -28,22 +28,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Controller\Support\RecordImportTargets;
+use OCA\OpenRegister\Controller\Support\RecordImportControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
-use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
-use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
-use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest;
-use OCA\OpenRegister\Service\Import\RecordImport\RecordImportService;
 use OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Administrator-only: there is no `#[NoAdminRequired]` on any action.
@@ -61,28 +56,16 @@ class RecordImportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                  $appName     The app id.
-	 * @param IRequest                $request     The request.
-	 * @param RecordImportTargets     $targets     Finds the target register and schema.
-	 * @param RecordFileReader        $reader      Reads the file's columns.
-	 * @param ColumnMapper            $mapper      Proposes and confirms the column mapping.
-	 * @param RecordImportService     $importer    Writes the rows.
-	 * @param FailedRowExport         $failures    Exports the failed rows.
-	 * @param ImportProgress          $progress    Where a running import reports the rows it has read.
-	 * @param IUserSession            $userSession The signed-in administrator, who owns the progress entry.
+	 * @param string                         $appName  The app id.
+	 * @param IRequest                       $request  The request.
+	 * @param RecordImportControllerServices $services The target lookup, reading, outcome and session services.
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly RecordImportTargets $targets,
-		private readonly RecordFileReader $reader,
-		private readonly ColumnMapper $mapper,
-		private readonly RecordImportService $importer,
-		private readonly FailedRowExport $failures,
-		private readonly ImportProgress $progress,
-		private readonly IUserSession $userSession,
+		private readonly RecordImportControllerServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -104,30 +87,35 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function mapping(string $register, string $schema): JSONResponse {
-		$target = $this->target(register: $register, schema: $schema);
-		if ($target instanceof JSONResponse) {
-			return $target;
+		$input = $this->targetAndFile(register: $register, schema: $schema);
+		if ($input instanceof JSONResponse) {
+			return $input;
 		}
 
-		$file = $this->uploadedFile();
-		if ($file instanceof JSONResponse) {
-			return $file;
-		}
-
-		$columns    = $this->reader->columns(path: $file['path'], format: $file['format']);
-		$properties = self::propertyNames(schema: $target['schema']);
-		$proposal   = $this->mapper->propose(columns: $columns, properties: $properties);
-
-		return new JSONResponse(
-			data: [
-				'format'     => $file['format'],
-				'columns'    => $columns,
-				'properties' => $properties,
-				'mapped'     => $proposal['mapped'],
-				'unmatched'  => $proposal['unmatched'],
-			]
-		);
+		return new JSONResponse(data: $this->proposal(target: $input['target'], file: $input['file']));
 	}//end mapping()
+
+	/**
+	 * The proposed mapping of a file's columns onto a schema's properties.
+	 *
+	 * @param array{register: Register, schema: Schema} $target The register and schema.
+	 * @param array{path: string, format: string}       $file   The uploaded file.
+	 *
+	 * @return array<string, mixed> Format, columns, properties, mapped and unmatched.
+	 */
+	private function proposal(array $target, array $file): array {
+		$columns    = $this->services->reading->reader->columns(path: $file['path'], format: $file['format']);
+		$properties = self::propertyNames(schema: $target['schema']);
+		$proposal   = $this->services->reading->mapper->propose(columns: $columns, properties: $properties);
+
+		return [
+			'format'     => $file['format'],
+			'columns'    => $columns,
+			'properties' => $properties,
+			'mapped'     => $proposal['mapped'],
+			'unmatched'  => $proposal['unmatched'],
+		];
+	}//end proposal()
 
 	/**
 	 * POST /api/record-import/{register}/{schema} — import an uploaded file with the confirmed mapping.
@@ -190,12 +178,12 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function progress(string $token): JSONResponse {
-		$key = $this->progress->key(userId: $this->userId(), token: $token);
+		$key = $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
 		if ($key === null) {
 			return self::error(message: 'The progress token must be 8 to 64 letters, digits, dashes or underscores.', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		$progress = $this->progress->read(key: $key);
+		$progress = $this->services->outcome->progress->read(key: $key);
 		if ($progress === null) {
 			return self::error(message: 'No progress has been reported for this token.', status: Http::STATUS_NOT_FOUND);
 		}
@@ -217,6 +205,71 @@ class RecordImportController extends Controller {
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function run(string $register, string $schema, bool $dryRun): JSONResponse {
+		$input = $this->importInput(register: $register, schema: $schema);
+		if ($input instanceof JSONResponse) {
+			return $input;
+		}
+
+		$mapping = $this->confirmedMapping(input: $input);
+		if ($mapping instanceof JSONResponse) {
+			return $mapping;
+		}
+
+		$result = $this->report(request: $this->importRequest(input: $input, mapping: $mapping), dryRun: $dryRun);
+
+		return new JSONResponse(data: $this->withFailedRows(result: $result, file: $input['file']));
+	}//end run()
+
+	/**
+	 * The import request for a confirmed mapping.
+	 *
+	 * @param array            $input   The target and file, from importInput().
+	 * @param ConfirmedMapping $mapping The confirmed mapping.
+	 *
+	 * @return RecordImportRequest The request.
+	 */
+	private function importRequest(array $input, ConfirmedMapping $mapping): RecordImportRequest {
+		return new RecordImportRequest(
+			path: $input['file']['path'],
+			format: $input['file']['format'],
+			register: $input['target']['register'],
+			schema: $input['target']['schema'],
+			mapping: $mapping,
+			progressKey: $this->progressKey()
+		);
+	}//end importRequest()
+
+	/**
+	 * The register and schema, the uploaded file and the user's decisions, or the first error.
+	 *
+	 * @param string $register The register id, uuid or slug.
+	 * @param string $schema   The schema id, uuid or slug.
+	 *
+	 * @return array{target: array, file: array{path: string, format: string}, decisions: array<string, string|null>}|JSONResponse
+	 */
+	private function importInput(string $register, string $schema): array|JSONResponse {
+		$input = $this->targetAndFile(register: $register, schema: $schema);
+		if ($input instanceof JSONResponse) {
+			return $input;
+		}
+
+		$input['decisions'] = $this->decisions();
+		if ($input['decisions'] === null) {
+			return self::error(message: '"decisions" must be an object of column => property (or null to ignore).', status: Http::STATUS_BAD_REQUEST);
+		}
+
+		return $input;
+	}//end importInput()
+
+	/**
+	 * The register and schema, then the uploaded file, or the first error.
+	 *
+	 * @param string $register The register id, uuid or slug.
+	 * @param string $schema   The schema id, uuid or slug.
+	 *
+	 * @return array{target: array{register: Register, schema: Schema}, file: array{path: string, format: string}}|JSONResponse
+	 */
+	private function targetAndFile(string $register, string $schema): array|JSONResponse {
 		$target = $this->target(register: $register, schema: $schema);
 		if ($target instanceof JSONResponse) {
 			return $target;
@@ -227,44 +280,61 @@ class RecordImportController extends Controller {
 			return $file;
 		}
 
-		$decisions = $this->decisions();
-		if ($decisions === null) {
-			return self::error(message: '"decisions" must be an object of column => property (or null to ignore).', status: Http::STATUS_BAD_REQUEST);
-		}
+		return ['target' => $target, 'file' => $file];
+	}//end targetAndFile()
 
-		$columns = $this->reader->columns(path: $file['path'], format: $file['format']);
+	/**
+	 * The mapping confirmed by the user's decisions, or a 422 naming the undecided columns.
+	 *
+	 * @param array $input The target, file and decisions, from importInput().
+	 *
+	 * @return ConfirmedMapping|JSONResponse The confirmed mapping, or the error.
+	 */
+	private function confirmedMapping(array $input): ConfirmedMapping|JSONResponse {
+		$columns = $this->services->reading->reader->columns(path: $input['file']['path'], format: $input['file']['format']);
 		try {
-			$mapping = $this->mapper->confirm(
+			return $this->services->reading->mapper->confirm(
 				columns: $columns,
-				properties: self::propertyNames(schema: $target['schema']),
-				decisions: $decisions,
+				properties: self::propertyNames(schema: $input['target']['schema']),
+				decisions: $input['decisions'],
 				identifier: $this->identifier()
 			);
 		} catch (UnconfirmedMappingException $undecided) {
-			return new JSONResponse(
-				data: ['error' => $undecided->getMessage(), 'columns' => $undecided->columns],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return self::unconfirmed(undecided: $undecided);
 		}
+	}//end confirmedMapping()
 
-		$request = new RecordImportRequest(
-			path: $file['path'],
-			format: $file['format'],
-			register: $target['register'],
-			schema: $target['schema'],
-			mapping: $mapping,
-			progressKey: $this->progressKey()
+	/**
+	 * The 422 naming the columns the user has not decided on.
+	 *
+	 * @param UnconfirmedMappingException $undecided The refusal.
+	 *
+	 * @return JSONResponse The error with the undecided columns.
+	 */
+	private static function unconfirmed(UnconfirmedMappingException $undecided): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $undecided->getMessage(), 'columns' => $undecided->columns],
+			statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 		);
-		$result = $this->report(request: $request, dryRun: $dryRun);
+	}//end unconfirmed()
 
+	/**
+	 * The report with the failed rows attached as a CSV when any row failed.
+	 *
+	 * @param array                               $result The import or dry-run report.
+	 * @param array{path: string, format: string} $file   The uploaded file.
+	 *
+	 * @return array The report.
+	 */
+	private function withFailedRows(array $result, array $file): array {
 		if ($result['failedCount'] > 0) {
-			$export = $this->failures->export(path: $file['path'], format: $file['format'], failures: $result['failures']);
+			$export = $this->services->outcome->failures->export(path: $file['path'], format: $file['format'], failures: $result['failures']);
 			$result['failedRows'] = $export['csv'];
 			$result['failedRowsUnplaced'] = $export['unplaced'];
 		}
 
-		return new JSONResponse(data: $result);
-	}//end run()
+		return $result;
+	}//end withFailedRows()
 
 	/**
 	 * The import's report: a dry run's or a real one's.
@@ -278,10 +348,10 @@ class RecordImportController extends Controller {
 	 */
 	private function report(RecordImportRequest $request, bool $dryRun): array {
 		if ($dryRun === true) {
-			return $this->importer->dryRun(request: $request);
+			return $this->services->outcome->importer->dryRun(request: $request);
 		}
 
-		return $this->importer->import(request: $request);
+		return $this->services->outcome->importer->import(request: $request);
 	}//end report()
 
 	/**
@@ -295,8 +365,8 @@ class RecordImportController extends Controller {
 	private function target(string $register, string $schema): array|JSONResponse {
 		try {
 			return [
-				'register' => $this->targets->registers->find(id: $register),
-				'schema'   => $this->targets->schemas->find(id: $schema),
+				'register' => $this->services->targets->registers->find(id: $register),
+				'schema'   => $this->services->targets->schemas->find(id: $schema),
 			];
 		} catch (DoesNotExistException $missing) {
 			unset($missing);
@@ -311,22 +381,32 @@ class RecordImportController extends Controller {
 	 */
 	private function uploadedFile(): array|JSONResponse {
 		$file = $this->request->getUploadedFile(key: 'file');
-		if (is_array($file) === false
-			|| ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
-			|| is_string($file['tmp_name'] ?? null) === false
-			|| $file['tmp_name'] === ''
-		) {
+		if (self::isUsableUpload(file: $file) === false) {
 			return self::error(message: 'Upload the record file as "file".', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$format = $this->reader->formatOf(fileName: (string)($file['name'] ?? ''));
+			$format = $this->services->reading->reader->formatOf(fileName: (string)($file['name'] ?? ''));
 		} catch (InvalidArgumentException $notARecordFile) {
 			return self::error(message: $notARecordFile->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
 
 		return ['path' => $file['tmp_name'], 'format' => $format];
 	}//end uploadedFile()
+
+	/**
+	 * Whether an uploaded-file entry arrived without error and has a temporary path.
+	 *
+	 * @param mixed $file The entry from the request.
+	 *
+	 * @return bool True when it can be read.
+	 */
+	private static function isUsableUpload(mixed $file): bool {
+		return is_array($file) === true
+			&& ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK
+			&& is_string($file['tmp_name'] ?? null) === true
+			&& $file['tmp_name'] !== '';
+	}//end isUsableUpload()
 
 	/**
 	 * The user's column decisions, or null when they are not a column => property|null object.
@@ -343,6 +423,17 @@ class RecordImportController extends Controller {
 			return null;
 		}
 
+		return self::columnDecisions(raw: $raw);
+	}//end decisions()
+
+	/**
+	 * The decoded decisions keyed by column, or null when a property is neither a string nor null.
+	 *
+	 * @param array $raw The decoded decisions.
+	 *
+	 * @return array<string, string|null>|null
+	 */
+	private static function columnDecisions(array $raw): ?array {
 		$decisions = [];
 		foreach ($raw as $column => $property) {
 			if ($property !== null && is_string($property) === false) {
@@ -353,7 +444,7 @@ class RecordImportController extends Controller {
 		}
 
 		return $decisions;
-	}//end decisions()
+	}//end columnDecisions()
 
 	/**
 	 * The nominated identifying property; null (create only) when none or an empty one is sent.
@@ -380,7 +471,7 @@ class RecordImportController extends Controller {
 			return null;
 		}
 
-		return $this->progress->key(userId: $this->userId(), token: $token);
+		return $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
 	}//end progressKey()
 
 	/**
@@ -389,7 +480,7 @@ class RecordImportController extends Controller {
 	 * @return string
 	 */
 	private function userId(): string {
-		return (string)$this->userSession->getUser()?->getUID();
+		return (string)$this->services->userSession->getUser()?->getUID();
 	}//end userId()
 
 	/**
