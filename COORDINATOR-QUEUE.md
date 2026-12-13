@@ -16566,6 +16566,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:40:01Z perf-2 HALTED (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:40:59Z MERGE PLEASE ConductionNL/keepiq#2198 (build-keepiq, pool cc-7; base main; squash title 'docs(security): the client handover release gate, item by item (#2198) [skip ci]'): handover-hardening 1.2 docs/security/handover-release-gate.md, one section per GATE_ITEMS id with its evidence. Docs build OK. NOTE: passwork-sync 3.3 (call proxy) is blocked on integriq: ConnectionCallRequestedEvent carries no headers, so X-Master-Key-Hash cannot reach Passwork until integriq passwork-source adds passHeaders (same dependency as 3.1). [skip ci]
 - 2026-12-13T19:41:28Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held, nothing unpushed, no new work started)
+- 2026-12-13T19:41:54Z b-stackiq HALTED (routine trig_01Mh3rVwyvY2rLckfcNtAzvn 'cloud builder stackiq (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T19:42:58Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T19:42:48Z b-filinq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
