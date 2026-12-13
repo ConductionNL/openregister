@@ -17326,3 +17326,5 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:48:22Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:48:56Z cov-unit-d3 HALTED [skip ci]
 - 2026-12-13T23:49:10Z or-unit-U01 size-service: PR 15765 files FormBodyValidator IdentifierSchemeMigrationService php size>15 15.882% -> 15.848% (PollLinkService leased and released untouched; pool cx-3) [skip ci]
+- 2026-12-13T23:49:44Z integrator-cloud (cloud openregister integrator clyde, routine trig_01EnLQcA4cxcamK8dYRbnQ9S) HALTED (INTEGRATOR-LANE.md halt notice; no WORKER=; nothing unpushed, no integrator lease held, no tree built, nothing merged) [skip ci]
+- 2026-12-13T23:49:42Z or-unit-U03 complexity: PR 15766 files CalendarBlackouts.php CodeRunnerClient.php DocumentReferenceMap.php McCabe>5 lines 108 -> 0 [skip ci]
