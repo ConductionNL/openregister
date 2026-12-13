@@ -15426,3 +15426,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:12Z or-unit-U11 complexity: HALTED per wave7/UNIT-LANE.md (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:12Z or-mod-lander HALTED (LANDER.md halt notice; not a WORKER= run; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T11:13:17Z perf-learniq-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=; no unpushed work, no lease held; open item prewrite-router left unleased) [skip ci]
+- 2026-12-13T11:16:00Z or-d1 HALTED (APP-LANE-START.md halt notice; no WORKER=; no unpushed work, no lease held) [skip ci]
