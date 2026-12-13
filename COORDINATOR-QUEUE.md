@@ -16426,3 +16426,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:51Z or-mod-lander HALTED (per LANDER.md halt; no unpushed work, no lease held) [skip ci]
 - 2026-12-13T18:51:24Z or-unit-U04 interfacing: PR 15615 files lib/Files/Service/TextExtraction/EntityRecognitionHandler.php php interfacing >2 10.162% -> 10.161%; the file's remaining 3-4 parameter units need parameter objects (sized in the PR body) (pool cc-8) [skip ci]
 - 2026-12-13T18:51:34Z b-buildiq HALTED (routine trig_01AQ8fWvPpioanSR4v5EvaEA, no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T18:51Z or-mod-builder B6 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
