@@ -17325,3 +17325,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:47:12Z live-launchpad-1 (cloud live lane K=1, routine trig_01Fojk36m61AhhZyFJ1cgb3z) HALTED (LIVE-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:48:22Z b-decidiq (cloud builder decidiq clyde, routine trig_01FNFYxytnuDcyCxP3W59zt5) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:48:56Z cov-unit-d3 HALTED [skip ci]
+- 2026-12-13T23:49:10Z or-unit-U01 size-service: PR 15765 files FormBodyValidator IdentifierSchemeMigrationService php size>15 15.882% -> 15.848% (PollLinkService leased and released untouched; pool cx-3) [skip ci]
