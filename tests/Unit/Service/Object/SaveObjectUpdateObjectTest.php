@@ -166,6 +166,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class SaveObjectUpdateObjectTest extends TestCase {
 

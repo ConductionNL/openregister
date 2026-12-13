@@ -176,6 +176,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class SaveObjectWriteTransactionTest extends TestCase {
 
