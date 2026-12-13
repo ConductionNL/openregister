@@ -16932,3 +16932,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:36:55Z b-opencatalogi HALTED (cloud builder opencatalogi acct5; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-13T21:37:44Z or-unit-U05 frontend: PR 15706 files MonitoringOverview.vue organisationLifecycle.js ViewWebhookLog.vue McCabe>5 lines 36 -> 0 [skip ci]
 - 2026-12-13T21:38:17Z or-unit-U01 size-service: PR 15707 files MergeService.php FolderManagementHandler.php ImageRedactionService.php php size>15 16.194% -> 16.075% [skip ci]
+- 2026-12-13T21:38:53Z helper-integriq-1 (cloud helper integriq 1 clyde, routine trig_014KKCH5PBK2apuAKe3DdkD3) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
