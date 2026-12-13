@@ -53,3 +53,5 @@
 2026-12-13T13:12:37Z cx-4 end or-d1 audited fix list (45 open), no code
 2026-12-13T13:13:03Z cx-4 run end
 2026-12-13T13:13:28Z cx-5 end live-d1 decidiq#3007 MERGE PLEASE
+2026-12-13T13:13:51Z cx-5 end perf-decidiq-d1 closed (slice done)
+2026-12-13T13:13:51Z cx-5 end perf-pipelinq-d1 closed (fan-out listener declined)

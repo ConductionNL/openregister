@@ -16,3 +16,4 @@
 - 2026-12-13T08:26:02Z perf-decidiq-d1 MERGED decidiq#2970 folded-api-routes (merged by coordinator) [skip ci]
 - 2026-12-13T08:33:30Z perf-decidiq-d1 CHECK (no new PR): decidiq#2970 merged as 775422d; main ef3ccd2 since then adds only e2e tests, no route, AppInfo, middleware or listener changes. Every item in the perf slice is profiled and either fixed (#2970) or left on purpose (MeetingFolderListener, requested behaviour; register.d overlays, import-time only). DONE (perf slice; reopen if the benchmark's decidiq schema is named) [skip ci]
 - 2026-12-13T09:32:54Z perf-decidiq-d1 HALTED (no leases held, no unpushed work; perf slice DONE, #2970 merged) [skip ci]
+- 2026-12-13T13:13:51Z perf-decidiq-d1 (pool cx-5) lane closed in accounts/done (slice DONE since 08:33:30Z). [skip ci]
