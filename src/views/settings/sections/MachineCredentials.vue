@@ -90,6 +90,26 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
 const ENDPOINT = '/apps/openregister/api/admin/machine-credentials'
 
 /**
+ * The grant a form asks for: its verbs, the schemas it names (comma separated)
+ * and an expiry at the end of the chosen day, each only when given.
+ *
+ * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+ * @param {object} form The form
+ * @return {object} The grant
+ */
+function grantOf(form) {
+	const grant = { verbs: form.verbs }
+	const schemas = form.schemas.split(',').map((s) => s.trim()).filter(Boolean)
+	if (schemas.length > 0) {
+		grant.schemas = schemas
+	}
+	if (form.expiresAt !== '') {
+		grant.expiresAt = new Date(`${form.expiresAt}T23:59:59`).toISOString()
+	}
+	return grant
+}
+
+/**
  * Machine credentials an administrator manages: provision a service account
  * with an owner group, contact, purpose and grant, see each one with its
  * expiry and last use, and revoke it.
@@ -203,21 +223,13 @@ export default {
 		 * @return {object} The body
 		 */
 		payload() {
-			const schemas = this.form.schemas.split(',').map((s) => s.trim()).filter(Boolean)
-			const grant = { verbs: this.form.verbs }
-			if (schemas.length > 0) {
-				grant.schemas = schemas
-			}
-			if (this.form.expiresAt !== '') {
-				grant.expiresAt = new Date(`${this.form.expiresAt}T23:59:59`).toISOString()
-			}
 			return {
 				name: this.form.name,
 				ownerGroup: this.form.ownerGroup,
 				contactName: this.form.contactName,
 				contactEmail: this.form.contactEmail,
 				purpose: this.form.purpose,
-				grant,
+				grant: grantOf(this.form),
 			}
 		},
 

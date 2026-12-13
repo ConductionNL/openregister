@@ -220,17 +220,29 @@ export default {
 			this.loadingMore = !first
 			this.error = ''
 			try {
-				const objects = await this.list(rootParams(page))
-				const nodes = treeNodes(objects, this.config)
-				this.nodes = first ? nodes : [...this.nodes, ...nodes]
-				this.rootPage = page
-				this.hasMoreRoots = objects.length === LEVEL_LIMIT
+				this.applyRoots(await this.list(rootParams(page)), page)
 			} catch {
 				this.error = t('openregister', 'Part of the tree could not be loaded.')
 			} finally {
 				this.loadingRoots = false
 				this.loadingMore = false
 			}
+		},
+
+		/**
+		 * Show one loaded page of roots: the first replaces the tree, a later one
+		 * extends it, and a full page means there may be more.
+		 *
+		 * @param {Array<object>} objects The root records of this page.
+		 * @param {number} page The page, from 1.
+		 * @return {void}
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 */
+		applyRoots(objects, page) {
+			const nodes = treeNodes(objects, this.config)
+			this.nodes = page === 1 ? nodes : [...this.nodes, ...nodes]
+			this.rootPage = page
+			this.hasMoreRoots = objects.length === LEVEL_LIMIT
 		},
 
 		/**
