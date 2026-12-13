@@ -30,3 +30,4 @@
 - 2026-12-13T16:46:06Z OVERFLOW (dossiq-n1, pool cx-2) dossiq archived-ADDED older part 3: 45 leads none real (2026-05-11 bulk, renumbered REQ- headings); case-location CSV import/export unbuilt. Remainder ~100 non-bulk leads FREE. [skip ci]
 - 2026-12-13T16:46:58Z OVERFLOW (dossiq-n1, pool cx-2) part 4 (Jun/Jul 2026 archives): none new real; leges unbuilt. Remaining: 2026-03 leads. [skip ci]
 - 2026-12-13T16:47:58Z OVERFLOW (dossiq-n1, pool cx-2) part 5 none real; dossiq archived-ADDED slice worked through. Run end: no leases held. [skip ci]
+- 2026-12-13T17:16:15Z pool dossiq-n1 (cx-8): #3452 checked, still blocked on a filinq mail-to-PDF contract and a missing dossiq first conversion pass (queue NOTE); no PR. [skip ci]

@@ -75,3 +75,4 @@
 - 2026-12-13T15:55:02Z live-n1 (pool cx-5) START OVERFLOW shillinq archived-ADDED part 3 (vat-btw-filing, programmabegroting, bookings-nl-btw-invoice), lease xrepo-shillinq-archived-added-3. [skip ci]
 - 2026-12-13T15:57:38Z live-n1 (pool cx-5) PR shillinq#3854 (MERGE PLEASE; own merge refused in this sandbox): bookkeeping-invoice-vat-kassakoppeling main spec, 5 of 11 archived reqs (built ones); vat-btw-filing 12 already covered by REQ-VBTW; programmabegroting complete. NOTE for the unbuilt 6. Lease xrepo-shillinq-archived-added-3 released. [skip ci]
 - 2026-12-13T16:50:27Z run (pool cx-2) OVERFLOW OR archived-ADDED 4 caps: none real (reworded, REQ- headings, CLOSURE). No PR, no leases held. [skip ci]
+- 2026-12-13T17:17:51Z pool live-n1 (cx-8): overflow shillinq VAT guard checked, not wired (REQ-VAT-002 matrix has the obsolete 6% and refuses 9% goods; VATGLAccounts unseeded -> fail-closed); queue NOTE. [skip ci]

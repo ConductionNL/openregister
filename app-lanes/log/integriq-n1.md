@@ -46,3 +46,4 @@
 - 2026-12-13T16:54:46Z OVERFLOW run start (integriq-n1, pool cx-5). Own list empty. START shillinq REQ-RET-013 retention card, lease xrepo-shillinq-retention-card [skip ci]
 - 2026-12-13T16:57:24Z OVERFLOW shillinq#3862 MERGE PLEASE after #3860 (REQ-RET-013 retention card on invoice/supplier invoice/receipt/journal pages; not run live). Lease released. Run end (integriq-n1, pool cx-5). [skip ci]
 - 2026-12-13T17:08:37Z OVERFLOW (integriq-n1, pool cx-6): integriq#4796 extend_input_fetch_object boolean (case 0 note), MERGE PLEASE. [skip ci]
+- 2026-12-13T17:18:02Z OVERFLOW run start (integriq-n1, pool cc-7). Own list empty. START shillinq REQ-EUF-011 excluded activities, lease xrepo-shillinq-euf-excluded, branch app-lane/integriq-n1/shillinq-euf-excluded [skip ci]
