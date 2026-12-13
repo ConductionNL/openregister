@@ -147,11 +147,7 @@ class FlowTriggerListener implements IEventListener {
 		// 0.3.11-unstable / openregister 2.0.13-unstable.
 		$this->triggers->fire(
 			event: $eventId,
-			subject: [
-				'uuid' => (string)$object->getUuid(),
-				'register' => $this->slugs->registerSlug(identifier: (string)$object->getRegister()),
-				'schema' => $this->slugs->schemaSlug(identifier: (string)$object->getSchema()),
-			],
+			subject: $this->slugSubject(uuid: (string)$object->getUuid(), register: (string)$object->getRegister(), schema: (string)$object->getSchema()),
 			user: $user,
 			context: $this->contextFor(event: $event)
 		);
@@ -194,20 +190,43 @@ class FlowTriggerListener implements IEventListener {
 			return;
 		}
 
-		$subject = $event->getSubject();
+		$subject = $this->caseItemSubject(subject: $event->getSubject());
 		$user = $this->userSession->getUser()?->getUID();
 
-		$this->triggers->fire(
-			event: $trigger,
-			subject: [
-				'uuid' => (string)($subject['uuid'] ?? ''),
-				'register' => $this->slugs->registerSlug(identifier: (string)($subject['register'] ?? '')),
-				'schema' => $this->slugs->schemaSlug(identifier: (string)($subject['schema'] ?? '')),
-			],
-			user: $user
-		);
-
+		$this->triggers->fire(event: $trigger, subject: $subject, user: $user);
 	}//end fireCaseItemTrigger()
+
+	/**
+	 * The fired subject of a plan-item transition, from the subject it carries.
+	 *
+	 * @param array<string, mixed> $subject The transition's subject: uuid, register and schema.
+	 *
+	 * @return array{uuid: string, register: string, schema: string} The subject with slugs.
+	 */
+	private function caseItemSubject(array $subject): array {
+		return $this->slugSubject(
+			uuid: (string)($subject['uuid'] ?? ''),
+			register: (string)($subject['register'] ?? ''),
+			schema: (string)($subject['schema'] ?? '')
+		);
+	}//end caseItemSubject()
+
+	/**
+	 * A fired subject: the uuid with its register and schema resolved to slugs.
+	 *
+	 * @param string $uuid     The subject's uuid.
+	 * @param string $register The register id or slug.
+	 * @param string $schema   The schema id or slug.
+	 *
+	 * @return array{uuid: string, register: string, schema: string} The subject.
+	 */
+	private function slugSubject(string $uuid, string $register, string $schema): array {
+		return [
+			'uuid' => $uuid,
+			'register' => $this->slugs->registerSlug(identifier: $register),
+			'schema' => $this->slugs->schemaSlug(identifier: $schema),
+		];
+	}//end slugSubject()
 
 	/**
 	 * Extra run context an event carries beyond the object it is about.
@@ -241,20 +260,7 @@ class FlowTriggerListener implements IEventListener {
 	 */
 	private function contextFor(Event $event): array {
 		if ($event instanceof ObjectTransitionedEvent) {
-			$automatic = 'false';
-			if ($event->isAutomatic() === true) {
-				$automatic = 'true';
-			}
-
-			return [
-				'action' => $event->getAction(),
-				'from' => $event->getFrom(),
-				'to' => $event->getTo(),
-				// A flow branching on a state change needs to know whether a
-				// person asked for the move or a rule made it: "notify the
-				// applicant" is right for one and wrong for the other.
-				'automatic' => $automatic,
-			];
+			return self::transitionContext(event: $event);
 		}
 
 		if ($event instanceof ObjectDeletedEvent) {
@@ -267,6 +273,26 @@ class FlowTriggerListener implements IEventListener {
 
 		return [];
 	}//end contextFor()
+
+	/**
+	 * The run context of a state change: the action, the places, and whether a rule made it.
+	 *
+	 * A flow branching on a state change needs to know whether a person asked
+	 * for the move or a rule made it: "notify the applicant" is right for one
+	 * and wrong for the other.
+	 *
+	 * @param ObjectTransitionedEvent $event The transition.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function transitionContext(ObjectTransitionedEvent $event): array {
+		$automatic = 'false';
+		if ($event->isAutomatic() === true) {
+			$automatic = 'true';
+		}
+
+		return ['action' => $event->getAction(), 'from' => $event->getFrom(), 'to' => $event->getTo(), 'automatic' => $automatic];
+	}//end transitionContext()
 
 	/**
 	 * The top-level properties whose values differ between the old and new object.
@@ -286,8 +312,18 @@ class FlowTriggerListener implements IEventListener {
 			return [];
 		}
 
-		$before = $old->getObject();
-		$after = $event->getNewObject()->getObject();
+		return self::changedKeys(before: $old->getObject(), after: $event->getNewObject()->getObject());
+	}//end changedFields()
+
+	/**
+	 * The top-level keys, `@self` aside, that one side lacks or that hold different values.
+	 *
+	 * @param array<string, mixed> $before The object's data before.
+	 * @param array<string, mixed> $after  The object's data after.
+	 *
+	 * @return array<int, string> The changed keys.
+	 */
+	private static function changedKeys(array $before, array $after): array {
 		$changed = [];
 		foreach (array_keys($before + $after) as $key) {
 			if ((string)$key === '@self') {
@@ -300,7 +336,7 @@ class FlowTriggerListener implements IEventListener {
 		}
 
 		return $changed;
-	}//end changedFields()
+	}//end changedKeys()
 
 	/**
 	 * The object an object event carries; null for an event that carries none.
