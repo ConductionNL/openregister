@@ -698,6 +698,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingSetting[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/AccentFoldingState[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/AliasedRows[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ArrayElementFilter[.]php$'
@@ -5193,8 +5195,6 @@ deptrac:
           value: 'lib/Service/Operations/MaintenanceModeServiceInterface[.]php$'
         - type: directory
           value: 'lib/Service/Operations/MovedJobState[.]php$'
-        - type: directory
-          value: 'lib/Service/Operations/MovedJobStateInterface[.]php$'
         - type: directory
           value: 'lib/Service/Operations/OperationsJobsService[.]php$'
         - type: directory

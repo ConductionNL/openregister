@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -37,14 +38,14 @@ use RuntimeException;
 final class ExampleSetGrantsWriteTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
-	private \OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface&MockObject $sharing;
+	private ObjectGrantsInterface&MockObject $sharing;
 	private IManager&MockObject $shares;
 	private ExampleSetActingAs&MockObject $actingAs;
 	private ExampleSetGrants $grants;
 
 	protected function setUp(): void {
 		$this->objects  = $this->createMock(ObjectOperationsInterface::class);
-		$this->sharing  = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class);
+		$this->sharing  = $this->createMock(ObjectGrantsInterface::class);
 		$this->shares   = $this->createMock(IManager::class);
 		$this->actingAs = $this->createMock(ExampleSetActingAs::class);
 
@@ -52,7 +53,7 @@ final class ExampleSetGrantsWriteTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				[ObjectOperationsInterface::class, $this->objects],
-				[\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class, $this->sharing],
+				[ObjectGrantsInterface::class, $this->sharing],
 				[IManager::class, $this->shares],
 				[ExampleSetActingAs::class, $this->actingAs],
 			]
