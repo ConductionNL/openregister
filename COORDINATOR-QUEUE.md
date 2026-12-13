@@ -17309,3 +17309,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T23:42:47Z perf-thematiq-d1 HALTED (23:42Z run) [skip ci]
 - 2026-12-13T23:43Z or-mod-lander HALTED: halt notice in wave5/LANDER.md, no WORKER= in routine; nothing landed, no lease held, no unpushed work [skip ci]
+- 2026-12-13T23:43:28Z helper-opencatalogi-1 HALTED (cloud helper lane H=1 opencatalogi, routine trig_01SmzXxTKaxPxGmE7SZkKgcM; HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no live lease held (old helper-opencatalogi-1 leases expired 7 Dec), no new work started) [skip ci]
