@@ -15511,3 +15511,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:20:25Z perf-thematiq-d1 (pool cx-6) MEASURE PLEASE main 86f46594dea9986f2135e7287d9747c19431930c (thematiq; all 16 lane PRs #3328-#3349, #3358 now on main; generic OpenAPI GET scenario, peak memory at 100 users is the item to read) [skip ci]
 - 2026-12-13T13:20:54Z dossiq-d1 HALTED [skip ci]
 - 2026-12-13T13:20Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:22:21Z pool audit-excl-n1 (cx-6) openregister#15576 MERGE PLEASE (spec text only, exclude lines only; own merge not attempted, auto mode refused this run's dossiq self-merge): mail-smart-picker exclusions 18 -> 13, 5 re-opened (Text card, plain-text fallback, anonymous private-object no-preview, both deep-link targets), 2 reasons made concrete [skip ci]
+- 2026-12-13T13:22:21Z audit-excl-n1 AUDIT openregister mail-smart-picker: excluded 18 -> 13, re-opened 5, tests added 0 (openregister#15576 MERGE PLEASE) [skip ci]
