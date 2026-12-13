@@ -60,6 +60,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'Not logged in' => 'Niet ingelogd',
 					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
@@ -2711,6 +2712,47 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => '_cursor pages by UUID and cannot be combined with _page'], 400));
 		$this->assertSame('_cursor bladert op UUID en kan niet worden gecombineerd met _page', $out->getData()['error']);
 	}//end testASeriesOrCursorConflictRefusalIsTranslated()
+
+	/**
+	 * The 401 a preference write answers a signed-out caller reads Dutch through the middleware (#1904).
+	 *
+	 * @return void
+	 */
+	public function testANotLoggedInRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'Not logged in'], 401));
+		$this->assertSame('Niet ingelogd', $out->getData()['error']);
+	}//end testANotLoggedInRefusalIsTranslated()
+
+	/**
+	 * The missing-parameter, extract range, sign-in and preference key refusals (4xx) are keys in
+	 * every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheMissingParameterAndSignInRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'key is required',
+			'`subject` query parameter is required',
+			'subject is required',
+			'principal is required',
+			'subjectIdType and subjectIdValue are required',
+			'Requested period exceeds the maximum extract range',
+			'transferListUuid is required',
+			'Not logged in',
+			'Invalid key',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheMissingParameterAndSignInRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The series visibility/chartType and cursor-conflict refusals are templates and keys in every backend locale,
