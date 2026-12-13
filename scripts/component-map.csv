@@ -4702,8 +4702,11 @@ Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Core
 Service/File/PdfPageBlanker.php,,Service,,,,,Core
+Service/File/TiffBytes.php,,Service,,,,,Core
 Service/File/TiffCodec.php,,Service,,,,,Core
 Service/File/TiffLzwDecoder.php,,Service,,,,,Core
+Service/File/TiffPageRows.php,,Service,,,,,Core
+Service/File/TiffPageShape.php,,Service,,,,,Core
 AppHost/Controller/GenericReadinessController.php,,AppHost,,,,,Integrations
 Service/Reference/ReferenceCardDeclaration.php,,Service,,,,,Core
 Service/Task/TaskVerbList.php,152,Service,Work,Work/Service/Task/TaskVerbList.php,0,,Processes
