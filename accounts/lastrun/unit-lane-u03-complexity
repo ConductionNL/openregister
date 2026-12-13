@@ -1,1 +1,1 @@
-2026-12-13T18:47:07Z cc-8 PR openregister#15614 (TaskDueSoonWarning + ContentSnippetFinder)
+2026-12-13T19:25:57Z cx-4 openregister#15629 (FileHitSearch/ScheduledReportsController/PptxSanitizer, php complexity >5 5.137->5.111%)
