@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
@@ -58,8 +58,8 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemaMapper;
 
-	/** @var PermissionHandlerInterface&MockObject */
-	private PermissionHandlerInterface $permissionHandler;
+	/** @var ObjectAccessInterface&MockObject */
+	private ObjectAccessInterface $permissionHandler;
 
 	/** @var IContentManager&MockObject */
 	private IContentManager $contentManager;
@@ -77,7 +77,7 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		parent::setUp();
 
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
-		$this->permissionHandler = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissionHandler = $this->createMock(ObjectAccessInterface::class);
 		$this->contentManager = $this->createMock(IContentManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -318,7 +318,7 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	public function testADeferredEventWithoutAnObjectEnqueuesNothing(): void {
 		$deferral = $this->createMock(ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(true);
-		$deferral->expects($this->never())->method('defer');
+		$deferral->expects($this->never())->method('deferEntry');
 		$this->schemaMapper->expects($this->never())->method('find');
 
 		$this->listener($deferral)->handle(new Event());

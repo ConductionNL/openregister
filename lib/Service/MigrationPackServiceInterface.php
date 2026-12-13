@@ -27,6 +27,7 @@ use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\BuiltinMigrationPacksInterface;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
 use OCA\OpenRegister\Service\MigrationPack\PackRevision;
@@ -35,7 +36,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Stores, validates, previews and imports migration pack definitions.
  */
-interface MigrationPackServiceInterface {
+interface MigrationPackServiceInterface extends BuiltinMigrationPacksInterface {
 
 	/**
 	 * List every stored migration pack.

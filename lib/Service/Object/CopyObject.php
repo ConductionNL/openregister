@@ -218,25 +218,40 @@ class CopyObject {
 
 		$outcomes = [];
 		foreach (($used['results'] ?? []) as $referrer) {
-			if (is_array($referrer) === false) {
-				continue;
+			$outcome = $this->incomingOutcome(pair: $pair, referrer: $referrer);
+			if ($outcome !== null) {
+				$outcomes[] = $outcome;
 			}
-
-			$self = $this->selfOf(referrer: $referrer);
-			$uuid = (string) ($self['id'] ?? ($referrer['id'] ?? ''));
-			if ($uuid === '' || $uuid === $sourceUuid) {
-				continue;
-			}
-
-			$outcomes[] = [
-				'id' => $uuid,
-				'title' => (string) ($self['name'] ?? $uuid),
-				...$this->verdict(reason: $this->addBeside(pair: $pair, referrer: $referrer)),
-			];
-		}//end foreach
+		}
 
 		return $outcomes;
 	}//end incoming()
+
+	/**
+	 * The outcome for one referring object; null for a row that is not another object.
+	 *
+	 * @param ObjectCopyLinks $pair     The source, the copy and the object service.
+	 * @param mixed           $referrer The referring object as `used` returns it.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function incomingOutcome(ObjectCopyLinks $pair, mixed $referrer): ?array {
+		if (is_array($referrer) === false) {
+			return null;
+		}
+
+		$self = $this->selfOf(referrer: $referrer);
+		$uuid = (string) ($self['id'] ?? ($referrer['id'] ?? ''));
+		if ($uuid === '' || $uuid === (string) $pair->source->getUuid()) {
+			return null;
+		}
+
+		return [
+			'id' => $uuid,
+			'title' => (string) ($self['name'] ?? $uuid),
+			...$this->verdict(reason: $this->addBeside(pair: $pair, referrer: $referrer)),
+		];
+	}//end incomingOutcome()
 
 	/**
 	 * Add the copy to the referrer's array references to the source.
@@ -261,36 +276,85 @@ class CopyObject {
 			return 'You may not update this object.';
 		}
 
+		return $this->saveBeside(pair: $pair, entity: $entity);
+	}//end addBeside()
+
+	/**
+	 * Save the referrer with the copy added beside the source in each array reference.
+	 *
+	 * @param ObjectCopyLinks $pair   The source, the copy and the object service.
+	 * @param ObjectEntity    $entity The referring object, readable and updatable by the caller.
+	 *
+	 * @return string|null Why it was not saved; null when it was.
+	 */
+	private function saveBeside(ObjectCopyLinks $pair, ObjectEntity $entity): ?string {
+		try {
+			$this->saveReferrer(pair: $pair, entity: $entity);
+		} catch (NotAuthorizedException) {
+			return 'You may not update this object.';
+		} catch (Throwable $e) {
+			return $this->saveFailed(entity: $entity, e: $e);
+		}
+
+		return null;
+	}//end saveBeside()
+
+	/**
+	 * Save the referrer under the caller's rights, with the copy added beside the source.
+	 *
+	 * @param ObjectCopyLinks $pair   The source, the copy and the object service.
+	 * @param ObjectEntity    $entity The referring object.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not update it.
+	 */
+	private function saveReferrer(ObjectCopyLinks $pair, ObjectEntity $entity): void {
+		$pair->objects->saveObject(
+			object: $this->withCopy(data: $entity->getObject(), pair: $pair),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
+				uuid: (string) $entity->getUuid()
+			),
+			_rbac: true,
+			_multitenancy: true
+		);
+	}//end saveReferrer()
+
+	/**
+	 * The data with the copy added to every list that holds the source and not yet the copy.
+	 *
+	 * @param array<string, mixed> $data The referrer's data.
+	 * @param ObjectCopyLinks      $pair The source and the copy.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withCopy(array $data, ObjectCopyLinks $pair): array {
 		$copy = (string) $pair->copy->getUuid();
-		$data = $entity->getObject();
-		foreach ($this->arrayReferences(data: $data, uuid: $source) as $property) {
+		foreach ($this->arrayReferences(data: $data, uuid: (string) $pair->source->getUuid()) as $property) {
 			if (in_array($copy, $data[$property], true) === false) {
 				$data[$property][] = $copy;
 			}
 		}
 
-		try {
-			$pair->objects->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: (string) $entity->getUuid()
-				),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (NotAuthorizedException) {
-			return 'You may not update this object.';
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[CopyObject] A reference to the copy could not be added',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $entity->getUuid(), 'exception' => $e->getMessage()]
-			);
-			return 'The reference could not be added: '.$e->getMessage();
-		}
+		return $data;
+	}//end withCopy()
 
-		return null;
-	}//end addBeside()
+	/**
+	 * Log a referrer that could not be saved, and say why.
+	 *
+	 * @param ObjectEntity $entity The referring object.
+	 * @param Throwable    $e      What went wrong.
+	 *
+	 * @return string
+	 */
+	private function saveFailed(ObjectEntity $entity, Throwable $e): string {
+		$this->logger->warning(
+			message: '[CopyObject] A reference to the copy could not be added',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $entity->getUuid(), 'exception' => $e->getMessage()]
+		);
+		return 'The reference could not be added: '.$e->getMessage();
+	}//end saveFailed()
 
 	/**
 	 * The referring object, read under the caller's rights; null when they may not read it.
@@ -360,21 +424,8 @@ class CopyObject {
 	 * @return bool
 	 */
 	private function mayUpdate(ObjectEntity $object): bool {
-		$register = $object->getRegister();
-		if ($register !== null) {
-			$register = (string) $register;
-		}
-
 		try {
-			$this->permissions->checkPermission(
-				schema: $this->schemas->find(id: (string) $object->getSchema(), _rbac: false, _multitenancy: false),
-				action: 'update',
-				options: new PermissionCheckOptions(
-					objectOwner: $object->getOwner(),
-					object: $object,
-					register: $register
-				)
-			);
+			$this->checkUpdate(object: $object);
 		} catch (NotAuthorizedException) {
 			return false;
 		} catch (Throwable $e) {
@@ -388,6 +439,28 @@ class CopyObject {
 
 		return true;
 	}//end mayUpdate()
+
+	/**
+	 * Check the caller's update right on an object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not update it.
+	 */
+	private function checkUpdate(ObjectEntity $object): void {
+		$register = $object->getRegister();
+		if ($register !== null) {
+			$register = (string) $register;
+		}
+
+		$this->permissions->checkPermission(
+			schema: $this->schemas->find(id: (string) $object->getSchema(), _rbac: false, _multitenancy: false),
+			action: 'update',
+			options: new PermissionCheckOptions(objectOwner: $object->getOwner(), object: $object, register: $register)
+		);
+	}//end checkUpdate()
 
 	/**
 	 * Why a relation row is not copied, or null when it is.
@@ -407,22 +480,28 @@ class CopyObject {
 			return 'It belongs to a text on the source.';
 		}
 
-		if ($row->getKind() !== ObjectRelation::KIND_OBJECT) {
+		if ($row->getKind() !== ObjectRelation::KIND_OBJECT || $this->mayReadTarget(row: $row, objects: $objects) === true) {
 			return null;
 		}
 
-		try {
-			$target = $objects->find(id: (string) $row->getTargetUuid(), _rbac: true, _multitenancy: true);
-		} catch (Throwable) {
-			$target = null;
-		}
-
-		if ($target === null) {
-			return 'You may not read the linked object.';
-		}
-
-		return null;
+		return 'You may not read the linked object.';
 	}//end rowRefusal()
+
+	/**
+	 * Whether the caller may read the object a row links to.
+	 *
+	 * @param ObjectRelation            $row     The row.
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return bool
+	 */
+	private function mayReadTarget(ObjectRelation $row, ObjectOperationsInterface $objects): bool {
+		try {
+			return $objects->find(id: (string) $row->getTargetUuid(), _rbac: true, _multitenancy: true) !== null;
+		} catch (Throwable) {
+			return false;
+		}
+	}//end mayReadTarget()
 
 	/**
 	 * The copy's relation row for a row of the source.

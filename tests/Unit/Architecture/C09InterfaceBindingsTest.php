@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectsInterface;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
-use OCA\OpenRegister\Service\Operations\MovedJobStateInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;

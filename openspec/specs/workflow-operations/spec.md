@@ -137,7 +137,6 @@ The system MUST support configurable multi-step approval workflows where objects
 - AND the steps MUST be validated (unique order values, non-empty roles, valid status values)
 
 #### Scenario: Object enters approval chain on creation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an approval chain exists for schema `vergunningen` with 2 steps
 - WHEN a new vergunning object is created
@@ -171,7 +170,6 @@ The system MUST support configurable multi-step approval workflows where objects
 - THEN the response MUST be HTTP 403 with error message "You are not authorised for this approval step"
 
 #### Scenario: Final step approval completes the chain
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a 2-step chain where step 1 is `approved` and step 2 is `pending`
 - WHEN the afdelingshoofd approves step 2
@@ -275,7 +273,7 @@ Administrators MUST be able to configure schema hooks via a graphical interface 
 Workflow execution history records MUST be automatically pruned to prevent unbounded table growth.
 
 #### Scenario: Background job prunes old records
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ExecutionHistoryCleanupJob background job; no page triggers or shows the prune
 
 - GIVEN a configurable retention period (default 90 days, stored in IAppConfig as `workflow_execution_retention_days`)
 - WHEN the `ExecutionHistoryCleanupJob` TimedJob runs (once daily)
@@ -283,14 +281,14 @@ Workflow execution history records MUST be automatically pruned to prevent unbou
 - AND it MUST log the number of deleted records
 
 #### Scenario: Retention period is configurable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ExecutionHistoryCleanupJob background job; no page triggers or shows the prune
 
 - GIVEN an admin sets `workflow_execution_retention_days` to 30 via Nextcloud settings
 - WHEN the cleanup job runs
 - THEN it MUST use the configured 30-day period instead of the default 90
 
 #### Scenario: No records to prune
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ExecutionHistoryCleanupJob background job; no page triggers or shows the prune
 
 - GIVEN all execution records are within the retention period
 - WHEN the cleanup job runs

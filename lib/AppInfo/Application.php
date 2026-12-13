@@ -63,7 +63,10 @@ use OCA\OpenRegister\Service\ServiceBootstrap;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use ReflectionProperty;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\IAppConfig;
 use OCP\Security\IContentSecurityPolicyManager;
@@ -145,12 +148,19 @@ class Application extends App implements IBootstrap {
 		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
 		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
 
-		// Old names of classes that moved to a component directory.
-		ClassAliasMap::fromFile()->apply(context: $context);
+		// Aliases go straight onto this app's container: Nextcloud's queue for them drains in quadratic time.
+		DirectServiceAliases::bind(container: $this->aliasContainer());
+		try {
+			// Old names of classes that moved to a component directory.
+			ClassAliasMap::fromFile()->apply(context: $context);
 
-		$this->registerComponents(context: $context);
-		$this->registerBindingsAndMappers(context: $context);
-		$this->registerProvidersAndListeners(context: $context);
+			$this->registerComponents(context: $context);
+			$this->registerBindingsAndMappers(context: $context);
+			$this->registerProvidersAndListeners(context: $context);
+		} finally {
+			DirectServiceAliases::bind(container: null);
+		}
+
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
 	}//end register()
 
@@ -235,6 +245,27 @@ class Application extends App implements IBootstrap {
 		// integration NC widgets would clutter the global dashboard.
 		$context->registerDashboardWidget(\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class);
 	}//end registerProvidersAndListeners()
+
+	/**
+	 * This app's container for {@see DirectServiceAliases}, or null when there is none to register on.
+	 *
+	 * A test may build this class without its constructor: its aliases then stay on the context.
+	 *
+	 * @return IContainer|null The app container.
+	 */
+	private function aliasContainer(): ?IContainer {
+		if ((new ReflectionProperty(App::class, 'container'))->isInitialized($this) === false) {
+			return null;
+		}
+
+		$container = $this->getContainer();
+		if ($container instanceof IContainer === false) {
+			return null;
+		}
+
+		return $container;
+	}//end aliasContainer()
+
 
 	/**
 	 * Boot application components

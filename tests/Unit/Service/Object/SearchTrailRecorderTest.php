@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,6 +31,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SearchTrailRecorder
+ * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
 class SearchTrailRecorderTest extends TestCase
 {
@@ -48,8 +50,8 @@ class SearchTrailRecorderTest extends TestCase
         $handler = $this->createMock(SearchQueryHandler::class);
         $handler->method('getEffectiveRecordingMode')->willReturn($mode);
         $handler->method('logSearchTrail')->willReturnCallback(
-            function () use (&$entry): void {
-                $entry = func_get_args();
+            function (array $query, SearchMeasurement $measured) use (&$entry): void {
+                $entry = [$query, $measured->resultCount, $measured->totalResults, $measured->responseTime, $measured->executionType];
             }
         );
 

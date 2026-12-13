@@ -86,6 +86,20 @@ class OrganisationController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
+	 * The flat quota fields an update reads, and the setter each one calls.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SIMPLE_QUOTA_SETTERS = [
+		'storageQuota' => 'setStorageQuota',
+		'bandwidthQuota' => 'setBandwidthQuota',
+		'requestQuota' => 'setRequestQuota',
+		'userQuota' => 'setUserQuota',
+		'objectQuota' => 'setObjectQuota',
+		'objectQuotaSchema' => 'setObjectQuotaSchema',
+	];
+
+	/**
 	 * The nested `quota` keys an update reads, and the flat field each one sets.
 	 *
 	 * @var array<string, string>
@@ -252,16 +266,27 @@ class OrganisationController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->usageService = $services->domain->usageService;
 		$this->lifecycleAuditor = $services->auditing->lifecycleAuditor;
-		$this->grantAuditor = $services->domain->grantAuditor;
 		$this->promotion = $services->domain->promotion;
+		$this->session = $services->session;
+		$this->assignServices(services: $services);
+	}//end __construct()
+
+	/**
+	 * Take the mutable collaborators from the services bundle.
+	 *
+	 * @param OrganisationControllerServices $services The organisation controller services.
+	 *
+	 * @return void
+	 */
+	private function assignServices(OrganisationControllerServices $services): void {
+		$this->grantAuditor = $services->domain->grantAuditor;
 		$this->organisationService = $services->domain->organisationService;
 		$this->organisationMapper = $services->mappers->organisationMapper;
 		$this->logger = $services->session->logger;
 		$this->tenantLifecycleService = $services->domain->tenantLifecycle;
 		$this->tenantUsageMapper = $services->mappers->tenantUsageMapper;
 		$this->userSession = $services->session->userSession;
-		$this->session = $services->session;
-	}//end __construct()
+	}//end assignServices()
 
 	/**
 	 * Check whether the currently authenticated user is a Nextcloud administrator.
@@ -374,19 +399,28 @@ class OrganisationController extends Controller {
 				return self::errorAnswer(error: 'Failed to set active organisation', status: Http::STATUS_BAD_REQUEST);
 			}
 
-			return new JSONResponse(
-				data: [
-					'message' => 'Active organisation set successfully',
-					'activeOrganisation' => $this->activeOrganisationData(),
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return $this->activeSetAnswer();
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to set active organisation', details: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 
 			return self::badRequestResponse(error: $e);
 		}//end try
 	}//end setActive()
+
+	/**
+	 * The answer after the active organisation was set: a message and the new active organisation.
+	 *
+	 * @return JSONResponse
+	 */
+	private function activeSetAnswer(): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'message' => 'Active organisation set successfully',
+				'activeOrganisation' => $this->activeOrganisationData(),
+			],
+			statusCode: Http::STATUS_OK
+		);
+	}//end activeSetAnswer()
 
 	/**
 	 * Get the current active organisation
@@ -459,18 +493,7 @@ class OrganisationController extends Controller {
 		try {
 			// The UUID comes from the request body when the caller supplies one.
 			$uuid = $this->request->getParams()['uuid'] ?? '';
-			$organisation = $this->organisationService->createOrganisation(
-				details: new NewOrganisation(name: $name, description: $description, uuid: $uuid),
-				addCurrentUser: true
-			);
-
-			return new JSONResponse(
-				data: [
-					'message' => 'Organisation created successfully',
-					'organisation' => $organisation->jsonSerialize(),
-				],
-				statusCode: Http::STATUS_CREATED
-			);
+			return $this->createdAnswer(details: new NewOrganisation(name: $name, description: $description, uuid: $uuid));
 		} catch (OrganisationSlugConflictException $e) {
 			return self::errorAnswer(error: $e->getMessage(), status: Http::STATUS_CONFLICT);
 		} catch (Exception $e) {
@@ -479,6 +502,25 @@ class OrganisationController extends Controller {
 			return self::badRequestResponse(error: $e);
 		}//end try
 	}//end create()
+
+	/**
+	 * Create the organisation with the current user as member and answer 201 with it.
+	 *
+	 * @param NewOrganisation $details The new organisation's name, description and optional uuid.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createdAnswer(NewOrganisation $details): JSONResponse {
+		$organisation = $this->organisationService->createOrganisation(details: $details, addCurrentUser: true);
+
+		return new JSONResponse(
+			data: [
+				'message' => 'Organisation created successfully',
+				'organisation' => $organisation->jsonSerialize(),
+			],
+			statusCode: Http::STATUS_CREATED
+		);
+	}//end createdAnswer()
 
 	/**
 	 * Join an organisation by UUID
@@ -755,33 +797,38 @@ class OrganisationController extends Controller {
 				return $refusal;
 			}
 
-			$organisation = $this->organisationMapper->findByUuid($uuid);
-			$data = $this->extractRequestData();
-			$grantManageBefore = $this->grantManageOf(organisation: $organisation);
-			$detailsBefore = $this->auditedDetailsOf(organisation: $organisation);
-			$this->applyFieldUpdates(organisation: $organisation, data: $data);
-
-			// Handle parent update with validation (may return early on error).
-			$parentUpdateResponse = $this->handleParentUpdate(
-				organisation: $organisation,
-				edit: new OrganisationEdit(uuid: $uuid, data: $data)
-			);
-			if ($parentUpdateResponse !== null) {
-				return $parentUpdateResponse;
-			}
-
-			$response = $this->saveAndReturnOrganisation(organisation: $organisation);
-			$this->recordDetailsChange(organisation: $organisation, before: $detailsBefore);
-			$this->recordGrantManageChange(
-				uuid: $uuid,
-				change: new SpecialRightChange(before: $grantManageBefore, after: $this->grantManageOf(organisation: $organisation))
-			);
-
-			return $response;
+			return $this->applyUpdate(edit: new OrganisationEdit(uuid: $uuid, data: $this->extractRequestData()));
 		} catch (Exception $e) {
 			return $this->handleUpdateError(uuid: $uuid, exception: $e);
 		}//end try
 	}//end update()
+
+	/**
+	 * Apply an allowed edit: the fields, then the parent (which may refuse), then save and audit.
+	 *
+	 * @param OrganisationEdit $edit The organisation UUID and the request data.
+	 *
+	 * @return JSONResponse The saved organisation, or the parent refusal.
+	 */
+	private function applyUpdate(OrganisationEdit $edit): JSONResponse {
+		$organisation = $this->organisationMapper->findByUuid($edit->uuid);
+		$grantManageBefore = $this->grantManageOf(organisation: $organisation);
+		$detailsBefore = $this->auditedDetailsOf(organisation: $organisation);
+		$this->applyFieldUpdates(organisation: $organisation, data: $edit->data);
+
+		// Handle parent update with validation (may return early on error).
+		$parentUpdateResponse = $this->handleParentUpdate(organisation: $organisation, edit: $edit);
+		if ($parentUpdateResponse !== null) {
+			return $parentUpdateResponse;
+		}
+
+		$response = $this->saveAndReturnOrganisation(organisation: $organisation);
+		$this->recordDetailsChange(organisation: $organisation, before: $detailsBefore);
+		$grantChange = new SpecialRightChange(before: $grantManageBefore, after: $this->grantManageOf(organisation: $organisation));
+		$this->recordGrantManageChange(uuid: $edit->uuid, change: $grantChange);
+
+		return $response;
+	}//end applyUpdate()
 
 	/**
 	 * The details of an organisation an edit is audited for.
@@ -866,18 +913,10 @@ class OrganisationController extends Controller {
 			$limit = max(1, min((int) $this->request->getParam('_limit', 50), 100));
 			$offset = max(0, (int) $this->request->getParam('_offset', 0));
 
-			$organisations = $this->searchedPage(query: trim($query), limit: $limit, offset: $offset);
-			$publicData = array_map(self::publicOrganisationData(...), $organisations);
+			$listQuery = new ListQuery(limit: $limit, offset: $offset);
+			$publicData = array_map(self::publicOrganisationData(...), $this->searchedPage(query: trim($query), page: $listQuery));
 
-			return new JSONResponse(
-				data: [
-					'organisations' => $publicData,
-					'limit' => $limit,
-					'offset' => $offset,
-					'count' => count($publicData),
-				],
-				statusCode: Http::STATUS_OK
-			);
+			return self::searchAnswer(publicData: $publicData, page: $listQuery);
 		} catch (Exception $e) {
 			$this->logFailure(message: 'Failed to search organisations', details: ['query' => $query, 'error' => $e->getMessage()]);
 
@@ -888,19 +927,38 @@ class OrganisationController extends Controller {
 	/**
 	 * One page of organisations: all of them for an empty query, else those matching by name.
 	 *
-	 * @param string $query  The trimmed search text.
-	 * @param int    $limit  The page size.
-	 * @param int    $offset The offset.
+	 * @param string    $query The trimmed search text.
+	 * @param ListQuery $page  The page size and offset.
 	 *
 	 * @return array<int, Organisation> The page.
 	 */
-	private function searchedPage(string $query, int $limit, int $offset): array {
+	private function searchedPage(string $query, ListQuery $page): array {
 		if ($query === '') {
-			return $this->organisationMapper->findAll(limit: $limit, offset: $offset);
+			return $this->organisationMapper->findAll(limit: $page->limit, offset: (int) $page->offset);
 		}
 
-		return $this->organisationMapper->findListByName(name: $query, query: new ListQuery(limit: $limit, offset: $offset));
+		return $this->organisationMapper->findListByName(name: $query, query: $page);
 	}//end searchedPage()
+
+	/**
+	 * The search answer: the page of public organisation data with its limit, offset and count.
+	 *
+	 * @param array<int, array<string, mixed>> $publicData The page's public organisation data.
+	 * @param ListQuery                        $page       The page size and offset.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function searchAnswer(array $publicData, ListQuery $page): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'organisations' => $publicData,
+				'limit' => $page->limit,
+				'offset' => $page->offset,
+				'count' => count($publicData),
+			],
+			statusCode: Http::STATUS_OK
+		);
+	}//end searchAnswer()
 
 	/**
 	 * Clear organisation cache for current user
@@ -1074,16 +1132,7 @@ class OrganisationController extends Controller {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	private function applySimpleFieldUpdates(object $organisation, array $data): void {
-		$simpleFields = [
-			'storageQuota' => 'setStorageQuota',
-			'bandwidthQuota' => 'setBandwidthQuota',
-			'requestQuota' => 'setRequestQuota',
-			'userQuota' => 'setUserQuota',
-			'objectQuota' => 'setObjectQuota',
-			'objectQuotaSchema' => 'setObjectQuotaSchema',
-		];
-
-		foreach ($simpleFields as $field => $setter) {
+		foreach (self::SIMPLE_QUOTA_SETTERS as $field => $setter) {
 			if (($data[$field] ?? null) !== null) {
 				$organisation->$setter($data[$field]);
 			}
@@ -1293,12 +1342,24 @@ class OrganisationController extends Controller {
 	 */
 	private function assignParent(object $organisation, ParentAssignmentRun $run): ?JSONResponse {
 		if ($this->mayBeAssignedAsParent(newParent: $run->newParent) === false) {
-			return new JSONResponse(
-				data: ['error' => 'Only an administrator or an administrator of the parent organisation may make it a parent.'],
-				statusCode: Http::STATUS_FORBIDDEN
+			return self::errorAnswer(
+				error: 'Only an administrator or an administrator of the parent organisation may make it a parent.',
+				status: Http::STATUS_FORBIDDEN
 			);
 		}
 
+		return $this->setValidatedParent(organisation: $organisation, run: $run);
+	}//end assignParent()
+
+	/**
+	 * Set the new parent once the mapper accepts the assignment (no cycle, existing parent).
+	 *
+	 * @param object              $organisation The organisation being updated.
+	 * @param ParentAssignmentRun $run          The organisation UUID and its new parent.
+	 *
+	 * @return JSONResponse|null Null when the parent is set, 400 when it is refused.
+	 */
+	private function setValidatedParent(object $organisation, ParentAssignmentRun $run): ?JSONResponse {
 		try {
 			$this->organisationMapper->validateParentAssignment(
 				organisationUuid: $run->uuid,
@@ -1310,7 +1371,7 @@ class OrganisationController extends Controller {
 			$this->logParentRefusal(run: $run, error: $e);
 			return self::badRequestResponse(error: $e);
 		}//end try
-	}//end assignParent()
+	}//end setValidatedParent()
 
 	/**
 	 * Whether the caller may attach this parent: clearing it always, otherwise only as its administrator.
@@ -1377,21 +1438,12 @@ class OrganisationController extends Controller {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	private function handleUpdateError(string $uuid, Exception $exception): JSONResponse {
-		$this->logger->error(
-			message: '[OrganisationController] Failed to update organisation',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'error' => $exception->getMessage(),
-				'trace' => $exception->getTraceAsString(),
-			]
+		$this->logFailure(
+			message: 'Failed to update organisation',
+			details: ['uuid' => $uuid, 'error' => $exception->getMessage(), 'trace' => $exception->getTraceAsString()]
 		);
 
-		return new JSONResponse(
-			data: ['error' => 'Failed to update organisation: ' . $exception->getMessage()],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
+		return self::errorAnswer(error: 'Failed to update organisation: '.$exception->getMessage(), status: Http::STATUS_BAD_REQUEST);
 	}//end handleUpdateError()
 
 	/**
@@ -1444,19 +1496,26 @@ class OrganisationController extends Controller {
 				return $this->lifecycleFailure(error: $e);
 			}
 
-			$statusCode = $this->lifecycleStatus(error: $e);
-
-			return new JSONResponse(
-				data: [
-					'error' => $e->getMessage(),
-					'validTransitions' => $this->tenantLifecycleService->getValidTransitions(
-						$organisation->getStatus() ?? 'unknown'
-					),
-				],
-				statusCode: $statusCode
-			);
+			return $this->suspendRefusal(organisation: $organisation, error: $e);
 		}
 	}//end suspend()
+
+	/**
+	 * Why a known organisation could not be suspended, with the transitions its status allows.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 * @param Exception    $error        The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function suspendRefusal(Organisation $organisation, Exception $error): JSONResponse {
+		$transitions = $this->tenantLifecycleService->getValidTransitions($organisation->getStatus() ?? 'unknown');
+
+		return new JSONResponse(
+			data: ['error' => $error->getMessage(), 'validTransitions' => $transitions],
+			statusCode: $this->lifecycleStatus(error: $error)
+		);
+	}//end suspendRefusal()
 
 	/**
 	 * Activate (reactivate) an organisation.
@@ -1592,6 +1651,18 @@ class OrganisationController extends Controller {
 			return new JSONResponse(data: ['error' => 'targetOrganisation is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->promotedAnswer(uuid: $uuid, target: $target);
+	}//end promote()
+
+	/**
+	 * Promote the source organisation's configuration onto the target: 201 with the result, or the refusal.
+	 *
+	 * @param string $uuid   The source organisation UUID.
+	 * @param string $target The trimmed, non-empty target organisation UUID.
+	 *
+	 * @return JSONResponse
+	 */
+	private function promotedAnswer(string $uuid, string $target): JSONResponse {
 		try {
 			$result = $this->promotion->promote(sourceUuid: $uuid, targetUuid: $target);
 		} catch (PromotionRefusedException $exception) {
@@ -1599,7 +1670,7 @@ class OrganisationController extends Controller {
 		}
 
 		return new JSONResponse(data: $result, statusCode: Http::STATUS_CREATED);
-	}//end promote()
+	}//end promotedAnswer()
 
 	/**
 	 * Why promotion is refused before any organisation is looked up: a non-admin caller, or no promotion service.
@@ -1790,15 +1861,7 @@ class OrganisationController extends Controller {
 	 */
 	public function isolationVerify(): JSONResponse {
 		try {
-			$organisations = $this->organisationMapper->findAll();
-			$orgUuids = [];
-			foreach ($organisations as $org) {
-				$uuid = $org->getUuid();
-				if ($uuid !== null) {
-					$orgUuids[$uuid] = $org->getName() ?? $uuid;
-				}
-			}
-
+			$orgUuids = $this->organisationNamesByUuid();
 			$report = [
 				'timestamp' => (new DateTime())->format('c'),
 				'totalOrgs' => count($orgUuids),
@@ -1811,6 +1874,23 @@ class OrganisationController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Tenant isolation verification failed');
 		}//end try
 	}//end isolationVerify()
+
+	/**
+	 * Every organisation with a uuid, its name (or the uuid when unnamed) keyed by uuid.
+	 *
+	 * @return array<string, string>
+	 */
+	private function organisationNamesByUuid(): array {
+		$names = [];
+		foreach ($this->organisationMapper->findAll() as $org) {
+			$uuid = $org->getUuid();
+			if ($uuid !== null) {
+				$names[$uuid] = $org->getName() ?? $uuid;
+			}
+		}
+
+		return $names;
+	}//end organisationNamesByUuid()
 
 	/**
 	 * Get tenant isolation metrics.

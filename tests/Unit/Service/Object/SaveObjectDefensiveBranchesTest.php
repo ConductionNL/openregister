@@ -525,6 +525,45 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 	}
 
 	/**
+	 * The lookup resolves an identifier by uuid, slug or id, so it can answer with
+	 * another object; that object's languages are not the stored data of this save.
+	 *
+	 * @return void
+	 */
+	public function testAStoredObjectWithAnotherUuidIsNotTheTranslationTarget(): void {
+		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$other = new ObjectEntity();
+		$other->setUuid('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+		$other->setObject(['title' => ['nl' => 'Ander', 'en' => 'Other']]);
+		$this->tables->expects($this->once())->method('find')->willReturn($other);
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA';
+
+		$this->assertSame([], $this->call('storedDataForTranslationTarget', $call));
+	}
+
+	/**
+	 * The uuid comparison ignores case: an upper-case uuid on the call still reads the stored object.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredObjectsUuidMatchesWhateverItsCase(): void {
+		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$stored = new ObjectEntity();
+		$stored->setUuid('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+		$stored->setObject(['title' => 'Hallo']);
+		$this->tables->expects($this->once())->method('find')->willReturn($stored);
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA';
+
+		$this->assertSame('Hallo', $this->call('storedDataForTranslationTarget', $call)['title']);
+	}
+
+	/**
 	 * A save without a target language reads the stored languages too, so a written-back value keeps them.
 	 *
 	 * @return void

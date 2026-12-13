@@ -57,6 +57,7 @@ use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\OutOfOfficeEndedEvent;
 use OCP\User\Events\OutOfOfficeStartedEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Subscribes every OpenRegister listener to its events.
@@ -178,7 +179,7 @@ final class ListenerRegistrar {
 	 */
 	private static function registerBindings(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end registerBindings()
 

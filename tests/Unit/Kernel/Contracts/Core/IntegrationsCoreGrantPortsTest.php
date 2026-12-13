@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
-use OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
@@ -40,12 +40,12 @@ use ReflectionClass;
 final class IntegrationsCoreGrantPortsTest extends TestCase {
 
 	public function testTheCreatorPropertyFilterIsThePortAndBoundToIt(): void {
-		$this->assertContains(CreatorReadablePropertiesInterface::class, class_implements(CreatorPropertyFilter::class));
-		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::BINDINGS[CreatorReadablePropertiesInterface::class] ?? null);
+		$this->assertContains(SharedObjectPropertiesInterface::class, class_implements(CreatorPropertyFilter::class));
+		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::BINDINGS[SharedObjectPropertiesInterface::class] ?? null);
 	}
 
 	public function testTheFederationServicesCarryThePortNotTheClass(): void {
-		$this->assertSame(CreatorReadablePropertiesInterface::class, $this->parameterType(FederationControllerServices::class, 'creatorProperties'));
+		$this->assertSame(SharedObjectPropertiesInterface::class, $this->parameterType(FederationControllerServices::class, 'creatorProperties'));
 	}
 
 	public function testTheAgentScopeAsksTheGrantsPortForAgentUse(): void {

@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -335,9 +337,19 @@ class AggregationRunnerAdhocGoldenTest extends TestCase {
 		);
 
 		$dbal = $this->createMock(DbalObjectSourceProvider::class);
-		$dbal->method('aggregate')->willReturnCallback(
-			function (...$args) use ($case): ?array {
-				unset($args['register'], $args['schema']);
+		$dbal->method('aggregateMetric')->willReturnCallback(
+			function (DbalObjectRef $ref, DbalMetricRequest $request) use ($case): ?array {
+				// Recorded in the order of the separate arguments the golden was taken with.
+				$args = [
+					$ref->register,
+					$ref->schema,
+					$request->metric,
+					$request->field,
+					$request->filter,
+					$request->shape->groupBy,
+					$request->shape->dateBucket,
+					$ref->config,
+				];
 				$this->calls[] = ['dbal' => $args];
 				$answer = $case['dbal']['answer'];
 				if ($answer === 'throw') {

@@ -47,6 +47,7 @@ use RuntimeException;
 #[CoversClass(ConfigPublishTarget::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class GitHubTreeCommitterTest extends TestCase {
 
 	private const REPO = '/repos/acme/pack';
@@ -281,8 +282,7 @@ final class GitHubTreeCommitterTest extends TestCase {
 		return new FederatedConfigService(
 			$this->transport(),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 	}
 

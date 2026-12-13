@@ -25,15 +25,12 @@ namespace OCA\OpenRegister\Service\Audit;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\GroupRuleEntries;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Rbac\McpScope;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,8 +56,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemas          Loads the object's schema.
-	 * @param IUserSession          $userSession      The reader.
-	 * @param IGroupManager         $groupManager     The reader's groups.
+	 * @param ReadRuleCallers       $callers          The signed-in reader, their groups and administrator flag.
 	 * @param ConditionMatcher      $conditionMatcher The shared `match` evaluator.
 	 * @param LoggerInterface       $logger           Logs a schema that could not be read.
 	 *
@@ -68,8 +64,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		private readonly ReadRuleCallers $callers,
 		private readonly ConditionMatcher $conditionMatcher,
 		private readonly LoggerInterface $logger,
 	) {
@@ -102,22 +97,11 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
-		$uid = $user?->getUID();
-		$groups = [];
-		if ($user !== null) {
-			$groups = $this->groupManager->getUserGroupIds($user);
-		}
-
 		return $this->matchFor(
 			authorization: $schema->getAuthorization(),
 			version: $schema->getVersion(),
 			object: $object,
-			caller: new ReadRuleCaller(
-				userId: $uid,
-				groups: $groups,
-				administrator: AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user)
-			)
+			caller: $this->callers->current()
 		);
 	}//end resolve()
 
@@ -138,9 +122,15 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 			return null;
 		}
 
-		$matcher = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
-		foreach (self::ruleEntries(authorization: $authorization) as $entry) {
-			if ($this->entryAdmits(matcher: $matcher, entry: $entry, authorization: (array)$authorization, object: $object, caller: $caller) === true) {
+		$entries = self::ruleEntries(authorization: $authorization);
+		if ($entries === []) {
+			return null;
+		}
+
+		$matcher  = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
+		$requests = self::callerRequests(authorization: (array)$authorization, object: $object, caller: $caller);
+		foreach ($entries as $entry) {
+			if (self::entryAdmits(matcher: $matcher, entry: $entry, requests: $requests) === true) {
 				return new ReadRuleMatch(rule: $entry, digest: RuleDigest::ofEntry(entry: $entry), version: $version);
 			}
 		}
@@ -198,28 +188,37 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	}//end bypassesRules()
 
 	/**
-	 * Whether one entry admits the caller through any principal the caller holds.
+	 * One `read` request per principal the caller holds, against the object read.
 	 *
-	 * @param GroupRuleEntries     $matcher       The per-entry matcher.
-	 * @param array<mixed>|string  $entry         The rule entry.
-	 * @param array<string, mixed> $authorization The block the entry belongs to.
+	 * @param array<string, mixed>  $authorization The block the entries belong to.
 	 * @param ObjectEntityInterface $object        The object read.
-	 * @param ReadRuleCaller       $caller        The reader.
+	 * @param ReadRuleCaller        $caller        The reader.
 	 *
-	 * @return bool True when the entry admits the caller.
+	 * @return list<GroupRuleRequest> The requests, in principal order.
 	 */
-	private function entryAdmits(
-		GroupRuleEntries $matcher,
-		array|string $entry,
-		array $authorization,
-		ObjectEntityInterface $object,
-		ReadRuleCaller $caller
-	): bool {
+	private static function callerRequests(array $authorization, ObjectEntityInterface $object, ReadRuleCaller $caller): array {
+		$requests = [];
 		foreach ($caller->principals() as $principal) {
-			$request = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
+			$requests[] = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
 				->forGroup(groupId: $principal, userGroup: null)
 				->forUser(userId: $caller->userId, objectOwner: $object->getOwner())
 				->onObject(data: self::matchEnvelope(object: $object), organisation: $object->getOrganisation());
+		}
+
+		return $requests;
+	}//end callerRequests()
+
+	/**
+	 * Whether one entry admits the caller through any principal the caller holds.
+	 *
+	 * @param GroupRuleEntries       $matcher  The per-entry matcher.
+	 * @param array<mixed>|string    $entry    The rule entry.
+	 * @param list<GroupRuleRequest> $requests One request per principal of the caller.
+	 *
+	 * @return bool True when the entry admits the caller.
+	 */
+	private static function entryAdmits(GroupRuleEntries $matcher, array|string $entry, array $requests): bool {
+		foreach ($requests as $request) {
 			if ($matcher->grants(entry: $entry, request: $request) === true) {
 				return true;
 			}

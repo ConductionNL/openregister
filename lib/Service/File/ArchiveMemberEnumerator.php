@@ -186,39 +186,91 @@ class ArchiveMemberEnumerator {
 	 * @return bool
 	 */
 	private function member(ArchiveLevel $level, array $stat): bool {
-		$name       = (string) $stat['name'];
-		$path       = $level->prefix.$name;
-		$size       = (int) ($stat['size'] ?? 0);
-		$compressed = (int) ($stat['comp_size'] ?? 0);
+		$entry = $this->entryOf(level: $level, stat: $stat);
+		if ($this->counted(level: $level, path: $entry['path']) === false) {
+			return false;
+		}
 
+		$entry = $this->classified(stat: $stat, entry: $entry);
+		if ($entry['status'] !== ArchiveListing::LISTED) {
+			$level->walk->listing->add(member: $entry);
+			return true;
+		}
+
+		return $this->listed(level: $level, entry: $entry);
+	}//end member()
+
+	/**
+	 * The listing entry of a member before its type is known.
+	 *
+	 * @param ArchiveLevel         $level The archive the member is in.
+	 * @param array<string, mixed> $stat  The member's statIndex() entry.
+	 *
+	 * @return array{path: string, size: int, compressedSize: int, mimeType: string, status: string, depth: int}
+	 */
+	private function entryOf(ArchiveLevel $level, array $stat): array {
+		return [
+			'path'           => $level->prefix.(string) $stat['name'],
+			'size'           => (int) ($stat['size'] ?? 0),
+			'compressedSize' => (int) ($stat['comp_size'] ?? 0),
+			'mimeType'       => '',
+			'status'         => ArchiveListing::LISTED,
+			'depth'          => $level->depth,
+		];
+	}//end entryOf()
+
+	/**
+	 * Count a member; false, and the walk stopped, when it is one too many.
+	 *
+	 * @param ArchiveLevel $level The archive the member is in.
+	 * @param string       $path  The member's path in the outermost archive.
+	 *
+	 * @return bool
+	 */
+	private function counted(ArchiveLevel $level, string $path): bool {
 		$level->walk->members++;
 		if ($level->walk->members > $level->walk->bounds->maxMembers) {
 			$level->walk->listing->stop(bound: 'maxMembers', member: $path);
 			return false;
 		}
 
-		$entry = [
-			'path'           => $path,
-			'size'           => $size,
-			'compressedSize' => $compressed,
-			'mimeType'       => '',
-			'status'         => ArchiveListing::LISTED,
-			'depth'          => $level->depth,
-		];
+		return true;
+	}//end counted()
+
+	/**
+	 * The entry refused when its name leaves the archive, else with its type, and encrypted when it is.
+	 *
+	 * @param array<string, mixed> $stat  The member's statIndex() entry.
+	 * @param array<string, mixed> $entry The member's listing entry.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function classified(array $stat, array $entry): array {
+		$name = (string) $stat['name'];
 		if (self::leavesTheArchive(name: $name) === true) {
-			$level->walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::REFUSED]));
-			return true;
+			return array_merge($entry, ['status' => ArchiveListing::REFUSED]);
 		}
 
 		$entry['mimeType'] = $this->mimes->detectPath($name);
 		if ((int) ($stat['encryption_method'] ?? 0) !== 0) {
-			$level->walk->listing->add(member: array_merge($entry, ['status' => ArchiveListing::ENCRYPTED]));
-			return true;
+			$entry['status'] = ArchiveListing::ENCRYPTED;
 		}
 
-		$bound = $level->walk->exceeds(size: $size, compressed: $compressed);
+		return $entry;
+	}//end classified()
+
+	/**
+	 * List a readable member within the bounds, and open it when it is a nested zip.
+	 *
+	 * @param ArchiveLevel         $level The archive the member is in.
+	 * @param array<string, mixed> $entry The member's listing entry.
+	 *
+	 * @return bool False when a bound stopped the walk.
+	 */
+	private function listed(ArchiveLevel $level, array $entry): bool {
+		$bound = $level->walk->exceeds(size: $entry['size'], compressed: $entry['compressedSize']);
 		if ($bound !== null) {
-			$level->walk->listing->stop(bound: $bound, member: $path);
+			$level->walk->listing->stop(bound: $bound, member: $entry['path']);
 			return false;
 		}
 
@@ -227,13 +279,26 @@ class ArchiveMemberEnumerator {
 			return true;
 		}
 
+		return $this->deeper(level: $level, entry: $entry);
+	}//end listed()
+
+	/**
+	 * Open a nested zip one level down, unless that is deeper than the bound allows.
+	 *
+	 * @param ArchiveLevel         $level The archive the nested zip is in.
+	 * @param array<string, mixed> $entry The nested zip's listing entry.
+	 *
+	 * @return bool False when a bound stopped the walk.
+	 */
+	private function deeper(ArchiveLevel $level, array $entry): bool {
 		if ($level->depth + 1 > $level->walk->bounds->maxDepth) {
-			$level->walk->listing->stop(bound: 'maxDepth', member: $path);
+			$level->walk->listing->stop(bound: 'maxDepth', member: $entry['path']);
 			return false;
 		}
 
-		return $this->nested(level: $level, name: $name);
-	}//end member()
+		// The entry's path is the level's prefix followed by the member's name in this archive.
+		return $this->nested(level: $level, name: substr($entry['path'], strlen($level->prefix)));
+	}//end deeper()
 
 	/**
 	 * Open a nested zip from a temporary copy and list its members.
@@ -244,20 +309,10 @@ class ArchiveMemberEnumerator {
 	 * @return bool
 	 */
 	private function nested(ArchiveLevel $level, string $name): bool {
-		$copy = $this->temp->getTemporaryFile('.zip');
-		if ($copy === false) {
+		$copy = $this->temporaryCopy(level: $level, name: $name);
+		if ($copy === null) {
 			return true;
 		}
-
-		$source = $level->zip->getStream($name);
-		$target = fopen($copy, 'w');
-		if ($source === false || $target === false) {
-			return true;
-		}
-
-		stream_copy_to_stream($source, $target);
-		fclose($source);
-		fclose($target);
 
 		$inner = new ZipArchive();
 		if ($inner->open($copy, ZipArchive::RDONLY) !== true) {
@@ -269,4 +324,31 @@ class ArchiveMemberEnumerator {
 
 		return $complete;
 	}//end nested()
+
+	/**
+	 * Copy a member to a temporary file; null when it could not be copied.
+	 *
+	 * @param ArchiveLevel $level The outer archive.
+	 * @param string       $name  The member's name in the outer archive.
+	 *
+	 * @return string|null The temporary file's path.
+	 */
+	private function temporaryCopy(ArchiveLevel $level, string $name): ?string {
+		$copy = $this->temp->getTemporaryFile('.zip');
+		if ($copy === false) {
+			return null;
+		}
+
+		$source = $level->zip->getStream($name);
+		$target = fopen($copy, 'w');
+		if ($source === false || $target === false) {
+			return null;
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($source);
+		fclose($target);
+
+		return $copy;
+	}//end temporaryCopy()
 }//end class

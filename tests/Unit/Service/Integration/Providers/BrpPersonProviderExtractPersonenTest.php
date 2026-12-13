@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
 use OCP\App\IAppManager;
@@ -43,9 +44,7 @@ final class BrpPersonProviderExtractPersonenTest extends TestCase {
 	#[DataProvider('envelopes')]
 	public function testExtractPersonen(array $response, array $expected): void {
 		$provider = new BrpPersonProvider(
-			$this->createMock(ExternalIntegrationRouterInterface::class),
-			$this->createMock(IAppManager::class),
-			$this->createMock(IL10N::class),
+			new ConnectorRouting($this->createMock(ExternalIntegrationRouterInterface::class), $this->createMock(IAppManager::class), $this->createMock(IL10N::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 		$method = new \ReflectionMethod(BrpPersonProvider::class, 'extractPersonen');

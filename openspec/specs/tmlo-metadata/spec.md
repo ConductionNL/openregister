@@ -37,7 +37,7 @@ The system SHALL expose canonical TMLO constants on `OCA\OpenRegister\Service\Tm
 - **THEN** it SHALL key the array with `TmloService::ARCHIEFSTATUS_ACTIEF`, `ARCHIEFSTATUS_SEMI_STATISCH`, `ARCHIEFSTATUS_OVERGEBRACHT`, `ARCHIEFSTATUS_VERNIETIGD`
 
 #### Scenario: MDTO export uses the namespace constant
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the XML namespace inside the MDTO export file; no screen shows the XML
 
 - **WHEN** MDTO XML elements are created
 - **THEN** every element SHALL be created in the `TmloService::MDTO_NAMESPACE` XML namespace
@@ -114,31 +114,31 @@ The system SHALL enforce a strict state-machine for `archiefstatus` transitions 
 Additionally, when transitioning to `overgebracht`, the object SHALL have non-empty values for `archiefactiedatum`, `classificatie`, and `archiefnominatie`, and `archiefnominatie` SHALL be `blijvend_bewaren`. When transitioning to `vernietigd`, the object SHALL have non-empty values for `archiefactiedatum`, `classificatie`, `archiefnominatie`, and `vernietigingsCategorie`, and `archiefnominatie` SHALL be `vernietigen`. A no-op transition (new status equal to old, or new status null) SHALL return an empty error array.
 
 #### Scenario: Allowed transition with all required fields
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service method (TmloService::validateStatusTransition) returning a list of errors; asserted by PHPUnit
 
 - **WHEN** transitioning from `semi_statisch` to `overgebracht` with `archiefactiedatum`, `classificatie`, and `archiefnominatie='blijvend_bewaren'` set
 - **THEN** `validateStatusTransition` SHALL return an empty array
 
 #### Scenario: Disallowed transition is rejected
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service method (TmloService::validateStatusTransition) returning a list of errors; asserted by PHPUnit
 
 - **WHEN** transitioning from `actief` directly to `vernietigd`
 - **THEN** the returned array SHALL contain an error listing the allowed targets from `actief` (`semi_statisch`)
 
 #### Scenario: Transition to terminal state from terminal state is rejected
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service method (TmloService::validateStatusTransition) returning a list of errors; asserted by PHPUnit
 
 - **WHEN** transitioning from `overgebracht` to any other status
 - **THEN** the returned array SHALL contain an error indicating `overgebracht` is a terminal state with no allowed transitions
 
 #### Scenario: Missing required field for destruction is reported
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service method (TmloService::validateStatusTransition) returning a list of errors; asserted by PHPUnit
 
 - **WHEN** transitioning to `vernietigd` without `vernietigingsCategorie`
 - **THEN** the returned array SHALL contain an error stating `vernietigingsCategorie` is required for the transition
 
 #### Scenario: archiefnominatie mismatch for transfer is reported
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a PHP service method (TmloService::validateStatusTransition) returning a list of errors; asserted by PHPUnit
 
 - **WHEN** transitioning to `overgebracht` with `archiefnominatie='vernietigen'`
 - **THEN** the returned array SHALL contain an error stating `archiefnominatie` must be `blijvend_bewaren` for the transition
@@ -169,7 +169,7 @@ Successful XML responses SHALL be wrapped in a `DataResponse` with HTTP `200 OK`
 - **AND** no object queries SHALL be issued
 
 #### Scenario: Unexpected failure during export returns 500 and is logged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the object store raises an unexpected `Exception` during `exportSingle`
 - **WHEN** the controller catches the exception

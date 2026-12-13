@@ -56,6 +56,7 @@ use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
+use OCA\OpenRegister\Service\Integration\IntegrationCreateRequest;
 use OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker;
 use OCA\OpenRegister\Service\Integration\PaginatedResults;
 use OCA\OpenRegister\Service\Integration\QueryTimeContract;
@@ -527,10 +528,12 @@ class ObjectIntegrationsController extends Controller {
 				integrationId: $integrationId,
 				callback: function ($provider) use ($integrationId, $object, $payload, &$replayed): array {
 					$result = $this->idempotency->run(
-						key: (string)$this->request->getHeader('Idempotency-Key'),
-						integrationId: $integrationId,
-						object: $object,
-						payload: $payload,
+						request: new IntegrationCreateRequest(
+							key: (string)$this->request->getHeader('Idempotency-Key'),
+							integrationId: $integrationId,
+							object: $object,
+							payload: $payload
+						),
 						create: fn (): array => (new IntegrationProviderInvoker())->create($provider, $object, $payload)
 					);
 					$replayed = $result['replayed'];

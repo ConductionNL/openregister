@@ -39,7 +39,7 @@
 						<NcCheckboxRadioSwitch
 							v-if="row.selectable"
 							:modelValue="isPicked(group.kind, row.key)"
-							@update:modelValue="setPicked(group.kind, row.key, $event)">
+							@update:modelValue="setPicked({ kind: group.kind, key: row.key }, $event)">
 							<strong>{{ row.title || row.slug }}</strong>
 							<span class="previewConfiguration__action">{{ actionLabel(row.action) }}</span>
 						</NcCheckboxRadioSwitch>
@@ -179,17 +179,15 @@ export default {
 				this.error = t('openregister', 'Error')
 				return
 			}
-			this.loading = true
-			this.error = null
-			try {
-				const { data } = await axios.get(generateUrl(`/apps/openregister/api/configurations/${id}/preview`))
-				this.preview = data
-				this.picked = defaultSelection(previewGroups(data))
-			} catch (error) {
-				this.error = failureText(error, t('openregister', 'Error'))
-			} finally {
-				this.loading = false
-			}
+			await this.runBusy({
+				flag: 'loading',
+				failure: t('openregister', 'Error'),
+				send: async () => {
+					const { data } = await axios.get(generateUrl(`/apps/openregister/api/configurations/${id}/preview`))
+					this.preview = data
+					this.picked = defaultSelection(previewGroups(data))
+				},
+			})
 		},
 
 		/**
@@ -202,16 +200,33 @@ export default {
 			if (!id || this.pickedCount === 0) {
 				return
 			}
-			this.importing = true
+			await this.runBusy({
+				flag: 'importing',
+				failure: t('openregister', 'Failed to import configuration'),
+				send: async () => {
+					await axios.post(generateUrl(`/apps/openregister/api/configurations/${id}/import`), { selection: this.picked })
+					await configurationStore.refreshConfigurationList()
+					this.closeModal()
+				},
+			})
+		},
+
+		/**
+		 * Run one request while a busy flag is set, and show its failure.
+		 *
+		 * @spec exclude UI plumbing — the busy flag and error note around a request.
+		 * @param {{flag: string, failure: string, send: function(): Promise<void>}} job The flag to raise, the fallback failure text and the request.
+		 * @return {Promise<void>} Resolves when the request settled.
+		 */
+		async runBusy(job) {
+			this[job.flag] = true
 			this.error = null
 			try {
-				await axios.post(generateUrl(`/apps/openregister/api/configurations/${id}/import`), { selection: this.picked })
-				await configurationStore.refreshConfigurationList()
-				this.closeModal()
+				await job.send()
 			} catch (error) {
-				this.error = failureText(error, t('openregister', 'Failed to import configuration'))
+				this.error = failureText(error, job.failure)
 			} finally {
-				this.importing = false
+				this[job.flag] = false
 			}
 		},
 
@@ -227,13 +242,12 @@ export default {
 
 		/**
 		 * @spec exclude UI state helper — pick or unpick a row.
-		 * @param {string}  kind  The row kind
-		 * @param {string}  key   The row key
-		 * @param {boolean} value Picked or not
+		 * @param {{kind: string, key: string}} row   The row kind and key
+		 * @param {boolean}                     value Picked or not
 		 */
-		setPicked(kind, key, value) {
-			const rest = this.picked[kind].filter((k) => k !== key)
-			this.picked = { ...this.picked, [kind]: value ? [...rest, key] : rest }
+		setPicked(row, value) {
+			const rest = this.picked[row.kind].filter((k) => k !== row.key)
+			this.picked = { ...this.picked, [row.kind]: value ? [...rest, row.key] : rest }
 		},
 
 		/**

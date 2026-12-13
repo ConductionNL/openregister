@@ -136,7 +136,6 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **THEN** `search()` SHALL return zero results, and `matchReference()`/`resolveReference()` SHALL fail to match or resolve the URL, so the provider is functionally inert while still listed
 
 #### Scenario: Toggling the flag back on restores functionality without any redeployment
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema-scoped provider pair for a schema with `smartPickerEnabled = false`
 - **WHEN** an administrator sets `smartPickerEnabled` back to `true` for that schema
 - **THEN** the next search or reference resolution through that provider SHALL behave normally again, with no code change or app restart required
@@ -146,13 +145,12 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 The existing `openregister_objects` search provider and `openregister-ref-objects` reference provider MUST keep their provider ids, registration, and observable behavior unchanged. Any shared formatting logic extracted to support the new abstract base classes MUST be behavior-preserving for the existing generic providers.
 
 #### Scenario: Generic provider ids and behavior are unchanged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a refactor-equivalence property (same provider ids and formatting as before the extraction); compared by unit tests, a browser has no "before" to compare with
 - **GIVEN** the refactor that extracts shared icon-resolution, deep-link-resolution, and preview/excerpt-formatting logic into shared internal services
 - **WHEN** the generic `ObjectsProvider` (`openregister_objects`) and `ObjectReferenceProvider` (`openregister-ref-objects`) are exercised with the same inputs as before the refactor
 - **THEN** they SHALL produce the same provider ids, titles, icons, and result/reference formatting as before
 
 #### Scenario: A schema without a subclassed provider is unaffected
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema that no consuming app has exposed via a schema-scoped provider
 - **WHEN** its objects are searched or referenced
 - **THEN** they continue to appear only through the generic `openregister_objects` / `openregister-ref-objects` providers, exactly as before this change

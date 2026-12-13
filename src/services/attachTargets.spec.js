@@ -30,7 +30,7 @@ describe('declaredAttachTargets', () => {
 	})
 
 	it('drops entries that name no schema', () => {
-		const manifest = { fileActions: { attachTargets: ['', 7, null, { register: 'cases' }, 'case'] } }
+		const manifest = { fileActions: { attachTargets: ['', '   ', 7, null, { register: 'cases' }, { schema: ' ' }, 'case'] } }
 
 		expect(declaredAttachTargets(manifest)).toEqual(['case'])
 	})

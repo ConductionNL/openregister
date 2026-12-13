@@ -95,6 +95,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
+ * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyMessage
  */
 final class NotificationRunRecordTest extends TestCase {
 

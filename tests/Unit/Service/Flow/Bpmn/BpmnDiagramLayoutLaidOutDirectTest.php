@@ -117,6 +117,29 @@ class BpmnDiagramLayoutLaidOutDirectTest extends TestCase {
 		$this->assertSame([0, self::Y], [$laid['a']['y'], $laid['b']['y']]);
 	}//end testACycleStopsAtTheNodeCount()
 
+	public function testACycleBehindAStartCapsEveryNodeOnItAndPutsLooseNodesBelow(): void {
+		$laid = self::positions((new BpmnDiagramLayout())->laidOut(
+			self::nodes('start', 'a', 'b', 'c', 'tail', 'free'),
+			[],
+			[
+				['from' => 'start', 'to' => 'a'],
+				['from' => 'a', 'to' => 'b'],
+				['from' => 'b', 'to' => 'c'],
+				['from' => 'c', 'to' => 'a'],
+				['from' => 'c', 'to' => 'tail'],
+			]
+		));
+
+		$this->assertSame([
+			'start' => ['x' => 0, 'y' => 0],
+			'a'     => ['x' => 6 * self::X, 'y' => 0],
+			'b'     => ['x' => 6 * self::X, 'y' => self::Y],
+			'c'     => ['x' => 6 * self::X, 'y' => 2 * self::Y],
+			'tail'  => ['x' => 6 * self::X, 'y' => 3 * self::Y],
+			'free'  => ['x' => 0, 'y' => 4 * self::Y],
+		], $laid);
+	}//end testACycleBehindAStartCapsEveryNodeOnItAndPutsLooseNodesBelow()
+
 	public function testNoNodesLayOutNothing(): void {
 		$this->assertSame([], (new BpmnDiagramLayout())->laidOut([], ['a' => ['x' => 1, 'y' => 1]], [['from' => 'a', 'to' => 'b']]));
 	}//end testNoNodesLayOutNothing()

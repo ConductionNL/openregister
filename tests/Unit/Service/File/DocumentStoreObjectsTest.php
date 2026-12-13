@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 class DocumentStoreObjectsTest extends TestCase {
 
 	private static function object(string $uuid, ?string $folder, array $data): ObjectEntity {

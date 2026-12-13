@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Service\Gdpr\GdprRegistrar;
-use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -40,6 +40,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\ComplianceServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class ComplianceServiceRegistrarTest extends TestCase {
 
@@ -102,7 +103,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 		$this->assertSame(SearchTrailService::class, ComplianceServiceRegistrar::BINDINGS[SearchTrailRecorderInterface::class] ?? null);
 
 		$parameter = null;
-		foreach ((new ReflectionMethod(SearchQueryHandler::class, '__construct'))->getParameters() as $candidate) {
+		foreach ((new ReflectionMethod(SearchTrailServices::class, '__construct'))->getParameters() as $candidate) {
 			if ($candidate->getName() === 'searchTrailService') {
 				$parameter = $candidate;
 			}
