@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 
 /**
  * Records one MCP tool call on the audit trail, also one that was refused and never ran.

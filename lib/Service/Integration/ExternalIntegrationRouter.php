@@ -914,7 +914,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 
 		throw new ProviderUnavailableException(
 			message: sprintf('Upstream service answered HTTP %d.', $status),
-			cause: $cause
+			cause: $cause,
+			upstreamStatus: $status
 		);
 	}//end assertUpstreamOk()
 }//end class

@@ -20,21 +20,18 @@ MUST NOT read objects.
 - **WHEN** a functional administrator requests `GET /api/registers/{id}/model`
 - **THEN** the response has three nodes
 - **AND** one edge from `zaak` to `document` marked many, with inverse property `zaak`
-- @e2e exclude {specified only; task 1.2 adds the API test}
 
 #### Scenario: A broken link shows instead of disappearing
 
 - **GIVEN** a property whose `$ref` names a schema that was deleted
 - **WHEN** the model is requested
 - **THEN** the edge is returned and marked dangling
-- @e2e exclude {specified only; task 1.1 adds the service test}
 
 #### Scenario: A schema the caller may not read stays nameless
 
 - **GIVEN** a ref to a schema in a register the caller may not read
 - **WHEN** the caller requests the model
 - **THEN** the external node carries no title and no properties
-- @e2e exclude {specified only; task 1.2 adds the API test}
 
 ### Requirement: Relations declared in the schema are edges of the model
 
@@ -50,7 +47,6 @@ and one whose target does not resolve SHALL be drawn as a dangling edge.
 - **GIVEN** a register whose schema `order` has no `$ref` property but carries `x-openregister-relations: [{ "name": "klant", "target": "customer", "cardinality": "one", "inverseOf": "orders" }]`
 - **WHEN** a functional administrator reads `GET /api/registers/{id}/model`
 - **THEN** the edges include one from `order` to `customer` labelled `klant`, cardinality one, inverse `orders`, marked declared
-- @e2e exclude {specified only; covered by RegisterModelServiceTest in task 1.1a}
 
 ### Requirement: The register page draws the model
 
@@ -63,11 +59,9 @@ SHALL render the same nodes and edges as a keyboard-reachable table.
 - **GIVEN** an administrator on the register detail page of `zaken`
 - **WHEN** they open the Diagram view and click the `document` box
 - **THEN** the schema page of `document` opens
-- @e2e exclude {specified only; task 2.1 adds tests/e2e/schema-diagram.spec.ts}
 
 #### Scenario: The diagram downloads as SVG
 
 - **GIVEN** the Diagram view of a register
 - **WHEN** the administrator chooses download
 - **THEN** the browser saves an SVG file of the drawn model
-- @e2e exclude {specified only; task 2.4 adds the download check to tests/e2e/schema-diagram.spec.ts}

@@ -64,7 +64,7 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 	 * @return LinkObjectNode
 	 */
 	private function link(): LinkObjectNode {
-		return new LinkObjectNode($this->objects, $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class));
+		return new LinkObjectNode($this->objects, $this->handoffs, $this->l10n, $this->createMock(IURLGenerator::class), new \OCA\OpenRegister\Service\WriteCauseLookup());
 	}//end link()
 
 	/**
@@ -134,6 +134,28 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 		$this->link()->execute(new FlowNodeCall(items: [$this->item()], config: ['handoff' => 'convert-to-case'], context: []));
 	}//end testAHandOverWithoutItsTargetAppFailsVisibly()
 
+	public function testAnyOtherHandOverRefusalFailsTheStepWithItsOwnMessage(): void {
+		$this->handoffs->method('execute')
+			->willThrowException(new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'The schema declares no handoff convert-to-case.'));
+
+		try {
+			$this->link()->execute(new FlowNodeCall(items: [$this->item()], config: ['handoff' => 'convert-to-case'], context: []));
+			$this->fail('the refused handoff did not fail the step');
+		} catch (RuntimeException $e) {
+			$this->assertSame('The schema declares no handoff convert-to-case.', $e->getMessage());
+			$this->assertInstanceOf(HandoffException::class, $e->getPrevious());
+		}
+	}//end testAnyOtherHandOverRefusalFailsTheStepWithItsOwnMessage()
+
+	public function testAHandOverOfAnItemThatNamesNoObjectFails(): void {
+		$this->handoffs->expects($this->never())->method('execute');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The link step could not tell which object the item is.');
+
+		$this->link()->execute(new FlowNodeCall(items: [FlowItems::item(json: ['title' => 'Zonder id'])], config: ['handoff' => 'convert-to-case'], context: []));
+	}//end testAHandOverOfAnItemThatNamesNoObjectFails()
+
 	public function testAHandOverCarriesTheHandoffsAnswer(): void {
 		$this->handoffs->method('execute')->willReturn(['status' => 'executed', 'target' => ['uuid' => 'case-1']]);
 
@@ -161,6 +183,41 @@ class TransitionAndLinkObjectNodeTest extends TestCase {
 		$this->assertSame(['n-0', 'n-1'], $saved[1][0]['notes']);
 		$this->assertSame('req-1', $saved[1][4]);
 	}//end testACreatedObjectIsLinkedIntoTheRelation()
+
+	public function testTheLinkStepsConfigForm(): void {
+		$this->assertSame(
+			[
+				[
+					'key' => 'register',
+					'label' => 'Register',
+					'type' => 'select',
+					'help' => 'Create mode: the register the new object is created in. Name a register and schema, or a handoff, not both.',
+					'optionsFrom' => '/apps/openregister/api/v1/registers',
+				],
+				[
+					'key' => 'schema',
+					'label' => 'Schema',
+					'type' => 'select',
+					'help' => 'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
+						. 'placeholders such as {{uuid}} are filled in from each item.',
+					'optionsFrom' => '/apps/openregister/api/v1/schemas',
+				],
+				[
+					'key' => 'relation',
+					'label' => 'Link through property',
+					'type' => 'text',
+					'help' => 'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to create without linking.',
+				],
+				[
+					'key' => 'handoff',
+					'label' => 'Handoff',
+					'type' => 'text',
+					'help' => 'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed fails the step.',
+				],
+			],
+			$this->link()->configForm()
+		);
+	}//end testTheLinkStepsConfigForm()
 
 	public function testALinkStepNamesExactlyOneMode(): void {
 		$node = $this->link();

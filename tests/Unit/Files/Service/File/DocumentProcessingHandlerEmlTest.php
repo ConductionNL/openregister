@@ -35,6 +35,8 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
@@ -59,6 +61,8 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
  * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
@@ -138,8 +142,12 @@ class DocumentProcessingHandlerEmlTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
-				anonymisationLogs: $this->logs,
-				emlParser: $parser
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $this->logs
+				),
+				formats: new DocumentRedactionFormats(
+					emlParser: $parser
+				)
 			),
 			logger: $this->logger
 		);
