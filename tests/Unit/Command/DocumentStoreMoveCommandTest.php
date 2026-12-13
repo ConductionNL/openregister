@@ -52,6 +52,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
 class DocumentStoreMoveCommandTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

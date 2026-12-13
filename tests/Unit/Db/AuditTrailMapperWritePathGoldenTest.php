@@ -85,6 +85,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class AuditTrailMapperWritePathGoldenTest extends TestCase {
 
