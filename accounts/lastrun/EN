@@ -1,1 +1,1 @@
-2026-12-13T15:38:03Z cx-7 step 5: refusal is OR register-scoped lookup; diagnostics build 49128856248 (dedupe/relink dry runs)
+2026-12-13T17:45:39Z cx-1 step 5: cause = buildiq register schemas list at 48b2b65e missing registrationForm (fixed by buildiq#2391); ministry pin bumped to c2d226c on fix/ministry-buildiq-register, test build 49142424935

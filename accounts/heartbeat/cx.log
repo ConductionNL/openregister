@@ -354,6 +354,16 @@
 2026-12-13T17:36:14Z cx-7 end build-thematiq #3380 MERGE PLEASE
 2026-12-13T17:37:13Z cx-7 end build-stackiq sized, no PR
 2026-12-13T17:39:28Z cx-1 end ovf-d1 shillinq#3871 MERGE PLEASE
+2026-12-13T17:45:39Z cx-1 end EN buildiq cause found, pin bumped, waiting on run 49142424935
 2026-12-13T17:39:53Z cx-3 start
 2026-12-13T17:43:56Z cx-2 end live-n1 shillinq#3872 merged, opencatalogi#3722 MERGE PLEASE
 2026-12-13T17:54:35Z cx-2 end dossiq-n1 no PR; dossiq case-type e2e spec stale NOTE
+2026-12-13T17:46:18Z cx-1 end live-d1 scope exhausted, waiting
+2026-12-13T17:47:03Z cx-1 end ovf-d1 second pass nothing free
+2026-12-13T17:46:52Z cx-4 start
+2026-12-13T17:47:31Z cx-1 end build-integriq finished, nothing buildable
+2026-12-13T17:48:02Z cx-1 end build-launchpad finished, nothing buildable
+2026-12-13T17:48:41Z cx-1 end build-portaliq scanned, released for a full run
+2026-12-13T17:50:02Z cx-4 end ovf-n1 shillinq REQ-REK-005 sized, NOTE, no PR
+2026-12-13T17:53:00Z cx-6 start
+2026-12-13T17:53:53Z cx-5 start
