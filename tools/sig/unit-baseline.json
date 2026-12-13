@@ -5,7 +5,7 @@
  "tolerance_lines": 50,
  "ceiling": {
   "javascript": {"unit_complexity": [0.045151, 0.000589, 0.0], "unit_interfacing": [0.034747, 0.002552, 0.0], "unit_size": [0.034158, 0.0, 0.0]},
-  "php": {"unit_complexity": [0.062844, 0.001075, 0.0], "unit_interfacing": [0.105266, 0.010854, 0.0014], "unit_size": [0.192579, 0.015639, 0.000142]},
+  "php": {"unit_complexity": [0.062844, 0.001075, 0.0], "unit_interfacing": [0.10512, 0.010854, 0.0014], "unit_size": [0.192579, 0.015639, 0.000142]},
   "typescript": {"unit_complexity": [0.0, 0.0, 0.0], "unit_interfacing": [0.0, 0.0, 0.0], "unit_size": [0.0, 0.0, 0.0]},
   "vue": {"unit_complexity": [0.018366, 0.0, 0.0], "unit_interfacing": [0.003453, 0.0, 0.0], "unit_size": [0.041929, 0.0, 0.0]}
  },
@@ -6972,7 +6972,7 @@
   "lib/Service/Lifecycle/StateCrossing.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "cdd0094028d7"},
   "lib/Service/Lifecycle/StateDeclarationScope.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "19f9c7b30483"},
   "lib/Service/Lifecycle/StateFieldLists.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "b2cb855a62e1"},
-  "lib/Service/Lifecycle/StateFieldRuleResolver.php": {"c": [0, 0, 0], "i": [103, 0, 0], "lang": "php", "loc": 249, "s": [53, 0, 0], "sha": "07421645bb7e"},
+  "lib/Service/Lifecycle/StateFieldRuleResolver.php": {"c": [0, 0, 0], "i": [37, 0, 0], "lang": "php", "loc": 249, "s": [53, 0, 0], "sha": "cc1b3136cd96"},
   "lib/Service/Lifecycle/StateFieldRuleResolverInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "4269feb1a5f6"},
   "lib/Service/Lifecycle/StateFieldRuleScope.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "1a626e2a72db"},
   "lib/Service/Lifecycle/StateFieldRules.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 41, "s": [0, 0, 0], "sha": "b4708f4c4083"},
