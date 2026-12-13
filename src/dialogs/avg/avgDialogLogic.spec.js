@@ -174,6 +174,21 @@ describe('EditActivityDialog form', () => {
 		})
 	})
 
+	it('falls back to the default for null fields and keeps falsy values that are set', () => {
+		const ctx = context(EditActivityDialog, {
+			activity: { uuid: 'u-2', name: null, legalBasis: undefined, code: '', status: 0 },
+		})
+		expect(ctx.form).toMatchObject({ name: '', legalBasis: 'public_task', code: '', status: 0 })
+		expect(Object.keys(ctx.form)).not.toContain('uuid')
+	})
+
+	it('gives every new form its own category arrays', () => {
+		const first = context(EditActivityDialog, { activity: null })
+		const second = context(EditActivityDialog, { activity: null })
+		first.form.dataSubjectCategories.push('x')
+		expect(second.form.dataSubjectCategories).toEqual([])
+	})
+
 	it('titles the dialog by whether it edits or creates', () => {
 		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe('New processing activity')
 		expect(context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle).toBe('Edit processing activity')

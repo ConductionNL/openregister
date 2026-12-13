@@ -310,28 +310,12 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 */
 	public function resume(TimerDecision $decision, FlowTimerAct $act): FlowTimer {
 		$now = $act->now;
-		$timer = $this->storage->timers->findByUuid(uuid: $decision->uuid);
-		if ($timer->getState() !== FlowTimer::STATE_SUSPENDED) {
-			throw new FlowTimerStateException(
-				message: sprintf("Timer '%s' cannot be resumed: its state is '%s', not 'suspended'.", $decision->uuid, (string)$timer->getState())
-			);
-		}
-
+		$timer = $this->resumableTimer(uuid: $decision->uuid);
 		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
 
 		return $this->transactional(
 			mutation: function () use ($timer, $calendar, $decision, $act, $now): FlowTimer {
-				$suspendedSince = $timer->getSuspendedSince();
-				if ($suspendedSince !== null) {
-					$timer->setSuspendedTotalSeconds(
-						(int)$timer->getSuspendedTotalSeconds() + max(0, ($now->getTimestamp() - $suspendedSince->getTimestamp()))
-					);
-				}
-
-				$timer->setRunningSince($this->mutable(value: $now));
-				$timer->setSuspendedSince(null);
-				$timer->setSuspendReason(null);
-				$timer->setState(FlowTimer::STATE_ARMED);
+				$this->markResumed(timer: $timer, now: $now);
 				$this->recomputeFromLedger(timer: $timer, calendar: $calendar);
 				$persisted = $this->storage->timers->update($timer);
 				$entry = new FlowTimerLedgerEntry(type: FlowTimerEvent::TYPE_RESUMED, actor: $act->actor, reason: (string)$decision->reason, moment: $now);
@@ -342,6 +326,48 @@ class FlowTimerService implements FlowTimerControlInterface {
 			}
 		);
 	}//end resume()
+
+	/**
+	 * The timer a resume acts on, which must be suspended.
+	 *
+	 * @param string $uuid The timer's UUID.
+	 *
+	 * @return FlowTimer
+	 *
+	 * @throws FlowTimerStateException When the timer is not suspended.
+	 */
+	private function resumableTimer(string $uuid): FlowTimer {
+		$timer = $this->storage->timers->findByUuid(uuid: $uuid);
+		if ($timer->getState() !== FlowTimer::STATE_SUSPENDED) {
+			throw new FlowTimerStateException(
+				message: sprintf("Timer '%s' cannot be resumed: its state is '%s', not 'suspended'.", $uuid, (string)$timer->getState())
+			);
+		}
+
+		return $timer;
+	}//end resumableTimer()
+
+	/**
+	 * Bank the suspended span and arm the timer again, running from now.
+	 *
+	 * @param FlowTimer         $timer The suspended timer.
+	 * @param DateTimeInterface $now   The resume moment.
+	 *
+	 * @return void
+	 */
+	private function markResumed(FlowTimer $timer, DateTimeInterface $now): void {
+		$suspendedSince = $timer->getSuspendedSince();
+		if ($suspendedSince !== null) {
+			$timer->setSuspendedTotalSeconds(
+				(int)$timer->getSuspendedTotalSeconds() + max(0, ($now->getTimestamp() - $suspendedSince->getTimestamp()))
+			);
+		}
+
+		$timer->setRunningSince($this->mutable(value: $now));
+		$timer->setSuspendedSince(null);
+		$timer->setSuspendReason(null);
+		$timer->setState(FlowTimer::STATE_ARMED);
+	}//end markResumed()
 
 	/**
 	 * Extend a timer (verdaging) through the STANDARD path, bounded by `extension_max`.
@@ -886,7 +912,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->arithmetic->calendars);
 		$ladder = $this->arithmetic->ladder->resolveLadder(timer: $timer);
 		$firedKeys = $this->firedKeys(timerUuid: (string)$timer->getUuid());
-		$subject = $this->projection()->subjectTask(timer: $timer);
+		$audience = new EscalationAudience(subject: $this->projection()->subjectTask(timer: $timer), roleBindings: $ladder['roleBindings']);
 		$fired = 0;
 
 		$due = $this->arithmetic->ladder->dueRungs(
@@ -895,15 +921,12 @@ class FlowTimerService implements FlowTimerControlInterface {
 		);
 		foreach ($due as $entry) {
 			$rung = $entry['rung'];
-			$audience = new EscalationAudience(subject: $subject, roleBindings: $ladder['roleBindings']);
-			$recipients = $this->arithmetic->ladder->resolveRecipients(rung: $rung, audience: $audience);
+			$event = $this->rungEvent(timer: $timer, rung: $rung, audience: $audience);
 
 			$row = $this->rungFire(timer: $timer, rung: $rung);
 			$row->setFiredAt($this->mutable(value: $now));
 			$firedKeys[] = (string)$rung['key'];
 
-			$notice = $this->rungNotice(rung: $rung, recipients: $recipients);
-			$event = new FlowTimerFiredEvent(timer: $timer, firing: $this->rungFiring(rung: $rung), notice: $notice);
 			if ($this->raiseClaimed(fire: $row, event: $event) === true) {
 				$fired++;
 			}
@@ -914,6 +937,22 @@ class FlowTimerService implements FlowTimerControlInterface {
 
 		return $fired;
 	}//end fireRungs()
+
+	/**
+	 * The fired event a due rung raises, noticing the recipients its audience resolves to.
+	 *
+	 * @param FlowTimer            $timer    The timer the rung belongs to.
+	 * @param array<string, mixed> $rung     The resolved rung.
+	 * @param EscalationAudience   $audience The subject task and the ladder's role bindings.
+	 *
+	 * @return FlowTimerFiredEvent
+	 */
+	private function rungEvent(FlowTimer $timer, array $rung, EscalationAudience $audience): FlowTimerFiredEvent {
+		$recipients = $this->arithmetic->ladder->resolveRecipients(rung: $rung, audience: $audience);
+		$notice     = $this->rungNotice(rung: $rung, recipients: $recipients);
+
+		return new FlowTimerFiredEvent(timer: $timer, firing: $this->rungFiring(rung: $rung), notice: $notice);
+	}//end rungEvent()
 
 	/**
 	 * Claim a rung by inserting its fire row and, only when this call owns it, raise its transition.
