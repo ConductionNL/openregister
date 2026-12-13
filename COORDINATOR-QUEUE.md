@@ -15373,3 +15373,4 @@ MERGE PLEASE pipelinq#5178 (cov-pw-d1) test(e2e): a-term-in-words-stays-words in
 - 2026-12-13T09:25Z or-unit-U07 size-service: PR 15565 files ShippedConfigurationGuard.php FilePublishingHandler.php ObjectOwnershipService.php size>15 lines 341->0 (php size>30 1.000%->0.993%) [skip ci]
 - 2026-12-13T09:25:46Z integriq-d1 HALTED [skip ci]
 - 2026-12-13T09:27Z or-mod-lander HALTED per LANDER.md halt notice: no lease taken, nothing unpushed, no PRs tried [skip ci]
+MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in resident could cast unlimited advisory votes on a motion by changing voterId (MotionAdviceGuard trusted the request) -> voterId must be the session uid for non-admins. New CI-run decidiq-citizen-advice-on-motions (REQ-CAV-001..003) 32 req / 56 asserts 0 failed x2; old guard 3 red; unit 45 OK. Own merge refused by the permission check. [skip ci]
