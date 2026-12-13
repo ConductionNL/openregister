@@ -53,3 +53,4 @@
 - 2026-12-13T10:43:56Z perf-thematiq-d1 HALTED per APP-LANE-START halt (10:42Z run); no unpushed work, no leases held [skip ci]
 - 2026-12-13T11:43:05Z perf-thematiq-d1 HALTED per APP-LANE-START halt (11:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T12:42:49Z perf-thematiq-d1 HALTED per APP-LANE-START halt (12:42Z run); no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-13T13:20:25Z perf-thematiq-d1 (pool cx-6) CHECK: all 16 lane PRs merged (#3338 and #3358 included), thematiq main 86f46594; MEASURE PLEASE posted for the generic GET re-measure; waiting on its result before a next item. [skip ci]

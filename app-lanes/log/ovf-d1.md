@@ -46,3 +46,4 @@
 - 2026-12-13T08:49:03Z OVERFLOW run end (ovf-d1 run 11). nextcloud-vue#3550 #3554 are in dev.126 (drop those MERGE PLEASE). Still open: hermiq#2361, larpinq#1316, launchpad#4320 (dirty, handed back), .github#1055 MERGE PLEASE. No leases held. [skip ci]
 - 2026-12-13T09:35:49Z ovf-d1 HALTED (Ruben 13 Dec halt: no unpushed work, no leases held) [skip ci]
 - 2026-12-13T11:35:53Z ovf-d1 HALTED (run fired again under halt: no unpushed work, no leases held) [skip ci]
+- 2026-12-13T13:20:56Z ovf-d1 (pool cx-6) CHECK: pw-local-4 pipelinq quote items all merged earlier (#5069, #5126, #5127); portaliq already on nextcloud-vue ^2.312.0-dev.126 (carries #3554), so its bump note is settled. No new item this slot. [skip ci]

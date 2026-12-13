@@ -82,3 +82,4 @@
 - 2026-12-13T09:14:07Z dossiq#9906 merged (by the coordinator): dossiq on nextcloud-vue dev.126 (#3550/#3552); cov-pw lanes can anchor admin-settings ::dqsettings / ::kadaster
 - 2026-12-13T09:14:17Z nextcloud-vue#3558 merged (by the coordinator): board dialog footer flush. After the next -dev + dossiq bump: dossiq case-management::next-step-dialog can be anchored (cov-pw-d3). All 3 PRs of this run merged
 - 2026-12-13T12:47:08Z HALTED per APP-LANE-START.md (Ruben 13 Dec): no work started, nothing unpushed, no lease held.
+- 2026-12-13T13:21:13Z widget-kit-7 (pool cx-6): the follow-up 'after the next -dev + dossiq bump' is dossiq#9909 (nextcloud-vue dev.127 = dev.126 + #3558, MERGE PLEASE posted under dossiq-d1). Once merged, cov-pw lanes can anchor dossiq case-management::next-step-dialog. WIDGET-KIT still DONE; nothing else open. [skip ci]
