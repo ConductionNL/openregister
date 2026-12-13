@@ -14845,3 +14845,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T01:37Z or-unit-U07 paused: 102 unit PRs open; merged main into PR 15117 to fix the lander conflict [skip ci]
 - 2026-12-13T01:39Z or-unit-U03 complexity: PR 15432 files ActingHumanGuard.php ListingSyncParams.php SecondFactorReadGate.php php complexity>5 6.928% -> 6.889% [skip ci]
 - 2026-12-13T01:40Z or-unit-U09 paused: 92 unit PRs open [skip ci]
+- 2026-12-13T01:41:47Z TAKEN (live-d1) cov-newman-d1 01:23:16Z NOTE decidiq REQ-PROXY-001/002 part. Lease xrepo-decidiq-reverse-proxy-base-url. [skip ci]
