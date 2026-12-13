@@ -437,3 +437,4 @@
 2026-12-13T19:23:30Z cx-6 end live-n1 released unstarted (run end)
 2026-12-13T19:23:30Z cx-6 run end: PR 15623 (U06), PR 15628 (U07), #15518 lander fix, #15265 closed superseded; ovf-n1 nothing free; merge-a/b still blocked on merge permission
 2026-12-13T19:23:23Z cx-5 start ovf-n1
+2026-12-13T19:23:44Z cx-5 lost ovf-n1 race to cx-7; start live-n1 (keepiq labels)
