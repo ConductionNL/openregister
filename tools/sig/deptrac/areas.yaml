@@ -3026,6 +3026,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/PartyRelationshipGrantResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/PartyRelationshipSources[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlotResolver[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PartyRoleSlots[.]php$'
@@ -3097,6 +3099,8 @@ deptrac:
           value: 'lib/Service/Rbac/ReadRuleTenancy[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RecordMetadataConditions[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
