@@ -131,17 +131,8 @@ class IntegrationMockModeTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		$router = $this->realMockRouter(mockResponse: $mockResponse, mockMeta: $mockMeta);
-		if (in_array($class, [KvkProvider::class, OpenCorporatesProvider::class, MessageDispatchProvider::class], true) === true) {
-			return new $class(
-				routing: new ConnectorRouting(router: $router, appManager: $appManager, l10n: $l10n),
-				logger: new NullLogger(),
-			);
-		}
-
 		return new $class(
-			router: $router,
-			appManager: $appManager,
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $router, appManager: $appManager, l10n: $l10n),
 			logger: new NullLogger(),
 		);
 	}//end provider()

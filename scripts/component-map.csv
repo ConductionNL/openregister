@@ -5893,3 +5893,5 @@ Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
 Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
 Files/Service/NoteTimeline.php,,Files,,,,,Files
 Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
+Service/ObjectSource/DbalReadGuards.php,,Service,,,,,Core
+Service/Integration/Providers/BrpResidentScope.php,,Service,,,,,Integrations
