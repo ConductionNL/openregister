@@ -43,3 +43,4 @@
 - 2026-12-13T08:25:24Z perf-thematiq-d1 MERGED thematiq#3328 config-lock-lazy [skip ci]
 - 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3329 version-bundle-lazy [skip ci]
 - 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3330 catalogue-css-fingerprint [skip ci]
+- 2026-12-13T08:26:10Z perf-thematiq-d1 MERGED thematiq#3333 openapi-doc-cache and thematiq#3334 catalogue-wcag-store (merged by the coordinator 2026-12-13T08:25Z) [skip ci]
