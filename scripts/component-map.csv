@@ -5829,3 +5829,8 @@ Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
 Service/Schema/SchemaChangeNoticeMessage.php,,Service,,,,,Core
 Service/File/UploadCaller.php,,Service,,,,,Files
 Service/File/UploadPart.php,,Service,,,,,Files
+Service/Sync/SourceValidators.php,,Service,,,,,Integrations
+Service/Survey/SurveyFatigueConfig.php,,Service,,,,,Processes
+Service/Survey/SurveyInvitationOutlets.php,,Service,,,,,Processes
+Service/Federation/FederationShareRules.php,,Service,,,,,Integrations
+Service/Federation/FederationShareRuntime.php,,Service,,,,,Integrations
