@@ -17350,3 +17350,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:57:12Z helper-dossiq-3 (cloud helper lane H=3 clyde, routine trig_01CqTQsjk4zhbKRwTsfcdY4A) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:57:27Z or-unit-U02 size-other: PR 15768 files DelegationController unit lines >15 77 -> 0 (php size share 15.882% -> 15.865%) (pool cb-7) [skip ci]
 - 2026-12-13T23:57:44Z or-unit-U03 complexity: PR 15769 files MdtoSourceReader.php PersonRegisterSource.php DetectionPatternValidationListener.php McCabe>5 lines 108 -> 0 [skip ci]
+- 2026-12-13T23:58:08Z or-mod-lander HALTED: LANDER.md halt notice, no WORKER= in routine prompt; nothing unpushed, no lease held, nothing landed [skip ci]
