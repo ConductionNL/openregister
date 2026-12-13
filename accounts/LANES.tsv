@@ -8,7 +8,7 @@ env-launchpad-leads	20	app-lanes/prompts/moved/env-launchpad-leads.md	LANE=env-l
 env-keepiq-build	20	app-lanes/prompts/moved/env-keepiq-build.md	LANE=env-keepiq-build	opus
 env-integriq-feeds	20	app-lanes/prompts/moved/env-integriq-feeds.md	LANE=env-integriq-feeds	opus
 env-stackiq-build	20	app-lanes/prompts/moved/env-stackiq-build.md	LANE=env-stackiq-build	opus
-WSP	20	app-lanes/prompts/moved/WSP.md	LANE=WSP	opus
+WSP	10	app-lanes/prompts/moved/WSP.md	LANE=WSP	opus
 FRK	10	app-lanes/prompts/moved/FRK.md	LANE=FRK	opus
 EN	20	app-lanes/prompts/moved/EN.md	LANE=EN	opus
 cov-pw-openregister	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
