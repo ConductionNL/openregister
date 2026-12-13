@@ -357,7 +357,7 @@ class ObjectServiceHiddenRowOrganisationTest extends TestCase {
 	private function checkSave(bool $multitenancy = true): void {
 		$method = new ReflectionMethod(ObjectService::class, 'checkSavePermissions');
 		$method->setAccessible(true);
-		$method->invoke($this->objectService, 'uuid-b', true, ['title' => 'overwritten'], $multitenancy);
+		$method->invoke($this->objectService, new \OCA\OpenRegister\Service\Object\ObjectSaveRun(object: ['title' => 'overwritten'], uuid: 'uuid-b', options: ['_rbac' => true, '_multitenancy' => $multitenancy]));
 	}//end checkSave()
 
 	public function testAWriteOntoAnotherOrganisationsRowIsRefused(): void {

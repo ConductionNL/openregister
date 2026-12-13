@@ -87,4 +87,14 @@ class ConsumerSecretMaskTest extends TestCase {
 
 		$this->assertSame(['algorithm' => 'HS256'], $restored);
 	}
+
+	public function testAConsumerWithoutAConfigurationIsReturnedAsSerialised(): void {
+		$consumer = new Consumer();
+		$consumer->setAuthorizationConfiguration(null);
+
+		$masked = (new ConsumerSecretMask())->masked(consumer: $consumer);
+
+		$this->assertNull($masked['authorizationConfiguration']);
+		$this->assertSame($consumer->jsonSerialize(), $masked);
+	}
 }
