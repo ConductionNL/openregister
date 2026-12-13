@@ -17065,3 +17065,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:20:45Z dossiq-d1 HALTED (dany; APP-LANE-START HALT in force, no WORKER=; no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-13T22:21:29Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:21:49Z cx-5 MERGE PLEASE openregister#15729 (or-phpunit-memory: test-only, recording builder doubles no longer kept per test) [skip ci]
+- 2026-12-13T22:22:19Z cb-8 MERGE PLEASE thematiq#3385 (build-thematiq: docs-only archive of guest-pages-footer-and-icon, last open change; after it openspec/changes holds only archive/) [skip ci]
