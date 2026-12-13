@@ -45,7 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
  * @uses \OCA\OpenRegister\Service\AuthorizationChange
  * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Controller\Support\RegisterUpdate
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterUpdate
  * @uses \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses \OCA\OpenRegister\Db\Register\RegisterJson
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds

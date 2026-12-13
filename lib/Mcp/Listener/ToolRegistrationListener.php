@@ -26,6 +26,7 @@ use OCA\OpenRegister\Event\ToolRegistrationEvent;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCA\OpenRegister\Mcp\Tool\McpProviderBridge;
+use OCA\OpenRegister\Mcp\Tool\ToolInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -97,61 +98,34 @@ class ToolRegistrationListener implements IEventListener {
 	 * @return void
 	 */
 	private function registerBuiltinTools(ToolRegistrationEvent $event): void {
-		$event->registerTool(
-			id: 'openregister.register',
-			tool: $this->dataTools->registerTool,
-			metadata: [
-				'name' => $this->dataTools->registerTool->getName(),
-				'description' => $this->dataTools->registerTool->getDescription(),
-				'icon' => 'icon-category-office',
-				'app' => 'openregister',
-			]
-		);
-
-		$event->registerTool(
-			id: 'openregister.schema',
-			tool: $this->dataTools->schemaTool,
-			metadata: [
-				'name' => $this->dataTools->schemaTool->getName(),
-				'description' => $this->dataTools->schemaTool->getDescription(),
-				'icon' => 'icon-category-customization',
-				'app' => 'openregister',
-			]
-		);
-
-		$event->registerTool(
-			id: 'openregister.objects',
-			tool: $this->dataTools->objectsTool,
-			metadata: [
-				'name' => $this->dataTools->objectsTool->getName(),
-				'description' => $this->dataTools->objectsTool->getDescription(),
-				'icon' => 'icon-category-organization',
-				'app' => 'openregister',
-			]
-		);
-
-		$event->registerTool(
-			id: 'openregister.application',
-			tool: $this->platformTools->applicationTool,
-			metadata: [
-				'name' => $this->platformTools->applicationTool->getName(),
-				'description' => $this->platformTools->applicationTool->getDescription(),
-				'icon' => 'icon-category-integration',
-				'app' => 'openregister',
-			]
-		);
-
-		$event->registerTool(
-			id: 'openregister.agent',
-			tool: $this->platformTools->agentTool,
-			metadata: [
-				'name' => $this->platformTools->agentTool->getName(),
-				'description' => $this->platformTools->agentTool->getDescription(),
-				'icon' => 'icon-category-monitoring',
-				'app' => 'openregister',
-			]
-		);
+		foreach ($this->builtinTools() as $id => [$tool, $icon]) {
+			$event->registerTool(
+				id: $id,
+				tool: $tool,
+				metadata: [
+					'name' => $tool->getName(),
+					'description' => $tool->getDescription(),
+					'icon' => $icon,
+					'app' => 'openregister',
+				]
+			);
+		}
 	}//end registerBuiltinTools()
+
+	/**
+	 * The built-in tools in registration order, keyed by registry id.
+	 *
+	 * @return array<string, array{0: ToolInterface, 1: string}> Tool and icon per id.
+	 */
+	private function builtinTools(): array {
+		return [
+			'openregister.register' => [$this->dataTools->registerTool, 'icon-category-office'],
+			'openregister.schema' => [$this->dataTools->schemaTool, 'icon-category-customization'],
+			'openregister.objects' => [$this->dataTools->objectsTool, 'icon-category-organization'],
+			'openregister.application' => [$this->platformTools->applicationTool, 'icon-category-integration'],
+			'openregister.agent' => [$this->platformTools->agentTool, 'icon-category-monitoring'],
+		];
+	}//end builtinTools()
 
 	/**
 	 * Bridge every per-app IMcpToolProvider's function into the ToolRegistrationEvent.
@@ -168,7 +142,6 @@ class ToolRegistrationListener implements IEventListener {
 	 */
 	private function bridgeMcpProviderTools(ToolRegistrationEvent $event): void {
 		foreach ($this->mcpToolsService->getProviders() as $provider) {
-			$appId = $provider->getAppId();
 			// Skip the built-in MCP providers for registers, schemas and objects:
 			// the hardcoded ToolRegistry entries already cover them, and the LLM
 			// must not see two parallel sets with subtly different shapes. The
@@ -177,20 +150,32 @@ class ToolRegistrationListener implements IEventListener {
 			// left `openregister.runFlow` unreachable through the ToolRegistry
 			// (and the ToolRegistryFacade apps call), so an agent could not run
 			// a flow at all (seen live from hermiq custom tools, 25 Nov 2026).
-			if ($this->coveredByBuiltinEntries(provider: $provider, appId: $appId) === true) {
+			if ($this->coveredByBuiltinEntries(provider: $provider, appId: $provider->getAppId()) === true) {
 				continue;
 			}
 
-			try {
-				$this->bridgeProviderDescriptors(event: $event, provider: $provider);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					'[ToolRegistrationListener] Failed to bridge MCP provider',
-					['appId' => $appId, 'error' => $e->getMessage()]
-				);
-			}//end try
+			$this->bridgeProviderSafely(event: $event, provider: $provider);
 		}//end foreach
 	}//end bridgeMcpProviderTools()
+
+	/**
+	 * Bridge one provider, logging instead of failing when it throws.
+	 *
+	 * @param ToolRegistrationEvent $event    The tool registration event.
+	 * @param IMcpToolProvider      $provider The provider.
+	 *
+	 * @return void
+	 */
+	private function bridgeProviderSafely(ToolRegistrationEvent $event, IMcpToolProvider $provider): void {
+		try {
+			$this->bridgeProviderDescriptors(event: $event, provider: $provider);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'[ToolRegistrationListener] Failed to bridge MCP provider',
+				['appId' => $provider->getAppId(), 'error' => $e->getMessage()]
+			);
+		}//end try
+	}//end bridgeProviderSafely()
 
 	/**
 	 * Whether a provider's tools are already registered as hardcoded ToolRegistry entries.
@@ -219,16 +204,15 @@ class ToolRegistrationListener implements IEventListener {
 	/**
 	 * Iterate a single provider's tool descriptors and register each as a bridge.
 	 *
-	 * @param ToolRegistrationEvent $event The tool registration event.
-	 * @param object $provider The MCP tool provider; its getAppId() names the app.
+	 * @param ToolRegistrationEvent $event    The tool registration event.
+	 * @param object                $provider The MCP tool provider; its getAppId() names the app.
 	 *
 	 * @return void
 	 */
 	private function bridgeProviderDescriptors(ToolRegistrationEvent $event, object $provider): void {
-		$appId = $provider->getAppId();
 		foreach ($provider->getTools() as $descriptor) {
 			$mcpId = (string)($descriptor['id'] ?? '');
-			if ($mcpId === '' || preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/', $mcpId) === 0) {
+			if ($this->isRegistryId(mcpId: $mcpId) === false) {
 				// Tool id is non-conforming (camelCase or missing dot). Skip
 				// — the LLM-visible id MUST match the ToolRegistry regex
 				// (app_name.tool_name, or app_name.schema.verb for ADR-063
@@ -237,19 +221,43 @@ class ToolRegistrationListener implements IEventListener {
 				continue;
 			}
 
-			$bridge = new McpProviderBridge(provider: $provider, logger: $this->logger);
-			$bridge->setOnlyMcpId($mcpId);
-
-			$event->registerTool(
-				id: $mcpId,
-				tool: $bridge,
-				metadata: [
-					'name' => (string)($descriptor['name'] ?? $mcpId),
-					'description' => (string)($descriptor['description'] ?? ''),
-					'icon' => 'icon-category-integration',
-					'app' => $appId,
-				]
-			);
+			[$bridge, $metadata] = $this->bridgeFor(provider: $provider, descriptor: $descriptor);
+			$event->registerTool(id: $mcpId, tool: $bridge, metadata: $metadata);
 		}//end foreach
 	}//end bridgeProviderDescriptors()
+
+	/**
+	 * Whether an MCP id matches the ToolRegistry id format.
+	 *
+	 * @param string $mcpId The MCP tool id.
+	 *
+	 * @return bool True for `app_name.tool_name` (and deeper dotted) ids.
+	 */
+	private function isRegistryId(string $mcpId): bool {
+		return $mcpId !== '' && preg_match('/^[a-z0-9_]+(\.[a-zA-Z0-9_]+)+$/', $mcpId) === 1;
+	}//end isRegistryId()
+
+	/**
+	 * The single-function bridge and registry metadata for one descriptor of a provider.
+	 *
+	 * @param object $provider   The MCP tool provider; its getAppId() names the app.
+	 * @param array  $descriptor The tool descriptor; its id is a valid registry id.
+	 *
+	 * @return array{0: McpProviderBridge, 1: array<string, string>} The bridge and its metadata.
+	 */
+	private function bridgeFor(object $provider, array $descriptor): array {
+		$mcpId  = (string)$descriptor['id'];
+		$bridge = new McpProviderBridge(provider: $provider, logger: $this->logger);
+		$bridge->setOnlyMcpId($mcpId);
+
+		return [
+			$bridge,
+			[
+				'name' => (string)($descriptor['name'] ?? $mcpId),
+				'description' => (string)($descriptor['description'] ?? ''),
+				'icon' => 'icon-category-integration',
+				'app' => $provider->getAppId(),
+			],
+		];
+	}//end bridgeFor()
 }//end class

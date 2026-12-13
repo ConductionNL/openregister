@@ -24,21 +24,18 @@ be recorded with both values masked. Per-user preferences SHALL NOT be audited.
 - **GIVEN** an app with `retentionDays` 30
 - **WHEN** an administrator sets it to 90
 - **THEN** the audit trail holds a `settings.updated` entry with app, `retentionDays`, 30, 90 and the administrator, verifiable on the chain
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/settings-audit.spec.ts when the filter ships}
 
 #### Scenario: a rotated secret is recorded but not readable
 
 - **GIVEN** a key declared secret
 - **WHEN** its value changes
 - **THEN** the entry names the key and shows `***` for both values
-- @e2e exclude {masking, covered by unit tests}
 
 #### Scenario: an unreadable configuration keeps every value off the trail
 
 - **GIVEN** a register configuration or fragment that cannot be read
 - **WHEN** any key changes
 - **THEN** the entry names the key and shows `***` for both values
-- @e2e exclude {masking, covered by unit tests}
 
 ### Requirement: The audit page lists settings changes
 
@@ -51,7 +48,6 @@ export.
 - **GIVEN** an audit trail with object and settings rows
 - **WHEN** the officer filters on kind `settings`
 - **THEN** only settings rows are listed, each with app, key and diff
-- @e2e exclude {filter, covered by the e2e spec of task 3.1}
 
 ### Requirement: An app declares feature toggles and the plane administers them
 
@@ -74,7 +70,6 @@ the declaration.
 - **GIVEN** the same app
 - **WHEN** `update` is sent with `features.unknown: true`
 - **THEN** the response is 422 naming `unknown`
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: PHP and the manifest runtime read the same toggle
 

@@ -30,6 +30,9 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordFilter;
+use OCA\OpenRegister\Db\AutomationRecordPage;
+use OCA\OpenRegister\Db\AutomationRecordScope;
+use OCA\OpenRegister\Db\AutomationRecordWindow;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Db\FlowDefinition;
 use OCA\OpenRegister\Db\FlowDefinitionMapper;
@@ -55,6 +58,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SequenceMapper
  * @uses \OCA\OpenRegister\Db\AutomationRecord
  * @uses \OCA\OpenRegister\Db\AutomationRecordFilter
+ * @uses \OCA\OpenRegister\Db\AutomationRecordPage
+ * @uses \OCA\OpenRegister\Db\AutomationRecordScope
+ * @uses \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses \OCA\OpenRegister\Db\FlowDefinition
  * @uses \OCA\OpenRegister\Db\FlowState
  * @uses \OCA\OpenRegister\Db\FlowStream
@@ -128,19 +134,19 @@ class AutomationFlowRunSequenceMappersMigratedTest extends TestCase {
 		$keys = static fn (array $rows): array => array_map(static fn (AutomationRecord $row): string => $row->getAutomationKey(), $rows);
 
 		self::assertSame(['mailXc', 'close', 'mail_b', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter())));
-		self::assertSame(['mailXc', 'mail_b', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(kind: $note))));
-		self::assertSame(['mail_b', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(keyPrefix: 'mail_'))));
-		self::assertSame(['mailXc', 'close'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(schema: 's2'))));
-		self::assertSame(['mailXc', 'close', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(object: 'o1'))));
+		self::assertSame(['mailXc', 'mail_b', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(scope: new AutomationRecordScope(kind: $note)))));
+		self::assertSame(['mail_b', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(scope: new AutomationRecordScope(keyPrefix: 'mail_')))));
+		self::assertSame(['mailXc', 'close'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(scope: new AutomationRecordScope(schema: 's2')))));
+		self::assertSame(['mailXc', 'close', 'mail_a'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(scope: new AutomationRecordScope(object: 'o1')))));
 		self::assertSame(
 			['close', 'mail_b'],
-			$keys($mapper->findFiltered(filter: new AutomationRecordFilter(since: new DateTime('2026-01-02 10:00:00', new DateTimeZone('UTC')), until: new DateTime('2026-01-03 10:00:00', new DateTimeZone('UTC')))))
+			$keys($mapper->findFiltered(filter: new AutomationRecordFilter(window: new AutomationRecordWindow(since: new DateTime('2026-01-02 10:00:00', new DateTimeZone('UTC')), until: new DateTime('2026-01-03 10:00:00', new DateTimeZone('UTC'))))))
 		);
 		self::assertSame(
 			['mail_b'],
-			$keys($mapper->findFiltered(filter: new AutomationRecordFilter(since: new DateTime('2026-01-02 11:00:00', new DateTimeZone('Europe/Amsterdam')), until: new DateTime('2026-01-02 11:00:00', new DateTimeZone('Europe/Amsterdam')))))
+			$keys($mapper->findFiltered(filter: new AutomationRecordFilter(window: new AutomationRecordWindow(since: new DateTime('2026-01-02 11:00:00', new DateTimeZone('Europe/Amsterdam')), until: new DateTime('2026-01-02 11:00:00', new DateTimeZone('Europe/Amsterdam'))))))
 		);
-		self::assertSame(['close', 'mail_b'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(limit: 2, offset: 1))));
+		self::assertSame(['close', 'mail_b'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter(page: new AutomationRecordPage(limit: 2, offset: 1)))));
 
 		self::assertSame(2, $mapper->deleteOlderThan(cutoff: new DateTime('2026-01-03 10:00:00', new DateTimeZone('UTC'))));
 		self::assertSame(['mailXc', 'close'], $keys($mapper->findFiltered(filter: new AutomationRecordFilter())));

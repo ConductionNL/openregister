@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Integrations callers of Core reach it through the Core ports (Y44).
+ * The Integrations (and the one Search) callers of Core that type against the Core ports instead of Core's own interfaces.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -23,51 +23,59 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\FederationControllerServices;
-use OCA\OpenRegister\Kernel\Contracts\Core\CreatorReadablePropertiesInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
+use OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider;
+use OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider;
+use OCA\OpenRegister\Search\ObjectsProviderOutput;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
-use OCA\OpenRegister\Service\Mcp\McpAgentScope;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRights;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
+use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
+use ReflectionMethod;
 
 /**
- * The federation API's property filter and the MCP agent scope's agent_use check are typed against
- * Kernel ports that Core binds to the classes the callers named before.
+ * The register and schema tools ask the definition rights through the Core port, the search providers
+ * format their rows through the Core port, and Core binds each port to the class the caller used before.
  */
 final class IntegrationsCorePortsTest extends TestCase {
 
-	public function testTheCreatorPropertyFilterIsThePortAndBoundToIt(): void {
-		$this->assertContains(CreatorReadablePropertiesInterface::class, class_implements(CreatorPropertyFilter::class));
-		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::BINDINGS[CreatorReadablePropertiesInterface::class] ?? null);
+	public function testTheDefinitionToolsAskTheDefinitionRightsThroughThePort(): void {
+		$this->assertSame(DefinitionManageRightsInterface::class, $this->parameterType(RegistersToolProvider::class, 'rights'));
+		$this->assertSame(DefinitionManageRightsInterface::class, $this->parameterType(SchemasToolProvider::class, 'rights'));
 	}
 
-	public function testTheFederationServicesCarryThePortNotTheClass(): void {
-		$this->assertSame(CreatorReadablePropertiesInterface::class, $this->parameterType(FederationControllerServices::class, 'creatorProperties'));
+	public function testTheSearchProvidersFormatThroughThePort(): void {
+		$this->assertSame(SearchResultEntryFormatterInterface::class, $this->parameterType(AbstractSchemaSearchProvider::class, 'resultFormatter'));
+		$this->assertSame(SearchResultEntryFormatterInterface::class, $this->parameterType(ObjectsProviderOutput::class, 'resultFormatter'));
 	}
 
-	public function testTheAgentScopeAsksTheGrantsPortForAgentUse(): void {
-		$this->assertSame(ObjectGrantsInterface::class, $this->parameterType(McpAgentScope::class, 'specialRights'));
-		$this->assertSame(OrganisationSpecialRightsInterface::AGENT_USE, ObjectGrantsInterface::AGENT_USE);
+	public function testCoresOwnInterfacesExtendThePortsSoTheirReadersAreUnchanged(): void {
+		$this->assertContains(DefinitionManageRightsInterface::class, class_implements(DefinitionWriteRights::class));
+		$this->assertTrue(is_subclass_of(DefinitionWriteRightsInterface::class, DefinitionManageRightsInterface::class));
+		$this->assertContains(SearchResultEntryFormatterInterface::class, class_implements(ObjectSearchResultFormatter::class));
+		$this->assertTrue(is_subclass_of(ObjectSearchResultFormatterInterface::class, SearchResultEntryFormatterInterface::class));
 	}
 
-	/**
-	 * The declared type of one constructor parameter.
-	 *
-	 * @param class-string $class The class.
-	 * @param string       $name  The parameter.
-	 *
-	 * @return string
-	 */
+	public function testCoreBindsEachPortToTheClassItsCallerUsedBefore(): void {
+		$bindings = CoreServiceBindings::BINDINGS;
+
+		$this->assertSame(DefinitionWriteRights::class, $bindings[DefinitionManageRightsInterface::class]);
+		$this->assertSame($bindings[DefinitionWriteRightsInterface::class], $bindings[DefinitionManageRightsInterface::class]);
+		$this->assertSame(ObjectSearchResultFormatter::class, $bindings[SearchResultEntryFormatterInterface::class]);
+		$this->assertSame($bindings[ObjectSearchResultFormatterInterface::class], $bindings[SearchResultEntryFormatterInterface::class]);
+	}
+
 	private function parameterType(string $class, string $name): string {
-		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
+		foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
 			if ($parameter->getName() === $name) {
 				return (string)$parameter->getType();
 			}
 		}
 
-		$this->fail($class . ' has no constructor parameter $' . $name);
+		$this->fail($class . ' has no constructor parameter ' . $name);
 	}
 }//end class

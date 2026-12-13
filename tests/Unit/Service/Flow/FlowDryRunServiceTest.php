@@ -231,4 +231,24 @@ class FlowDryRunServiceTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->service->dryRunPayload(flowId: 'other', payload: ['amount' => 5000]);
 	}
+
+	public function testRefusesAFlowWhoseDocumentDoesNotResolve(): void {
+		// The flow row is in reach, but no definition resolves for it: refused as
+		// absent, before the object is read.
+		$locator = $this->createMock(FlowLocator::class);
+		$locator->expects($this->once())->method('resolveFlow')->with('f1')->willReturn(null);
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->expects($this->never())->method('find');
+		$service = new FlowDryRunService(
+			lookups: new FlowDryRunLookups(flows: $this->flows, locator: $locator, objects: $this->objects),
+			walk: new FlowRunWalkServices(
+				engine: new FlowEngine(new FlowDefinitionBuilder(), $this->createMock(LoggerInterface::class)),
+				registry: $this->registry
+			)
+		);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('No such flow');
+		$service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
+	}
 }
