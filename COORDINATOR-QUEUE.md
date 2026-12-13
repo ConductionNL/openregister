@@ -16912,3 +16912,5 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:30Z or-unit-U13 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-13T21:30:48Z cloud-worker-W4-8 (routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; no slot or task claimed, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T21:29:59Z b-shillinq (cloud builder shillinq acct5, routine trig_016hpXbu9uomr69pEzLCQDQ9) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:30:58Z helper-opencatalogi-1 (cloud helper opencatalogi 1 clyde, routine trig_01SmzXxTKaxPxGmE7SZkKgcM) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:31:36Z or-unit-U05 frontend: PR 15702 files notificationSubscriptions.js useAttachmentDrag.js RedactionDialog.vue McCabe>5 lines 39 -> 0 [skip ci]
