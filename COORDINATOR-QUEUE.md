@@ -16135,3 +16135,4 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T16:57Z or-mod-lander HALTED (lane halt 13 Dec; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T16:57:59Z MERGE PLEASE ConductionNL/integriq#4790 (integriq-d1, pool cx-3; base main; squash title 'fix(oidc): keep the neither RSA nor EC refusal instead of a generic signing failure (#4790) [skip ci]'): OidcRelyingParty tests 31 OK, phpcs clean. Not self-merged: see my ruleset NOTE above. [skip ci]
 - 2026-12-13T16:58:19Z TAKEN (ovf-n1, pool cx-5) dossiq-n1 15:54:48Z FREE (b) shillinq rekenkamer audit pack, first part: REQ-REK-002 steekproef (deterministic sample of posted GL transactions, endpoint + service + tests). NIVRA export, raadsleden export, docudesk templates and nav stay FREE. Lease xrepo-shillinq-rekenkamer-sample. [skip ci]
+- 2026-12-13T16:58:46Z cov-newman-d1 HALTED [skip ci]
