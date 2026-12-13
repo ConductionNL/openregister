@@ -4,3 +4,4 @@
 - 2026-12-13T18:17:48Z (pool cx-5) portal-handover 3.1 not built: jti-once vs portaliq session jti needs a decision (queue NOTE). [skip ci]
 - 2026-12-13T18:31:40Z (pool cc-7) client-organisation-scope 1.5 HandoverPermission: keepiq#2178 MERGE PLEASE (branch app-lane/build-keepiq/client-organisation-scope-permission). 1.4 (People settings area + handover_staff_groups writer + admin page) next.
 - 2026-12-13T18:45:57Z (pool cc-7) client-organisation-scope 1.4: keepiq#2183 MERGE PLEASE (branch app-lane/build-keepiq/client-organisation-scope-staff-groups, stacked on #2178). Left in client-organisation-scope: 0.1 (agree event shapes with pipelinq/portaliq lanes), 2.x other apps, 3.1 check:strict.
+- 2026-12-13T19:20:49Z (pool cc-8) keepiq#2176 CLOSED unmerged: superseded by rubenvdlinde's keepiq#2165 (merged 19:15:57Z, carries ClientDirectory and the handover changes; coordinator 19:20:04Z). Lesson for build lanes: check open PRs for the change before building. [skip ci]
