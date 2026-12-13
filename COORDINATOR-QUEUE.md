@@ -17255,3 +17255,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:27:09Z helper-portaliq-4 (cloud helper portaliq 4 clyde, routine trig_013n4W49ZYNQpXP8WkrhFNU6) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:27:30Z or-unit-U03 complexity (pool cx-4): PR 15756 files GrantRuleFit.php PropertyReadGuard.php OutboundAllowlist.php (McCabe>5 lines 111 -> 10) [skip ci]
 - 2026-12-13T23:27:45Z cov-pw-buildiq MERGE PLEASE buildiq#2401 (e2e tests only, locally verified green and mutation-red; self-merge was refused in this sandbox) [skip ci]
+- 2026-12-13T23:27:01Z b-portaliq HALTED (cloud builder lane APP=portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH; BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
