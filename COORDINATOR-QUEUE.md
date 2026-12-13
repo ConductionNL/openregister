@@ -16510,3 +16510,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:26:57Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:27:13Z b-learniq HALTED (routine trig_01Qboh9P7nfwT4HZXQDeCJyv, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:28:08Z or-unit-unit-lane-u05-frontend frontend: PR 15630 files PublishConfiguration.vue useMailObserver.js ActionsTab.vue javascript size >15 1.248% -> 1.131%, vue 1.921% -> 1.793% (pool cb-8) [skip ci]
+- 2026-12-13T19:28:30Z cloud-worker-W4-7 HALTED (routine trig_012RbWeojrY2rct19e29g6p3, no WORKER=; nothing unpushed, no lease held) [skip ci]
