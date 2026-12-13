@@ -204,33 +204,39 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 */
 	public function getApplication(string $uuid): array {
 		try {
-			$this->logger->info(
-				message: '[ApplicationTool] Getting application',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
-
-			// Find application (RBAC enforced in mapper).
-			$application = $this->applicationMapper->findByUuid(uuid: $uuid);
-
-			return $this->formatSuccess(
-				data: $application->jsonSerialize(),
-				message: "Application '{$application->getName()}' retrieved successfully."
-			);
+			return $this->fetchApplication(uuid: $uuid);
 		} catch (DoesNotExistException $e) {
 			return $this->formatError(message: "Application with UUID '{$uuid}' not found.");
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ApplicationTool] Failed to get application',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(action: 'get', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 			return $this->formatError(message: 'Failed to get application: ' . $e->getMessage());
 		}//end try
 	}//end getApplication()
+
+	/**
+	 * Load one application and format it as the tool's answer.
+	 *
+	 * @param string $uuid Application UUID
+	 *
+	 * @return array The formatted success response.
+	 *
+	 * @throws DoesNotExistException When no application has that UUID.
+	 * @throws \Exception When loading fails.
+	 */
+	private function fetchApplication(string $uuid): array {
+		$this->logger->info(
+			message: '[ApplicationTool] Getting application',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+
+		// Find application (RBAC enforced in mapper).
+		$application = $this->applicationMapper->findByUuid(uuid: $uuid);
+
+		return $this->formatSuccess(
+			data: $application->jsonSerialize(),
+			message: "Application '{$application->getName()}' retrieved successfully."
+		);
+	}//end fetchApplication()
 
 	/**
 	 * Create application
@@ -259,37 +265,55 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 */
 	private function insertApplication(string $name, ?string $description): array {
 		try {
-			$this->logger->info(
-				message: '[ApplicationTool] Creating application',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'name' => $name]
-			);
-
-			// The mapper builds the entity from the fields and inserts it
-			// (RBAC and organisation are enforced in the mapper).
-			$fields = ['name' => $name];
-			if ($description !== null && $description !== '') {
-				$fields['description'] = $description;
-			}
-
-			$application = $this->applicationMapper->createFromArray(data: $fields);
-
-			return $this->formatSuccess(
-				data: $application->jsonSerialize(),
-				message: "Application '{$name}' created successfully with UUID {$application->getUuid()}."
-			);
+			return $this->storeApplication(name: $name, description: $description);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ApplicationTool] Failed to create application',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'name' => $name,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(action: 'create', context: ['name' => $name, 'error' => $e->getMessage()]);
 			return $this->formatError(message: 'Failed to create application: ' . $e->getMessage());
 		}//end try
 	}//end insertApplication()
+
+	/**
+	 * Create one application and format it as the tool's answer.
+	 *
+	 * @param string      $name        Application name
+	 * @param string|null $description Application description; null or empty is skipped.
+	 *
+	 * @return array The formatted success response.
+	 *
+	 * @throws \Exception When the insert fails.
+	 */
+	private function storeApplication(string $name, ?string $description): array {
+		$this->logger->info(
+			message: '[ApplicationTool] Creating application',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'name' => $name]
+		);
+
+		// The mapper builds the entity from the fields and inserts it
+		// (RBAC and organisation are enforced in the mapper).
+		$application = $this->applicationMapper->createFromArray(data: self::creationFields(name: $name, description: $description));
+
+		return $this->formatSuccess(
+			data: $application->jsonSerialize(),
+			message: "Application '{$name}' created successfully with UUID {$application->getUuid()}."
+		);
+	}//end storeApplication()
+
+	/**
+	 * The fields a new application is created from.
+	 *
+	 * @param string      $name        Application name
+	 * @param string|null $description Application description; null or empty is skipped.
+	 *
+	 * @return array<string, string> The fields.
+	 */
+	private static function creationFields(string $name, ?string $description): array {
+		$fields = ['name' => $name];
+		if ($description !== null && $description !== '') {
+			$fields['description'] = $description;
+		}
+
+		return $fields;
+	}//end creationFields()
 
 	/**
 	 * Update application
@@ -322,30 +346,25 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 		} catch (DoesNotExistException $e) {
 			return $this->formatError(message: "Application with UUID '{$uuid}' not found.");
 		} catch (\Exception $e) {
-			$this->logUpdateFailure(uuid: $uuid, error: $e);
+			$this->logFailure(action: 'update', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 			return $this->formatError(message: 'Failed to update application: ' . $e->getMessage());
 		}//end try
 	}//end patchApplication()
 
 	/**
-	 * Log a failed application update.
+	 * Log a failed application action.
 	 *
-	 * @param string     $uuid  The application UUID.
-	 * @param \Exception $error The failure.
+	 * @param string               $action  The action that failed: get, create, update or delete.
+	 * @param array<string, mixed> $context The application's uuid or name, and the error message.
 	 *
 	 * @return void
 	 */
-	private function logUpdateFailure(string $uuid, \Exception $error): void {
+	private function logFailure(string $action, array $context): void {
 		$this->logger->error(
-			message: '[ApplicationTool] Failed to update application',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $uuid,
-				'error' => $error->getMessage(),
-			]
+			message: '[ApplicationTool] Failed to '.$action.' application',
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
-	}//end logUpdateFailure()
+	}//end logFailure()
 
 	/**
 	 * Load, patch and save one application.
@@ -390,37 +409,40 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 */
 	public function deleteApplication(string $uuid): array {
 		try {
-			$this->logger->info(
-				message: '[ApplicationTool] Deleting application',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
-
-			// Find application (RBAC enforced in mapper).
-			$application = $this->applicationMapper->findByUuid(uuid: $uuid);
-			$name = $application->getName();
-
-			// Delete (RBAC enforced in mapper).
-			$this->applicationMapper->delete($application);
-
-			return $this->formatSuccess(
-				data: ['uuid' => $uuid],
-				message: "Application '{$name}' deleted successfully."
-			);
+			return $this->removeApplication(uuid: $uuid);
 		} catch (DoesNotExistException $e) {
 			return $this->formatError(message: "Application with UUID '{$uuid}' not found.");
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ApplicationTool] Failed to delete application',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(action: 'delete', context: ['uuid' => $uuid, 'error' => $e->getMessage()]);
 			return $this->formatError(message: 'Failed to delete application: ' . $e->getMessage());
 		}//end try
 	}//end deleteApplication()
+
+	/**
+	 * Load and delete one application, and format the tool's answer.
+	 *
+	 * @param string $uuid Application UUID
+	 *
+	 * @return array The formatted success response.
+	 *
+	 * @throws DoesNotExistException When no application has that UUID.
+	 * @throws \Exception When loading or deleting fails.
+	 */
+	private function removeApplication(string $uuid): array {
+		$this->logger->info(
+			message: '[ApplicationTool] Deleting application',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+
+		// Find application (RBAC enforced in mapper).
+		$application = $this->applicationMapper->findByUuid(uuid: $uuid);
+		$name        = $application->getName();
+
+		// Delete (RBAC enforced in mapper).
+		$this->applicationMapper->delete($application);
+
+		return $this->formatSuccess(data: ['uuid' => $uuid], message: "Application '{$name}' deleted successfully.");
+	}//end removeApplication()
 
 	/**
 	 * Execute a function by name
