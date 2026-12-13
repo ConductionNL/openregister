@@ -9,9 +9,11 @@
 2026-12-13T14:34:57Z cc-1 start
 2026-12-13T14:42:36Z cc-1 end cov-unit-openregister blocked: composer install stalls >7min, no NC stack
 2026-12-13T14:41:52Z cc-2 start
+2026-12-13T14:55:59Z cc-2 end cov-unit-openregister fieldtypes test branch pushed
 2026-12-13T14:47:47Z cc-7 end ovf-d1 hermiq#2366 MERGE PLEASE
 2026-12-13T14:48:45Z cc-3 start
 2026-12-13T14:49:01Z cc-3 idle: only sonnet cov-* lanes free; cc container has no docker daemon / Nextcloud stack, so playwright/phpunit/newman cannot run (same as cc-1, cc-2)
 2026-12-13T14:50:59Z cc-8 end integriq-d1 verified integriq#4773-4775 MERGE PLEASE
 2026-12-13T14:55:50Z cc-4 start
 2026-12-13T15:04:02Z cc-4 end cov-pw-dossiq blocked: composer stalls, no pcov/NC stack; nothing built
+2026-12-13T15:02:51Z cc-5 start

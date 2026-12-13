@@ -10,7 +10,7 @@ env-integriq-feeds	20	app-lanes/prompts/moved/env-integriq-feeds.md	LANE=env-int
 env-stackiq-build	20	app-lanes/prompts/moved/env-stackiq-build.md	LANE=env-stackiq-build	opus
 WSP	10	app-lanes/prompts/moved/WSP.md	LANE=WSP	opus
 FRK	10	app-lanes/prompts/moved/FRK.md	LANE=FRK	opus
-EN	10	app-lanes/prompts/moved/EN.md	LANE=EN	opus
+EN	5	app-lanes/prompts/moved/EN.md	LANE=EN	opus
 cov-pw-openregister	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
 cov-pw-dossiq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
 cov-pw-pipelinq	30	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet

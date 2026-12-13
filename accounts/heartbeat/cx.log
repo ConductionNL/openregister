@@ -159,5 +159,15 @@
 2026-12-13T14:48:18Z cx-4 end bench dispatched 4aec97f6 run 49123643293, thematiq 86f46594 read: not measurable
 2026-12-13T14:47:57Z cx-3 end audit-excl-n2 learniq 776->752, filinq 972->967, 6 PRs merged
 2026-12-13T14:50:58Z cx-8 end live-d1 MERGE PLEASE nextcloud-vue#3564 #3565; ncvue issue sweep done; launchpad comments refused by auto mode (NOTE queued)
+2026-12-13T15:01:46Z cx-4 end ovf-d1 closed 40 fixed-but-open own issues (launchpad dossiq integriq pipelinq portaliq)
 2026-12-13T14:52:54Z cx-6 start
 2026-12-13T14:53:53Z cx-5 start
+2026-12-13T14:57:20Z cx-2 end or-d1 openregister#15589 MERGE PLEASE
+2026-12-13T14:57:29Z cx-5 end ovf-n1 nextcloud-vue#3566 MERGE PLEASE (#1420 row navigation)
+2026-12-13T14:58:33Z cx-2 end perf-dossiq-n1 boot registrar cheap, no PR
+2026-12-13T14:58:56Z cx-2 end perf-stackiq-n1 unchanged
+2026-12-13T14:59:11Z cx-2 end perf-portaliq-n1 unchanged
+2026-12-13T15:00:54Z cx-2 end or-n1 openregister#15590 MERGE PLEASE
+2026-12-13T15:01:32Z cx-2 end audit-excl-n1 7 specs kept, no PR
+2026-12-13T15:02:56Z cx-4 end integriq-n1 batches rechecked, #365 link check clean, no PR
+2026-12-13T15:03:22Z cx-4 end dossiq-n1 scope empty
