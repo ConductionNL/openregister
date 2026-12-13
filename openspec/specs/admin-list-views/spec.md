@@ -106,7 +106,7 @@ each menu SHALL be the same as before.
 - **WHEN** its card renders
 - **THEN** the card SHALL have one action menu (its header) and three row triggers
 
-#### Scenario: a user points at a card
+#### Scenario: A user points at a register card and its schema rows get menus
 - **GIVEN** a register card that has not been pointed at or focused
 - **WHEN** the pointer enters it or focus moves into it
 - **THEN** each schema row SHALL show its action menu
@@ -165,7 +165,7 @@ be the same as before.
 - **WHEN** its card renders
 - **THEN** the card SHALL have no action menu and one header stand-in labelled "Actions"
 
-#### Scenario: a user points at a card
+#### Scenario: A user points at a card and its header gets a menu
 - **GIVEN** a card that has not been pointed at or focused
 - **WHEN** the pointer enters it or focus moves into it
 - **THEN** the header SHALL show its action menu

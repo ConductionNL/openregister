@@ -27,10 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
+use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +40,7 @@ use RuntimeException;
 
 #[CoversClass(BaseImportHistory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
@@ -49,13 +52,17 @@ final class BaseImportHistoryTest extends TestCase {
 	private array $written = [];
 
 	public function testEachRowBecomesOneEntryOnTheRecordItLinksTo(): void {
+		$actor = $this->createMock(IUser::class);
+		$actor->method('getUID')->willReturn('beheer');
+		$actor->method('getDisplayName')->willReturn('Beheerder');
 		$outcome = $this->history()->write(
-			table: $this->table(),
-			entry: ['parent' => 'Meldingen', 'column' => 'Melding'],
-			pass: $this->pass(uuids: ['1' => 'uuid-a', '2' => 'uuid-b']),
-			source: 'nocodb',
-			actorId: 'beheer',
-			actorName: 'Beheerder'
+			write: new BaseHistoryWrite(
+				table: $this->table(),
+				entry: ['parent' => 'Meldingen', 'column' => 'Melding'],
+				source: 'nocodb',
+				actor: $actor
+			),
+			pass: $this->pass(uuids: ['1' => 'uuid-a', '2' => 'uuid-b'])
 		);
 
 		$this->assertSame(['table' => 'Statushistorie', 'parent' => 'Meldingen', 'entries' => 3, 'skipped' => 0], $outcome);
@@ -77,10 +84,8 @@ final class BaseImportHistoryTest extends TestCase {
 
 	public function testARowWhoseParentWasNotImportedIsCountedAsSkipped(): void {
 		$outcome = $this->history()->write(
-			table: $this->table(),
-			entry: ['parent' => 'Meldingen', 'column' => 'Melding'],
-			pass: $this->pass(uuids: ['1' => 'uuid-a']),
-			source: 'nocodb'
+			write: new BaseHistoryWrite(table: $this->table(), entry: ['parent' => 'Meldingen', 'column' => 'Melding'], source: 'nocodb'),
+			pass: $this->pass(uuids: ['1' => 'uuid-a'])
 		);
 
 		$this->assertSame(['entries' => 2, 'skipped' => 1], ['entries' => $outcome['entries'], 'skipped' => $outcome['skipped']]);
@@ -89,10 +94,8 @@ final class BaseImportHistoryTest extends TestCase {
 
 	public function testARefusedWriteIsSkippedAndTheRestIsWritten(): void {
 		$outcome = $this->history(failOn: 'uuid-a')->write(
-			table: $this->table(),
-			entry: ['parent' => 'Meldingen', 'column' => 'Melding'],
-			pass: $this->pass(uuids: ['1' => 'uuid-a', '2' => 'uuid-b']),
-			source: 'nocodb'
+			write: new BaseHistoryWrite(table: $this->table(), entry: ['parent' => 'Meldingen', 'column' => 'Melding'], source: 'nocodb'),
+			pass: $this->pass(uuids: ['1' => 'uuid-a', '2' => 'uuid-b'])
 		);
 
 		$this->assertSame([1, 2], [$outcome['entries'], $outcome['skipped']]);

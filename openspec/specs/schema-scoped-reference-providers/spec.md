@@ -56,7 +56,6 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 `AbstractSchemaReferenceProvider::getTitle()` SHALL return the schema's current title as returned by `SchemaMapper::find()->getTitle()`. `getIconUrl()` SHALL resolve the schema's icon using the same MDI-icon resolution `ObjectsProvider::resolveSchemaIcon()` already performs, rendered via the existing `openregister.icon.mdi` route (`MdiIconRenderer`). Both methods SHALL be declared `final`.
 
 #### Scenario: Title reflects the schema's current title
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema-scoped provider configured for a schema whose title is "Lead"
 - **WHEN** an administrator renames the schema to "Sales Lead" via the Schema settings UI
 - **THEN** the Smart Picker entry's title SHALL show "Sales Lead" on the next request, without any change to the consuming app's code
@@ -109,14 +108,12 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **THEN** it SHALL return the schema's current title read live via `SchemaMapper::find()->getTitle()`, not a value the subclass supplies
 
 #### Scenario: Search results are confined to the configured schema
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a schema-scoped search provider configured for schema 12
 - **WHEN** a user searches via the Smart Picker
 - **THEN** every returned result SHALL belong to schema 12, regardless of the search term
 - **AND** objects from other schemas SHALL never appear in the results
 
 #### Scenario: RBAC and multitenancy are enforced identically to the generic provider
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a schema-scoped search provider configured for schema 12, and a caller who lacks read access to some objects in schema 12
 - **WHEN** the caller searches via the Smart Picker
 - **THEN** the result set SHALL exclude objects the caller is not authorized to read, and SHALL exclude objects outside the caller's active organisation, exactly as the generic `openregister_objects` provider would for the same caller and schema
@@ -168,14 +165,12 @@ Resolution SHALL apply the reading user's own access: a user who may not
 read the object SHALL receive the plain link with no metadata.
 
 #### Scenario: a zaak pasted in Talk renders as a card
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a conversation member who may read an object
 - **WHEN** its URL is posted
 - **THEN** a card is rendered for that object
 
 #### Scenario: a reader without access sees only the link
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a conversation member who may not read the object
 - **WHEN** the same URL is posted

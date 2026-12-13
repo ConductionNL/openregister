@@ -165,13 +165,8 @@ class NocoDbConnection {
 				session: $session,
 				path: '/api/v2/tables/'.rawurlencode($tableId).'/records?limit='.self::PAGE.'&offset='.$offset
 			);
-			$list = (array) ($page['list'] ?? []);
-			foreach ($list as $record) {
-				if (is_array($record) === true) {
-					$records[] = $record;
-				}
-			}
-
+			$list    = (array) ($page['list'] ?? []);
+			$records = [...$records, ...self::arrayRows(list: $list)];
 			if (count($records) > $budget) {
 				throw new InvalidArgumentException(
 					'The NocoDB base "'.$session->baseId.'" holds more than '.self::MAX_ROWS.' rows; import it from its export instead.'
@@ -179,8 +174,7 @@ class NocoDbConnection {
 			}
 
 			$offset += count($list);
-			$last    = (($page['pageInfo']['isLastPage'] ?? true) === true || $list === []);
-		} while ($last === false);
+		} while (self::isLastPage(page: $page, list: $list) === false);
 
 		return $records;
 	}//end records()
@@ -221,8 +215,7 @@ class NocoDbConnection {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	private function linked(NocoDbSession $session, string $links, array $record, string $title): array {
-		$value = ($record[$title] ?? null);
-		if ($value === null || $value === 0 || $value === [] || isset($record['Id']) === false) {
+		if (self::hasLinks(record: $record, title: $title) === false) {
 			return [];
 		}
 
@@ -237,11 +230,52 @@ class NocoDbConnection {
 			$linked = [...$linked, ...self::idsOf(list: $list)];
 
 			$offset += count($list);
-			$last    = (($page['pageInfo']['isLastPage'] ?? true) === true || $list === []);
-		} while ($last === false);
+		} while (self::isLastPage(page: $page, list: $list) === false);
 
 		return $linked;
 	}//end linked()
+
+	/**
+	 * Whether a listed record has an id and a link field that names any link.
+	 *
+	 * @param array<string, mixed> $record The record as listed.
+	 * @param string               $title  The link column's title.
+	 *
+	 * @return bool
+	 */
+	private static function hasLinks(array $record, string $title): bool {
+		return isset($record['Id']) === true && in_array(($record[$title] ?? null), [null, 0, []], true) === false;
+	}//end hasLinks()
+
+	/**
+	 * Whether a page is the last: NocoDB says so, or it came back empty.
+	 *
+	 * @param array<string, mixed> $page The decoded page.
+	 * @param array<int, mixed>    $list The page's records.
+	 *
+	 * @return bool
+	 */
+	private static function isLastPage(array $page, array $list): bool {
+		return ($page['pageInfo']['isLastPage'] ?? true) === true || $list === [];
+	}//end isLastPage()
+
+	/**
+	 * The records of a list that are records (arrays).
+	 *
+	 * @param array<mixed> $list The listed entries.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function arrayRows(array $list): array {
+		$rows = [];
+		foreach ($list as $record) {
+			if (is_array($record) === true) {
+				$rows[] = $record;
+			}
+		}
+
+		return $rows;
+	}//end arrayRows()
 
 	/**
 	 * A page's records as a list; a single record answered on its own is wrapped.
@@ -289,20 +323,30 @@ class NocoDbConnection {
 	private static function linkColumns(array $meta): array {
 		$links = [];
 		foreach ((array) ($meta['columns'] ?? []) as $column) {
-			if (is_array($column) === false || in_array(($column['uidt'] ?? ''), self::LINKS, true) === false) {
-				continue;
+			if (self::isStoredLink(column: $column) === true) {
+				$links[(string) ($column['id'] ?? '')] = (string) ($column['title'] ?? '');
 			}
-
-			if (in_array(($column['system'] ?? false), [true, 1, '1'], true) === true || (($column['colOptions']['type'] ?? '') === 'hm')) {
-				continue;
-			}
-
-			$links[(string) ($column['id'] ?? '')] = (string) ($column['title'] ?? '');
 		}
 
 		unset($links['']);
 		return $links;
 	}//end linkColumns()
+
+	/**
+	 * Whether a column is a link the records store: a link type, not a system
+	 * column and not the has-many side of a relation.
+	 *
+	 * @param mixed $column The column as listed.
+	 *
+	 * @return bool
+	 */
+	private static function isStoredLink(mixed $column): bool {
+		if (is_array($column) === false || in_array(($column['uidt'] ?? ''), self::LINKS, true) === false) {
+			return false;
+		}
+
+		return in_array(($column['system'] ?? false), [true, 1, '1'], true) === false && ($column['colOptions']['type'] ?? '') !== 'hm';
+	}//end isStoredLink()
 
 	/**
 	 * One GET on the NocoDB API, decoded.
@@ -352,7 +396,7 @@ class NocoDbConnection {
 	 */
 	private static function decodedAnswer(int $status, string $body, string $path, string $baseId): array {
 		$decoded = json_decode($body, true);
-		if ($status === 401 || $status === 403) {
+		if (in_array($status, [401, 403], true) === true) {
 			throw new InvalidArgumentException('NocoDB refused the token for base "'.$baseId.'".');
 		}
 
@@ -400,15 +444,40 @@ class NocoDbConnection {
 	 */
 	private static function address(string $address): string {
 		$address = rtrim(trim($address), '/');
-		$parts   = parse_url($address);
-		if ($address === '' || is_array($parts) === false || in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) === false
-			|| ($parts['host'] ?? '') === '' || isset($parts['user']) === true || isset($parts['query']) === true
-		) {
+		if (self::isWebAddress(address: $address) === false) {
 			throw new InvalidArgumentException('The NocoDB address must be an http or https address, for example https://app.nocodb.com.');
 		}
 
 		return $address;
 	}//end address()
+
+	/**
+	 * Whether an address parses as http or https with a host, and no credentials or query.
+	 *
+	 * @param string $address The trimmed address.
+	 *
+	 * @return bool
+	 */
+	private static function isWebAddress(string $address): bool {
+		$parts = parse_url($address);
+		if ($address === '' || is_array($parts) === false) {
+			return false;
+		}
+
+		return self::isBareWebOrigin(parts: $parts);
+	}//end isWebAddress()
+
+	/**
+	 * Whether parsed address parts name an http or https host, with no credentials or query.
+	 *
+	 * @param array<string, mixed> $parts The parsed address.
+	 *
+	 * @return bool
+	 */
+	private static function isBareWebOrigin(array $parts): bool {
+		return in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true) === true
+			&& ($parts['host'] ?? '') !== '' && isset($parts['user']) === false && isset($parts['query']) === false;
+	}//end isBareWebOrigin()
 
 	/**
 	 * The base id, checked.

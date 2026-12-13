@@ -276,11 +276,11 @@ final class SaveObjectUpdateObjectTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('recordChange')->willReturnCallback(function (\OCA\OpenRegister\Db\AuditTrail\AuditedChange $change): AuditTrail {
 			// A plain edit (no origin, no markers) is the row the former positional call wrote.
-			$plain = ($change->action === null && $change->marks === []);
+			$plain = ($change->action === null && $change->details->marks === []);
 			if ($plain === true) {
 				$this->trace[] = ['audit', $change->old?->getObject(), $change->new?->getObject()];
 			} else {
-				$this->trace[] = ['recordChange', $change->action, $change->marks, $change->old?->getObject(), $change->new?->getObject()];
+				$this->trace[] = ['recordChange', $change->action, $change->details->marks, $change->old?->getObject(), $change->new?->getObject()];
 			}
 
 			$logId = 2;
