@@ -26,6 +26,8 @@ use RuntimeException;
  *
  * @spec openspec/specs/load-shedding/spec.md
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class OperatorActionAuditTest extends TestCase {
 
