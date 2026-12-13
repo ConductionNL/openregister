@@ -17139,3 +17139,4 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:40:08Z perf-2 (cloud perf lane K=2, routine trig_01WWCC6uCgnT76hSZBUtGFNe) HALTED (PERF-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (perf-K2 expired 11 Dec, other session), no work started) [skip ci]
 - 2026-12-13T22:41:37Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
 - 2026-12-13T22:42:03Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-13T22:42:24Z or-unit-U03 complexity (pool cx-7): PR 15736 files PropertyTitles.php RemoteGrantObjectReader.php FacetBucketSum.php ccn>5 lines 120 -> 0, php share 4.986% -> 4.961% [skip ci]
