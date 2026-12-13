@@ -16373,3 +16373,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:26:09Z build-stackiq (pool cc-7) MERGE PLEASE stackiq#2709 environment-status-feed task 1 set-up action: EnvironmentFeedService + /api/environments/feed + admin section + connections.json 'environments' entry; only the platform template (Q4) left in task 1 [skip ci]
 - 2026-12-13T18:26:10Z integriq-d1 HALTED (18:25Z run; dany routine :25 still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T18:26:42Z or-mod-builder B2 HALTED (18:25Z run; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T18:26:55Z b-portaliq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
