@@ -44,3 +44,5 @@
 - 2026-12-13T16:38:16Z OVERFLOW dossiq archived-ADDED older part 1: dossiq#9916 MERGE PLEASE (REQ-ING-CASE-03), 19 not real. Lease released. [skip ci]
 - 2026-12-13T16:40:14Z OVERFLOW dossiq archived-ADDED older part 2: dossiq#9917 MERGE PLEASE (REQ-ZV-15). Run end (integriq-n1, pool cx-2): dossiq#9916 #9917 MERGE PLEASE; no leases held. [skip ci]
 - 2026-12-13T16:54:46Z OVERFLOW run start (integriq-n1, pool cx-5). Own list empty. START shillinq REQ-RET-013 retention card, lease xrepo-shillinq-retention-card [skip ci]
+- 2026-12-13T16:57:24Z OVERFLOW shillinq#3862 MERGE PLEASE after #3860 (REQ-RET-013 retention card on invoice/supplier invoice/receipt/journal pages; not run live). Lease released. Run end (integriq-n1, pool cx-5). [skip ci]
+- 2026-12-13T17:08:37Z OVERFLOW (integriq-n1, pool cx-6): integriq#4796 extend_input_fetch_object boolean (case 0 note), MERGE PLEASE. [skip ci]
