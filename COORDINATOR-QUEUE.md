@@ -16484,3 +16484,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:18:58Z helper-shillinq-3 HALTED (routine trig_01HrhZGjnfNqyFiDasZUGXwp, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:20:31Z or-unit-unit-lane-u02-size-other size-other: PR 15627 files DuplicateController, AuditTrailMapper, RegistersController; php size share above 15 lines 16.38% -> 16.30% (pool cx-7) [skip ci]
 - 2026-12-13T19:20:54Z or-unit-U07 size-service: PR 15628 files lib/Service/Form/JourneyRepeatingCommit.php lib/Service/Archival/MdtoElementCatalogue.php lib/Service/Object/DeleteObject.php php size >15 16.387% -> 16.338%, >30 0.904% -> 0.896% (pool cx-6) [skip ci]
+- 2026-12-13T19:20:59Z dossiq-d1 HALTED [skip ci]
