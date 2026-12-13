@@ -323,3 +323,4 @@
 2026-12-13T17:12:06Z cx-6 end audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863 MERGE PLEASE
 2026-12-13T17:12:06Z cx-6 run end: ovf-d1 integriq#4795, integriq-n1 integriq#4796, audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863; all MERGE PLEASE (own merges refused by auto mode); no leases held
 2026-12-13T17:11:22Z cx-4 end audit-excl-n2 keepiq#2175
+2026-12-13T17:13:15Z cx-4 run end: WSP2 DONE (wall, FOR-RUBEN), bench MEASURED 4aec97f6, perf-read CPU split + NOTE, perf-lean waiting, perf-thematiq-d1/dossiq-d1/integriq-d1 waits refreshed, audit-excl-n2 115 re-opened (portaliq#4482 launchpad#4336 thematiq#3378 keepiq#2174 #2175 buildiq#2396 stackiq#2706 hermiq#2368 versioniq#1040)
