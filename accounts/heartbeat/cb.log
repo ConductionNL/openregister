@@ -84,3 +84,6 @@
 2026-12-13T22:15:15Z cb-7 end build-dossiq nothing buildable (waiting written)
 2026-12-13T22:21:15Z cb-8 start
 2026-12-13T22:22:19Z cb-8 end build-thematiq thematiq#3385 archive PR, lane done
+2026-12-13T22:27:16Z cb-8 start merge-b
+2026-12-13T22:27:27Z cb-8 end merge-b VERIFIED portaliq#4490 keepiq#2224
+2026-12-13T22:27:40Z cb-8 start cov-newman-6

@@ -1,1 +1,1 @@
-2026-12-13T19:37:44Z cb-1 pipelinq newman green on sqlite except worklist non-admin 500 (JSON_CONTAINS, needs PG); no PR
+2026-12-13T22:30:43Z cx-5 buildiq#2400 (5 GET-after-DELETE 404 checks, mutation-checked; MERGE PLEASE queued)
