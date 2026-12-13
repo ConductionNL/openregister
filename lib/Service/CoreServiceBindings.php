@@ -466,6 +466,10 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		// What federation (FederationShareService) asks of the share checks (Y52).
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class => \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
 		HingeAnnotationValidatorInterface::class => HingeAnnotationValidator::class,
@@ -640,6 +644,7 @@ final class CoreServiceBindings {
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface::class => SharePrincipalDeriver::class,
 		SourceRecordResolverInterface::class => SourceRecordResolver::class,
 		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
@@ -695,5 +700,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
+			=> \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class,
 	];
 }//end class

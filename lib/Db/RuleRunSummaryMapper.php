@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -176,7 +177,56 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary {
-		$summary = $this->findOrStart(ruleId: $run->getRuleId(), schemaSlug: $run->getSchemaSlug());
+		return $this->recordOnto(known: $this->findByRule(ruleId: (string)$run->getRuleId()), run: $run, evaluation: $evaluation);
+
+	}//end record()
+
+	/**
+	 * The summaries of the given rules, keyed by rule id, read in one query per 500 ids.
+	 *
+	 * A rule without a summary yet is absent from the result.
+	 *
+	 * @param array<int, string> $ruleIds The rule ids.
+	 *
+	 * @return array<string, RuleRunSummary> The summaries, keyed by rule id.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function findByRules(array $ruleIds): array {
+		$keyed = [];
+		foreach (array_chunk(array_values(array_unique($ruleIds)), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('*')
+				->from($this->getTableName())
+				->where($qb->expr()->in('rule_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+
+			foreach ($this->findEntities(query: $qb) as $summary) {
+				$keyed[(string)$summary->getRuleId()] = $summary;
+			}
+		}
+
+		return $keyed;
+
+	}//end findByRules()
+
+	/**
+	 * Record one evaluation against a summary the caller already read.
+	 *
+	 * The same as record(), without reading the summary first: null starts a
+	 * new one, exactly as record() does for a rule it finds no summary for.
+	 *
+	 * @param RuleRunSummary|null $known      The rule's stored summary, or null when it has none.
+	 * @param RuleRun             $run        The run: its rule id and schema.
+	 * @param RuleEvaluation      $evaluation The verdict reached, when, and the message of an error.
+	 *
+	 * @return RuleRunSummary The stored summary, written or not.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	#[\Override]
+	public function recordOnto(?RuleRunSummary $known, RuleRun $run, RuleEvaluation $evaluation): RuleRunSummary {
+		$summary = $known ?? $this->started(ruleId: (string)$run->getRuleId(), schemaSlug: (string)$run->getSchemaSlug());
 		if ($this->worthWriting(summary: $summary, evaluation: $evaluation) === false) {
 			return $summary;
 		}
@@ -184,7 +234,7 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 		$summary->setSchemaSlug($run->getSchemaSlug());
 		return $this->persist(summary: $this->applyEvaluation(summary: $summary, evaluation: $evaluation));
 
-	}//end record()
+	}//end recordOnto()
 
 	/**
 	 * Write an evaluation onto a summary; an error also sets the error pair.
@@ -207,23 +257,20 @@ class RuleRunSummaryMapper extends QBMapper implements RuleRunSummaryMapperInter
 	}//end applyEvaluation()
 
 	/**
-	 * The stored summary of a rule, or a new unsaved one for its first run.
+	 * A new, unsaved summary for a rule's first evaluation.
 	 *
 	 * @param string $ruleId     The rule id.
-	 * @param string $schemaSlug The schema slug a new summary starts with.
+	 * @param string $schemaSlug The schema the rule is declared on.
 	 *
-	 * @return RuleRunSummary
+	 * @return RuleRunSummary The summary.
 	 */
-	private function findOrStart(string $ruleId, string $schemaSlug): RuleRunSummary {
-		$summary = $this->findByRule(ruleId: $ruleId);
-		if ($summary === null) {
-			$summary = new RuleRunSummary();
-			$summary->setRuleId($ruleId);
-			$summary->setSchemaSlug($schemaSlug);
-		}
+	private function started(string $ruleId, string $schemaSlug): RuleRunSummary {
+		$summary = new RuleRunSummary();
+		$summary->setRuleId($ruleId);
+		$summary->setSchemaSlug($schemaSlug);
 
 		return $summary;
-	}//end findOrStart()
+	}//end started()
 
 	/**
 	 * Insert a summary that has no id yet, update one that has.

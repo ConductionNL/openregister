@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Listener;
 
 use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\EventDispatcher\Event;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
@@ -275,4 +276,34 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 		self::assertSame('behandelaar', $this->activeUid());
 		self::assertSame(['info: [ObjectFileVersionAuthorListener] Could not record the author of a version: no version row'], $this->logLines);
 	}//end testAFailedStampIsLoggedAndTheWriterRestored()
+
+	/**
+	 * Without the files_versions app (its manager interface unknown) the
+	 * container is never asked and nothing is stamped.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheVersionsAppNothingIsStamped(): void {
+		$manager = $this->manager();
+		$this->services[self::MANAGER] = $manager;
+		$asked = [];
+		FunctionShadow::override(
+			'interface_exists',
+			static function (array $args, callable $real) use (&$asked): bool {
+				$asked[] = $args[0];
+				return false;
+			}
+		);
+
+		try {
+			$this->listener()->handle(new NodeWrittenEvent($this->file(path: self::OBJECT_FILE)));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		self::assertSame([self::MANAGER], $asked);
+		self::assertSame([], $manager->stamps);
+		self::assertSame([], $this->switches);
+		self::assertSame([], $this->logLines);
+	}//end testWithoutTheVersionsAppNothingIsStamped()
 }//end class

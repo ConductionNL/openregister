@@ -38,4 +38,15 @@ interface OwnerVaultSecretReader {
 	 * @return string|null The secret, or null when nothing is stored.
 	 */
 	public function getForOwner(string $uuid, string $ownerUid): ?string;
+
+	/**
+	 * The fields stored for a personal credential in its owner's vault, in
+	 * CredentialFieldReader::getFields() shape.
+	 *
+	 * @param string $uuid     The credential object's UUID (the vault key).
+	 * @param string $ownerUid The user id that owns the credential.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
+	 */
+	public function getFieldsForOwner(string $uuid, string $ownerUid): ?array;
 }//end interface
