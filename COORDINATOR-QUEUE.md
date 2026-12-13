@@ -17244,3 +17244,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:22:10Z b-shillinq HALTED (cloud builder lane APP=shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X; BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T23:22:56Z or-unit-U01 size-service: PR 15752 files TaskInboxService ObjectSearchResultFormatter RelatedRowExistsClause php size>15 15.88% -> 15.83% [skip ci]
 - 2026-12-13T23:23:22Z or-unit-U03 complexity (pool cx-4): PR 15753 files ChangeGateDeclaration.php SearchedPartyRelationshipRecords.php UniqueConstraintEvaluator.php (McCabe>5 lines 111 -> 0) [skip ci]
+- 2026-12-13T23:23:50Z or-unit-U02 size-other: PR 15754 files TaskScheduledNotificationJob TaskController HtmlReportWriter unit lines >15 224 -> 0 (php size share 15.882% -> 15.832%) (pool cx-6) [skip ci]
