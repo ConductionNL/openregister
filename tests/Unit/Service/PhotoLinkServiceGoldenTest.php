@@ -204,6 +204,33 @@ class PhotoLinkServiceGoldenTest extends TestCase {
 		$this->assertSame(0, $link->getPhotoCount());
 	}//end testAZeroLastAddedPhotoLeavesNoLastEdited()
 
+	public function testAnAlbumWhoseOwnerCannotBeReadIs404AndNotLinked(): void {
+		$album = new class {
+			public function getId(): int {
+				return 9;
+			}
+
+			public function getUserId(): string {
+				throw new RuntimeException('owner unknown');
+			}
+
+			public function getTitle(): string {
+				return 'A';
+			}
+		};
+		$albums = $this->albums(['get' => $album, 'files' => []]);
+		$this->mapper->expects($this->never())->method('insert');
+
+		try {
+			$this->service($albums)->linkAlbum($this->target(), 9);
+			$this->fail('An album without a readable owner must not link.');
+		} catch (\Exception $e) {
+			$this->assertSame(['Photos album not found', 404], [$e->getMessage(), $e->getCode()]);
+		}
+
+		$this->assertSame(['get:9'], $albums->calls);
+	}//end testAnAlbumWhoseOwnerCannotBeReadIs404AndNotLinked()
+
 	public function testAMissingAlbumIs404(): void {
 		$this->expectExceptionMessage('Photos album not found');
 		$this->expectExceptionCode(404);

@@ -89,48 +89,93 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 */
 	public function run(IOutput $output): void {
 		try {
-			if ($this->db->tableExists('openregister_entities') === false
-				|| $this->db->tableExists('openregister_entity_relations') === false
-				|| $this->db->tableExists('openregister_chunks') === false
-			) {
-				return;
-			}
-
-			$sources  = $this->sourceOrganisations();
-			$byOrg    = [];
-			$multiple = 0;
-			foreach ($sources as $row) {
-				if ((int)$row['organisations'] !== 1) {
-					$multiple++;
-					continue;
-				}
-
-				$byOrg[(string)$row['organisation']][] = (int)$row['entity_id'];
-			}
-
-			$stamped = 0;
-			foreach ($byOrg as $organisation => $ids) {
-				foreach (array_chunk($ids, self::BATCH) as $batch) {
-					$stamped += $this->stamp(organisation: (string)$organisation, ids: $batch);
-				}
-			}
-
-			$left = $this->countWithoutOrganisation();
-			$output->info(
-				sprintf(
-					'Entity organisation: %d entities stamped; %d without one stay with administrators (%d found in more than one organisation).',
-					$stamped,
-					$left,
-					$multiple
-				)
-			);
+			$this->backfill(output: $output);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[BackfillEntityOrganisation] skipped: ' . $e->getMessage(),
 				['exception' => $e]
 			);
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * Stamp what can be stamped and report the counts; nothing when a table is missing.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function backfill(IOutput $output): void {
+		if ($this->tablesExist() === false) {
+			return;
+		}
+
+		$grouped = $this->groupByOrganisation(sources: $this->sourceOrganisations());
+		$stamped = $this->stampAll(byOrg: $grouped['byOrg']);
+		$output->info(
+			sprintf(
+				'Entity organisation: %d entities stamped; %d without one stay with administrators (%d found in more than one organisation).',
+				$stamped,
+				$this->countWithoutOrganisation(),
+				$grouped['multiple']
+			)
+		);
+	}//end backfill()
+
+	/**
+	 * Whether the entity, relation and chunk tables are all there.
+	 *
+	 * @return boolean True when the backfill can run.
+	 */
+	private function tablesExist(): bool {
+		foreach (['openregister_entities', 'openregister_entity_relations', 'openregister_chunks'] as $table) {
+			if ($this->db->tableExists($table) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end tablesExist()
+
+	/**
+	 * Group the entities found in exactly one organisation by that organisation, and count the rest.
+	 *
+	 * @param list<array{entity_id: int|string, organisation: string, organisations: int|string}> $sources One row per entity.
+	 *
+	 * @return array{byOrg: array<string, list<int>>, multiple: int} Entity ids per organisation, and how many are in more than one.
+	 */
+	private function groupByOrganisation(array $sources): array {
+		$byOrg    = [];
+		$multiple = 0;
+		foreach ($sources as $row) {
+			if ((int)$row['organisations'] !== 1) {
+				$multiple++;
+				continue;
+			}
+
+			$byOrg[(string)$row['organisation']][] = (int)$row['entity_id'];
+		}
+
+		return ['byOrg' => $byOrg, 'multiple' => $multiple];
+	}//end groupByOrganisation()
+
+	/**
+	 * Stamp every organisation on its entities, in batches.
+	 *
+	 * @param array<string, list<int>> $byOrg Entity ids per organisation.
+	 *
+	 * @return integer The number of rows written.
+	 */
+	private function stampAll(array $byOrg): int {
+		$stamped = 0;
+		foreach ($byOrg as $organisation => $ids) {
+			foreach (array_chunk($ids, self::BATCH) as $batch) {
+				$stamped += $this->stamp(organisation: (string)$organisation, ids: $batch);
+			}
+		}
+
+		return $stamped;
+	}//end stampAll()
 
 	/**
 	 * Per entity without an organisation: the organisations of the chunks its relations point at.
@@ -138,6 +183,20 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 * @return list<array{entity_id: int|string, organisation: string, organisations: int|string}> One row per entity.
 	 */
 	private function sourceOrganisations(): array {
+		$result = $this->sourceOrganisationsQuery()->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end sourceOrganisations()
+
+	/**
+	 * The query behind sourceOrganisations(): relations of entities without an
+	 * organisation, joined to their chunks' organisations, one row per entity.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function sourceOrganisationsQuery(): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('r.entity_id')
 			->selectAlias($qb->func()->min('c.organisation'), 'organisation')
@@ -149,12 +208,8 @@ class BackfillEntityOrganisation implements IRepairStep {
 			->andWhere($qb->expr()->isNotNull('c.organisation'))
 			->groupBy('r.entity_id');
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
-	}//end sourceOrganisations()
+		return $qb;
+	}//end sourceOrganisationsQuery()
 
 	/**
 	 * Stamp one organisation on entities that still have none.
