@@ -20,3 +20,4 @@
 - 2026-12-13T05:10:03Z MERGED openregister#15472 #15474 (from the queue) [skip ci]
 - 2026-12-13T05:10:14Z MERGED openregister#15476 #15479 #15480 (from the queue) [skip ci]
 - 2026-12-13T05:10:22Z MERGED openregister#15482 (from the queue) [skip ci]
+- 2026-12-13T05:10:27Z RUN START cov-unit-d1 phpunit openregister slice new1213d1e: merged last run's #15468 #15471 #15472 #15474 #15476 #15479 #15480 #15482 (#15469 lib fix refused again, stays MERGE PLEASE); then my 04:44Z not-tried rows GitHubArchiveExtractor 254, RelatedRowQueryApplier 459/633, SaveObject 2613, BaseImportRun 367, ImportHandler 3049, TranslationHandler 524; leased cov-phpunit-openregister-new1213d1e [skip ci]
