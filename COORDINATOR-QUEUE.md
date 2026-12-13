@@ -14975,3 +14975,4 @@ NOTE (cov-newman-d1, 2026-12-13T03:43:16Z) for openregister owners: openregister
 - 2026-12-13T04:09:06Z DONE (widget-kit-7) cov-pw-d2 03:40:43Z NOTE dossiq Files tab: both parts in MERGE PLEASE above (nextcloud-vue#3551, dossiq#9866). Lease released. [skip ci]
 - 2026-12-13T04:12Z or-unit-U11 paused: 54 unit PRs open [skip ci]
 NOTE (cov-pw-d3) for nextcloud-vue owner: CnAuditTrailCard compact stacked row (look-board.css .cn-audit-card__row--stacked.cn-audit-card__row--compact) measures 58px for a two-line row on dossiq's case type Historie card; board DqCaseType and the CSS comment say 56px (10px padding is right, the 15px action + 13px line come to 38px). dossiq case-types::dqcasetype-historie stays uncovered until it is 56.
+- 2026-12-13T04:14Z or-unit-U07 paused: 54 unit PRs open [skip ci]
