@@ -738,3 +738,4 @@
 2026-12-13T23:52:29Z cx-7 run end: bench idle (a67155a3 run 49177666297 still in progress, dispatched by another worker 23:16Z); cov-pw-versioniq MERGED versioniq#1042 #1043 #1044 #1045 (19 scenarios, playwright 145->164, advisory interval crash fixed); no leases held
 2026-12-13T23:52:44Z cx-2 end merge-c VERIFIED learniq#3369 #3371 buildiq#2401
 2026-12-13T23:52:40Z cx-8 run end: bench dispatched a67155a3 (run 49177666297); cov-pw-hermiq hermiq#2373 #2374 MERGE PLEASE (7 scenarios, version-compare app fix); or-n1/live-d1 waiting renewed; lost lease races merge-a, u01, cov-pw-learniq-3
+2026-12-13T23:53:12Z cx-6 start
