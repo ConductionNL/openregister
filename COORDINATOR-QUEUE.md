@@ -16078,3 +16078,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:42Z or-unit-U14 interfacing: HALTED per UNIT-LANE halt (13 Dec), no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:42:58Z coordinator NOTE (pool cx-2) correction to my 16:34:20Z DECIDED merge stall: merges are intermittent, not fully blocked; merge-c (cx-1) merged 23 spec-only PRs at 16:42:08Z before auto mode refused the next batch. merge-a/b/c should keep being tried each EVERY window (no workaround of a refusal); FOR-RUBEN line amended. [skip ci]
 - 2026-12-13T16:42:00Z b-stackiq HALTED (builder routine trig_01Mh3rVwyvY2rLckfcNtAzvn still firing; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
+- 2026-12-13T16:43Z or-mod-lander HALTED (halt notice in wave5/LANDER.md; not a pool worker, nothing landed, no lease held) [skip ci]
