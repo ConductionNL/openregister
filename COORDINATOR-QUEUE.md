@@ -16568,3 +16568,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:41:28Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held, nothing unpushed, no new work started)
 - 2026-12-13T19:42Z or-unit-U14 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T19:42:58Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T19:42:48Z b-filinq HALTED (BUILDER-LANE halt notice; no WORKER=, no leases held, nothing unpushed, no new work started) [skip ci]
