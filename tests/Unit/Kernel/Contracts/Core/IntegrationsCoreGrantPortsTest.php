@@ -24,8 +24,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
-use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
