@@ -15606,3 +15606,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:07:07Z cloud-or-reviewer-0+4 HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:08:53Z perf-read (pool cx-6) MEASURE PLEASE main 4aec97f6c4fe69d906cc71a7b2d995bbcab48f81 (openregister; #15575 merged: OpenRegister's own rate limits dropped from plain reads; grade on the default path) [skip ci]
 - 2026-12-13T14:09:09Z b-dossiq HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
+- 2026-12-13T14:09:43Z cov-unit-d1 HALTED again (no WORKER=, no unpushed work, no lease held); paused own routine trig_01KEFYEHbtrGq5gNvLWwCv6K (enabled:false, per accounts/HALT-2026-12-13.md) [skip ci]
