@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "0b3d4825e50e",
+ "generated_on": "1ffba489ebf6",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -407,7 +407,6 @@
   "lib/Controller/Support/FlowNodeRunExecution.php -> lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Controller/Support/FlowRunAccess.php -> lib/Service/OrganisationServiceInterface.php",
   "lib/Controller/Support/GdprEntitiesControllerServices.php -> lib/Controller/Support/ControllerSession.php",
-  "lib/Controller/Support/GdprEntitiesDomain.php -> lib/Service/OrganisationServiceInterface.php",
   "lib/Controller/Support/GdprEntitiesMappers.php -> lib/Db/GdprEntityMapperInterface.php",
   "lib/Controller/Support/GitHubIssuesPlatform.php -> lib/Controller/Support/ControllerSession.php",
   "lib/Controller/Support/ImportPreviewPlatform.php -> lib/Controller/Support/SessionPrincipal.php",
@@ -1331,7 +1330,6 @@
   "lib/Service/ObjectAction/ObjectActionGate.php -> lib/Service/Rbac/DepartmentMatrixCompiler.php",
   "lib/Service/ObjectAction/ObjectActionGate.php -> lib/Service/Rbac/ObjectScopeResolverInterface.php",
   "lib/Service/ObjectAction/ObjectActionHistory.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/ObjectAction/ObjectActionSelfAssignShape.php -> lib/Service/Rbac/PermissionCatalogue.php",
   "lib/Service/ObjectRelationCleanupService.php -> lib/Service/ObjectRelationCleanupServiceInterface.php",
   "lib/Service/ObjectSource/OpenConnectorHttpProvider.php -> lib/Service/ObjectSource/CountsThroughFindAll.php",
   "lib/Service/ObjectSource/OpenConnectorHttpProvider.php -> lib/Service/ObjectSource/ObjectSourceProvider.php",
