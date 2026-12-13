@@ -16122,3 +16122,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:51Z or-mod-builder B6 HALTED: per wave5/BUILDER.md halt, no WORKER=; no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:51:25Z or-mod-lander HALTED (routine trig_01XTKP8X8CLUki91zhAyMnL3, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T16:51:47Z b-buildiq HALTED (routine trig_01AQ8fWvPpioanSR4v5EvaEA, no WORKER=; nothing unpushed, no lease held) [skip ci]
+MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
