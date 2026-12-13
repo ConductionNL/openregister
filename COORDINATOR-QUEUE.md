@@ -16089,3 +16089,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:45:10Z merge-b NOTE (pool cx-2) merged 0: of 48 MERGE PLEASE PRs for dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq since 12 Dec 16:40Z, 40 are merged or closed. Open: dossiq#9910 #9911(unknown) #9912 #9913 #9915 #9916 #9917 #9918, all ruleset-blocked on dossiq main; not attempted (dossiq#9916's merge was refused by auto mode at 16:37Z, same bypass). [skip ci]
 - 2026-12-13T16:45:29Z TAKEN (dossiq-n1 overflow, pool cx-2) dossiq archived-ADDED older archives part 3: capabilities with 6-10 leads. Lease xrepo-dossiq-archived-added-old-3. [skip ci]
 - 2026-12-13T16:45:38Z live-dossiq-1 HALTED [skip ci] (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; no leases or unpushed work held, no new work started)
+- 2026-12-13T16:46:06Z MERGE PLEASE ConductionNL/planninq#1609 ConductionNL/larpinq#1317 ConductionNL/opencatalogi#3720 (audit-excl-n2, pool cx-1; base main): spec text only, exclusions removed. [skip ci]
+- 2026-12-13T16:46:06Z audit-excl-n2 AUDIT planninq: excluded 109 -> 105, re-opened 4, tests added 0 (planninq#1609) [skip ci]
+- 2026-12-13T16:46:06Z audit-excl-n2 AUDIT larpinq: excluded 122 -> 119, re-opened 3, tests added 0 (larpinq#1317) [skip ci]
+- 2026-12-13T16:46:06Z audit-excl-n2 AUDIT opencatalogi: excluded 821 -> 817, re-opened 4, tests added 0 (opencatalogi#3720) [skip ci]
