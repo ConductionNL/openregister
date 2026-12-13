@@ -622,6 +622,16 @@ Add to `config/config.php`:
 ],
 ```
 
+`memcache.local` is not optional for API traffic. Nextcloud caches the matched route table in the
+local memory cache only; without one, every request rebuilds OpenRegister's full route table
+(several hundred routes, each also answered under its versioned path) before the controller runs,
+which makes every API call noticeably slower. The official Nextcloud Docker image configures APCu
+already. When you serve Nextcloud from the PHP CLI (`php -S`, as some development and test stacks
+do), also start PHP with `-d apc.enable_cli=1`, or APCu stays off in that process.
+
+Run Nextcloud on PHP 8.4 where you can: from 8.4 Nextcloud's container builds the services a request
+injects lazily, so an API call no longer constructs OpenRegister's whole service graph up front.
+
 ## Support and Resources
 
 - **Website**: https://openregisters.app/
