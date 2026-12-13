@@ -135,3 +135,4 @@
 2026-12-13T19:01:02Z cc-8 run end: coordinator (keepiq NOT_BACKED_UP, shillinq#3868 not merged), ovf-n1/env-shell/or-d1/signin/landers waiting, unit PRs openregister#15611 #15613 #15614 #15615 #15617 #15619 #15620 (#15616 closed, mistaken branch)
 2026-12-13T19:03:02Z cc-5 start
 2026-12-13T19:02:55Z cc-4 end cov-unit-learniq learniq#3366 merged
+2026-12-13T19:04:03Z cc-5 end build-keepiq waiting on keepiq PRs 2176/2177/2178/2183 unmerged; no code built
