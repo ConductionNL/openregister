@@ -1,1 +1,1 @@
-2026-12-13T14:24:17Z cx-6 merged 12 (OR 5, portaliq 2, hermiq 2, nc-vue 1, decidiq 1, dossiq 1); PHP-test PRs left open (no composer/phpunit on cx)
+2026-12-13T15:20:46Z cx-4 merged 3 spec-only (hermiq#2363 #2365, openregister#15584); OR #15393 #15581 conflict with main

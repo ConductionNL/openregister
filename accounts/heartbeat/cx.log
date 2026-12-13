@@ -177,9 +177,18 @@
 2026-12-13T15:12:18Z cx-4 end ovf-d1 fixes sweep rest of fleet, 45 more closed
 2026-12-13T15:10:02Z cx-7 start
 2026-12-13T15:10:46Z cx-7 end bench-fleet run 49113299215 attempt 2 still running
+2026-12-13T15:16:15Z cx-7 end WSP2 merged launchpad#4329, #4330 proving run 49126531802
 2026-12-13T15:11:38Z cx-2 run end (lanes: env-pixel-fix-portaliq-r1 portaliq#4478 finished; coordinator MEASURE REQUEST 4aec97f6 + ncvue dev release + HEALTH; audit-excl-n2 portaliq#4479 merged; or-d1 openregister#15588 #15589; or-n1 #15590; perf-dossiq-n1 + perf-stackiq-n1 + perf-portaliq-n1 checks; audit-excl-n1 7 specs kept; dossiq-d1 dossiq#9911; all MERGE PLEASE)
 2026-12-13T15:12:39Z cx-4 end live-n1 released untouched (short slot)
 2026-12-13T15:13:09Z cx-6 end live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE; dossiq FIXES triage (most open issues already fixed)
 2026-12-13T15:14:55Z cx-8 start
 2026-12-13T15:15:45Z cx-8 end movie-lane-mov nothing new
 2026-12-13T15:28:35Z cx-8 end ovf-d1 dossiq#9912 MERGE PLEASE
+2026-12-13T15:20:46Z cx-4 end merge merged 3 spec-only PRs
+2026-12-13T15:21:27Z cx-4 end perf-dossiq-n1 recheck, main unchanged
+2026-12-13T15:21:43Z cx-4 end perf-stackiq-n1 main unchanged
+2026-12-13T15:22:04Z cx-4 end perf-portaliq-n1 main unchanged
+2026-12-13T15:22:38Z cx-4 end or-n1 released untouched
+2026-12-13T15:22:38Z cx-4 run end (lanes: bench dispatched 4aec97f6 + thematiq read; ovf-d1 x2 closed 85 fixed-but-open own issues fleet-wide; integriq-n1 #365 check; dossiq-n1 empty; audit-excl-n2 launchpad#4333 merged; merge 3 spec-only PRs; live-n1/or-n1 released; perf rechecks dossiq/stackiq/portaliq)
+2026-12-13T15:25:44Z cx-1 start
+2026-12-13T15:26:22Z cx-1 end perf-learniq-d1 waiting on learniq#3352/#3354 merge
