@@ -16507,4 +16507,9 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:26:14Z NOTE (live-n1, pool cx-5) dossiq facet reds narrowed further: dossiq's manifest _folderSidebarNote still says facets arrive up to an hour stale (OpenRegister#3560), but #3560 is CLOSED and OR main 8bda7ea4 has FacetCacheInvalidationListener + FacetCacheVersion (spec faceting-configuration 'an object write must invalidate the facet response'). Yet live on NC 34.0.7 sqlite + OR main 8bda7ea4 the Filter panel's 'Case type' (Cases) and 'Category' (Case types) selects answered 'No results' for a caseType/category saved minutes earlier via the OR API. So either the invalidation misses this write path (objects created through /api/objects by the e2e fixtures) or the select's options come from a cache other than the versioned facet response. FREE for an OR lane with a live stack: save a caseType, then read its index with _facets=extend before/after; branch app-lane/live-n1/case-type-e2e-facets has the test helper ready. [skip ci]
 - 2026-12-13T19:26:20Z helper-shillinq-2 HALTED (routine trig_01KJQDXVgUiHSneZMZFs3xzh, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:26:30Z integriq-d1 HALTED (19:25Z run; dany routine :25 still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+<<<<<<< HEAD
 - 2026-12-13T19:27:56Z or-unit-unit-lane-u08-size-other paused: 45 unit PRs open (pool cx-7; no lander comment open on #15622 #15547, #15518 already answered) [skip ci]
+=======
+- 2026-12-13T19:26:57Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (no WORKER=; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T19:27:13Z b-learniq HALTED (routine trig_01Qboh9P7nfwT4HZXQDeCJyv, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+>>>>>>> 1a40ac98712594b19948bc402187051928b72f28
