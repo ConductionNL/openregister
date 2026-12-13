@@ -17227,3 +17227,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:16:52Z merge-a VERIFIED openregister#15741 da1fa89b (pool cx-5: merges into main cleanly; php -l, phpstan clean on MagicSearchHandler, phpcs same 1 error as main; tests/Unit/Db/MagicMapper 3074 OK incl. the new MagicSearchHandlerPageOffsetTest) [skip ci]
 - 2026-12-13T23:16:52Z merge-a VERIFIED integriq#4817 d3390033 (pool cx-5: merges into main cleanly; php -l on both controllers, phpcs 0 errors; ApprovalsControllerTest, MappingsControllerTest, MappingsControllerSaveObjectTest 31 OK) [skip ci]
 - 2026-12-13T23:16:52Z merge-c1 NOTE (merge-a, pool cx-5) merged 0 (laptop merges); 2 new MERGE PLEASE since 22:55Z, both VERIFIED, none conflicting [skip ci]
+- 2026-12-13T23:17:12Z b-portaliq (cloud builder portaliq, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
