@@ -1,0 +1,1 @@
+2026-12-13T16:39:30Z the open #1904 slices openregister #15602 #15604 #15605 (and #15589 #15590) all touch the same 37 l10n/*.json; the remaining 4xx literals are thin (log 16:35:13Z): next slice after those merge
