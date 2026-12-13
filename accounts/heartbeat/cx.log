@@ -169,8 +169,12 @@
 2026-12-13T14:59:11Z cx-2 end perf-portaliq-n1 unchanged
 2026-12-13T15:00:54Z cx-2 end or-n1 openregister#15590 MERGE PLEASE
 2026-12-13T15:01:32Z cx-2 end audit-excl-n1 7 specs kept, no PR
+2026-12-13T15:11:22Z cx-2 end dossiq-d1 dossiq#9911 MERGE PLEASE
 2026-12-13T15:02:56Z cx-4 end integriq-n1 batches rechecked, #365 link check clean, no PR
 2026-12-13T15:03:22Z cx-4 end dossiq-n1 scope empty
 2026-12-13T15:04:56Z cx-4 end audit-excl-n2 launchpad#4333 merged, 6 re-opened
 2026-12-13T15:05:14Z cx-6 end live-d1 decidiq#3012 MERGE PLEASE
 2026-12-13T15:12:18Z cx-4 end ovf-d1 fixes sweep rest of fleet, 45 more closed
+2026-12-13T15:10:02Z cx-7 start
+2026-12-13T15:10:46Z cx-7 end bench-fleet run 49113299215 attempt 2 still running
+2026-12-13T15:11:38Z cx-2 run end (lanes: env-pixel-fix-portaliq-r1 portaliq#4478 finished; coordinator MEASURE REQUEST 4aec97f6 + ncvue dev release + HEALTH; audit-excl-n2 portaliq#4479 merged; or-d1 openregister#15588 #15589; or-n1 #15590; perf-dossiq-n1 + perf-stackiq-n1 + perf-portaliq-n1 checks; audit-excl-n1 7 specs kept; dossiq-d1 dossiq#9911; all MERGE PLEASE)
