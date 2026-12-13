@@ -1,0 +1,13 @@
+# Setting up a worker account (one session per account, once)
+
+Ruben opens a terminal, runs `CLAUDE_CONFIG_DIR=~/.claude-<short> claude`, logs in with `/login` as that account, and pastes:
+"Set up this account as worker <short>: follow accounts/WORKER-SETUP.md on ConductionNL/openregister branch sig-pipeline/state."
+
+The session then does:
+1. Clone the state branch (`git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st-<short>`), read accounts/ROSTER.md and find its row.
+2. `RemoteTrigger list`: disable (`update enabled:false`) every enabled routine that is not `pool <short>-*`. Record id, schedule and name under a `## <short>` heading in accounts/HALT-2026-12-13.md.
+3. Environment: use the environment_id those routines used, or the one in ROSTER.md. If there is none, stop and ask Ruben to create a cloud environment at claude.ai/code first.
+4. Create 8 routines, at most 4 per minute (creation is rate limited): name `pool <short>-<n>` (n = 1..8), cron `<m> * * * *` with m = (7*n + 3*<row number in ROSTER>) mod 60, model claude-opus-5-5, sources ConductionNL/openregister and ConductionNL/.github, allowed tools Bash Read Write Edit Glob Grep, mcp_connections [{connector_uuid bf7c680d-5fdc-5ef4-b4a0-abadb619bf0a, name Claude_Code_Remote, url https://api.anthropic.com/v1/code/mcp/meta}], prompt:
+   "Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (13 Dec 2026). You are pool worker WORKER=<short>-<n> on account <short>. In the FOREGROUND as its own Bash call with timeout 600000: `git clone -q --depth 50 --single-branch --branch sig-pipeline/state https://github.com/ConductionNL/openregister ~/st`, then cd ~/st, read accounts/WORKER.md and follow it exactly. Decide everything yourself; never ask."
+5. `RemoteTrigger run` on `pool <short>-1`; a few minutes later `get_run_log` must show the clone and a heartbeat push. Fix and retry if not.
+6. Fill the environment and set status `active` in the ROSTER row, push (fetch/merge/push), and tell Ruben the 8 routine ids. Then the session can be closed.
