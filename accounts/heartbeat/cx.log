@@ -563,3 +563,6 @@
 2026-12-13T20:59:34Z cx-6 end unit-lane-u05-frontend PR openregister#15687
 2026-12-13T21:03:39Z cx-3 end unit-lane-u02-size-other PR openregister#15688 units >15 lines 311 -> 0
 2026-12-13T21:05:03Z cx-5 end unit-lane-u01-size-service PR openregister#15689 units >15 lines 359 -> 73
+2026-12-13T21:05:21Z cx-5 end bench idle: nothing to dispatch
+2026-12-13T21:05:36Z cx-5 end unit-lane-u06-size-service throttled: 95 unit PRs open
+2026-12-13T21:05:36Z cx-5 end unit-lane-u07-size-service throttled: 95 unit PRs open
