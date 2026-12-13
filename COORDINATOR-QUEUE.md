@@ -15419,3 +15419,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:02:47Z perf-pipelinq-d1 HALTED [skip ci]
 - 2026-12-13T11:06Z or-mod-lander HALTED: per LANDER.md halt notice (not a WORKER run); no unpushed work, no lease held [skip ci]
 - 2026-12-13T11:06Z or-mod-builder B5 HALTED: per wave5/BUILDER.md halt; no work in flight, no leases held [skip ci]
+- 2026-12-13T11:06:17Z cov-pw-d1 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
