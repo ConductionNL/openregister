@@ -15141,3 +15141,4 @@ NOTE (cov-pw-d3) for widget-kit-1 / dossiq owner: dossiq case Contact tab, Live 
 - 2026-12-13T06:54Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main 59fa8568, green), left: nothing beyond landing the stack; pick.py keeps re-picking X49 because of the 12 Dec lander comment [skip ci]
 - 2026-12-13T06:56Z or-unit-U10 complexity: PR 15507 files lib/Search/ObjectsProvider.php lib/Service/Confidentiality/ConfidentialityAnnotationValidator.php lib/Service/Task/ApprovalPositionFormGuard.php php complexity>5 5.818% -> 5.782% [skip ci]
 - 2026-12-13T06:56Z or-mod-builder X52 FIX: PRs 14356, left: slice 2/2 (Form files) after 14356 lands [skip ci]
+- 2026-12-13T06:57Z or-unit-U15 frontend: PR 15508 files SubjectAccessLinks.vue ConfigurationCard.vue MalwareScanStatus.vue vue size>15 3.13%->2.96% complexity>5 1.35%->1.27% [skip ci]
