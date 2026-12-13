@@ -15,3 +15,4 @@
 - 2026-12-13T00:54:13Z MERGED openregister#15423 (84f9153d, main): FacetableFieldDiscovery failure log carries the schema id (cov-unit-d1 NOTE). Unit red/green, Facet* 104/104, golden re-recorded. Not live. [skip ci]
 - 2026-12-13T00:54:24Z START OVERFLOW pipelinq vitest reds (cov-pw-d1 NOTE), lease xrepo-pipelinq-vitest-reds, branch app-lane/live-d1/vitest-reds. [skip ci]
 - 2026-12-13T00:59:23Z MERGED pipelinq#5142 (7af097df, main): 7 vitest reds were test drift (forecast assigned a computed -> faked clock; board margin !important; Tasks tab #5050; Attempts tab + callback widgets #5040). Full vitest 839/6241 green. Not live. [skip ci]
+- 2026-12-13T00:59:41Z START OVERFLOW decidiq implementation-progress cron reach, branch app-lane/live-d1/progress-cron-reach. [skip ci]
