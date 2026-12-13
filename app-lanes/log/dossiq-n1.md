@@ -40,3 +40,4 @@
 - 2026-12-13T18:17:38Z OVERFLOW (dossiq-n1, pool cx-8) dossiq#9922 case-type e2e onto the tabbed page, MERGE PLEASE. Own scope still empty (open dossiq changes all release-later/external). Lease released. [skip ci]
 - 2026-12-13T18:25:28Z pool dossiq-n1 (cx-7): own scope empty. OVERFLOW START keepiq portal-handover 1.1 migration, lease build-keepiq-portal-handover [skip ci]
 - 2026-12-13T18:31:58Z OVERFLOW keepiq portal-handover 1.1 -> keepiq#2179 MERGE PLEASE (branch app-lane/dossiq-n1/keepiq-handover-tables). Lease released. [skip ci]
+- 2026-12-13T18:38:27Z OVERFLOW (dossiq-n1, pool cx-2) own scope empty (re-checked by cx-7/cx-8 this hour). Fleet follow-up of opencatalogi#3723: .github#1056 MERGE PLEASE, shared quality.yml installs the app under test --no-dev in newman/playwright/journeydoc (siblings already did), so no app's dev symfony/console can shadow core's console in occ. No lease needed (own PR). [skip ci]
