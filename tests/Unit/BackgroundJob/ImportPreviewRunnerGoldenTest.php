@@ -43,6 +43,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\ImportPreview
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Import\ImportCommit
+ * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
 class ImportPreviewRunnerGoldenTest extends TestCase {
 

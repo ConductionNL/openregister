@@ -177,6 +177,29 @@ import { downloadRegisterOas, viewRegisterOas } from '../../services/registerOas
 import { timestampColumns } from '../indexPageOptions.js'
 
 /**
+ * Which way the names cache moved: 'grew', 'shrunk' or 'same'.
+ *
+ * @param {number} oldSize Entries before the warmup
+ * @param {number} newSize Entries after the warmup
+ * @return {string} The direction
+ */
+function cacheChangeKind(oldSize, newSize) {
+	if (newSize > oldSize) {
+		return 'grew'
+	}
+	return newSize < oldSize ? 'shrunk' : 'same'
+}
+
+/**
+ * The sentence per direction of cacheChangeKind(), each taking (oldSize, newSize).
+ */
+const CACHE_CHANGE_TEXT = {
+	grew: (old, size) => n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', size, { old, new: size }),
+	shrunk: (old, size) => n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', size, { old, new: size }),
+	same: (old, size) => n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', size, { size }),
+}
+
+/**
  * How the names cache changed in size, in words.
  *
  * @param {number} oldSize Entries before the warmup
@@ -184,21 +207,7 @@ import { timestampColumns } from '../indexPageOptions.js'
  * @return {string} The translated sentence
  */
 function cacheChangeText(oldSize, newSize) {
-	if (newSize > oldSize) {
-		return n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', newSize, {
-			old: oldSize,
-			new: newSize,
-		})
-	}
-	if (newSize < oldSize) {
-		return n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', newSize, {
-			old: oldSize,
-			new: newSize,
-		})
-	}
-	return n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', newSize, {
-		size: newSize,
-	})
+	return CACHE_CHANGE_TEXT[cacheChangeKind(oldSize, newSize)](oldSize, newSize)
 }
 
 /**
@@ -291,6 +300,27 @@ function deleteLockReason(register) {
 	return t('openregister', 'Cannot delete: objects are still attached')
 }
 
+/**
+ * A read-only date field of the register form: left out of the form, it
+ * tells the matching header filter to filter by date.
+ *
+ * @param {string} title The translated column title
+ * @return {object} The form property
+ */
+function readOnlyDateField(title) {
+	return { type: 'string', format: 'date-time', title, readOnly: true }
+}
+
+/**
+ * The API documentation and specification entries of the action menu:
+ * label, icon and the page method that runs against the register.
+ */
+const API_ACTIONS = [
+	{ label: () => t('openregister', 'View API documentation'), icon: ApiIcon, method: 'viewOasDoc' },
+	{ label: () => t('openregister', 'Download API specification'), icon: Download, method: 'downloadOas' },
+	{ label: () => t('openregister', 'Check Dutch API design rules'), icon: ClipboardCheckOutline, method: 'openConformance' },
+]
+
 export default {
 	name: 'RegistersIndex',
 	components: {
@@ -342,21 +372,8 @@ export default {
 		 */
 		registerSchema() {
 			return registerFormSchema({
-				// Read-only, so the form leaves them out; they tell the
-				// Created and Updated header filters to filter by date.
-				created: {
-					type: 'string',
-					format: 'date-time',
-					title: t('openregister', 'Created'),
-					readOnly: true,
-				},
-
-				updated: {
-					type: 'string',
-					format: 'date-time',
-					title: t('openregister', 'Updated'),
-					readOnly: true,
-				},
+				created: readOnlyDateField(t('openregister', 'Created')),
+				updated: readOnlyDateField(t('openregister', 'Updated')),
 			})
 		},
 
@@ -501,23 +518,11 @@ export default {
 		 * @return {Array<object>}
 		 */
 		apiActions(register, selected) {
-			return [
-				{
-					label: t('openregister', 'View API documentation'),
-					icon: ApiIcon,
-					run: selected(() => this.viewOasDoc(register)),
-				},
-				{
-					label: t('openregister', 'Download API specification'),
-					icon: Download,
-					run: selected(() => this.downloadOas(register)),
-				},
-				{
-					label: t('openregister', 'Check Dutch API design rules'),
-					icon: ClipboardCheckOutline,
-					run: selected(() => this.openConformance(register)),
-				},
-			]
+			return API_ACTIONS.map(({ label, icon, method }) => ({
+				label: label(),
+				icon,
+				run: selected(() => this[method](register)),
+			}))
 		},
 
 		/**
