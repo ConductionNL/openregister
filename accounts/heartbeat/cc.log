@@ -213,6 +213,7 @@
 2026-12-13T22:16:54Z cc-7 start
 2026-12-13T22:24:09Z cc-8 start
 2026-12-13T22:35:01Z cc-1 start
+2026-12-13T23:00:21Z cc-1 end cov-pw-dossiq-2 stack built, rig red on existing spec (sandbox), nothing pushed
 2026-12-13T22:38:10Z cc-8 end cov-newman-4 shillinq#3880-#3883 MERGE PLEASE (37 routes success paths)
 2026-12-13T22:42:27Z cc-2 start
 2026-12-13T22:44:37Z cc-2 end or-d1 merged main into 3 dirty #1904 PRs
