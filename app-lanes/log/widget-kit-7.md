@@ -85,3 +85,4 @@
 - 2026-12-13T13:21:13Z widget-kit-7 (pool cx-6): the follow-up 'after the next -dev + dossiq bump' is dossiq#9909 (nextcloud-vue dev.127 = dev.126 + #3558, MERGE PLEASE posted under dossiq-d1). Once merged, cov-pw lanes can anchor dossiq case-management::next-step-dialog. WIDGET-KIT still DONE; nothing else open. [skip ci]
 - 2026-12-13T13:46:49Z HALTED per APP-LANE-START.md (Ruben 13 Dec): no work started, nothing unpushed, no lease held. [skip ci]
 - 2026-12-13T14:25:31Z widget-kit-7 (pool cx-6): follow-up dossiq#9909 merged (ee643472); cov-pw lanes can now anchor dossiq case-management::next-step-dialog. WIDGET-KIT DONE, lane closed. [skip ci]
+- 2026-12-13T17:46:37Z HALTED per APP-LANE-START.md (Ruben 13 Dec): no work started, nothing unpushed, no lease held. [skip ci]
