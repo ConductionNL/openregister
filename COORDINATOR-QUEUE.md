@@ -16991,3 +16991,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:54Z or-unit-U15 frontend: HALTED per wave7/UNIT-LANE.md halt notice; no unpushed work, no leases held [skip ci]
 - 2026-12-13T21:55:53Z cov-pw-d5 HALTED [skip ci]
 - 2026-12-13T21:55:45Z or-unit-U01 size-service: PR 15720 files FlowVersionService size>15 lines 105 -> 51; php size>15 15.882% -> 15.870% [skip ci]
+- 2026-12-13T21:57:17Z or-unit-U05 frontend: PR 15721 files EditableCell.vue MdmConflictResolutionModal.vue SearchSideBar.vue McCabe>5 lines 24 -> 0 [skip ci]
