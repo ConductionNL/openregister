@@ -16930,3 +16930,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:36:34Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:36Z or-mod-lander HALTED per wave5/LANDER.md halt notice (no WORKER=); no lease taken, no unpushed work [skip ci]
 - 2026-12-13T21:36:55Z b-opencatalogi HALTED (cloud builder opencatalogi acct5; halt notice; no WORKER=, no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-13T21:37:44Z or-unit-U05 frontend: PR 15706 files MonitoringOverview.vue organisationLifecycle.js ViewWebhookLog.vue McCabe>5 lines 36 -> 0 [skip ci]
