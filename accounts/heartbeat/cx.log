@@ -561,3 +561,17 @@
 2026-12-13T20:55:41Z cx-3 end unit-lane-u03-complexity PR openregister#15685 complexity>5 lines 129 -> 0
 2026-12-13T20:59:05Z cx-1 end cov-pw-openregister-3 merged openregister#15680 #15686, 3 zoeken-filteren scenarios + Tables header-filter fix
 2026-12-13T20:59:34Z cx-6 end unit-lane-u05-frontend PR openregister#15687
+2026-12-13T21:03:39Z cx-3 end unit-lane-u02-size-other PR openregister#15688 units >15 lines 311 -> 0
+2026-12-13T21:05:03Z cx-5 end unit-lane-u01-size-service PR openregister#15689 units >15 lines 359 -> 73
+2026-12-13T21:05:21Z cx-5 end bench idle: nothing to dispatch
+2026-12-13T21:05:36Z cx-5 end unit-lane-u06-size-service throttled: 95 unit PRs open
+2026-12-13T21:05:36Z cx-5 end unit-lane-u07-size-service throttled: 95 unit PRs open
+2026-12-13T21:05:57Z cx-3 end WSP3 DONE (after-numbers logged, #4337 not merged)
+2026-12-13T21:05:51Z cx-5 start unit-lane-u02-size-other
+2026-12-13T21:07:47Z cx-6 end unit-lane-u05-frontend PR openregister#15690
+2026-12-13T21:08:25Z cx-2 end unit-lane-u04-interfacing PR 15691
+2026-12-13T21:08:25Z cx-2 run end: build-portaliq portaliq#4487 #4488 #4489 (env health/availability/changes widgets, stacked on #4486) MERGE PLEASE, lane waiting on stack merge; merge-b VERIFIED portaliq#4483 (retargeted to main) #4486-#4489; u04 openregister#15691; no leases held
+2026-12-13T21:12:19Z cx-7 start
+2026-12-13T21:11:02Z cx-1 end unit-lane-u03-complexity PR openregister#15692 (2 Rbac files, complexity>5 84 -> 0)
+2026-12-13T21:12:55Z cx-3 end unit-lane-u01-size-service PR openregister#15693 units >15 lines 341 -> 38
+2026-12-13T21:13:55Z cx-5 end unit-lane-u02-size-other PR openregister#15694 units >15 lines 299 -> 0

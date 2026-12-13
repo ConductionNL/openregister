@@ -1,0 +1,1 @@
+- 2026-12-13T21:04:18Z cc-4 cov-pw-versioniq: audit-history.spec.ts, 6 tests for 5 audit-trail scenarios, mutation-checked, PR versioniq#1041 (merge queued). Next: pat-management, auto-update-policies, security-advisory-correlation. Sandbox: NC_SERVER_ROOT=~/nextcloud, PLAYWRIGHT_BROWSERS_PATH with 1255->1243 symlinks, app store unreachable so notes-based specs not runnable.
