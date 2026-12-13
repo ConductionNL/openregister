@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
+
 /**
  * Finds the file an update is about: by id through the read handler, or in the object and user folders.
  *
@@ -32,11 +34,11 @@ final readonly class UpdateFileLocator {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param FolderManagementHandler $folderMgmtHandler Folder management handler.
+	 * @param ManagedFoldersInterface $folderMgmtHandler The managed folders (FolderManagementHandler).
 	 * @param ReadFileHandler $readFileHandler Read file handler.
 	 */
 	public function __construct(
-		public FolderManagementHandler $folderMgmtHandler,
+		public ManagedFoldersInterface $folderMgmtHandler,
 		public ReadFileHandler $readFileHandler,
 	) {
 	}//end __construct()

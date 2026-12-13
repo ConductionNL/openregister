@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Sync\SourceService
  * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
+ * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
  * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
