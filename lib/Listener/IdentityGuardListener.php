@@ -76,7 +76,7 @@ class IdentityGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function handle(Event $event): void {
-		if ($event instanceof ObjectUpdatingEvent === false || IdentityRewriteScope::isActive() === true) {
+		if (self::isGuarded(event: $event) === false) {
 			return;
 		}
 
@@ -106,6 +106,22 @@ class IdentityGuardListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * Whether an event is an object update the guard judges: not while a schema migration rewrites identities.
+	 *
+	 * @param Event $event The inbound event.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true   ObjectUpdatingEvent $event
+	 * @phpstan-assert-if-true ObjectUpdatingEvent $event
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 */
+	private static function isGuarded(Event $event): bool {
+		return $event instanceof ObjectUpdatingEvent && IdentityRewriteScope::isActive() === false;
+	}//end isGuarded()
+
+	/**
 	 * The first identity property whose stored value the update changes, or null.
 	 *
 	 * @param ObjectEntity $old The stored object.
@@ -114,13 +130,7 @@ class IdentityGuardListener implements IEventListener {
 	 * @return array{property:string,constraint:string}|null The changed property and its constraint.
 	 */
 	private function changedProperty(ObjectEntity $old, ObjectEntity $new): ?array {
-		$reference = (string)$old->getSchema();
-		if ($reference === '') {
-			return null;
-		}
-
-		$schema = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
-		$identity = $this->evaluator->identity(configuration: $schema->getConfiguration());
+		$identity = $this->identityOf(object: $old);
 		if ($identity === null) {
 			return null;
 		}
@@ -135,6 +145,25 @@ class IdentityGuardListener implements IEventListener {
 
 		return null;
 	}//end changedProperty()
+
+	/**
+	 * The identity the object's schema declares, or null when it has no schema or declares none.
+	 *
+	 * @param ObjectEntity $object The stored object.
+	 *
+	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 */
+	private function identityOf(ObjectEntity $object): ?array {
+		$reference = (string)$object->getSchema();
+		if ($reference === '') {
+			return null;
+		}
+
+		$schema = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
+		return $this->evaluator->identity(configuration: $schema->getConfiguration());
+	}//end identityOf()
 
 	/**
 	 * Whether a write changes a stored identity value.

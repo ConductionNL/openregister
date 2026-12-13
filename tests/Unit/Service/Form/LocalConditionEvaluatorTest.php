@@ -117,6 +117,20 @@ class LocalConditionEvaluatorTest extends TestCase {
 	}//end testUnknownOperatorsAreNamed()
 
 	/**
+	 * A non-scalar operator is named by its type; a null `op` is unknown too; no `op` is none.
+	 *
+	 * @return void
+	 */
+	public function testANonScalarOperatorIsNamedByItsType(): void {
+		$evaluator = new LocalConditionEvaluator();
+
+		$this->assertSame(['array'], $evaluator->unknownOperators(condition: ['op' => ['eq']]));
+		$this->assertSame(['NULL'], $evaluator->unknownOperators(condition: ['op' => null]));
+		$this->assertSame(['7'], $evaluator->unknownOperators(condition: ['op' => 7]));
+		$this->assertSame([], $evaluator->unknownOperators(condition: ['field' => 'a']));
+	}//end testANonScalarOperatorIsNamedByItsType()
+
+	/**
 	 * A value that is neither a list nor a scalar compares as the empty string, never as its class.
 	 *
 	 * @return void
