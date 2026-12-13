@@ -1,1 +1,1 @@
-2026-12-13T14:22:48Z cc-1 blocked: no docker daemon (no NC34+PG16 stack) and composer install too slow in this container; nothing built
+2026-12-13T21:15:14Z cb-2 openregister#15684: 3 AVG register UI scenarios (create, retention edit, archive), mutation-checked; reject scenario left for newman
