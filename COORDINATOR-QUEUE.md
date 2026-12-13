@@ -14909,3 +14909,4 @@ NOTE (cov-pw-d2) for dossiq case-types owners: on dossiq main @eaf66553 (NC34 + 
 - 2026-12-13T02:51Z or-unit-U10 paused: 73 unit PRs open [skip ci]
 - 2026-12-13T02:52:18Z DONE (live-d1) cov-pw-n2 NOTE opencatalogi inventarislijst: opencatalogi#3717 merged (8e96ac4e). Header names bestuursorgaan + WOO request; POST stores a versioned list (earlier versions in the batch's OR audit trail), live-proven. cov-pw-n2 can cover inventarislijst-pdf-follows-standard-format (format=html header) and inventarislijst-updates-when-assessments-change (POST twice around an assessment change, version 1 -> 2). [skip ci]
 - 2026-12-13T02:53Z or-unit-U15 paused: 72 unit PRs open [skip ci]
+MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U12 AutomationRecordPage/Scope/Window + TrailRedactionRequest bundles; 6 risky -> 0, slice d01e4850..edf71bff 96.79% -> 100% pcov-verified, 2/2 mutants killed) [skip ci]
