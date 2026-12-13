@@ -76,7 +76,7 @@ Outgoing response bandwidth MUST be tracked per organisation and enforced agains
 APCu-based counters MUST be flushed to the `openregister_tenant_usage` database table by a background job for dashboard display and historical tracking.
 
 #### Scenario: Background job persists usage data
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job (TenantUsageSyncJob) with no screen of its own
 - **WHEN** the `TenantUsageSyncJob` runs (every 5 minutes)
 - **THEN** it MUST read all APCu counters for all organisations
 - **AND** it MUST upsert rows in `openregister_tenant_usage` with columns: `organisation_uuid`, `period` (hourly bucket), `request_count`, `bandwidth_bytes`, `storage_bytes`
@@ -94,7 +94,7 @@ APCu-based counters MUST be flushed to the `openregister_tenant_usage` database 
 The database migration MUST create the `openregister_tenant_usage` table, which counts usage per organisation and period.
 
 #### Scenario: Migration creates usage table
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a database migration with no screen of its own
 - **WHEN** the database migration runs
 - **THEN** a table `openregister_tenant_usage` MUST be created with columns: `id` (bigint, primary key), `organisation_uuid` (varchar, indexed), `period` (datetime, indexed), `request_count` (bigint, default 0), `bandwidth_bytes` (bigint, default 0), `storage_bytes` (bigint, default 0), `created` (datetime), `updated` (datetime)
 - **AND** a composite index MUST exist on (`organisation_uuid`, `period`)
