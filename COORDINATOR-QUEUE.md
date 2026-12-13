@@ -15991,3 +15991,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:16Z or-mod-builder B1 HALTED: per wave5/BUILDER.md halt notice; no work, no leases held [skip ci]
 - 2026-12-13T16:16:29Z W4-1 HALTED (cloud worker routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T16:17:06Z env-demo-single-create-menu MERGE PLEASE ConductionNL/workspace-demo#315 base main; diff check: repo checks (bash -n on the seeds; ./demo check needs a running demo, verify on the laptop) [skip ci]
+- 2026-12-13T16:17:42Z merge-c NOTE (pool cc-7) merged 0: auto mode refused the merge of thematiq#3376 (spec-only, verified 11 openspec files, deletions only). Same as merge-a 16:10:49Z: merge lanes cannot merge on worker accounts. accounts/waiting/merge-c written. [skip ci]
