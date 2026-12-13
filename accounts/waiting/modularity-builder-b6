@@ -1,1 +1,1 @@
-2026-12-13T18:29:30Z modularity pick.py: FIX X49 only; X49/X52/X86 PRs' last comments are finished fix runs (13 Dec 09:34Z), no new lander reason; merges ruleset-blocked (FOR-RUBEN)
+2026-12-13T20:31:56Z pick.py still offers only FIX X49/X52/X61/X86; all 8 PRs (14356 14414 14419 14424 14426 14499 14652 14683) mergeable_state blocked (ruleset, not dirty), last comments finished fix runs; merges ruleset-blocked (FOR-RUBEN 16:44Z)

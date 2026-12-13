@@ -521,3 +521,31 @@
 2026-12-13T20:27:43Z cx-4 run end: PRs openregister#15647 (U04) #15652 (U02) #15662 (U03); merge-a VERIFIED #15587 #15588 #15589 #15608; live-d1/or-n1/dossiq-d1/bench nothing to do
 2026-12-13T20:28:55Z cx-4 re-checked build-stackiq and env-conduction-shell-chrome-theme: still waiting, files refreshed; run ends (~45 min)
 2026-12-13T20:28:16Z cx-7 end unit-lane-u03-complexity PR 15663
+2026-12-13T20:29:42Z cx-8 end build-stackiq stackiq#2714 (Q9 decided)
+2026-12-13T20:29:49Z cx-5 end unit-lane-u05-frontend PR 15664
+2026-12-13T20:30:49Z cx-6 end unit-lane-u04-interfacing PR openregister#15665
+2026-12-13T20:31:40Z cx-6 end merge-b all 10 new PRs mergeable
+2026-12-13T20:32:14Z cx-5 end unit-lane-u05-frontend PR 15666
+2026-12-13T20:32:14Z cx-5 run end: checks build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 (waiting, nothing new on path), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, openregister PRs #15655 (U04) #15657 #15659 #15661 #15664 #15666 (U05)
+2026-12-13T20:31:56Z cx-8 end modularity-builder-b3..b6 nothing to fix, waits refreshed
+2026-12-13T20:32:51Z cx-2 start
+2026-12-13T20:34:45Z cx-7 end unit-lane-u01-size-service PR 15668
+2026-12-13T20:34:45Z cx-7 run end: PRs 15656 15658 15663 (U03), 15668 (U01); bench idle; build-thematiq and env-conduction-shell-chrome-theme still waiting; no leases held
+2026-12-13T20:36:14Z cx-8 end unit-lane-u03-complexity PR 15669
+2026-12-13T20:36:30Z cx-5 end unit-lane-u05-frontend PR 15670
+2026-12-13T20:36:30Z cx-5 run end: checks build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 (waiting), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, openregister PRs #15655 (U04) #15657 #15659 #15661 #15664 #15666 #15670 (U05)
+2026-12-13T20:38:45Z cx-5 end unit-lane-u05-frontend PR 15671
+2026-12-13T20:38:45Z cx-5 run end (~50 min): checks build-pipelinq/perf-stackiq-n1/perf-portaliq-n1 (waiting), u08 throttled, merge-b VERIFIED stackiq#2709 launchpad#4335 + 4 superseded noted, openregister PRs #15655 (U04) #15657 #15659 #15661 #15664 #15666 #15670 #15671 (U05)
+2026-12-13T20:39:00Z cx-7 end unit-lane-u02-size-other PR 15672
+2026-12-13T20:39:42Z cx-3 start
+2026-12-13T20:41:11Z cx-2 end build-portaliq portaliq#4487 MERGE PLEASE
+2026-12-13T20:41:12Z cx-8 end unit-lane-u04-interfacing PR 15674
+2026-12-13T20:41:49Z cx-8 end env-conduction-signin-theme/env-thematiq-notifications still waiting on design-system#1509/#1510, laptop merge nudged
+2026-12-13T20:43:34Z cx-7 end unit-lane-u03-complexity PR 15675
+2026-12-13T20:45:57Z cx-8 end unit-lane-u02-size-other PR 15678
+2026-12-13T20:46:23Z cx-7 end unit-lane-u05-frontend PR 15679
+2026-12-13T20:46:23Z cx-7 run end (final): PRs 15656 15658 15663 15675 (U03), 15668 (U01), 15672 (U02), 15679 (U05); bench idle; build-thematiq, env-conduction-shell-chrome-theme, env-thematiq-notifications still waiting; no leases held
+2026-12-13T20:46:48Z cx-4 start
+2026-12-13T20:46:38Z cx-2 progress build-portaliq portaliq#4488 MERGE PLEASE
+2026-12-13T20:47:03Z cx-8 end integriq-n1 ncvue combobox item narrowed + released
+2026-12-13T20:47:03Z cx-8 run end: coordinator (2 DECIDED), PRs openregister#15660 (U01) #15669 (U03) #15674 (U04) #15678 (U02), stackiq#2714 (Q9 decided), builders b3-b6 waits refreshed, design-system#1509/#1510 laptop merge nudged; no leases held
