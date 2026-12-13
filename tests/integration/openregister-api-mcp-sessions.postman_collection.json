@@ -59,7 +59,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('admin is authenticated and /user/me names the admin', () => {",
+                  "pm.test('admin is authenticated and /cloud/user names the admin', () => {",
                   "  pm.response.to.have.status(200);",
                   "  const b = pm.response.json();",
                   "  pm.expect(JSON.stringify(b)).to.include(pm.variables.get('admin_user'));",
@@ -80,7 +80,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/index.php/apps/openregister/api/user/me"
+            "url": "{{base_url}}/ocs/v2.php/cloud/user?format=json"
           },
           "protocolProfileBehavior": {
             "disableCookies": true

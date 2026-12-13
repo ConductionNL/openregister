@@ -28,8 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadStateMapper;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
@@ -49,7 +48,6 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectReadState
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  */
 class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	private const USERS = ['alice', 'bob'];
@@ -209,16 +207,14 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testWatcherWrite(): void {
-		$mapper = $this->createMock(WatcherMapperInterface::class);
+		$mapper = $this->createMock(ObjectFollowsInterface::class);
 		$seen   = [];
-		$mapper->expects($this->exactly(2))->method('subscribe')->willReturnCallback(
-			function (Watcher $follow, ?bool $notify) use (&$seen) {
-				$seen[] = [$follow->getUserId(), $follow->getObjectUuid(), $follow->getRegister(), $follow->getSchema(), $notify];
+		$mapper->expects($this->exactly(2))->method('restoreFollow')->willReturnCallback(
+			function (string $userId, array $follow) use (&$seen): void {
+				$seen[] = [$userId, $follow['objectUuid'], $follow['register'], $follow['schema'], $follow['notify']];
 				if (count($seen) === 2) {
 					throw new RuntimeException('no table');
 				}
-
-				return new Watcher();
 			}
 		);
 		$watchers = new ExampleSetWatchers($this->container($mapper));
@@ -323,13 +319,13 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 		$this->assertSame([false, true, true], [$readStates->lost($entry), $readStates->lost($entry), $readStates->lost($entry)]);
 		$this->assertSame(['removed', 'removed', 'failed'], [$readStates->revert($entry), $readStates->revert($entry), $readStates->revert($entry)]);
 
-		$follows = $this->createMock(WatcherMapperInterface::class);
-		$follows->expects($this->exactly(3))->method('findOne')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(
-			new Watcher(),
-			null,
+		$follows = $this->createMock(ObjectFollowsInterface::class);
+		$follows->expects($this->exactly(3))->method('isFollowing')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(
+			true,
+			false,
 			$this->throwException(new RuntimeException('x'))
 		);
-		$follows->expects($this->exactly(3))->method('unsubscribe')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(true, false, $this->throwException(new RuntimeException('x')));
+		$follows->expects($this->exactly(3))->method('forgetFollow')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(true, false, $this->throwException(new RuntimeException('x')));
 		$watchers = new ExampleSetWatchers($this->container($follows));
 		$this->assertSame([false, true, true], [$watchers->lost($entry), $watchers->lost($entry), $watchers->lost($entry)]);
 		$this->assertSame(['removed', 'removed', 'failed'], [$watchers->revert($entry), $watchers->revert($entry), $watchers->revert($entry)]);

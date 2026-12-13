@@ -34,9 +34,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectPropertyHistoryInterface;
 use OCA\OpenRegister\Service\Archival\AnonymisationAuthority;
 use OCA\OpenRegister\Service\Archival\AnonymisationPlan;
@@ -273,7 +273,7 @@ final class ArchivalTargetsDirectTest extends TestCase {
 	public function testRefreshStampsEveryEntryAndCountsTheConflicts(): void {
 		$first = new ObjectEntity();
 		$first->setUuid('e-1');
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->once())->method('findMultiple')->with(['e-1', 'e-2'])->willReturn(['a' => $first]);
 		$found     = ['conflicts' => [['uuid' => 'x'], ['uuid' => 'y']], 'truncated' => false];
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
@@ -300,7 +300,7 @@ final class ArchivalTargetsDirectTest extends TestCase {
 	}//end testRefreshStampsEveryEntryAndCountsTheConflicts()
 
 	public function testRefreshOfEntriesWithoutUuidsReadsNothingAndReportsThemPartial(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->never())->method('findMultiple');
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
 		$conflicts->expects($this->never())->method('forEntries');
@@ -315,7 +315,7 @@ final class ArchivalTargetsDirectTest extends TestCase {
 	}//end testRefreshOfEntriesWithoutUuidsReadsNothingAndReportsThemPartial()
 
 	public function testRefreshWhenTheRecordsCannotBeReadLogsAndReportsEveryEntryPartial(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willThrowException(new RuntimeException('database gone'));
 		$conflicts = $this->createMock(DestructionListLinkConflicts::class);
 		$conflicts->expects($this->never())->method('forEntries');
@@ -332,7 +332,7 @@ final class ArchivalTargetsDirectTest extends TestCase {
 	public function testRefreshWithoutAClockStampsTheCurrentTime(): void {
 		$refresh = new DestructionListConflictRefresh(
 			$this->createMock(DestructionListLinkConflicts::class),
-			$this->createMock(MagicMapperInterface::class),
+			$this->createMock(ObjectReaderInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);
 

@@ -62,6 +62,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
  */
 class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -119,6 +120,8 @@ class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	}//end cases()
 
 	public function testCrossTableScansMatchGolden(): void {
+		// The scan caches registers and schemas per process; start as a fresh process, whatever ran before.
+		MagicMapper::clearAllStaticCaches();
 		$actual = [];
 		foreach (self::cases() as $name => [$platform, $method, $args, $fail]) {
 			$this->events = [];

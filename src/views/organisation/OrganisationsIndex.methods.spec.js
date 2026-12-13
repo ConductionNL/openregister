@@ -168,11 +168,10 @@ describe('OrganisationsIndex rows and rights', () => {
 })
 
 describe('OrganisationsIndex menu and modals', () => {
-	it('builds view, activate, edit, go-to, add-user and delete in order, hiding what does not apply', () => {
+	it('builds activate, edit, go-to, add-user and delete in order, hiding what does not apply', () => {
 		organisationStore.userStats.active = { uuid: 'u1' }
 		const actions = page().organisationActions({ uuid: 'u1', owner: 'bob' })
 		expect(actions.map((action) => [action.label, Boolean(action.hidden)])).toEqual([
-			['View', false],
 			['t:Set as active', true],
 			['Edit', true],
 			['t:Go to organisation', true],
@@ -184,9 +183,9 @@ describe('OrganisationsIndex menu and modals', () => {
 	it('shows activate, edit, go-to and delete for an owned, inactive organisation with a website', () => {
 		const actions = page().organisationActions({ uuid: 'u2', owner: 'alice', website: 'x.nl' })
 		expect(actions.every((action) => !action.hidden)).toBe(true)
-		expect(actions[1].icon).toEqual({ name: 'Check' })
-		expect(actions[3].icon).toEqual({ name: 'OpenInNew' })
-		expect(actions[4].icon).toEqual({ name: 'AccountMultiplePlus' })
+		expect(actions[0].icon).toEqual({ name: 'Check' })
+		expect(actions[2].icon).toEqual({ name: 'OpenInNew' })
+		expect(actions[3].icon).toEqual({ name: 'AccountMultiplePlus' })
 	})
 
 	it('opens the edit modal for a new and for an existing organisation', () => {
@@ -194,19 +193,19 @@ describe('OrganisationsIndex menu and modals', () => {
 		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editOrganisation')
 		const actions = page().organisationActions({ uuid: 'u2', owner: 'alice' })
-		actions[2].run()
+		actions[1].run()
 		expect(organisationStore.setOrganisationItem).toHaveBeenLastCalledWith({ uuid: 'u2', owner: 'alice' })
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith('editOrganisation')
 	})
 
 	it('opens the delete modal with the organisation', () => {
-		page().organisationActions({ uuid: 'u2', owner: 'alice' })[5].run()
+		page().organisationActions({ uuid: 'u2', owner: 'alice' })[4].run()
 		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith({ uuid: 'u2', owner: 'alice' })
 		expect(navigationStore.setModal).toHaveBeenCalledWith('deleteOrganisation')
 	})
 
 	it('opens the join modal with the organisation uuid', () => {
-		page().organisationActions({ uuid: 'u3' })[4].run()
+		page().organisationActions({ uuid: 'u3' })[3].run()
 		expect(navigationStore.setTransferData).toHaveBeenCalledWith({ organisationUuid: 'u3' })
 		expect(navigationStore.setModal).toHaveBeenCalledWith('joinOrganisation')
 	})
@@ -235,10 +234,12 @@ describe('OrganisationsIndex menu and modals', () => {
 		open.mockRestore()
 	})
 
-	it('opens the organisation\'s publication page from View', () => {
+	it('offers no view action that opens an external publication page', () => {
+		const actions = page().organisationActions({ id: 9, uuid: 'u9', owner: 'alice' })
+		expect(actions.map((action) => action.label)).not.toContain('View')
 		const open = jest.spyOn(window, 'open').mockImplementation(() => null)
-		page().organisationActions({ id: 9 })[0].run()
-		expect(open).toHaveBeenCalledWith(expect.stringMatching(/\/publicatie\/9$/), '_blank')
+		actions.filter((action) => action.label !== 'Delete').forEach((action) => action.run?.())
+		expect(open).not.toHaveBeenCalled()
 		open.mockRestore()
 	})
 })

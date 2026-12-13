@@ -20,28 +20,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 
 /**
  * The party records as a trusted writer reads them.
  *
  * Kept apart from {@see PartyServiceInterface} so a caller that may only read
- * with its caller's rights never sees the unscoped lookup. The container binds
- * it to {@see PartyService} in ContractBindings.
+ * with its caller's rights never sees the unscoped lookup. The lookup itself is
+ * {@see TrustedObjectReadInterface::findUnscoped()}, the port an area above
+ * Processes reads it through. The container binds both to {@see PartyService}.
  */
-interface TrustedPartyReaderInterface extends PartyServiceInterface {
-
-	/**
-	 * The object with that uuid, read without RBAC or multitenancy; null when there is none.
-	 *
-	 * For a trusted write with no user to read as. Never for a request, which
-	 * reads with its caller's rights through `find`.
-	 *
-	 * @param string $uuid The object's uuid.
-	 *
-	 * @return ObjectEntity|null The object.
-	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
-	 */
-	public function findUnscoped(string $uuid): ?ObjectEntity;
+interface TrustedPartyReaderInterface extends PartyServiceInterface, TrustedObjectReadInterface {
 }//end interface

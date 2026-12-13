@@ -50,10 +50,10 @@ namespace OCA\OpenRegister\Service\Interaction;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
-use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\ProcessingRead;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use Psr\Container\ContainerInterface;
@@ -146,15 +146,15 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	/**
 	 * Register an audited read of an object on the audit trail.
 	 *
-	 * Writes the `read` row when the caller did not opt out (`$audit`) and the
-	 * instance records audit trails. A write failure is NOT swallowed: the
-	 * audit trail is a legal record and its failure must stay visible, exactly
-	 * as it was when `GetObject` wrote the row itself.
+	 * Builds the `read` row when the caller did not opt out (`$audit`) and the
+	 * instance records audit trails; the row is written when the request ends,
+	 * with every other read row of the request (AuditTrailMapper::deferRead()).
+	 * A failed write is logged at error level.
 	 *
 	 * @param ObjectEntity $object The object that was read.
 	 * @param bool         $audit  False for an internal load that must not be audited.
 	 *
-	 * @return AuditTrail|null The row written, or null when none was due.
+	 * @return AuditTrail|null The row, written when the request ends, or null when none was due.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of GetObject::find()'s request.
 	 *
@@ -170,21 +170,21 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		// read path shares; null when no rule mediated the read.
 		$rule = $this->readRules?->resolve(object: $object);
 
-		return $this->auditTrails->recordRead(object: $object, ruleDigest: $rule?->digest, ruleVersion: $rule?->version);
+		return $this->auditTrails->deferRead(object: $object, ruleDigest: $rule?->digest, ruleVersion: $rule?->version);
 
 	}//end registerAuditRead()
 
 	/**
 	 * Register a read of an object on the AVG processing log.
 	 *
-	 * Delegates to ProcessingLogService unchanged: the schema opt-in, the
-	 * attribution, the fallback activity, the subject identifier and the
-	 * storage are all its own. Neither the instance audit setting nor a
+	 * Delegates to the processing log (ProcessingReadLogInterface) unchanged:
+	 * the schema opt-in, the attribution, the fallback activity, the subject
+	 * identifier and the storage are all its own. Neither the instance audit setting nor a
 	 * `_audit: false` flag reaches this path, because the processing log must
 	 * record every processing of personal data (AVG art. 5(2), art. 30).
 	 *
 	 * Fail-soft, like the hook it replaces: a logging failure never breaks
-	 * the read. ProcessingLogService keeps a failed flush buffered for retry.
+	 * the read. The processing log keeps a failed flush buffered for retry.
 	 *
 	 * @param ObjectEntity $object The object that was read.
 	 * @param string       $action `read` or `export`.
@@ -195,7 +195,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 */
 	public function registerProcessingRead(ObjectEntity $object, string $action = self::READ_ACTION): void {
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
 			$service->flush();
 		} catch (\Throwable $e) {
@@ -211,7 +211,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * Register a list or search read on the AVG processing log.
 	 *
 	 * One collapsed entry per register and schema in the result, through
-	 * ProcessingLogService::recordReadList, which applies the same `logReads`
+	 * ProcessingReadLogInterface::recordReadList, which applies the same `logReads`
 	 * opt-in as a single read and carries the query parameters. A row that
 	 * is a rendered array is read by its `@self` block; a row that names no
 	 * uuid, register and schema cannot be attributed and is reported in the
@@ -231,7 +231,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 		try {
-			$service = $this->container->get(ProcessingLogService::class);
+			$service = $this->container->get(ProcessingReadLogInterface::class);
 			foreach ($groups as $group) {
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}

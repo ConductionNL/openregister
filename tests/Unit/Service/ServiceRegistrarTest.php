@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\ObjectFilesInterface;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -52,11 +53,14 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\RegisterSlugResolver',
 				'OCA\OpenRegister\Contract\RegisterSlugResolverInterface',
 				'OCA\OpenRegister\Contract\ObjectFileReaderInterface',
+				'OCA\OpenRegister\Service\ObjectFilesInterface',
 				'OCA\OpenRegister\Service\SchemaImport\SchemaImportService',
 				'OCA\OpenRegister\Service\OrganisationService',
-				'OCA\OpenRegister\Service\UserService',
 				'OCA\OpenRegister\Service\Object\CacheHandler',
+				'OCA\OpenRegister\Service\ObjectService',
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
+				'OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices',
+				'OCA\OpenRegister\Service\Object\RenderFileSources',
 			],
 			$context->services
 		);
@@ -66,7 +70,9 @@ class ServiceRegistrarTest extends TestCase {
 	 * Every factory builds an instance of the name it is registered under.
 	 *
 	 * The container hands each factory a test double for every service it asks
-	 * for; a final class it cannot double is handed over unconstructed. The
+	 * for; a final class it cannot double is built from doubles of its own
+	 * constructor parameters (ObjectService unpacks its collaborator bundles
+	 * in its constructor, so an unconstructed bundle would not do). The
 	 * cache handler stores what the cache factory builds as a memcache. Each
 	 * built service, and each parameter object it holds, must also hold every
 	 * nullable object dependency its constructor declares, except those on
@@ -81,13 +87,16 @@ class ServiceRegistrarTest extends TestCase {
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->createMock(IMemcache::class));
 
-		$doubles = ['OCP\ICacheFactory' => $cacheFactory];
+		// The stored-file port resolves to the file service, which also offers Core's object-files role.
+		$doubles = [
+			'OCP\ICacheFactory' => $cacheFactory,
+			'OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface' => $this->createMock(ObjectFilesInterface::class),
+		];
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
 				if (isset($doubles[$id]) === false) {
-					$class = new ReflectionClass(objectOrClass: $id);
-					$doubles[$id] = $class->isFinal() === true ? $class->newInstanceWithoutConstructor() : $this->createMock($id);
+					$doubles[$id] = $this->doubleOf(id: $id);
 				}
 
 				return $doubles[$id];
@@ -102,10 +111,92 @@ class ServiceRegistrarTest extends TestCase {
 	}//end testEveryFactoryBuildsItsService()
 
 	/**
+	 * The ObjectService factory leaves the write bundle unbuilt: a read never constructs the save, removal and history handlers.
+	 *
+	 * @return void
+	 */
+	public function testTheObjectServiceFactoryDoesNotBuildTheWriteBundle(): void {
+		$context = new RecordingRegistrationContext();
+		ServiceRegistrar::register(context: $context);
+
+		$requested = [];
+		$container = $this->createMock(IAppContainer::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use (&$requested) {
+				$requested[] = $id;
+				return $this->doubleOf(id: $id);
+			}
+		);
+
+		$service = $context->factories[\OCA\OpenRegister\Service\ObjectService::class]($container);
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\ObjectService::class, $service);
+		$this->assertSame(
+			[
+				'OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices',
+				'OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices',
+				'OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices',
+			],
+			$requested
+		);
+	}//end testTheObjectServiceFactoryDoesNotBuildTheWriteBundle()
+
+	/**
+	 * A double for a service id: a mock, or for a final class an instance built from doubles of its constructor parameters.
+	 *
+	 * @param string $id The class or interface name.
+	 *
+	 * @return object
+	 */
+	private function doubleOf(string $id): object {
+		$class = new ReflectionClass(objectOrClass: $id);
+		if ($class->isFinal() === false) {
+			return $this->createMock($id);
+		}
+
+		$constructor = $class->getConstructor();
+		if ($constructor === null) {
+			return $class->newInstance();
+		}
+
+		$arguments = [];
+		foreach ($constructor->getParameters() as $parameter) {
+			$type = $parameter->getType();
+			if ($type instanceof \ReflectionNamedType && $type->isBuiltin() === false) {
+				$arguments[] = $this->doubleOf(id: $type->getName());
+				continue;
+			}
+
+			$default = null;
+			if ($parameter->isDefaultValueAvailable() === true) {
+				$default = $parameter->getDefaultValue();
+			}
+
+			$arguments[] = $default;
+		}
+
+		return $class->newInstanceArgs(args: $arguments);
+	}//end doubleOf()
+
+	/**
 	 * The office converter seam points at the converter that uses Nextcloud's conversion API.
 	 *
 	 * @return void
 	 */
+	public function testAStoredFilePortWithoutTheObjectFilesRoleIsRefused(): void {
+		$context = new RecordingRegistrationContext();
+		ServiceRegistrar::register(context: $context);
+
+		// A port bound to a writer that does not also offer Core's object-files role.
+		$writer    = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class);
+		$container = $this->createMock(IAppContainer::class);
+		$container->method('get')->willReturnMap([['OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface', $writer]]);
+
+		$this->expectException(\LogicException::class);
+		$this->expectExceptionMessage('The stored-file port must resolve to a service that implements ObjectFilesInterface.');
+		$context->factories[ObjectFilesInterface::class]($container);
+	}//end testAStoredFilePortWithoutTheObjectFilesRoleIsRefused()
+
 	public function testTheOfficeConverterIsTheConversionManagerConverter(): void {
 		$context = new RecordingRegistrationContext();
 		\OCA\OpenRegister\Files\FilesRegistrar::register(context: $context);

@@ -25,7 +25,7 @@ use OCA\OpenRegister\Controller\IntegrationsController;
 use OCA\OpenRegister\Controller\ObjectIntegrationsController;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -72,7 +72,7 @@ final class IntegrationControllersWiringTest extends TestCase {
 			IntegrationCatalogueInterface::class => IntegrationCatalogueInterface::class,
 			ObjectOperationsInterface::class => ObjectOperationsInterface::class,
 			SchemaMapperInterface::class => SchemaMapperInterface::class,
-			TimelineVisibilityServiceInterface::class => TimelineVisibilityServiceInterface::class,
+			ObjectTimelineInterface::class => ObjectTimelineInterface::class,
 			ObjectAccessInterface::class => ObjectAccessInterface::class,
 			IntegrationCreateIdempotency::class => IntegrationCreateIdempotency::class,
 		];
@@ -150,7 +150,7 @@ final class IntegrationControllersWiringTest extends TestCase {
 				IntegrationCatalogueInterface::class,
 				ObjectOperationsInterface::class,
 				SchemaMapperInterface::class,
-				TimelineVisibilityServiceInterface::class,
+				ObjectTimelineInterface::class,
 				ObjectAccessInterface::class,
 				'Psr\Log\LoggerInterface',
 				IntegrationCreateIdempotency::class,

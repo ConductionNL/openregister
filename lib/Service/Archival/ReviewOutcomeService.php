@@ -38,8 +38,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use RuntimeException;
 use Throwable;
@@ -54,11 +55,13 @@ class ReviewOutcomeService implements ReviewOutcomeServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface         $objectMapper        The record the decision is about.
-	 * @param TransferListService $transferListService The e-Depot transfer path a transfer hands to.
+	 * @param ObjectReaderInterface $objectReader        Reads the record the decision is about.
+	 * @param ObjectWriterInterface $objectWriter        Writes the record back.
+	 * @param TransferListService   $transferListService The e-Depot transfer path a transfer hands to.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectReader,
+		private readonly ObjectWriterInterface $objectWriter,
 		private readonly TransferListService $transferListService,
 	) {
 	}//end __construct()
@@ -247,7 +250,7 @@ class ReviewOutcomeService implements ReviewOutcomeServiceInterface {
 	 */
 	private function load(OutcomeWrite $write): ObjectEntity {
 		try {
-			return $this->objectMapper->find($write->entryUuid, null, null, false, false, false);
+			return $this->objectReader->findUnscoped(identifier: $write->entryUuid);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				sprintf('Cannot %s %s: the record could not be read (%s)', $write->verb, $write->entryUuid, $e->getMessage())
@@ -267,7 +270,7 @@ class ReviewOutcomeService implements ReviewOutcomeServiceInterface {
 	 */
 	private function write(ObjectEntity $object, OutcomeWrite $write): void {
 		try {
-			$this->objectMapper->update($object);
+			$this->objectWriter->update($object);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				sprintf('Cannot %s %s: %s could not be written (%s)', $write->verb, $write->entryUuid, $write->what, $e->getMessage())

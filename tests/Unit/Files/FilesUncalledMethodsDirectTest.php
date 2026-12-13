@@ -26,7 +26,7 @@ use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
 use OCA\OpenRegister\Files\Service\NoteReplies;
 use OCA\OpenRegister\Files\Service\SplitLevel;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -69,7 +69,7 @@ class FilesUncalledMethodsDirectTest extends TestCase {
 			}
 		);
 
-		$visibility = $this->createMock(TimelineVisibilityServiceInterface::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => ($value ?? 'public'));
 
 		return new NoteReplies(commentsManager: $manager, visibility: $visibility);

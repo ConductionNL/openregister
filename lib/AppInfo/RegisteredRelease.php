@@ -50,7 +50,11 @@ final class RegisteredRelease {
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-an-update-that-runs-on-the-previous-releases-registrations-stops-before-it-changes-anything
 	 */
 	public static function record(string $infoXml): void {
-		$xml = @file_get_contents($infoXml);
+		$xml = false;
+		if (is_readable($infoXml) === true) {
+			$xml = file_get_contents($infoXml);
+		}
+
 		if (is_string($xml) === true && preg_match('#<version>\s*([^<\s]+)\s*</version>#', $xml, $match) === 1) {
 			self::$version = $match[1];
 			return;

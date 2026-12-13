@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use JsonSerializable;
 use OCA\OpenRegister\Controller\DeletedController;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 

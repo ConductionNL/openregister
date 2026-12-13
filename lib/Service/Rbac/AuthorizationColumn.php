@@ -32,6 +32,8 @@ final class AuthorizationColumn {
 	 * @param string $name       The `_authorization` column, qualified by the caller.
 	 * @param bool   $isPostgres Whether the connected platform is PostgreSQL.
 	 * @param bool   $isSqlite   Whether the connected platform is SQLite, whose JSON_EXTRACT already yields text.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Value object: each flag is a named readonly field describing the platform, not a behaviour switch.
 	 */
 	public function __construct(
 		public readonly string $name,

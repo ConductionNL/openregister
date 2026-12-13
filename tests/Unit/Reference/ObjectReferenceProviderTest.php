@@ -38,7 +38,7 @@ use OCA\OpenRegister\Reference\ObjectReferenceProvider;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\Reference;
 use OCP\IL10N;
@@ -182,7 +182,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 */
 	private function formatterContainer(): ContainerInterface {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectPreviewFormatterInterface::class)->willReturn($this->formatter);
+		$container->method('get')->with(ObjectPreviewInterface::class)->willReturn($this->formatter);
 		return $container;
 	}//end formatterContainer()
 
@@ -207,10 +207,10 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormatterIsBuiltOnceOnFirstUse(): void {
-		$formatter = $this->createMock(ObjectPreviewFormatterInterface::class);
+		$formatter = $this->createMock(ObjectPreviewInterface::class);
 		$formatter->method('parseReference')->willReturn(null);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(ObjectPreviewFormatterInterface::class)->willReturn($formatter);
+		$container->expects($this->once())->method('get')->with(ObjectPreviewInterface::class)->willReturn($formatter);
 
 		$provider = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $container, 'test-user');
 

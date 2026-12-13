@@ -69,6 +69,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
@@ -80,6 +82,8 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -126,8 +130,10 @@ final class SearchWiring {
 		PrivateViewCreatorInterface::class => PrivateViewCreator::class,
 		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
+		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
+		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
 		VectorIndexInterface::class => ChunkVectorIndex::class,

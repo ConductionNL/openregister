@@ -457,14 +457,19 @@ final class MagicSchemaColumns {
 	 * The column shape of a string without a special format.
 	 *
 	 * A string of at most 255 characters is a VARCHAR, indexed up to 100
-	 * characters for filtering; anything longer or unbounded is TEXT.
+	 * characters for filtering; anything longer, unbounded or not a whole
+	 * number is TEXT, so only an integer length reaches the DDL.
 	 *
 	 * @param mixed $maxLength The property's maxLength.
 	 *
 	 * @return array Shape without name.
 	 */
 	private function plainStringShape(mixed $maxLength): array {
-		if ($maxLength === null || $maxLength > 255) {
+		if (is_string($maxLength) === true && preg_match('/^[0-9]{1,3}$/', $maxLength) === 1) {
+			$maxLength = (int)$maxLength;
+		}
+
+		if (is_int($maxLength) === false || $maxLength < 1 || $maxLength > 255) {
 			return ['type' => 'text', 'nullable' => true];
 		}
 

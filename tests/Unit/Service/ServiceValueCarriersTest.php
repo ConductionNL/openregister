@@ -47,7 +47,6 @@ use OCA\OpenRegister\Service\RetentionPass;
 use OCA\OpenRegister\Service\Search\SearchFieldTermsResult;
 use OCA\OpenRegister\Service\SharedSchemaUse;
 use OCA\OpenRegister\Service\StoredTask;
-use OCA\OpenRegister\Service\User\AccountPropertyChange;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -91,7 +90,6 @@ class ServiceValueCarriersTest extends TestCase
                 MergeDecision::class,
                 ['decisions' => ['name' => 'left'], 'decidedBy' => 'anouk', 'reason' => 'dubbel'],
             ],
-            'AccountPropertyChange' => [AccountPropertyChange::class, ['property' => 'email', 'value' => 'anouk@example.org']],
             'EventSpan'             => [
                 EventSpan::class,
                 ['start' => new DateTimeImmutable('2026-12-06'), 'end' => new DateTimeImmutable('2026-12-07'), 'allDay' => true],

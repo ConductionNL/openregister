@@ -38,6 +38,8 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public array $aliases = [];
 	/** @var array<int, string> */
 	public array $calendarProviders = [];
+	/** @var array<int, string> */
+	public array $searchProviders = [];
 
 	public function registerService(string $name, callable $factory, bool $shared = true): void {
 		$this->services[] = $name;
@@ -62,6 +64,7 @@ final class RecordingRegistrationContext implements IRegistrationContext {
 	public function registerMiddleware(string $class, bool $global = false): void {
 	}
 	public function registerSearchProvider(string $class): void {
+		$this->searchProviders[] = $class;
 	}
 	// Nextcloud 35+ (IRegistrationContext, @since 36.0.0, backported): without
 	// it PHP refuses to load this fake and every NC35 PHPUnit cell fatals.

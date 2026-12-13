@@ -28,8 +28,8 @@ use OCA\OpenRegister\Service\ApplicationService;
 use OCA\OpenRegister\Service\ApplicationServiceInterface;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\BulkActionRegistryInterface;
-use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
@@ -83,10 +83,7 @@ final class D11InterfaceBindingsTest extends TestCase {
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		// The Files area's own binding map, which FileService counts to.
-		FileService::class => ['Files/FilesBindings.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * The class and its interface, one case per class.
@@ -126,7 +123,7 @@ final class D11InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class, string $contract): void {
-		$bindings = ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + PlatformServiceRegistrar::BINDINGS + FilesBindings::BINDINGS;
+		$bindings = ContractBindings::BINDINGS + FilesServiceBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + PlatformServiceRegistrar::BINDINGS;
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

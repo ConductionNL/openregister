@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LegalHoldRecords;
@@ -77,7 +77,7 @@ class LegalHoldListTest extends TestCase {
 		);
 
 		return new LegalHoldService(
-			new LegalHoldRecords($this->createMock(MagicMapper::class), $this->createMock(AuditTrailMapper::class), $scanner),
+			new LegalHoldRecords($this->createMock(ObjectWriterInterface::class), $this->createMock(AuditTrailMapper::class), $scanner),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IJobList::class),
 			new NullLogger()

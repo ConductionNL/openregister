@@ -135,6 +135,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
 final class SchemaMapperActionStepsAuthorTest extends TestCase {
 

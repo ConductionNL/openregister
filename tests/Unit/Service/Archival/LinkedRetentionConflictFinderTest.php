@@ -24,10 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
@@ -46,12 +48,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\LegalHoldService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
 class LinkedRetentionConflictFinderTest extends TestCase {
 
 	private const CASE = '11111111-0000-4000-8000-000000000042';
 
-	private MagicMapperInterface&MockObject $objects;
+	private ObjectReaderInterface&MockObject $objects;
 
 	private SchemaMapperInterface&MockObject $schemas;
 
@@ -71,7 +75,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
 		$this->objects->method('findStoredAcrossAllMagicTables')->willReturnCallback(
 			fn (array $ids): array => array_values(array_filter(array_map(fn (string $id): ?ObjectEntity => ($this->records[$id] ?? null), $ids)))
 		);
@@ -82,7 +86,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 			objects: $this->objects,
 			schemas: $this->schemas,
 			holds: $holds,
-			dates: new ArchiveActionDateCalculator($this->createMock(MagicMapperInterface::class), $this->createMock(LoggerInterface::class))
+			dates: new ArchiveActionDateCalculator($this->createMock(ObjectReaderInterface::class), $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 
@@ -193,8 +197,8 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 	 */
 	public function testAnIncomingKeptDecisionIsFoundWithOneQueryPerSchema(): void {
 		$decision = $this->record(uuid: 'B-2019-0007', retention: ['archiefnominatie' => 'bewaren'], relations: ['zaak' => self::CASE], schema: '14');
-		$this->objects->expects($this->once())->method('findByRelationBatchInSchema')
-			->with([self::CASE], 14, 3, 'zaak', [])
+		$this->objects->expects($this->once())->method('findByRelationBatchIn')
+			->with(new RegisterSchemaRef(register: 3, schema: 14), new RelationBatchLookup(uuids: [self::CASE], fieldName: 'zaak', additionalFieldNames: []))
 			->willReturn([$decision]);
 
 		$found = $this->finder->forList(entries: [$this->case()], referencing: [self::referencing(id: 14)]);
@@ -219,7 +223,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 			schema: '15',
 			data: ['hoofdzaak' => self::CASE]
 		);
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$sub]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$sub]);
 
 		$found = $this->finder->forList(
 			entries: [$this->case()],
@@ -236,7 +240,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 	 */
 	public function testALinkedRecordOnTheSameListIsIgnored(): void {
 		$document = $this->record(uuid: 'doc-1', retention: ['archiefnominatie' => 'vernietigen'], relations: ['zaak' => self::CASE]);
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$document]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$document]);
 		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
 
 		$found = $this->finder->forList(entries: [$this->case(relations: ['docs' => ['doc-1']]), $document], referencing: [self::referencing(id: 20)]);
@@ -302,7 +306,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 			schema: '14',
 			data: ['zaak' => self::CASE]
 		);
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$decision]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$decision]);
 
 		$found = $this->finder->forList(entries: [$this->case()], referencing: [self::referencing(id: 14)]);
 
@@ -323,7 +327,7 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 		$row->setSchema('14');
 		$row->setObject(['zaak' => self::CASE]);
 		$this->record(uuid: 'B-2019-0007', retention: ['archiefnominatie' => 'bewaren'], relations: ['zaak' => self::CASE], schema: '14');
-		$this->objects->method('findByRelationBatchInSchema')->willReturn([$row]);
+		$this->objects->method('findByRelationBatchIn')->willReturn([$row]);
 
 		$found = $this->finder->forList(entries: [$this->case()], referencing: [self::referencing(id: 14)]);
 

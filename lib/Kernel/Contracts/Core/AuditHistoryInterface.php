@@ -21,13 +21,12 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
-use OCA\OpenRegister\Db\AuditTrail\ActorTrailQuery;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
- * The audit history as Core reads it: one object's actions, one actor's trail, counts, the tombstone
+ * The audit history as Core reads it: one object's actions, counts, the tombstone
  * of an erased object's trail, a revert to an earlier state and the statistics of the trail.
  *
  * Core owns the port; the audit trail (Compliance) does the work. Core's AuditTrailMapperInterface
@@ -41,7 +40,7 @@ interface AuditHistoryInterface {
 	 * @param string              $objectUuid The object's uuid.
 	 * @param ActionLookupOptions $options    The actions to read, the most to read and the window.
 	 *
-	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface> The entries.
+	 * @return array<int, \OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface> The entries.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
@@ -70,17 +69,6 @@ interface AuditHistoryInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
-
-	/**
-	 * The audit entries one actor wrote, newest first.
-	 *
-	 * @param ActorTrailQuery $query The actor, the page and the window.
-	 *
-	 * @return array{results: array<int, \OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface>, total: int} The page and the total.
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	public function findActorTrail(ActorTrailQuery $query): array;
 
 	/**
 	 * Revert an object to its state at an earlier point of its audit trail.

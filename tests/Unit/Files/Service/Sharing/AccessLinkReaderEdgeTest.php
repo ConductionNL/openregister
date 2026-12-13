@@ -41,7 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
@@ -101,8 +101,8 @@ class AccessLinkReaderEdgeTest extends TestCase {
 		$this->schemas    = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->users      = $this->createMock(IUserManager::class);
-		$timeline         = $this->createMock(PublicTimeline::class);
-		$timeline->method('forObject')->willReturn([]);
+		$timeline         = $this->createMock(ObjectTimelineInterface::class);
+		$timeline->method('publicEntries')->willReturn([]);
 		$this->schemas->method('find')->willReturn(new Schema());
 		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
 

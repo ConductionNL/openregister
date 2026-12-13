@@ -137,7 +137,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 			if ($full === null) {
 				$this->logger->error(
 					message: '[ActorForwardedJob] A deferred entry stored aside could not be read; it is skipped',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => static::class, 'uuid' => (string)($entry['uuid'] ?? '')]
+					context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName(), 'uuid' => (string)($entry['uuid'] ?? '')]
 				);
 				continue;
 			}
@@ -147,6 +147,17 @@ abstract class ActorForwardedJob extends QueuedJob {
 
 		return $context->withEntries(entries: $restored);
 	}//end withEntriesStoredAside()
+
+	/**
+	 * The job name the log lines carry: the concrete job class.
+	 *
+	 * A runner that performs another class's deferred work names that class.
+	 *
+	 * @return string
+	 */
+	protected function jobName(): string {
+		return static::class;
+	}//end jobName()
 
 	/**
 	 * The store oversized entries are kept in, null when the job was built without one.
@@ -173,7 +184,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		if (count($context->getEntries()) === 0) {
 			$this->logger->info(
 				message: '[ActorForwardedJob] Job carried no entries — nothing to do',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => static::class]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'job' => $this->jobName()]
 			);
 			return;
 		}
@@ -220,7 +231,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
-					'job' => static::class,
+					'job' => $this->jobName(),
 					'userId' => $userId,
 				]
 			);
@@ -332,7 +343,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'job' => static::class,
+				'job' => $this->jobName(),
 				'captured' => $captured,
 				'current' => $current,
 			]

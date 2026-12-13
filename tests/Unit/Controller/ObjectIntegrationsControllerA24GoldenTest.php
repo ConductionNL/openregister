@@ -35,7 +35,7 @@ use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectIntegrationsController
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain
  * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
@@ -95,7 +96,7 @@ final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 		$objects->method('getCurrentSchemaEntity')->willReturn(new Schema());
 		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('hasPermission')->willReturn($mayUpdate);
-		$visibility = $this->createMock(TimelineVisibilityService::class);
+		$visibility = $this->createMock(ObjectTimelineInterface::class);
 		$visibility->method('isTimelineIntegration')->willReturn(false);
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider($this->provider());

@@ -373,6 +373,9 @@ class UserOrganisationRelationshipTest extends TestCase {
 
 		$invalidUuid = 'invalid-uuid-123';
 
+		// Adding a member takes an administrator or the owner; as an administrator bob reaches the lookup.
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
 		// Mock: addUserToOrganisation throws DoesNotExistException (org not found).
 		$this->organisationMapper
 			->expects($this->once())

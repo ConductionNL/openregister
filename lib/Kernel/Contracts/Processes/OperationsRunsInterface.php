@@ -30,6 +30,7 @@ use DateTimeInterface;
  */
 interface OperationsRunsInterface {
 
+
 	/**
 	 * How many bulk jobs there are in each state.
 	 *
@@ -62,6 +63,16 @@ interface OperationsRunsInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	public function ruleRuns(DateTimeInterface $since, int $limit): array;
+
+	/**
+	 * The background jobs whose runs these records keep without the job writing a run row itself: the bulk job
+	 * runner, whose runs are the bulk job rows. Class names as they stand on the job list.
+	 *
+	 * @return array<int, string> The job class names.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	public function observedJobs(): array;
 
 	/**
 	 * The run summaries of the rules whose last evaluation holds an error.

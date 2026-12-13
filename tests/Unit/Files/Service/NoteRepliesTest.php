@@ -60,6 +60,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class NoteRepliesTest extends TestCase {
 
@@ -131,10 +133,13 @@ class NoteRepliesTest extends TestCase {
 		$this->service = new NoteService(
 			commentsManager: $manager,
 			accounts: new NoteAccounts(userSession: $session, userManager: $users),
-			visibility: new TimelineVisibilityService(
-				new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $logger),
-				$this->createMock(PermissionHandler::class),
-				$this->createMock(AuditTrailMapper::class)
+			visibility: new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+				new TimelineVisibilityService(
+					new TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $session, $logger),
+					$this->createMock(PermissionHandler::class),
+					$this->createMock(AuditTrailMapper::class)
+				),
+				$this->createMock(\Psr\Container\ContainerInterface::class)
 			),
 			versions: $this->createMock(NoteVersionService::class)
 		);

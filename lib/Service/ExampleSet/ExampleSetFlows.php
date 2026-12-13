@@ -34,7 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -452,7 +451,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 			'triggerRegister' => ($data['triggerRegister'] ?? null),
 			'triggerSchema'   => ($data['triggerSchema'] ?? null),
 			'cron'            => ($data['cron'] ?? null),
-			'executionMode'   => (string) ($data['executionMode'] ?? Flow::MODE_ASYNC),
+			'executionMode'   => (string) ($data['executionMode'] ?? FlowDefinitionsInterface::MODE_ASYNC),
 			'nodes'           => (array) $data['nodes'],
 			'edges'           => (array) ($data['edges'] ?? []),
 			'annotations'     => (array) ($data['annotations'] ?? []),

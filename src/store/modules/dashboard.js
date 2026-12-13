@@ -119,11 +119,7 @@ async function readTotals(store) {
 	store.loading = true
 	store.error = null
 	try {
-		const response = await axios.get(
-			generateUrl('/apps/openregister/api/v1/dashboard'),
-			{ params: { ...scope(), _totals: 1 } },
-		)
-		store.totals = response.data.registers || []
+		store.totals = await requestTotals(scope)
 		return store.totals
 	} catch (error) {
 		logFailure('Error fetching dashboard totals:', error)
@@ -132,6 +128,21 @@ async function readTotals(store) {
 	} finally {
 		store.loading = false
 	}
+}
+
+/**
+ * GET /api/dashboard?_totals=1 for a register list scope.
+ *
+ * @param {function(): object} scope The register list scope, read on call.
+ * @return {Promise<Array>} The entries the read answered (none when it named none).
+ * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ */
+async function requestTotals(scope) {
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/v1/dashboard'),
+		{ params: { ...scope(), _totals: 1 } },
+	)
+	return response.data.registers || []
 }
 
 /**
@@ -246,12 +257,13 @@ const PANELS = [
  * not answer 200 is logged like its own read; the others are kept.
  *
  * @param {object} store The dashboard store.
- * @param {object} answers `{panel: {status, data}}`.
- * @param {Array<{group: string, key: string}>} panels The panels asked for (default: every panel).
+ * @param {object} answered The answer and what was asked.
+ * @param {object} answered.answers `{panel: {status, data}}`.
+ * @param {Array<{group: string, key: string}>} answered.panels The panels asked for.
  * @return {Error|null} The first panel failure, or null.
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
-function keepPanels(store, answers, panels = PANELS) {
+function keepPanels(store, { answers, panels }) {
 	let failure = null
 	panels.forEach((panel) => {
 		const answer = answers?.[panel.key]
@@ -276,18 +288,22 @@ function keepPanels(store, answers, panels = PANELS) {
  * parallel per-panel reads did.
  *
  * @param {object} store The dashboard store.
- * @param {object} params The panel parameters: from, till, registerId, schemaId, hours, limit.
- * @param {Array<{group: string, key: string}>} panels The panels to load (default: every panel; fewer go out as `panels=`).
+ * @param {object} read What to read.
+ * @param {object} read.params The panel parameters: from, till, registerId, schemaId, hours, limit.
+ * @param {Array<{group: string, key: string}>} [read.panels] The panels to load (default: every panel; fewer go out as `panels=`).
  * @return {Promise<void>}
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
-async function fetchPanelsAtOnce(store, params, panels = PANELS) {
+async function fetchPanelsAtOnce(store, { params, panels = PANELS }) {
 	panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
 	const failure = await axios.get(
 		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
-		{ params: panels === PANELS ? params : { ...params, panels: panels.map((panel) => panel.key).join(',') } },
+		{ params: panelsRequestParams(params, panels) },
 	).then(
-		(response) => keepPanels(store, response.data, panels),
+		(response) => {
+			notePanelScope(store, { panels, params })
+			return keepPanels(store, { answers: response.data, panels })
+		},
 		(error) => {
 			logFailure('Error fetching dashboard panels:', error)
 			return error
@@ -296,6 +312,94 @@ async function fetchPanelsAtOnce(store, params, panels = PANELS) {
 		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
 	})
 	if (failure) throw failure
+}
+
+/**
+ * The query of one panels read: the panel parameters, plus `panels=` naming
+ * the panels when not every panel is asked for.
+ *
+ * @param {object} params The panel parameters.
+ * @param {Array<{key: string}>} panels The panels asked for.
+ * @return {object} The query parameters.
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ */
+function panelsRequestParams(params, panels) {
+	if (panels === PANELS) {
+		return params
+	}
+	return { ...params, panels: panels.map((panel) => panel.key).join(',') }
+}
+
+/**
+ * The panel parameters of a read from the store: its date range, the scope
+ * the stores name, then `extra` (a scope to read instead, hours, limit).
+ *
+ * @param {object} store The dashboard store.
+ * @param {object} extra Parameters added after (and over) the scope.
+ * @return {object} The panel parameters.
+ * @spec openspec/specs/built-in-dashboards/spec.md
+ */
+function storePanelParams(store, extra) {
+	return {
+		from: store.dateRange.from,
+		till: store.dateRange.till,
+		...scopeParams(),
+		...extra,
+	}
+}
+
+/**
+ * Per store, the register/schema scope each panel group (chart, statistics)
+ * was last read for in one panels read. Kept beside the state, not in it.
+ *
+ * @type {WeakMap<object, object>}
+ */
+const panelScopes = new WeakMap()
+
+/**
+ * The register/schema scope as one comparable key.
+ *
+ * @param {{registerId?: number|string|null, schemaId?: number|string|null}} scope The scope
+ * @return {string} The key
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function scopeKey(scope) {
+	return `${scope?.registerId ?? ''}/${scope?.schemaId ?? ''}`
+}
+
+/**
+ * Record the scope a panels read was sent for, per panel group it read.
+ *
+ * @param {object} store The dashboard store
+ * @param {object} read The read
+ * @param {Array<{group: string}>} read.panels The panels read
+ * @param {object} read.params The read's parameters
+ * @return {void}
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function notePanelScope(store, { panels, params }) {
+	const scopes = panelScopes.get(store) ?? {}
+	for (const group of new Set(panels.map((panel) => panel.group))) {
+		scopes[group] = scopeKey(params)
+	}
+	panelScopes.set(store, scopes)
+}
+
+/**
+ * Whether every loaded panel group was read for this scope already: a page
+ * that read its panels for a schema before the store named that schema (a
+ * detail page opened by URL) has nothing to read again when it does.
+ *
+ * @param {object} store The dashboard store
+ * @param {object} scope The scope the stores name now
+ * @return {boolean} True when no loaded group was read for another scope
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+export function panelsHoldScope(store, scope) {
+	const scopes = panelScopes.get(store) ?? {}
+	const groups = [['chart', store.chartData], ['statistics', store.statisticsData]]
+		.filter(([, data]) => Object.values(data || {}).some((value) => value !== null && value !== undefined))
+	return groups.every(([group]) => scopes[group] === scopeKey(scope))
 }
 
 /**
@@ -323,6 +427,27 @@ function registerListScope() {
 		if (schemaStore.schemaItem?.id) params.schemaId = schemaStore.schemaItem.id
 		return params
 	}
+}
+
+/**
+ * Whether the full register list is loaded (or was, for an initialised store).
+ *
+ * @param {object} store The dashboard store.
+ * @return {boolean} True when the register list needs no read.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function registersInHand(store) {
+	return store.isInitialized || store.registers.length > 0
+}
+
+/**
+ * The register list read in flight: preload()'s, else the register list read; null when none is.
+ *
+ * @return {Promise|null} The read to wait for.
+ * @spec openspec/specs/frontend-store-client-state/spec.md
+ */
+function pendingRegistersRead() {
+	return preloadInFlight ?? registersInFlight
 }
 
 /**
@@ -529,16 +654,17 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * other read. A failed chart is logged like its own read and the others
 		 * are kept; the first failure is rethrown, as the per-chart reads did.
 		 *
+		 * A page that knows its scope before the stores hold it (a detail page
+		 * opened by URL with a numeric id) passes it as `scope`: it replaces the
+		 * register and schema the stores name for this one read.
+		 *
+		 * @param {{registerId?: number, schemaId?: number}} [scope] Scope to read instead of the stores'
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
-		async fetchAllChartData() {
+		async fetchAllChartData(scope = {}) {
 			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
-				await fetchPanelsAtOnce(this, {
-					from: this.dateRange.from,
-					till: this.dateRange.till,
-					...scopeParams(),
-				}, CHART_PANELS)
+				await fetchPanelsAtOnce(this, { params: storePanelParams(this, scope), panels: CHART_PANELS })
 				return
 			}
 			await Promise.all([
@@ -636,13 +762,7 @@ export const useDashboardStore = defineStore('dashboard', {
 				])
 				return
 			}
-			await fetchPanelsAtOnce(this, {
-				from: this.dateRange.from,
-				till: this.dateRange.till,
-				...scopeParams(),
-				hours,
-				limit,
-			})
+			await fetchPanelsAtOnce(this, { params: storePanelParams(this, { hours, limit }) })
 		},
 
 		/**
@@ -680,11 +800,12 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
 		 */
 		async preloadRegisters() {
-			if (this.isInitialized || this.registers.length > 0) {
+			if (registersInHand(this)) {
 				return this.registers
 			}
-			if (preloadInFlight !== null || registersInFlight !== null) {
-				await (preloadInFlight ?? registersInFlight)
+			const pending = pendingRegistersRead()
+			if (pending !== null) {
+				await pending
 				return this.registers
 			}
 			if (this.totals.length === 0) {
@@ -791,7 +912,7 @@ export function setupDashboardStoreWatchers() {
 			}
 			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request
-			if (hasLoadedPanels(dashboardStore)) {
+			if (hasLoadedPanels(dashboardStore) && !panelsHoldScope(dashboardStore, scopeParams())) {
 				dashboardStore.fetchAllPanels()
 			}
 		},

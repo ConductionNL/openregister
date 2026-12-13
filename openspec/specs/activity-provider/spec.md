@@ -264,29 +264,6 @@ The `RegisterSetting` ActivitySettings subclass MUST report the following concre
   - `canChangeMail()` = `true`
   - `isDefaultEnabledMail()` = `false`
 
-### Requirement: The account page MUST expose a paginated per-user activity feed with a type filter
-
-The account-page `ActivitySection.vue` component MUST render a paginated list of the current user's activity events, sourced from `GET /apps/openregister/api/user/me/activity`. The list MUST support offset-based paging (default page size 25) and a single-select type filter with the options `'create' | 'update' | 'delete'`.
-
-#### Scenario: Initial load
-- **GIVEN** the section is mounted (or the type filter is changed)
-- **WHEN** `loadActivity()` runs
-- **THEN** it SHALL reset `offset = 0` and `activities = []`
-- **AND** SHALL call `GET /apps/openregister/api/user/me/activity?_limit=25&_offset=0` (with `&type=<filter>` appended when a filter is selected)
-- **AND** SHALL replace the in-memory `activities` array with `data.results` and set `total = data.total ?? 0`
-
-#### Scenario: Load more
-- **GIVEN** `activities.length < total`
-- **WHEN** the "Load more" button is clicked
-- **THEN** `loadMore()` SHALL increment `offset` by `limit` and call `fetchActivity()`
-- **AND** the new page's `results` SHALL be appended to the existing array (not replaced)
-
-#### Scenario: Network errors are swallowed
-- **GIVEN** the API call fails
-- **WHEN** `fetchActivity()` runs
-- **THEN** the error SHALL be silently caught
-- **AND** `loading` SHALL be reset to `false` in the `finally` block
-
 ### Requirement: An object activity links to the owning app's detail page
 
 An object activity SHALL link to the detail route the owning app registered

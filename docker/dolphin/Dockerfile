@@ -1,5 +1,6 @@
 # Dockerfile for ByteDance Dolphin Document Parser
-# This creates a REST API for Dolphin document parsing
+# This creates a REST API for Dolphin document parsing.
+# For demos and local development only, not a production image.
 
 FROM nvidia/cuda:13.5.0-runtime-ubuntu22.04@sha256:a69a11a11011db340c0c4572e7decb923f4bbbcd129f2b3cae878d48eeb4536a
 
@@ -30,14 +31,20 @@ COPY requirements.lock /app/requirements.lock
 RUN pip3 install --no-cache-dir --require-hashes -r /app/requirements.lock
 RUN apt-get update && apt-get install -y poppler-utils && rm -rf /var/lib/apt/lists/*
 
-# Download model
-RUN python3 -c "from huggingface_hub import snapshot_download; \
-    snapshot_download(repo_id='ByteDance/Dolphin-1.5', local_dir='/app/models')"
+# Download the model at a fixed revision of its Hugging Face repository
+ARG DOLPHIN_MODEL_REVISION=0fe42a93fa2a8f7b537606710ea45ad8b2b0f349
+RUN python3 -c "import sys; from huggingface_hub import snapshot_download; \
+    snapshot_download(repo_id='ByteDance/Dolphin-1.5', revision=sys.argv[1], local_dir='/app/models')" \
+    "${DOLPHIN_MODEL_REVISION}"
 
 # Copy API server
 COPY api_server.py /app/api_server.py
 
 WORKDIR /app
+
+# Serve as an unprivileged user that cannot change the code or the model
+RUN useradd --system --create-home --uid 10001 --user-group dolphin
+USER dolphin
 
 EXPOSE 5000
 

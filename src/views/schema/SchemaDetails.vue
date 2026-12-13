@@ -3,6 +3,7 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
 import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import { dashboardStore, navigationStore, schemaStore } from '../../store/store.js'
+import { isNumericId } from '../register/activeRegister.js'
 </script>
 
 <template>
@@ -436,7 +437,20 @@ export default {
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
+		// Opened by URL with a numeric id the store does not hold yet: that id
+		// IS what the stats and chart reads send, so they go out beside the
+		// schema read instead of after it (as RegisterDetail does for its
+		// charts). A slug or uuid still waits for the schema to resolve.
+		const early = this.readsBesideTheSchema()
 		await this.loadRouteSchema()
+
+		const resolvedId = schemaStore.schemaItem?.id
+		const earlyHolds = early !== null && String(resolvedId) === String(early.id)
+		if (early !== null && earlyHolds === false) {
+			// The route named another schema than the one on show (a failed
+			// read keeps the page as it was): its early stats are dropped.
+			early.stats.catch(() => {})
+		}
 
 		// The charts (unless one is loaded already: the store starts with
 		// every chart key present and null, so a key count cannot tell, and
@@ -444,8 +458,8 @@ export default {
 		// and the schema stats read only the schema, not each other: they go
 		// out together instead of one wave after the other.
 		await Promise.all([
-			hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData(),
-			schemaStore.schemaItem?.id ? this.loadSchemaStats() : null,
+			this.chartsAfterTheSchema(early, earlyHolds),
+			resolvedId ? this.loadSchemaStats(earlyHolds ? early.stats : null) : null,
 		])
 	},
 
@@ -505,12 +519,55 @@ export default {
 		},
 
 		/**
-		 * Load schema statistics from the dedicated stats endpoint
+		 * Start the stats and chart reads of the schema the route names by a
+		 * numeric id, when the store holds another schema or none.
 		 *
-		 * @spec exclude UI plumbing — delegates to the schema store stats fetch
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {{id: string, stats: Promise<object>, charts: Promise<void>|null}|null} The reads, or null
+		 */
+		readsBesideTheSchema() {
+			const routeId = this.$route?.params?.id
+			if (!isNumericId(routeId) || String(schemaStore.schemaItem?.id ?? '') === String(routeId)) {
+				return null
+			}
+			const id = Number(routeId)
+			return {
+				id: String(routeId),
+				stats: Promise.resolve(schemaStore.getSchemaStats(id)),
+				charts: hasLoadedCharts(dashboardStore) ? null : Promise.resolve(dashboardStore.fetchAllChartData({ schemaId: id })),
+			}
+		},
+
+		/**
+		 * The chart read the page waits for once its schema is known: the early
+		 * read when it was for that schema, else a read for the schema on show
+		 * (unless charts are loaded already).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object|null} early The reads sent beside the schema read
+		 * @param {boolean} earlyHolds Whether they were for the schema on show
+		 * @return {Promise<void>|null} The chart read
+		 */
+		chartsAfterTheSchema(early, earlyHolds) {
+			if (early !== null && early.charts !== null) {
+				// Charts read for another schema are read again for this one,
+				// after the early answer has landed, so it cannot overwrite them.
+				return earlyHolds
+					? early.charts
+					: early.charts.catch(() => {}).then(() => dashboardStore.fetchAllChartData())
+			}
+			return hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData()
+		},
+
+		/**
+		 * Load schema statistics from the dedicated stats endpoint, or take the
+		 * answer of a stats read already sent for this schema.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {Promise<object>|null} [pending] A stats read already in flight for the schema on show
 		 * @return {Promise<void>}
 		 */
-		async loadSchemaStats() {
+		async loadSchemaStats(pending = null) {
 			if (!schemaStore.schemaItem?.id) {
 				return
 			}
@@ -519,9 +576,9 @@ export default {
 			this.statsError = null
 
 			try {
-				this.schemaStats = await schemaStore.getSchemaStats(
+				this.schemaStats = await (pending ?? schemaStore.getSchemaStats(
 					schemaStore.schemaItem.id,
-				)
+				))
 			} catch (error) {
 				console.error('Error loading schema stats:', error)
 				this.statsError = error.message

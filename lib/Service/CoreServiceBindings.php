@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
@@ -371,6 +372,7 @@ use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LookupReadInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -400,6 +402,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
+		DocumentStoreInterface::class => File\DocumentStore::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface::class => File\FolderManagementHandler::class,
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
@@ -441,6 +444,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class,
 		Authorization\AppPasswordIssuerInterface::class => Authorization\NextcloudAppPasswordIssuer::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanContext::class,
+		LookupReadInterface::class => WriteCauseLookup::class,
 		GroupReconcilerInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class
@@ -462,6 +466,10 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		// What federation (FederationShareService) asks of the share checks (Y52).
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class => \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
 		HingeAnnotationValidatorInterface::class => HingeAnnotationValidator::class,
@@ -477,7 +485,6 @@ final class CoreServiceBindings {
 		JsonLdContextServiceInterface::class => JsonLdContextService::class,
 		AbsoluteIriCheckInterface::class => JsonLdContextService::class,
 		JsonLdSerializerInterface::class => JsonLdSerializer::class,
-		LoginSecurityInterface::class => SecurityService::class,
 		MdiIconSvgInterface::class => MdiIconSvg::class,
 		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
@@ -562,11 +569,11 @@ final class CoreServiceBindings {
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
 		UniqueHintWarningsInterface::class => UniqueHintWarnings::class,
-		RateLimitResetInterface::class => SecurityService::class,
 		AccessReviewGateInterface::class => AccessReviewGate::class,
 		AdminGateInterface::class => AdminGate::class,
 		AnonymousEnvelopeInterface::class => AnonymousEnvelope::class,
 		DefinitionWriteRightsInterface::class => DefinitionWriteRights::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface::class => DefinitionWriteRights::class,
 		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
 		DenyResolverInterface::class => DenyResolver::class,
 		DerivedGrantLoginInterface::class => DerivedGrantStore::class,
@@ -626,7 +633,7 @@ final class CoreServiceBindings {
 		SemanticRoleHandlerInterface::class => SemanticRoleHandler::class,
 		UniqueConstraintEvaluatorInterface::class => UniqueConstraintEvaluator::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,
-		SecurityHeadersInterface::class => SecurityService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface::class => ObjectSearchResultFormatter::class,
 		SemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		CoreSemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		RegisterSerializerInterface::class => RegisterSerializer::class,
@@ -637,6 +644,7 @@ final class CoreServiceBindings {
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface::class => SharePrincipalDeriver::class,
 		SourceRecordResolverInterface::class => SourceRecordResolver::class,
 		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
@@ -644,7 +652,6 @@ final class CoreServiceBindings {
 		TenantLifecycleServiceInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
-		UserServiceInterface::class => UserService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
 		ObjectVectorizationStrategyInterface::class => ObjectVectorizationStrategy::class,
 		ViewObjectQueryInterface::class => ViewObjectQuery::class,
@@ -677,6 +684,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface::class => \OCA\OpenRegister\Service\Deletion\DestructionServices::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface::class => \OCA\OpenRegister\Service\Object\RenderObject::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface::class => ListenerDeferralService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class => \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface::class => ObjectExtractionDeferral::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class => \OCA\OpenRegister\Service\PropertyRbacHandler::class,
@@ -690,5 +698,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
+			=> \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class,
 	];
 }//end class

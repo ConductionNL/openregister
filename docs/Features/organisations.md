@@ -601,6 +601,8 @@ POST /index.php/apps/openregister/api/organisations/{uuid}/set-active
 POST /index.php/apps/openregister/api/organisations/{uuid}/join
 ```
 
+Membership grants access to the organisation's data, so only a Nextcloud administrator or the organisation's owner may add a member, themselves included. Pass `userId` in the body to add another user.
+
 ### Leave Organisation
 
 ```bash

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use ddn\sapp\PDFDoc;
+use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
@@ -140,13 +141,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$skipped = [];
 		$pageCount = (int)$doc->get_page_count();
 		for ($page = 1; $page <= $pageCount; $page++) {
-			$probe = new ImageRegion(
-				page: $page,
-				box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
-				entityType: 'IMAGE',
-				confidence: 0.0,
-				source: 'page-images'
-			);
+			$probe = self::wholePage(page: $page);
 			try {
 				$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $probe);
 				$size = [
@@ -160,13 +155,42 @@ class PdfImageBurner implements PdfPageImagesInterface {
 				continue;
 			}
 
-			ob_start();
-			imagepng($raster);
-			$images[$page] = (string)ob_get_clean();
+			$images[$page] = $this->png(image: $raster);
 		}
 
 		return ['images' => $images, 'skipped' => $skipped];
 	}//end pageImages()
+
+	/**
+	 * The region standing for a whole page, for the refusals of `pageImages()`.
+	 *
+	 * @param int $page The page, 1-based.
+	 *
+	 * @return ImageRegion The whole-page probe.
+	 */
+	private static function wholePage(int $page): ImageRegion {
+		return new ImageRegion(
+			page: $page,
+			box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
+			entityType: 'IMAGE',
+			confidence: 0.0,
+			source: 'page-images'
+		);
+	}//end wholePage()
+
+	/**
+	 * Encode a raster as PNG.
+	 *
+	 * @param GdImage $image The raster.
+	 *
+	 * @return string The PNG bytes.
+	 */
+	private function png(GdImage $image): string {
+		ob_start();
+		imagepng($image);
+
+		return (string)ob_get_clean();
+	}//end png()
 
 	/**
 	 * Load the PDF.
@@ -183,7 +207,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$doc = false;
 		if ($bytes !== '') {
 			try {
-				$doc = @PDFDoc::from_string(buffer: $bytes);
+				$doc = @PdfPageTreeGuard::load(bytes: $bytes);
 			} catch (Throwable) {
 				$doc = false;
 			}
@@ -326,18 +350,35 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		$components = $this->components(doc: $doc, image: $image, fileName: $fileName, region: $regions[0]);
 		$raster = $this->raster(image: $image, size: [$width, $height, $components], fileName: $fileName, region: $regions[0]);
 
-		ob_start();
-		imagepng($raster);
-		$burned = imagecreatefromstring($this->burner->burn(bytes: (string)ob_get_clean(), mimeType: 'image/png', regions: $regions, fileName: $fileName));
+		$png    = $this->png(image: $raster);
+		$burned = imagecreatefromstring($this->burner->burn(bytes: $png, mimeType: 'image/png', regions: $regions, fileName: $fileName));
 		if (($burned instanceof GdImage) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the burned image could not be read back.', region: $regions[0]);
 		}
 
+		$fields = $this->replacementFields(image: $image);
+		$stream = (string)gzcompress($this->samples(image: $burned, components: $components));
+		$fields['Length'] = strlen($stream);
+		$replacement = new PDFObject($image->get_oid(), $fields);
+		$replacement->set_stream($stream, true);
+
+		return $replacement;
+	}//end burnedImage()
+
+	/**
+	 * The dictionary of a burned image's replacement: 8-bit Flate samples in the
+	 * original colour space, keeping the original's decode, mask and rendering keys.
+	 *
+	 * @param PDFObject $image The original image XObject.
+	 *
+	 * @return array<string, mixed> The fields, without the stream length.
+	 */
+	private function replacementFields(PDFObject $image): array {
 		$fields = [
 			'Type' => '/XObject',
 			'Subtype' => '/Image',
-			'Width' => $width,
-			'Height' => $height,
+			'Width' => (int)(string)$image['Width'],
+			'Height' => (int)(string)$image['Height'],
 			'ColorSpace' => $image['ColorSpace'],
 			'BitsPerComponent' => 8,
 			'Filter' => '/FlateDecode',
@@ -348,13 +389,8 @@ class PdfImageBurner implements PdfPageImagesInterface {
 			}
 		}
 
-		$stream = (string)gzcompress($this->samples(image: $burned, components: $components));
-		$fields['Length'] = strlen($stream);
-		$replacement = new PDFObject($image->get_oid(), $fields);
-		$replacement->set_stream($stream, true);
-
-		return $replacement;
-	}//end burnedImage()
+		return $fields;
+	}//end replacementFields()
 
 	/**
 	 * The colour components of an image, refusing what cannot be written back.
@@ -428,22 +464,19 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	private function raster(PDFObject $image, array $size, string $fileName, ImageRegion $region): GdImage {
 		[$width, $height, $components] = $size;
 		$filters = $this->filters(image: $image);
-		if ($filters === ['DCTDecode']) {
-			return self::jpegRaster(bytes: (string)$image->get_stream(true), width: $width, height: $height, fileName: $fileName, region: $region);
-		}
-
-		// A JPEG wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
-		if ($filters === ['ASCII85Decode', 'DCTDecode'] || $filters === ['A85', 'DCT']) {
-			$jpeg = self::ascii85(data: (string)$image->get_stream(true));
-			if ($jpeg === null) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region);
-			}
-
+		// A JPEG, bare or wrapped in ASCII85 (reportlab's default output): undo the text encoding, then read the JPEG.
+		$jpeg = match (true) {
+			$filters === ['DCTDecode'] => (string)$image->get_stream(true),
+			in_array($filters, [['ASCII85Decode', 'DCTDecode'], ['A85', 'DCT']], true) => (self::ascii85(data: (string)$image->get_stream(true))
+				?? throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image\'s ASCII85 encoding does not decode.', region: $region)),
+			default => null,
+		};
+		if ($jpeg !== null) {
 			return self::jpegRaster(bytes: $jpeg, width: $width, height: $height, fileName: $fileName, region: $region);
 		}
 
 		$samples = false;
-		if ($filters === [] || $filters === ['FlateDecode']) {
+		if (in_array($filters, [[], ['FlateDecode']], true) === true) {
 			$samples = $image->get_stream(false);
 		}
 
@@ -554,15 +587,9 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public static function ascii85(string $data): ?string {
-		$data = (string)preg_replace('/\s+/', '', $data);
-		if (str_starts_with($data, '<~') === true) {
-			$data = substr($data, 2);
-		}
-
-		$end = strpos($data, '~>');
-		if ($end !== false) {
-			$data = substr($data, 0, $end);
-		}
+		// Whitespace out, then the optional `<~` at the start and everything from the first `~>` on.
+		$data = (string)preg_replace(['/\s+/', '/^<~/'], '', $data);
+		$data = explode('~>', $data, 2)[0];
 
 		$out   = '';
 		$group = [];

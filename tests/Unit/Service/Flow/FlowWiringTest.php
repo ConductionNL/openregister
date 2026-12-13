@@ -46,9 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
@@ -66,8 +64,6 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 use OCA\OpenRegister\Service\Task\OverdueOpenTasks;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface;
-use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -90,7 +86,6 @@ use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
-use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
@@ -146,7 +141,6 @@ use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Service\Task\ObjectTaskReader;
-use OCA\OpenRegister\Service\FlowLinkService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
@@ -268,7 +262,6 @@ final class FlowWiringTest extends TestCase {
 				TaskInboxService::class,
 				PortalPartyResolver::class,
 				TaskService::class,
-				FlowLinkService::class,
 			],
 			array_keys($this->factories)
 		);
@@ -469,14 +462,12 @@ final class FlowWiringTest extends TestCase {
 		self::assertSame(
 			[
 				FieldRulesSourceInterface::class           => StateFieldRuleResolver::class,
-				ObjectCalendarLinkInterface::class         => CalendarEventService::class,
 				CurrentFlowRunInterface::class             => FlowRunContext::class,
 				ScheduleFlowStoreInterface::class          => ScheduleFlowStore::class,
 				ScheduleRefusalReportInterface::class      => ScheduleRefusals::class,
 				SequenceServiceInterface::class            => SequenceService::class,
 				NodeRightsMapInterface::class              => FlowNodeRightsGuard::class,
 				ProcessingReadsInterface::class            => ReadHistoryService::class,
-				UserCalendarEventsInterface::class         => CalendarEventService::class,
 				TaskGaugeInterface::class                  => TaskMetricsProvider::class,
 				LifecycleFinalStatesInterface::class       => LifecycleFinalStateResolver::class,
 				ReadHistoryInterface::class                => ReadHistoryService::class,
@@ -517,7 +508,6 @@ final class FlowWiringTest extends TestCase {
 				TaskCalendarDocumentInterface::class       => TaskCalendarDocument::class,
 				PartySearchInterface::class                => PartySearchService::class,
 				FlowConsentSweepInterface::class           => FlowConsentParking::class,
-				LinkedFlowOperationsInterface::class       => FlowLinkServiceInterface::class,
 				LifecycleTransitionInterface::class        => TransitionEngine::class,
 				\OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
 				\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
@@ -543,16 +533,6 @@ final class FlowWiringTest extends TestCase {
 		);
 		self::assertSame(FlowWiring::BINDINGS, FlowRegistrar::BINDINGS);
 	}//end testTheScheduleFlowStoreAndTheProcessingReadsAreBound()
-
-	/**
-	 * The relations API's flow-link port resolves to the flow link service, which implements it.
-	 *
-	 * @return void
-	 */
-	public function testTheLinkedFlowOperationsPortIsAnsweredByTheFlowLinkService(): void {
-		self::assertSame(FlowLinkServiceInterface::class, ($this->aliases[LinkedFlowOperationsInterface::class] ?? null));
-		self::assertTrue(is_subclass_of(FlowLinkServiceInterface::class, LinkedFlowOperationsInterface::class));
-	}//end testTheLinkedFlowOperationsPortIsAnsweredByTheFlowLinkService()
 
 	/**
 	 * The Core save-boundary port is answered by the shared automatic-transition pass, so ObjectService opens and closes the one request-scoped boundary.

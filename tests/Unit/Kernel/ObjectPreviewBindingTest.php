@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider;
+use OCA\OpenRegister\Collaboration\ObjectResourceProvider;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
+use OCA\OpenRegister\Reference\ObjectReferenceProvider;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
@@ -58,5 +60,20 @@ final class ObjectPreviewBindingTest extends TestCase {
 		$this->assertSame('formatter', $parameter->getName());
 		$this->assertSame(ObjectPreviewInterface::class, (string) $parameter->getType());
 		$this->assertTrue(is_subclass_of(ObjectPreviewFormatterInterface::class, (string) $parameter->getType()));
+	}
+
+	public function testTheObjectResourceProviderTypesThePort(): void {
+		$parameter = (new \ReflectionMethod(ObjectResourceProvider::class, '__construct'))->getParameters()[2];
+
+		$this->assertSame('formatter', $parameter->getName());
+		$this->assertSame(ObjectPreviewInterface::class, (string) $parameter->getType());
+	}
+
+	public function testTheObjectReferenceProviderLooksUpThePort(): void {
+		$formatter = new \ReflectionMethod(ObjectReferenceProvider::class, 'formatter');
+
+		$this->assertSame(ObjectPreviewInterface::class, (string) $formatter->getReturnType());
+		$this->assertStringContainsString('ObjectPreviewInterface::class', (string) file_get_contents((string) $formatter->getFileName()));
+		$this->assertStringNotContainsString('ObjectPreviewFormatterInterface', (string) file_get_contents((string) $formatter->getFileName()));
 	}
 }//end class

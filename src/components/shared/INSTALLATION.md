@@ -18,13 +18,6 @@ cp -r openregister/src/components/shared openconnector/src/components/
 cp -r openregister/src/components/shared opencatalogi/src/components/
 ```
 
-### To SoftwareCatalog
-
-```bash
-# From the workspace root (apps-extra/)
-cp -r openregister/src/components/shared softwarecatalog/src/components/
-```
-
 ## After Copying
 
 1. **Import in your Settings page:**
@@ -248,9 +241,6 @@ cp -r openregister/src/components/shared openconnector/src/components/
 
 # Update OpenCatalogi
 cp -r openregister/src/components/shared opencatalogi/src/components/
-
-# Update SoftwareCatalog
-cp -r openregister/src/components/shared softwarecatalog/src/components/
 ```
 
 **Tip:** Consider creating a shell script to automate this:
@@ -259,7 +249,7 @@ cp -r openregister/src/components/shared softwarecatalog/src/components/
 #!/bin/bash
 # sync-shared-components.sh
 
-APPS=("openconnector" "opencatalogi" "softwarecatalog")
+APPS=("openconnector" "opencatalogi")
 
 for app in "${APPS[@]}"; do
   echo "Syncing to $app..."

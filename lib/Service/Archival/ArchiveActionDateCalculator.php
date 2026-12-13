@@ -42,9 +42,9 @@ namespace OCA\OpenRegister\Service\Archival;
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -132,11 +132,11 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface     $objectMapper Object mapper, for following a relation to another record
-	 * @param LoggerInterface $logger       Logger
+	 * @param ObjectReaderInterface $objectReader Reads another record, for following a relation to it
+	 * @param LoggerInterface       $logger       Logger
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectReader,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -406,7 +406,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 */
 	private function findRelated(string $reference): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find($reference);
+			return $this->objectReader->findOne(identifier: $reference);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'[RetentionService] Cannot resolve the related object for a brondatum: ' . $reference,

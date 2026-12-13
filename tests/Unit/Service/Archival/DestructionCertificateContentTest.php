@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
@@ -100,7 +102,7 @@ class DestructionCertificateContentTest extends TestCase {
 			->getMock();
 
 		$this->destructionService = new DestructionService(
-			new DestructionInfrastructure($objectMapper, $appConfig, $this->jobList),
+			new DestructionInfrastructure($this->createMock(ObjectReaderInterface::class), $this->createMock(ObjectWriterInterface::class), $appConfig, $this->jobList),
 			$userSession,
 			$this->createMock(LoggerInterface::class)
 		);

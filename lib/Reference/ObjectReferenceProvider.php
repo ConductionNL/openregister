@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Reference;
 
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\Collaboration\Reference\ADiscoverableReferenceProvider;
 use OCP\Collaboration\Reference\IPublicReferenceProvider;
 use OCP\Collaboration\Reference\IReference;
@@ -42,7 +42,7 @@ use Psr\Container\ContainerInterface;
  * Supports hash-routed UI URLs, API object URLs, and direct object routes.
  *
  * URL parsing and rich-preview formatting are delegated to
- * {@see ObjectPreviewFormatterInterface} (shared with the schema-scoped
+ * {@see ObjectPreviewInterface} (shared with the schema-scoped
  * `AbstractSchemaReferenceProvider`); this class only owns the parts that
  * are specific to the generic, fleet-wide `openregister-ref-objects`
  * provider identity (id, title, order, icon, cache key).
@@ -56,9 +56,9 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	/**
 	 * The preview formatter once built.
 	 *
-	 * @var ObjectPreviewFormatterInterface|null
+	 * @var ObjectPreviewInterface|null
 	 */
-	private ?ObjectPreviewFormatterInterface $formatter = null;
+	private ?ObjectPreviewInterface $formatter = null;
 
 	/**
 	 * Constructor for ObjectReferenceProvider.
@@ -89,12 +89,12 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	/**
 	 * The preview formatter, built on first use.
 	 *
-	 * @return ObjectPreviewFormatterInterface The formatter.
+	 * @return ObjectPreviewInterface The formatter.
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
-	private function formatter(): ObjectPreviewFormatterInterface {
-		return $this->formatter ??= $this->container->get(ObjectPreviewFormatterInterface::class);
+	private function formatter(): ObjectPreviewInterface {
+		return $this->formatter ??= $this->container->get(ObjectPreviewInterface::class);
 	}//end formatter()
 
 	/**
@@ -223,7 +223,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * Delegates to the same {@see self::resolveReference()} logic: the
 	 * class is already constructed with a nullable `$userId` (`null` for an
-	 * anonymous request), so `ObjectPreviewFormatterInterface::buildReference()`'s
+	 * anonymous request), so `ObjectPreviewInterface::buildReference()`'s
 	 * call into `ObjectService::find()` already runs the same RBAC decision
 	 * an authenticated anonymous read would. `$sharingToken` identifies the
 	 * public share context, not an object-level permission — no additional

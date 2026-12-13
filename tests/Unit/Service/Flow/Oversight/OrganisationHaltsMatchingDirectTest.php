@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords
  * @uses   \OCA\OpenRegister\Service\Flow\Oversight\HaltRequest
  * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  */
 final class OrganisationHaltsMatchingDirectTest extends TestCase {
 

@@ -1,0 +1,18 @@
+{{- /*
+Refuses to render without passwords. The chart ships no default password, so an
+install never starts with a login that anyone can read in this repository.
+*/ -}}
+{{- $nc := .Values.nextcloud -}}
+{{- $known := list "changeme" "admin" "nextcloud" "password" -}}
+{{- if not $nc.nextcloud.existingSecret.enabled -}}
+{{- $admin := required "Set an admin password: --set nextcloud.nextcloud.password=<password>, or enable nextcloud.nextcloud.existingSecret." $nc.nextcloud.password -}}
+{{- if has $admin $known -}}
+{{- fail "nextcloud.nextcloud.password is a well-known default; choose your own." -}}
+{{- end -}}
+{{- end -}}
+{{- if and $nc.postgresql.enabled (not $nc.externalDatabase.existingSecret.enabled) -}}
+{{- $db := required "Set a database password: --set nextcloud.postgresql.global.postgresql.auth.password=<password>, or enable nextcloud.externalDatabase.existingSecret." $nc.postgresql.global.postgresql.auth.password -}}
+{{- if has $db $known -}}
+{{- fail "nextcloud.postgresql.global.postgresql.auth.password is a well-known default; choose your own." -}}
+{{- end -}}
+{{- end -}}

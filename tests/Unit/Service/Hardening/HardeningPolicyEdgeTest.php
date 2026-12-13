@@ -122,11 +122,11 @@ final class HardeningPolicyEdgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonObjectFloorMapDeclaresNothing(): void {
-		$this->config->method('getValueString')->willReturnOnConsecutiveCalls('   ', '"text"', '{"login.lockoutSeconds": 7200, "3": 1}');
+		$this->config->method('getValueString')->willReturnOnConsecutiveCalls('   ', '"text"', '{"session.lifetimeSeconds": 7200, "3": 1}');
 		$policy = new HardeningPolicy(appConfig: $this->config);
 
 		$this->assertSame([], $policy->declaredFloors());
 		$this->assertSame([], $policy->declaredFloors());
-		$this->assertSame(['login.lockoutSeconds' => 7200], $policy->declaredFloors());
+		$this->assertSame(['session.lifetimeSeconds' => 7200], $policy->declaredFloors());
 	}//end testANonObjectFloorMapDeclaresNothing()
 }//end class

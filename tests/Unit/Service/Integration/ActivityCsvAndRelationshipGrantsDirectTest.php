@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\ActivityFeedCriteria;
 use OCA\OpenRegister\Service\Integration\ActivityFeedExport;
 use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
@@ -57,7 +57,7 @@ class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
             $export,
             (new ReflectionClass(ActivityFeedCriteria::class))->newInstanceWithoutConstructor(),
             $objects,
-            $this->createMock(TimelineVisibilityServiceInterface::class)
+            $this->createMock(ObjectTimelineInterface::class)
         );
     }
 

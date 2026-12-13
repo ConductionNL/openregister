@@ -139,9 +139,9 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return bool True if at least one property has non-empty authorization
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::hasAny()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::hasAny()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function hasPropertyAuthorization(): bool;
@@ -153,9 +153,9 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return array|null The authorization rules or null if none defined
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::forProperty()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::forProperty()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertyAuthorization(string $propertyName): ?array;
@@ -165,9 +165,9 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @return array<string, array> Map of property names to their authorization rules
 	 *
-	 * @deprecated The entity (Kernel) should not construct a Core helper. Ask
-	 *             {@see \OCA\OpenRegister\Db\Schema\PropertyAuthorization::all()} with the
-	 *             schema's getProperties() instead; every Core caller in openregister
+	 * @deprecated Ask
+	 *             {@see \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::all()} with the
+	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
 	public function getPropertiesWithAuthorization(): array;
@@ -240,6 +240,17 @@ interface SchemaInterface extends JsonSerializable {
 	public function hasEncryptedProperties(): bool;
 
 	/**
+	 * The names of the properties declared personal data (`x-openregister-personal: true`).
+	 *
+	 * An export asked to leave personal data out drops these columns and keys.
+	 *
+	 * @return array<int, string> The personal property names, in schema order.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function getPersonalProperties(): array;
+
+	/**
 	 * Get the names of all properties declared encrypted (`x-openregister-encrypted: true`).
 	 *
 	 * @return array<int, string> List of encrypted property names
@@ -310,6 +321,15 @@ interface SchemaInterface extends JsonSerializable {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass;
+
+	/**
+	 * The schema object as an associative array, rendered once per distinct schema content.
+	 *
+	 * @param IURLGenerator $urlGenerator The URL generator for URLs in the schema
+	 *
+	 * @return array<string, mixed> The schema document.
+	 */
+	public function getSchemaArray(IURLGenerator $urlGenerator): array;
 
 	/**
 	 * Set the slug, ensuring it is always lowercase

@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use Exception;
 use OCA\OpenRegister\Service\Archival\RetentionScanStores;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -140,21 +142,23 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		);
 
 		$objectMapper = $this->createMock(MagicMapperInterface::class);
-		$objectMapper->method('tableExistsForRegisterSchema')->willReturnCallback(
+		$objectMapper->method('existsTableForRegisterSchema')->willReturnCallback(
 			static fn (Register $register, Schema $schema): bool => $schema->getId() !== 3
 		);
 		$objectMapper->method('getTableNameForRegisterSchema')->willReturnCallback(
 			static fn (Register $register, Schema $schema): string => 'magic_' . min($schema->getId(), 4)
 		);
-		$objectMapper->method('find')->willReturnCallback(
-			function ($id, $register, $schema, ...$flags): ObjectEntity {
-				$this->assertSame([false, false, false], $flags);
+		// The row is hydrated without RBAC or multitenancy (findUnscoped), in its own table.
+		$objectReader = $this->createMock(ObjectReaderInterface::class);
+		$objectReader->method('findUnscoped')->willReturnCallback(
+			function ($id, ?RegisterSchema $table): ObjectEntity {
+				$this->assertNotNull($table);
 				if ((int)$id % 7 === 0) {
 					throw new Exception('unreadable');
 				}
 
 				$object = new ObjectEntity();
-				$object->setUuid('m' . $schema->getId() . '-' . $id);
+				$object->setUuid('m' . $table->schema->getId() . '-' . $id);
 				return $object;
 			}
 		);
@@ -169,7 +173,7 @@ class RetentionRowScannerGoldenTest extends TestCase {
 			);
 		}
 
-		return new RetentionRowScanner(stores: new RetentionScanStores(db: $db, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper)), logger: $logger);
+		return new RetentionRowScanner(stores: new RetentionScanStores(db: $db, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), objects: $objectReader), logger: $logger);
 	}//end scanner()
 
 	/**
@@ -262,6 +266,38 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		}
 
 		$this->assertSame(array_values($expected), $this->preloaded[0]);
+	}
+
+	/**
+	 * A register whose schema list cannot be read is left out of the preload; the
+	 * other registers' schemas are still read in the one bulk query.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testARegisterWhoseSchemaListThrowsIsLeftOutOfThePreload(): void {
+		// Throws on the preload's read, answers on the walk's.
+		$unstable = new class () extends Register {
+			private int $reads = 0;
+
+			public function getSchemas(): array {
+				$this->reads++;
+				if ($this->reads === 1) {
+					throw new \RuntimeException('schema list unreadable');
+				}
+
+				return [6];
+			}
+		};
+		$unstable->setId(7);
+		$listed = new Register();
+		$listed->setId(8);
+		$listed->setSchemas([1, 4]);
+
+		$this->scanner([$unstable, $listed])->scan(static fn (ObjectEntity $object): bool => true, 10);
+
+		$this->assertSame([[1, 4]], $this->preloaded);
 	}
 
 	/**

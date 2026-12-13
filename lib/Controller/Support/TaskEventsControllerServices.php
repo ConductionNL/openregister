@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 
 /**
@@ -38,7 +38,7 @@ final class TaskEventsControllerServices {
 	 *
 	 * @param TaskManagerInterface          $tasks         Resolves a task by uuid.
 	 * @param TaskAuthorizationService      $authorization Read-visibility decisions.
-	 * @param CalendarLinkServiceInterface  $links         The link-table layer, uuid-anchored.
+	 * @param ObjectCalendarEventLinksInterface $links     The link-table layer, uuid-anchored.
 	 * @param ObjectCalendarEventsInterface $events        The VEVENT layer, for the legacy
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
@@ -46,7 +46,7 @@ final class TaskEventsControllerServices {
 	public function __construct(
 		public readonly TaskManagerInterface $tasks,
 		public readonly TaskAuthorizationService $authorization,
-		public readonly CalendarLinkServiceInterface $links,
+		public readonly ObjectCalendarEventLinksInterface $links,
 		public readonly ObjectCalendarEventsInterface $events,
 	) {
 	}//end __construct()

@@ -27,7 +27,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**

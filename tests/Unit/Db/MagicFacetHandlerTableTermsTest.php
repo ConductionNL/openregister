@@ -61,7 +61,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
  * @uses \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
  * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
  * @uses \OCA\OpenRegister\Db\CatalogueScope

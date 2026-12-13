@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -45,14 +45,14 @@ class ActivityFeedReader {
 	 * @param ActivityFeedExport                 $export        Writes rows as CSV.
 	 * @param ActivityFeedCriteria               $criteria      Reads the query into merge options.
 	 * @param ObjectOperationsInterface          $objectService Reads the object with the caller's rights.
-	 * @param TimelineVisibilityServiceInterface $visibility    Decides which rows this caller may see.
+	 * @param ObjectTimelineInterface            $visibility    Decides which rows this caller may see.
 	 */
 	public function __construct(
 		private readonly ActivityFeedService $feed,
 		private readonly ActivityFeedExport $export,
 		private readonly ActivityFeedCriteria $criteria,
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ObjectTimelineInterface $visibility,
 	) {
 	}//end __construct()
 

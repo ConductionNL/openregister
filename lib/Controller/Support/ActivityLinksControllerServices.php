@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\ActivityFilterServiceInterface;
 use Psr\Log\LoggerInterface;
 
@@ -38,7 +38,7 @@ final class ActivityLinksControllerServices {
 	 *
 	 * @param ActivityFilterServiceInterface $filterService Backing service.
 	 * @param ObjectOperationsInterface $objectService OR object resolver.
-	 * @param TimelineVisibilityServiceInterface $visibility Internal/public filter for the feed.
+	 * @param ObjectTimelineInterface            $visibility Internal/public filter for the feed.
 	 * @param LoggerInterface|null $logger Logs the detail of a failed request (optional for older wiring).
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
@@ -46,7 +46,7 @@ final class ActivityLinksControllerServices {
 	public function __construct(
 		public readonly ActivityFilterServiceInterface $filterService,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly TimelineVisibilityServiceInterface $visibility,
+		public readonly ObjectTimelineInterface $visibility,
 		public readonly ?LoggerInterface $logger = null,
 	) {
 	}//end __construct()

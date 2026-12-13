@@ -107,7 +107,7 @@ class ImportPreviewRunnerGoldenTest extends TestCase {
 			}
 		};
 
-		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), $mapper, $service, $logger);
+		$job = new ImportPreviewRunner($this->createMock(ITimeFactory::class), new \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices($mapper, $service, $logger));
 		try {
 			(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 		} catch (Throwable $e) {

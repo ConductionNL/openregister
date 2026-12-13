@@ -154,26 +154,28 @@ php occ app:enable openregister
 
 ### Try it with Docker
 
-The repository builds an evaluation image: the official Nextcloud image with openregister and OpenRegister installed and enabled. It is meant for trying the app out and for test environments. For production, install the app from the Nextcloud App Store.
+The repository builds a demo image: the official Nextcloud image with openregister and OpenRegister installed and enabled. The image, the compose stack and the Helm chart below are for demos and local development only. Production installs use the official Nextcloud images or the hosting party's Nextcloud chart, with OpenRegister installed from the Nextcloud App Store as an app.
 
 ```bash
+export NEXTCLOUD_ADMIN_PASSWORD=<admin password> POSTGRES_PASSWORD=<db password>
 docker compose -f docker/docker-compose.yml up -d --build
 ```
 
-Open http://localhost:8080/apps/openregister/ and sign in as `admin` with password `admin`. The first start takes a minute or two. Set `NEXTCLOUD_ADMIN_PASSWORD` and `APP_PORT` to change the password and the port; `docker/docker-compose.yml` lists every setting. `docker compose -f docker/docker-compose.yml down -v` removes the stack and its data.
+Open http://localhost:8080/apps/openregister/ and sign in as `admin` with the password you chose. The stack has no default passwords and will not start without both. The first start takes a minute or two. Set `APP_PORT` to change the port; `docker/docker-compose.yml` lists every setting. `docker compose -f docker/docker-compose.yml down -v` removes the stack and its data.
 
 Released versions are published as `ghcr.io/conductionnl/openregister`, so leaving out `--build` uses the published image.
 
 ### Run it on Kubernetes
 
-`charts/openregister` wraps the official [Nextcloud Helm chart](https://github.com/nextcloud/helm) and runs the same image with PostgreSQL:
+`charts/openregister` wraps the official [Nextcloud Helm chart](https://github.com/nextcloud/helm) and runs the same image with PostgreSQL, for demos only. It ships no passwords and refuses to install until you set both, and it deploys a fixed image digest rather than a moving tag:
 
 ```bash
 helm dependency build charts/openregister
-helm install openregister charts/openregister --set nextcloud.nextcloud.host=openregister.example.org
+helm install openregister charts/openregister \
+  --set nextcloud.nextcloud.host=openregister.example.org \
+  --set nextcloud.nextcloud.password=<admin password> \
+  --set nextcloud.postgresql.global.postgresql.auth.password=<db password>
 ```
-
-Change the passwords in `charts/openregister/values.yaml` before you install it anywhere that matters.
 
 ## Development
 

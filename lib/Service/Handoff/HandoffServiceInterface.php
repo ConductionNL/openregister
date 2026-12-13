@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 
 /**
  * Execute, list and drain declared semantic-object handoffs.
@@ -35,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
  * one handoff is the Kernel port it extends, widened here by the queue-drain
  * arguments.
  */
-interface HandoffServiceInterface extends ObjectHandoffInterface {
+interface HandoffServiceInterface extends ObjectHandoffInterface, ParkedHandoffDrainInterface {
 
 	/**
 	 * Report, per declared handoff on the object's schema, whether it can run.
@@ -93,17 +94,6 @@ interface HandoffServiceInterface extends ObjectHandoffInterface {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
 	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
-
-	/**
-	 * Drain parked queue entries whose kind now resolves to a provider.
-	 *
-	 * @param string|null $kindUri Drain only entries parked for this kind (null = all parked kinds).
-	 *
-	 * @return array{drained: int, failed: int, skipped: int} Drain summary.
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 */
-	public function drainParked(?string $kindUri = null): array;
 
 	/**
 	 * All `x-openregister-handoff` entries declared on a schema.

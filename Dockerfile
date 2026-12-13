@@ -5,8 +5,9 @@
 #
 #   docker build -t ghcr.io/conductionnl/openregister .
 #
-# The supported production install is still the Nextcloud App Store. This image
-# is for trying the app out, for demos and for test environments.
+# For demos and local development only, not for production. Production installs
+# use the official Nextcloud images or the hosting party's Nextcloud chart, with
+# OpenRegister installed from the Nextcloud App Store as an app.
 #
 # Rendered from ConductionNL/.github templates/app-deploy. Change the template,
 # not this copy, and render it again.

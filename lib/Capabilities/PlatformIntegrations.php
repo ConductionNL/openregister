@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\UnifiedSearchProviders;
+
 /**
  * The platform integration catalogue.
  *
@@ -46,7 +48,7 @@ final class PlatformIntegrations {
 		'collaboration-resources' => null,
 		'comments-entity' => null,
 		'reference-provider' => \OCA\OpenRegister\Reference\ObjectReferenceProvider::class,
-		'search-provider' => \OCA\OpenRegister\Search\ObjectsProvider::class,
+		'search-provider' => UnifiedSearchProviders::OBJECTS,
 		'share-provider' => null,
 		'team-resource-provider' => null,
 		'user-migrator' => null,

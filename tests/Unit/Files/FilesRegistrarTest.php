@@ -33,13 +33,13 @@ use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
-use OCA\OpenRegister\Files\FilesBindings;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
@@ -58,10 +58,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
+use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
@@ -74,6 +76,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Files\Service\NoteService
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
+ * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  */
 class FilesRegistrarTest extends TestCase
 {
@@ -88,9 +91,17 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(58, $expected);
-        $this->assertSame(FilesBindings::BINDINGS, FilesRegistrar::BINDINGS);
+        $this->assertCount(49, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
+        // The image burners count to Files, so Files binds the Kernel page-images port (X94).
+        $this->assertSame(PdfImageBurner::class, FilesRegistrar::BINDINGS[PdfPageImagesInterface::class]);
+
+        // FileService's own contracts follow, from the Files map next to the service.
+        foreach (FilesServiceBindings::BINDINGS as $contract => $service) {
+            $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
+            $expected[] = ['alias' => $contract, 'target' => $service];
+        }
+
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 
@@ -186,7 +197,7 @@ class FilesRegistrarTest extends TestCase
             'OCP\\Comments\\ICommentsManager',
             'OCP\\IUserSession',
             'OCP\\IUserManager',
-            TimelineVisibilityServiceInterface::class,
+            ObjectTimelineInterface::class,
             NoteVersionService::class,
             'OCP\\EventDispatcher\\IEventDispatcher',
             EntryClosureCheckInterface::class,

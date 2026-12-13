@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use DateTime;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
@@ -46,7 +46,7 @@ final class ArchiveActionDateCalculatorTailTest extends TestCase {
 	public function testTermijnWithoutAProcessTermCountsFromTheSourceDate(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		$calculator = new ArchiveActionDateCalculator($this->createMock(MagicMapperInterface::class), $logger);
+		$calculator = new ArchiveActionDateCalculator($this->createMock(ObjectReaderInterface::class), $logger);
 		$schema = new Schema();
 		$schema->setArchive(['afleidingswijze' => 'termijn', 'closureField' => 'c']);
 		$object = new ObjectEntity();

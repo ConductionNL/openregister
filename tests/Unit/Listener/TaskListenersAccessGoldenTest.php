@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -32,12 +31,12 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
 use OCA\OpenRegister\Listener\AssigneeFollowListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\PortalTaskReminderListener;
 use OCA\OpenRegister\Service\Audit\ContentReportService;
-use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
@@ -65,8 +64,8 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 		$permissions->expects(self::once())->method('hasPermission')
 			->with(...PermissionAskArgs::with(self::isInstanceOf(Schema::class), 'read', 'jan', 'owner-1', true, $object))
 			->willReturn(true);
-		$watchers = $this->createMock(WatcherServiceInterface::class);
-		$watchers->expects(self::once())->method('followAssigned')->with(new AddressedObject(object: $object, register: '3', schema: '12'), 'jan');
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
+		$watchers->expects(self::once())->method('followAssignee')->with($object, 'jan');
 
 		$this->assigneeListener($permissions, $watchers)->handle(new ObjectCreatedEvent($object));
 	}//end testAReadableAssigneeIsFollowed()
@@ -79,8 +78,8 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 	public function testAnUnreadableAssigneeIsNotFollowed(): void {
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
 		$permissions->method('hasPermission')->willReturn(false);
-		$watchers = $this->createMock(WatcherServiceInterface::class);
-		$watchers->expects(self::never())->method('followAssigned');
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
+		$watchers->expects(self::never())->method('followAssignee');
 
 		$this->assigneeListener($permissions, $watchers)->handle(new ObjectCreatedEvent($this->caseObject(assignee: 'jan')));
 	}//end testAnUnreadableAssigneeIsNotFollowed()
@@ -93,8 +92,8 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 	public function testUnknownOrUnchangedAssigneesAreNeverAsked(): void {
 		$permissions = $this->createMock(PermissionHandlerInterface::class);
 		$permissions->expects(self::never())->method('hasPermission');
-		$watchers = $this->createMock(WatcherServiceInterface::class);
-		$watchers->expects(self::never())->method('followAssigned');
+		$watchers = $this->createMock(ObjectFollowsInterface::class);
+		$watchers->expects(self::never())->method('followAssignee');
 		$listener = $this->assigneeListener($permissions, $watchers);
 
 		$listener->handle(new ObjectCreatedEvent($this->caseObject(assignee: 'stranger')));
@@ -181,11 +180,11 @@ final class TaskListenersAccessGoldenTest extends TestCase {
 	 * The assignee listener over a schema with an assignee role.
 	 *
 	 * @param PermissionHandlerInterface $permissions The read check.
-	 * @param WatcherServiceInterface    $watchers    The follow primitive.
+	 * @param ObjectFollowsInterface    $watchers    The follow primitive.
 	 *
 	 * @return AssigneeFollowListener
 	 */
-	private function assigneeListener(PermissionHandlerInterface $permissions, WatcherServiceInterface $watchers): AssigneeFollowListener {
+	private function assigneeListener(PermissionHandlerInterface $permissions, ObjectFollowsInterface $watchers): AssigneeFollowListener {
 		$schema = new Schema();
 		$schema->setProperties(['assignee' => ['type' => 'string', 'x-openregister-role' => 'assignee']]);
 		$schemas = $this->createMock(SchemaMapperInterface::class);

@@ -25,8 +25,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
-use OCA\OpenRegister\Db\FlowLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -48,16 +47,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionList;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\LinkedFlowOperationsInterface;
-use OCA\OpenRegister\Service\FlowLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Listener\DependentValueListener;
 use OCA\OpenRegister\Service\Dmn\DecisionTableBulkGuard;
-use OCA\OpenRegister\Service\FlowLinkPlatform;
-use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Service\Task\ObjectTaskReader;
 use OCA\OpenRegister\Service\ContactMatchingService;
-use OCA\OpenRegister\Kernel\Contracts\Core\UserCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
@@ -80,8 +74,6 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 use OCA\OpenRegister\Service\Task\OverdueOpenTasks;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 use OCA\OpenRegister\Service\Form\FormDependentsCheck;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface;
-use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BuiltInToolProvidersInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\FlowBuiltInToolProviders;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -128,19 +120,17 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCP\App\IAppManager;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -171,14 +161,12 @@ final class FlowWiring {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
-		ObjectCalendarLinkInterface::class => CalendarEventService::class,
 		CurrentFlowRunInterface::class => FlowRunContext::class,
 		ScheduleFlowStoreInterface::class => ScheduleFlowStore::class,
 		ScheduleRefusalReportInterface::class => ScheduleRefusals::class,
 		SequenceServiceInterface::class => SequenceService::class,
 		NodeRightsMapInterface::class => FlowNodeRightsGuard::class,
 		ProcessingReadsInterface::class => ReadHistoryService::class,
-		UserCalendarEventsInterface::class => CalendarEventService::class,
 		TaskGaugeInterface::class => TaskMetricsProvider::class,
 		LifecycleFinalStatesInterface::class => LifecycleFinalStateResolver::class,
 		ReadHistoryInterface::class       => ReadHistoryService::class,
@@ -219,7 +207,6 @@ final class FlowWiring {
 		TaskCalendarDocumentInterface::class => TaskCalendarDocument::class,
 		PartySearchInterface::class => PartySearchService::class,
 		FlowConsentSweepInterface::class => FlowConsentParking::class,
-		LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		LifecycleTransitionInterface::class => TransitionEngine::class,
 		LifecycleOffEdgeMoveInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove::class,
 		\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class => \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class,
@@ -264,7 +251,6 @@ final class FlowWiring {
 
 		self::registerLifecycleState(context: $context);
 		self::registerTaskServices(context: $context);
-		$context->registerService(FlowLinkService::class, self::buildFlowLinkService(...));
 
 		// The flow tasks the searcher would see in their inbox (flow-task-search-provider).
 		$context->registerSearchProvider(FlowTasksProvider::class);
@@ -450,7 +436,7 @@ final class FlowWiring {
 			PortalPartyResolver::class,
 			function (ContainerInterface $container) {
 				return new PortalPartyResolver(
-					objects: $container->get(MagicMapperInterface::class)
+					objects: $container->get(ObjectReaderInterface::class)
 				);
 			}
 		);
@@ -486,11 +472,40 @@ final class FlowWiring {
 			return new TaskInboxService(
 				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
 				logger: $container->get('Psr\Log\LoggerInterface'),
-				objects: $container->get(MagicMapperInterface::class),
+				subjects: self::buildTaskInboxSubjects(container: $container),
+				flags: self::buildTaskInboxRowFlags(container: $container)
+			);
+	}//end buildTaskInboxService()
+
+	/**
+	 * Build where the inbox reads a row's subject context and delivery state from.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TaskInboxSubjectSources
+	 */
+	private static function buildTaskInboxSubjects(ContainerInterface $container): TaskInboxSubjectSources {
+			return new TaskInboxSubjectSources(
+				objects: $container->get(ObjectReaderInterface::class),
 				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
 				// Reads a located task's subject from its own table instead
 				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class),
+				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)
+			);
+	}//end buildTaskInboxSubjects()
+
+	/**
+	 * Build what answers the derived flags of an inbox row.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TaskInboxRowFlags
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 *       (the blocker mapper answers the derived `blocked` flag of each row)
+	 */
+	private static function buildTaskInboxRowFlags(ContainerInterface $container): TaskInboxRowFlags {
+			return new TaskInboxRowFlags(
 				// Answers which blockers are still open, for the derived
 				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
 				// Without it every row read blocked: false.
@@ -502,29 +517,7 @@ final class FlowWiring {
 				// absentUntil), tasks-delegation-and-substitution task 3.4.
 				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
 			);
-	}//end buildTaskInboxService()
-
-	/**
-	 * Build the FlowLinkService with its platform bundle.
-	 *
-	 * @param ContainerInterface $container The container.
-	 *
-	 * @return FlowLinkService
-	 *
-	 * @spec openspec/specs/integration-flow/spec.md
-	 */
-	private static function buildFlowLinkService(ContainerInterface $container): FlowLinkService {
-		return new FlowLinkService(
-			platform: new FlowLinkPlatform(
-				flowLinkMapper: $container->get(FlowLinkMapperInterface::class),
-				db: $container->get(IDBConnection::class),
-				appManager: $container->get(IAppManager::class)
-			),
-			userSession: $container->get(IUserSession::class),
-			groupManager: $container->get(IGroupManager::class),
-			logger: $container->get(LoggerInterface::class)
-		);
-	}//end buildFlowLinkService()
+	}//end buildTaskInboxRowFlags()
 
 	/**
 	 * Build the TaskService service.

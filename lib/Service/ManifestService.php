@@ -36,12 +36,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ExpressionEvaluationFailureInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
-use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -113,7 +113,7 @@ class ManifestService implements ManifestServiceInterface {
 	 * Constructor.
 	 *
 	 * @param ManifestSources $sources OR object retrieval service and schema lookup by slug.
-	 * @param CalculationEvaluatorInterface $evaluator Expression evaluator.
+	 * @param ExpressionEvaluatorInterface $evaluator Expression evaluator, through the Kernel port.
 	 * @param IUserSession $userSession Nextcloud user session.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
@@ -121,7 +121,7 @@ class ManifestService implements ManifestServiceInterface {
 	 */
 	public function __construct(
 		ManifestSources $sources,
-		private readonly CalculationEvaluatorInterface $evaluator,
+		private readonly ExpressionEvaluatorInterface $evaluator,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -424,7 +424,7 @@ class ManifestService implements ManifestServiceInterface {
 	private function evaluateCalculation(CalculationRun $run, string $name): array {
 		try {
 			return ['ok' => true, 'value' => $this->evaluator->evaluate($run->data, ($run->calcs[$name]['expression'] ?? null))];
-		} catch (EvaluationException $e) {
+		} catch (ExpressionEvaluationFailureInterface $e) {
 			$this->logger->warning(
 				message: sprintf('[ManifestService] Calculation "%s" failed for user "%s": %s', $name, $run->userId, $e->getMessage()),
 				context: ['file' => __FILE__, 'line' => __LINE__]

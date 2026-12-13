@@ -125,6 +125,57 @@ class ExampleSetProfilesTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 */
+	public function testWhatAProfileCouldNotWriteIsReportedAsDropped(): void {
+		$profiles = new class() extends ExampleSetProfiles {
+
+			public function __construct() {
+			}
+
+			public function fillMissing(string $uid, array $profile): array {
+				return [];
+			}
+
+			public function apply(string $uid, array $profile): array {
+				return ['profile of '.$uid.': no account table'];
+			}
+		};
+
+		$people = new ExampleSetPeople(accounts: $this->accounts, record: $this->record, profiles: $profiles);
+		$plan   = [
+			'set'       => 'demo',
+			'fragments' => [],
+			'cast'      => [
+				'groups' => [],
+				'people' => ['sanne' => ['uid' => 'sanne.bakker', 'displayName' => 'Sanne Bakker', 'function' => 'Vergunningverlener']],
+			],
+		];
+		$record = $this->record->read(set: 'demo');
+
+		$report = $people->install(install: new ExampleSetAccountsInstall(plan: $plan, terms: new ExampleSetAccountTerms(set: (string) $plan['set'], adopt: [], password: 'pw')), record: $record);
+
+		$this->assertContains('profile of sanne.bakker: no account table', $report['dropped']);
+	}//end testWhatAProfileCouldNotWriteIsReportedAsDropped()
+
+	public function testAGroupNextcloudDoesNotCreateIsReportedAndNotRecorded(): void {
+		$this->accounts->unseenGroups = ['vergunningen'];
+		$people = new ExampleSetPeople(accounts: $this->accounts, record: $this->record);
+		$plan   = [
+			'set'       => 'demo',
+			'fragments' => [],
+			'cast'      => [
+				'groups' => ['vergunningen' => ['displayName' => 'Vergunningen']],
+				'people' => [],
+			],
+		];
+		$record = $this->record->read(set: 'demo');
+
+		$report = $people->install(install: new ExampleSetAccountsInstall(plan: $plan, terms: new ExampleSetAccountTerms(set: (string) $plan['set'], adopt: [], password: 'pw')), record: $record);
+
+		$this->assertContains('group vergunningen: Nextcloud did not create it', $report['dropped']);
+		$this->assertSame('kept', $report['groups']['vergunningen']);
+		$this->assertNotContains('vergunningen', ($this->record->read(set: 'demo')['groups'] ?? []));
+	}//end testAGroupNextcloudDoesNotCreateIsReportedAndNotRecorded()
+
 	public function testFillingInWritesOnlyEmptyProperties(): void {
 		$values  = ['headline' => '', 'role' => 'Woo-coördinator'];
 		$account = $this->createMock(\OCP\Accounts\IAccount::class);

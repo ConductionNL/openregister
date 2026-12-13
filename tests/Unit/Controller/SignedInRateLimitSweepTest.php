@@ -61,8 +61,6 @@ class SignedInRateLimitSweepTest extends TestCase {
 		'RemoteObjectGrantController::object' => 'remote server with a grant',
 		'SurveyAnswerController::show' => 'public survey link',
 		'SurveyAnswerController::submit' => 'public survey link',
-		'UserController::login' => 'signing in',
-		'UserController::logout' => 'signing out',
 		'WebPushController::hexIcon' => 'push service worker',
 		'WebPushController::hexBadge' => 'push service worker',
 		'WellKnownController::securityTxt' => 'well-known file',

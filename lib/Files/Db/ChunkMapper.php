@@ -501,6 +501,56 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 */
 	private function searchByKeywordRanked(KeywordChunkSearch $search): array {
+		[$sql, $params] = $this->rankedStatement(search: $search);
+		// A missing GIN index alone does not fail the expression form, it only slows it.
+		$rows = $this->fetchedRows(
+			execute: fn () => $this->db->executeQuery($sql, $params),
+			label: 'Keyword search'
+		);
+		if ($rows === null) {
+			return [];
+		}
+
+		return array_map(
+			static fn (array $row): array => self::keywordHit(row: $row, score: (float)$row['score']),
+			$rows
+		);
+	}//end searchByKeywordRanked()
+
+	/**
+	 * The SQL and parameters of the ranked keyword search: match, rank, source filter and row cap.
+	 *
+	 * @param KeywordChunkSearch $search Query text, result cap and filters.
+	 *
+	 * @return array{0: string, 1: array<string, string>} The statement and its parameters.
+	 */
+	private function rankedStatement(KeywordChunkSearch $search): array {
+		[$match, $rank, $params] = $this->rankedMatch(search: $search);
+		$where = [$match];
+
+		if ($search->sourceType() !== null) {
+			$where[] = 'source_type = :sourceType';
+			$params['sourceType'] = $search->sourceType();
+		}
+
+		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, position_reference, '
+			. $rank . ' AS score '
+			. 'FROM *PREFIX*openregister_chunks '
+			. 'WHERE ' . implode(' AND ', $where) . ' '
+			. 'ORDER BY score DESC '
+			. 'LIMIT ' . $search->rowCap();
+
+		return [$sql, $params];
+	}//end rankedStatement()
+
+	/**
+	 * The match condition and rank expression of the ranked search, with their parameters.
+	 *
+	 * @param KeywordChunkSearch $search Query text and term groups.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>} The match, the rank and the parameters.
+	 */
+	private function rankedMatch(KeywordChunkSearch $search): array {
 		[$simpleQuery, $params] = self::tsQuery(search: $search, configuration: 'simple');
 		$tsVector = "to_tsvector('simple', text_content)";
 		$match    = $tsVector . ' @@ ' . $simpleQuery;
@@ -517,43 +567,35 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			$rank        = 'GREATEST(' . $rank . ', ts_rank(' . $dutchVector . ', ' . $dutchQuery . '))';
 		}
 
-		$where = [$match];
+		return [$match, $rank, $params];
+	}//end rankedMatch()
 
-		if ($search->sourceType() !== null) {
-			$where[] = 'source_type = :sourceType';
-			$params['sourceType'] = $search->sourceType();
-		}
-
-		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, position_reference, '
-			. $rank . ' AS score '
-			. 'FROM *PREFIX*openregister_chunks '
-			. 'WHERE ' . implode(' AND ', $where) . ' '
-			. 'ORDER BY score DESC '
-			. 'LIMIT ' . $search->rowCap();
-
+	/**
+	 * Run a keyword query and fetch its rows; null with a logged warning when it fails, so search degrades.
+	 *
+	 * @param callable $execute Runs the query and returns its result.
+	 * @param string   $label   What the query is, for the warning.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when the query failed.
+	 */
+	private function fetchedRows(callable $execute, string $label): ?array {
 		try {
-			$result = $this->db->executeQuery($sql, $params);
-			$rows = $result->fetchAll();
+			$result = $execute();
+			$rows   = $result->fetchAll();
 			$result->closeCursor();
+			return $rows;
 		} catch (\Exception $e) {
-			// Query failure (a missing GIN index alone does not fail the
-			// expression form, it only slows it) — degrade, don't throw.
 			$this->logger->warning(
-				message: '[ChunkMapper] Keyword search query failed; returning empty result',
+				message: '[ChunkMapper] ' . $label . ' query failed; returning empty result',
 				context: [
 					'file' => __FILE__,
 					'line' => __LINE__,
 					'error' => $e->getMessage(),
 				]
 			);
-			return [];
+			return null;
 		}
-
-		return array_map(
-			static fn (array $row): array => self::keywordHit(row: $row, score: (float)$row['score']),
-			$rows
-		);
-	}//end searchByKeywordRanked()
+	}//end fetchedRows()
 
 	/**
 	 * The tsquery a keyword search matches, with its parameters.
@@ -698,19 +740,8 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			);
 		}
 
-		try {
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ChunkMapper] Unranked keyword search query failed; returning empty result',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
+		$rows = $this->fetchedRows(execute: fn () => $qb->executeQuery(), label: 'Unranked keyword search');
+		if ($rows === null) {
 			return [];
 		}
 

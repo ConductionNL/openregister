@@ -460,14 +460,86 @@ describe('SchemaDetails opened by a deep link', () => {
 		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
 	})
 
-	it('shows a failed load where the statistics would be, and loads none', async () => {
+	it('shows a failed load where the statistics would be, and keeps no early answer', async () => {
 		schemaStore.schemaItem = false
 		schemaStore.getSchema.mockRejectedValue(new Error('Not found'))
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 3 })
 
 		const vm = await mountOnRoute('99')
 
 		expect(vm.statsError).toBe('Not found')
+		// The stats read went out beside the schema read; with no schema on show its answer is dropped.
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(1)
+		expect(vm.schemaStats).toBe(null)
+	})
+
+	it('sends the stats and charts beside the schema read for a numeric id, and reads them once', async () => {
+		schemaStore.schemaItem = null
+		dashboardStore.chartData = {}
+		let schemaRead
+		schemaStore.getSchema.mockImplementation((id) => new Promise((resolve) => {
+			schemaRead = () => {
+				schemaStore.schemaItem = { ...SCHEMA, id: Number(id) }
+				resolve(schemaStore.schemaItem)
+			}
+		}))
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 2 })
+
+		const vm = { ...SchemaDetails.data(), $route: { params: { id: '12' } } }
+		for (const [name, fn] of Object.entries(SchemaDetails.methods)) {
+			vm[name] = fn.bind(vm)
+		}
+		const mounting = SchemaDetails.mounted.call(vm)
+
+		// Before the schema has answered, both reads are out.
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledWith({ schemaId: 12 })
+
+		schemaRead()
+		await mounting
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
+		expect(vm.schemaStats).toEqual({ registers: 2 })
+		expect(vm.statsLoading).toBe(false)
+	})
+
+	it('waits for a slug or uuid to resolve before the stats and charts', async () => {
+		schemaStore.schemaItem = null
+		dashboardStore.chartData = {}
+		let schemaRead
+		schemaStore.getSchema.mockImplementation(() => new Promise((resolve) => {
+			schemaRead = () => {
+				schemaStore.schemaItem = { ...SCHEMA, slug: 'person' }
+				resolve(schemaStore.schemaItem)
+			}
+		}))
+
+		const vm = { ...SchemaDetails.data(), $route: { params: { id: 'person' } } }
+		for (const [name, fn] of Object.entries(SchemaDetails.methods)) {
+			vm[name] = fn.bind(vm)
+		}
+		const mounting = SchemaDetails.mounted.call(vm)
+
 		expect(schemaStore.getSchemaStats).not.toHaveBeenCalled()
+		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+
+		schemaRead()
+		await mounting
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledWith()
+	})
+
+	it('reads the charts again for the schema on show when the route named another one', async () => {
+		schemaStore.schemaItem = { id: 7, title: 'Other' }
+		dashboardStore.chartData = {}
+		schemaStore.getSchema.mockRejectedValue(new Error('404'))
+
+		await mountOnRoute('12')
+
+		expect(dashboardStore.fetchAllChartData.mock.calls).toEqual([[{ schemaId: 12 }], []])
+		expect(schemaStore.getSchemaStats.mock.calls).toEqual([[12], [7]])
 	})
 })
 

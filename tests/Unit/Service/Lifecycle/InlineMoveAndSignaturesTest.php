@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\TextSignature;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 class InlineMoveAndSignaturesTest extends TestCase {
 
 	private function queue(bool $deferralEnabled): AutoTransitionQueue {
-		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral = $this->createMock(ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn($deferralEnabled);
 
 		return new AutoTransitionQueue($deferral, $this->createMock(LoggerInterface::class));

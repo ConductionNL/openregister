@@ -97,6 +97,7 @@ updates:
     directories:
       - "/"
       - "/docker/dolphin"
+      - "/exapps/flow-code-runner"
     schedule:
       interval: "weekly"
     cooldown:

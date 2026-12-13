@@ -69,7 +69,10 @@ final class ChatStreamTurn {
 	/**
 	 * The resolved conversation.
 	 *
+	 * Declared as ?Entity, not the DNF type the docblock names: PHPMD's parser
+	 * (pdepend) cannot read a DNF type and aborts the whole `composer phpmd` run.
+	 *
 	 * @var (Entity&ConversationInterface)|null
 	 */
-	public (Entity&ConversationInterface)|null $conversation = null;
+	public ?Entity $conversation = null;
 }//end class

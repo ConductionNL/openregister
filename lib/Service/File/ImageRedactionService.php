@@ -483,6 +483,27 @@ class ImageRedactionService {
 	}//end pagesOf()
 
 	/**
+	 * The classes every page's detector looked for so far: the first page's, then their intersection.
+	 * A page whose detector reports no classes leaves them as they were.
+	 *
+	 * @param array<string>|null $known   The classes so far, or null before the first page.
+	 * @param array<string>|null $offered The classes this page's detector reports, or null.
+	 *
+	 * @return array<string>|null
+	 */
+	private function sharedClasses(?array $known, ?array $offered): ?array {
+		if ($offered === null) {
+			return $known;
+		}
+
+		if ($known === null) {
+			return $offered;
+		}
+
+		return array_values(array_intersect($known, $offered));
+	}//end sharedClasses()
+
+	/**
 	 * Run one detector over the file's images.
 	 *
 	 * A PDF's page image is handed with its page number, and every region it
@@ -502,11 +523,7 @@ class ImageRedactionService {
 			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => [], 'classes' => null];
 		}
 
-		$images = ($pages['images'] ?? []);
-		if (isset($pages['standalone']) === true) {
-			$images = [0 => $pages['standalone']];
-		}
-
+		$images = $this->detectableImages(pages: $pages);
 		if ($images === []) {
 			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => [], 'classes' => null];
 		}
@@ -522,29 +539,11 @@ class ImageRedactionService {
 					$onPage = $page;
 				}
 
-				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
-				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
-				if (isset($answer['detector']['classes']) === false) {
-					$classesKnown = false;
-				} else if ($classes === null) {
-					$classes = $answer['detector']['classes'];
-				} else {
-					$classes = array_values(array_intersect($classes, $answer['detector']['classes']));
-				}
-				foreach ($answer['regions'] as $region) {
-					$found = ImageRegion::fromDetector(region: $region, source: $source);
-					if ($onPage !== null) {
-						$found = new ImageRegion(
-							page: $onPage,
-							box: $found->box,
-							entityType: $found->entityType,
-							confidence: $found->confidence,
-							source: $found->source
-						);
-					}
-
-					$regions[] = $found;
-				}
+				$answer       = $detector->detect(imageBytes: $bytes, page: $onPage);
+				$offered      = ($answer['detector']['classes'] ?? null);
+				$classesKnown = ($classesKnown === true && $offered !== null);
+				$classes      = $this->sharedClasses(known: $classes, offered: $offered);
+				array_push($regions, ...$this->answerRegions(answer: $answer, onPage: $onPage));
 			}
 		} catch (Throwable $e) {
 			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
@@ -556,6 +555,50 @@ class ImageRedactionService {
 
 		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions, 'classes' => $classes];
 	}//end runDetector()
+
+	/**
+	 * The images a detector reads: the standalone image, else the pages' images.
+	 *
+	 * @param array<string, mixed> $pages The rendered pages.
+	 *
+	 * @return array<int, string> Image bytes by page.
+	 */
+	private function detectableImages(array $pages): array {
+		if (isset($pages['standalone']) === true) {
+			return [0 => $pages['standalone']];
+		}
+
+		return ($pages['images'] ?? []);
+	}//end detectableImages()
+
+	/**
+	 * The regions of one detector answer, placed on its page when it has one.
+	 *
+	 * @param array<string, mixed> $answer The detector's answer.
+	 * @param int|null             $onPage The page, null for a standalone image.
+	 *
+	 * @return list<ImageRegion> The regions.
+	 */
+	private function answerRegions(array $answer, ?int $onPage): array {
+		$source = $answer['detector']['name'].' '.$answer['detector']['version'];
+		$found  = [];
+		foreach ($answer['regions'] as $region) {
+			$one = ImageRegion::fromDetector(region: $region, source: $source);
+			if ($onPage !== null) {
+				$one = new ImageRegion(
+					page: $onPage,
+					box: $one->box,
+					entityType: $one->entityType,
+					confidence: $one->confidence,
+					source: $one->source
+				);
+			}
+
+			$found[] = $one;
+		}
+
+		return $found;
+	}//end answerRegions()
 
 	/**
 	 * Store a detector's region as an EntityRelation, once per file.
