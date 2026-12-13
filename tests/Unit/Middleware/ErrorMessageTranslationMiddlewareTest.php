@@ -2785,4 +2785,45 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 403 AuditSinkController answers a non-admin reads Dutch through the middleware (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnAuditSinkRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'The audit sink status requires the admin group'], 403));
+		$this->assertSame('De status van de auditbestemming vraagt de beheerdersgroep', $out->getData()['error']);
+	}//end testAnAuditSinkRefusalIsTranslated()
+
+	/**
+	 * The audit sink, instance set, disclosure contact, registry subscription, survivorship,
+	 * breaker and selectielijst refusals (4xx) are keys in every backend locale, translated
+	 * everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The audit sink status requires the admin group',
+			'Only administrators may serialise or load an instance set',
+			'No responsible disclosure contact is administered on this instance.',
+			'No object is subscribed to this registry/identity.',
+			'An "attribute" is required.',
+			'No breaker with that key.',
+			'Not a selectielijst URL this server resolves',
+			'The selectielijst row could not be read',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheAdminBreakerAndSelectielijstRefusalsAreInEveryCatalogue()
 }//end class
