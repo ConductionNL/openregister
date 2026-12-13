@@ -93,11 +93,7 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/files/{fileId}/anonymisation/disclosures',
-					{ fileId: this.fileId },
-				)
-				const response = await axios.get(url)
+				const response = await axios.get(this.disclosuresUrl())
 				this.disclosures = response.data?.disclosures ?? []
 			} catch {
 				this.failed = true
@@ -105,6 +101,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The URL of the file's disclosures.
+		 *
+		 * @return {string} The URL
+		 * @spec exclude API passthrough of GET /api/files/{fileId}/anonymisation/disclosures, whose contract is tested in FileDisclosuresControllerTest
+		 */
+		disclosuresUrl() {
+			return generateUrl(
+				'/apps/openregister/api/files/{fileId}/anonymisation/disclosures',
+				{ fileId: this.fileId },
+			)
 		},
 
 		/**
