@@ -17135,5 +17135,8 @@ MERGE PLEASE opencatalogi#3724
 - 2026-12-13T22:39:17Z b-filinq (cloud builder filinq acct5, routine trig_017e9W6HXhVjmJSUnZtribpM) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T22:40:58Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of still firing; no WORKER=, no leases held by this routine (live-decidiq-meeting-create-ispublic is pool worker cx-5's), nothing unpushed, no new work started)
 - 2026-12-13T22:40:08Z perf-2 (cloud perf lane K=2, routine trig_01WWCC6uCgnT76hSZBUtGFNe) HALTED (PERF-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held (perf-K2 expired 11 Dec, other session), no work started) [skip ci]
+- 2026-12-13T22:41:37Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-13T22:42:03Z helper-dossiq-2 (cloud helper other apps 2 clyde, routine trig_01C2X96H8wsYnieG1XXD4eTk) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing) [skip ci]
+- 2026-12-13T22:42:13Z cov-newman-2 MERGE PLEASE planninq#1612 (new planninq-api-flows, tests only; locally verified 43 req/71 asserts 0 failed x3, mutation 5 red) [skip ci]
 - 2026-12-13T22:42:24Z or-unit-U03 complexity (pool cx-7): PR 15736 files PropertyTitles.php RemoteGrantObjectReader.php FacetBucketSum.php ccn>5 lines 120 -> 0, php share 4.986% -> 4.961% [skip ci]
 - 2026-12-13T22:42Z or-unit-U14 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER=), no unpushed work, no leases held [skip ci]
