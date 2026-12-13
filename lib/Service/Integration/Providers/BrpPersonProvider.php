@@ -63,10 +63,7 @@ use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
-use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
-use OCP\App\IAppManager;
 use OCP\IConfig;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -190,24 +187,21 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * Constructor.
 	 *
-	 * @param ExternalIntegrationRouterInterface $router External-call router.
-	 * @param IAppManager $appManager NC app manager (isEnabled check).
-	 * @param IL10N $l10n Localisation.
-	 * @param LoggerInterface $logger Logger for degraded paths (never receives a BSN).
-	 * @param IConfig|null $config System config; its `secret` keys the family references.
+	 * @param ConnectorRouting     $routing      The external-call router, app manager and localisation.
+	 * @param LoggerInterface      $logger       Logger for degraded paths (never receives a BSN).
+	 * @param IConfig|null         $config       System config; its `secret` keys the family references.
 	 * @param BrpMockRegister|null $mockRegister The seeded mock BRP register, read for a family
 	 *                                           lookup when the source is flagged `mock`.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private ExternalIntegrationRouterInterface $router,
-		private IAppManager $appManager,
-		private IL10N $l10n,
+		ConnectorRouting $routing,
 		private LoggerInterface $logger,
 		private ?IConfig $config = null,
 		private ?BrpMockRegister $mockRegister = null,
 	) {
+		$this->useRouting(routing: $routing);
 	}//end __construct()
 
 	/**
@@ -404,11 +398,9 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}//end try
 
 		$results = $this->familyResults(
-			residentBsn: $bsn,
-			residentAddress: self::addressObjectOf(person: $resident),
+			resident: new BrpResidentScope(bsn: $bsn, address: self::addressObjectOf(person: $resident), sameAddressOnly: $sameAddressOnly),
 			relatives: $this->extractPersonen(response: ($relativesCall['body'] ?? [])),
-			relationOf: $relationOf,
-			sameAddressOnly: $sameAddressOnly
+			relationOf: $relationOf
 		);
 
 		return $this->familyAnswer(results: $results, residentCall: $residentCall, relativesCall: $relativesCall);
@@ -663,26 +655,25 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	/**
 	 * The minimised answer rows for the relatives the second call returned.
 	 *
-	 * @param string                         $residentBsn     The resident's BSN (keys the references).
-	 * @param string                         $residentAddress The resident's address object id, or ''.
-	 * @param array<int,array<string,mixed>> $relatives       The relatives as the BRP answered.
-	 * @param array<string,string>           $relationOf      BSN => relation, of the relatives asked.
-	 * @param bool                           $sameAddressOnly Drop relatives on another address.
+	 * @param BrpResidentScope               $resident   The resident's BSN (keys the references), address
+	 *                                                    object id, and whether only relatives there count.
+	 * @param array<int,array<string,mixed>> $relatives  The relatives as the BRP answered.
+	 * @param array<string,string>           $relationOf BSN => relation, of the relatives asked.
 	 *
 	 * @return array<int,array{reference: string, name: string, relation: string, birthYear: int|null, sameAddress: bool}>
 	 */
-	private function familyResults(string $residentBsn, string $residentAddress, array $relatives, array $relationOf, bool $sameAddressOnly): array {
+	private function familyResults(BrpResidentScope $resident, array $relatives, array $relationOf): array {
 		$secret = $this->instanceSecret();
 		$results = [];
 		foreach (self::livingRelatives(relatives: $relatives, relationOf: $relationOf) as $relative) {
 			$relativeBsn = self::bsnOf(person: $relative);
-			$sameAddress = self::livesAt(person: $relative, address: $residentAddress);
-			if ($sameAddressOnly === true && $sameAddress === false) {
+			$sameAddress = self::livesAt(person: $relative, address: $resident->address);
+			if ($resident->sameAddressOnly === true && $sameAddress === false) {
 				continue;
 			}
 
 			$results[] = [
-				'reference' => $this->familyReference(residentBsn: $residentBsn, relativeBsn: $relativeBsn, secret: $secret),
+				'reference' => $this->familyReference(residentBsn: $resident->bsn, relativeBsn: $relativeBsn, secret: $secret),
 				'name' => self::displayName(person: $relative),
 				'relation' => $relationOf[$relativeBsn],
 				'birthYear' => self::birthYearOf(person: $relative),

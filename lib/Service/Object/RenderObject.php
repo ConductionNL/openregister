@@ -1699,8 +1699,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$entity->setObject(
 			$this->hydrateFileValues(
 				objectData: $objectData,
-				fileProperties: $fileProperties,
-				ownFileIds: $this->ownFileIds(entity: $entity)
+				files: new OwnFolderFiles(fileProperties: $fileProperties, ownFileIds: $this->ownFileIds(entity: $entity))
 			)
 		);
 	}//end hydrateFilesOf()
@@ -1752,37 +1751,25 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Object data with its file properties hydrated; `@` properties and `id` stay as they are.
 	 *
-	 * @param array|null                          $objectData     The object data.
-	 * @param array<string, array<string, mixed>> $fileProperties The file properties of the schema.
-	 * @param array<int, int>                     $ownFileIds     The ids of the files in the object's folder.
+	 * Only the files in the object's own folder are hydrated; any other stored file id renders as no file.
+	 *
+	 * @param array|null     $objectData The object data.
+	 * @param OwnFolderFiles $files      The file properties of the schema and the files in the object's folder.
 	 *
 	 * @return array|null The object data.
 	 */
-	private function hydrateFileValues(?array $objectData, array $fileProperties, array $ownFileIds): ?array {
+	private function hydrateFileValues(?array $objectData, OwnFolderFiles $files): ?array {
 		foreach ($objectData ?? [] as $propertyName => $propertyValue) {
-			if (self::isFileKey(key: $propertyName, fileProperties: $fileProperties) === true) {
+			if ($files->isFileKey(key: $propertyName) === true) {
 				$objectData[$propertyName] = $this->hydrateFileProperty(
-					propertyValue: $propertyValue,
-					propertyConfig: $fileProperties[$propertyName],
-					ownFileIds: $ownFileIds
+					propertyValue: $files->ownedPart(key: $propertyName, value: $propertyValue),
+					propertyConfig: $files->config(key: $propertyName)
 				);
 			}
 		}
 
 		return $objectData;
 	}//end hydrateFileValues()
-
-	/**
-	 * Whether an object data key names a file property, and is not metadata.
-	 *
-	 * @param string                              $key            The key.
-	 * @param array<string, array<string, mixed>> $fileProperties The file properties of the schema.
-	 *
-	 * @return bool
-	 */
-	private static function isFileKey(string $key, array $fileProperties): bool {
-		return str_starts_with($key, '@') === false && $key !== 'id' && isset($fileProperties[$key]) === true;
-	}//end isFileKey()
 
 	/**
 	 * Checks if a property configuration indicates a file property.
@@ -1810,9 +1797,10 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * If the property config has `format: base64`, returns the file content as a base64
 	 * data URI string. Otherwise, returns the file metadata object with URLs.
 	 *
-	 * @param mixed           $propertyValue  The property value (file ID or array of file IDs).
-	 * @param array           $propertyConfig The property configuration from schema.
-	 * @param array<int, int> $ownFileIds     The ids of the files in the object's folder.
+	 * The value holds only the object's own files already (OwnFolderFiles::ownedPart()).
+	 *
+	 * @param mixed $propertyValue  The property value (file ID or array of file IDs).
+	 * @param array $propertyConfig The property configuration from schema.
 	 *
 	 * @psalm-param   mixed $propertyValue
 	 * @psalm-param   array<string, mixed> $propertyConfig
@@ -1829,38 +1817,21 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private function hydrateFileProperty($propertyValue, array $propertyConfig, array $ownFileIds) {
+	private function hydrateFileProperty($propertyValue, array $propertyConfig) {
 		if (($propertyConfig['type'] ?? '') === 'array') {
 			return $this->hydrateFileArray(
 				propertyValue: $propertyValue,
-				base64: $this->embedsBase64(fileConfig: ($propertyConfig['items'] ?? [])),
-				ownFileIds: $ownFileIds
+				base64: $this->embedsBase64(fileConfig: ($propertyConfig['items'] ?? []))
 			);
 		}
 
 		if (is_numeric($propertyValue) === false) {
-			// Not a file ID.
+			// Not a file ID (or a file outside the object's folder, already null).
 			return $propertyValue;
-		}
-
-		if (self::isOwnFileId(fileId: $propertyValue, ownFileIds: $ownFileIds) === false) {
-			return null;
 		}
 
 		return $this->hydrateFileId(fileId: $propertyValue, base64: $this->embedsBase64(fileConfig: $propertyConfig));
 	}//end hydrateFileProperty()
-
-	/**
-	 * Whether a value is the id of a file in the object's own folder.
-	 *
-	 * @param mixed           $fileId     The value.
-	 * @param array<int, int> $ownFileIds The ids of the files in the object's folder.
-	 *
-	 * @return bool
-	 */
-	private static function isOwnFileId(mixed $fileId, array $ownFileIds): bool {
-		return is_numeric($fileId) === true && isset($ownFileIds[(int)$fileId]) === true;
-	}//end isOwnFileId()
 
 	/**
 	 * Whether a file property renders as base64 content.
@@ -1881,24 +1852,19 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * The files of an array property; a value that is not an array stays as it is.
 	 *
-	 * @param mixed           $propertyValue The file IDs.
-	 * @param bool            $base64        Whether to render base64 content.
-	 * @param array<int, int> $ownFileIds    The ids of the files in the object's folder.
+	 * @param mixed $propertyValue The file IDs, all in the object's own folder.
+	 * @param bool  $base64        Whether to render base64 content.
 	 *
 	 * @return mixed The readable files.
 	 */
-	private function hydrateFileArray($propertyValue, bool $base64, array $ownFileIds) {
+	private function hydrateFileArray($propertyValue, bool $base64) {
 		if (is_array($propertyValue) === false) {
 			return $propertyValue;
 		}
 
-		$owned = array_filter(
-			array_values($propertyValue),
-			static fn ($fileId): bool => self::isOwnFileId(fileId: $fileId, ownFileIds: $ownFileIds)
-		);
 		$hydrated = array_map(
 			fn ($fileId) => $this->hydrateFileId(fileId: $fileId, base64: $base64),
-			array_values($owned)
+			array_values($propertyValue)
 		);
 
 		return array_values(array_filter($hydrated, static fn ($file): bool => $file !== null));
@@ -4045,7 +4011,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			ask: (new PermissionAsk(schema: $schema, action: 'update'))
 				->askedBy(userId: null, objectOwner: $owner)
 				->about(object: $entity, register: null)
-		) && $this->updateReachesOrganisation(entity: $entity, schema: $schema, permissions: $permissions);
+		) && $this->updateReachesOrganisation(entity: $entity, schema: $schema);
 		$can['manage'] = $this->mayManage(entity: $entity, owner: $owner);
 		$entity->setCan(self::keepSourceDenials(can: $can, source: $entity->getCan()));
 	}//end setRightsMarker()
@@ -4062,15 +4028,14 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * left to the update rule. When the question cannot be asked the marker keeps
 	 * the update rule's answer; the save still decides.
 	 *
-	 * @param ObjectEntity $entity      The row being rendered.
-	 * @param Schema       $schema      Its schema.
-	 * @param object       $permissions The permission handler.
+	 * @param ObjectEntity $entity The row being rendered.
+	 * @param Schema       $schema Its schema.
 	 *
 	 * @return bool False when the save would refuse the update as crossing organisations.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function updateReachesOrganisation(ObjectEntity $entity, Schema $schema, object $permissions): bool {
+	private function updateReachesOrganisation(ObjectEntity $entity, Schema $schema): bool {
 		if (trim((string)$entity->getOrganisation()) === '') {
 			return true;
 		}
@@ -4080,6 +4045,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				return true;
 			}
 
+			$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
 			return $permissions instanceof PermissionCheckInterface
 				&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
 		} catch (\Throwable $e) {
@@ -4651,7 +4617,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$subExtend = array_merge(['all'], $run->keyExtends);
 		}
 
-		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object, subExtend: $subExtend);
+		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object);
 		if ($memoKey !== null && array_key_exists($memoKey, $this->memo()->extendedRenders) === true) {
 			return $this->applyLinkExposure(rendered: $this->memo()->extendedRenders[$memoKey], descriptor: $run->descriptor);
 		}
@@ -4685,23 +4651,35 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * further (`caseType.status`, `all`) walks the row's own path, so it is
 	 * rendered per row as before.
 	 *
-	 * @param ExtendDotRun $run       The extend pass, on one key.
-	 * @param ObjectEntity $object    The extended object.
-	 * @param array        $subExtend What the extended object would extend in turn.
+	 * @param ExtendDotRun $run    The extend pass, on one key.
+	 * @param ObjectEntity $object The extended object.
 	 *
 	 * @return string|null
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
 	 */
-	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
+	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object): ?string {
 		$key = self::visitKey(object: $object);
-		if ($this->memo()->extendedRenders === null || $subExtend !== [] || $key === null) {
+		if ($this->memo()->extendedRenders === null || self::extendsFurther(run: $run) === true || $key === null) {
 			return null;
 		}
 
 		$closesCycle = in_array($key, $run->visitedIds, true);
 		return $key.'|'.($run->depth + 1).'|'.(int) $closesCycle;
 	}//end pageExtendedRenderKey()
+
+	/**
+	 * Whether the extended object extends something in turn (`caseType.status`, `all`).
+	 *
+	 * @param ExtendDotRun $run The extend pass, on one key.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
+	 */
+	private static function extendsFurther(ExtendDotRun $run): bool {
+		return $run->keyExtends !== [] || $run->allFlag === true;
+	}//end extendsFurther()
 
 	/**
 	 * Extend a single reference, by UUID or by URL ending in it.
@@ -4999,9 +4977,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$this->preloadExtendTargets(
-			entity: $run->entity,
-			uuids: $this->collectUuidsForExtend(objectData: $run->objectData, extend: $run->extend),
-			extend: $run->extend
+			run: $run,
+			uuids: $this->collectUuidsForExtend(objectData: $run->objectData, extend: $run->extend)
 		);
 	}//end preloadOwnExtendTargets()
 
@@ -5037,23 +5014,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Load the objects an extend will resolve in one query and keep them in the render's object cache.
 	 *
-	 * @param ObjectEntity $entity The entity being extended; its register scopes the load.
-	 * @param array        $uuids  The identifiers to load.
-	 * @param array        $extend The extend list; the schemas its properties reference scope the load first.
+	 * @param SourceRefRun $run   The object-source pass: the entity being extended, whose register scopes the
+	 *                            load, and its extend list, whose referenced schemas scope the load first.
+	 * @param array        $uuids The identifiers to load.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private function preloadExtendTargets(ObjectEntity $entity, array $uuids, array $extend = []): void {
+	private function preloadExtendTargets(SourceRefRun $run, array $uuids): void {
 		if (empty($uuids) === true) {
 			return;
 		}
 
 		$preloadedObjects = $this->stores->mappers->objectCacheService->preloadObjects(
 			identifiers: $uuids,
-			registerId: $this->registerIdOf(entity: $entity),
-			schemaIds: $this->extendTargetSchemaIds(entities: [$entity], extend: $extend)
+			registerId: $this->registerIdOf(entity: $run->entity),
+			schemaIds: $this->extendTargetSchemaIds(entities: [$run->entity], extend: $run->extend)
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
@@ -5989,12 +5966,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadExtendedRelations(array $entities, array $extend): void {
-		$allUuidsToPreload = $this->extendUuidsOfPage(entities: $entities, extend: $extend);
-		$this->logCollectedUuids(uuids: $allUuidsToPreload);
-
-		if (empty($allUuidsToPreload) === false) {
-			$this->cachePreloadedObjects(entities: $entities, uuids: $allUuidsToPreload, extend: $extend);
-		}
+		$this->cachePreloadedObjects(entities: $entities, extend: $extend);
 
 		// Batch preload objects that REFERENCE our entities, so extending inverse
 		// properties like 'contactpersonen' does not query per row.
@@ -6043,17 +6015,22 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	}//end extendUuidsOfPage()
 
 	/**
-	 * Load the given objects in one query and keep them in the local cache by UUID and id.
+	 * Load the objects a page's extend list names in one query and keep them in the local cache by UUID and id.
 	 *
-	 * @param array $entities The page of entities, for the register they share.
-	 * @param array $uuids    The UUIDs to load.
+	 * @param array $entities The page of entities: the objects they name, and the register they share.
 	 * @param array $extend   The extend list; the schemas its properties reference scope the load first.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private function cachePreloadedObjects(array $entities, array $uuids, array $extend = []): void {
+	private function cachePreloadedObjects(array $entities, array $extend): void {
+		$uuids = $this->extendUuidsOfPage(entities: $entities, extend: $extend);
+		$this->logCollectedUuids(uuids: $uuids);
+		if (empty($uuids) === true) {
+			return;
+		}
+
 		$preloadedObjects = $this->stores->mappers->objectCacheService->preloadObjects(
 			identifiers: $uuids,
 			registerId: $this->sharedRegisterIdOf(entities: $entities),

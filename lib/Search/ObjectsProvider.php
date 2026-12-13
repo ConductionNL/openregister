@@ -569,7 +569,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function fileEntries(ListQuery $page, array $target): array {
 		$term = trim((string)($page->search ?? ''));
-		if ($this->fileHits === null || $term === '' || ($page->offset ?? 0) > 0) {
+		if ($this->searchesFiles(page: $page, term: $term) === false) {
 			return [];
 		}
 
@@ -584,6 +584,19 @@ class ObjectsProvider implements IFilteringProvider {
 
 		return $this->kinded(entries: $entries, kind: FileHitSearch::KIND_FILE);
 	}//end fileEntries()
+
+	/**
+	 * Whether the file arm answers this page: a file search exists, the term is not empty and
+	 * the page is the first one (file hits are only listed on it).
+	 *
+	 * @param ListQuery $page The requested page, for its offset.
+	 * @param string    $term The trimmed search term.
+	 *
+	 * @return bool True when the file arm is searched.
+	 */
+	private function searchesFiles(ListQuery $page, string $term): bool {
+		return $this->fileHits !== null && $term !== '' && ($page->offset ?? 0) <= 0;
+	}//end searchesFiles()
 
 	/**
 	 * The file arm's hits for the page's term, or none when the file arm fails.
@@ -811,15 +824,10 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function explicitSchemaTarget(ISearchQuery $query, SearchScopes $scopes): ?array {
 		$schema = $query->getFilter('schema')?->get();
-		$nonSearchableIds = $this->getNonSearchableIds();
 
 		// The opt-out list is numeric, so a slug is resolved before the comparison.
 		$schemaId = $this->schemaIdOf(reference: $schema);
-		if ($schemaId !== null && in_array($schemaId, $nonSearchableIds, true) === true) {
-			return null;
-		}
-
-		if ($this->identityKeepsSchema(identity: $query->getFilter('provider')?->get(), schemaId: $schemaId) === false) {
+		if ($this->explicitSchemaSearched(query: $query, schemaId: $schemaId) === false) {
 			return null;
 		}
 
@@ -830,6 +838,22 @@ class ObjectsProvider implements IFilteringProvider {
 			query: $query
 		);
 	}//end explicitSchemaTarget()
+
+	/**
+	 * Whether a schema a search names is searched: not opted out, and kept by the provider identity.
+	 *
+	 * @param ISearchQuery $query    The search query, for its provider filter.
+	 * @param int|null     $schemaId The named schema's id, null when it resolves to none.
+	 *
+	 * @return bool True when the schema is searched.
+	 */
+	private function explicitSchemaSearched(ISearchQuery $query, ?int $schemaId): bool {
+		if ($schemaId !== null && in_array($schemaId, $this->getNonSearchableIds(), true) === true) {
+			return false;
+		}
+
+		return $this->identityKeepsSchema(identity: $query->getFilter('provider')?->get(), schemaId: $schemaId);
+	}//end explicitSchemaSearched()
 
 	/**
 	 * The target of a search over every searchable schema, chunked; null when none is left.
@@ -921,19 +945,30 @@ class ObjectsProvider implements IFilteringProvider {
 			$registerFilter = (int)$register;
 		}
 
-		$schemaIds = $arm['schemaIds'];
-		if ($register !== '' && $registerFilter === null && $this->fileHits !== null) {
-			$schemaIds = array_values(array_intersect($schemaIds, $this->schemaIdsInRegister(registerSlug: $register)));
-		}
-
 		return [
 			'chunks' => $arm['chunks'],
 			'schema' => $arm['schema'],
-			'schemaIds' => $schemaIds,
+			'schemaIds' => $this->fileSchemaIds(schemaIds: $arm['schemaIds'], register: $register),
 			'register' => $registerFilter,
 			'filesOnly' => $arm['filesOnly'],
 		];
 	}//end target()
+
+	/**
+	 * The schema ids the file arm searches: narrowed to a register named by slug, unchanged otherwise.
+	 *
+	 * @param list<int> $schemaIds The schemas searched.
+	 * @param string    $register  The trimmed register filter, empty when none; digits name an id.
+	 *
+	 * @return list<int> The schema ids.
+	 */
+	private function fileSchemaIds(array $schemaIds, string $register): array {
+		if ($register === '' || ctype_digit($register) === true || $this->fileHits === null) {
+			return $schemaIds;
+		}
+
+		return array_values(array_intersect($schemaIds, $this->schemaIdsInRegister(registerSlug: $register)));
+	}//end fileSchemaIds()
 
 	/**
 	 * The searchable schema ids in the register a slug names.
@@ -967,18 +1002,25 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private function narrowedSearchableIds(SearchScopes $scopes): array {
 		$searchableIds = $this->getSearchableIds();
-		if (empty($searchableIds) === true || $scopes->narrows() === false) {
-			return $searchableIds;
-		}
-
-		// `files` alone says which hits to keep, not where to look.
-		if ($scopes->apps === [] && $scopes->registers === [] && $scopes->schemas === []) {
+		if (empty($searchableIds) === true || $this->scopesNameTargets(scopes: $scopes) === false) {
 			return $searchableIds;
 		}
 
 		$scoped = $scopes->narrowSchemas(schemas: $this->describeSearchableSchemas());
 		return array_values(array_intersect($searchableIds, $scoped));
 	}//end narrowedSearchableIds()
+
+	/**
+	 * Whether the scopes name apps, registers or schemas to look in. `files` alone says which
+	 * hits to keep, not where to look, and no scope at all narrows nothing.
+	 *
+	 * @param SearchScopes $scopes The scopes the caller declared.
+	 *
+	 * @return bool True when the scopes narrow where to look.
+	 */
+	private function scopesNameTargets(SearchScopes $scopes): bool {
+		return $scopes->apps !== [] || $scopes->registers !== [] || $scopes->schemas !== [];
+	}//end scopesNameTargets()
 
 	/**
 	 * The schema ids narrowed to the pairs of one provider identity.

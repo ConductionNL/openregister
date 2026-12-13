@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -160,12 +161,25 @@ final class SecondFactorReadGate {
 		}
 
 		if (isset($this->satisfied[$userId]) === false) {
-			$this->satisfied[$userId] = $this->providerEnabled(userId: $userId) === true
-				&& $this->session->get(self::APP_PASSWORD_KEY) === null;
+			$this->satisfied[$userId] = $this->verifies(userId: $userId);
 		}
 
 		return $this->satisfied[$userId];
 	}//end hasVerifiedSecondFactor()
+
+	/**
+	 * Whether the account has a real provider enabled and this request did not come in on an app password.
+	 *
+	 * @param string $userId The account.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 */
+	private function verifies(string $userId): bool {
+		return $this->providerEnabled(userId: $userId) === true
+			&& $this->session->get(self::APP_PASSWORD_KEY) === null;
+	}//end verifies()
 
 	/**
 	 * Whether a second-factor provider other than backup codes is enabled for the account.
@@ -181,11 +195,7 @@ final class SecondFactorReadGate {
 				return false;
 			}
 
-			foreach ($this->registry->getProviderStates($user) as $provider => $enabled) {
-				if ($enabled === true && $provider !== self::BACKUP_CODES) {
-					return true;
-				}
-			}
+			return $this->enablesRealProvider(user: $user);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SecondFactorReadGate] The second-factor providers could not be read; treating the caller as without one',
@@ -195,6 +205,23 @@ final class SecondFactorReadGate {
 
 		return false;
 	}//end providerEnabled()
+
+	/**
+	 * Whether any provider other than backup codes is enabled for the user.
+	 *
+	 * @param IUser $user The account.
+	 *
+	 * @return bool
+	 */
+	private function enablesRealProvider(IUser $user): bool {
+		foreach ($this->registry->getProviderStates($user) as $provider => $enabled) {
+			if ($enabled === true && $provider !== self::BACKUP_CODES) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end enablesRealProvider()
 
 	/**
 	 * The scope that declares the requirement for this schema, or '' when none does.
@@ -228,6 +255,17 @@ final class SecondFactorReadGate {
 			return '';
 		}
 
+		return $this->registerScope(schema: $schema);
+	}//end lookUpScope()
+
+	/**
+	 * The first register holding the schema that declares the requirement, failing closed when they cannot be read.
+	 *
+	 * @param Schema $schema The schema, with an id.
+	 *
+	 * @return string `register '<title>'`, `schema '<title>'` when the registers cannot be read, or ''.
+	 */
+	private function registerScope(Schema $schema): string {
 		try {
 			foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: (int)$schema->getId()) as $registerId) {
 				$register = $this->registers->find(id: $registerId, _rbac: false, _multitenancy: false);
@@ -244,5 +282,5 @@ final class SecondFactorReadGate {
 		}
 
 		return '';
-	}//end lookUpScope()
+	}//end registerScope()
 }//end class

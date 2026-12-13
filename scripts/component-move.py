@@ -400,6 +400,8 @@ def main():
     changed = rewrite_everywhere(moves, new_of, affected_ns, warnings)
     warn_vanished_dirs(moves, warnings)
     write_aliases(new_of, fleet)
+    # The psalm stub and the compiled map register() reads follow the json.
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'class-alias-stubs.py')], check=True)
 
     print(f'{changed} files rewritten, {len(new_of)} alias entries')
     for warning in sorted(set(warnings)):

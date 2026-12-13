@@ -68,10 +68,8 @@ class ShareLifetimeTest extends TestCase {
 		return new FederationShareService(
 			$this->shareMapper,
 			$this->grantor,
-			$random,
-			$this->createMock(LoggerInterface::class),
-			$this->creatorCheck,
-			(new FixedClock($this))->lifetime()
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->creatorCheck, lifetime: (new FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $random, logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 

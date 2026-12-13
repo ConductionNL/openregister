@@ -71,4 +71,23 @@ final class AdministratorCheckTest extends TestCase {
 		$this->assertFalse(AdministratorCheck::isAdministrator(groupManager: $admin, user: null));
 		$this->assertFalse(AdministratorCheck::isAdministrator(groupManager: $silent, user: 'anna'));
 	}
+
+	/**
+	 * One request asks several times; the manager's group lookup runs once per user.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 */
+	public function testTheVerdictIsAskedOncePerManagerAndUser(): void {
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects($this->exactly(2))->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'anna');
+
+		for ($i = 0; $i < 3; $i++) {
+			$this->assertTrue(AdministratorCheck::isAdministrator(groupManager: $groupManager, user: 'anna'));
+			$this->assertFalse(AdministratorCheck::isAdministrator(groupManager: $groupManager, user: 'bert'));
+		}
+
+		$other = $this->createMock(IGroupManager::class);
+		$other->expects($this->once())->method('isAdmin')->willReturn(false);
+		$this->assertFalse(AdministratorCheck::isAdministrator(groupManager: $other, user: 'anna'));
+	}
 }//end class

@@ -60,6 +60,9 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\PreservedListing;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
@@ -1109,7 +1112,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		// Multi-metric requests aren't supported by the DBAL provider's
-		// single-metric aggregate() signature. Fall through to the
+		// single-metric aggregateMetric() signature. Fall through to the
 		// magic-table native / PHP paths below, which do support it.
 		$query = $run->resolvedQuery;
 		if ($query->isMultiMetric() === true) {
@@ -1153,15 +1156,14 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function dbalProviderAggregate(AdhocAggregationRun $run, array $config): ?array {
 		$query = $run->resolvedQuery;
-		return $this->dbalSourceProvider->aggregate(
-			register: $run->register,
-			schema: $run->schema,
-			metric: $query->metric,
-			field: $query->field,
-			filter: $query->filter,
-			groupBy: $query->groupBy,
-			dateBucket: $query->dateBucket,
-			config: $config
+		return $this->dbalSourceProvider->aggregateMetric(
+			ref: new DbalObjectRef(register: $run->register, schema: $run->schema, config: $config),
+			request: new DbalMetricRequest(
+				metric: $query->metric,
+				field: $query->field,
+				filter: $query->filter,
+				shape: new DbalAggregationShape(groupBy: $query->groupBy, dateBucket: $query->dateBucket)
+			)
 		);
 	}//end dbalProviderAggregate()
 
@@ -2259,23 +2261,47 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return [$value];
 		}
 
-		$values = [];
-		foreach ($value as $element) {
-			if (is_array($element) === true) {
-				$element = ($element['uuid'] ?? $element['id'] ?? json_encode($element));
-			}
-
-			if (in_array($element, $values, true) === false) {
-				$values[] = $element;
-			}
-		}
-
+		$values = self::distinctGroupElements(list: $value);
 		if ($values === []) {
 			return [null];
 		}
 
 		return $values;
 	}//end groupValuesOf()
+
+	/**
+	 * The distinct group values of a list, in first-seen order; an object element counts by its `uuid` or `id`.
+	 *
+	 * @param array<int, mixed> $list The list.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function distinctGroupElements(array $list): array {
+		$values = [];
+		foreach ($list as $element) {
+			$element = self::groupElementOf(element: $element);
+			if (in_array($element, $values, true) === false) {
+				$values[] = $element;
+			}
+		}
+
+		return $values;
+	}//end distinctGroupElements()
+
+	/**
+	 * The group value of one list element: an object by its `uuid`, `id` or JSON, anything else as is.
+	 *
+	 * @param mixed $element The element.
+	 *
+	 * @return mixed
+	 */
+	private static function groupElementOf(mixed $element): mixed {
+		if (is_array($element) === false) {
+			return $element;
+		}
+
+		return ($element['uuid'] ?? $element['id'] ?? json_encode($element));
+	}//end groupElementOf()
 
 	/**
 	 * A group's key: the whole tuple as `keys` for several fields, else its one value as `key`.
@@ -2353,28 +2379,51 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return string|null The winning value as stored, or null when no value is a date.
 	 */
 	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
+		$direction = self::direction(wantMax: $wantMax);
 		$best      = null;
-		$bestStamp = null;
-		foreach ($rows as $row) {
-			$value = ($row[$field] ?? null);
+		// Start beyond every date (-INF for the latest, INF for the earliest), so the first date wins.
+		$bestStamp = (-$direction * INF);
+		// A row without the column holds no date, so only the rows that have it are read.
+		foreach (array_column($rows, $field) as $value) {
 			$stamp = self::dateStamp(value: $value);
-			if ($stamp === null) {
-				continue;
-			}
-
-			$wins = ($bestStamp === null || ($wantMax === true && $stamp > $bestStamp) || ($wantMax === false && $stamp < $bestStamp));
-			if ($wins === true) {
+			if ($stamp !== null && ($stamp <=> $bestStamp) === $direction) {
 				$best      = $value;
 				$bestStamp = $stamp;
 			}
 		}
 
-		if ($best instanceof \DateTimeInterface) {
-			return $best->format(DATE_ATOM);
+		return self::storedDate(value: $best);
+	}//end dateExtremum()
+
+	/**
+	 * The comparison result a better value gives: 1 when the largest wins, -1 when the smallest wins.
+	 *
+	 * @param bool $wantMax True for the largest, false for the smallest.
+	 *
+	 * @return int 1 or -1.
+	 */
+	private static function direction(bool $wantMax): int {
+		if ($wantMax === true) {
+			return 1;
 		}
 
-		return $best;
-	}//end dateExtremum()
+		return -1;
+	}//end direction()
+
+	/**
+	 * A winning date value as answered: a DateTimeInterface as ISO-8601, a string as stored.
+	 *
+	 * @param mixed $value The winning value, or null.
+	 *
+	 * @return string|null
+	 */
+	private static function storedDate(mixed $value): ?string {
+		if ($value instanceof \DateTimeInterface) {
+			return $value->format(DATE_ATOM);
+		}
+
+		return $value;
+	}//end storedDate()
 
 	/**
 	 * A value's point in time in seconds (with fraction), when it is a date; null otherwise.
@@ -2391,7 +2440,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return (float) $value->format('U.u');
 		}
 
-		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($value)) !== 1) {
+		if (self::isIsoDateString(value: $value) === false) {
 			return null;
 		}
 
@@ -2403,6 +2452,17 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return (float) $date->format('U.u');
 	}//end dateStamp()
+
+	/**
+	 * Whether a value is an ISO-8601 date or date-time string.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return bool
+	 */
+	private static function isIsoDateString(mixed $value): bool {
+		return is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($value)) === 1;
+	}//end isIsoDateString()
 
 	/**
 	 * Reduce values with a binary reducer seeded by the first value; null when there are none.
@@ -2750,15 +2810,15 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
 	 */
 	private function scalarLooseEquals(mixed $a, mixed $b): bool {
-		if ((is_bool($a) === true || is_bool($b) === true) && is_scalar($a) === true && is_scalar($b) === true) {
+		if (is_scalar($a) === false || is_scalar($b) === false) {
+			return ($a === $b);
+		}
+
+		if (is_bool($a) === true || is_bool($b) === true) {
 			return self::asBoolean(value: $a) === self::asBoolean(value: $b);
 		}
 
-		if (is_scalar($a) === true && is_scalar($b) === true) {
-			return ((string)$a === (string)$b);
-		}
-
-		return ($a === $b);
+		return ((string)$a === (string)$b);
 	}//end scalarLooseEquals()
 
 	/**
@@ -2826,11 +2886,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function tryNativeWithSpec(NativeAggregationRequest $request): ?array {
 		$spec = $request->spec;
-		if ($this->nativePathCannotExpress(metrics: $spec['metrics'], groupBy: $spec['groupBy']) === true) {
-			return null;
-		}
-
-		if ($this->groupsOnArrayProperty(groupBy: $spec['groupBy'], schema: $request->schema) === true) {
+		if ($this->nativePathDeclines(request: $request) === true) {
 			return null;
 		}
 
@@ -2840,6 +2896,20 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return $this->tryNativeSingleMetric(request: $request);
 	}//end tryNativeWithSpec()
+
+	/**
+	 * Whether the native path declines a request: SQL cannot express its metrics or grouping, or it groups on a list property.
+	 *
+	 * @param NativeAggregationRequest $request The register, schema and aggregation asked.
+	 *
+	 * @return bool True to send the caller to the PHP path.
+	 */
+	private function nativePathDeclines(NativeAggregationRequest $request): bool {
+		$spec = $request->spec;
+
+		return $this->nativePathCannotExpress(metrics: $spec['metrics'], groupBy: $spec['groupBy']) === true
+			|| $this->groupsOnArrayProperty(groupBy: $spec['groupBy'], schema: $request->schema) === true;
+	}//end nativePathDeclines()
 
 	/**
 	 * Run one metric natively, or answer null to send the caller to the PHP path.
@@ -3624,19 +3694,41 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		try {
 			$result = $this->runNativeQueryForShape(statement: $statement, spec: $spec);
-			if ($savepoint === true) {
-				$this->db->commit();
-			}
+			$this->commitSavepoint(open: $savepoint);
 
 			return $result;
 		} catch (\Throwable $e) {
-			if ($savepoint === true) {
-				$this->db->rollBack();
-			}
+			$this->rollBackSavepoint(open: $savepoint);
 
 			return null;
 		}
 	}//end runNativeQuery()
+
+	/**
+	 * Release the native query's savepoint, when one was opened.
+	 *
+	 * @param bool $open Whether the query opened a savepoint.
+	 *
+	 * @return void
+	 */
+	private function commitSavepoint(bool $open): void {
+		if ($open === true) {
+			$this->db->commit();
+		}
+	}//end commitSavepoint()
+
+	/**
+	 * Roll the native query's savepoint back, when one was opened, so the caller's transaction goes on.
+	 *
+	 * @param bool $open Whether the query opened a savepoint.
+	 *
+	 * @return void
+	 */
+	private function rollBackSavepoint(bool $open): void {
+		if ($open === true) {
+			$this->db->rollBack();
+		}
+	}//end rollBackSavepoint()
 
 	/**
 	 * Run the native statement for the query's shape: bucketed, grouped or scalar.

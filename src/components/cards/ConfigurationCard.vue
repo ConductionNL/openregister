@@ -205,6 +205,26 @@ import { configurationStore, navigationStore } from '../../store/store.js'
  * - preview-update: Preview available updates
  */
 /**
+ * Source types that mark a configuration as made on this instance.
+ */
+const LOCAL_SOURCE_TYPES = ['local', 'manual']
+
+/**
+ * Configuration fields that, when set, give the card footer something to show.
+ */
+const FOOTER_METADATA_KEYS = ['organization', 'stars', 'app', 'sourceType', 'localVersion', 'remoteVersion']
+
+/**
+ * Whether an `isLocal` value says local: boolean true or the string 'true'.
+ *
+ * @param {boolean|string|undefined} isLocal The stored flag
+ * @return {boolean} True when local
+ */
+function isLocalFlag(isLocal) {
+	return isLocal === true || isLocal === 'true'
+}
+
+/**
  * Ask for the configurations imported for an app.
  *
  * @param {string} appId The app id
@@ -426,18 +446,11 @@ export default {
 			// Check both displayConfiguration and original configuration prop
 			const displayConfig = this.displayConfiguration
 			const originalConfig = this.configuration
-
-			// Debug logging removed for production
-
-			// Check isLocal property from either source (boolean true or string 'true')
-			const isLocal = displayConfig.isLocal ?? originalConfig.isLocal
-			if (isLocal === true || isLocal === 'true') {
+			if (isLocalFlag(displayConfig.isLocal ?? originalConfig.isLocal)) {
 				return true
 			}
-
 			// Fallback: check sourceType from either source
-			const sourceType = displayConfig.sourceType ?? originalConfig.sourceType
-			return sourceType === 'local' || sourceType === 'manual'
+			return LOCAL_SOURCE_TYPES.includes(displayConfig.sourceType ?? originalConfig.sourceType)
 		},
 
 		/**
@@ -514,15 +527,7 @@ export default {
 		 */
 		hasMetadata() {
 			const config = this.displayConfiguration
-			return !!(
-				this.repositoryFullName
-				|| config.organization
-				|| config.stars
-				|| config.app
-				|| config.sourceType
-				|| config.localVersion
-				|| config.remoteVersion
-			)
+			return !!this.repositoryFullName || FOOTER_METADATA_KEYS.some((key) => !!config[key])
 		},
 
 		/**

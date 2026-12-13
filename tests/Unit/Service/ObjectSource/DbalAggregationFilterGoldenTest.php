@@ -21,6 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
+use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -46,6 +49,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
  */
 final class DbalAggregationFilterGoldenTest extends TestCase {
 
@@ -136,15 +140,9 @@ final class DbalAggregationFilterGoldenTest extends TestCase {
 		$register = new Register();
 		$register->setId(1);
 
-		$answer = $this->provider()->aggregate(
-			register: $register,
-			schema: $schema,
-			metric: $metric,
-			field: $field,
-			filter: $filter,
-			groupBy: $groupBy,
-			dateBucket: null,
-			config: ['sourceId' => '9', 'table' => 'facts', 'idColumn' => 'id']
+		$answer = $this->provider()->aggregateMetric(
+			ref: new DbalObjectRef(register: $register, schema: $schema, config: ['sourceId' => '9', 'table' => 'facts', 'idColumn' => 'id']),
+			request: new DbalMetricRequest(metric: $metric, field: $field, filter: $filter, shape: new DbalAggregationShape(groupBy: $groupBy, dateBucket: null))
 		);
 
 		$this->assertSame($expected, $answer);

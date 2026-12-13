@@ -106,6 +106,7 @@ use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\FlowLinkPlatform;
 use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Service\FlowLinkServiceInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind IntegrationRegistrar.
@@ -363,7 +364,7 @@ final class IntegrationWiring {
 		}
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		$context->registerCalendarProvider(RegisterCalendarProvider::class);

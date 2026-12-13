@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Event;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
 use OCP\EventDispatcher\Event;
 use Symfony\Component\Uid\Uuid;
 
@@ -45,6 +46,24 @@ use Symfony\Component\Uid\Uuid;
  * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
  */
 class AgentRunRequestedEvent extends Event {
+
+	/**
+	 * The release's separate values after the first three slots, in its positional order, with their defaults.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public const RELEASED_ARGUMENTS = [
+		'agent'            => null,
+		'skill'            => null,
+		'prompt'           => null,
+		'resultField'      => null,
+		'requiresApproval' => false,
+		'mode'             => null,
+		'flowName'         => null,
+		'subjectUuid'      => null,
+		'subjectRegister'  => null,
+		'subjectSchema'    => null,
+	];
 
 	/**
 	 * A generated correlation id, unique per dispatch — lets a consumer de-duplicate
@@ -87,19 +106,12 @@ class AgentRunRequestedEvent extends Event {
 	 *                                                          release's positional `$subjectRegister`.
 	 * @param AgentRunDispatch|string|null    $dispatch         The approval gate, dispatch mode and owning flow; a string here is the
 	 *                                                          release's positional `$subjectSchema`.
-	 * @param string|null                     $agent            The agent to run.
-	 * @param string|null                     $skill            The skill it runs with.
-	 * @param string|null                     $prompt           The rendered prompt.
-	 * @param string|null                     $resultField      The field the result is written to.
-	 * @param bool                            $requiresApproval Whether the run waits for an approval.
-	 * @param string|null                     $mode             The dispatch mode.
-	 * @param string|null                     $flowName         The owning flow.
-	 * @param string|null                     $subjectUuid      The triggering object's UUID.
-	 * @param string|null                     $subjectRegister  The triggering object's register.
-	 * @param string|null                     $subjectSchema    The triggering object's schema.
+	 * @param mixed                           ...$released      The release's separate values (see RELEASED_ARGUMENTS), by name or
+	 *                                                          by position after the first three.
 	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Main's value objects plus the release's separate values.
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    The release's approval flag.
+	 * @throws \Error When a released value is named that the release did not take.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the released values.
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
 	 */
@@ -107,30 +119,16 @@ class AgentRunRequestedEvent extends Event {
 		ObjectRef|string|null $subject = null,
 		AgentRunInstruction|string|null $instruction = null,
 		AgentRunDispatch|string|null $dispatch = null,
-		?string $agent = null,
-		?string $skill = null,
-		?string $prompt = null,
-		?string $resultField = null,
-		bool $requiresApproval = false,
-		?string $mode = null,
-		?string $flowName = null,
-		?string $subjectUuid = null,
-		?string $subjectRegister = null,
-		?string $subjectSchema = null,
+		mixed ...$released,
 	) {
 		parent::__construct();
+		$values = ReleasedArguments::read(given: $released, defaults: self::RELEASED_ARGUMENTS)->all();
 		$this->subject     = self::subjectOf(
 			slots: [$subject, $instruction, $dispatch],
-			named: [$subjectUuid, $subjectRegister, $subjectSchema]
+			named: [$values['subjectUuid'], $values['subjectRegister'], $values['subjectSchema']]
 		);
-		$this->instruction = self::instructionOf(
-			slot: $instruction,
-			values: ['agent' => $agent, 'skill' => $skill, 'prompt' => $prompt, 'resultField' => $resultField]
-		);
-		$this->dispatch    = self::dispatchOf(
-			slot: $dispatch,
-			values: ['requiresApproval' => $requiresApproval, 'mode' => $mode, 'flowName' => $flowName]
-		);
+		$this->instruction = self::instructionOf(slot: $instruction, values: $values);
+		$this->dispatch    = self::dispatchOf(slot: $dispatch, values: $values);
 		$this->correlationId = Uuid::v4()->toRfc4122();
 	}//end __construct()
 
@@ -182,8 +180,8 @@ class AgentRunRequestedEvent extends Event {
 	/**
 	 * Main's AgentRunInstruction from its slot, else one built from the release's values.
 	 *
-	 * @param mixed                                                                       $slot   The second constructor argument.
-	 * @param array{agent: ?string, skill: ?string, prompt: ?string, resultField: ?string} $values The release's values.
+	 * @param mixed               $slot   The second constructor argument.
+	 * @param array<string,mixed> $values The release's values (RELEASED_ARGUMENTS's keys).
 	 *
 	 * @return AgentRunInstruction
 	 */
@@ -203,8 +201,8 @@ class AgentRunRequestedEvent extends Event {
 	/**
 	 * Main's AgentRunDispatch from its slot, else one built from the release's values.
 	 *
-	 * @param mixed                                                      $slot   The third constructor argument.
-	 * @param array{requiresApproval: bool, mode: ?string, flowName: ?string} $values The release's values.
+	 * @param mixed               $slot   The third constructor argument.
+	 * @param array<string,mixed> $values The release's values (RELEASED_ARGUMENTS's keys).
 	 *
 	 * @return AgentRunDispatch
 	 */

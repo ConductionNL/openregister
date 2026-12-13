@@ -152,45 +152,17 @@ class PromotionService implements PromotionServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $sourceUuid, string $targetUuid): array {
-		$source = $this->organisation(uuid: $sourceUuid);
-		$target = $this->organisation(uuid: $targetUuid);
-		self::requireOtapOrder(source: $source, target: $target);
+		[$source, $target] = $this->forwardPair(sourceUuid: $sourceUuid, targetUuid: $targetUuid);
 
-		$components = $this->package->componentsOf(organisationUuid: $sourceUuid);
-		if ($components === []) {
-			throw new PromotionRefusedException(
-				reason: self::REASON_EMPTY,
-				message: sprintf('organisation "%s" holds no configuration to promote', $sourceUuid),
-				refusals: [],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		$remapped = self::remapTable(components: $components);
-		$remap    = new PromotionRemap(targetUuid: $targetUuid, uuids: $remapped);
-		$drafts   = self::drafts(components: $components, remap: $remap);
-		$set      = $this->landing->land(
-			name: sprintf('Promotion from %s', ($source->getName() ?? $sourceUuid)),
-			description: sprintf(
-				'Configuration promoted from %s (%s) to %s (%s)',
-				$sourceUuid,
-				self::environmentOf(organisation: $source),
-				$targetUuid,
-				self::environmentOf(organisation: $target)
-			),
-			drafts: $drafts
-		);
-
-		$counts = [];
-		foreach ($components as $component) {
-			$counts[$component->type] = (($counts[$component->type] ?? 0) + 1);
-		}
+		$components = $this->componentsToPromote(sourceUuid: $sourceUuid);
+		$remapped   = self::remapTable(components: $components);
+		$drafts     = self::drafts(components: $components, remap: new PromotionRemap(targetUuid: $targetUuid, uuids: $remapped));
 
 		$result = [
-			'set' => $set,
+			'set' => $this->landing->land(...self::setLabels(source: $source, target: $target), drafts: $drafts),
 			'source' => $sourceUuid,
 			'target' => $targetUuid,
-			'components' => $counts,
+			'components' => self::countsByType(components: $components),
 			'remapped' => $remapped,
 		];
 
@@ -199,6 +171,88 @@ class PromotionService implements PromotionServiceInterface {
 		return $result;
 
 	}//end promote()
+
+	/**
+	 * Both organisations, once the promotion between them is known to move forward.
+	 *
+	 * @param string $sourceUuid The organisation promoted from.
+	 * @param string $targetUuid The organisation promoted to.
+	 *
+	 * @return array{0: Organisation, 1: Organisation} The source and the target.
+	 *
+	 * @throws PromotionRefusedException When an organisation is unknown or the OTAP order is not followed.
+	 */
+	private function forwardPair(string $sourceUuid, string $targetUuid): array {
+		$source = $this->organisation(uuid: $sourceUuid);
+		$target = $this->organisation(uuid: $targetUuid);
+		self::requireOtapOrder(source: $source, target: $target);
+
+		return [$source, $target];
+
+	}//end forwardPair()
+
+	/**
+	 * The source organisation's components, or a 409 refusal when it holds none.
+	 *
+	 * @param string $sourceUuid The organisation promoted from.
+	 *
+	 * @return list<PromotionComponent> The package.
+	 *
+	 * @throws PromotionRefusedException When there is nothing to promote.
+	 */
+	private function componentsToPromote(string $sourceUuid): array {
+		$components = $this->package->componentsOf(organisationUuid: $sourceUuid);
+		if ($components !== []) {
+			return $components;
+		}
+
+		throw new PromotionRefusedException(
+			reason: self::REASON_EMPTY,
+			message: sprintf('organisation "%s" holds no configuration to promote', $sourceUuid),
+			refusals: [],
+			statusCode: Http::STATUS_CONFLICT
+		);
+
+	}//end componentsToPromote()
+
+	/**
+	 * The name and description of the landed set, keyed as the landing port's arguments.
+	 *
+	 * @param Organisation $source The organisation promoted from.
+	 * @param Organisation $target The organisation promoted to.
+	 *
+	 * @return array{name: string, description: string} The set's labels.
+	 */
+	private static function setLabels(Organisation $source, Organisation $target): array {
+		return [
+			'name' => sprintf('Promotion from %s', ($source->getName() ?? $source->getUuid())),
+			'description' => sprintf(
+				'Configuration promoted from %s (%s) to %s (%s)',
+				$source->getUuid(),
+				self::environmentOf(organisation: $source),
+				$target->getUuid(),
+				self::environmentOf(organisation: $target)
+			),
+		];
+
+	}//end setLabels()
+
+	/**
+	 * How many components of each kind the package holds.
+	 *
+	 * @param list<PromotionComponent> $components The package.
+	 *
+	 * @return array<string, int> Count by component kind.
+	 */
+	private static function countsByType(array $components): array {
+		$counts = [];
+		foreach ($components as $component) {
+			$counts[$component->type] = (($counts[$component->type] ?? 0) + 1);
+		}
+
+		return $counts;
+
+	}//end countsByType()
 
 	/**
 	 * One organisation, or a 404 refusal naming it.
@@ -249,7 +303,20 @@ class PromotionService implements PromotionServiceInterface {
 			return;
 		}
 
-		throw new PromotionRefusedException(
+		throw self::orderRefusal(source: $source, target: $target);
+
+	}//end requireOtapOrder()
+
+	/**
+	 * The 400 refusal of a promotion that does not move forward, naming both environments.
+	 *
+	 * @param Organisation $source The organisation promoted from.
+	 * @param Organisation $target The organisation promoted to.
+	 *
+	 * @return PromotionRefusedException The refusal.
+	 */
+	private static function orderRefusal(Organisation $source, Organisation $target): PromotionRefusedException {
+		return new PromotionRefusedException(
 			reason: self::REASON_INVALID,
 			message: self::ORDER_MESSAGE,
 			refusals: [
@@ -261,7 +328,7 @@ class PromotionService implements PromotionServiceInterface {
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
 
-	}//end requireOtapOrder()
+	}//end orderRefusal()
 
 	/**
 	 * An organisation's environment, production when it has none.
@@ -357,17 +424,7 @@ class PromotionService implements PromotionServiceInterface {
 	 * @return void
 	 */
 	private function audit(Organisation $source, Organisation $target, array $result): void {
-		$changed = [
-			'promotion' => [
-				'old' => null,
-				'new' => [
-					'source' => $result['source'],
-					'target' => $result['target'],
-					'set' => ($result['set']['uuid'] ?? null),
-					'components' => $result['components'],
-				],
-			],
-		];
+		$changed = self::promotionChange(result: $result);
 
 		$entries = [
 			$this->entryFor(organisation: $source, changed: $changed),
@@ -384,6 +441,28 @@ class PromotionService implements PromotionServiceInterface {
 		}
 
 	}//end audit()
+
+	/**
+	 * The audit change of a promotion: what moved from where to where.
+	 *
+	 * @param array<string, mixed> $result The promotion result.
+	 *
+	 * @return array<string, array{old: null, new: array<string, mixed>}> The change.
+	 */
+	private static function promotionChange(array $result): array {
+		return [
+			'promotion' => [
+				'old' => null,
+				'new' => [
+					'source' => $result['source'],
+					'target' => $result['target'],
+					'set' => ($result['set']['uuid'] ?? null),
+					'components' => $result['components'],
+				],
+			],
+		];
+
+	}//end promotionChange()
 
 	/**
 	 * The audit entry of the promotion in one organisation.

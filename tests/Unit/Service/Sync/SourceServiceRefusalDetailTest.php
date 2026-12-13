@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Sync\SourceService
  * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
+ * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
  */
@@ -62,12 +63,9 @@ class SourceServiceRefusalDetailTest extends TestCase {
 
 		$this->service = new SourceService(
 			sources: $this->createMock(SourceMapperInterface::class),
-			fetchers: $this->fetchers,
-			users: $this->createMock(IUserManager::class),
 			session: $this->createMock(IUserSession::class),
 			flows: $this->getMockBuilder(SourceHarvestFlow::class)->disableOriginalConstructor()->getMock(),
-			tables: $this->createMock(DecisionTableValidatorInterface::class),
-			schemas: $this->schemas
+			validators: new \OCA\OpenRegister\Service\Sync\SourceValidators(fetchers: $this->fetchers, users: $this->createMock(IUserManager::class), tables: $this->createMock(DecisionTableValidatorInterface::class), schemas: $this->schemas)
 		);
 	}
 

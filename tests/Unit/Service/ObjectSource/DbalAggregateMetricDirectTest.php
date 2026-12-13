@@ -51,6 +51,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalAggregateMetricDirectTest extends TestCase {
 

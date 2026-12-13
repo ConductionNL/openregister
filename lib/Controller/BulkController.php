@@ -52,7 +52,6 @@ use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
@@ -746,12 +745,12 @@ class BulkController extends Controller {
 	/**
 	 * The summary of a streamed batch: rows created or updated are saved, unchanged ones accounted for.
 	 *
-	 * @param BatchOperationStatus $status         The streaming status.
+	 * @param BatchOperationStatusInterface $status         The streaming status.
 	 * @param int                           $requestedCount The rows the caller sent.
 	 *
 	 * @return BulkSaveSummary
 	 */
-	private static function streamedSummary(BatchOperationStatus $status, int $requestedCount): BulkSaveSummary {
+	private static function streamedSummary(BatchOperationStatusInterface $status, int $requestedCount): BulkSaveSummary {
 		$savedCount = ($status->getCreatedCount() + $status->getUpdatedCount());
 		$accounted = ($savedCount + $status->getUnchangedCount());
 
