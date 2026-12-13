@@ -73,3 +73,4 @@
 - 2026-12-13T17:02:08Z integriq-d1 (pool cx-3) PR integriq#4793 (cov-unit-1 7 Dec NOTE processWriteFileRule nullables: timing 'before' TypeError -> clear refusal), MERGE PLEASE. [skip ci]
 - 2026-12-13T17:03:22Z integriq-d1 (pool cx-3) PR integriq#4794 (cov-unit-1 7 Dec NOTE StorageService: parts sorted by name so 10+ part uploads / out-of-order listings never joined, takeContents joined every file -> numeric order, parts only; uploads golden re-recorded), MERGE PLEASE. cov-unit-1 7 Dec integriq NOTEs now all handled or obsolete except the golden-pinned extend_input 'case 0' (needs a decision, NOTE 16:38:18Z). [skip ci]
 - 2026-12-13T19:11:58Z integriq#4774 MERGED (#2728 items 1-3, by the coordinator queue). [skip ci]
+- 2026-12-13T19:57:28Z integriq#4775 MERGED (#1966 contract step names, by the coordinator queue). [skip ci]
