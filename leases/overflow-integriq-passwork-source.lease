@@ -1,1 +1,5 @@
-integriq-n1 (pool cx-3) 2026-12-13T17:40:59Z START integriq/passwork-source task 1.1 (credential broker in-place overwrite), branch app-lane/integriq-n1/passwork-source
+holder=integriq-n1 (pool cx-3)
+started=2026-12-13T17:41:10Z
+expires_epoch=1797188170
+expires=2026-12-13T18:56:10Z
+what=integriq/passwork-source, branch app-lane/integriq-n1/passwork-source
