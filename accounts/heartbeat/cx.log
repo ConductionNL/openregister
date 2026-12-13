@@ -677,3 +677,4 @@
 2026-12-13T22:50:48Z cx-1 end cov-newman-6 humaniq#1538 +186 assertions (merge refused here, MERGE PLEASE queued)
 2026-12-13T22:53:19Z cx-6 start
 2026-12-13T22:53:58Z cx-5 start
+2026-12-13T22:53:44Z cx-6 end bench idle (no requests, nothing to read)

@@ -104,3 +104,4 @@
 2026-12-13T22:48:13Z cb-3 start cov-pw-filinq
 2026-12-13T22:48:40Z cb-8 lost race merge-a to cx-4
 2026-12-13T22:52:50Z cb-4 start
+2026-12-13T22:53:48Z cb-4 end cov-unit-pipelinq only logic-free DTOs left, no change
