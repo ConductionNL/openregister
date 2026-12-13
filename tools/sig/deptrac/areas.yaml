@@ -1230,7 +1230,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
         - type: directory
+          value: 'lib/Service/Authorization/ActingHumanCallerServices[.]php$'
+        - type: directory
           value: 'lib/Service/Authorization/ActingHumanContext[.]php$'
+        - type: directory
+          value: 'lib/Service/Authorization/ActingHumanDelegationServices[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/ActingHumanGuard[.]php$'
         - type: directory
@@ -4614,6 +4618,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EdepotSettingsDomain[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ExportKeysAccessServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ExportKeysServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigControllerServices[.]php$'
@@ -5287,6 +5295,8 @@ deptrac:
           value: 'lib/Controller/Support/AuditObjectRef[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditQueryControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/AuditReportServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AuditSinkControllerServices[.]php$'
         - type: directory
