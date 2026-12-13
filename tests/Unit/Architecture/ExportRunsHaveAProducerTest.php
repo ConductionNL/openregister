@@ -71,7 +71,7 @@ class ExportRunsHaveAProducerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAreaIsRouted(): void {
-		$declared = require $this->root() . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require $this->root() . '/appinfo/routes.php');
 
 		$found = false;
 		foreach (($declared['routes'] ?? []) as $route) {
@@ -150,10 +150,12 @@ class ExportRunsHaveAProducerTest extends TestCase {
 	 */
 	public function testTheWholeSetExtractWritesARun(): void {
 		$source = $this->read('lib/BulkAction/ExportWholeSetAction.php');
+		$writes = $this->read('lib/BulkAction/WholeSetExportWrites.php');
 
 		$this->assertStringContainsString('runs->recordAppended(', $source, 'The whole-set extract writes files nobody can account for.');
-		$this->assertStringContainsString('$this->recordRow(profile:', $source, 'recordRow() is defined and nothing calls it.');
-		$this->assertStringContainsString('?ExportRunRecorder $runs', $source, 'The recorder must be a constructor dependency the container can resolve.');
+		$this->assertStringContainsString('$this->recordRow(run:', $source, 'recordRow() is defined and nothing calls it.');
+		$this->assertStringContainsString('WholeSetExportWrites $writes', $source, 'The action must take the writes bundle that carries the recorder.');
+		$this->assertStringContainsString('?ExportRunRecorder $runs', $writes, 'The recorder must be a constructor dependency the container can resolve.');
 	}//end testTheWholeSetExtractWritesARun()
 
 	/**

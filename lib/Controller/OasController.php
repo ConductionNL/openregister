@@ -169,6 +169,9 @@ class OasController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function probe(string $id): JSONResponse {
 		return $this->conformanceResponse(registerId: $id, probe: true);

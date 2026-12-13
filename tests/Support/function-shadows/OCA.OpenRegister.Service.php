@@ -140,3 +140,16 @@ if (function_exists('OCA\\OpenRegister\\Service\\file_put_contents') === false) 
 		return FunctionShadow::call('file_put_contents', $args);
 	}
 }
+
+if (function_exists('OCA\\OpenRegister\\Service\\fopen') === false) {
+	/**
+	 * Shadow of \fopen().
+	 *
+	 * @param mixed ...$args The call's arguments.
+	 *
+	 * @return mixed
+	 */
+	function fopen(mixed ...$args): mixed {
+		return FunctionShadow::call('fopen', $args);
+	}
+}

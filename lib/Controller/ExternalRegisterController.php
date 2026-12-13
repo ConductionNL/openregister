@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -77,7 +78,7 @@ class ExternalRegisterController extends Controller {
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $key): JSONResponse {
 		$refresh = in_array((string)$this->request->getParam('refresh', ''), ['1', 'true'], true);
-		$answer  = $this->lookup->read(register: $register, schema: $schema, key: $key, refresh: $refresh);
+		$answer  = $this->lookup->read(ref: new ExternalRecordRef(register: $register, schema: $schema, key: $key), refresh: $refresh);
 		if ($answer === null) {
 			return new JSONResponse(data: ['error' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
