@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Db\WebhookMapper
  * @uses \OCA\OpenRegister\Db\ServiceAliases
+ * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 	use FactoryWiringAssertions;
@@ -79,6 +81,7 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 				'OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface',
 				'OCP\Security\ICrypto',
 				'Psr\Log\LoggerInterface',
+				'OCP\IConfig',
 			],
 			$asked
 		);
