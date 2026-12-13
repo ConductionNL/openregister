@@ -15381,3 +15381,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T09:32:54Z perf-decidiq-d1 HALTED [skip ci]
 - 2026-12-13T09:34Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 merged main f275be7491 clean, all checks green against main; left: landing only (pick.py keeps re-picking X49 because the 12 Dec lander skips stay on the PRs) [skip ci]
 - 2026-12-13T09:34:36Z cov-pw-d3 HALTED [skip ci]
+- 2026-12-13T09:35:49Z ovf-d1 HALTED [skip ci]

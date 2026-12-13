@@ -44,3 +44,4 @@
 - 2026-12-13T08:36:53Z MERGED hermiq#2361 (9aa3ab88, coordinator merge, main): tool-discovery-and-access-requests main spec. [skip ci]
 - 2026-12-13T08:49:03Z MERGED pipelinq#5174 (ae44e35d, own merge, main): @conduction/nextcloud-vue 2.312.0-dev.125 -> dev.126 (published 08:37Z by coordinator-d1's release run; carries #3547 for #5166's e2e, plus #3549 #3550 #3552 #3554 #3556 #3557). Lockfile only the package's 3 lines. vitest 6241/6241, build, check:manifest green. Not run live. Lease xrepo-pipelinq-ncvue-bump-3547 RELEASED. [skip ci]
 - 2026-12-13T08:49:03Z OVERFLOW run end (ovf-d1 run 11). nextcloud-vue#3550 #3554 are in dev.126 (drop those MERGE PLEASE). Still open: hermiq#2361, larpinq#1316, launchpad#4320 (dirty, handed back), .github#1055 MERGE PLEASE. No leases held. [skip ci]
+- 2026-12-13T09:35:49Z ovf-d1 HALTED (Ruben 13 Dec halt: no unpushed work, no leases held) [skip ci]
