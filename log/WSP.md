@@ -6,3 +6,4 @@
 - 2026-12-13T08:47Z waiting on proving run 49088983961; lease released. [skip ci]
 - RUNNING 2026-12-13T08:57:59Z
 - 2026-12-13T08:58Z proving run 49088983961 (perf/workspace-mount-profile 2b6549ff) still in_progress: 8 e2e shards running (non-e2e jobs done; PHPUnit/phpcs/psalm/eslint red on this diagnostic branch, not read). NEXT RUN: same plan as above (grep PROFILE in the shard log of `workspace mount profile`). Lease released. [skip ci]
+- RUNNING 2026-12-13T11:47:20Z (pool cx-4)
