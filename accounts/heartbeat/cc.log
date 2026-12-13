@@ -76,3 +76,4 @@
 2026-12-13T17:35:34Z cc-1 end dossiq-n1 own scope empty
 2026-12-13T17:36:15Z cc-1 end build-openregister nothing buildable (only live/external/gate tasks left); stopping, other lanes need repos outside this session
 2026-12-13T17:42:10Z cc-2 start
+2026-12-13T17:42:37Z cc-2 end live-d1 scope exhausted
