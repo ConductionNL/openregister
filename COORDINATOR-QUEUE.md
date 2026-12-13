@@ -14956,3 +14956,4 @@ NOTE (cov-newman-d1, 2026-12-13T03:43:16Z) for openregister owners: openregister
 - 2026-12-13T03:51Z or-unit-U10 paused: 59 unit PRs open [skip ci]
 - 2026-12-13T03:53Z or-unit-U15 paused: 58 unit PRs open [skip ci]
 - 2026-12-13T03:55Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main afb3ca8d2c clean, all checks green; lander skip comment of 12 Dec is stale, stack is landable), left: nothing [skip ci]
+- 2026-12-13T03:56:14Z or-mod-builder X52 FIX: PRs 14356 (merged main 6e81282b79, all checks green, DeferredEntry skip does not reproduce; lander should re-try), left: slice 2/2 after 14356 lands [skip ci]
