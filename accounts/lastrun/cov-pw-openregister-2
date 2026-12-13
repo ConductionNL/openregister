@@ -1,1 +1,1 @@
-2026-12-13T20:47:24Z cb-8 data-import-export: 4 scenarios merged (#15676 #15677 #15681); 7 spec/code reds logged in queue; stack recipe: E2E_ALLOW_SHARED_INSTANCE + PLAYWRIGHT_BROWSERS_PATH symlinks chromium*-1255 -> /opt/pw-browsers/*-1243
+2026-12-13T23:04:37Z cc-3 openregister avg-verwerkingsregister 4 scenarios merged (#15743); DSAR and cascade-delete UI scenarios blocked (see log); stack recipe in app-lanes/log/cov-pw-openregister-2.md
