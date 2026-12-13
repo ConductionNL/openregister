@@ -465,6 +465,7 @@
   "lib/Kernel/Contracts/Core/CredentialSecretReaderInterface.php",
   "lib/Kernel/Contracts/Core/CurrentFlowRunInterface.php",
   "lib/Kernel/Contracts/Core/DeclarationRefusalInterface.php",
+  "lib/Kernel/Contracts/Core/DeferredEntry.php",
   "lib/Kernel/Contracts/Core/DefinitionManageRightsInterface.php",
   "lib/Kernel/Contracts/Core/DependentValueCheckInterface.php",
   "lib/Kernel/Contracts/Core/DocumentStoreInterface.php",
@@ -1022,6 +1023,7 @@
   "lib/Service/DeepLinkRegistryService.php",
   "lib/Service/DeepLinkRegistryServiceInterface.php",
   "lib/Service/DeepLinkResolverInterface.php",
+  "lib/Service/Deferral/DeferralOptions.php",
   "lib/Service/Deferral/DeferredEntryObjectResolver.php",
   "lib/Service/Deferral/DeferredEntryObjectResolverInterface.php",
   "lib/Service/Deferral/DeferredListenerContext.php",
@@ -1292,10 +1294,10 @@
  "exposed_loc": {
   "Compliance": 1933,
   "Configuration": 534,
-  "Core": 21403,
+  "Core": 21413,
   "Files": 279,
-  "Integrations": 3140,
-  "Kernel": 11971,
+  "Integrations": 3144,
+  "Kernel": 11981,
   "Notifications": 1195,
   "Platform": 0,
   "Processes": 693,
@@ -1854,6 +1856,7 @@
   "lib/Service/Authorization/AddedGrants.php",
   "lib/Service/AuthorizationChange.php",
   "lib/Service/Decision/ReviewPolicyFileOwners.php",
+  "lib/Service/Deferral/DeferralOptions.php",
   "lib/Service/Deferral/DeferredEntryObjectResolverInterface.php",
   "lib/Service/Dmn/DecisionEvaluationException.php",
   "lib/Service/Dmn/DecisionTableEvaluator.php",
@@ -1930,7 +1933,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 14092,
- "total_loc": 561588,
+ "kernel_loc": 14102,
+ "total_loc": 561593,
  "violation_degree": 0.0039
 }

@@ -5,7 +5,7 @@
   "or a file naming OCA\\OpenRegister\\AppInfo\\ that is not listed here. Entries that no longer occur are",
   "allowed; a cleanup PR regenerates the file to shrink it. Never add an entry to get a green build."
  ],
- "generated_on": "f4f8df0ce6aa",
+ "generated_on": "066134a27840",
  "components": "sigrid.components.yaml",
  "scope_excludes": [
   ".*/[.]cache/.*",
@@ -798,10 +798,7 @@
   "lib/Mcp/Command/ContextChatReindexCommand.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Mcp/Db/AgentMapper.php -> lib/Db/MultiTenancyTrait.php",
   "lib/Mcp/Db/AgentMapper.php -> lib/Db/OrganisationMapperInterface.php",
-  "lib/Mcp/Listener/ContextChatSubmissionListener.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
   "lib/Mcp/Listener/ContextChatSubmissionListener.php -> lib/Service/Object/GroupRuleRequest.php",
-  "lib/Mcp/Listener/ContextChatSubmissionListener.php -> lib/Service/Object/PermissionHandlerInterface.php",
-  "lib/Mcp/Listener/ContextChatSubmissionServices.php -> lib/Service/Deferral/ListenerDeferralInterface.php",
   "lib/Mcp/Listener/McpDeclarationChecksListener.php -> lib/Db/SchemaMapper/PositionedDeclarationCheck.php",
   "lib/Mcp/Listener/McpDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Mcp/Listener/McpDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",

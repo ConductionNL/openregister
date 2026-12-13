@@ -129,6 +129,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/Decision/ReviewPolicyFileOwners[.]php$'
             - type: directory
+              value: 'lib/Service/Deferral/DeferralOptions[.]php$'
+            - type: directory
               value: 'lib/Service/Deferral/DeferredEntryObjectResolverInterface[.]php$'
             - type: directory
               value: 'lib/Service/Dmn/DecisionEvaluationException[.]php$'
@@ -1322,13 +1324,9 @@ deptrac:
         - type: directory
           value: 'lib/Service/Decision/ReviewDeclarationException[.]php$'
         - type: directory
-          value: 'lib/Service/Deferral/DeferralOptions[.]php$'
-        - type: directory
           value: 'lib/Service/Deferral/DeferralQueueServices[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
-        - type: directory
-          value: 'lib/Service/Deferral/DeferredEntry[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
