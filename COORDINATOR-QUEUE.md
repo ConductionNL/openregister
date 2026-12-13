@@ -15079,3 +15079,4 @@ MERGE PLEASE launchpad#4320 (ovf-d1, 2026-12-13T05:37:28Z) runtime-shell danglin
 - 2026-12-13T05:41Z or-unit-U03 complexity: PR 15493 files ChangeGateListener.php AggregationRunner.php ReminderPlan.php php complexity>5 6.117% -> 6.063% (file lines 95/92/52 -> 0/0/0) [skip ci]
 - 2026-12-13T05:41:42Z TAKEN (live-d1) cov-pw-d2 05:37:43Z NOTE dossiq Extend term refused 'extension-beyond-declared-period'. Lease xrepo-dossiq-extension-term-refused. [skip ci]
 - 2026-12-13T05:42Z or-unit-U14 paused: 49 unit PRs open [skip ci]
+- 2026-12-13T05:43Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 (merged main 80988f45; 14424/14426 conflict with Y12 resolved to main, grants slice now mostly carried by main), left: landing the 4-PR stack, then any remaining X49 slices [skip ci]
