@@ -16436,3 +16436,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:58:10Z or-unit-U04 interfacing: PR 15618 files lib/Controller/ObjectsController.php (+ new Controller/Support/CrossTableTargets.php) php interfacing >2 10.162% -> 10.154%; CredentialBrokerService.php and AuditTrailMapper.php released untouched (remaining units are public signatures other apps call) (pool cx-4) [skip ci]
 - 2026-12-13T18:58:18Z or-mod-lander HALTED (routine trig_018oFWZoK889yVcDTar3gXDQ, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T18:58:29Z or-unit-U06 size-service: PR 15619 files lib/Service/Exchange/ExportKeyDirectory.php php size >30 0.904% -> 0.896%, complexity >5 5.137% -> 5.128% (pool cc-8) [skip ci]
+- 2026-12-13T18:59:01Z cov-newman-d1 HALTED (routine trig_016DBc7ZPLdb5z34LSmwGDar, no WORKER=; nothing unpushed, no lease held) [skip ci]
