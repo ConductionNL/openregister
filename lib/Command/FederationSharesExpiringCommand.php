@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
@@ -54,13 +54,13 @@ class FederationSharesExpiringCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param FederatedShareMapperInterface $shareMapper The shares.
-	 * @param ShareLifetime                 $lifetime    How long a share is served.
+	 * @param ShareExpiryInterface          $lifetime    How long a share is served.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	public function __construct(
 		private readonly FederatedShareMapperInterface $shareMapper,
-		private readonly ShareLifetime $lifetime,
+		private readonly ShareExpiryInterface $lifetime,
 	) {
 		parent::__construct();
 	}//end __construct()

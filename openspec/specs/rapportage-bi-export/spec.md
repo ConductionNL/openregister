@@ -440,7 +440,7 @@ to reading each schema on its own.
 ### Requirement: The system MUST support API access for external BI tools beyond OData
 For BI tools that do not support OData (or prefer REST/JDBC), the existing REST API MUST support query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
 
-#### Scenario: Full data sync with cursor pagination
+#### Scenario: Full data sync with cursor pagination beyond OData
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an external ETL tool needs to sync all 50,000 `meldingen` objects
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000&_cursor=<last_uuid>` repeatedly
@@ -448,14 +448,14 @@ For BI tools that do not support OData (or prefer REST/JDBC), the existing REST 
 - **AND** the response MUST include `_nextCursor` for the next page
 - **AND** the full sync MUST complete without missing or duplicating objects
 
-#### Scenario: Incremental sync with If-Modified-Since
+#### Scenario: Incremental sync with If-Modified-Since beyond OData
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an ETL tool last synced at 2026-03-18T00:00:00Z
 - **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000` with header `If-Modified-Since: 2026-03-18T00:00:00Z`
 - **THEN** the response MUST include only objects created or updated after the specified timestamp
 - **AND** deleted objects MUST be indicated with `_includeDeleted=true` parameter support
 
-#### Scenario: JSONL format for streaming to data pipelines
+#### Scenario: JSONL format for streaming beyond OData
 - **GIVEN** a data pipeline tool requests `GET /api/objects/{register}/{schema}?_format=jsonl&_limit=999999`
 - **WHEN** the response is generated
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
@@ -551,6 +551,48 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **WHEN** the PDF is rendered
 - **THEN** the ODT is A4 portrait with the dashboard title as document title
 - **AND** the returned bytes are the office server's PDF
+
+### Requirement: The report render endpoint MUST stream a download with a defined error contract
+
+The report render endpoint MUST render a stored dashboard definition to the
+requested format and return it as a browser download, with a defined mapping
+from failure modes to HTTP status codes that never leaks internal exception
+detail. The endpoint is `ReportsController::render` (`POST /api/reports/{id}/render`,
+`@NoAdminRequired`, `@NoCSRFRequired`).
+
+#### Scenario: Successful render returns a download
+- **GIVEN** a `POST /api/reports/{id}/render?format=xlsx` for an accessible dashboard
+- **WHEN** `ReportsController::render` resolves the dashboard and calls `ReportRenderService::render`
+- **THEN** the `format` MUST default to `xlsx` (lower-cased) when omitted, supporting `csv` / `xlsx` / `ods` / `html`
+- **AND** the response MUST be a `DataDownloadResponse` carrying the rendered `bytes`, `filename`, and `mime`
+
+#### Scenario: Error contract for render failures
+- **GIVEN** a render request
+- **WHEN** the dashboard cannot be found (`DoesNotExistException`)
+- **THEN** the response MUST be HTTP 404 `{error: 'Dashboard not found', identifier: <id>}`
+- **AND** when load fails for any other reason, the response MUST be HTTP 500 `{error: 'Failed to load dashboard'}` with the internal detail logged (never returned in the body)
+- **AND** when `ReportRenderService::render` throws `InvalidArgumentException` (caller-controlled validation), the response MUST be HTTP 422 with the validation message
+- **AND** when render fails otherwise, the response MUST be HTTP 500 `{error: 'Render failed; see server logs for details'}` with the internal detail logged only
+
+### Requirement: The report preview endpoint MUST render inline and enforce tenant-scoped loads
+
+The report preview endpoint MUST render the dashboard to HTML for inline
+preview, and the private `loadDashboard` resolver MUST apply standard RBAC and
+multi-tenancy filtering on every dashboard load. The endpoint is
+`ReportsController::preview` (`GET /api/reports/{id}/preview`, `@NoAdminRequired`,
+`@NoCSRFRequired`).
+
+#### Scenario: Inline HTML preview
+- **GIVEN** a `GET /api/reports/{id}/preview` for an accessible dashboard
+- **WHEN** `ReportsController::preview` renders the dashboard with `format: 'html'`
+- **THEN** the response MUST be a `DataDownloadResponse` with header `Content-Disposition: inline; filename="…"` (preview, not forced download)
+- **AND** a dashboard that cannot be found MUST return HTTP 404 `{error: 'Dashboard not found', identifier: <id>}`
+
+#### Scenario: Dashboard load is RBAC- and tenant-filtered
+- **GIVEN** any render or preview request
+- **WHEN** `loadDashboard` resolves the identifier (numeric id, uuid, or slug) via `MagicMapper::find`
+- **THEN** the mapper's standard RBAC and multi-tenancy filters MUST apply on every load
+- **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

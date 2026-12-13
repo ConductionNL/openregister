@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
@@ -42,10 +43,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @covers \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
  * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
  * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
  * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class KernelValueObjectsTest extends TestCase {
 
@@ -84,5 +88,13 @@ class KernelValueObjectsTest extends TestCase {
 			['rule-1', 'Termijn verstreken', $object, 'evt-9', 'skipped', 'no recipient', null, 'mail,app'],
 			[$run->subject->key, $run->subject->name, $run->subject->object, $run->subject->eventId, $run->result->outcome, $run->result->reason, $run->result->message, $run->result->channels]
 		);
+	}
+
+	public function testAFlowHopNamesItsRunNodeAndStepAndMayNameNone(): void {
+		$hop  = new AuditFlowHop('run-7', 'node-approve', 4);
+		$none = new AuditFlowHop(null, null, null);
+
+		$this->assertSame(['run-7', 'node-approve', 4], [$hop->run, $hop->node, $hop->step]);
+		$this->assertSame([null, null, null], [$none->run, $none->node, $none->step]);
 	}
 }

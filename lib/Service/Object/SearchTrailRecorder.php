@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Service\SearchMeasurement;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -114,11 +115,13 @@ final class SearchTrailRecorder
         }
 
         $this->searchQueryHandler->logSearchTrail(
-            $query,
-            count($result['results'] ?? []),
-            (int) ($result['total'] ?? 0),
-            (float) ((microtime(true) - $this->startTime) * 1000),
-            $executionType
+            _query: $query,
+            _measured: new SearchMeasurement(
+                resultCount: count($result['results'] ?? []),
+                totalResults: (int) ($result['total'] ?? 0),
+                responseTime: (float) ((microtime(true) - $this->startTime) * 1000),
+                executionType: $executionType
+            )
         );
     }//end write()
 }//end class

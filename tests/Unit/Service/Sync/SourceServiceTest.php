@@ -84,12 +84,9 @@ class SourceServiceTest extends TestCase {
 
 		$this->service = new SourceService(
 			sources: $this->sources,
-			fetchers: $this->fetchers,
-			users: $this->users,
 			session: $session,
 			flows: $this->flows,
-			tables: new DecisionTableValidator(),
-			schemas: new OasRequestValidator()
+			validators: new \OCA\OpenRegister\Service\Sync\SourceValidators(fetchers: $this->fetchers, users: $this->users, tables: new DecisionTableValidator(), schemas: new OasRequestValidator())
 		);
 	}
 
