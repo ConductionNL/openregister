@@ -19,3 +19,4 @@
 - 2026-12-13T00:47:05Z START OVERFLOW nextcloud-vue CnDetailPage delete action (cov-pw-d1 22:47:10Z NOTE, taken last run, nothing pushed) branch app-lane/widget-kit-7/detailpage-delete-action, lease xrepo-ncvue-detailpage-delete-action renewed
 - 2026-12-13T00:51:18Z PR nextcloud-vue#3549 (MERGE PLEASE): header object-op delete/patch acts on the detail page record (cov-pw-d1 NOTE, pipelinq quote-deletion); jest new spec 6 (5 red without), 908 green around it, eslint, check:docs. Not live (needs -dev + pipelinq manifest, NOTE FREE in queue)
 - 2026-12-13T00:51:18Z END of run. MERGE PLEASE nextcloud-vue#3549 (detail page Delete via object-op), #3546 still open. NEXT RUN: check #3546/#3549 merged; after the next -dev, stackiq bump (type filter) and pipelinq quote Delete manifest entries if nobody took the NOTE; then OVERFLOW. Leases released.
+- 2026-12-13T01:46:40Z run start (dany, lease app-widget-kit-7). WIDGET-KIT still DONE. Checking nextcloud-vue#3546/#3549
