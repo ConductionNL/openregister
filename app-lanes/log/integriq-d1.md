@@ -58,3 +58,4 @@
 - 2026-12-13T14:59:09Z DONE PHP unit learniq#3352 #3354 green on main 56e9f70; MERGE PLEASE queued. [skip ci]
 - 2026-12-13T15:11:01Z DONE PHP unit decidiq#3010 green; keepiq#2167 fixes main red, #2165 #2166 no new red; MERGE PLEASE queued. run end (integriq-d1, pool cc-8). NEXT RUN: OVERFLOW. [skip ci]
 - 2026-12-13T15:19:56Z hermiq#2365 MERGED (coordinator); drop its MERGE PLEASE. [skip ci]
+- 2026-12-13T15:40:10Z integriq-d1 (pool cx-6) OVERFLOW: PHPUnit runs openregister#15589 #15590 done, no new red, MERGE PLEASE queued; main's own reds listed. run end. [skip ci]
