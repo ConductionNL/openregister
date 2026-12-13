@@ -322,6 +322,30 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	}//end testADryRunChangesNothing()
 
 	/**
+	 * A schema without an expiry declaration reports zeros and reads nothing from the store.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutExpiryReportsZeros(): void {
+		$schema = new Schema();
+		$schema->setSlug('plain');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[ExpiredObjectSweep] portal/plain deleted=0 anonymised=0 archived=0 kept=0 held=0 failed=0 left=0',
+			$this->anything()
+		);
+		$sweeper = $this->sweeper(objects: [self::submission('draft', 'delete')], logger: $logger, schema: $schema);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame(
+			[['register' => 'portal', 'schema' => 'plain', 'deleted' => 0, 'anonymised' => 0, 'archived' => 0, 'kept' => 0, 'held' => 0, 'failed' => 0, 'left' => 0]],
+			$report
+		);
+		$this->assertSame([], $this->writes);
+	}//end testASchemaWithoutExpiryReportsZeros()
+
+	/**
 	 * The switch reads the app config, default on.
 	 *
 	 * @return void
