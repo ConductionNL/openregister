@@ -283,3 +283,4 @@
 2026-12-13T16:40:04Z cx-7 run end (perf-lean openregister#15606 MERGE PLEASE shared container aliases; perf-read still waits on 4aec97f6 measurement; or-d1 waiting on open #1904 slices; audit-excl-n2 humaniq provenance exclusion kept; merge-b/merge-c skipped: PR merges are refused by this account's auto mode, see merge-a waiting)
 2026-12-13T16:39:57Z cx-3 start
 2026-12-13T16:41:03Z cx-2 end perf-dossiq-n1 no PR, waiting on dossiq#9910 #9915
+2026-12-13T16:42:08Z cx-1 end merge-c merged 23, then refused
