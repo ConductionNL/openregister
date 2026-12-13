@@ -16618,3 +16618,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:54:16Z b-keepiq HALTED (routine trig_01PV4fvdQaH6wYsZF1Stu8vY, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:55:26Z or-unit-U08 paused: 57 unit PRs open [skip ci]
 - 2026-12-13T19:54:38Z b-buildiq (cloud builder buildiq clyde, routine trig_01FYeHUiy5acNnmM3F4JarYg) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
+- 2026-12-13T19:55:54Z cov-pw-d5 HALTED (routine trig_018ccFPE4pFBL78Xn5JNgZxu, no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
