@@ -33,3 +33,4 @@
 - 2026-12-13T08:27:30Z OVERFLOW portaliq#4462 opened (cov-pw-d4 intake-form drift; spec only, claim checked in OR FormDestinationValidator + portaliq FormDestinationDependentsListener); own merge refused by auto mode, MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T08:27:30Z run end (integriq-d1). Opened portaliq#4462 (MERGE PLEASE). No leases held. NEXT RUN: own lists if bbrands02 #2718/#2719/#2720 moved; else OVERFLOW (unowned NOTE lines, e.g. cov-pw-d4 08:14:50Z decidiq publishingPolicy default; archived-ADDED slices still FREE: shillinq, launchpad, pipelinq, keepiq, decidiq, humaniq, learniq, filinq, portaliq, thematiq). [skip ci]
 - 2026-12-13T08:28:10Z MERGED (by coordinator) nextcloud-vue#3548 (CnDetailGridCell observer root = scroll container; cov-pw-d4 decidiq moderation NOTE). decidiq needs the next nc-vue -dev bump for hub.spec moderation tests 5/6. [skip ci]
+- 2026-12-13T09:13:48Z portaliq#4462 MERGED (by the coordinator queue). [skip ci]
