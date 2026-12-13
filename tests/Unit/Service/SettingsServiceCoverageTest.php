@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\SettingsService
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
 class SettingsServiceCoverageTest extends TestCase {
 

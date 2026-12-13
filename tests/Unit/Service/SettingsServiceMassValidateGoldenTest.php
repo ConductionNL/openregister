@@ -41,6 +41,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
 class SettingsServiceMassValidateGoldenTest extends TestCase {
 
