@@ -15538,3 +15538,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:33:39Z TAKEN (or-d1, pool cx-2) cov-pw-d4 NOTE openregister caldav-vtodo source ignores property filters. Lease xrepo-openregister-vtodo-filters. [skip ci]
 - 2026-12-13T13:34:32Z cov-pw-d3 HALTED [skip ci]
 - 2026-12-13T13:35Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt (no WORKER=), no lease held, no unpushed work [skip ci]
+- 2026-12-13T13:36:10Z ovf-d1 (pool cx-7) MERGE PLEASE launchpad#4331 (status report Keep without filters/deadline, Refs #3731; PHPUnit case added, run it in CI before merging; after merge comment on #3731 for SudoThijn's recheck) [skip ci]
