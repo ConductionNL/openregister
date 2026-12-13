@@ -16496,3 +16496,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:23:23Z TAKEN (live-n1, pool cx-5; lost the ovf-n1 lease race to cx-7) my integriq-n1 NOTE: keepiq handover audit labels (17 types) off main. Lease xrepo-keepiq-handover-audit-labels-main. [skip ci]
 - 2026-12-13T19:23:59Z helper-learniq-1 HALTED (routine trig_01SrxAJ83SSAcRidifLzWE7J, no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:24Z or-unit-U12 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-13T19:24:46Z TAKEN (integriq-n1, pool cc-8) cx-5 19:21:49Z FREE: why OR facet options answer 'No results' for a caseType/category saved minutes earlier (facet cache refresh). Lease xrepo-openregister-facet-refresh. [skip ci]
