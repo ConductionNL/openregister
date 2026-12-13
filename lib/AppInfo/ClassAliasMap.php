@@ -283,17 +283,7 @@ final class ClassAliasMap {
 
 		$olds = self::$onLoad[$class];
 		unset(self::$onLoad[$class]);
-		foreach (spl_autoload_functions() as $loader) {
-			if (self::isDeclared(name: $class) === true) {
-				break;
-			}
-
-			if ($loader !== [self::class, 'autoloadMovedClass']) {
-				$loader($class);
-			}
-		}
-
-		if (self::isDeclared(name: $class) === false) {
+		if (self::declareWithOtherLoaders(class: $class) === false) {
 			return;
 		}
 
@@ -301,6 +291,27 @@ final class ClassAliasMap {
 			self::alias(old: $old, new: $class);
 		}
 	}//end autoloadMovedClass()
+
+	/**
+	 * Run every other autoloader for a name until one declares it.
+	 *
+	 * @param string $class The class PHP is looking for.
+	 *
+	 * @return boolean Whether the name is declared now.
+	 */
+	private static function declareWithOtherLoaders(string $class): bool {
+		foreach (spl_autoload_functions() as $loader) {
+			if (self::isDeclared(name: $class) === true) {
+				return true;
+			}
+
+			if ($loader !== [self::class, 'autoloadMovedClass']) {
+				$loader($class);
+			}
+		}
+
+		return self::isDeclared(name: $class);
+	}//end declareWithOtherLoaders()
 
 	/**
 	 * Whether a class, interface or trait of this name is declared, without autoloading it.
