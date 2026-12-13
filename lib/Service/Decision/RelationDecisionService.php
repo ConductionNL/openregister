@@ -147,12 +147,31 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			return $body;
 		}
 
-		$policy = CapacityPolicy::fromStored(stored: null);
-		if ($this->fileSettings !== null) {
-			$policy = $this->fileSettings->capacityPolicy();
+		return $this->withRule(body: $body, rule: $this->capacityPolicy()->ruleFor(capacity: $capacity));
+	}//end withCapacityRule()
+
+	/**
+	 * The capacity policy in force: the file settings' one, else the stored default.
+	 *
+	 * @return CapacityPolicy
+	 */
+	private function capacityPolicy(): CapacityPolicy {
+		if ($this->fileSettings === null) {
+			return CapacityPolicy::fromStored(stored: null);
 		}
 
-		$rule = $policy->ruleFor(capacity: $capacity);
+		return $this->fileSettings->capacityPolicy();
+	}//end capacityPolicy()
+
+	/**
+	 * Fill in a capacity rule's decision and ground where the body does not set them.
+	 *
+	 * @param array<string, mixed> $body The decision fields.
+	 * @param array<string, mixed> $rule The rule: `decision` (release|withhold) and `ground` (or null).
+	 *
+	 * @return array<string, mixed> The fields, with the rule's decision and ground filled in.
+	 */
+	private function withRule(array $body, array $rule): array {
 		if (array_key_exists('skipAnonymization', $body) === false) {
 			$body['skipAnonymization'] = ($rule['decision'] === 'release');
 		}
@@ -162,7 +181,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		}
 
 		return $body;
-	}//end withCapacityRule()
+	}//end withRule()
 
 	/**
 	 * Write the change and, when it is a new decision, record and link it, in one transaction.
@@ -185,9 +204,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			/** @var EntityRelation $updated */
 			$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
 			$run->relation = $updated;
-			// On a decided relation a change of verdict or grounds is always a new decision.
-			$changed = ($run->current !== null && $before !== [$run->relation->getBases(), $run->relation->getSkipAnonymization()]);
-			if ($changed === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
+			if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
 				$this->stores->db->commit();
 				return ['relation' => $run->relation, 'decision' => $run->current];
 			}
@@ -216,6 +233,20 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 
 		return ['relation' => $run->relation, 'decision' => $decision];
 	}//end record()
+
+	/**
+	 * Whether the write changed the verdict or grounds of a decided relation.
+	 *
+	 * On a decided relation such a change is always a new decision.
+	 *
+	 * @param DecisionRun $run    The decide pass, its relation as written.
+	 * @param array       $before The relation's [bases, skipAnonymization] before the write.
+	 *
+	 * @return bool
+	 */
+	private function changedVerdict(DecisionRun $run, array $before): bool {
+		return $run->current !== null && $before !== [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
+	}//end changedVerdict()
 
 	/**
 	 * The decision that supersedes the current one, from the relation as written.
