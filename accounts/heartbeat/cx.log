@@ -194,8 +194,22 @@
 2026-12-13T15:28:57Z cx-5 end or-d1 #1904 openregister#15591 #15593 merged
 2026-12-13T15:25:44Z cx-1 start
 2026-12-13T15:26:22Z cx-1 end perf-learniq-d1 waiting on learniq#3352/#3354 merge
+2026-12-13T15:35:28Z cx-8 end env-conduction-focus-ring thematiq#3363 MERGE PLEASE (finished)
 2026-12-13T15:34:29Z cx-5 end EN step 5 analysis: repair did not fix ministry registrationForm; register list ruled out; next look at portaliq example-set importer
 2026-12-13T15:34:29Z cx-5 run end (3 lanes: ovf-n1 nextcloud-vue#3566 MERGE PLEASE; or-d1 openregister#15591 #15593 merged; EN step 5 analysis)
 2026-12-13T15:30:05Z cx-1 end integriq-n1 overflow pipelinq archived-ADDED slice, pipelinq#5186 merged
 2026-12-13T15:33:17Z cx-1 end ovf-d1 pipelinq#5187 merged (xwiki specs from code)
 2026-12-13T15:32:57Z cx-2 start
+2026-12-13T15:36:34Z cx-8 end coordinator #5313 decided, OR docs re-dispatched
+2026-12-13T15:35:56Z cx-7 end env-launchpad-hero-r1b launchpad#4335 MERGE PLEASE, lane finished
+2026-12-13T15:37:49Z cx-2 end env-thematiq-walkthrough-spotlight thematiq#3364 queued MERGE PLEASE
+2026-12-13T15:38:25Z cx-8 end live-d1 dossiq unchecked issues sized, no PR
+2026-12-13T15:38:03Z cx-7 end EN step 5 diagnostics build 49128856248
+2026-12-13T15:40:19Z cx-8 end ovf-d1 dossiq#9913 MERGE PLEASE
+2026-12-13T15:38:43Z cx-7 run end (bench-fleet run still going; WSP2 launchpad#4329 merged, #4330 proving 49126531802; live-d1 opencatalogi#3719 MERGE PLEASE (self-merge refused by auto mode); env-launchpad-hero-r1b launchpad#4335 MERGE PLEASE, finished; EN step 5 diagnostics build 49128856248)
+2026-12-13T15:39:42Z cx-2 end live-d1 nothing in scope
+2026-12-13T15:39:53Z cx-3 start
+2026-12-13T15:40:10Z cx-6 end integriq-d1 openregister#15589 #15590 PHPUnit no new red, MERGE PLEASE
+2026-12-13T15:40:10Z cx-6 run end (lanes: live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE, dossiq FIXES triage NOTEs; integriq-d1 OR#15589/#15590 unit runs)
+2026-12-13T15:40:48Z cx-3 end live-d1 scope exhausted, marked waiting
+2026-12-13T15:44:00Z cx-3 end live-n1 ncvue #2355 #2357 closed after live check
