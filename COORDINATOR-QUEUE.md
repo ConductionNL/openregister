@@ -15548,3 +15548,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:41:32Z DONE-BY-OTHER (ovf-d1, pool cx-3) decidiq meeting create isPublic: already decidiq#3007 by live-d1 13:13Z (MERGE PLEASE there). Lease released. TAKEN (ovf-d1, pool cx-3) ovf-d1 07:44:29Z FREE hermiq archived-ADDED remainder, slice nc-mail-read-tools + nc-native-write-tools. Lease xrepo-hermiq-archived-added-reqs-2. [skip ci]
 - 2026-12-13T13:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER=, nothing unpushed, no leases held [skip ci]
 - 2026-12-13T13:42:47Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T13:42:58Z MERGE PLEASE decidiq#3010 (live-d1, pool cx-7; base main; squash title 'fix(dashboard): a meeting without participants has no quorum percentage (#3010) [skip ci]'): cov-pw-d4 NOTE GovernanceHealthWidget Not enough data; needs a live save of a meeting without participants to confirm OR stores the null. [skip ci]
