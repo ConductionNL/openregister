@@ -2214,6 +2214,7 @@ Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Config
 Service/Configuration/GitLabHandler.php,324,Service,Configuration,Configuration/Service/Configuration/GitLabHandler.php,0,,Configuration
 Service/Configuration/ImportComponent.php,12,Service,Configuration,Configuration/Service/Configuration/ImportComponent.php,0,,Configuration
 Service/Configuration/ImportHandler.php,3334,Service,Configuration,Configuration/Service/Configuration/ImportHandler.php,1,,Configuration
+Service/Configuration/ImportHandlerServices.php,20,Service,Configuration,Configuration/Service/Configuration/ImportHandlerServices.php,0,,Configuration
 Service/Configuration/ImportReferenceMap.php,18,Service,Configuration,Configuration/Service/Configuration/ImportReferenceMap.php,0,,Configuration
 Service/Configuration/ImportRun.php,23,Service,Configuration,Configuration/Service/Configuration/ImportRun.php,0,,Configuration
 Service/Configuration/ImportSelection.php,59,Service,Configuration,Configuration/Service/Configuration/ImportSelection.php,0,,Configuration

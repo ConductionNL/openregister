@@ -463,21 +463,13 @@ class ImportHandler {
 	/**
 	 * Constructor for ImportHandler.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
-	 * @param ConfigurationImportRecords $records The configuration rows, mappings, version keys and import jobs.
-	 * @param SchemaImportSteps $schemaSteps The optional shape check, shipped guard and install of a schema.
-	 * @param LoggerInterface $logger The logger interface.
-	 * @param string $appDataPath The app data path.
-	 * @param ObjectOperationsInterface $objectService The object service.
+	 * @param SchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
+	 * @param ImportHandlerServices  $services The records, schema steps, object service, data path and logger.
 	 */
-	public function __construct(
-		SchemaCatalogInterface $catalog,
-		ConfigurationImportRecords $records,
-		SchemaImportSteps $schemaSteps,
-		LoggerInterface $logger,
-		string $appDataPath,
-		ObjectOperationsInterface $objectService,
-	) {
+	public function __construct(SchemaCatalogInterface $catalog, ImportHandlerServices $services) {
+		$logger      = $services->logger;
+		$records     = $services->records;
+		$schemaSteps = $services->schemaSteps;
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
@@ -488,8 +480,8 @@ class ImportHandler {
 		$this->schemaInstaller = $schemaSteps->installer;
 		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
-		$this->appDataPath = $appDataPath;
-		$this->objectService = $objectService;
+		$this->appDataPath = $services->appDataPath;
+		$this->objectService = $services->objectService;
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -4673,10 +4665,7 @@ class ImportHandler {
 	 * configuration. It creates or finds a Configuration entity, performs the
 	 * import via importFromJson, and updates the Configuration tracking.
 	 *
-	 * @param string $appId The application ID.
-	 * @param array $data The configuration data.
-	 * @param string $version The configuration version.
-	 * @param bool $force Force import regardless of version.
+	 * @param AppImport $import The app id, its configuration data, the version and the force flag.
 	 *
 	 * @return array The import results.
 	 *
@@ -4694,17 +4683,16 @@ class ImportHandler {
 	 *     rules: array
 	 * }
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
+	public function importApp(AppImport $import): array {
+		$appId = $import->appId;
 		try {
 			$import = new AppImport(
 				appId: $appId,
-				data: (new ArrayStructure())->toArrays(data: $data),
-				version: $version,
-				force: $force
+				data: (new ArrayStructure())->toArrays(data: $import->data),
+				version: $import->version,
+				force: $import->force
 			);
 
 			// The steps before and after importFromJson() hold the configuration too.
@@ -4716,7 +4704,7 @@ class ImportHandler {
 			);
 			throw new Exception("Failed to import configuration for app {$appId}: " . $e->getMessage());
 		}//end try
-	}//end importFromApp()
+	}//end importApp()
 
 	/**
 	 * Import an app's configuration into its Configuration entity and finish the import.
@@ -5646,26 +5634,6 @@ class ImportHandler {
 	}//end ensureApplicationMagicTables()
 
 	/**
-	 * Import configuration from a file path; see {@see importFile()}.
-	 *
-	 * @param string $appId The application ID.
-	 * @param string $filePath The path to the configuration file (relative to Nextcloud root).
-	 * @param string $version The configuration version.
-	 * @param bool $force Force import regardless of version.
-	 *
-	 * @return array The import results.
-	 *
-	 * @throws Exception If file reading or import fails.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)  Force flag to override version checks
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 */
-	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array {
-		return $this->importFile(import: new ConfigurationFileImport(appId: $appId, filePath: $filePath, version: $version, force: $force));
-	}//end importFromFilePath()
-
-	/**
 	 * Import configuration from a file path.
 	 *
 	 * This method reads a JSON configuration file from the filesystem,
@@ -5699,11 +5667,8 @@ class ImportHandler {
 			$data = (new LocalConfigurationFile(appDataPath: $this->appDataPath))->read(filePath: $import->filePath);
 
 			// Call importFromApp with the parsed data.
-			return $this->importFromApp(
-				appId: $import->appId,
-				data: $data,
-				version: $import->version,
-				force: $import->force
+			return $this->importApp(
+				import: new AppImport(appId: $import->appId, data: $data, version: $import->version, force: $import->force)
 			);
 		} catch (Exception $e) {
 			$this->logger->error(

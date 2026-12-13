@@ -149,17 +149,19 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
-				shippedGuard: $this->guard()
-			),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
+					shippedGuard: $this->guard()
+				),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		) extends ImportHandler {
 
 			/**
@@ -237,7 +239,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 	 */
 	public function testTheResultNamesTheAuthorizationTheGuardKeptLocal(): void {
 		$result = $this->handler(definitions: [self::incoming(authorization: self::SHIPPED)])
-			->importFromApp(appId: 'dossiq', data: [], version: '0.20.90');
+			->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90'));
 
 		$this->assertEqualsCanonicalizing(self::LIVE, $this->written[0]['authorization'], 'the instance block is still the one written');
 		$this->assertSame(
@@ -256,8 +258,8 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			definitions: [self::incoming(authorization: self::SHIPPED), self::incoming(authorization: self::BASELINE)]
 		);
 
-		$first = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.90');
-		$second = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.91');
+		$first = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.90'));
+		$second = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91'));
 
 		$this->assertCount(1, $first['keptLocal']['schemas']);
 		$this->assertSame(['schemas' => []], $second['keptLocal']);
@@ -277,7 +279,7 @@ class ImportHandlerKeptLocalReportTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$result = $handler->importFromApp(appId: 'dossiq', data: [], version: '0.20.91');
+		$result = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(appId: 'dossiq', data: [], version: '0.20.91'));
 
 		$this->assertSame(['schemas' => []], $result['keptLocal']);
 	}//end testAnEarlierImportIsNotReportedByTheNextAppImport()
