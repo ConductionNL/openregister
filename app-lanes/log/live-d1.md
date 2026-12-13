@@ -105,3 +105,4 @@
 - 2026-12-13T14:20:16Z live-d1 (pool cx-8) nextcloud-vue#3561 opened (#3239 CnTextWidget links), MERGE PLEASE queued. Lease released. [skip ci]
 - 2026-12-13T14:23:51Z live-d1 (pool cx-8) nextcloud-vue#3562 opened (#2204 merged facet chip), MERGE PLEASE queued. Lease nv-issues-2-2204 released. [skip ci]
 - 2026-12-13T14:33:57Z live-d1 (pool cx-8) nextcloud-vue#3563 opened (#1383 part 2, node wrapper tab stop), MERGE PLEASE. Closed #2310 (covered by @config, documented). [skip ci]
+- 2026-12-13T14:35:05Z live-d1 (pool cx-8) closed nextcloud-vue #2356 (fixed by #2940); NOTE for #2355 #2357 (live phone), #1949 and #1383 part 1 (sized, FREE). run end: MERGE PLEASE nextcloud-vue#3561 #3562 #3563; 15 issues commented, #2833 #2310 #2356 closed. No leases held. [skip ci]
