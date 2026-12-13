@@ -120,7 +120,6 @@ Vue widgets SHALL declare a capability reference via `defineOptions({ specRef: '
 
 #### Scenario: Composition API declaration is detected
 
-`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, slug declared on the component)`
 
 - **WHEN** a Vue widget uses `<script setup>` and calls `defineOptions({ specRef: 'catalog-management' })`
 - **AND** the composable `useSpecRef()` is invoked within that widget's scope
@@ -132,7 +131,6 @@ The `useSpecRef()` composable SHALL support declaring a page's capability refere
 
 #### Scenario: Route meta fallback
 
-`@e2e exclude useSpecRef() is a composable whose return value draws nothing on screen; asserted by nextcloud-vue's jest suite (tests/composables/useSpecRef.spec.js, falls back to route meta)`
 
 - **WHEN** the active route is defined with `meta: { specRef: 'search-indexing' }`
 - **AND** the rendered component has no `specRef` option
@@ -329,7 +327,6 @@ error.
 
 #### Scenario: The build does not bundle the manifest
 
-`@e2e exclude a property of the webpack bundle's imports, which a page cannot show; the route's runtime side (features from initial state, empty without it) is asserted by features-roadmap-missing-state.spec.ts`
 
 - **WHEN** the production bundle is built
 - **THEN** no entry chunk SHALL import `docs/features.json`

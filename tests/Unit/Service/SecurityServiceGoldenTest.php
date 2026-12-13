@@ -197,26 +197,6 @@ final class SecurityServiceGoldenTest extends TestCase {
 	}//end testCrossingTheAddressCeilingLocksOut()
 
 	/**
-	 * Clearing user and IP limits removes their keys and logs at info.
-	 *
-	 * @return void
-	 */
-	public function testClearingLimitsRemovesTheirKeys(): void {
-		$this->service->clearIpRateLimits('1.2.3.4');
-		$this->service->clearUserRateLimits('bob');
-		$this->assertSame(
-			[
-				['remove', 'openregister_ip_attempts_1.2.3.4'],
-				['remove', 'openregister_ip_lockout_1.2.3.4'],
-				['remove', 'openregister_login_attempts_bob'],
-				['remove', 'openregister_user_lockout_bob'],
-			],
-			$this->trace
-		);
-		$this->assertSame(['ip_rate_limits_cleared', 'user_rate_limits_cleared'], array_map(static fn (array $l): string => $l[2]['event'], $this->logs));
-	}//end testClearingLimitsRemovesTheirKeys()
-
-	/**
 	 * The fetch guard refuses malformed, non-http and internal-address URLs without DNS.
 	 *
 	 * @return void

@@ -140,4 +140,54 @@ describe('registerModel', () => {
 		expect((svg.match(/<line /g) || []).length).toBe(2)
 		expect((svg.match(/<g /g) || []).length).toBe(3)
 	})
+
+	it('reads only a JSON object of points as stored positions', () => {
+		expect(parsePositions('')).toEqual({})
+		expect(parsePositions('null')).toEqual({})
+		expect(parsePositions('"text"')).toEqual({})
+		expect(parsePositions('{"1":{"x":1,"y":"2"},"2":{"x":0,"y":-3,"z":9}}')).toEqual({ 2: { x: 0, y: -3 } })
+	})
+
+	it('names a link to a schema the model does not hold as hidden', () => {
+		const rows = edgeRows({ nodes: [{ id: '1', title: null }], edges: [{ from: '1', to: '7', property: 'p', cardinality: 'many' }, { from: '8', to: '1', property: 'q' }] })
+
+		expect(rows[0]).toMatchObject({ fromTitle: '1', toId: null, toTitle: null, toState: 'hidden', marker: 'n', inverse: null, target: null })
+		expect(rows[1]).toMatchObject({ fromTitle: '8', toId: '1', toTitle: '1', toState: 'schema', marker: '1' })
+		expect(edgeRows(null)).toEqual([])
+	})
+
+	it('ignores position changes without a finite point and anything that is not a list', () => {
+		expect(applyPositionChanges({ 1: { x: 0, y: 0 } }, null)).toEqual({ positions: { 1: { x: 0, y: 0 } }, save: false })
+		expect(applyPositionChanges({}, [{ type: 'position', id: '1', position: { x: NaN, y: 1 } }, null])).toEqual({ positions: {}, save: false })
+	})
+
+	it('draws the SVG download exactly: lines first, then boxes, framed around every box', () => {
+		const nodes = [
+			{ id: '1', position: { x: -40, y: 10 }, data: { kind: 'schema', title: 'A', slug: 'a', external: false, readable: true, properties: [{ name: 'p', type: 'string' }, { name: 'q' }] } },
+			{ id: '2', position: { x: 300, y: -25 }, data: { kind: 'schema', title: null, slug: 'b', external: true, readable: true, properties: [] } },
+			{ id: '3', position: { x: 300, y: 200 }, data: { kind: 'schema', title: 'H', slug: 'h', external: false, readable: false, properties: [] } },
+			{ id: 'dangling-2', position: { x: 600, y: 90 }, data: { kind: 'dangling', title: null, target: null, properties: [] } },
+		]
+		const edges = [
+			{ id: 'edge-0', source: '1', target: '2', data: { property: 'b', marker: 'n', dangling: false } },
+			{ id: 'edge-1', source: '1', target: 'missing', data: { property: 'x', marker: '1', dangling: false } },
+			{ id: 'edge-2', source: '2', target: 'dangling-2', data: { property: 'gone', marker: '1', dangling: true } },
+		]
+
+		expect(modelToSvg(nodes, edges, { hidden: 'Hidden', dangling: 'Broken' })).toBe(
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -35 880 281" width="880" height="281" font-family="sans-serif">'
+			+ '<rect x="-50" y="-35" width="880" height="281" fill="#fff"/>'
+			+ '<line x1="180" y1="28" x2="300" y2="-7" stroke="#555"/><text x="240" y="6.5" font-size="11" text-anchor="middle">b (n)</text>'
+			+ '<line x1="520" y1="-7" x2="600" y2="108" stroke="#555" stroke-dasharray="4 4"/><text x="560" y="46.5" font-size="11" text-anchor="middle">gone (1)</text>'
+			+ '<g transform="translate(-40,10)"><rect width="220" height="72" rx="6" fill="#fff" stroke="#222"/><text x="8" y="18" font-size="13" font-weight="bold">A</text><text x="8" y="36" font-size="11">p: string</text><text x="8" y="54" font-size="11">q</text></g>'
+			+ '<g transform="translate(300,-25)"><rect width="220" height="36" rx="6" fill="#fff" stroke="#222" stroke-dasharray="4 4"/><text x="8" y="18" font-size="13" font-weight="bold">b</text></g>'
+			+ '<g transform="translate(300,200)"><rect width="220" height="36" rx="6" fill="#fff" stroke="#222"/><text x="8" y="18" font-size="13" font-weight="bold">Hidden</text></g>'
+			+ '<g transform="translate(600,90)"><rect width="220" height="36" rx="6" fill="#fff" stroke="#222" stroke-dasharray="4 4"/><text x="8" y="18" font-size="13" font-weight="bold">Broken: </text></g>'
+			+ '</svg>',
+		)
+	})
+
+	it('frames an empty drawing at the origin', () => {
+		expect(modelToSvg([], [], { hidden: 'H', dangling: 'D' })).toBe('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 20 20" width="20" height="20" font-family="sans-serif"><rect x="-10" y="-10" width="20" height="20" fill="#fff"/></svg>')
+	})
 })

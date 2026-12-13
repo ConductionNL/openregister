@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * A bundle of the four task stores the approval repair steps share. Every constructor argument is carried unchanged.
  */
 #[CoversClass(ApprovalTaskStores::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ApprovalTaskStoresValueTest extends TestCase {
 
 	/**

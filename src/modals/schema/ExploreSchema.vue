@@ -946,6 +946,115 @@ async function postPropertyUpdates(propertyUpdates) {
 	return jsonOrThrow(response)
 }
 
+/**
+ * The state of an analysis: its run, its results and the chosen properties.
+ *
+ * @return {object} The initial analysis state
+ */
+function initialAnalysisState() {
+	return {
+		loading: false,
+		error: null,
+		success: false,
+		explorationData: null,
+		selectedProperties: [],
+		selectedPropertiesConfig: {},
+		analysisStarted: false,
+		objectCount: 0,
+		objectStats: null,
+	}
+}
+
+/**
+ * The state of the filters over the suggestions, and the page shown.
+ *
+ * @return {object} The initial filter state
+ */
+function initialFilterState() {
+	return {
+		propertyFilter: '',
+		confidenceFilter: 'all',
+		typeFilter: 'all',
+		showOnlySelected: false,
+		currentPage: 1,
+	}
+}
+
+/**
+ * A select option whose key is its value.
+ *
+ * @param {string} label The label shown
+ * @param {string} value The value chosen
+ * @return {{label: string, value: string, key: string}} The option
+ */
+function selectOption(label, value) {
+	return { label, value, key: value }
+}
+
+/**
+ * Whether a suggestion's property name contains the search term (any case).
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} search The search term; empty matches all
+ * @return {boolean} True when it matches
+ */
+function matchesSearch(suggestion, search) {
+	return !search || suggestion.property_name.toLowerCase().includes(search.toLowerCase())
+}
+
+/**
+ * Whether a suggestion has the chosen confidence level.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} confidence The level, or `all`
+ * @return {boolean} True when it matches
+ */
+function matchesConfidence(suggestion, confidence) {
+	return confidence === 'all' || suggestion.confidence === confidence
+}
+
+// The test of each type filter: new properties, or improvements of existing ones.
+const TYPE_FILTERS = new Map([
+	['new', (suggestion) => suggestion.improvement_status !== 'existing'],
+	['existing', (suggestion) => suggestion.improvement_status === 'existing'],
+])
+
+/**
+ * Whether a suggestion is of the chosen kind; any other filter value matches all.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {string} type The type filter: `new`, `existing` or `all`
+ * @return {boolean} True when it matches
+ */
+function matchesType(suggestion, type) {
+	const test = TYPE_FILTERS.get(type)
+	return !test || test(suggestion)
+}
+
+/**
+ * Whether a suggestion passes the search, confidence, type and selection filters.
+ *
+ * @param {object} suggestion The suggestion
+ * @param {object} filters The filter state: propertyFilter, confidenceFilter, typeFilter, showOnlySelected and selectedProperties
+ * @return {boolean} True when it is listed
+ */
+function passesFilters(suggestion, filters) {
+	return matchesSearch(suggestion, filters.propertyFilter)
+		&& matchesConfidence(suggestion, filters.confidenceFilter)
+		&& matchesType(suggestion, filters.typeFilter)
+		&& (!filters.showOnlySelected || filters.selectedProperties.includes(suggestion.property_name))
+}
+
+/**
+ * A string example cut to its first 20 characters.
+ *
+ * @param {string} value The example
+ * @return {string} The example, with `...` when it was cut
+ */
+function truncatedExample(value) {
+	return value.length > 20 ? value.substring(0, 20) + '...' : value
+}
+
 export default {
 	name: 'ExploreSchema',
 	components: {
@@ -967,21 +1076,9 @@ export default {
 
 	data() {
 		return {
-			loading: false,
-			error: null,
-			success: false,
-			explorationData: null,
-			selectedProperties: [],
-			selectedPropertiesConfig: {},
-			propertyFilter: '',
-			confidenceFilter: 'all',
-			typeFilter: 'all',
-			showOnlySelected: false,
-			currentPage: 1,
+			...initialAnalysisState(),
+			...initialFilterState(),
 			itemsPerPage: 10,
-			analysisStarted: false,
-			objectCount: 0,
-			objectStats: null,
 		}
 	},
 
@@ -1088,26 +1185,10 @@ export default {
 		 */
 		confidenceFilterOptions() {
 			return [
-				{
-					label: this.t('openregister', 'All confidence levels'),
-					value: 'all',
-					key: 'all',
-				},
-				{
-					label: this.t('openregister', 'High confidence'),
-					value: 'high',
-					key: 'high',
-				},
-				{
-					label: this.t('openregister', 'Medium confidence'),
-					value: 'medium',
-					key: 'medium',
-				},
-				{
-					label: this.t('openregister', 'Low confidence'),
-					value: 'low',
-					key: 'low',
-				},
+				selectOption(this.t('openregister', 'All confidence levels'), 'all'),
+				selectOption(this.t('openregister', 'High confidence'), 'high'),
+				selectOption(this.t('openregister', 'Medium confidence'), 'medium'),
+				selectOption(this.t('openregister', 'Low confidence'), 'low'),
 			]
 		},
 
@@ -1116,17 +1197,9 @@ export default {
 		 */
 		typeFilterOptions() {
 			return [
-				{ label: this.t('openregister', 'All'), value: 'all', key: 'all' },
-				{
-					label: this.t('openregister', 'New properties'),
-					value: 'new',
-					key: 'new',
-				},
-				{
-					label: this.t('openregister', 'Existing improvements'),
-					value: 'existing',
-					key: 'existing',
-				},
+				selectOption(this.t('openregister', 'All'), 'all'),
+				selectOption(this.t('openregister', 'New properties'), 'new'),
+				selectOption(this.t('openregister', 'Existing improvements'), 'existing'),
 			]
 		},
 
@@ -1134,49 +1207,11 @@ export default {
 		 * @spec exclude UI display helper — applies search/confidence/type/selection filters to suggestions.
 		 */
 		filteredSuggestions() {
-			if (!this.explorationData?.suggestions) {
+			const suggestions = this.explorationData?.suggestions
+			if (!suggestions) {
 				return []
 			}
-
-			let filtered = this.explorationData.suggestions
-
-			// Filter by search term
-			if (this.propertyFilter) {
-				const filterLower = this.propertyFilter.toLowerCase()
-				filtered = filtered.filter((suggestion) =>
-					suggestion.property_name.toLowerCase().includes(filterLower),
-				)
-			}
-
-			// Filter by confidence period
-			if (this.confidenceFilter !== 'all') {
-				filtered = filtered.filter(
-					(suggestion) => suggestion.confidence === this.confidenceFilter,
-				)
-			}
-
-			// Filter by property type (new vs existing improvements)
-			if (this.typeFilter !== 'all') {
-				filtered = filtered.filter((suggestion) => {
-					if (this.typeFilter === 'new') {
-						// Show only new properties (not existing improvements)
-						return suggestion.improvement_status !== 'existing'
-					} else if (this.typeFilter === 'existing') {
-						// Show only existing property improvements
-						return suggestion.improvement_status === 'existing'
-					}
-					return true
-				})
-			}
-
-			// Filter by selection status
-			if (this.showOnlySelected) {
-				filtered = filtered.filter((suggestion) =>
-					this.selectedProperties.includes(suggestion.property_name),
-				)
-			}
-
-			return filtered
+			return suggestions.filter((suggestion) => passesFilters(suggestion, this))
 		},
 
 		/**
@@ -1234,20 +1269,7 @@ export default {
 		 * @spec exclude Modal state plumbing — resets all local exploration state.
 		 */
 		resetDialog() {
-			this.loading = false
-			this.error = null
-			this.success = false
-			this.explorationData = null
-			this.selectedProperties = []
-			this.selectedPropertiesConfig = {}
-			this.propertyFilter = ''
-			this.confidenceFilter = 'all'
-			this.typeFilter = 'all'
-			this.showOnlySelected = false
-			this.currentPage = 1
-			this.analysisStarted = false
-			this.objectCount = 0
-			this.objectStats = null
+			Object.assign(this, initialAnalysisState(), initialFilterState())
 		},
 
 		/**
@@ -1300,23 +1322,41 @@ export default {
 			try {
 				const data = await this.fetchExploration(schemaStore.schemaItem.id)
 				this.explorationData = data
-
-				// Initialize configuration for suggestions
-				data.suggestions?.forEach((suggestion) => {
-					if (!this.selectedPropertiesConfig[suggestion.property_name]) {
-						this.selectedPropertiesConfig[suggestion.property_name] =
-							suggestedPropertyConfig(suggestion)
-					}
-				})
+				this.seedSuggestionConfig(data.suggestions)
 			} catch (error) {
-				console.error('Schema exploration failed:', error)
-				this.error =
-					error.message
-					|| this.t('openregister', 'Failed to analyze schema properties')
+				this.analysisFailed(error)
 			} finally {
 				this.loading = false
 				this.analysisStarted = false
 			}
+		},
+
+		/**
+		 * Log a failed analysis and show its message.
+		 *
+		 * @param {Error} error What the exploration threw
+		 * @spec exclude Modal error plumbing — reports a failed exploration.
+		 */
+		analysisFailed(error) {
+			console.error('Schema exploration failed:', error)
+			this.error =
+				error.message
+				|| this.t('openregister', 'Failed to analyze schema properties')
+		},
+
+		/**
+		 * Give every suggestion without a configuration its suggested one.
+		 *
+		 * @param {Array<object>|undefined} suggestions The suggestions of the analysis
+		 * @spec exclude Modal state plumbing — seeds the configuration of each suggestion.
+		 */
+		seedSuggestionConfig(suggestions) {
+			suggestions?.forEach((suggestion) => {
+				if (!this.selectedPropertiesConfig[suggestion.property_name]) {
+					this.selectedPropertiesConfig[suggestion.property_name] =
+						suggestedPropertyConfig(suggestion)
+				}
+			})
 		},
 
 		/**
@@ -1446,11 +1486,7 @@ export default {
 				return '{object}'
 			}
 
-			if (typeof value === 'string' && value.length > 20) {
-				return value.substring(0, 20) + '...'
-			}
-
-			return String(value)
+			return typeof value === 'string' ? truncatedExample(value) : String(value)
 		},
 
 		/**
