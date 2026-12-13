@@ -16,7 +16,6 @@ Content versioning provides a complete lifecycle for register objects, enabling 
 Each create or update operation on an object MUST increment the object's semantic version number and record the full change set in the audit trail. The version number MUST follow semantic versioning (MAJOR.MINOR.PATCH) where PATCH increments on every save, MINOR increments on draft promotion, and MAJOR increments on schema-breaking changes or explicit user action.
 
 #### Scenario: Version increment on first creation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a user creates a new object in schema `meldingen` with title `Geluidsoverlast`
 - **WHEN** the object is saved via `SaveObject`
 - **THEN** the object MUST be assigned version `1.0.0`
@@ -24,14 +23,13 @@ Each create or update operation on an object MUST increment the object's semanti
 - **AND** the audit trail entry MUST store the full object snapshot in the `changed` field
 
 #### Scenario: Version increment on update
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `melding-1` is at version `1.0.3`
 - **WHEN** the user updates the status from `nieuw` to `in_behandeling`
 - **THEN** the version MUST increment to `1.0.4`
 - **AND** the audit trail entry MUST record both old and new values: `{"status": {"old": "nieuw", "new": "in_behandeling"}}`
 
 #### Scenario: Version increment on bulk update
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude checks version and audit rows on each of 50 bulk-updated objects; no screen shows them in aggregate
 - **GIVEN** 50 objects in schema `meldingen` are updated in a single bulk operation
 - **WHEN** the bulk update completes
 - **THEN** each object MUST have its version incremented independently
@@ -48,7 +46,6 @@ Each create or update operation on an object MUST increment the object's semanti
 Each object MUST have a published version (the current live data) and support one or more named draft versions for work-in-progress changes. Drafts MUST store only the delta (changed fields) relative to the published version to optimize storage. The published version MUST remain accessible and unmodified while drafts exist.
 
 #### Scenario: Create a draft version
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a published object `melding-1` with title `Geluidsoverlast` and status `nieuw` at version `1.0.3`
 - **WHEN** the user creates a draft named `status-update`
 - **THEN** a draft version MUST be created storing only the delta from the published version
@@ -56,7 +53,6 @@ Each object MUST have a published version (the current live data) and support on
 - **AND** the draft MUST be accessible only by its creator and users with write permissions on the object's register/schema
 
 #### Scenario: Edit a draft version
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a draft `status-update` for `melding-1`
 - **WHEN** the user changes the status to `in_behandeling` and adds a note field
 - **THEN** only the changed fields (`status`, `note`) MUST be stored in the draft delta
@@ -77,7 +73,7 @@ Each object MUST have a published version (the current live data) and support on
 - **AND** the response MUST include a `_version` metadata field indicating this is a draft view
 
 #### Scenario: Draft with nested relations
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the delta's storage shape is internal; no screen shows what a draft stores
 - **GIVEN** published object `zaak-1` has a relation to `contact-1`
 - **WHEN** a draft changes the relation to `contact-2`
 - **THEN** the draft delta MUST store only the changed relation reference, not the full related object
@@ -96,7 +92,6 @@ A draft version MUST be mergeable into the published version, replacing the curr
 - **AND** an audit trail entry MUST be created with action `version.promote` recording the previous published state
 
 #### Scenario: Promote draft with conflict detection
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** draft `status-update` was created when the published status was `nieuw`
 - **AND** another user has since changed the published status to `in_behandeling` (now at version `1.0.4`)
 - **WHEN** the draft creator tries to promote the draft
@@ -105,14 +100,12 @@ A draft version MUST be mergeable into the published version, replacing the curr
 - **AND** the user MUST resolve conflicts before the promotion can proceed
 
 #### Scenario: Promote draft with no conflicts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** draft `locatie-update` changes only the `locatie` field
 - **AND** the published version has been updated since draft creation but only the `status` field changed
 - **WHEN** the user promotes the draft
 - **THEN** the promotion MUST succeed without conflict because the changed fields do not overlap
 
 #### Scenario: Force-promote draft ignoring conflicts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a draft has conflicts with the published version
 - **WHEN** an administrator promotes the draft with `?force=true`
 - **THEN** the draft values MUST overwrite the conflicting published values
@@ -167,7 +160,7 @@ Users MUST be able to revert an object to any previous version from its history.
 - **AND** `ObjectRevertedEvent` MUST be dispatched via `IEventDispatcher`
 
 #### Scenario: Rollback to a point in time
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude revert has no screen, and the THEN names mapper internals only
 - **GIVEN** object `melding-1` has been modified 8 times over the past week
 - **WHEN** the user reverts to a DateTime `2026-03-15T14:00:00Z`
 - **THEN** the `AuditTrailMapper.findByObjectUntil()` MUST find all audit entries after that timestamp
@@ -175,14 +168,13 @@ Users MUST be able to revert an object to any previous version from its history.
 - **AND** the result MUST be saved as a new version
 
 #### Scenario: Rollback preserves intermediate history
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `melding-1` has versions `1.0.0` through `1.0.5`
 - **WHEN** the user rolls back to version `1.0.2`
 - **THEN** versions `1.0.3`, `1.0.4`, and `1.0.5` MUST remain in the audit trail
 - **AND** the new version `1.0.6` MUST be added (rollback never deletes history)
 
 #### Scenario: Rollback with referential integrity check
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude revert has no screen; the broken-reference 409 is only an API answer
 - **GIVEN** rolling back to version `1.0.2` would set a relation field to object `contact-99` which has since been deleted
 - **WHEN** the rollback is attempted
 - **THEN** the system MUST return HTTP 409 Conflict with a warning about the broken reference
@@ -190,7 +182,7 @@ Users MUST be able to revert an object to any previous version from its history.
 - **AND** the user MUST confirm with `?force=true` before proceeding, or the rollback MUST be rejected
 
 #### Scenario: Rollback of a locked object
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude revert has no screen; the LockedException is only an API answer
 - **GIVEN** object `melding-1` is locked by user `behandelaar-2` via `LockHandler`
 - **WHEN** user `behandelaar-1` attempts a rollback
 - **THEN** the `RevertHandler` MUST throw a `LockedException` with the locking user's identity
@@ -253,7 +245,6 @@ Every version (audit trail entry) MUST record who made the change, when, from wh
 - **AND** the reason MUST be displayed in the version history UI
 
 #### Scenario: System-initiated changes record system context
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a referential integrity CASCADE operation updates object `order-1` because `person-1` was deleted
 - **WHEN** the audit trail entry is created
 - **THEN** the `user` MUST be `System`
@@ -266,21 +257,19 @@ Published version history MUST store the full changed-field diff (old and new va
 > **Status: deferred** — Draft delta storage not implemented as of 2026-04-30. Audit trail stores full diffs (implemented); draft-specific delta storage is not.
 
 #### Scenario: Audit trail stores full diff for published versions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `melding-1` at version `1.0.3` has title `Overlast` and status `nieuw`
 - **WHEN** the title is changed to `Geluidsoverlast` and saved as version `1.0.4`
 - **THEN** the audit trail entry MUST store: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
 - **AND** unchanged fields MUST NOT appear in the `changed` field
 
 #### Scenario: Draft stores delta only
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude draft storage size is a storage property no screen shows
 - **GIVEN** published object `melding-1` has 25 fields
 - **WHEN** a draft changes only 2 fields (title and status)
 - **THEN** the draft MUST store only: `{"title": "Geluidsoverlast centrum", "status": "in_behandeling"}`
 - **AND** the storage size MUST be proportional to the number of changed fields, not the total object size
 
 #### Scenario: Reconstruct full object from draft delta
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the draft delta is `{"title": "Geluidsoverlast centrum"}` and the published object has 25 fields
 - **WHEN** the draft is rendered
 - **THEN** the system MUST merge the published object with the draft delta
@@ -297,20 +286,20 @@ Administrators MUST be able to configure how long version history (audit trail e
 - **AND** the `LogCleanUpTask` cron job MUST NOT delete entries before their `expires` date
 
 #### Scenario: Default retention period
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude audit rows' expires date is stored, not shown on any screen
 - **GIVEN** a register has no custom retention period configured
 - **WHEN** audit trail entries are created
 - **THEN** the `expires` field MUST default to `created + 30 days` (as currently implemented in `AuditTrailMapper.createAuditTrail()`)
 
 #### Scenario: Retention period change applies to existing entries
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude per-register retention is not configurable on any screen, and recalculated expiry dates are not shown
 - **GIVEN** register `zaken` has 1000 audit entries with `expires` set to 30 days
 - **WHEN** the admin increases retention to 5 years
 - **THEN** `AuditTrailMapper.setExpiryDate()` MUST update the `expires` field for all existing entries without an expiry date
 - **AND** entries that already have an expiry date SHOULD be recalculated if the new period is longer
 
 #### Scenario: WOO-exempt registers allow shorter retention
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a per-register WOO-exempt flag has no settings screen
 - **GIVEN** register `temp-imports` is marked as not subject to WOO/Archiefwet
 - **WHEN** the admin sets retention to 7 days
 - **THEN** the system MUST allow the shorter retention period without warning
@@ -331,13 +320,12 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **THEN** the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Write permission required for draft creation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** user `medewerker-1` has read-only permission on schema `vergunningen`
 - **WHEN** the user attempts to create a draft version
 - **THEN** the system MUST return HTTP 403 Forbidden
 
 #### Scenario: Admin-only rollback in restricted registers
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude revert has no screen and no screen restricts rollback per register
 - **GIVEN** register `archief` is configured to restrict rollback to administrators only
 - **WHEN** a regular user with write permission attempts a rollback
 - **THEN** the system MUST return HTTP 403 Forbidden with message indicating rollback requires admin rights
@@ -353,19 +341,18 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 By default, search queries MUST return only published versions of objects. Users MUST be able to opt in to searching across draft content with an explicit query parameter.
 
 #### Scenario: Default search excludes drafts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** object `melding-1` has a published title `Overlast` and a draft with title `Geluidsoverlast centrum`
 - **WHEN** a user searches for `Geluidsoverlast` without any version parameter
 - **THEN** the search MUST NOT return `melding-1` (the published title does not match)
 
 #### Scenario: Search with draft inclusion
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude _includeDrafts is an API query parameter; the search screen has no draft toggle
 - **GIVEN** the same scenario as above
 - **WHEN** a user searches for `Geluidsoverlast` with parameter `?_includeDrafts=true`
 - **THEN** the search MUST return `melding-1` with an indication that it matched on a draft version
 
 #### Scenario: Search across historical versions
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude _searchHistory is an API query parameter; the search screen has no history toggle
 - **GIVEN** object `melding-1` previously had title `Klacht geluid` at version `1.0.1` but now has title `Overlast`
 - **WHEN** a user searches for `Klacht` with parameter `?_searchHistory=true`
 - **THEN** the search SHOULD return `melding-1` with an indication that it matched on a historical version
@@ -390,7 +377,7 @@ The system MUST support bulk rollback and bulk draft promotion for multiple obje
 - **AND** successfully promoted objects MUST NOT be rolled back due to other objects' failures (partial success is acceptable)
 
 #### Scenario: Bulk operation respects per-object locking
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude bulk rollback has no screen; only the API runs it
 - **GIVEN** 10 objects are selected for bulk rollback
 - **AND** 2 of those objects are locked by another user
 - **WHEN** the bulk rollback is executed
@@ -407,14 +394,14 @@ The system MUST handle objects with hundreds of versions without degrading API r
 - **AND** the response time MUST be under 200ms
 
 #### Scenario: Object reconstruction performance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a 500 ms budget over 1000 versions is a performance property, not a page
 - **GIVEN** object `vergunning-1` has 500 versions and the user requests to view version `1.0.10`
 - **WHEN** the system reconstructs the object at version `1.0.10`
 - **THEN** the `AuditTrailMapper.revertObject()` MUST apply only the minimal set of changes needed (versions `1.0.11` through current in reverse)
 - **AND** the reconstruction MUST complete in under 500ms for objects with up to 1000 versions
 
 #### Scenario: Draft storage does not bloat the main object table
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude main-table row counts are a storage property no screen shows
 - **GIVEN** 100 objects each have 3 active drafts
 - **WHEN** the system queries for published objects
 - **THEN** draft data MUST be stored in a separate mechanism (version/draft table or audit trail) and MUST NOT increase the row count or query complexity of the main object table
@@ -457,14 +444,14 @@ All version lifecycle operations MUST fire Nextcloud events via `IEventDispatche
 For objects subject to WOO (Wet open overheid) and Archiefwet, the complete version history MUST be exportable as part of an archive package. Version metadata MUST include the organisation identifier, processing activity, and confidentiality level as recorded in the `AuditTrail` entity.
 
 #### Scenario: Export version history for a WOO request
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the version-history export is an API query; no screen offers it
 - **GIVEN** a WOO request covers all versions of object `besluit-1` from 2025
 - **WHEN** the archivist exports the version history with `?date_from=2025-01-01&date_to=2025-12-31&format=json`
 - **THEN** the export MUST include all audit trail entries for that period
 - **AND** each entry MUST include: version, action, changed fields, user, timestamp, organisationId, confidentiality, retentionPeriod
 
 #### Scenario: Version history includes organisation context
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the version-history export is an API query; no screen offers it
 - **GIVEN** an audit trail entry was created within organisation context `OIN:00000001234567890000`
 - **WHEN** the version history is exported
 - **THEN** each entry MUST include the `organisationId`, `organisationIdType`, and `processingActivityId` fields from the `AuditTrail` entity
@@ -544,7 +531,6 @@ to. A restored state that the current schema refuses SHALL NOT be written, and
 the answer SHALL be 422 with the validation errors.
 
 #### Scenario: a record editor restores an earlier version
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a record editor with `update` on record `contract-7`, which has versions 1.0.1, 1.0.2 and 1.0.3
 - **WHEN** the editor calls `POST /api/objects/contracten/contract/{id}/revert` with `{"version": "1.0.1"}`
@@ -552,7 +538,6 @@ the answer SHALL be 422 with the validation errors.
 - **AND** the audit trail has an entry with action `revert` and `revertedToVersion` 1.0.1
 
 #### Scenario: a version the schema no longer accepts is not restored
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** schema `contract` made `einddatum` required after version 1.0.1, which has no `einddatum`
 - **WHEN** the editor reverts to 1.0.1
@@ -565,7 +550,7 @@ SHALL NOT include exception text in any response body. A 500 SHALL carry a
 request id that is also in the log entry holding the exception.
 
 #### Scenario: a locked record
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude revert has no screen; the 423 sentence is only an API answer
 
 - **GIVEN** record `contract-7` locked by another user
 - **WHEN** the editor calls the revert route
@@ -588,7 +573,7 @@ answering after the expiry or a revocation.
 - **AND** the website's call to the access link route with that token returns the draft's title, not the published one
 
 #### Scenario: An expired preview link shows nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude needs a link two hours past expiry, fetched by an outside site; a timing property, not a page
 
 - **GIVEN** a preview link created with an expiry of one hour
 - **WHEN** the website calls the access link route two hours later
@@ -616,7 +601,6 @@ the keys of the drafts it may see on each returned object, in `@self.drafts`, wi
 changing which objects are returned.
 
 #### Scenario: A list is the same with and without drafts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a schema with 40 objects, three of which have drafts
 - **WHEN** a caseworker lists the schema with and without `_drafts=true`

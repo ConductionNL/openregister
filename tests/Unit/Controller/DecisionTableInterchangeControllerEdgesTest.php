@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnExport;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnImport;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Dmn\DecisionTableStoreTest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -56,6 +57,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Dmn\TableValidationRun
  * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
  * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestValue
+ * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter
  */
 class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 
@@ -74,6 +76,13 @@ class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 	private array $params = [];
 
 	/**
+	 * The uploaded `file` entry, null for none.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $upload = null;
+
+	/**
 	 * A fresh store double.
 	 *
 	 * @return void
@@ -83,6 +92,15 @@ class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+	}//end tearDown()
+
+	/**
 	 * The controller over the real exporter and importer.
 	 *
 	 * @return DecisionTableInterchangeController The controller.
@@ -90,7 +108,7 @@ class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 	private function controller(): DecisionTableInterchangeController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $this->params[$key] ?? $default);
-		$request->method('getUploadedFile')->willReturn(null);
+		$request->method('getUploadedFile')->willReturnCallback(fn (): ?array => $this->upload);
 
 		return new DecisionTableInterchangeController(
 			request: $request,
@@ -193,4 +211,56 @@ class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame('The DMN file was not imported.', $response->getData()['error']);
 	}//end testNoDocumentAnswers422()
+
+	/**
+	 * Without an xml parameter an uploaded file is read: its decision's key is the one checked for a clash.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadedFileIsTheDocument(): void {
+		$path = tempnam(sys_get_temp_dir(), 'dmn');
+		file_put_contents($path, (new DmnExport())->export(table: DecisionTableStoreTest::shippingTable()));
+		$this->upload = ['tmp_name' => $path, 'name' => 'shipping.dmn'];
+		$checked      = [];
+		FunctionShadow::override(
+			'is_uploaded_file',
+			static function (array $args) use (&$checked): bool {
+				$checked[] = $args[0];
+				return true;
+			}
+		);
+		$this->tables->method('findReadable')->willThrowException(new UnexpectedValueException('two tables'));
+		$this->tables->expects($this->never())->method('createAsCaller');
+
+		try {
+			$response = $this->controller()->importDmn();
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([$path], $checked);
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertStringContainsString('"parcel-carrier" already exists', $response->getData()['error']);
+	}//end testAnUploadedFileIsTheDocument()
+
+	/**
+	 * An upload that is not a real HTTP upload is ignored: the (empty) raw body is read instead.
+	 *
+	 * @return void
+	 */
+	public function testAFileThatWasNotUploadedIsIgnored(): void {
+		$path = tempnam(sys_get_temp_dir(), 'dmn');
+		file_put_contents($path, (new DmnExport())->export(table: DecisionTableStoreTest::shippingTable()));
+		$this->upload = ['tmp_name' => $path, 'name' => 'shipping.dmn'];
+		$this->tables->expects($this->never())->method('findReadable');
+
+		try {
+			$response = $this->controller()->importDmn();
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('The DMN file was not imported.', $response->getData()['error']);
+	}//end testAFileThatWasNotUploadedIsIgnored()
 }//end class
