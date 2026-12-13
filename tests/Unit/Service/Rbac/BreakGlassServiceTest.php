@@ -438,6 +438,21 @@ class BreakGlassServiceTest extends TestCase {
 	}//end testAUseIsAuditedAsMadeUnderTheGrant()
 
 	/**
+	 * A running take never admits an anonymous caller, an empty user id or a verb break glass refuses.
+	 *
+	 * @return void
+	 */
+	public function testARunningTakeAdmitsNoAnonymousCallerAndNoRefusedVerb(): void {
+		$service = $this->serviceFor(userId: 'ana');
+		$service->take(object: self::record(), schema: self::declaring(), reason: 'balie');
+
+		$this->assertFalse($service->grants(userId: null, object: self::record(), schema: self::declaring(), verb: 'read'));
+		$this->assertFalse($service->grants(userId: '', object: self::record(), schema: self::declaring(), verb: 'read'));
+		$this->assertFalse($service->grants(userId: 'ana', object: self::record(), schema: self::declaring(overrides: ['verbs' => ['read', 'manage']]), verb: 'manage'));
+		$this->assertFalse($service->grants(userId: 'ana', object: self::record(), schema: null, verb: 'read'));
+	}//end testARunningTakeAdmitsNoAnonymousCallerAndNoRefusedVerb()
+
+	/**
 	 * Narrowing the declaration takes effect on a take still running.
 	 *
 	 * @return void

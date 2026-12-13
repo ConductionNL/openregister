@@ -32,7 +32,6 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use DateTime;
 
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -43,7 +42,6 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -52,9 +50,7 @@ use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -116,13 +112,6 @@ class DeleteObject {
 	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
-	 * Settings service
-	 *
-	 * @var SettingsServiceInterface
-	 */
-	private SettingsServiceInterface $settingsService;
-
-	/**
 	 * Logger interface
 	 *
 	 * @var LoggerInterface
@@ -132,40 +121,21 @@ class DeleteObject {
 	/**
 	 * Constructor for DeleteObject handler.
 	 *
-	 * @param MagicMapperInterface $objectEntityMapper Object entity data mapper.
-	 * @param CacheHandlerInterface $cacheHandler Object entity and query cache
-	 * @param AuditRecording $audit Audit trail mapper for logs, and the logger for error handling
-	 * @param SettingsServiceInterface $settingsService Settings service for trail settings
-	 * @param DeletionIntegrity $integrity The onDelete analysis, refusal and actions, in one transaction
-	 * @param DeletionAttribution $attribution The deleting user and organisation, and the deleted metadata
-	 * @param ObjectFolderLookupInterface|null $fileService File service for object folder cleanup
-	 * @param \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null $objectSourceRegistry Writable object-source provider registry
-	 * @param \OCA\OpenRegister\Db\RegisterMapperInterface|null $registerMapper Register mapper for register lookups
-	 * @param DeleteRowRules|null $rowRules Checks each `cascade: true` child; without it a root with children is refused
-	 * @param IEventDispatcher|null $eventDispatcher Announces a delete, soft or permanent, to the object-event listeners
-	 * @param ActingHumanGuardInterface|null $actingHuman Refuses a machine delete that names no human it may act for
+	 * @param DeletionStore     $store     The object rows, their cache and their folders.
+	 * @param DeletionRecording $recording The audit trail, its settings and the deleting user and organisation.
+	 * @param DeletionChecks    $checks    The onDelete integrity, cascade-child row rules and acting-human guard.
+	 * @param DeletionDelegates $delegates Writable object-source providers and the object-event dispatcher.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) DI constructor wires all delete-path collaborators
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectEntityMapper,
-		private readonly CacheHandlerInterface $cacheHandler,
-		AuditRecording $audit,
-		SettingsServiceInterface $settingsService,
-		private readonly DeletionIntegrity $integrity,
-		private readonly DeletionAttribution $attribution,
-		private readonly ?ObjectFolderLookupInterface $fileService = null,
-		private readonly ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry $objectSourceRegistry = null,
-		private readonly ?\OCA\OpenRegister\Db\RegisterMapperInterface $registerMapper = null,
-		private readonly ?DeleteRowRules $rowRules = null,
-		private readonly ?IEventDispatcher $eventDispatcher = null,
-		private readonly ?ActingHumanGuardInterface $actingHuman = null,
+		private readonly DeletionStore $store,
+		private readonly DeletionRecording $recording,
+		private readonly DeletionChecks $checks,
+		private readonly DeletionDelegates $delegates=new DeletionDelegates(),
 	) {
-		$this->auditTrailMapper = $audit->trail;
-		$this->settingsService = $settingsService;
-		$this->logger = $audit->logger;
+		$this->auditTrailMapper = $recording->audit->trail;
+		$this->logger           = $recording->audit->logger;
 	}//end __construct()
 
 	/**
@@ -213,7 +183,7 @@ class DeleteObject {
 	private function askGuardsOnce(ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
 		if (isset($this->guardsAsked[$uuid]) === false) {
-			$this->objectEntityMapper->assertDeletable(entity: $object);
+			$this->store->objectEntityMapper->assertDeletable(entity: $object);
 		}
 
 		unset($this->guardsAsked[$uuid]);
@@ -287,7 +257,7 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function lookUpDeletionTarget(array|JsonSerializable $object, string|int $identifier): DeletionTarget {
-		$context = $this->objectEntityMapper->findAcrossAllSources(
+		$context = $this->store->objectEntityMapper->findAcrossAllSources(
 			identifier: $identifier,
 			includeDeleted: ($object instanceof ObjectEntity),
 			_rbac: false,
@@ -327,7 +297,7 @@ class DeleteObject {
 
 		$this->announcePermanentDeletion(target: $target);
 
-		$this->cacheHandler->invalidateForObjectChange(
+		$this->store->cacheHandler->invalidateForObjectChange(
 			registerId: $target->registerCacheId(),
 			schemaId: $target->schemaCacheId(),
 			operation: 'permanent_delete'
@@ -344,7 +314,7 @@ class DeleteObject {
 	private function removeFolderAndRecord(DeletionTarget $target): void {
 		$this->deleteObjectFolder(objectEntity: $target->object);
 
-		$this->objectEntityMapper->deleteObjectEntity(
+		$this->store->objectEntityMapper->deleteObjectEntity(
 			entity: $target->object,
 			register: $target->register,
 			schema: $target->schema,
@@ -366,8 +336,8 @@ class DeleteObject {
 	 */
 	private function announcePermanentDeletion(DeletionTarget $target): void {
 		$objectEntity = $target->object;
-		if ($this->eventDispatcher !== null) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $objectEntity);
+		if ($this->delegates->eventDispatcher !== null) {
+			(new ObjectEventGate(events: $this->delegates->eventDispatcher))->deleted(object: $objectEntity);
 		}
 
 		if ($objectEntity->isDraft() === true) {
@@ -412,8 +382,8 @@ class DeleteObject {
 
 		// The update above announced a change; the delete is announced too, marked soft,
 		// so flows, webhooks and notifications on a delete run for the normal delete (#4299).
-		if ($this->eventDispatcher !== null) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->softDeleted(object: $objectEntity);
+		if ($this->delegates->eventDispatcher !== null) {
+			(new ObjectEventGate(events: $this->delegates->eventDispatcher))->softDeleted(object: $objectEntity);
 		}
 	}//end softDelete()
 
@@ -428,7 +398,7 @@ class DeleteObject {
 	 */
 	private function markDeleted(DeletionTarget $target): void {
 		$objectEntity = $target->object;
-		$deletionData = $this->attribution->deletedMetadata(target: $target);
+		$deletionData = $this->recording->attribution->deletedMetadata(target: $target);
 
 		// PERF: the pre-delete snapshot is the update's old entity, which skips the
 		// mapper's internal pre-update re-find.
@@ -440,7 +410,7 @@ class DeleteObject {
 		$objectEntity->setUpdated(new DateTime((string)$deletionData['deletedAt']));
 
 		// @psalm-suppress InvalidArgument - ObjectEntity extends Entity.
-		$this->objectEntityMapper->update(entity: $objectEntity, register: $target->register, schema: $target->schema, oldEntity: $preDeleteState);
+		$this->store->objectEntityMapper->update(entity: $objectEntity, register: $target->register, schema: $target->schema, oldEntity: $preDeleteState);
 	}//end markDeleted()
 
 	/**
@@ -452,7 +422,7 @@ class DeleteObject {
 	 */
 	private function invalidateAfterSoftDelete(DeletionTarget $target): void {
 		try {
-			$this->cacheHandler->invalidateForObjectChange(
+			$this->store->cacheHandler->invalidateForObjectChange(
 				object: $target->object,
 				operation: 'soft_delete',
 				registerId: $target->registerCacheId(),
@@ -506,12 +476,12 @@ class DeleteObject {
 	 */
 	private function deleteObjectFolder(ObjectEntity $objectEntity): void {
 		// Skip objects that never had a folder bound (nothing to clean up).
-		if ($this->fileService === null || self::hasBoundFolder(objectEntity: $objectEntity) === false) {
+		if ($this->store->fileService === null || self::hasBoundFolder(objectEntity: $objectEntity) === false) {
 			return;
 		}
 
 		try {
-			$this->removeObjectFolder(fileService: $this->fileService, objectEntity: $objectEntity);
+			$this->removeObjectFolder(fileService: $this->store->fileService, objectEntity: $objectEntity);
 		} catch (\Throwable $e) {
 			// A missing or legacy folder must not abort the permanent delete.
 			$this->logFolderRemovalFailure(objectEntity: $objectEntity, error: $e);
@@ -587,7 +557,7 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	public function canDelete(ObjectEntity $object): DeletionAnalysis {
-		return $this->integrity->analyse(object: $object);
+		return $this->checks->integrity->analyse(object: $object);
 	}//end canDelete()
 
 	/**
@@ -693,7 +663,7 @@ class DeleteObject {
 			$writtenSchema = $schema;
 		}
 
-		$this->actingHuman?->assertMayWrite(schema: $writtenSchema);
+		$this->checks->actingHuman?->assertMayWrite(schema: $writtenSchema);
 	}//end assertActingHuman()
 
 	/**
@@ -795,7 +765,7 @@ class DeleteObject {
 		// Legacy path: cross-table scan via findAcrossAllSources — still in
 		// use by every unscoped caller. Soft-deprecated; preferred call site
 		// is the scoped branch above.
-		return $this->objectEntityMapper->findAcrossAllSources(
+		return $this->store->objectEntityMapper->findAcrossAllSources(
 			identifier: $request->uuid,
 			includeDeleted: true,
 			_rbac: $_rbac,
@@ -816,7 +786,7 @@ class DeleteObject {
 	private function findInTable(DeletionRequest $request, array $filters): array {
 		/** @var RegisterSchema $table The caller checked that both are concrete entities. */
 		$table  = self::concreteTable(request: $request);
-		$object = $this->objectEntityMapper->find(
+		$object = $this->store->objectEntityMapper->find(
 			identifier: $request->uuid,
 			register: $table->register,
 			schema: $table->schema,
@@ -922,7 +892,7 @@ class DeleteObject {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function integrityAnalysis(DeletionRun $run): ?DeletionAnalysis {
-		$governed = $this->integrity->governs(schemaId: $run->object()->getSchema());
+		$governed = $this->checks->integrity->governs(schemaId: $run->object()->getSchema());
 
 		\OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.relindex');
 
@@ -930,7 +900,7 @@ class DeleteObject {
 			return null;
 		}
 
-		$analysis = $this->integrity->analyse(object: $run->object());
+		$analysis = $this->checks->integrity->analyse(object: $run->object());
 		if ($analysis->deletable === false) {
 			$this->logAndThrowRestrict(run: $run, analysis: $analysis);
 		}
@@ -948,7 +918,7 @@ class DeleteObject {
 	 * @throws HookStoppedException When a delete guard refuses.
 	 */
 	private function askRootGuards(ObjectEntity $object): void {
-		$this->objectEntityMapper->assertDeletable(entity: $object);
+		$this->store->objectEntityMapper->assertDeletable(entity: $object);
 		$this->guardsAsked[(string)$object->getUuid()] = true;
 	}//end askRootGuards()
 
@@ -965,9 +935,9 @@ class DeleteObject {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function logAndThrowRestrict(DeletionRun $run, DeletionAnalysis $analysis): never {
-		[$userId] = $this->attribution->actingUser();
+		[$userId] = $this->recording->attribution->actingUser();
 
-		$this->integrity->refuse(
+		$this->checks->integrity->refuse(
 			refused: new RefusedDeletion(objectUuid: $run->uuid, schemaId: $run->object()->getSchema(), userId: $userId),
 			analysis: $analysis
 		);
@@ -1016,7 +986,7 @@ class DeleteObject {
 	 */
 	private function applyAtomically(DeletionRun $run, Closure $work): bool {
 		try {
-			return $this->integrity->atomically(work: $work);
+			return $this->checks->integrity->atomically(work: $work);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[DeleteObject] Transaction rolled back: cascade or delete failed',
@@ -1043,16 +1013,16 @@ class DeleteObject {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyIntegrityAndDeleteRoot(DeletionRun $run, DeletionAnalysis $analysis, bool $permanent): bool {
-		[$userId, $activeOrg] = $this->attribution->actingUser();
+		[$userId, $activeOrg] = $this->recording->attribution->actingUser();
 
-		$integrityResult = $this->integrity->apply(
+		$integrityResult = $this->checks->integrity->apply(
 			analysis: $analysis,
 			origin: new CascadeDeleteOrigin(
 				userId: $userId,
 				cascadeSource: $run->uuid,
 				triggerSchemaSlug: $run->triggerSlug(),
 				organisationId: $activeOrg,
-				evidenceUntil: $this->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
+				evidenceUntil: $this->recording->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
 			)
 		);
 
@@ -1227,7 +1197,7 @@ class DeleteObject {
 		}
 
 		$children   = [];
-		$childTable = $this->integrity->cascadePropertyTable(property: $property->definition, owner: $owner);
+		$childTable = $this->checks->integrity->cascadePropertyTable(property: $property->definition, owner: $owner);
 		foreach ($ids as $id) {
 			$child = $this->permittedCascadeChild(run: $run, childTable: $childTable, id: $id, propertyName: $property->name);
 			if ($child !== null) {
@@ -1253,7 +1223,7 @@ class DeleteObject {
 	 */
 	private function permittedCascadeChild(DeletionRun $run, ?RegisterSchema $childTable, string $id, string $propertyName): ?ObjectEntity {
 		$child = null;
-		if ($childTable !== null && $this->rowRules !== null) {
+		if ($childTable !== null && $this->checks->rowRules !== null) {
 			$child = $this->findCascadeChild(run: $run, childTable: $childTable, id: $id);
 		}
 
@@ -1265,7 +1235,7 @@ class DeleteObject {
 			return null;
 		}
 
-		$this->rowRules->assertDeletable(row: $child, table: $childTable, caller: $run->caller);
+		$this->checks->rowRules->assertDeletable(row: $child, table: $childTable, caller: $run->caller);
 		return $child;
 	}//end permittedCascadeChild()
 
@@ -1280,7 +1250,7 @@ class DeleteObject {
 	 */
 	private function findCascadeChild(DeletionRun $run, RegisterSchema $childTable, string $id): ?ObjectEntity {
 		try {
-			return $this->objectEntityMapper->find(
+			return $this->store->objectEntityMapper->find(
 				identifier: $id,
 				register: $childTable->register,
 				schema: $childTable->schema,
@@ -1423,7 +1393,7 @@ class DeleteObject {
 	 */
 	private function invalidateCacheForDeleted(ObjectEntity $entity): void {
 		try {
-			$this->cacheHandler->invalidateForObjectChange(
+			$this->store->cacheHandler->invalidateForObjectChange(
 				object: $entity,
 				operation: 'soft_delete',
 				registerId: self::numericIdOrNull(value: $entity->getRegister()),
@@ -1465,7 +1435,7 @@ class DeleteObject {
 	 */
 	private function isAuditTrailsEnabled(): bool {
 		try {
-			$retentionSettings = $this->settingsService->getRetentionSettingsOnly();
+			$retentionSettings = $this->recording->settingsService->getRetentionSettingsOnly();
 			return $retentionSettings['auditTrailsEnabled'] ?? true;
 		} catch (\Exception $e) {
 			// If we can't get settings, default to enabled for safety.
@@ -1555,11 +1525,11 @@ class DeleteObject {
 	 * @return \OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider|null The provider.
 	 */
 	private function objectSourceProvider(array $objectSource): ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider {
-		if ($this->objectSourceRegistry === null) {
+		if ($this->delegates->objectSourceRegistry === null) {
 			return null;
 		}
 
-		return $this->objectSourceRegistry->get((string)$objectSource['provider']);
+		return $this->delegates->objectSourceRegistry->get((string)$objectSource['provider']);
 	}//end objectSourceProvider()
 
 	/**
@@ -1634,11 +1604,11 @@ class DeleteObject {
 			return $register;
 		}
 
-		if ($register === null || $this->registerMapper === null) {
+		if ($register === null || $this->delegates->registerMapper === null) {
 			return null;
 		}
 
-		return self::findRegister(registers: $this->registerMapper, register: $register);
+		return self::findRegister(registers: $this->delegates->registerMapper, register: $register);
 	}//end objectSourceRegister()
 
 	/**

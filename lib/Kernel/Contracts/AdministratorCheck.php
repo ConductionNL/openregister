@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCP\IGroupManager;
 use OCP\IUser;
+use WeakMap;
 
 /**
  * The one place a user is turned into an administrator verdict.
@@ -37,10 +38,29 @@ use OCP\IUser;
 final class AdministratorCheck {
 
 	/**
+	 * Seconds a verdict is reused; bounds how long a long-running process keeps one.
+	 *
+	 * @var integer
+	 */
+	public const MEMO_SECONDS = 30;
+
+	/**
+	 * Verdicts per group manager, per uid, with the time they expire.
+	 *
+	 * Keyed by the manager object itself, so a verdict never outlives the
+	 * manager (and with it the request) that gave it.
+	 *
+	 * @var WeakMap<IGroupManager, array<string, array{verdict: bool, until: int}>>|null
+	 */
+	private static ?WeakMap $verdicts = null;
+
+	/**
 	 * Whether a given user is an instance administrator here.
 	 *
 	 * Fails closed on a missing manager or user, and on a manager that answers
-	 * anything but true.
+	 * anything but true. One request asks this several times for the same user
+	 * (RBAC, multitenancy, the controller); the manager's group lookup runs once
+	 * per manager and user, and a verdict is reused for MEMO_SECONDS at most.
 	 *
 	 * @param IGroupManager|null $groupManager Nextcloud's group manager.
 	 * @param IUser|string|null  $user         The user, or their uid.
@@ -59,6 +79,28 @@ final class AdministratorCheck {
 			$uid = $user->getUID();
 		}
 
-		return ($groupManager->isAdmin($uid) === true);
+		return self::verdict(groupManager: $groupManager, uid: (string)$uid);
 	}//end isAdministrator()
+
+	/**
+	 * The manager's verdict on a uid: the kept one while it holds, else asked and kept.
+	 *
+	 * @param IGroupManager $groupManager The manager that answers.
+	 * @param string        $uid          The user id.
+	 *
+	 * @return bool True when the manager counts the user as an administrator.
+	 */
+	private static function verdict(IGroupManager $groupManager, string $uid): bool {
+		self::$verdicts ??= new WeakMap();
+		$byUid = (self::$verdicts[$groupManager] ?? []);
+		$now   = time();
+		if (($byUid[$uid]['until'] ?? 0) > $now) {
+			return $byUid[$uid]['verdict'];
+		}
+
+		$byUid[$uid] = ['verdict' => ($groupManager->isAdmin($uid) === true), 'until' => $now + self::MEMO_SECONDS];
+		self::$verdicts[$groupManager] = $byUid;
+
+		return $byUid[$uid]['verdict'];
+	}//end verdict()
 }//end class

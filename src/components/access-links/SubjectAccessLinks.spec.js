@@ -130,6 +130,12 @@ describe('SubjectAccessLinks (#4061)', () => {
 		expect(subjectTexts('view').intro).toContain('access to this view.')
 		expect(subjectTexts('file').intro).toContain('access to this file.')
 	})
+
+	it('falls back to the object texts for any other subject type', () => {
+		expect(subjectTexts('register')).toEqual(subjectTexts('object'))
+		expect(subjectTexts(undefined)).toEqual(subjectTexts('object'))
+		expect(subjectTexts('constructor')).toEqual(subjectTexts('object'))
+	})
 })
 
 describe('ObjectAccessLinks (#4061)', () => {
