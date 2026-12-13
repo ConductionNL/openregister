@@ -135,3 +135,7 @@
 2026-12-13T23:39:23Z cb-2 end cov-pw-pipelinq released without work (no stack built)
 2026-12-13T23:42:18Z cb-7 start dossiq-n1
 2026-12-13T23:42:30Z cb-7 end dossiq-n1 scope empty, waiting refreshed
+2026-12-13T23:43:05Z cb-7 end build-openregister nothing to build (unchanged since 21:40Z)
+2026-12-13T23:43:39Z cb-7 start unit-lane-u02-size-other
+2026-12-13T23:45:52Z cb-3 start
+2026-12-13T23:52:52Z cb-4 start
