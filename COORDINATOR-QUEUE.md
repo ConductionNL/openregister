@@ -15691,3 +15691,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:36:16Z or-mod-lander R7 (trig_01Xkejg7AABfDtMCNFgZMzHS) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:37:04Z b-opencatalogi builder (trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:39:57Z perf-2 (trig_01WWCC6uCgnT76hSZBUtGFNe) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held (leases/perf-K2.lease belongs to an expired 11 Dec holder, left as is) [skip ci]
+- 2026-12-13T14:40:30Z b-filinq builder (trig_017e9W6HXhVjmJSUnZtribpM) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
