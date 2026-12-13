@@ -16167,3 +16167,7 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:08:56Z audit-excl-n2 AUDIT buildiq (pool cx-4): excluded 329 -> 327, re-opened 2, tests added 0 (short-reason pass; served-shape/save-path API rules kept) [skip ci]
 - 2026-12-13T17:08:56Z audit-excl-n2 AUDIT stackiq (pool cx-4): excluded 406 -> 405, re-opened 1, tests added 0 (short-reason + unit/vitest pass; API, repair-step and RBAC rules kept) [skip ci]
 - 2026-12-13T17:09:21Z b-dossiq HALTED (routine 'cloud builder dossiq (acct5)'; BUILDER-LANE.md halt, no WORKER=; no unpushed work, no lease held) [skip ci]
+- 2026-12-13T17:10:02Z audit-excl-n2 ConductionNL/hermiq#2368 MERGE PLEASE (re-open three exclusions: second-user preference, Tenant ops after the change, unreachable node placed; spec text only; 539 -> 536) [skip ci]
+- 2026-12-13T17:10:02Z audit-excl-n2 ConductionNL/versioniq#1040 MERGE PLEASE (re-open 'An advisory without a CVE id says so'; spec text only; 127 -> 126) [skip ci]
+- 2026-12-13T17:10:02Z audit-excl-n2 AUDIT hermiq (pool cx-4): excluded 539 -> 536, re-opened 3, tests added 0 (short-reason pass; background jobs, live models/backends, timing and document invariants kept) [skip ci]
+- 2026-12-13T17:10:02Z audit-excl-n2 AUDIT versioniq (pool cx-4): excluded 127 -> 126, re-opened 1, tests added 0 (short-reason pass) [skip ci]
