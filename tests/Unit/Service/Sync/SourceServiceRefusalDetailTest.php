@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Sync\SourceService
  * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
+ * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
  */

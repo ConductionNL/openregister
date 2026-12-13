@@ -124,14 +124,20 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	private WeakMap $breakerKeys;
 
 	/**
+	 * The dependency breakers; null leaves the sources unguarded.
+	 *
+	 * @var DependencyBreakerInterface|null
+	 */
+	private readonly ?DependencyBreakerInterface $breakers;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SourceMapperInterface $sourceMapper Loads the backing database source.
+	 * @param SourceMapperInterface $sourceMapper      Loads the backing database source.
 	 * @param DbalConnectionFactory $connectionFactory Opens the read-only DBAL connection.
-	 * @param LoggerInterface $logger Secret-free diagnostics.
-	 * @param ReadOnlyReadScope|null $readScope  Runs a query-backed read read-only with a statement timeout.
-	 * @param ReadOnlyQueryGuard|null $queryGuard Refuses a query-backed schema's SQL that is not a single read.
-	 * @param DependencyBreakerInterface|null $breakers The dependency breakers; null leaves the sources unguarded.
+	 * @param LoggerInterface       $logger            Secret-free diagnostics.
+	 * @param DbalReadGuards|null   $guards            The read-only scope, the SQL guard and the dependency breakers;
+	 *                                                 null reads with the default scope and guard and no breakers.
 	 *
 	 * @return void
 	 */
@@ -139,14 +145,14 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly SourceMapperInterface $sourceMapper,
 		private readonly DbalConnectionFactory $connectionFactory,
 		private readonly LoggerInterface $logger,
-		?ReadOnlyReadScope $readScope = null,
-		?ReadOnlyQueryGuard $queryGuard = null,
-		private readonly ?DependencyBreakerInterface $breakers = null,
+		?DbalReadGuards $guards = null,
 	) {
+		$guards           = ($guards ?? new DbalReadGuards());
 		$this->breakerKeys = new WeakMap();
-		$this->aggregator = new DbalAggregator(logger: $logger);
-		$this->readScope = ($readScope ?? new ReadOnlyReadScope());
-		$this->queryGuard = ($queryGuard ?? new ReadOnlyQueryGuard());
+		$this->aggregator  = new DbalAggregator(logger: $logger);
+		$this->readScope   = $guards->readScope;
+		$this->queryGuard  = $guards->queryGuard;
+		$this->breakers    = $guards->breakers;
 	}//end __construct()
 
 	/**
@@ -577,7 +583,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	}//end countStatement()
 
 	/**
-	 * Compute an aggregation live against the external table.
+	 * Compute one metric live against the external table a reference's schema projects.
 	 *
 	 * The aggregation-endpoint counterpart to {@see count()} / {@see findAll()}:
 	 * dashboard KPI / stats-block + chart widgets hit
@@ -590,32 +596,6 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * Returns `{value: ...}` for a scalar metric, `{groups: [{key, value}, ...]}`
 	 * for a categorical `groupBy` or a `dateBucket` series, or `null` to signal
 	 * the caller to fall back (unsupported metric / field / platform / gap).
-	 *
-	 * @param Register $register The register the schema belongs to.
-	 * @param Schema $schema The sourced schema.
-	 * @param string $metric count/sum/avg/min/max.
-	 * @param string|null $field Metric field (required for sum/avg/min/max).
-	 * @param array<string, mixed> $filter Filter map ({field: scalar} or {field: {op: value}}).
-	 * @param array<string, mixed>|null $groupBy Optional categorical group spec ({field}).
-	 * @param array<string, mixed>|null $dateBucket Optional date-bucket spec ({field, start, end, gap}).
-	 * @param array<string, mixed> $config The object-source `config` block.
-	 *
-	 * @return array{value: int|float|null}|array{groups: array<int, array{key: mixed, value: int|float|null}>}|null
-	 *
-	 * @throws DbalObjectSourceException On an unreachable DB (503) or query error (502).
-	 *
-	 * @spec openspec/specs/dbal-virtual-registers/spec.md
-	 */
-	public function aggregate(
-		Register $register, Schema $schema, string $metric, ?string $field, array $filter, ?array $groupBy, ?array $dateBucket, array $config=[]
-	): ?array {
-		$shape   = new DbalAggregationShape(groupBy: $groupBy, dateBucket: $dateBucket);
-		$request = new DbalMetricRequest(metric: $metric, field: $field, filter: $filter, shape: $shape);
-		return $this->aggregateMetric(ref: new DbalObjectRef(register: $register, schema: $schema, config: $config), request: $request);
-	}//end aggregate()
-
-	/**
-	 * Compute one metric live against the external table a reference's schema projects.
 	 *
 	 * @param DbalObjectRef     $ref     The register, schema and dbal-source configuration.
 	 * @param DbalMetricRequest $request The metric, field, filter and result shape.
