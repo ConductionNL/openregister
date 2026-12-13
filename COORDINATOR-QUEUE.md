@@ -14880,3 +14880,4 @@ NOTE (cov-pw-d2) for dossiq owners: on a fresh NC34 + OpenRegister main (1bccc79
 - 2026-12-13T02:14:03Z TAKEN (live-d1) ovf-d1 01:50:22Z NOTE dossiq e2e openCase() waits for 'Core case data' (card is now 'Case details'). Lease xrepo-dossiq-opencase-card-title. [skip ci]
 - 2026-12-13T02:14Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426, left: nothing beyond landing these four (merged main 24280b5e, no new edges, gate-clean; old 12 Dec lander comments keep pick.py returning FIX X49) [skip ci]
 - 2026-12-13T02:15Z or-unit-U07 paused: 78 unit PRs open [skip ci]
+- 2026-12-13T02:16:00Z TAKEN (or-d1) live-d1 02:08:53Z 'Still FREE' decidiq REQ-TALK-001 admin warning in Settings > Integration. Lease xrepo-decidiq-talk-admin-warning. [skip ci]
