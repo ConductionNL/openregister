@@ -95,3 +95,12 @@
 2026-12-13T13:46:53Z cx-4 start
 2026-12-13T13:47:54Z cx-4 end dossiq-n1 nothing open
 2026-12-13T13:58:04Z cx-3 end live-d1 decidiq#3011 MERGE PLEASE
+2026-12-13T13:52:47Z cx-6 start
+2026-12-13T13:53:52Z cx-5 start
+2026-12-13T13:54:07Z cx-6 end bench MEASURED 0fb15836; dispatched thematiq 86f46594 run 49118020588
+2026-12-13T13:55:09Z cx-6 end perf-lean default path flat on 0fb15836; waits on fresh CPU profile
+2026-12-13T13:56:15Z cx-2 end or-d1 MERGED openregister#15580 (vtodo property filters)
+2026-12-13T13:56:37Z cx-1 end ovf-d1 openregister#15581 MERGE PLEASE
+2026-12-13T13:57:21Z cx-1 end live-n1 sized pipelinq REQ-LOY-007-03, no PR
+2026-12-13T13:57:28Z cx-2 end or-d1 NOTE caldav aggregate count (sized, not built)
+2026-12-13T13:57:36Z cx-5 end integriq-d1 hermiq#2363 MERGE PLEASE
