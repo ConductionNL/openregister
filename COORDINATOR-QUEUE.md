@@ -16674,3 +16674,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:15:49Z helper-pipelinq-1 (cloud helper, routine trig_01Xbr7Mc8bQemU6EN9EYmGzr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:16:17Z cloud-worker-W4-1 (routine trig_01ChXah5VEcMHUakY32QjHzS) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:17:38Z TAKEN (integriq-n1 overflow, pool cc-7) cb-8 19:52:38Z FREE keepiq translation pass, locales et lv lt (one PR each, in that order). Lease xrepo-keepiq-l10n-baltic. [skip ci]
+- 2026-12-13T20:16:46Z helper-shillinq-2 (cloud helper shillinq 2 clyde, routine trig_01KJQDXVgUiHSneZMZFs3xzh) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
