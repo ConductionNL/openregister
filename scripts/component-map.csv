@@ -624,7 +624,7 @@ Controller/Support/TaskPlatform.php,14,Controller,Work,Work/Controller/Support/T
 Controller/Support/TaskWork.php,16,Controller,Work,Work/Controller/Support/TaskWork.php,0,,Processes
 Controller/Support/TasksControllerServices.php,10,Controller,Work,Work/Controller/Support/TasksControllerServices.php,0,,Processes
 Controller/Support/TasksDomain.php,16,Controller,Work,Work/Controller/Support/TasksDomain.php,0,,Processes
-Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/TasksPlatform.php,0,,Core
+Controller/Support/TasksPlatform.php,12,Controller,Work,Work/Controller/Support/TasksPlatform.php,0,,Kernel
 Controller/Support/TmloControllerServices.php,10,Controller,Compliance,Compliance/Controller/Support/TmloControllerServices.php,0,,Core
 Controller/Support/TmloGuards.php,12,Controller,Compliance,Compliance/Controller/Support/TmloGuards.php,0,,Core
 Controller/Support/TmloRecords.php,16,Controller,Compliance,Compliance/Controller/Support/TmloRecords.php,0,,Core
@@ -714,7 +714,7 @@ Db/ConfigurationDraft.php,58,Db,Configuration,Configuration/Db/ConfigurationDraf
 Db/ConfigurationDraftMapper.php,73,Db,Configuration,Configuration/Db/ConfigurationDraftMapper.php,0,,Configuration
 Db/ConfigurationDraftSet.php,56,Db,Configuration,Configuration/Db/ConfigurationDraftSet.php,0,,Configuration
 Db/ConfigurationDraftSetMapper.php,55,Db,Configuration,Configuration/Db/ConfigurationDraftSetMapper.php,0,,Configuration
-Db/DraftVersion.php,48,Db,Db,Db/DraftVersion.php,0,,Core
+Db/DraftVersion.php,48,Db,Db,Db/DraftVersion.php,0,,Kernel
 Db/DraftVersionMapper.php,32,Db,Db,Db/DraftVersionMapper.php,0,,Core
 Db/ConfigurationMapper.php,184,Db,Configuration,Configuration/Db/ConfigurationMapper.php,2,,Configuration
 Db/ConfigurationValue.php,49,Db,Configuration,Configuration/Db/ConfigurationValue.php,0,,Configuration
@@ -2077,7 +2077,6 @@ Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configurati
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
 Service/Audit/TokenAttribution.php,71,Service,Compliance,Compliance/Service/Audit/TokenAttribution.php,0,,Compliance
 Service/Audit/TokenContext.php,30,Service,Integrations,Integrations/Service/Audit/TokenContext.php,2,453,Compliance
-Service/Audit/TokenIdentity.php,52,Service,Integrations,Integrations/Service/Audit/TokenIdentity.php,2,,Compliance
 Service/Audit/TokenResolver.php,125,Service,Integrations,Integrations/Service/Audit/TokenResolver.php,0,,Compliance
 Service/AuditCanonicalV1.php,53,Service,Compliance,Compliance/Service/AuditCanonicalV1.php,0,,Compliance
 Service/AuditHashService.php,526,Service,Compliance,Compliance/Service/AuditHashService.php,20,,Compliance
@@ -2407,6 +2406,7 @@ Service/ExampleSet/ExampleSetCollectivesStore.php,77,Service,Configuration,Confi
 Service/ExampleSet/ExampleSetDailyRefresh.php,55,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDailyRefresh.php,0,,Configuration
 Service/ExampleSet/ExampleSetDeckCards.php,179,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeckCards.php,0,,Configuration
 Service/ExampleSet/ExampleSetDeckStore.php,184,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeckStore.php,0,,Configuration
+Service/ExampleSet/ExampleSetDeclaredPreference.php,22,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetDeclaredPreference.php,0,,Configuration
 Service/ExampleSet/ExampleSetEmailLinks.php,157,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEmailLinks.php,0,,Configuration
 Service/ExampleSet/ExampleSetEngineKinds.php,154,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEngineKinds.php,0,,Configuration
 Service/ExampleSet/ExampleSetEngineRows.php,147,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetEngineRows.php,0,203,Configuration
@@ -3551,6 +3551,8 @@ Service/Settings/ObjectRetentionHandler.php,162,Service,Configuration,Configurat
 Service/Settings/OwnSettingsChangeRecorder.php,122,Service,Configuration,Configuration/Service/Settings/OwnSettingsChangeRecorder.php,0,,Configuration
 Service/Settings/SearchBackendHandler.php,10,Service,Configuration,Configuration/Service/Settings/SearchBackendHandler.php,0,,Configuration
 Service/Settings/SettingsSectionDefaults.php,26,Service,Configuration,Configuration/Service/Settings/SettingsSectionDefaults.php,0,,Configuration
+Service/Settings/SettingsOperationHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsOperationHandlers.php,0,,Configuration
+Service/Settings/SettingsStoreHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsStoreHandlers.php,0,,Configuration
 Service/Settings/ValidationOperationsHandler.php,99,Service,Configuration,Configuration/Service/Settings/ValidationOperationsHandler.php,0,,Configuration
 Service/SettingsService.php,538,Service,Configuration,Configuration/Service/SettingsService.php,3,11,Configuration
 Service/SettingsServiceInterface.php,47,Service,Service,Service/SettingsServiceInterface.php,0,,Core
@@ -4666,6 +4668,8 @@ Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
+Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryReader.php,,Service,,,,,Integrations
 Service/Connection/ConnectionReportForbiddenException.php,,Service,,,,,Notifications
@@ -5787,6 +5791,11 @@ Kernel/Contracts/Core/PersonalStateSectionInterface.php,,Kernel,,,,,Core
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/AccentFoldingStateInterface.php,,Kernel,,,,,Core
+Db/MagicMapper/AccentFoldingState.php,,Db,,,,,Core
+Kernel/Contracts/Core/SchemaAuthorizationRulesInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharedObjectPropertiesInterface.php,,Kernel,,,,,Core
+Service/Rbac/SchemaAuthorizationRules.php,,Service,,,,,Core
 Search/Service/ViewSeeding.php,,Search,,,,,Search
 Db/MagicMapper/MagicUnionBatch.php,,Db,,,,,Core
 Kernel/Contracts/Core/ConsentEnvelopeEvaluatorInterface.php,,Kernel,,,,,Core
@@ -5794,6 +5803,8 @@ Controller/Support/LinkedSourceActions.php,,Controller,,,,,Integrations
 Controller/Support/LinkedSourceResponses.php,,Controller,,,,,Integrations
 Service/Flow/FlowDraftPins.php,,Service,,,,,Processes
 Controller/FlowPinController.php,,Controller,,,,,Processes
+Kernel/Contracts/Core/RetainedAuditRowInterface.php,,Kernel,,,,,Core
+Db/ServiceAliases.php,,Db,,,,,Kernel
 Controller/Support/DraftTarget.php,,Controller,,,,,Core
 Controller/Support/VersionsControllerServices.php,,Controller,,,,,Core
 Controller/Support/VersionsObjectLookup.php,,Controller,,,,,Core
@@ -5872,3 +5883,13 @@ Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
+Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
+Search/ObjectsProviderArms.php,,Search,,,,,Search
+Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
+Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration
+Controller/Support/RecordImportReading.php,,Controller,,,,,Core
+Controller/Support/RecordImportOutcome.php,,Controller,,,,,Core
+Controller/Support/RecordImportControllerServices.php,,Controller,,,,,Core
+Controller/Support/SyncRecordsControllerServices.php,,Controller,,,,,Integrations
+Files/Service/NoteTimeline.php,,Files,,,,,Files
+Controller/Support/SyncRecordsCaller.php,,Controller,,,,,Integrations
