@@ -24,13 +24,9 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use DateTimeInterface;
-use OCA\OpenRegister\Kernel\Contracts\ConsumerGrantsInterface;
-use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -71,22 +67,16 @@ class TokenGrantLapseJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory            $time          Time factory for TimedJob, and the sweep's clock.
-	 * @param LoggerInterface         $logger        Diagnostics.
-	 * @param ConsumerGrantsInterface $consumers     Lists the Consumers whose grants are read.
-	 * @param TokenGrantValidator     $validator     Answers whether a grant lapses soon.
-	 * @param INotificationManager    $notifications Sends the warning.
-	 * @param IUserManager            $users         Confirms the holder still exists.
-	 * @param PersonalTokenGrantStore|null $personalGrants The grants on personal tokens, when wired.
+	 * @param ITimeFactory           $time          Time factory for TimedJob, and the sweep's clock.
+	 * @param LoggerInterface        $logger        Diagnostics.
+	 * @param TokenGrantLapseSources $sources       The grants, whether one lapses soon, and whether its holder exists.
+	 * @param INotificationManager   $notifications Sends the warning.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly LoggerInterface $logger,
-		private readonly ConsumerGrantsInterface $consumers,
-		private readonly TokenGrantValidator $validator,
+		private readonly TokenGrantLapseSources $sources,
 		private readonly INotificationManager $notifications,
-		private readonly IUserManager $users,
-		private readonly ?PersonalTokenGrantStore $personalGrants = null,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
@@ -111,11 +101,11 @@ class TokenGrantLapseJob extends TimedJob {
 		try {
 			$now    = $this->time->getDateTime();
 			$warned = 0;
-			foreach ($this->consumers->consumerGrants() as $consumer) {
+			foreach ($this->sources->consumers->consumerGrants() as $consumer) {
 				$warned += $this->warnFor(consumer: $consumer, now: $now);
 			}
 
-			foreach (($this->personalGrants?->all() ?? []) as $token) {
+			foreach (($this->sources->personalGrants?->all() ?? []) as $token) {
 				$warned += $this->warnForPersonal(uid: $token['uid'], tokenId: $token['tokenId'], now: $now);
 			}
 
@@ -128,7 +118,7 @@ class TokenGrantLapseJob extends TimedJob {
 	/**
 	 * Warn the holder of one Consumer when its grant lapses within the window.
 	 *
-	 * @param array{tokenId: string, holder: string, name: string, stored: mixed} $consumer The Consumer, as ConsumerGrantsInterface lists it.
+	 * @param array{tokenId: string, holder: string, name: string, stored: mixed} $consumer The Consumer, as the Consumer grants listing gives it.
 	 * @param DateTimeInterface                                                   $now      The sweep's moment.
 	 *
 	 * @return int 1 when the holder was warned, else 0.
@@ -158,7 +148,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnForPersonal(string $uid, string $tokenId, DateTimeInterface $now): int {
-		$grant = $this->personalGrants?->grantFor(uid: $uid, tokenId: $tokenId);
+		$grant = $this->sources->personalGrants?->grantFor(uid: $uid, tokenId: $tokenId);
 		if ($grant === null) {
 			return 0;
 		}
@@ -180,11 +170,11 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @return int 1 when the holder was warned, else 0.
 	 */
 	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
-		if ($grant === null || $grant->expiresAt === null || $this->validator->lapsesSoon(grant: $grant, now: $now) === false) {
+		if ($grant === null || $grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
 			return 0;
 		}
 
-		if ($holder === '' || $this->users->get($holder)?->getUID() !== $holder) {
+		if ($holder === '' || $this->sources->users->get($holder)?->getUID() !== $holder) {
 			return 0;
 		}
 

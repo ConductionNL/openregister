@@ -130,7 +130,8 @@ test.describe('admin list views — action menus mount on demand', () => {
 	})
 
 	/**
-	 * @e2e admin-list-views::a-user-points-at-a-card
+	 * @e2e admin-list-views::a-user-points-at-a-register-card-and-its-schema-rows-get-menus
+	 * @e2e admin-list-views::a-user-points-at-a-card-and-its-header-gets-a-menu
 	 */
 	test('pointing at a register card mounts the header and every schema row menu, closed', async ({ page }) => {
 		const card = await registerCard(page)

@@ -37,6 +37,15 @@ same PHP process.**
   `/apps/openregister/api/v2/objects/{register}/{schema}[/{id}]`; the rule maps it to `lean.php`. Without the
   rule nothing changes: the file is not reachable through Nextcloud's own front controller, and the v1 URLs
   keep going through `index.php`.
+- On Apache the rule uses the `END` flag, not `L`, and lives in Nextcloud's root `.htaccess` above its
+  `DO NOT CHANGE ANYTHING ABOVE THIS LINE` marker. With `L` the rewritten `lean.php` URL passes the
+  `.htaccess` again and, with pretty URLs on, Nextcloud's front-controller rule sends it to `index.php` (every
+  v2 path 404 in the official `nextcloud:34-apache` image, where server-level rules are not inherited by the
+  document root). `END` also skips Nextcloud's own `HTTP_AUTHORIZATION` line, so the rule carries
+  `E=HTTP_AUTHORIZATION:%{HTTP:Authorization}` and `lean.php` reads the header from `apache_request_headers()`
+  as well; without the token the request falls back and is answered as an anonymous one. The target is the
+  apps directory OpenRegister is installed in (`custom_apps` in that image, else `apps`). The rule is in
+  `docs/Installation/lean-api-entry.md`.
 - The `v2` path answers exactly as the v1 route with the same method and parameters: same body, status and
   headers. `v2` names the entry point, not a new API version; it carries no new behaviour.
 - Served in the first version: `GET` list (`objects#index`), `GET` show (`objects#show`), then search
@@ -88,6 +97,12 @@ Step 2 replaces `OC::init()` for reads with a minimal boot, `LeanBoot`, without 
   `overwritehost`, no `trusted_proxies`, so Nextcloud's own trusted-domain logic is never second-guessed);
   `base.php` ends in exactly one `OC::init();`; and the query asks no `_extend` (or `extend`). Creates follow
   Rule 2b.
+- The preflight reads the config as `OC\Config` does: `config.php`, then every `*.config.php`. A file that
+  needs Nextcloud's classes cannot be read before boot. The official image's `apps.config.php` reads only
+  `OC::$SERVERROOT`; `LeanServerRoot` reads it from a copy (beside the `base.php` copy in the data directory)
+  with each `OC::$SERVERROOT` replaced, token by token, by the real path of the Nextcloud root, the value
+  `OC::initPaths()` gives it. Any other file that cannot be read sends the read to the step-1 path. The copy
+  serves the preflight only: the boot reads the config again through `OC\Config` with the real `OC` class.
 - **What the minimal boot runs**, in `OC::init()`'s order: the PHP settings and the auth-header copy, the
   libxml guard, UTC, the composer and 3rdparty autoloaders, `initPaths()` (config, web root), the server
   container (`new \OC\Server`, `boot()`: database connection with the same settings and table prefix, the
@@ -255,4 +270,6 @@ any enable, disable or upgrade, until a normal request records again). Creates h
   `LeanBoot` adopts it. The preflight requires `config.php` to opt in (`openregister.lean_boot`), so an
   operator who does not set it keeps step 1.
 - (−) Hosting needs an extra web-server rule (Apache and nginx examples ship with the change). Without it
-  nothing changes.
+  nothing changes. A wrong rule is silent: a v2 request that reaches `index.php`, or reaches `lean.php` without
+  its `Authorization` header, still answers, as v1 or as an anonymous caller. The guide therefore says to check
+  the `X-OpenRegister-Entry` header and to compare a v2 list with the v1 list once after adding the rule.

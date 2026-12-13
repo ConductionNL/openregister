@@ -165,6 +165,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 
@@ -641,7 +643,7 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 		$entity->setSchema('2');
 
 		try {
-			$this->call('prepareObjectForCreation', $entity, self::schema(2, ['title' => ['type' => 'string']]), new ObjectPayload(data: ['title' => 'a']), new ObjectSaveFlags());
+			$this->call('prepareObjectForCreation', $entity, new \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation(schema: self::schema(2, ['title' => ['type' => 'string']]), payload: new ObjectPayload(data: ['title' => 'a']), flags: new ObjectSaveFlags()));
 			$this->fail('A hydration failure must be rethrown.');
 		} catch (\Exception $e) {
 			$this->assertSame('Object metadata hydration failed: no such field. This indicates a mismatch between object data and schema configuration.', $e->getMessage());

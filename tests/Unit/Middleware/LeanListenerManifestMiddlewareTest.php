@@ -33,6 +33,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware
  * @uses \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
+ * @uses \OCA\OpenRegister\Middleware\Support\LeanMinimalPlan
  */
 class LeanListenerManifestMiddlewareTest extends TestCase {
 
@@ -166,6 +167,47 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 			$written
 		);
 	}//end testRecordsTheListenerCountsUnderTheAppVersionsKey()
+
+	/**
+	 * A recorded plan whose listener counts still match is kept: no enabled-app walk, no plan write; the
+	 * listener manifest is still recorded.
+	 *
+	 * @return void
+	 */
+	public function testAPlanThatStillHoldsIsNotCapturedAgain(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('1');
+		$versions   = ['openregister' => '1.2.3', 'dossiq' => '0.9.0'];
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppInstalledVersions')->willReturn($versions);
+		$appManager->expects($this->never())->method('getEnabledApps');
+		$appManager->expects($this->never())->method('getAppNamespace');
+
+		$planKey = LeanMinimalPlan::key(appVersions: $versions);
+		$held    = [
+			'apps'   => ['dossiq'],
+			'counts' => [LeanListenerManifest::EVENTS[2] => 1, LeanListenerManifest::EVENTS[1] => 1],
+		];
+		$written = [];
+		$cache   = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static fn (string $key): ?array => $key === $planKey ? $held : null);
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$written): bool {
+				$written[] = $key;
+				return true;
+			}
+		);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($cache);
+
+		$middleware = new LeanListenerManifestMiddleware(
+			appConfig: $appConfig,
+			container: $this->services(appManager: $appManager, dispatcher: $this->listingDispatcher(), cacheFactory: $cacheFactory)
+		);
+		$middleware->beforeController(controller: 'ObjectsController', methodName: 'create');
+
+		$this->assertSame([LeanListenerManifest::key(appVersions: $versions)], $written);
+	}//end testAPlanThatStillHoldsIsNotCapturedAgain()
 
 	/**
 	 * A dispatcher whose Symfony listing has an own and a foreign listener on OpenRegister events.

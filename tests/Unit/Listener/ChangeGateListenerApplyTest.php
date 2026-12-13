@@ -72,6 +72,10 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  * @uses \OCA\OpenRegister\Service\Object\DraftFinder
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
+ * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
+ * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
  */
 class ChangeGateListenerApplyTest extends TestCase {
 

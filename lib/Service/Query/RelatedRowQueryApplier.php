@@ -95,6 +95,8 @@ class RelatedRowQueryApplier {
 	 *
 	 * Which rows match, and in which order, would answer what the property read
 	 * rule withholds. A query with RBAC off, or a system operation, is not asked.
+	 * An exact filter on a value the rule would show the caller on every matching
+	 * row (a player's own uid on `ownerUid`) is admitted; a sort never is.
 	 *
 	 * @param array<mixed> $query  The search query.
 	 * @param Schema       $schema The schema being searched.
@@ -120,13 +122,32 @@ class RelatedRowQueryApplier {
 				continue;
 			}
 
-			if ($this->mayReadProperty(schema: $schema, property: $name) === false) {
+			if ($this->withholds(schema: $schema, property: $name, query: $query, order: $order) === true) {
 				throw new ExplicitRevealQueryException(
 					message: sprintf('\'%s\' cannot be filtered or sorted on.', $name)
 				);
 			}
 		}
 	}//end refuseUnreadableFilterOrSort()
+
+	/**
+	 * Whether a filter or sort on a property would reveal what its read rule withholds from the caller.
+	 *
+	 * @param Schema       $schema   The schema being searched.
+	 * @param string       $property The property the query names.
+	 * @param array<mixed> $query    The search query.
+	 * @param array<mixed> $order    The sort fields of the query.
+	 *
+	 * @return bool True when the query must be refused.
+	 */
+	private function withholds(Schema $schema, string $property, array $query, array $order): bool {
+		if ($this->mayReadProperty(schema: $schema, property: $property) === true) {
+			return false;
+		}
+
+		return array_key_exists($property, $order) === true
+			|| $this->access->mayFilterOnValue(schema: $schema, property: $property, query: $query) === false;
+	}//end withholds()
 
 	/**
 	 * Whether a query's `_rbac` value switches RBAC off: false, 'false', '0' or 0.
