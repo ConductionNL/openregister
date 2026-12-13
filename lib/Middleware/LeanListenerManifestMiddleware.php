@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Middleware\Support\LeanGate;
 use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
+use OCA\OpenRegister\Middleware\Support\LeanMinimalPlan;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Middleware;
@@ -65,6 +66,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware signature; every controller is recorded alike.
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
@@ -84,6 +87,8 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 * Write the listener counts for the installed app versions.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LeanListenerManifest's pure helpers are static by design.
 	 */
 	private function record(): void {
 		$counts = LeanListenerManifest::snapshot(dispatcher: $this->container->get(IEventDispatcher::class));
@@ -94,5 +99,44 @@ class LeanListenerManifestMiddleware extends Middleware {
 		$cache    = $this->container->get(ICacheFactory::class)->createDistributed('openregister_lean');
 		$versions = $this->container->get(IAppManager::class)->getAppInstalledVersions(true);
 		(new LeanListenerManifest(cache: $cache))->record(key: LeanListenerManifest::key(appVersions: $versions), counts: $counts);
+		$this->recordPlan(plans: new LeanMinimalPlan(cache: $cache), key: LeanMinimalPlan::key(appVersions: $versions));
 	}//end record()
+
+	/**
+	 * Write what the minimal boot (ADR-015 Rule 2a) has to register, unless the recorded plan still holds.
+	 *
+	 * @param LeanMinimalPlan $plans The plan store.
+	 * @param string          $key   The instance-state key.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LeanMinimalPlan's pure helpers are static by design.
+	 */
+	private function recordPlan(LeanMinimalPlan $plans, string $key): void {
+		$dispatcher = $this->container->get(IEventDispatcher::class);
+		$counts     = LeanMinimalPlan::counts(dispatcher: $dispatcher);
+		if ($counts === null || $plans->holds(key: $key, counts: $counts) === true) {
+			return;
+		}
+
+		$plan = LeanMinimalPlan::capture(dispatcher: $dispatcher, namespaceApps: $this->namespaceApps());
+		if ($plan !== null) {
+			$plans->record(key: $key, plan: $plan);
+		}
+	}//end recordPlan()
+
+	/**
+	 * The namespace of every enabled app (the part after OCA\), to its app id.
+	 *
+	 * @return array<string, string> Namespace to app id.
+	 */
+	private function namespaceApps(): array {
+		$appManager = $this->container->get(IAppManager::class);
+		$apps       = [];
+		foreach ($appManager->getEnabledApps() as $appId) {
+			$apps[substr($appManager->getAppNamespace($appId), strlen('OCA\\'))] = $appId;
+		}
+
+		return $apps;
+	}//end namespaceApps()
 }//end class

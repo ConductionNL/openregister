@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 use Exception;
 use OCA\OpenRegister\Controller\ActivityLinksController;
 use OCA\OpenRegister\Db\ObjectEntity;

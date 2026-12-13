@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware\Support;
 
+use Closure;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
+use ReflectionFunction;
+use ReflectionObject;
 
 /**
  * Listener counts per object write event. The full stack (every enabled app booted) records them; the lean
@@ -127,4 +130,54 @@ final class LeanListenerManifest {
 
 		return $recorded === $counts;
 	}//end matches()
+	/**
+	 * The class a listener belongs to, empty when it cannot be told.
+	 *
+	 * @param mixed $listener A listener as the Symfony dispatcher holds it.
+	 *
+	 * @return string The class name, or empty.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function owner(mixed $listener): string {
+		if (is_array($listener) === true) {
+			$listener = ($listener[0] ?? null);
+		}
+
+		if (is_string($listener) === true) {
+			return $listener;
+		}
+
+		if (is_object($listener) === false) {
+			return '';
+		}
+
+		return self::objectOwner(listener: $listener);
+	}//end owner()
+
+	/**
+	 * The class an object listener belongs to: a closure by its scope, Nextcloud's wrapped service listener by
+	 * the class it names, anything else by its own class.
+	 *
+	 * @param object $listener The listener.
+	 *
+	 * @return string The class name, or empty.
+	 */
+	private static function objectOwner(object $listener): string {
+		if ($listener instanceof Closure) {
+			return ((new ReflectionFunction($listener))->getClosureScopeClass()?->getName() ?? '');
+		}
+
+		$reflection = new ReflectionObject($listener);
+		if ($reflection->hasProperty('class') === false) {
+			return $listener::class;
+		}
+
+		$class = $reflection->getProperty('class')->getValue($listener);
+		if (is_string($class) === false) {
+			return '';
+		}
+
+		return ltrim($class, '\\');
+	}//end objectOwner()
 }//end class
