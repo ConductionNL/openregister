@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Db\WebhookMapper
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 	use FactoryWiringAssertions;

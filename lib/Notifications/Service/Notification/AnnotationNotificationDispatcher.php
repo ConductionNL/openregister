@@ -40,6 +40,8 @@ use OCA\OpenRegister\Notifications\Db\HistoryTarget;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Notifications\Db\QueuedNotification;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
@@ -448,6 +450,30 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
+		$this->ledger->runRecords->recordNotificationRun(
+			new NotificationRun(
+				subject: new NotificationRunSubject(
+					key: ($firing->spec['key'] ?? null),
+					name: $firing->ruleId,
+					object: $firing->object,
+					eventId: self::storedId(value: $firing->eventId)
+				),
+				result: self::runResult(firing: $firing, failure: $failure)
+			)
+		);
+	}//end recordRun()
+
+	/**
+	 * How one evaluation ended: a failure overrides the tally's outcome and drops its reason.
+	 *
+	 * @param RuleFiring  $firing  The evaluated rule.
+	 * @param string|null $failure The error that stopped it, if any.
+	 *
+	 * @return NotificationRunResult The outcome, reason, error and per-channel counts.
+	 *
+	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 */
+	private static function runResult(RuleFiring $firing, ?string $failure): NotificationRunResult {
 		$outcome = $firing->tally->outcome();
 		$reason  = $firing->tally->reason();
 		if ($failure !== null) {
@@ -455,19 +481,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			$reason  = null;
 		}
 
-		$this->ledger->runRecords->recordNotificationRun(
-			new NotificationRun(
-				key: ($firing->spec['key'] ?? null),
-				name: $firing->ruleId,
-				object: $firing->object,
-				eventId: self::storedId(value: $firing->eventId),
-				outcome: $outcome,
-				reason: $reason,
-				message: $failure,
-				channels: (string)json_encode($firing->tally->counts())
-			)
+		return new NotificationRunResult(
+			outcome: $outcome,
+			reason: $reason,
+			message: $failure,
+			channels: (string)json_encode($firing->tally->counts())
 		);
-	}//end recordRun()
+	}//end runResult()
 
 	/**
 	 * Run one rule through its gates and channels.

@@ -15,6 +15,9 @@
 /** Keys the schema store adds to a list item that the dashboard answer does not carry. */
 const STORE_ONLY_KEYS = ['@self', 'showProperties']
 
+/** What joinRegister() answers for an entry that names a schema the list does not hold. */
+const UNKNOWN_SCHEMA = Symbol('unknown schema')
+
 /**
  * The schema list by id.
  *
@@ -64,21 +67,40 @@ export function joinDashboardSchemas(registers, schemas) {
 		return null
 	}
 	const byId = schemasById(schemas)
-	const joined = []
-	for (const register of registers) {
-		if (!Array.isArray(register?.schemas)) {
-			joined.push(register)
-			continue
-		}
-		const entries = []
-		for (const lean of register.schemas) {
-			const schema = byId.get(String(lean?.id))
-			if (schema === undefined) {
-				return null
-			}
-			entries.push(fullSchemaEntry(schema, lean.stats))
-		}
-		joined.push({ ...register, schemas: entries })
+	const joined = Array.from(registers, (register) => joinRegister(register, byId))
+	return joined.includes(UNKNOWN_SCHEMA) ? null : joined
+}
+
+/**
+ * One dashboard entry with its `{ id, stats }` schemas replaced by the list's schemas.
+ *
+ * @param {object} register The dashboard entry.
+ * @param {Map<string, object>} byId The schemas by id.
+ * @return {object|symbol} The entry as the full read sent it, or UNKNOWN_SCHEMA.
+ */
+function joinRegister(register, byId) {
+	if (!Array.isArray(register?.schemas)) {
+		return register
 	}
-	return joined
+	const entries = fullSchemaEntries(register.schemas, byId)
+	return entries === null ? UNKNOWN_SCHEMA : { ...register, schemas: entries }
+}
+
+/**
+ * The full schema entries for an entry's `{ id, stats }` schemas.
+ *
+ * @param {Array<object>} leanSchemas The entry's schemas as `{ id, stats }`.
+ * @param {Map<string, object>} byId The schemas by id.
+ * @return {Array<object>|null} The schema entries, or null when one is not in the list.
+ */
+function fullSchemaEntries(leanSchemas, byId) {
+	const entries = []
+	for (const lean of leanSchemas) {
+		const schema = byId.get(String(lean?.id))
+		if (schema === undefined) {
+			return null
+		}
+		entries.push(fullSchemaEntry(schema, lean.stats))
+	}
+	return entries
 }
