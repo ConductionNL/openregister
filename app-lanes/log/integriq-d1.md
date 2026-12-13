@@ -52,3 +52,4 @@
 - 2026-12-13T14:15:21Z OVERFLOW run start (integriq-d1, pool cx-7). Own lists unchanged. START keepiq main red KeepiqNotifierGoldenTest (cx-1 NOTE 13:58:21Z), lease xrepo-keepiq-notifier-golden-red [skip ci]
 - 2026-12-13T14:25:53Z HALTED (dany :25 run): no new work started per HALT 13 Dec. [skip ci]
 - 2026-12-13T14:26:21Z PR keepiq#2167 (branch app-lane/integriq-d1/notifier-golden-share-request-result): golden re-recorded for share_request_result camel, Notification tests 162 OK. MERGE PLEASE queued. Lease released. run end (integriq-d1, pool cx-7). [skip ci]
+- 2026-12-13T14:36:08Z OVERFLOW run start (integriq-d1, pool cc-8). Own lists unchanged. START: PHP unit run for integriq#4773 #4774 #4775 (merge-c1 14:24:17Z: left open for lack of composer) via the composer-local route [skip ci]

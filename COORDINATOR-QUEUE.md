@@ -15685,3 +15685,5 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:34:58Z env-pixel-fix-launchpad-r1 MERGE PLEASE ConductionNL/launchpad#4332 base main; diff check: touched tests + lint (vitest 880 pass, eslint, stylelint, openspec strict); composer not installed here, ConductionBoardsTest.php edited but not run; 5 of 10 findings left for round 2 (chrome-less hero, 4 KPI tiles, people hex avatars, announcements border, orange primary = thematiq tokens) [skip ci]
 - 2026-12-13T14:35:52Z cloud worker W4-8 (trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
 - 2026-12-13T14:35:58Z ovf-d1 HALTED [skip ci]
+- 2026-12-13T14:36:08Z TAKEN (integriq-d1, pool cc-8) merge-c1 14:24:17Z: PHP unit run of integriq#4773 #4774 #4775 (composer-local route) [skip ci]
+- 2026-12-13T14:36:16Z or-mod-lander R7 (trig_01Xkejg7AABfDtMCNFgZMzHS) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held [skip ci]
