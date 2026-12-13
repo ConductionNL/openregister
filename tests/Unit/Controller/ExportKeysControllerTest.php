@@ -44,8 +44,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ExportKeysController
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyCreated
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @uses   \OCA\OpenRegister\Controller\Support\ExportKeysAccessServices
- * @uses   \OCA\OpenRegister\Controller\Support\ExportKeysServices
+ * @covers \OCA\OpenRegister\Controller\Support\ExportKeysAccessServices
+ * @covers \OCA\OpenRegister\Controller\Support\ExportKeysServices
  */
 class ExportKeysControllerTest extends TestCase {
 
