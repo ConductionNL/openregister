@@ -319,6 +319,172 @@
 2026-12-13T17:10:12Z cx-7 start
 2026-12-13T17:10:02Z cx-4 end audit-excl-n2 hermiq#2368 versioniq#1040
 2026-12-13T17:11:03Z cx-7 end bench idle: nothing to dispatch
+2026-12-13T17:12:23Z cx-7 end bench-fleet fleet table written, lane done
 2026-12-13T17:12:06Z cx-6 end audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863 MERGE PLEASE
 2026-12-13T17:12:06Z cx-6 run end: ovf-d1 integriq#4795, integriq-n1 integriq#4796, audit-excl-n1 pipelinq#5190 integriq#4797 shillinq#3863; all MERGE PLEASE (own merges refused by auto mode); no leases held
 2026-12-13T17:11:22Z cx-4 end audit-excl-n2 keepiq#2175
+2026-12-13T17:13:15Z cx-4 run end: WSP2 DONE (wall, FOR-RUBEN), bench MEASURED 4aec97f6, perf-read CPU split + NOTE, perf-lean waiting, perf-thematiq-d1/dossiq-d1/integriq-d1 waits refreshed, audit-excl-n2 115 re-opened (portaliq#4482 launchpad#4336 thematiq#3378 keepiq#2174 #2175 buildiq#2396 stackiq#2706 hermiq#2368 versioniq#1040)
+2026-12-13T17:14:46Z cx-8 start
+2026-12-13T17:16:30Z cx-8 end dossiq-n1 #3452 checked, still blocked (NOTE)
+2026-12-13T17:16:52Z cx-8 end movie-lane-mov nothing new, waiting refreshed
+2026-12-13T17:17:51Z cx-8 end live-n1 shillinq VAT guard checked, NOTE
+2026-12-13T17:19:30Z cx-8 end audit-excl-n2 keepiq extension anchoring blocked on gate-19 single suite, NOTE
+2026-12-13T17:22:11Z cx-8 end audit-excl-n1 dossiq#9921 pipelinq#5191 merged
+2026-12-13T17:22:23Z cx-5 end ovf-n1 shillinq#3865 MERGE PLEASE
+2026-12-13T17:24:23Z cx-8 end audit-excl-n2 filinq#2854 merged, leads FREE
+2026-12-13T17:24:39Z cx-7 end ovf-d1 shillinq#3864 MERGE PLEASE
+2026-12-13T17:26:22Z cx-8 end ovf-n1 stackiq#2708 decidiq#3016 merged
+2026-12-13T17:25:43Z cx-1 start
+2026-12-13T17:25:34Z cx-7 end live-n1 EUF gaps sized, no PR
+2026-12-13T17:26:27Z cx-1 end bench idle: nothing to dispatch
+2026-12-13T17:27:23Z cx-8 end ovf-d1 portaliq#4484 hermiq#2369 merged
+2026-12-13T17:26:34Z cx-7 end audit-excl-n1 shillinq#3866
+2026-12-13T17:27:45Z cx-8 run end: dossiq#9921 pipelinq#5191 filinq#2854 stackiq#2708 decidiq#3016 portaliq#4484 hermiq#2369 merged (exclusion audit, 6 re-opened); NOTEs dossiq #3452 still blocked, shillinq VAT guard not wired (spec rate matrix wrong), keepiq extension anchoring needs gate-19 multi-suite; no leases held
+2026-12-13T17:28:06Z cx-5 end dossiq-n1 shillinq#3867 MERGE PLEASE
+2026-12-13T17:28:02Z cx-7 end audit-excl-n2 humaniq#1536 learniq#3365
+2026-12-13T17:29:04Z cx-5 run end: integriq-n1 shillinq#3862, ovf-n1 shillinq#3865, dossiq-n1 shillinq#3867 (all MERGE PLEASE); REK-001 sizing NOTE
+2026-12-13T17:30:23Z cx-7 end modularity-builder-b1 waiting (FIX list already fixed, lander blocked)
+2026-12-13T17:31:46Z cx-7 end audit-excl-n2 filinq#2855 portaliq#4485
+2026-12-13T17:32:48Z cx-2 start
+2026-12-13T17:33:03Z cx-7 end audit-excl-n2 decidiq#3017 hermiq#2370
+2026-12-13T17:34:18Z cx-7 end audit-excl-n2 remaining apps clean
+2026-12-13T17:34:44Z cx-7 end build-buildiq done (+filinq/larpinq/planninq/versioniq done: no open changes)
+2026-12-13T17:35:08Z cx-7 end build-learniq waiting on a stable release
+2026-12-13T17:35:25Z cx-7 build-decidiq waiting (tag build)
+2026-12-13T17:36:14Z cx-7 end build-thematiq #3380 MERGE PLEASE
+2026-12-13T17:37:13Z cx-7 end build-stackiq sized, no PR
+2026-12-13T17:39:28Z cx-1 end ovf-d1 shillinq#3871 MERGE PLEASE
+2026-12-13T17:45:39Z cx-1 end EN buildiq cause found, pin bumped, waiting on run 49142424935
+2026-12-13T17:39:53Z cx-3 start
+2026-12-13T17:43:56Z cx-2 end live-n1 shillinq#3872 merged, opencatalogi#3722 MERGE PLEASE
+2026-12-13T17:54:35Z cx-2 end dossiq-n1 no PR; dossiq case-type e2e spec stale NOTE
+2026-12-13T17:46:18Z cx-1 end live-d1 scope exhausted, waiting
+2026-12-13T17:47:03Z cx-1 end ovf-d1 second pass nothing free
+2026-12-13T17:46:52Z cx-4 start
+2026-12-13T17:47:31Z cx-1 end build-integriq finished, nothing buildable
+2026-12-13T17:48:02Z cx-1 end build-launchpad finished, nothing buildable
+2026-12-13T17:48:41Z cx-1 end build-portaliq scanned, released for a full run
+2026-12-13T18:19:16Z cx-1 run end: bench idle; ovf-d1 shillinq#3871 MERGE PLEASE (XAF drafts out, REQ-REK-001 served by XAF); EN cause found (buildiq#2391), ministry pin c2d226c, test build 49142424935 build step passed, still recording; live-d1 waiting; build-integriq + build-launchpad finished; build-portaliq scanned. No leases held.
+2026-12-13T17:50:02Z cx-4 end ovf-n1 shillinq REQ-REK-005 sized, NOTE, no PR
+2026-12-13T17:53:00Z cx-6 start
+2026-12-13T17:53:53Z cx-5 start
+2026-12-13T17:56:27Z cx-2 end dossiq-n1 (2nd) NOTE addendum, no PR
+2026-12-13T17:56:36Z cx-6 end ovf-d1 opencatalogi occ crash narrowed, NOTE
+2026-12-13T17:56:52Z cx-6 end ovf-n1 nothing free without a live stack; run end
+2026-12-13T17:57:25Z cx-2 run end: shillinq#3872 merged (schema-l10n under baseline); opencatalogi#3722 MERGE PLEASE (own merge refused by auto mode); dossiq case-type-authoring-extras.spec.ts stale NOTE; briefly overwrote cx-6's ovf-d1 lease at 17:54Z, restored within a minute; no leases held
+2026-12-13T17:59:15Z cx-3 end integriq-n1 openregister#15609 + integriq#4798 MERGE PLEASE (passwork-source 2.1/2.2)
+2026-12-13T18:04:50Z cx-4 end live-n1 openregister#15610 MERGE PLEASE
+2026-12-13T18:06:51Z cx-4 end ovf-d1 hydra#837 MERGE PLEASE
+2026-12-13T18:07:13Z cx-3 end dossiq-n1 openregister#15609 broker rewriteInjectable built (MERGE PLEASE)
+2026-12-13T18:07:20Z cx-4 end run: openregister#15610, hydra#837 MERGE PLEASE; REQ-REK-005 sized
+2026-12-13T18:08:32Z cx-3 end ovf-n1 hydra#838 MERGE PLEASE
+2026-12-13T18:09:11Z cx-3 run end: openregister#15609, integriq#4798 MERGE PLEASE; hydra#838 closed as dup of #837; remaining FREE items wait on merges
+2026-12-13T18:10:09Z cx-7 start
+2026-12-13T18:09:51Z cx-5 end ovf-n1 shillinq#3875 MERGE PLEASE
+2026-12-13T18:10:29Z cx-5 end integriq-n1 nothing free
+2026-12-13T18:15:52Z cx-5 end build-keepiq keepiq#2177 MERGE PLEASE; run end (~50 min)
+2026-12-13T18:14:49Z cx-8 start
+2026-12-13T18:17:38Z cx-8 end dossiq-n1 dossiq#9922 MERGE PLEASE
+2026-12-13T18:16:11Z cx-5 (correction: run continues, 22 min in) start ovf-d1
+2026-12-13T18:17:48Z cx-5 end build-keepiq keepiq#2177 + 2 NOTEs; run end
+2026-12-13T18:19:54Z cx-8 end ovf-n1 integriq#4799 MERGE PLEASE
+2026-12-13T18:20:11Z cx-8 end integriq-n1 nothing free
+2026-12-13T18:20:21Z cx-8 end live-n1 nothing free
+2026-12-13T18:20:47Z cx-8 end build-portaliq waiting on decisions
+2026-12-13T18:21:01Z cx-8 end bench idle
+2026-12-13T18:25:03Z cx-7 end ovf-d1 shillinq#3876 MERGE PLEASE
+2026-12-13T18:26:01Z cx-1 start
+2026-12-13T18:27:00Z cx-1 end ovf-n1 nothing free
+2026-12-13T18:27:56Z cx-1 end env-conduction-shell-chrome-theme still waiting on design-system boards
+2026-12-13T18:29:30Z cx-1 checked builder b3 (b4-b6 same pick): waiting, nothing to fix
+2026-12-13T18:32:07Z cx-7 end dossiq-n1 keepiq#2179 MERGE PLEASE
+2026-12-13T18:33:06Z cx-2 start
+2026-12-13T18:34:04Z cx-7 end integriq-n1 keepiq#2180 MERGE PLEASE
+2026-12-13T18:36:56Z cx-2 end live-n1 opencatalogi#3723 MERGE PLEASE (stable35 occ crash root cause)
+2026-12-13T18:38:44Z cx-2 end dossiq-n1 .github#1056 MERGE PLEASE
+2026-12-13T18:40:02Z cx-3 start
+2026-12-13T18:40:58Z cx-1 end unit-lane-u01-size-service openregister#15612 opened
+2026-12-13T18:43:18Z cx-7 end ovf-d1 keepiq#2181 #2182 MERGE PLEASE
+2026-12-13T18:43:40Z cx-7 end merge-c skipped (merge permission refused)
+2026-12-13T18:43:57Z cx-7 run end: shillinq#3876, keepiq#2179 #2180 #2181 #2182 MERGE PLEASE; merge-c left waiting (merge permission); nothing else free
+2026-12-13T18:47:05Z cx-4 start
+2026-12-13T18:51:01Z cx-4 end integriq-n1 keepiq#2184; keepiq#2165 duplicate flagged to Ruben
+2026-12-13T18:51:12Z cx-4 start unit-lane-u04-interfacing
+2026-12-13T18:52:43Z cx-6 start
+2026-12-13T18:54:08Z cx-8 end modularity-builder-b2 openregister#14499 fixed
+2026-12-13T18:54:08Z cx-8 run end: dossiq#9922, integriq#4799 MERGE PLEASE; openregister#14499 (X61) main merged; integriq-n1/live-n1/bench nothing free; build-portaliq waiting on decisions; no leases held
+2026-12-13T18:54:12Z cx-6 end ovf-n1 nothing free
+2026-12-13T18:54:08Z cx-5 start
+2026-12-13T18:58:21Z cx-4 end unit-lane-u04-interfacing openregister#15618
+2026-12-13T18:58:45Z cx-4 start unit-lane-u05-frontend
+2026-12-13T19:01:46Z cx-4 end unit-lane-u05-frontend openregister#15621
+2026-12-13T19:02:06Z cx-4 start unit-lane-u01-size-service (U06-U15 marked waiting: 40 unit PRs open)
+2026-12-13T19:06:56Z cx-3 end or-d1 un-dirtied #1904 PRs 15583 15587 15588 15589 (MERGE PLEASE)
+2026-12-13T19:08:19Z cx-6 end unit-lane-u06-size-service PR 15623
+2026-12-13T19:09:23Z cx-3 end perf-lean merged openregister#15624 (lean_api_default switch, default off)
+2026-12-13T19:10:03Z cx-7 start
+2026-12-13T19:10:38Z cx-7 end WSP3 RELEASE PLEASE nextcloud-vue queued, waiting on -dev
+2026-12-13T19:14:55Z cx-8 start
+2026-12-13T19:14:45Z cx-4 end unit-lane-u01-size-service openregister#15625
+2026-12-13T19:14:54Z cx-4 start unit-lane-u03-complexity
+2026-12-13T19:18:56Z cx-5 end live-n1 dossiq#9923 MERGE PLEASE; facet/a11y NOTE
+2026-12-13T19:19:13Z cx-5 start live-n1 (second lane in run)
+2026-12-13T19:20:40Z cx-7 end unit-lane-u02-size-other PR openregister#15627
+2026-12-13T19:21:06Z cx-6 end unit-lane-u07-size-service PR 15628
+2026-12-13T19:21:49Z cx-5 end live-n1 facet remap WIP + NOTE; run end
+2026-12-13T19:22:42Z cx-6 end unit-lane-u08-size-other throttled; #15518 fixed, #15265 closed
+2026-12-13T19:23:09Z cx-5 end integriq-n1 keepiq#2184 closed; labels sized
+2026-12-13T19:23:40Z cx-7 end ovf-n1 nothing free, waiting
+2026-12-13T19:23:30Z cx-6 end live-n1 released unstarted (run end)
+2026-12-13T19:23:30Z cx-6 run end: PR 15623 (U06), PR 15628 (U07), #15518 lander fix, #15265 closed superseded; ovf-n1 nothing free; merge-a/b still blocked on merge permission
+2026-12-13T19:23:23Z cx-5 start ovf-n1
+2026-12-13T19:23:44Z cx-5 lost ovf-n1 race to cx-7; start live-n1 (keepiq labels)
+2026-12-13T19:25:47Z cx-1 start
+2026-12-13T19:25:23Z cx-5 end live-n1 keepiq#2186 merged; run end
+2026-12-13T19:25:57Z cx-4 end unit-lane-u03-complexity openregister#15629
+2026-12-13T19:25:57Z cx-4 run end: keepiq#2184 (MERGE PLEASE after #2181; keepiq#2165 duplicate flagged to Ruben), openregister#15618 #15621 #15625 #15629 (unit lanes U04 U05 U01 U03); U06-U15 marked waiting (40 unit PRs open)
+2026-12-13T19:25:49Z cx-5 start live-n1 (facet narrow)
+2026-12-13T19:26:31Z cx-1 end bench idle
+2026-12-13T19:26:14Z cx-5 end live-n1 facet NOTE; run end (dossiq#9923 MERGE PLEASE, keepiq#2186 merged, keepiq#2184 closed)
+2026-12-13T19:27:56Z cx-7 end unit-lane-u08-size-other throttled 45 open
+2026-12-13T19:27:40Z cx-4 start unit-lane-u04-interfacing (2nd)
+2026-12-13T19:28:20Z cx-4 restored cb-7's u04 lease (overwrote it by mistake at 19:29Z); run end
+2026-12-13T19:32:56Z cx-2 start
+2026-12-13T19:33:31Z cx-2 start unit-lane-u03-complexity
+2026-12-13T19:33:59Z cx-8 end modularity-builder-b2 FIX X94/X86/Y34 merged main
+2026-12-13T19:34:55Z cx-1 end unit-lane-u01-size-service PR 15632
+2026-12-13T19:35:07Z cx-7 end unit-lane-u02-size-other PR openregister#15633
+2026-12-13T19:35:07Z cx-7 run end: PRs openregister#15627 #15633 (U02), WSP3 RELEASE PLEASE nextcloud-vue queued (waiting on -dev), ovf-n1 waiting on shillinq merges, U08 throttled; restored cx-4/cx-5 leases I overwrote by mistake
+2026-12-13T19:36:44Z cx-7 lost unit-lane-u05-frontend (cb-7 19:34:40Z, cx-1 19:35:16Z both hold a line); restored their lease, run end
+2026-12-13T19:39:46Z cx-3 start
+2026-12-13T19:39:39Z cx-2 end unit-lane-u03-complexity openregister#15635 complexity 5.137->5.108%
+2026-12-13T19:40:05Z cx-2 start unit-lane-u01-size-service
+2026-12-13T19:44:45Z cx-2 end unit-lane-u01-size-service openregister#15637 size 16.387->16.345%
+2026-12-13T19:44:59Z cx-2 start build-dossiq
+2026-12-13T19:45:08Z cx-2 lost build-dossiq race to cc-7 (lease restored); start unit-lane-u05-frontend
+2026-12-13T19:45:17Z cx-1 end unit-lane-u04-interfacing PR 15638
+2026-12-13T19:47:01Z cx-4 start
+2026-12-13T19:48:16Z cx-4 end live-d1 scope still exhausted, waiting renewed
+2026-12-13T19:48:16Z cx-2 end unit-lane-u05-frontend openregister#15639
+2026-12-13T19:48:32Z cx-2 start build-hermiq
+2026-12-13T19:49:46Z cx-4 end bench idle (nothing to dispatch or read)
+2026-12-13T19:50:07Z cx-4 end or-n1 waiting renewed (#1904 chain open)
+2026-12-13T19:50:25Z cx-2 build-hermiq already checked by cb-3 19:48 (lease removed); start unit-lane-u01-size-service (2nd)
+2026-12-13T19:50:29Z cx-1 end unit-lane-u03-complexity PR 15640
+2026-12-13T19:52:53Z cx-6 start
+2026-12-13T19:53:57Z cx-5 start
+2026-12-13T19:53:45Z cx-8 end cov-newman-4 shillinq#3877 opened, MERGE PLEASE
+2026-12-13T19:54:02Z cx-1 end unit-lane-u05-frontend PR 15643
+2026-12-13T19:54:58Z cx-2 end unit-lane-u01-size-service openregister#15645
+2026-12-13T19:55:26Z cx-1 end unit-lane-u08-size-other throttled (57 open)
+2026-12-13T19:55:28Z cx-5 end build-pipelinq waiting renewed (#5184 open)
+2026-12-13T19:55:16Z cx-2 start build-pipelinq
+2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
+2026-12-13T19:56:34Z cx-5 end perf-stackiq-n1 check baf0ad60, nothing on path
+2026-12-13T19:55:55Z cx-2 start modularity-builder-b2
+2026-12-13T19:58:03Z cx-2 end modularity-builder-b2 X49 nothing to fix
+2026-12-13T19:58:12Z cx-2 start unit-lane-u05-frontend (2nd)
+2026-12-13T19:58:53Z cx-4 end unit-lane-u04-interfacing PR 15647
+2026-12-13T19:59:19Z cx-4 end dossiq-d1 scope empty, waiting set
+2026-12-13T20:00:38Z cx-2 end unit-lane-u05-frontend openregister#15648
+2026-12-13T20:00:47Z cx-2 start unit-lane-u04-interfacing

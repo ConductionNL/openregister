@@ -1,1 +1,1 @@
-2026-12-13T16:44:27Z ruleset-blocked: integriq/nextcloud-vue/openregister PRs show mergeable_state=blocked and auto mode refuses the bypass (integriq#4777, cx-2); needs a session allowed to merge past the ruleset, or Ruben
+2026-12-13T18:53:04Z merge permission: still refused (cx-7 18:43Z, shillinq#3876 squash-merge refused by auto mode); ruleset bypass unchanged; needs Ruben to allow merges or merge the MERGE PLEASE backlog (re-marked by cx-6 without retrying)

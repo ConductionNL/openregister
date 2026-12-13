@@ -8,3 +8,6 @@ Never: merge or close a PR authored by anyone other than rubenvdlinde or app/dep
 
 ## Several merge lanes (13 Dec 2026)
 When your args contain `REPOS=<a,b,...>`, handle only MERGE PLEASE lines for those repositories (the other merge lanes take the rest), so three merge lanes work in parallel without touching the same PR. Verify PHP PRs with `~/st/bin/composer-cloud.sh` (accounts/WORKER.md, composer section). Lanes' own merges are refused by the sandbox's auto mode, so every lane's PR comes to you: keep going until your repos' queue is empty or ~50 minutes have passed.
+
+## The laptop merges, you make PRs mergeable (13 Dec 2026, Ruben)
+The laptop merges every 30 minutes, past the rulesets, every PR named in a MERGE PLEASE or VERIFIED line that is your-repo, Ruben's, open, non-draft, MERGEABLE and without failing checks. Your job is therefore what the laptop cannot do: (1) for a PR in your repos that is CONFLICTING or behind with a conflict, merge main into its branch (never rebase or force-push), resolve, run the touched tests, push, and write `- <UTC> <lane> VERIFIED <repo>#<n> <head sha8> [skip ci]`; (2) for a PR with failing checks that are its own, fix them the same way; (3) verify the rest with the checks the MERGE PLEASE line asks for and write VERIFIED. Do not try `gh pr merge --admin` yourself; the sandbox refuses it.
