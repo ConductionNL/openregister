@@ -216,30 +216,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		(new TaskBlockerGuard(tasks: $this->services->tables->tasks))->refuseHandWrittenState(data: $data);
 
 		if ($this->authorization->isAdministrator(uid: $actor) === false) {
-			// A task is an annotation ON an object, so it inherits that
-			// object's read authorization: knowing a uuid is not entitlement
-			// to write onto what it names, and this endpoint used to treat it
-			// as exactly that. The check runs BEFORE any validation or write,
-			// and before the requester is pinned, so a refused caller leaves
-			// no trace on the record and learns nothing about the object.
-			// Administrators skip it for the reason ObjectsController::show()
-			// skips RBAC for them: they read every object, so it could only
-			// pass.
-			($this->subjects ?? new TaskSubjectAccessGuard())->assertReadable(data: $data);
-
-			// An ordinary caller is the requester of what they create: they
-			// may not write somebody else's name into the seat that owns
-			// cancel and reassign. And they may not create a task that is
-			// born closed (state 'approved' maps to completed with nobody
-			// having completed it): those states arrive only through the
-			// verbs, or through a trusted migration path.
-			$data['requester'] = $actor;
-			$state = (string)($data['state'] ?? Task::STATE_AVAILABLE);
-			if (TaskState::isTerminal(state: TaskState::normalise(value: $state)['state']) === true) {
-				throw new TaskValidationException(
-					message: sprintf("A task cannot be created in terminal state '%s'; it reaches that state through a lifecycle verb.", $state)
-				);
-			}
+			$data = $this->asOrdinaryCaller(data: $data, actor: $actor);
 		}
 
 		// An ordinary caller may only name a blocker they may read; an
@@ -251,6 +228,45 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, mayReadBlocker: $mayReadBlocker));
 	}//end create()
+
+	/**
+	 * The fields of a task an ordinary (non-administrator) caller creates, after the checks only they get.
+	 *
+	 * @param array<string, mixed> $data  The located task fields.
+	 * @param string|null          $actor The caller.
+	 *
+	 * @return array<string, mixed> The fields, with the caller pinned as requester.
+	 *
+	 * @throws TaskValidationException When the task would be born in a terminal state.
+	 */
+	private function asOrdinaryCaller(array $data, ?string $actor): array {
+		// A task is an annotation ON an object, so it inherits that
+		// object's read authorization: knowing a uuid is not entitlement
+		// to write onto what it names, and this endpoint used to treat it
+		// as exactly that. The check runs BEFORE any validation or write,
+		// and before the requester is pinned, so a refused caller leaves
+		// no trace on the record and learns nothing about the object.
+		// Administrators skip it for the reason ObjectsController::show()
+		// skips RBAC for them: they read every object, so it could only
+		// pass.
+		($this->subjects ?? new TaskSubjectAccessGuard())->assertReadable(data: $data);
+
+		// An ordinary caller is the requester of what they create: they
+		// may not write somebody else's name into the seat that owns
+		// cancel and reassign. And they may not create a task that is
+		// born closed (state 'approved' maps to completed with nobody
+		// having completed it): those states arrive only through the
+		// verbs, or through a trusted migration path.
+		$data['requester'] = $actor;
+		$state = (string)($data['state'] ?? Task::STATE_AVAILABLE);
+		if (TaskState::isTerminal(state: TaskState::normalise(value: $state)['state']) === true) {
+			throw new TaskValidationException(
+				message: sprintf("A task cannot be created in terminal state '%s'; it reaches that state through a lifecycle verb.", $state)
+			);
+		}
+
+		return $data;
+	}//end asOrdinaryCaller()
 
 	/**
 	 * Refuse a sequence field on the create path, naming it.
@@ -1234,27 +1250,33 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private function assertApprovingDecision(Task $task): void {
 		$completed = ((string)$task->getState() === Task::STATE_COMPLETED);
 		if ($completed === false || TaskState::isRejectingOutcome(outcome: $task->getOutcome()) === true) {
-			throw new TaskConflictException(
-				message: sprintf(
-					"Verb 'consume' refused: task '%s' is not an approving decision (state '%s', outcome '%s').",
-					(string)$task->getUuid(),
-					(string)$task->getState(),
-					(string)$task->getOutcome()
-				)
-			);
+			throw self::notApprovingDecision(task: $task);
 		}
 
 		$approving = TaskState::approvingSetOrDefault(declared: (($task->getTemplateSnapshot() ?? [])['approvingOutcomes'] ?? null));
 		if (TaskState::isApprovingOutcome(outcome: $task->getOutcome(), approving: $approving) === false) {
-			throw new TaskConflictException(
-				message: sprintf(
-					"Verb 'consume' refused: task '%s' is undecided: outcome '%s' neither approves nor rejects.",
-					(string)$task->getUuid(),
-					(string)$task->getOutcome()
-				)
-			);
+			$message = "Verb 'consume' refused: task '%s' is undecided: outcome '%s' neither approves nor rejects.";
+			throw new TaskConflictException(message: sprintf($message, (string)$task->getUuid(), (string)$task->getOutcome()));
 		}
 	}//end assertApprovingDecision()
+
+	/**
+	 * The refusal to consume a task that is open or rejected.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return TaskConflictException The refusal, naming its state and outcome.
+	 */
+	private static function notApprovingDecision(Task $task): TaskConflictException {
+		return new TaskConflictException(
+			message: sprintf(
+				"Verb 'consume' refused: task '%s' is not an approving decision (state '%s', outcome '%s').",
+				(string)$task->getUuid(),
+				(string)$task->getState(),
+				(string)$task->getOutcome()
+			)
+		);
+	}//end notApprovingDecision()
 
 	/**
 	 * Enable a position: the sequence's own promotion verb.
@@ -1719,30 +1741,44 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
-		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
-		$pair = self::absentAndStandIn(task: $task);
+		$task  = $this->services->tables->tasks->findByUuid(uuid: $uuid);
+		$actor = TaskSubstitution::ACTOR_PREFIX . $absenceId;
+		$pair  = $this->untouchedStandIn(task: $task, actor: $actor);
 		if ($pair === null) {
 			return null;
 		}
 
 		[$absent, $standIn] = $pair;
-		$actor = TaskSubstitution::ACTOR_PREFIX . $absenceId;
-		$entries = $this->services->tables->audits->findForTask(taskId: (int)$task->getId());
-		if ($this->untouchedSince(entries: $entries, actor: $actor, standIn: $standIn) === false) {
-			return null;
-		}
-
 		$task->setAssignee($absent);
 		$task->setOnBehalfOf(null);
 		$task->setMandateEvidence(null);
-		$act = new TaskAct(
-			verb: TaskSubstitution::ACTION_RETURN,
-			actor: $actor,
-			reason: sprintf("The absence of '%s' ended; '%s' had not acted on the task.", $absent, $standIn)
-		);
+		$reason = sprintf("The absence of '%s' ended; '%s' had not acted on the task.", $absent, $standIn);
+		$act    = new TaskAct(verb: TaskSubstitution::ACTION_RETURN, actor: $actor, reason: $reason);
 
 		return $this->transactional(mutation: fn (): Task => $this->persistAudited(task: $task, act: $act));
 	}//end returnFromStandIn()
+
+	/**
+	 * The absent person and the stand-in of a substituted task the stand-in has not acted on since the substitution.
+	 *
+	 * @param Task   $task  The task.
+	 * @param string $actor The substitution actor of the ended absence.
+	 *
+	 * @return array{0: string, 1: string}|null The absent person and the stand-in; null when the task stays.
+	 */
+	private function untouchedStandIn(Task $task, string $actor): ?array {
+		$pair = self::absentAndStandIn(task: $task);
+		if ($pair === null) {
+			return null;
+		}
+
+		$entries = $this->services->tables->audits->findForTask(taskId: (int)$task->getId());
+		if ($this->untouchedSince(entries: $entries, actor: $actor, standIn: $pair[1]) === false) {
+			return null;
+		}
+
+		return $pair;
+	}//end untouchedStandIn()
 
 	/**
 	 * The absent person and the stand-in of an open substituted task, or null.
@@ -1831,36 +1867,13 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-a-rejecting-completion-honours-the-tasks-declared-reject-behaviour
 	 */
 	private function finish(TaskCompletion $completion): Task {
-		// Separation of duties FIRST (flow-approval-consolidation D-8): a
-		// requester who claimed their own approval would PASS the assignee
-		// check, and refusing after it would report the wrong reason.
-		if ($this->sequenceGuard !== null) {
-			$this->sequenceGuard->assertDecidable(task: $this->services->tables->tasks->findByUuid(uuid: $completion->uuid), actor: $completion->actor);
-		}
+		$this->assertSequenceDecidable(completion: $completion);
 
 		$task = $this->openTaskFor(act: new TaskAct(verb: $completion->verb, actor: $completion->actor), uuid: $completion->uuid);
 		$this->refuseUncommentedRejection(completion: $completion);
 		$this->refuseUnofferedOutcome(task: $task, completion: $completion);
 
-		// Declared reject behaviour (task-expiry-and-outcomes D-5): only
-		// `dead_letter` reroutes the record, through the SAME mapping the
-		// timer path resolves; `skip` and `error` are the resuming
-		// consumer's contract and change nothing about the completion.
-		$recordedOutcome = $completion->outcome;
-		$act = new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
-		if (TaskState::isRejectingOutcome(outcome: $completion->outcome) === true && $task->getOnReject() === 'dead_letter') {
-			[$targetState, $recordedOutcome] = $this->timerOutcomeTarget(outcome: 'dead_letter');
-			$act = new TaskAct(
-				verb: $completion->verb,
-				actor: $completion->actor,
-				reason: sprintf(
-					"Rejected as '%s'; declared onReject 'dead_letter' routed it to the dead letter state. %s",
-					$completion->outcome,
-					(string)$completion->comment
-				),
-				state: $targetState
-			);
-		}
+		[$recordedOutcome, $act] = $this->completionRoute(task: $task, completion: $completion);
 
 		return $this->transactional(
 			mutation: function () use ($task, $completion, $recordedOutcome, $act): Task {
@@ -1872,6 +1885,50 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		);
 
 	}//end finish()
+
+	/**
+	 * Separation of duties FIRST (flow-approval-consolidation D-8): a
+	 * requester who claimed their own approval would PASS the assignee
+	 * check, and refusing after it would report the wrong reason.
+	 *
+	 * @param TaskCompletion $completion The task and the actor deciding it.
+	 *
+	 * @return void
+	 */
+	private function assertSequenceDecidable(TaskCompletion $completion): void {
+		if ($this->sequenceGuard !== null) {
+			$this->sequenceGuard->assertDecidable(task: $this->services->tables->tasks->findByUuid(uuid: $completion->uuid), actor: $completion->actor);
+		}
+	}//end assertSequenceDecidable()
+
+	/**
+	 * The outcome a completion records and the act that settles it.
+	 *
+	 * Declared reject behaviour (task-expiry-and-outcomes D-5): only
+	 * `dead_letter` reroutes the record, through the SAME mapping the
+	 * timer path resolves; `skip` and `error` are the resuming
+	 * consumer's contract and change nothing about the completion.
+	 *
+	 * @param Task           $task       The open task.
+	 * @param TaskCompletion $completion The verb, outcome, comment and actor.
+	 *
+	 * @return array{0: string|null, 1: TaskAct} The recorded outcome and the settling act.
+	 */
+	private function completionRoute(Task $task, TaskCompletion $completion): array {
+		if (TaskState::isRejectingOutcome(outcome: $completion->outcome) === false || $task->getOnReject() !== 'dead_letter') {
+			$act = new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
+			return [$completion->outcome, $act];
+		}
+
+		[$targetState, $recordedOutcome] = $this->timerOutcomeTarget(outcome: 'dead_letter');
+		$reason = sprintf(
+			"Rejected as '%s'; declared onReject 'dead_letter' routed it to the dead letter state. %s",
+			$completion->outcome,
+			(string)$completion->comment
+		);
+
+		return [$recordedOutcome, new TaskAct(verb: $completion->verb, actor: $completion->actor, reason: $reason, state: $targetState)];
+	}//end completionRoute()
 
 	/**
 	 * A completion's outcome is one the task offers, BEFORE any mutation.
@@ -2286,27 +2343,41 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		// (that walk can complete further tasks re-entrantly).
 		$this->announce(task: $result);
 
-		// Terminality is announced HERE, after the commit and from the one
-		// place every mutation passes, so no verb can forget it (the same
-		// choke-point argument FlowRunMapper::update() makes for runs). After
-		// the commit, never inside it: the flow-side listener may continue the
-		// task's run in-request, and that walk must find a completion that
-		// already exists on its own. A listener failure is logged and
-		// swallowed: the caller has a committed task in hand and must be told
-		// so, whatever the run did with it afterwards.
-		if ($this->services->commit->dispatcher !== null && $result->isInTerminalState() === true) {
-			try {
-				$this->services->commit->dispatcher->dispatchTyped(new TaskTerminalEvent(task: $result));
-			} catch (Throwable $listenerFailure) {
-				$this->services->commit->logger->warning(
-					'[TaskService] A terminal-task listener failed; the task itself is unaffected: ' . $listenerFailure->getMessage(),
-					['task' => $result->getUuid(), 'exception' => $listenerFailure]
-				);
-			}
-		}
+		$this->announceTerminal(task: $result);
 
 		return $result;
 	}//end transactional()
+
+	/**
+	 * Announce a committed task that reached a terminal state.
+	 *
+	 * Terminality is announced HERE, after the commit and from the one
+	 * place every mutation passes, so no verb can forget it (the same
+	 * choke-point argument FlowRunMapper::update() makes for runs). After
+	 * the commit, never inside it: the flow-side listener may continue the
+	 * task's run in-request, and that walk must find a completion that
+	 * already exists on its own. A listener failure is logged and
+	 * swallowed: the caller has a committed task in hand and must be told
+	 * so, whatever the run did with it afterwards.
+	 *
+	 * @param Task $task The committed task.
+	 *
+	 * @return void
+	 */
+	private function announceTerminal(Task $task): void {
+		if ($this->services->commit->dispatcher === null || $task->isInTerminalState() === false) {
+			return;
+		}
+
+		try {
+			$this->services->commit->dispatcher->dispatchTyped(new TaskTerminalEvent(task: $task));
+		} catch (Throwable $listenerFailure) {
+			$this->services->commit->logger->warning(
+				'[TaskService] A terminal-task listener failed; the task itself is unaffected: ' . $listenerFailure->getMessage(),
+				['task' => $task->getUuid(), 'exception' => $listenerFailure]
+			);
+		}
+	}//end announceTerminal()
 
 	/**
 	 * Announce a COMMITTED transition to the projections.
@@ -2331,14 +2402,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		}
 
 		try {
-			$this->services->commit->dispatcher->dispatchTyped(
-				new TaskTransitionedEvent(
-					task: $task,
-					previousAssignee: ($pending['assignee'] ?? $task->getAssignee()),
-					previousState: ($pending['state'] ?? null),
-					actor: ($pending['actor'] ?? null)
-				)
-			);
+			$this->services->commit->dispatcher->dispatchTyped(self::transitionedEvent(task: $task, pending: $pending));
 		} catch (Throwable $failure) {
 			$this->services->commit->logger->warning(
 				'[TaskService] A projection failed after the transition committed; the task is unchanged by it: ' . $failure->getMessage(),
@@ -2346,6 +2410,23 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 			);
 		}
 	}//end announce()
+
+	/**
+	 * The transition event of a committed task, from the state it held before the verb.
+	 *
+	 * @param Task                      $task    The committed task.
+	 * @param array<string, mixed>|null $pending The assignee, state and actor recorded before the mutation.
+	 *
+	 * @return TaskTransitionedEvent The event.
+	 */
+	private static function transitionedEvent(Task $task, ?array $pending): TaskTransitionedEvent {
+		return new TaskTransitionedEvent(
+			task: $task,
+			previousAssignee: ($pending['assignee'] ?? $task->getAssignee()),
+			previousState: ($pending['state'] ?? null),
+			actor: ($pending['actor'] ?? null)
+		);
+	}//end transitionedEvent()
 
 	/**
 	 * Rewrite the candidate INDEX rows from the task's JSON record.
@@ -2360,36 +2441,37 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
 	private function rewriteCandidateIndex(Task $task): void {
-		$rows = [];
-		foreach (($task->getCandidateUsers() ?? []) as $uid) {
-			$rows[] = [
-				'kind' => 'user',
-				'ref' => (string)$uid,
-			];
-		}
-
-		foreach (($task->getCandidateGroups() ?? []) as $groupId) {
-			// A typed `{type, id}` entry is never a bare group name.
-			if (is_array($groupId) === true) {
-				continue;
-			}
-
-			$rows[] = [
-				'kind' => 'group',
-				'ref' => (string)$groupId,
-			];
-		}
+		// A typed `{type, id}` entry is never a bare group name.
+		$groups = array_filter(($task->getCandidateGroups() ?? []), static fn (mixed $groupId): bool => is_array($groupId) === false);
+		$rows   = [
+			...self::candidateRows(kind: 'user', refs: ($task->getCandidateUsers() ?? [])),
+			...self::candidateRows(kind: 'group', refs: $groups),
+		];
 
 		$role = trim((string)$task->getCandidateRole());
 		if ($role !== '') {
-			$rows[] = [
-				'kind' => 'role',
-				'ref' => $role,
-			];
+			$rows[] = ['kind' => 'role', 'ref' => $role];
 		}
 
 		$this->services->tables->candidates->replaceForTask(taskId: (int)$task->getId(), candidates: $rows);
 	}//end rewriteCandidateIndex()
+
+	/**
+	 * One candidate index row per reference, in order.
+	 *
+	 * @param string            $kind The candidate kind: `user` or `group`.
+	 * @param array<int, mixed> $refs The user ids or group names.
+	 *
+	 * @return list<array{kind: string, ref: string}> The rows.
+	 */
+	private static function candidateRows(string $kind, array $refs): array {
+		$rows = [];
+		foreach ($refs as $ref) {
+			$rows[] = ['kind' => $kind, 'ref' => (string)$ref];
+		}
+
+		return $rows;
+	}//end candidateRows()
 
 	/**
 	 * The trigger of a call that gave its source and reason separately.

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -358,6 +359,17 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$this->stats['misses']++;
 		$this->countLookups(cache: 'object', hit: false);
 
+		return $this->loadObject(identifier: $identifier);
+	}//end getObject()
+
+	/**
+	 * Load an object on a cache miss and cache it; null when it cannot be read.
+	 *
+	 * @param int|string $identifier The object ID or UUID.
+	 *
+	 * @return ObjectEntity|null The object.
+	 */
+	private function loadObject(int|string $identifier): ?ObjectEntity {
 		try {
 			$object = $this->getObjectMapper()->find($identifier);
 
@@ -368,7 +380,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		} catch (\Exception $e) {
 			return null;
 		}
-	}//end getObject()
+	}//end loadObject()
 
 	/**
 	 * Build a tenant-scoped key for the in-memory object cache (BUG-OBJ-6).
@@ -980,17 +992,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function findForPreload(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
-		$mapper = $this->getObjectMapper();
-		if ($schemaIds !== null && $schemaIds !== []) {
-			$objects = $mapper->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $schemaIds);
-			$missing = self::notFound(identifiers: $identifiers, objects: $objects);
-			if ($missing === []) {
-				return $objects;
-			}
-
-			return array_merge($objects, $this->findForPreload(identifiers: $missing, registerId: $registerId));
+		if ($schemaIds === null || $schemaIds === []) {
+			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
 		}
 
+		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $schemaIds);
+		$missing = self::notFound(identifiers: $identifiers, objects: $objects);
+		if ($missing === []) {
+			return $objects;
+		}
+
+		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $registerId));
+	}//end findForPreload()
+
+	/**
+	 * Load objects by identifier: from one register's tables first, then every table.
+	 *
+	 * @param array<int|string> $identifiers The identifiers to load.
+	 * @param int|null          $registerId  The register to look in first; null looks everywhere at once.
+	 *
+	 * @return ObjectEntity[] The objects found.
+	 */
+	private function findInRegister(array $identifiers, ?int $registerId): array {
+		$mapper = $this->getObjectMapper();
 		if ($registerId === null) {
 			return $mapper->findMultiple($identifiers);
 		}
@@ -1002,7 +1026,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		}
 
 		return array_merge($objects, $mapper->findMultiple($missing));
-	}//end findForPreload()
+	}//end findInRegister()
 
 	/**
 	 * The identifiers that none of the objects answers to, by UUID or id.
@@ -1048,15 +1072,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		// once the cap is reached). PHP arrays preserve insertion order, so the leading
 		// keys returned by array_keys() are the oldest.
 		if (count($this->objectCache) >= $this->maxCacheSize) {
-			$entriesToRemove = (int)($this->maxCacheSize * 0.2);
-			if ($entriesToRemove < 1) {
-				$entriesToRemove = 1;
-			}
-
-			$oldestKeys = array_slice(array_keys($this->objectCache), 0, $entriesToRemove);
-			foreach ($oldestKeys as $oldestKey) {
-				unset($this->objectCache[$oldestKey]);
-			}
+			$this->evictOldestObjects();
 		}
 
 		// Cache with ID (BUG-OBJ-6: tenant-scoped key).
@@ -1067,6 +1083,19 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			$this->objectCache[$this->buildObjectCacheKey(rawKey: (string)$object->getUuid())] = $object;
 		}
 	}//end cacheObject()
+
+	/**
+	 * Drop the oldest fifth of the object cache, at least one entry.
+	 *
+	 * @return void
+	 */
+	private function evictOldestObjects(): void {
+		$entriesToRemove = max(1, (int)($this->maxCacheSize * 0.2));
+		$oldestKeys      = array_slice(array_keys($this->objectCache), 0, $entriesToRemove);
+		foreach ($oldestKeys as $oldestKey) {
+			unset($this->objectCache[$oldestKey]);
+		}
+	}//end evictOldestObjects()
 
 	/**
 	 * Get cache statistics
@@ -1870,25 +1899,36 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function organisationSingleName(string|int $identifier): ?array {
-		$key = (string)$identifier;
 		try {
-			$organisation = $this->stores->organisationMapper->findByUuid($key);
-			$name = $organisation->getName() ?? $organisation->getUuid();
-			if ($name === null) {
-				return ['name' => null];
-			}
-
-			$this->setObjectName(
-				identifier: $identifier,
-				name: $name,
-				organisation: $organisation->getUuid(),
-				source: self::NAME_SOURCE_ORGANISATION
-			);
-			return ['name' => ($this->visibleNames(candidates: [$key => $name])[$key] ?? null)];
+			return $this->organisationNameOf(identifier: $identifier, organisation: $this->stores->organisationMapper->findByUuid((string)$identifier));
 		} catch (\Exception $e) {
 			return null;
 		}
 	}//end organisationSingleName()
+
+	/**
+	 * Cache an organisation's name and answer it as this caller may see it.
+	 *
+	 * @param string|int   $identifier   The identifier it was looked up by.
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return array{name: string|null} The visible name; null when hidden or nameless.
+	 */
+	private function organisationNameOf(string|int $identifier, Organisation $organisation): array {
+		$key  = (string)$identifier;
+		$name = $organisation->getName() ?? $organisation->getUuid();
+		if ($name === null) {
+			return ['name' => null];
+		}
+
+		$this->setObjectName(
+			identifier: $identifier,
+			name: $name,
+			organisation: $organisation->getUuid(),
+			source: self::NAME_SOURCE_ORGANISATION
+		);
+		return ['name' => ($this->visibleNames(candidates: [$key => $name])[$key] ?? null)];
+	}//end organisationNameOf()
 
 	/**
 	 * The name of the object with this id, uuid or slug, when the caller may read it.
@@ -2509,11 +2549,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			// One read for every schema isMagicNameTable() finds below.
 			$this->stores->schemaMapper->preloadFiltered(ids: self::schemaIdsOfRegisters(registers: $registers));
 			foreach ($registers as $register) {
-				foreach ($register->getSchemas() ?? [] as $schemaId) {
-					if ($this->isMagicNameTable(register: $register, schemaId: (int)$schemaId) === true) {
-						$loadedCount += $this->loadNamesFromMagicTable(registerId: $register->getId(), schemaId: $schemaId);
-					}
-				}
+				$loadedCount += $this->loadNamesOfRegister(register: $register);
 			}
 		} catch (\Exception $e) {
 			$this->runtime->logger->warning(
@@ -2524,6 +2560,24 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $loadedCount;
 	}//end loadNamesFromMagicTables()
+
+	/**
+	 * Load the names of every schema one register keeps in a magic table.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return int How many names were loaded.
+	 */
+	private function loadNamesOfRegister(Register $register): int {
+		$loadedCount = 0;
+		foreach ($register->getSchemas() as $schemaId) {
+			if ($this->isMagicNameTable(register: $register, schemaId: (int)$schemaId) === true) {
+				$loadedCount += $this->loadNamesFromMagicTable(registerId: $register->getId(), schemaId: $schemaId);
+			}
+		}
+
+		return $loadedCount;
+	}//end loadNamesOfRegister()
 
 	/**
 	 * The schema ids the registers name, each once.
@@ -2537,22 +2591,38 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private static function schemaIdsOfRegisters(array $registers): array {
 		$ids = [];
 		foreach ($registers as $register) {
-			try {
-				$schemaIds = ($register->getSchemas() ?? []);
-			} catch (\Throwable) {
-				// The walk below meets this register and handles it as before; the preload only skips it.
-				continue;
-			}
-
-			foreach ($schemaIds as $schemaId) {
-				if (is_numeric($schemaId) === true) {
-					$ids[(int)$schemaId] = (int)$schemaId;
-				}
+			foreach (self::numericSchemaIds(register: $register) as $schemaId) {
+				$ids[$schemaId] = $schemaId;
 			}
 		}
 
 		return array_values($ids);
 	}//end schemaIdsOfRegisters()
+
+	/**
+	 * The numeric schema ids one register names; none when its schemas cannot be read.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private static function numericSchemaIds(Register $register): array {
+		try {
+			$schemaIds = $register->getSchemas();
+		} catch (\Throwable) {
+			// The walk meets this register and handles it as before; the preload only skips it.
+			return [];
+		}
+
+		$ids = [];
+		foreach ($schemaIds as $schemaId) {
+			if (is_numeric($schemaId) === true) {
+				$ids[] = (int)$schemaId;
+			}
+		}
+
+		return $ids;
+	}//end numericSchemaIds()
 
 	/**
 	 * Whether a register keeps a schema's objects in a magic table; an unknown schema is looked up without a slug.

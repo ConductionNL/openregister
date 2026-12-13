@@ -259,6 +259,24 @@ class GitHubAppInstallationTokensTest extends TestCase {
 	}//end testATokenAboutToExpireIsMintedAgain()
 
 	/**
+	 * A cached token that has slid inside the reuse margin since it was stored is not handed out.
+	 *
+	 * @return void
+	 */
+	public function testACachedTokenInsideTheReuseMarginIsMintedAgain(): void {
+		$document = $this->document();
+		$key      = 'gh-app-' . hash('sha256', "cred-1\0" . $document);
+		$this->cached[$key] = ['token' => 'ghs_stale', 'expires' => self::NOW + 300];
+
+		$this->assertSame(self::TOKEN, $this->minter()->tokenFor(document: $document, credentialId: 'cred-1'));
+		$this->assertCount(1, $this->posts);
+
+		$this->cached[$key] = ['token' => 'ghs_fresh', 'expires' => self::NOW + 301];
+		$this->assertSame('ghs_fresh', $this->minter()->tokenFor(document: $document, credentialId: 'cred-1'));
+		$this->assertCount(1, $this->posts);
+	}//end testACachedTokenInsideTheReuseMarginIsMintedAgain()
+
+	/**
 	 * Documents that would mint an un-narrowed or unsafe token.
 	 *
 	 * @return array<string, array{0: array<string, mixed>}>
