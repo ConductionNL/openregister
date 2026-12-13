@@ -15440,3 +15440,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:06Z or-mod-lander HALTED: per LANDER.md halt notice; no WORKER=, nothing unpushed, no lease held [skip ci]
 - 2026-12-13T12:06Z or-mod-builder B5 HALTED: no work, no leases held [skip ci]
 - 2026-12-13T12:09:10Z cov-unit-d1 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T12:10:47Z cov-pw-d2 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
