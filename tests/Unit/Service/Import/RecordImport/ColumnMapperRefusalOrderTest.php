@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
+ * @uses \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
+ * @uses \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
  */
 class ColumnMapperRefusalOrderTest extends TestCase {
 

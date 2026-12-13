@@ -70,11 +70,15 @@ class FlowShareableConfigTypeFreshUuidTest extends TestCase {
 			definitions: new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
 				mapper: $mapper,
 				flows: $flows,
-				versions: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
-				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
-				caller: $caller,
-				active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
-				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+				versions: new \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions(
+					service: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface::class),
+					published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+				),
+				owners: new \OCA\OpenRegister\Service\Flow\FlowNewOwnership(
+					caller: $caller,
+					active: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class),
+					defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+				)
 			)
 		);
 	}//end typeOver()

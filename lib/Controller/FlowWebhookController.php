@@ -214,13 +214,8 @@ class FlowWebhookController extends Controller {
 	 */
 	private function boundRequest(string $path, mixed $input): array {
 		$parts = ($this->call->parts ?? new IncomingRequestParts());
-		return FlowWebhookRequest::bind(
-			method: $parts->httpMethod(),
-			path: $path,
-			query: $parts->query(),
-			headers: $parts->headers(),
-			body: $input
-		);
+
+		return FlowWebhookRequest::bind(parts: $parts, path: $path, body: $input);
 	}//end boundRequest()
 
 	/**
