@@ -124,33 +124,77 @@ class SubjectDeclaredFieldIndex {
 		}
 
 		$grouped = [];
-		foreach ($this->declaringSchemas(type: $query->type) as [$schemaId, $fields]) {
-			foreach ($this->registersOf(schemaId: $schemaId) as $registerId) {
-				foreach ($fields as $type => $field) {
-					$table = ['register' => $registerId, 'schema' => $schemaId];
-					foreach ($this->search(table: $table, field: $field, subjectId: $subjectId, scope: [$rbac, $multitenancy]) as $object) {
-						$key = self::groupKey(object: $object);
-						if ($key === null) {
-							continue;
-						}
+		foreach ($this->targets(type: $query->type) as [$table, $type, $field]) {
+			foreach ($this->search(table: $table, field: $field, subjectId: $subjectId, scope: [$rbac, $multitenancy]) as $object) {
+				$key = self::groupKey(object: $object);
+				if ($key === null) {
+					continue;
+				}
 
-						$grouped[$key] ??= [
-							'object_id' => (int)($object->getId() ?? 0),
-							'object_uuid' => (string)($object->getUuid() ?? ''),
-							'subjectFields' => [],
-						];
-						$reason = ['type' => (string)$type, 'field' => $field];
-						if (in_array($reason, $grouped[$key]['subjectFields'], true) === false) {
-							$grouped[$key]['subjectFields'][] = $reason;
-						}
-					}
-				}//end foreach
-			}//end foreach
-		}//end foreach
+				$grouped[$key] = self::withReason(
+					entry: ($grouped[$key] ?? self::entryOf(object: $object)),
+					reason: ['type' => (string)$type, 'field' => $field]
+				);
+			}
+		}
 
 		return $grouped;
 
 	}//end discover()
+
+	/**
+	 * Every table and declared field to search, schema by schema, register by register.
+	 *
+	 * Yielded one at a time, so the registers of a schema are read only once the
+	 * searches of the schema before it have run.
+	 *
+	 * @param string|null $type The id type to keep, or null for every type.
+	 *
+	 * @return \Generator<int, array{0: array{register: int, schema: int}, 1: string|int, 2: string}> The table, id type and field.
+	 */
+	private function targets(?string $type): \Generator {
+		foreach ($this->declaringSchemas(type: $type) as [$schemaId, $fields]) {
+			foreach ($this->registersOf(schemaId: $schemaId) as $registerId) {
+				foreach ($fields as $idType => $field) {
+					yield [['register' => $registerId, 'schema' => $schemaId], $idType, $field];
+				}
+			}
+		}
+
+	}//end targets()
+
+	/**
+	 * A discovered object's entry before any field is recorded on it.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>}
+	 */
+	private static function entryOf(ObjectEntity $object): array {
+		return [
+			'object_id' => (int)($object->getId() ?? 0),
+			'object_uuid' => (string)($object->getUuid() ?? ''),
+			'subjectFields' => [],
+		];
+
+	}//end entryOf()
+
+	/**
+	 * An entry with one more field that holds the subject, each field recorded once.
+	 *
+	 * @param array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>} $entry  The entry.
+	 * @param array{type: string, field: string}                                                                  $reason The id type and field.
+	 *
+	 * @return array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>}
+	 */
+	private static function withReason(array $entry, array $reason): array {
+		if (in_array($reason, $entry['subjectFields'], true) === false) {
+			$entry['subjectFields'][] = $reason;
+		}
+
+		return $entry;
+
+	}//end withReason()
 
 	/**
 	 * The schemas that declare a subject id field, with those fields.
@@ -162,15 +206,8 @@ class SubjectDeclaredFieldIndex {
 	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	private function declaringSchemas(?string $type): array {
-		try {
-			$schemas = $this->schemas->findAll(_rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			$this->logger->warning(message: '[DSR] Schemas with subject id fields could not be read', context: ['error' => $e::class]);
-			return [];
-		}
-
 		$declaring = [];
-		foreach ($schemas as $schema) {
+		foreach ($this->allSchemas() as $schema) {
 			$fields = $this->reader->subjectIdFields(config: $schema->getConfiguration(), type: $type);
 			$schemaId = (int)($schema->getId() ?? 0);
 			if ($fields !== [] && $schemaId > 0) {
@@ -181,6 +218,21 @@ class SubjectDeclaredFieldIndex {
 		return $declaring;
 
 	}//end declaringSchemas()
+
+	/**
+	 * Every schema, unscoped; none when they cannot be read.
+	 *
+	 * @return array<int, mixed> The schemas.
+	 */
+	private function allSchemas(): array {
+		try {
+			return $this->schemas->findAll(_rbac: false, _multitenancy: false);
+		} catch (\Throwable $e) {
+			$this->logger->warning(message: '[DSR] Schemas with subject id fields could not be read', context: ['error' => $e::class]);
+			return [];
+		}
+
+	}//end allSchemas()
 
 	/**
 	 * The registers a schema lives in; none when they cannot be read.
@@ -258,18 +310,44 @@ class SubjectDeclaredFieldIndex {
 	 */
 	private static function holds(mixed $value, string $subjectId): bool {
 		if (is_array($value) === true) {
-			foreach ($value as $item) {
-				if (self::holds(value: $item, subjectId: $subjectId) === true && is_array($item) === false) {
-					return true;
-				}
-			}
-
-			return false;
+			return self::listHolds(list: $value, subjectId: $subjectId);
 		}
 
-		return is_scalar($value) === true && (string)$value === $subjectId;
+		return self::scalarIs(value: $value, subjectId: $subjectId);
 
 	}//end holds()
+
+	/**
+	 * Whether a list holds the subject id as one of its own (not nested) items.
+	 *
+	 * @param array<mixed> $list      The list value.
+	 * @param string       $subjectId The subject id.
+	 *
+	 * @return bool
+	 */
+	private static function listHolds(array $list, string $subjectId): bool {
+		foreach ($list as $item) {
+			if (self::scalarIs(value: $item, subjectId: $subjectId) === true) {
+				return true;
+			}
+		}
+
+		return false;
+
+	}//end listHolds()
+
+	/**
+	 * Whether a value is a scalar that reads as the subject id.
+	 *
+	 * @param mixed  $value     The value.
+	 * @param string $subjectId The subject id.
+	 *
+	 * @return bool
+	 */
+	private static function scalarIs(mixed $value, string $subjectId): bool {
+		return is_scalar($value) === true && (string)$value === $subjectId;
+
+	}//end scalarIs()
 
 	/**
 	 * The grouping key of an object, the same as the entity index uses.

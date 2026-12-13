@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
  * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewsControllerWriteGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/views-write-golden.json';
@@ -121,7 +122,8 @@ class ViewsControllerWriteGoldenTest extends TestCase {
 				$this->viewService($case),
 				$this->createMock(ViewPresentationService::class),
 				$logger,
-				$this->resolver($case)
+				$this->resolver($case),
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 
