@@ -17011,3 +17011,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:05:57Z cov-pw-d1 (cloud coverage lane playwright d1, routine trig_01VrhfmRUyKW9jpmbBLNGy68) HALTED again (APP-LANE-START.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started; routine still firing hourly at :05) [skip ci]
 - 2026-12-13T22:06Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:06:41Z perf-portaliq-n1 portaliq#4490 MERGE PLEASE (StaffNavigation from boot() to a LoadAdditionalEntriesEvent listener: the staff check runs only when the menu is read, not on every signed-in request; local checks: php -l, phpcs, phpstan on changed files, StaffNavigation tests pass; composer check:strict failures all pre-existing in untouched files) [skip ci]
+- 2026-12-13T22:06Z or-mod-builder B5 HALTED: no unpushed work, no leases held [skip ci]
