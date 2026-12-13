@@ -5886,6 +5886,7 @@ Listener/Support/ChangeGateRecords.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateCaller.php,,Listener,,,,,Processes
 Listener/Support/ChangeGateDecision.php,,Listener,,,,,Processes
 Listener/Support/GatedWrite.php,,Listener,,,,,Processes
+Listener/Support/HeldChange.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Core
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Service/File/PdfImageDecoder.php,,Service,,,,,Core
