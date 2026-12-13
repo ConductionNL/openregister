@@ -716,3 +716,5 @@
 2026-12-13T23:27:45Z cx-3 end cov-pw-buildiq 6 scenarios covered, buildiq#2401 MERGE PLEASE
 2026-12-13T23:28:47Z cx-6 end unit-lane-u02-size-other PR #15757
 2026-12-13T23:29:49Z cx-5 end unit-lane-u01-size-service PR 15758
+2026-12-13T23:31:25Z cx-4 end unit-lane-u03-complexity PRs openregister#15746 #15748 #15750 #15753 #15756 #15759
+2026-12-13T23:31:25Z cx-4 run end: merge-a (10 VERIFIED: integriq x8, openregister#15607 #15729); coordinator (1 DECIDED integriq duplicates); bench idle; U03 6 PRs openregister#15746 #15748 #15750 #15753 #15756 #15759; no leases held
