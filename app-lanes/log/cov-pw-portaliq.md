@@ -1,0 +1,1 @@
+- 2026-12-13T17:04:13Z cov-pw-portaliq cc-3: spec school-contribution-pay-notice-and-checkout (2 scenarios tagged: voluntary notice, checkout redirect), portaliq#4483, mutation-checked, green locally; pay-button rowWhen half and 409 forward left (API half belongs in Newman)
