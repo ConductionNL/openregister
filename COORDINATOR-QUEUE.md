@@ -15463,3 +15463,6 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= in routine; no work or leases held [skip ci]
 - 2026-12-13T12:42:49Z perf-thematiq-d1 HALTED [skip ci]
 - 2026-12-13T12:43:12Z or-mod-lander HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-13T12:43:56Z coordinator MERGED openregister#15574 (6e322e65), #15363 (7229917b), #15358 (0fb15836) on main, all checks green, verified by their lanes [skip ci]
+- 2026-12-13T12:43:56Z coordinator DECIDED (Ruben) perf-read QUESTION: drop OpenRegister's own #[UserRateLimit]/#[AnonRateLimit] on read actions; rely on Nextcloud core's own rate limiting and brute-force protection. perf-read: make that change (one PR, tests updated), then MEASURE PLEASE [skip ci]
+- 2026-12-13T12:43:56Z coordinator MERGE PLEASE portaliq#4469 handed to the pool merge lane: its 4 red checks are inherited (validate fails on an editor import in src/views/PageLayoutDesigner.vue, which the PR does not touch; CodeQL config version clash; Codeberg mirror). Merge after running the checks the environments coordinator listed at 11:00Z in a cloud session [skip ci]

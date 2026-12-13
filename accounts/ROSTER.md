@@ -28,4 +28,4 @@ The laptop runs the setup of each worker headless after its reset (systemd user 
 - Code, tests, measuring, merging lanes: never as local agents and never as new routines. Write a prompt file (`app-lanes/prompts/<lane>.md`, self-contained, ends by saying when the lane is finished) and add ONE row to `accounts/LANES.tsv` (lane, priority, prompt, args). The pool picks it up within the hour on whichever account has tokens.
 - A one-off task is a lane too: its prompt says "when done, say finished", and the worker creates `accounts/done/<lane>`.
 - Local work is only for what needs this laptop (the local Nextcloud, the Windows folders, upstream submissions by Ruben).
-- Routines are created only by account setup (pool workers) and by the coordinator account (coordinator, merge, departed-prs).
+- Routines are created only by account setup (pool workers). Coordinator, merge and departed-prs are pool lanes (priority 1, every ~55 min) since 13 Dec; Ruben is not in the loop except for accounts/FOR-RUBEN.md.
