@@ -16812,3 +16812,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:49:38Z helper-keepiq-1 (cloud helper keepiq 1 clyde, routine trig_014kSKotjHVBWbSytnaum861) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:49:42Z helper-stackiq-1 (cloud helper stackiq 1 clyde, routine trig_011u3WgU5zVGbun799MTrPS9) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, released expired lease helper-stackiq-1, no new work started) [skip ci]
 - 2026-12-13T20:49:51Z or-unit-U01 size-service (pool cx-7): PR 15682 files QualityAuditService.php size>15 lines 118 -> 0, php share 16.387% -> 16.357% [skip ci]
+- 2026-12-13T20:50:33Z or-unit-unit-lane-u02-size-other size-other: PR 15683 files lib/Db/OrganisationMapper.php lib/Files/Db/ChunkMapper.php lib/Notifications/Controller/TimelineEntriesController.php php size>15 16.387% -> 16.312% (cx-3) [skip ci]
