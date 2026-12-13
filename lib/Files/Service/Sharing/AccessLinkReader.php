@@ -387,9 +387,25 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		$copy = $this->sources->drafts?->previewCopy(object: $object, draftUuid: $draftUuid);
-		return ($copy instanceof ObjectEntity) ? $copy : null;
+		return $this->previewCopyOf(object: $object, draftUuid: $draftUuid);
 	}//end draftSubject()
+
+	/**
+	 * The live object with a draft merged in, never saved, or null.
+	 *
+	 * @param ObjectEntity $object    The live object.
+	 * @param string       $draftUuid The draft.
+	 *
+	 * @return ObjectEntity|null The merged copy.
+	 */
+	private function previewCopyOf(ObjectEntity $object, string $draftUuid): ?ObjectEntity {
+		$copy = $this->sources->drafts?->previewCopy(object: $object, draftUuid: $draftUuid);
+		if ($copy instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		return $copy;
+	}//end previewCopyOf()
 
 	/**
 	 * The draft a preview link shows, as the site needs to mark it: key and name.
@@ -466,7 +482,11 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 			return null;
 		}
 
-		return is_array($results) === true ? $results : null;
+		if (is_array($results) === false) {
+			return null;
+		}
+
+		return $results;
 	}//end viewResults()
 
 	/**

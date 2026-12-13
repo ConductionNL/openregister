@@ -130,13 +130,30 @@ class DocumentStoreMoveCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		if ($this->printReport(result: $result, options: $options, output: $output) === true) {
+			return Command::FAILURE;
+		}
+
+		return Command::SUCCESS;
+	}//end runMove()
+
+	/**
+	 * Print every register's outcome and, when it happened, the root switch.
+	 *
+	 * @param array{outcomes: list<DocumentMoveOutcome>, rootSwitched: bool} $result  The move's result.
+	 * @param DocumentStoreMoveOptions                                       $options The run's options.
+	 * @param OutputInterface                                                $output  Console output.
+	 *
+	 * @return bool Whether any register was refused.
+	 */
+	private function printReport(array $result, DocumentStoreMoveOptions $options, OutputInterface $output): bool {
 		$refused = $this->printOutcomes(outcomes: $result['outcomes'], output: $output);
 		if ($result['rootSwitched'] === true) {
 			$output->writeln(messages: sprintf('Every register is switched: the document store root is now "%s".', $options->targetPath()));
 		}
 
-		return $refused === true ? Command::FAILURE : Command::SUCCESS;
-	}//end execute()
+		return $refused;
+	}//end printReport()
 
 	/**
 	 * The run's options from the input, or null after printing why they are refused.
@@ -179,7 +196,7 @@ class DocumentStoreMoveCommand extends Command {
 		}
 
 		return null;
-	}//end options()
+	}//end optionsRefusal()
 
 	/**
 	 * Print every register's outcome.
