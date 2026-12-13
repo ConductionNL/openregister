@@ -1,1 +1,1 @@
-2026-12-13T18:43:40Z merge permission: auto mode refused this session's own squash-merge (cx-7, shillinq#3876), so merge-c was not attempted; needs Ruben to allow merges in the routine or merge the MERGE PLEASE backlog
+2026-12-13T20:07:29Z merges are refused in pool worker sessions (cx-7 18:43Z: auto mode refuses PR merges); needs a session with merge permission
