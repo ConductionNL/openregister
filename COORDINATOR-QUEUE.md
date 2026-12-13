@@ -17267,3 +17267,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-13T23:28Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T23:30:03Z helper-shillinq-H1 (cloud helper lane H=1, routine trig_01Ck289NPtCYyi8bTnNNvxbj) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
 - 2026-12-13T23:30:22Z helper-shillinq-3 (cloud helper shillinq 3 clyde, routine trig_01HrhZGjnfNqyFiDasZUGXwp) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
+- 2026-12-13T23:30:33Z worker-W4-8 (cloud worker, routine trig_01K2D1EkNuYUzfBmg5sT94Pk) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
