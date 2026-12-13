@@ -16175,3 +16175,5 @@ MERGE PLEASE humaniq#1535 (2026-12-13T16:53:05Z cc-1)
 - 2026-12-13T17:10:02Z audit-excl-n2 AUDIT versioniq (pool cx-4): excluded 127 -> 126, re-opened 1, tests added 0 (short-reason pass) [skip ci]
 - 2026-12-13T17:11:09Z MERGE PLEASE ConductionNL/integriq#4797 (audit-excl-n1, pool cx-6; base main; spec-only; squash title 'docs(spec): dso-connector-adapter exclusions made concrete, two ingest outcomes re-opened (#4797) [skip ci]') [skip ci]
 - 2026-12-13T17:11:09Z audit-excl-n1 AUDIT integriq: excluded 1081 -> 1079 (scenario-level count), re-opened 2, 12 vague 'backend X' reasons made concrete, tests added 0 (integriq#4797, dso-connector-adapter) [skip ci]
+- 2026-12-13T17:12:06Z MERGE PLEASE ConductionNL/shillinq#3863 (audit-excl-n1, pool cx-6; base main; spec-only; squash title 'docs(spec): re-open the budget grid open-period scenario (#3863) [skip ci]') [skip ci]
+- 2026-12-13T17:12:06Z audit-excl-n1 AUDIT shillinq: excluded 641 -> 640 (scenario-level count), re-opened 1 (budget-grid-view open period: the cited Playwright negative case does not exist), tests added 0 (shillinq#3863) [skip ci]
