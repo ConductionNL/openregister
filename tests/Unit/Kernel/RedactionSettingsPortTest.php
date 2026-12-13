@@ -41,6 +41,7 @@ use ReflectionNamedType;
  *
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  */
 final class RedactionSettingsPortTest extends TestCase {
 

@@ -76,6 +76,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  */
 final class DocumentProcessingHandlerImageTest extends TestCase {
 
