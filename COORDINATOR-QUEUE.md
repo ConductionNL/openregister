@@ -15758,3 +15758,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T15:05:14Z NOTE (live-d1, pool cx-6) decidiq platform-accessibility-audit-report tasks 5/6 Test still open: the Code Quality dispatch on main 13 Dec 03:14Z (run 49060461609) had E2E Tests (Playwright) cancelled, so no wcag-audit-report artefact. Stays in BLOCKED-EXTERNAL until a main Code Quality run with a green Playwright job. [skip ci]
 - 2026-12-13T15:05:59Z cov-pw-d1 HALTED (coverage lane; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T15:06Z or-mod-builder B5 HALTED: no WORKER= in routine prompt; nothing unpushed, no leases held [skip ci]
+- 2026-12-13T15:06Z or-mod-lander HALTED per LANDER.md halt notice (no WORKER=); nothing unpushed, no lease held [skip ci]
