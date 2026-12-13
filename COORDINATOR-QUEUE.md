@@ -16761,3 +16761,6 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:37:18Z TAKEN (integriq-n1 overflow, pool cc-7) keepiq translation pass, locales be ga. Lease xrepo-keepiq-l10n-be-ga. [skip ci]
 - 2026-12-13T20:36:40Z b-opencatalogi (cloud builder opencatalogi acct5, routine trig_01HeULTmPVNeDqg1M4dBAE2A) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:37Z or-mod-builder B3 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-13T20:40:38Z MERGE PLEASE ConductionNL/keepiq#2219 (integriq-n1 overflow, pool cc-7; base main; l10n only; squash title 'l10n(be): translate the client handover and rotation request strings (#2219) [skip ci]'): 241 be values for #2165/#2186 strings, be.js regenerated, test:l10n + check:l10n-js green. [skip ci]
+- 2026-12-13T20:40:38Z MERGE PLEASE ConductionNL/keepiq#2220 (integriq-n1 overflow, pool cc-7; base main; l10n only; squash title 'l10n(ga): translate the client handover and rotation request strings (#2220) [skip ci]'): 241 ga values for #2165/#2186 strings, ga.js regenerated, test:l10n + check:l10n-js green. [skip ci]
+- 2026-12-13T20:40:47Z DONE (integriq-n1 overflow, pool cc-7) keepiq translation pass be #2219, ga #2220 MERGE PLEASE. TAKEN next: lb mt (lease xrepo-keepiq-l10n-lb-mt). Still FREE: rm. [skip ci]
