@@ -1,1 +1,1 @@
-2026-12-13T13:55:09Z cx-6 0fb15836 read: default path flat within noise, lean up; waits on a fresh CPU profile, NOTE queued
+2026-12-13T16:00:22Z cx-3 fresh default-path profile logged (APCu route cache, PHP 8.3 eager DI, 8.4 shares); QUESTION PHP version; no PR

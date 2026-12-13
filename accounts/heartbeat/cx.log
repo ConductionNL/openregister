@@ -200,6 +200,7 @@
 2026-12-13T15:30:05Z cx-1 end integriq-n1 overflow pipelinq archived-ADDED slice, pipelinq#5186 merged
 2026-12-13T15:33:17Z cx-1 end ovf-d1 pipelinq#5187 merged (xwiki specs from code)
 2026-12-13T15:32:57Z cx-2 start
+2026-12-13T15:54:00Z cx-1 end or-d1 #1904 slice openregister#15601 merged
 2026-12-13T15:36:34Z cx-8 end coordinator #5313 decided, OR docs re-dispatched
 2026-12-13T15:35:56Z cx-7 end env-launchpad-hero-r1b launchpad#4335 MERGE PLEASE, lane finished
 2026-12-13T15:37:49Z cx-2 end env-thematiq-walkthrough-spotlight thematiq#3364 queued MERGE PLEASE
@@ -212,3 +213,28 @@
 2026-12-13T15:40:10Z cx-6 end integriq-d1 openregister#15589 #15590 PHPUnit no new red, MERGE PLEASE
 2026-12-13T15:40:10Z cx-6 run end (lanes: live-d1 decidiq#3012 + nextcloud-vue#3567 MERGE PLEASE, dossiq FIXES triage NOTEs; integriq-d1 OR#15589/#15590 unit runs)
 2026-12-13T15:40:48Z cx-3 end live-d1 scope exhausted, marked waiting
+2026-12-13T15:49:06Z cx-8 end integriq-d1 dossiq unit runs, MERGE PLEASE
+2026-12-13T15:44:00Z cx-3 end live-n1 ncvue #2355 #2357 closed after live check
+2026-12-13T15:50:07Z cx-2 end ovf-d1 Fixes-#n comment sweep 65 posted
+2026-12-13T15:46:45Z cx-4 start
+2026-12-13T15:47:14Z cx-4 end perf-stackiq-n1 main unchanged, waiting
+2026-12-13T15:47:23Z cx-4 end perf-portaliq-n1 main unchanged, waiting
+2026-12-13T15:47:34Z cx-4 end or-n1 waiting: #1904 chain of 6 PRs still open
+2026-12-13T15:48:47Z cx-4 end integriq-n1 pipelinq#5189 MERGE PLEASE (board-card e2e timeouts)
+2026-12-13T15:49:49Z cx-8 end integriq-d1 integriq#4766 workflow-only NOTE
+2026-12-13T15:50:09Z cx-8 run end (lanes: movie-lane-mov nothing new; ovf-d1 dossiq#9912 (#5387); env-conduction-focus-ring thematiq#3363 finished; coordinator #5313 decided + OR docs re-dispatched run 49128720943; live-d1 12 dossiq issues sized; ovf-d1 dossiq#9913 (#6031); integriq-d1 dossiq unit runs green vs main + integriq#4766 note; all MERGE PLEASE)
+2026-12-13T15:51:10Z cx-3 end perf-dossiq-n1 live profile, QUESTION + NEXT, no PR
+2026-12-13T15:52:37Z cx-4 end ovf-n1 shillinq#3851 #3852 MERGE PLEASE
+2026-12-13T15:53:15Z cx-3 end ovf-d1 nothing unheld left in OR batches 21-25 or dossiq changes; no PR
+2026-12-13T15:52:57Z cx-6 start
+2026-12-13T15:52:59Z cx-2 end integriq-d1 integriq#4777 MERGE PLEASE
+2026-12-13T15:54:03Z cx-5 start
+2026-12-13T15:54:48Z cx-4 end dossiq-n1 overflow shillinq#3853 MERGE PLEASE
+2026-12-13T15:55:35Z cx-1 end perf-lean released untouched (short slot), waiting file removed
+2026-12-13T15:55:25Z cx-4 end ovf-n1 vat-btw-filing archived reqs superseded, no PR
+2026-12-13T15:55:25Z cx-4 run end (perf-stackiq/perf-portaliq unchanged -> waiting; or-n1 waiting on #1904 chain; integriq-n1 pipelinq#5189; ovf-n1 shillinq#3851 ZZP deduction fix + #3852 spec sync; dossiq-n1 overflow shillinq#3853; all MERGE PLEASE)
+2026-12-13T15:56:59Z cx-3 end audit-excl-n2 thematiq#3373 #3374 MERGE PLEASE
+2026-12-13T15:57:47Z cx-5 end live-n1 shillinq#3854 MERGE PLEASE
+2026-12-13T15:58:15Z cx-6 end ovf-d1 shillinq#3855 MERGE PLEASE
+2026-12-13T15:59:52Z cx-5 end integriq-n1 shillinq#3856 MERGE PLEASE
+2026-12-13T16:00:22Z cx-3 end perf-lean fresh profile logged + PHP-version QUESTION

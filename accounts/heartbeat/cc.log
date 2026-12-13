@@ -1,34 +1,41 @@
 2026-12-13T14:08:57Z cc-1 start
-2026-12-13T14:22:48Z cc-1 end cov-pw-openregister blocked: no docker/NC stack, composer install stalls
 2026-12-13T14:10:04Z cc-6 start
 2026-12-13T14:10:44Z cc-6 end cov-pw-buildiq blocked: no NC stack (no docker) in container
 2026-12-13T14:16:57Z cc-7 start
+2026-12-13T14:22:48Z cc-1 end cov-pw-openregister blocked: no docker/NC stack, composer install stalls
 2026-12-13T14:25:28Z cc-8 start
 2026-12-13T14:31:11Z cc-8 end env-conduction-signin-board design-system#1509 MERGE PLEASE
-2026-12-13T14:34:58Z cc-8 end env-pixel-fix-launchpad-r1 launchpad#4332 MERGE PLEASE
 2026-12-13T14:34:57Z cc-1 start
-2026-12-13T14:42:36Z cc-1 end cov-unit-openregister blocked: composer install stalls >7min, no NC stack
+2026-12-13T14:34:58Z cc-8 end env-pixel-fix-launchpad-r1 launchpad#4332 MERGE PLEASE
 2026-12-13T14:41:52Z cc-2 start
-2026-12-13T14:55:59Z cc-2 end cov-unit-openregister fieldtypes test branch pushed
+2026-12-13T14:42:36Z cc-1 end cov-unit-openregister blocked: composer install stalls >7min, no NC stack
 2026-12-13T14:47:47Z cc-7 end ovf-d1 hermiq#2366 MERGE PLEASE
 2026-12-13T14:48:45Z cc-3 start
 2026-12-13T14:49:01Z cc-3 idle: only sonnet cov-* lanes free; cc container has no docker daemon / Nextcloud stack, so playwright/phpunit/newman cannot run (same as cc-1, cc-2)
 2026-12-13T14:50:59Z cc-8 end integriq-d1 verified integriq#4773-4775 MERGE PLEASE
 2026-12-13T14:55:50Z cc-4 start
-2026-12-13T15:04:02Z cc-4 end cov-pw-dossiq blocked: composer stalls, no pcov/NC stack; nothing built
+2026-12-13T14:55:59Z cc-2 end cov-unit-openregister fieldtypes test branch pushed
 2026-12-13T15:02:51Z cc-5 start
-2026-12-13T15:14:54Z cc-5 end cov-pw-hermiq 1 spec merged hermiq#2367
+2026-12-13T15:04:02Z cc-4 end cov-pw-dossiq blocked: composer stalls, no pcov/NC stack; nothing built
 2026-12-13T15:09:44Z cc-6 start
 2026-12-13T15:09:55Z cc-6 idle: every free sonnet lane is a cov-* lane; cc-1/2/4/5 just reported the same blocker (no NC stack, composer install stalls, no pcov), so none attempted
 2026-12-13T15:11:01Z cc-8 end integriq-d1 PHP unit runs for 9 PRs (integriq, learniq, decidiq, keepiq) MERGE PLEASE
+2026-12-13T15:14:54Z cc-5 end cov-pw-hermiq 1 spec merged hermiq#2367
 2026-12-13T15:16:50Z cc-7 start
 2026-12-13T15:17:43Z cc-7 end perf-humaniq-n1 unchanged, marked done
 2026-12-13T15:18:06Z cc-7 end perf-opencatalogi-n1 unchanged, marked done
 2026-12-13T15:23:46Z cc-8 start
 2026-12-13T15:33:54Z cc-7 end ovf-n1 5 spec PRs MERGE PLEASE, 8 app slices triaged
-2026-12-13T15:35:00Z cc-7 end live-d1 2 BLOCKED-EXTERNAL rows, no stack work
 2026-12-13T15:34:55Z cc-1 start
+2026-12-13T15:35:00Z cc-7 end live-d1 2 BLOCKED-EXTERNAL rows, no stack work
 2026-12-13T15:37:10Z cc-7 end ovf-d1 two notes closed not real
 2026-12-13T15:39:32Z cc-7 end dossiq-n1 issues triaged, NOTE
 2026-12-13T15:42:05Z cc-2 start
-2026-12-13T16:00:47Z cc-2 end cov-pw-decidiq PR decidiq#3014 MERGE PLEASE (merge call refused)
+2026-12-13T15:44:31Z cc-1 end cov-pw-pipelinq PR#5188 open, merge refused
+2026-12-13T15:45:47Z cc-7 end audit-excl-n2 thematiq#3365..#3370 MERGE PLEASE
+2026-12-13T15:46:40Z cc-7 end audit-excl-n2 (2nd) thematiq#3371 MERGE PLEASE
+2026-12-13T15:47:16Z cc-7 end audit-excl-n2 (3rd) thematiq#3372; run ends
+2026-12-13T15:48:54Z cc-3 start
+2026-12-13T15:55:44Z cc-4 start
+2026-12-13T15:56:16Z cc-8 end audit-excl-n1 11 PRs merged (OR 6506->6411, integriq 983->955, dossiq 957->941)
+2026-12-13T16:00:36Z cc-3 end cov-pw-shillinq shillinq#3857 open, merge queued
