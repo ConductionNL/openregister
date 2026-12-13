@@ -16509,3 +16509,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:26:30Z integriq-d1 HALTED (19:25Z run; dany routine :25 still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T19:26:57Z b-portaliq (cloud builder portaliq acct5, routine trig_012RtEGewrirewkdXK3S4XZH) HALTED (no WORKER=; nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T19:27:13Z b-learniq HALTED (routine trig_01Qboh9P7nfwT4HZXQDeCJyv, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T19:27Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
