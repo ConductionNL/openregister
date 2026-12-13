@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
  */
 final class ReadRuleResolverTailTest extends TestCase {
 
