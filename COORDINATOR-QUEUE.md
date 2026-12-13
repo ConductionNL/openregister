@@ -16860,3 +16860,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:08:53Z helper-pipelinq-4 (cloud helper pipelinq lane 4, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:10:34Z helper-dossiq-1 (cloud helper other apps 1 clyde, routine trig_01Mn72jRLY3rus8JoVVbYUqt) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:11:02Z or-unit-U03 complexity: PR 15692 files lib/Service/Rbac/ViewShareListValidator.php lib/Service/Rbac/BreakGlassDeclaration.php php complexity>5 5.137% -> 5.124% (pool cx-1) [skip ci]
+- 2026-12-13T21:11:42Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
