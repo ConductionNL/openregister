@@ -1199,7 +1199,7 @@ class ObjectsProviderTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
-			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink))
 		);
 
 		$provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'x', 'scopes' => 'app:dossiq']));
@@ -1256,7 +1256,7 @@ class ObjectsProviderTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
-			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink))
 		);
 	}
 
@@ -1379,10 +1379,11 @@ class ObjectsProviderTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
-			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger),
-			$fileArm,
-			null,
-			$narrowing
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(
+				scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger),
+				fileHits: $fileArm,
+				indexNarrowing: $narrowing
+			)
 		);
 	}
 

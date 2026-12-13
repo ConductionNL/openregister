@@ -381,4 +381,34 @@ class ObjectIndexMapperTest extends TestCase {
 
 		$this->assertSame([':["a"]', ':["0"]', ':["7"]'], $uuids);
 	}//end testABatchUpsertsOnlyRowsWithAUsableUuid()
+
+	public function testASavepointThatSucceedsIsCommittedNotRolledBack(): void {
+		$this->db->method('inTransaction')->willReturn(true);
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+		$this->db->expects($this->never())->method('rollBack');
+
+		$this->mapper()->forget(tableName: 'openregister_table_1_2', uuids: ['u']);
+
+		$this->assertContains('delete', $this->methods(0));
+	}//end testASavepointThatSucceedsIsCommittedNotRolledBack()
+
+	public function testMarkDeletedChunksTheUuidsAndRestoresWithNull(): void {
+		$uuids = array_map(static fn (int $i): string => 'u' . $i, range(1, 501));
+
+		$this->mapper()->markDeleted(tableName: 'openregister_table_1_2', uuids: $uuids, deleted: false);
+
+		$this->assertCount(2, $this->queries, '501 uuids take two updates of at most 500');
+		$sets = array_values(array_filter($this->queries[1], static fn (array $call): bool => $call[0] === 'set'));
+		$this->assertSame(['deleted_at', ':null'], $sets[0][1]);
+	}//end testMarkDeletedChunksTheUuidsAndRestoresWithNull()
+
+	public function testPruneDeletesTheVanishedTableByItsRegisterAndSchema(): void {
+		$this->queryRows = [[['register_id' => '9', 'schema_id' => '8']]];
+
+		$this->mapper()->pruneTablesExcept(tableNames: ['openregister_objects', 'openregister_table_1_2']);
+
+		$eqs = array_values(array_filter($this->queries[1], static fn (array $call): bool => $call[0] === 'expr.eq'));
+		$this->assertSame([['register_id', ':9'], ['schema_id', ':8']], array_map(static fn (array $call): array => [$call[1][0], $call[1][1]], $eqs));
+	}//end testPruneDeletesTheVanishedTableByItsRegisterAndSchema()
 }//end class

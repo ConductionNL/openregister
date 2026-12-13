@@ -95,6 +95,13 @@ class ConnectionHealthReportBuilder {
 	];
 
 	/**
+	 * The source row fields a "runs per source system" line names, in sentence order.
+	 *
+	 * @var array<int, string>
+	 */
+	private const SOURCE_LINE_FIELDS = ['source', 'name', 'runs', 'succeeded', 'failed', 'found', 'created', 'updated', 'invalid', 'last'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConnectionRegistryReader $reader The bounded reads.
@@ -123,31 +130,76 @@ class ConnectionHealthReportBuilder {
 	public function build(int $lookbackHours, DateTimeImmutable $now): ConnectionHealthReport {
 		$connections = $this->reader->rows(schemaSlug: 'app_connection', limit: self::CONNECTION_CAP);
 		$runs = $this->reader->rows(schemaSlug: 'synchronization_run', limit: self::RUN_CAP, sort: ['startedAt' => 'DESC']);
-		$names = $this->synchronizationNames();
+		$window = $this->window(runs: $runs, lookbackHours: $lookbackHours, now: $now);
+		$sources = $this->sourceRows(runs: $window->current, names: $window->names);
 
-		$windowStart = ($now->getTimestamp() - ($lookbackHours * 3600));
-		$previousStart = ($windowStart - ($lookbackHours * 3600));
-		$current = $this->runsBetween(runs: $runs, from: $windowStart, to: $now->getTimestamp());
-		$previous = $this->runsBetween(runs: $runs, from: $previousStart, to: $windowStart);
-
-		$sources = $this->sourceRows(runs: $current, names: $names);
-		$attention = array_merge(
-			$this->connectionAttention(connections: $connections),
-			$this->runAttention(sources: $sources),
-			$this->stoppedAttention(current: $current, previous: $previous, names: $names),
-			$this->stuckAttention(runs: $current, now: $now->getTimestamp(), names: $names)
-		);
-		$all = $this->connectionRows(connections: $connections);
-		$notes = $this->capNotes(connectionCount: count($connections), runCount: count($runs));
-
-		return new ConnectionHealthReport(
-			attention: count($attention),
-			subject: $this->subject(attention: count($attention), now: $now),
-			lines: $this->lines(attention: $attention, sources: $sources, all: $all, notes: $notes),
-			csv: $this->csv(attention: $attention, sources: $sources, all: $all),
-			rowCount: (count($attention) + count($sources) + count($all))
+		return $this->report(
+			parts: new ConnectionHealthParts(
+				attention: $this->attention(connections: $connections, sources: $sources, window: $window),
+				sources: $sources,
+				all: $this->connectionRows(connections: $connections),
+				notes: $this->capNotes(connectionCount: count($connections), runCount: count($runs))
+			),
+			now: $now
 		);
 	}//end build()
+
+	/**
+	 * The runs of the lookback and of the window of the same length before it, with their names.
+	 *
+	 * @param array<int, array<string, mixed>> $runs          The runs read, newest first.
+	 * @param int                              $lookbackHours The lookback, in hours.
+	 * @param DateTimeImmutable                $now           The end of the lookback.
+	 *
+	 * @return ConnectionRunWindow The window.
+	 */
+	private function window(array $runs, int $lookbackHours, DateTimeImmutable $now): ConnectionRunWindow {
+		$windowStart = ($now->getTimestamp() - ($lookbackHours * 3600));
+		$previousStart = ($windowStart - ($lookbackHours * 3600));
+
+		return new ConnectionRunWindow(
+			current: $this->runsBetween(runs: $runs, from: $windowStart, to: $now->getTimestamp()),
+			previous: $this->runsBetween(runs: $runs, from: $previousStart, to: $windowStart),
+			now: $now->getTimestamp(),
+			names: $this->synchronizationNames()
+		);
+	}//end window()
+
+	/**
+	 * Every row that needs attention: connections, failed runs, stopped and stuck synchronizations.
+	 *
+	 * @param array<int, array<string, mixed>>    $connections The connection rows.
+	 * @param array<string, array<string, mixed>> $sources     The per-synchronization rows.
+	 * @param ConnectionRunWindow                 $window      The runs of the lookback and the window before.
+	 *
+	 * @return array<int, array<string, string>> The attention rows.
+	 */
+	private function attention(array $connections, array $sources, ConnectionRunWindow $window): array {
+		return array_merge(
+			$this->connectionAttention(connections: $connections),
+			$this->runAttention(sources: $sources),
+			$this->stoppedAttention(window: $window),
+			$this->stuckAttention(window: $window)
+		);
+	}//end attention()
+
+	/**
+	 * The report of the three parts: its subject, mail lines and CSV.
+	 *
+	 * @param ConnectionHealthParts $parts The attention, source and connection rows, and the cap notes.
+	 * @param DateTimeImmutable     $now   The report time.
+	 *
+	 * @return ConnectionHealthReport The report.
+	 */
+	private function report(ConnectionHealthParts $parts, DateTimeImmutable $now): ConnectionHealthReport {
+		return new ConnectionHealthReport(
+			attention: count($parts->attention),
+			subject: $this->subject(attention: count($parts->attention), now: $now),
+			lines: $this->lines(parts: $parts),
+			csv: $this->csv(parts: $parts),
+			rowCount: $parts->rowCount()
+		);
+	}//end report()
 
 	/**
 	 * The notes for every read cap that was hit, so the reader knows the report is partial.
@@ -225,35 +277,72 @@ class ConnectionHealthReportBuilder {
 		$rows = [];
 		foreach ($runs as $run) {
 			$syncId = (string)($run['synchronizationId'] ?? '');
-			$row = ($rows[$syncId] ?? $this->emptySourceRow(syncId: $syncId, names: $names));
-			$row['runs']++;
-			$status = (string)($run['status'] ?? '');
-			if ($status === 'success') {
-				$row['succeeded']++;
-			}
-
-			if ($status === 'failed') {
-				$row['failed']++;
-				if ($row['message'] === '') {
-					$row['message'] = trim((string)($run['message'] ?? ''));
-				}
-			}
-
-			foreach (['found', 'created', 'updated', 'invalid'] as $count) {
-				$row[$count] += (int)($run[$count] ?? 0);
-			}
-
-			$finished = trim((string)($run['finishedAt'] ?? ''));
-			if ($finished !== '' && strcmp($finished, $row['last']) > 0) {
-				$row['last'] = $finished;
-			}
-
-			$rows[$syncId] = $row;
+			$rows[$syncId] = $this->countRun(row: ($rows[$syncId] ?? $this->emptySourceRow(syncId: $syncId, names: $names)), run: $run);
 		}
 
 		uasort($rows, static fn (array $a, array $b): int => strcmp($a['source'] . '/' . $a['name'], $b['source'] . '/' . $b['name']));
 		return $rows;
 	}//end sourceRows()
+
+	/**
+	 * A source row with one more run counted: its outcome and what it delivered.
+	 *
+	 * @param array<string, mixed> $row The source row so far.
+	 * @param array<string, mixed> $run The run.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function countRun(array $row, array $run): array {
+		$row['runs']++;
+		$status = (string)($run['status'] ?? '');
+		if ($status === 'success') {
+			$row['succeeded']++;
+		}
+
+		if ($status === 'failed') {
+			$row = $this->countFailure(row: $row, run: $run);
+		}
+
+		return $this->countDelivered(row: $row, run: $run);
+	}//end countRun()
+
+	/**
+	 * A source row with one more failed run; the first failure's message is kept.
+	 *
+	 * @param array<string, mixed> $row The source row so far.
+	 * @param array<string, mixed> $run The failed run.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function countFailure(array $row, array $run): array {
+		$row['failed']++;
+		if ($row['message'] === '') {
+			$row['message'] = trim((string)($run['message'] ?? ''));
+		}
+
+		return $row;
+	}//end countFailure()
+
+	/**
+	 * A source row with a run's found, created, updated and invalid counts added and its latest finish kept.
+	 *
+	 * @param array<string, mixed> $row The source row so far.
+	 * @param array<string, mixed> $run The run.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function countDelivered(array $row, array $run): array {
+		foreach (['found', 'created', 'updated', 'invalid'] as $count) {
+			$row[$count] += (int)($run[$count] ?? 0);
+		}
+
+		$finished = trim((string)($run['finishedAt'] ?? ''));
+		if ($finished !== '' && strcmp($finished, $row['last']) > 0) {
+			$row['last'] = $finished;
+		}
+
+		return $row;
+	}//end countDelivered()
 
 	/**
 	 * A source row with nothing counted yet.
@@ -289,24 +378,45 @@ class ConnectionHealthReportBuilder {
 	private function connectionAttention(array $connections): array {
 		$out = [];
 		foreach ($connections as $connection) {
-			$status = (string)($connection['status'] ?? '');
-			$simulatedNotReal = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
-			if (in_array($status, self::ATTENTION_STATUSES, true) === false && $simulatedNotReal === false) {
-				continue;
+			if ($this->connectionNeedsAttention(connection: $connection) === true) {
+				$out[] = $this->connectionAttentionRow(connection: $connection);
 			}
-
-			$out[] = $this->attentionRow(
-				app: (string)($connection['app'] ?? ''),
-				name: $this->connectionName(connection: $connection),
-				status: $status,
-				message: (string)($connection['statusMessage'] ?? ''),
-				since: (string)($connection['checkedAt'] ?? ''),
-				link: (string)($connection['settingsUrl'] ?? '')
-			);
 		}
 
 		return $out;
 	}//end connectionAttention()
+
+	/**
+	 * Whether a connection's status needs attention: an attention status, or simulated without saying so.
+	 *
+	 * @param array<string, mixed> $connection The connection row.
+	 *
+	 * @return bool
+	 */
+	private function connectionNeedsAttention(array $connection): bool {
+		$status = (string)($connection['status'] ?? '');
+		$simulatedNotReal = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
+
+		return in_array($status, self::ATTENTION_STATUSES, true) === true || $simulatedNotReal === true;
+	}//end connectionNeedsAttention()
+
+	/**
+	 * The attention row of a connection.
+	 *
+	 * @param array<string, mixed> $connection The connection row.
+	 *
+	 * @return array<string, string> The row.
+	 */
+	private function connectionAttentionRow(array $connection): array {
+		return $this->attentionRow(
+			app: (string)($connection['app'] ?? ''),
+			name: $this->connectionName(connection: $connection),
+			status: (string)($connection['status'] ?? ''),
+			message: (string)($connection['statusMessage'] ?? ''),
+			since: (string)($connection['checkedAt'] ?? ''),
+			link: (string)($connection['settingsUrl'] ?? '')
+		);
+	}//end connectionAttentionRow()
 
 	/**
 	 * Synchronizations with a failed run in the lookback.
@@ -318,47 +428,45 @@ class ConnectionHealthReportBuilder {
 	private function runAttention(array $sources): array {
 		$out = [];
 		foreach ($sources as $row) {
-			if ($row['failed'] === 0) {
-				continue;
+			if ($row['failed'] > 0) {
+				$out[] = $this->failedRunsRow(row: $row);
 			}
-
-			$out[] = $this->attentionRow(
-				app: $row['source'],
-				name: $row['name'],
-				status: $this->l10n->t('%1$d of %2$d runs failed', [$row['failed'], $row['runs']]),
-				message: $row['message'],
-				since: $row['last'],
-				link: ''
-			);
 		}
 
 		return $out;
 	}//end runAttention()
 
 	/**
+	 * The attention row of a synchronization with failed runs.
+	 *
+	 * @param array<string, mixed> $row The per-synchronization row.
+	 *
+	 * @return array<string, string> The row.
+	 */
+	private function failedRunsRow(array $row): array {
+		return $this->attentionRow(
+			app: $row['source'],
+			name: $row['name'],
+			status: $this->l10n->t('%1$d of %2$d runs failed', [$row['failed'], $row['runs']]),
+			message: $row['message'],
+			since: $row['last'],
+			link: ''
+		);
+	}//end failedRunsRow()
+
+	/**
 	 * Synchronizations that ran in the window before the lookback and not in it.
 	 *
-	 * @param array<int, array<string, mixed>>                   $current  The runs in the lookback.
-	 * @param array<int, array<string, mixed>>                   $previous The runs in the window before.
-	 * @param array<string, array{name: string, source: string}> $names    The names.
+	 * @param ConnectionRunWindow $window The runs of the lookback and the window before.
 	 *
 	 * @return array<int, array<string, string>> The attention rows.
 	 */
-	private function stoppedAttention(array $current, array $previous, array $names): array {
-		$ranNow = array_flip(array_map(static fn (array $run): string => (string)($run['synchronizationId'] ?? ''), $current));
-		$lastBefore = [];
-		foreach ($previous as $run) {
-			$syncId = (string)($run['synchronizationId'] ?? '');
-			if (isset($ranNow[$syncId]) === false && isset($lastBefore[$syncId]) === false) {
-				$lastBefore[$syncId] = (string)($run['startedAt'] ?? '');
-			}
-		}
-
+	private function stoppedAttention(ConnectionRunWindow $window): array {
 		$out = [];
-		foreach ($lastBefore as $syncId => $startedAt) {
+		foreach ($this->lastStartsBefore(window: $window) as $syncId => $startedAt) {
 			$out[] = $this->attentionRow(
-				app: ($names[$syncId]['source'] ?? ''),
-				name: $this->synchronizationName(syncId: (string)$syncId, names: $names),
+				app: ($window->names[$syncId]['source'] ?? ''),
+				name: $this->synchronizationName(syncId: (string)$syncId, names: $window->names),
 				status: $this->l10n->t('stopped running'),
 				message: $this->l10n->t('No run in this period; the last one started at %s.', [$startedAt]),
 				since: $startedAt,
@@ -370,35 +478,77 @@ class ConnectionHealthReportBuilder {
 	}//end stoppedAttention()
 
 	/**
+	 * Per synchronization that ran before the lookback and not in it: when its latest run there started.
+	 *
+	 * @param ConnectionRunWindow $window The runs of the lookback and the window before.
+	 *
+	 * @return array<string, string> The start times, by synchronization id.
+	 */
+	private function lastStartsBefore(ConnectionRunWindow $window): array {
+		$ranNow = array_flip(array_map(static fn (array $run): string => (string)($run['synchronizationId'] ?? ''), $window->current));
+		$lastBefore = [];
+		foreach ($window->previous as $run) {
+			$syncId = (string)($run['synchronizationId'] ?? '');
+			if (isset($ranNow[$syncId]) === false && isset($lastBefore[$syncId]) === false) {
+				$lastBefore[$syncId] = (string)($run['startedAt'] ?? '');
+			}
+		}
+
+		return $lastBefore;
+	}//end lastStartsBefore()
+
+	/**
 	 * Runs still running after six hours.
 	 *
-	 * @param array<int, array<string, mixed>>                   $runs  The runs in the lookback.
-	 * @param int                                                $now   Unix time now.
-	 * @param array<string, array{name: string, source: string}> $names The names.
+	 * @param ConnectionRunWindow $window The runs of the lookback and the time now.
 	 *
 	 * @return array<int, array<string, string>> The attention rows.
 	 */
-	private function stuckAttention(array $runs, int $now, array $names): array {
+	private function stuckAttention(ConnectionRunWindow $window): array {
 		$out = [];
-		foreach ($runs as $run) {
-			$started = $this->time(value: ($run['startedAt'] ?? null));
-			if ((string)($run['status'] ?? '') !== 'running' || $started === null || ($now - $started) <= self::STUCK_SECONDS) {
-				continue;
+		foreach ($window->current as $run) {
+			if ($this->isStuck(run: $run, now: $window->now) === true) {
+				$out[] = $this->stuckRow(run: $run, names: $window->names);
 			}
-
-			$syncId = (string)($run['synchronizationId'] ?? '');
-			$out[] = $this->attentionRow(
-				app: ($names[$syncId]['source'] ?? ''),
-				name: $this->synchronizationName(syncId: $syncId, names: $names),
-				status: $this->l10n->t('stuck'),
-				message: $this->l10n->t('Still running after more than 6 hours.'),
-				since: (string)($run['startedAt'] ?? ''),
-				link: ''
-			);
 		}
 
 		return $out;
 	}//end stuckAttention()
+
+	/**
+	 * Whether a run is still running more than six hours after it started.
+	 *
+	 * @param array<string, mixed> $run The run.
+	 * @param int                  $now Unix time now.
+	 *
+	 * @return bool
+	 */
+	private function isStuck(array $run, int $now): bool {
+		$started = $this->time(value: ($run['startedAt'] ?? null));
+
+		return (string)($run['status'] ?? '') === 'running' && $started !== null && ($now - $started) > self::STUCK_SECONDS;
+	}//end isStuck()
+
+	/**
+	 * The attention row of a stuck run.
+	 *
+	 * @param array<string, mixed>                               $run   The run.
+	 * @param array<string, array{name: string, source: string}> $names The names.
+	 *
+	 * @return array<string, string> The row.
+	 */
+	private function stuckRow(array $run, array $names): array {
+		$syncId = (string)($run['synchronizationId'] ?? '');
+
+		return $this->attentionRow(
+			app: ($names[$syncId]['source'] ?? ''),
+			name: $this->synchronizationName(syncId: $syncId, names: $names),
+			status: $this->l10n->t('stuck'),
+			message: $this->l10n->t('Still running after more than 6 hours.'),
+			since: (string)($run['startedAt'] ?? ''),
+			link: ''
+		);
+	}//end stuckRow()
 
 	/**
 	 * Every connection, grouped by app, then by title.
@@ -456,24 +606,21 @@ class ConnectionHealthReportBuilder {
 	/**
 	 * The mail body lines: what needs attention, runs per source system, all connections.
 	 *
-	 * @param array<int, array<string, string>>   $attention The attention rows.
-	 * @param array<string, array<string, mixed>> $sources   The per-synchronization rows.
-	 * @param array<int, array<string, string>>   $all       Every connection.
-	 * @param array<int, string>                  $notes     Caps that were hit.
+	 * @param ConnectionHealthParts $parts The attention, source and connection rows, and the cap notes.
 	 *
 	 * @return array<int, string> The lines.
 	 */
-	private function lines(array $attention, array $sources, array $all, array $notes): array {
+	private function lines(ConnectionHealthParts $parts): array {
 		$lines = array_merge(
-			$this->attentionLines(attention: $attention),
-			$this->sourceLines(sources: $sources),
+			$this->attentionLines(attention: $parts->attention),
+			$this->sourceLines(sources: $parts->sources),
 			[$this->l10n->t('All connections')]
 		);
-		foreach ($all as $row) {
+		foreach ($parts->all as $row) {
 			$lines[] = sprintf('%s: %s (%s)', $row['app'], $row['name'], $row['status']);
 		}
 
-		return array_merge($lines, $notes);
+		return array_merge($lines, $parts->notes);
 	}//end lines()
 
 	/**
@@ -512,61 +659,66 @@ class ConnectionHealthReportBuilder {
 		}
 
 		foreach ($sources as $row) {
-			$lines[] = $this->l10n->t(
-				'%1$s / %2$s: %3$d runs, %4$d succeeded, %5$d failed, %6$d found, %7$d created, %8$d updated, %9$d invalid, '
-				. 'last finished %10$s.',
-				[
-					$row['source'],
-					$row['name'],
-					$row['runs'],
-					$row['succeeded'],
-					$row['failed'],
-					$row['found'],
-					$row['created'],
-					$row['updated'],
-					$row['invalid'],
-					$row['last'],
-				]
-			);
+			$lines[] = $this->sourceLine(row: $row);
 		}
 
 		return $lines;
 	}//end sourceLines()
 
 	/**
+	 * One "runs per source system" line.
+	 *
+	 * @param array<string, mixed> $row The per-synchronization row.
+	 *
+	 * @return string The line.
+	 */
+	private function sourceLine(array $row): string {
+		return $this->l10n->t(
+			'%1$s / %2$s: %3$d runs, %4$d succeeded, %5$d failed, %6$d found, %7$d created, %8$d updated, %9$d invalid, '
+			. 'last finished %10$s.',
+			array_map(static fn (string $field): mixed => $row[$field], self::SOURCE_LINE_FIELDS)
+		);
+	}//end sourceLine()
+
+	/**
 	 * The CSV attachment: a byte order mark, a header and the rows of the three parts.
 	 *
-	 * @param array<int, array<string, string>>   $attention The attention rows.
-	 * @param array<string, array<string, mixed>> $sources   The per-synchronization rows.
-	 * @param array<int, array<string, string>>   $all       Every connection.
+	 * @param ConnectionHealthParts $parts The attention, source and connection rows.
 	 *
 	 * @return string The CSV.
 	 */
-	private function csv(array $attention, array $sources, array $all): string {
-		$rows = [self::CSV_COLUMNS];
-		foreach ($attention as $row) {
-			$rows[] = $this->csvRow(
-				cells: [
-					'section' => 'attention',
-					'app' => $row['app'],
-					'name' => $row['name'],
-					'status' => $row['status'],
-					'last' => $row['since'],
-					'message' => $row['message'],
-				]
-			);
-		}
-
-		foreach ($sources as $row) {
+	private function csv(ConnectionHealthParts $parts): string {
+		$rows = array_merge([self::CSV_COLUMNS], array_map(fn (array $row): array => $this->attentionCsvRow(row: $row), $parts->attention));
+		foreach ($parts->sources as $row) {
 			$rows[] = $this->csvRow(cells: array_merge($row, ['section' => 'runs']));
 		}
 
-		foreach ($all as $row) {
+		foreach ($parts->all as $row) {
 			$rows[] = $this->csvRow(cells: array_merge($row, ['section' => 'connections']));
 		}
 
 		return $this->encodeCsv(rows: $rows);
 	}//end csv()
+
+	/**
+	 * The CSV row of one attention row.
+	 *
+	 * @param array<string, string> $row The attention row.
+	 *
+	 * @return array<int, string> The CSV row.
+	 */
+	private function attentionCsvRow(array $row): array {
+		return $this->csvRow(
+			cells: [
+				'section' => 'attention',
+				'app' => $row['app'],
+				'name' => $row['name'],
+				'status' => $row['status'],
+				'last' => $row['since'],
+				'message' => $row['message'],
+			]
+		);
+	}//end attentionCsvRow()
 
 	/**
 	 * Encode rows as CSV text behind a UTF-8 byte order mark, so spreadsheets read the accents.

@@ -283,6 +283,27 @@ class ChunkedUploadServiceTest extends TestCase {
 	}//end testAnIncompleteDeclarationIsRefused()
 
 	/**
+	 * With several faults in a declaration the first is named: the name, then the size, then the SHA-256.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstDeclarationFaultIsNamed(): void {
+		$this->sessions->expects($this->never())->method('insert');
+		$service = $this->service();
+		foreach ([
+			[['name' => '', 'size' => 0, 'sha256' => 'abc'], 'A file name without a slash is required'],
+			[['name' => 'a', 'size' => '-1', 'sha256' => 'abc'], 'size must be a positive whole number of bytes'],
+		] as [$declared, $message]) {
+			try {
+				$service->open(caller: new UploadCaller(object: $this->object(), userId: 'user-a'), declared: $declared);
+				$this->fail('Opened a session for ' . json_encode($declared));
+			} catch (FileActionRefusal $e) {
+				$this->assertSame([400, $message], [$e->getCode(), $e->getMessage()]);
+			}
+		}
+	}//end testTheFirstDeclarationFaultIsNamed()
+
+	/**
 	 * The part size is the organisation's setting.
 	 *
 	 * @return void
