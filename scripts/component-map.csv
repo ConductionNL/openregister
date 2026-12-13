@@ -2342,6 +2342,8 @@ Service/Delegation/DelegationResolver.php,127,Service,Access,Access/Service/Dele
 Service/Delegation/DelegationService.php,92,Service,Access,Access/Service/Delegation/DelegationService.php,0,290,Core
 Service/Delegation/DelegationVerdict.php,50,Service,Access,Access/Service/Delegation/DelegationVerdict.php,0,387,Core
 Service/Deletion/CascadeRestoreItem.php,30,Service,Service,Service/Deletion/CascadeRestoreItem.php,0,,Core
+Service/Deletion/CascadeRelink.php,25,Service,Service,Service/Deletion/CascadeRelink.php,0,,Core
+Service/Deletion/CascadeRestoreSubject.php,25,Service,Service,Service/Deletion/CascadeRestoreSubject.php,0,,Core
 Service/Deletion/CascadeRestorePlan.php,45,Service,Service,Service/Deletion/CascadeRestorePlan.php,0,,Core
 Service/Deletion/CascadeRestoreRefusedException.php,30,Service,Service,Service/Deletion/CascadeRestoreRefusedException.php,0,,Core
 Service/Deletion/CascadeRestoreResult.php,25,Service,Service,Service/Deletion/CascadeRestoreResult.php,0,,Core
@@ -3111,6 +3113,8 @@ Service/Object/SaveObject/ImageObjectForm.php,15,Service,Service,Service/Object/
 Service/Object/SaveObject/InverseRelationWrite.php,12,Service,Service,Service/Object/SaveObject/InverseRelationWrite.php,0,,Core
 Service/Object/SaveObject/LinkedEntityPropertyHandler.php,114,Service,Service,Service/Object/SaveObject/LinkedEntityPropertyHandler.php,0,,Core
 Service/Object/SaveObject/MetadataHydrationHandler.php,309,Service,Service,Service/Object/SaveObject/MetadataHydrationHandler.php,0,,Core
+Service/Object/SaveObject/NestedHealTarget.php,,Service,,,,,Core
+Service/Object/SaveObject/ObjectCreation.php,,Service,,,,,Core
 Service/Object/SaveObject/ObjectFileWrite.php,11,Service,Service,Service/Object/SaveObject/ObjectFileWrite.php,0,,Core
 Service/Object/SaveObject/ObjectSaveCall.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveCall.php,0,,Core
 Service/Object/SaveObject/ObjectSaveFlags.php,15,Service,Service,Service/Object/SaveObject/ObjectSaveFlags.php,0,,Core
@@ -3238,6 +3242,8 @@ Service/Operations/OperationsJobsService.php,157,Service,Configuration,Configura
 Service/Operations/SupportBundleService.php,117,Service,Configuration,Configuration/Service/Operations/SupportBundleService.php,0,,Configuration
 Service/OperationsConsoleService.php,207,Service,Configuration,Configuration/Service/OperationsConsoleService.php,0,,Configuration
 Service/OperatorEvaluator.php,130,Service,Access,Access/Service/OperatorEvaluator.php,5,,Core
+Service/Organisation/OrganisationPlatformServices.php,,Service,,,,,Core
+Service/Organisation/OrganisationUserServices.php,,Service,,,,,Core
 Service/Organisation/PromotionComponent.php,,Service,,,,,Core
 Service/Organisation/PromotionPackageReader.php,,Service,,,,,Core
 Service/Organisation/PromotionPackageReaderInterface.php,,Service,,,,,Core
@@ -4927,6 +4933,9 @@ Service/IdentifierSchemeMigrationRequest.php,,Service,,,,,Core
 Service/IdentifierSchemeMigrationStores.php,,Service,,,,,Core
 Controller/PersonalTokenGrantsController.php,,Controller,Access,Access/Controller/PersonalTokenGrantsController.php,0,,Core
 Controller/Support/PersonalTokenGrantsServices.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantsServices.php,0,,Core
+Controller/Support/PersonalTokenGrantCallers.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantCallers.php,0,,Core
+Controller/Support/PersonalTokenGrantIssuing.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantIssuing.php,0,,Core
+Controller/Support/PersonalTokenGrantPreviewing.php,,Controller,Access,Access/Controller/Support/PersonalTokenGrantPreviewing.php,0,,Core
 Middleware/PersonalTokenGrantMiddleware.php,,Middleware,Platform,Platform/Middleware/PersonalTokenGrantMiddleware.php,0,,Platform
 Service/Rbac/PersonalTokenGrantBinder.php,,Service,Access,Access/Service/Rbac/PersonalTokenGrantBinder.php,0,,Core
 Kernel/Contracts/PersonalTokenGrantBinderInterface.php,,Kernel,,,,,Kernel
@@ -5803,6 +5812,17 @@ Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRuntime.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
+Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
+Service/AvgRetentionSources.php,,Service,,,,,Compliance
+Service/AvgRetentionObjects.php,,Service,,,,,Compliance
+Service/Flow/FlowDefinitionVersions.php,,Service,,,,,Processes
+Service/Flow/FlowNewOwnership.php,,Service,,,,,Processes
+Db/AutomationRecordScope.php,,Db,,,,,Processes
+Db/AutomationRecordWindow.php,,Db,,,,,Processes
+Db/AutomationRecordPage.php,,Db,,,,,Processes
+Controller/Support/RedactionReviewCaller.php,,Controller,,,,,Files
+Controller/Support/RedactionReviewMarkServices.php,,Controller,,,,,Files
+Service/Archival/TrailRedactionRequest.php,,Service,,,,,Compliance
 Files/Controller/Support/FileAccessGuards.php,,Files,,,,,Files
 Files/Controller/Support/FileTransferGuards.php,,Files,,,,,Files
 Files/Service/File/DocumentRedactionFormats.php,,Files,,,,,Files

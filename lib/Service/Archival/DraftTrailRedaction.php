@@ -62,7 +62,7 @@ class DraftTrailRedaction extends ObjectTrailRedaction {
 	 */
 	public function redact(ObjectEntity $draft, ?string $job = null): bool {
 		try {
-			$this->redactTrail(object: $draft, profile: self::PROFILE, job: $job);
+			$this->redactTrail(object: $draft, redaction: new TrailRedactionRequest(profile: self::PROFILE, job: $job));
 
 			return true;
 		} catch (Throwable $e) {

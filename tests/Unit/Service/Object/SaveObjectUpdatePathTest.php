@@ -206,6 +206,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 final class SaveObjectUpdatePathTest extends TestCase {
 
