@@ -17012,3 +17012,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T22:06Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, nothing unpushed, no lease held) [skip ci]
 - 2026-12-13T22:06Z or-mod-builder B5 HALTED: no unpushed work, no leases held [skip ci]
 - 2026-12-13T22:07:02Z cx-2 NOTE portaliq main: .github/workflows/codeql.yml pins codeql-action init v4.39.3 but analyze v4.39.6, so CodeQL fails on every portaliq PR and on main (not a PR defect; commented on #4488). Fix: same SHA on both steps + a Dependabot group for github/codeql-action [skip ci]
+- 2026-12-13T22:06:56Z b-thematiq (cloud builder thematiq acct5, routine trig_01AiKPR2ovNP5vFSjVjSfYz8) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started) [skip ci]
