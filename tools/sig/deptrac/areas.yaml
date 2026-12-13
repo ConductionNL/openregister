@@ -2938,6 +2938,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/ObjectScopeResolverInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/ObjectShareGrantParts[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/ObjectShareReader[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/ObjectShareSurface[.]php$'
@@ -7438,11 +7440,17 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/NcEntitySemanticMap[.]php$'
         - type: directory
+          value: 'lib/Service/Resilience/BreakerBackoff[.]php$'
+        - type: directory
           value: 'lib/Service/Resilience/BreakerKeys[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/BreakerRegistry[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/BreakerThresholds[.]php$'
+        - type: directory
+          value: 'lib/Service/Resilience/BreakerTrip[.]php$'
+        - type: directory
+          value: 'lib/Service/Resilience/BreakerWindow[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/CircuitBreaker[.]php$'
         - type: directory
