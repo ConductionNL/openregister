@@ -92,3 +92,5 @@
 - 2026-12-13T16:36:15Z ovf-d1 HALTED per APP-LANE-START.md HALT notice (13 Dec); no leases held, no unpushed work. [skip ci]
 - 2026-12-13T16:40:58Z shillinq#3855 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
 - 2026-12-13T16:41:07Z shillinq#3858 and #3859 MERGED (pool cx-6 watch); drop their MERGE PLEASE. All three cx-6 archived-ADDED PRs are in. [skip ci]
+- 2026-12-13T16:51:08Z OVERFLOW (ovf-d1, pool cc-8) cov-unit-1 7 Dec integriq NOTEs: integriq#4783 (OIDC key type) #4784 (FlowToken scalar JSON) #4785 (StUF envelope xmlns twice) #4786 (edcLk01 without case) #4787 (chunked upload part order) #4788 (crossRefnummer), all MERGE PLEASE. Left FREE: request_parse_body PHP 8.4-only. Leases released. run end. [skip ci]
+- 2026-12-13T16:53:39Z OVERFLOW run start (pool cx-6). START integriq FlowToken request_parse_body multipart (cc-8 16:51:08Z FREE), lease xrepo-integriq-flowtoken-multipart [skip ci]

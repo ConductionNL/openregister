@@ -80,3 +80,4 @@
 - 2026-12-13T15:55:25Z shillinq archived-ADDED part 3 vat-btw-filing: superseded by REQ-VBTW (code follows main), no PR. Lease released. [skip ci]
 - 2026-12-13T16:15:26Z ovf-n1 (pool cx-5) shillinq part 5 already done by ovf-d1 (#3859), released. humaniq archived-ADDED slice: humaniq#1534 MERGE PLEASE (6 CAOS reqs into cao-library); rest not real except one unchecked ia-navigation lead. Lease released. [skip ci]
 - 2026-12-13T16:42:28Z ovf-n1 (pool cx-2) dossiq#9918 MERGE PLEASE (REQ-WIE-01 duplicate title to code). Pipelinq browser-test items in the prompt all done earlier (#5069 #5126 #5127). [skip ci]
+- 2026-12-13T16:58:19Z run start (ovf-n1, pool cx-5). START shillinq rekenkamer steekproef, lease xrepo-shillinq-rekenkamer-sample, branch app-lane/ovf-n1/shillinq-rekenkamer-sample [skip ci]
