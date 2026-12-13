@@ -15494,3 +15494,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T13:06Z or-mod-builder B5 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T13:07:04Z bench-fleet DISPATCHED fleet run 49113299215 (whole fleet, baseline, current runner on feat/static-site) [skip ci]
 - 2026-12-13T13:08:56Z cov-unit-d1 HALTED again (routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T13:09:54Z env-pixel-specs MERGE PLEASE ConductionNL/design-system#1507 base main; diff check: node --test scripts/screens/compdiff/*.test.mjs (364/365; the 1 failure is freshness.test.mjs needing git history, absent in the depth-1 clone, untouched by this diff) [skip ci]
