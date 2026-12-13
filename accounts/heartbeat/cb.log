@@ -78,3 +78,4 @@
 2026-12-13T21:59:43Z cb-5 start
 2026-12-13T21:46:00Z cb-3 start
 2026-12-13T22:06:49Z cb-6 start
+2026-12-13T22:38:03Z cb-6 end cov-pw-stackiq wizard direction bug fixed on branch, e2e+vitest green, unmerged
