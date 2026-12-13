@@ -5894,6 +5894,11 @@ Service/Resilience/BreakerTrip.php,,Service,,,,,Platform
 Service/Resilience/BreakerBackoff.php,,Service,,,,,Platform
 Service/Resilience/BreakerWindow.php,,Service,,,,,Platform
 Service/Rbac/ObjectShareGrantParts.php,,Service,,,,,Core
+Service/Sync/SourceValidators.php,,Service,,,,,Integrations
+Service/Survey/SurveyFatigueConfig.php,,Service,,,,,Processes
+Service/Survey/SurveyInvitationOutlets.php,,Service,,,,,Processes
+Service/Federation/FederationShareRules.php,,Service,,,,,Integrations
+Service/Federation/FederationShareRuntime.php,,Service,,,,,Integrations
 Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core

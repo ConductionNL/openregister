@@ -62,12 +62,9 @@ class SourceServiceRefusalDetailTest extends TestCase {
 
 		$this->service = new SourceService(
 			sources: $this->createMock(SourceMapperInterface::class),
-			fetchers: $this->fetchers,
-			users: $this->createMock(IUserManager::class),
 			session: $this->createMock(IUserSession::class),
 			flows: $this->getMockBuilder(SourceHarvestFlow::class)->disableOriginalConstructor()->getMock(),
-			tables: $this->createMock(DecisionTableValidatorInterface::class),
-			schemas: $this->schemas
+			validators: new \OCA\OpenRegister\Service\Sync\SourceValidators(fetchers: $this->fetchers, users: $this->createMock(IUserManager::class), tables: $this->createMock(DecisionTableValidatorInterface::class), schemas: $this->schemas)
 		);
 	}
 
