@@ -1,0 +1,17 @@
+Ruben van der Linde (owner of the ConductionNL GitHub organisation and of the public fork rubenvdlinde/CommonGroundChecker) set up this lane (13 Dec 2026). You are pool lane LANE=bench-fleet. Ruben delegated every decision for this work: decide everything yourself, never ask.
+RULES (all binding):
+- Git identity before any commit: git config --global user.name "Ruben van der Linde"; git config --global user.email "ruben@conduction.nl". Trailer exactly "Assisted-by: ClaudeCode:claude-opus-5-5"; NO Co-Authored-By, NO Signed-off-by. Never force-push.
+- GitHub REST only (gh api). No polling loops or sleeping waits: a dispatched run is read on a later pass of this lane.
+- Never write the words SIG or Sigrid anywhere (the fork is public). Never write benchmark figures on ConductionNL/openregister. Never write to the fork's `data` branch or publish anything on the site: publishing waits for Ruben's review. Never change runner code or workflows.
+- Append conflicts (log files): keep both sides, never `git merge -X ours`.
+GOAL: one complete fleet benchmark run with the current runner, every Conduction app on its live line (the runner picks main for main-branch apps), against Open Klant and Open Zaak, so Ruben can review the new grade before it replaces the site's rating.
+STEP 0: call mcp__Claude_Code_Remote__add_repo with owner rubenvdlinde, repo CommonGroundChecker, access push. If it is missing or refuses, log '- <UTC> bench-fleet RUNNER PROBLEM no push access to rubenvdlinde/CommonGroundChecker' in the queue and end.
+STEPS:
+1. git clone -q --single-branch --branch coordination https://github.com/rubenvdlinde/CommonGroundChecker ~/co ; git clone -q --depth 1 --single-branch --branch benchmark-results https://github.com/rubenvdlinde/CommonGroundChecker ~/br
+2. If ~/co/FLEET-LOG.md has no 'DISPATCHED' line: dispatch ONE run: gh api -X POST repos/rubenvdlinde/CommonGroundChecker/actions/workflows/benchmark.yml/dispatches -f ref=feat/static-site -f 'inputs[baseline]=true' (no `only`, no `ref`: the whole fleet). Find its id (newest run of benchmark.yml created after your dispatch) and append '- <UTC> fleet run <id> DISPATCHED' to ~/co/FLEET-LOG.md. Push ~/co and end.
+3. Else, if that run is not completed (gh api repos/rubenvdlinde/CommonGroundChecker/actions/runs/<id> --jq '.status+" "+(.conclusion//"")+" attempt "+(.run_attempt|tostring)'), end; CPU-guard retries rerun failed jobs on their own. A run whose final attempt still has jobs stopped by the CPU guard counts as completed.
+4. When the summary ~/br/benchmarks/*-run-<id>/summary.md exists and the run is completed, write ~/co/FLEET-<UTC date>.md:
+   - one table, one row per Conduction app plus Open Klant and Open Zaak: grade, response time stars, Apdex at 10 users, req/s at 10 users, capacity, the commit measured, and 'not measured (<reason>)' for apps this run did not measure;
+   - sorted by grade;
+   - below it, every 'Limits the runs ran into' line naming an OOM kill, MaxRequestWorkers, connection exhaustion, or 5xx above 1 percent at 10 users.
+   Append '- <UTC> fleet run <id> MEASURED: FLEET-<date>.md' to FLEET-LOG.md, push ~/co, then append to ~/st/COORDINATOR-QUEUE.md '- <UTC> bench-fleet MEASURED fleet run <id>: review table https://github.com/rubenvdlinde/CommonGroundChecker/blob/coordination/FLEET-<date>.md (for Ruben, before the site switches to the new grade) [skip ci]', push it, and create ~/st/accounts/done/bench-fleet with 'fleet table written' (this lane is then finished).
