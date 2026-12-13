@@ -112,6 +112,19 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->projection->expects($this->once())->method('project')->with($object);
 		$this->deferral->expects($this->never())->method('defer');
 
+		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
+	}
+
+	public function testACreateOnASchemaWithoutTranslatablePropertiesReadsNothing(): void {
+		$object = $this->fixtureObject();
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->translationHandler->method('translatableProperties')->willReturn([]);
+		$this->deferral->method('isDeferralEnabled')->willReturn(true);
+
+		// A new object has no earlier translation row to prune.
+		$this->projection->expects($this->never())->method('project');
+		$this->deferral->expects($this->never())->method('defer');
+
 		$this->makeListener()->handle(new ObjectCreatedEvent($object));
 	}
 
