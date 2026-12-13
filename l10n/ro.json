@@ -3706,6 +3706,7 @@
         "An upsert needs a signed-in caller.": "Un upsert are nevoie de un utilizator autentificat.",
         "Object not found in specified register/schema": "Obiectul nu a fost găsit în registrul/schema indicate",
         "Only an administrator may break a lock": "Doar un administrator poate rupe o blocare",
+        "User does not have permission to unlock this object": "Nu aveți permisiunea de a debloca acest obiect",
         "This object was not locked, so no lock was released.": "Acest obiect nu era blocat, deci nu a fost eliberată nicio blocare.",
         "A copy always creates a new object; it cannot upsert.": "O copie creează mereu un obiect nou; nu poate face upsert.",
         "Name the register and the schema this object is moving to.": "Indică registrul și schema în care se mută acest obiect.",

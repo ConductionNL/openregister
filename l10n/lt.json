@@ -3706,6 +3706,7 @@
         "An upsert needs a signed-in caller.": "Upsert reikia prisijungusio naudotojo.",
         "Object not found in specified register/schema": "Objektas nerastas nurodytame registre/schemoje",
         "Only an administrator may break a lock": "Užraktą nutraukti gali tik administratorius",
+        "User does not have permission to unlock this object": "Jūs neturite teisės atrakinti šio objekto",
         "This object was not locked, so no lock was released.": "Šis objektas nebuvo užrakintas, todėl joks užraktas neatlaisvintas.",
         "A copy always creates a new object; it cannot upsert.": "Kopija visada sukuria naują objektą; ji negali atlikti upsert.",
         "Name the register and the schema this object is moving to.": "Nurodykite registrą ir schemą, į kuriuos perkeliamas šis objektas.",

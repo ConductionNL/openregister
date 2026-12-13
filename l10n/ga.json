@@ -3712,6 +3712,7 @@
         "An upsert needs a signed-in caller.": "Teastaíonn úsáideoir sínithe isteach le haghaidh upsert.",
         "Object not found in specified register/schema": "Níor aimsíodh an oibiacht sa chlár/scéimre sonraithe",
         "Only an administrator may break a lock": "Ní féidir ach le riarthóir glas a bhriseadh",
+        "User does not have permission to unlock this object": "Níl cead agat an réad seo a dhíghlasáil",
         "This object was not locked, so no lock was released.": "Ní raibh an oibiacht seo faoi ghlas, mar sin níor scaoileadh aon ghlas.",
         "A copy always creates a new object; it cannot upsert.": "Cruthaíonn cóip oibiacht nua i gcónaí; ní féidir léi upsert a dhéanamh.",
         "Name the register and the schema this object is moving to.": "Ainmnigh an clár agus an scéimre a bhfuil an oibiacht seo ag bogadh chucu.",

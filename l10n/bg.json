@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Upsert изисква влязъл потребител.",
         "Object not found in specified register/schema": "Обектът не е намерен в посочения регистър/схема",
         "Only an administrator may break a lock": "Само администратор може да премахне заключване",
+        "User does not have permission to unlock this object": "Нямате право да отключвате този обект",
         "This object was not locked, so no lock was released.": "Този обект не беше заключен, затова не е освободено заключване.",
         "A copy always creates a new object; it cannot upsert.": "Копието винаги създава нов обект; то не може да прави upsert.",
         "Name the register and the schema this object is moving to.": "Посочете регистъра и схемата, към които се премества този обект.",

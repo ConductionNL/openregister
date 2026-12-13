@@ -3709,6 +3709,7 @@
         "An upsert needs a signed-in caller.": "Для upsert потрібен користувач, що увійшов у систему.",
         "Object not found in specified register/schema": "Об'єкт не знайдено у вказаному реєстрі/схемі",
         "Only an administrator may break a lock": "Зняти блокування може лише адміністратор",
+        "User does not have permission to unlock this object": "Ви не маєте права розблоковувати цей об'єкт",
         "This object was not locked, so no lock was released.": "Цей об'єкт не був заблокований, тож жодне блокування не знято.",
         "A copy always creates a new object; it cannot upsert.": "Копія завжди створює новий об'єкт; вона не може робити upsert.",
         "Name the register and the schema this object is moving to.": "Вкажіть реєстр і схему, куди переміщується цей об'єкт.",

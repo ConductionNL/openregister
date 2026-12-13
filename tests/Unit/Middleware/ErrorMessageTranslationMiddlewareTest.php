@@ -62,6 +62,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'Unknown link kind: %s.' => 'Onbekende soort koppeling: %s.',
 					'You may not change these fields on this view: %s' => 'Je mag deze velden van deze weergave niet wijzigen: %s',
 					'Validation failed' => 'Validatie mislukt',
+					'User does not have permission to unlock this object' => 'Je hebt geen toestemming om dit object te ontgrendelen',
 					'Only a running job can be paused. This one is %s.' => 'Alleen een lopende taak kan worden gepauzeerd. Deze is %s.',
 					'File is locked by %s' => 'Bestand is vergrendeld door %s',
 					'This instance allows at most %s objects in one bulk job, and this selection holds %s. Narrow the selection, or ask an administrator to raise the ceiling.' => 'Deze installatie staat hoogstens %s objecten in één bulktaak toe, en deze selectie bevat er %s. Verklein de selectie, of vraag een beheerder de grens te verhogen.',
@@ -2880,6 +2881,41 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 		}
 	}//end testTheImportSourceRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The lock refusals a client reads (403 on unlock and break-lock, 403 on lock) read Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheUnlockPermissionRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'User does not have permission to unlock this object'], 403));
+		$this->assertSame('Je hebt geen toestemming om dit object te ontgrendelen', $out->getData()['error']);
+	}//end testTheUnlockPermissionRefusalIsTranslated()
+
+	/**
+	 * The lock, unlock and break-lock refusals are keys in every backend locale, translated everywhere but
+	 * English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheLockRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'You may not lock this object.',
+			'User does not have permission to unlock this object',
+			'Only an administrator may break a lock',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheLockRefusalsAreInEveryCatalogue()
 
 	/**
 	 * The 422 ArchivalOverviewController returns when nothing may be destroyed reads Dutch and keeps its refusals (#1904).

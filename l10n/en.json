@@ -3702,6 +3702,7 @@
         "An upsert needs a signed-in caller.": "An upsert needs a signed-in caller.",
         "Object not found in specified register/schema": "Object not found in specified register/schema",
         "Only an administrator may break a lock": "Only an administrator may break a lock",
+        "User does not have permission to unlock this object": "User does not have permission to unlock this object",
         "This object was not locked, so no lock was released.": "This object was not locked, so no lock was released.",
         "A copy always creates a new object; it cannot upsert.": "A copy always creates a new object; it cannot upsert.",
         "Name the register and the schema this object is moving to.": "Name the register and the schema this object is moving to.",

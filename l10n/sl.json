@@ -3709,6 +3709,7 @@
         "An upsert needs a signed-in caller.": "Upsert potrebuje prijavljenega uporabnika.",
         "Object not found in specified register/schema": "Objekta ni mogoče najti v navedenem registru/shemi",
         "Only an administrator may break a lock": "Zaklep lahko prekine samo skrbnik",
+        "User does not have permission to unlock this object": "Nimate dovoljenja za odklepanje tega predmeta",
         "This object was not locked, so no lock was released.": "Ta objekt ni bil zaklenjen, zato ni bil sproščen noben zaklep.",
         "A copy always creates a new object; it cannot upsert.": "Kopija vedno ustvari nov objekt; ne more narediti upserta.",
         "Name the register and the schema this object is moving to.": "Navedite register in shemo, kamor se ta objekt premika.",

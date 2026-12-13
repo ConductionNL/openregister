@@ -3706,6 +3706,7 @@
         "An upsert needs a signed-in caller.": "Un upsert richiede un utente autenticato.",
         "Object not found in specified register/schema": "Oggetto non trovato nel registro/schema indicato",
         "Only an administrator may break a lock": "Solo un amministratore può forzare un blocco",
+        "User does not have permission to unlock this object": "Non hai il permesso di sbloccare questo oggetto",
         "This object was not locked, so no lock was released.": "Questo oggetto non era bloccato, quindi nessun blocco è stato rilasciato.",
         "A copy always creates a new object; it cannot upsert.": "Una copia crea sempre un nuovo oggetto; non può fare upsert.",
         "Name the register and the schema this object is moving to.": "Indica il registro e lo schema in cui viene spostato questo oggetto.",

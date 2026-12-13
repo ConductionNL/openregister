@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Upsert þarf innskráðan notanda.",
         "Object not found in specified register/schema": "Hlutur fannst ekki í tilgreindri skrá/skema",
         "Only an administrator may break a lock": "Aðeins kerfisstjóri má rjúfa lás",
+        "User does not have permission to unlock this object": "Þú hefur ekki heimild til að aflæsa þessum hlut",
         "This object was not locked, so no lock was released.": "Þessi hlutur var ekki læstur, svo enginn lás var losaður.",
         "A copy always creates a new object; it cannot upsert.": "Afrit býr alltaf til nýjan hlut; það getur ekki gert upsert.",
         "Name the register and the schema this object is moving to.": "Tilgreindu skrána og skemað sem þessi hlutur flyst í.",

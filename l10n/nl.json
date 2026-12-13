@@ -3980,6 +3980,7 @@
         "An upsert needs a signed-in caller.": "Een upsert vraagt om een ingelogde gebruiker.",
         "Object not found in specified register/schema": "Object niet gevonden in het opgegeven register/schema",
         "Only an administrator may break a lock": "Alleen een beheerder mag een vergrendeling verbreken",
+        "User does not have permission to unlock this object": "Je hebt geen toestemming om dit object te ontgrendelen",
         "This object was not locked, so no lock was released.": "Dit object was niet vergrendeld, dus er is geen vergrendeling vrijgegeven.",
         "A copy always creates a new object; it cannot upsert.": "Een kopie maakt altijd een nieuw object; die kan geen upsert doen.",
         "Name the register and the schema this object is moving to.": "Noem het register en het schema waar dit object naartoe gaat.",

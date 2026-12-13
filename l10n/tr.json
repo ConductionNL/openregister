@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Upsert için oturum açmış bir kullanıcı gerekir.",
         "Object not found in specified register/schema": "Nesne belirtilen kayıt defterinde/şemada bulunamadı",
         "Only an administrator may break a lock": "Kilidi yalnızca bir yönetici kırabilir",
+        "User does not have permission to unlock this object": "Bu nesnenin kilidini açma izniniz yok",
         "This object was not locked, so no lock was released.": "Bu nesne kilitli değildi, bu yüzden hiçbir kilit serbest bırakılmadı.",
         "A copy always creates a new object; it cannot upsert.": "Kopya her zaman yeni bir nesne oluşturur; upsert yapamaz.",
         "Name the register and the schema this object is moving to.": "Bu nesnenin taşınacağı kayıt defterini ve şemayı belirtin.",

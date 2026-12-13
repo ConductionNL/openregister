@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "En Upsert brauch e ugemellte Benotzer.",
         "Object not found in specified register/schema": "Objet am uginnene Register/Schema net fonnt",
         "Only an administrator may break a lock": "Nëmmen en Administrateur däerf e Spär ophiewen",
+        "User does not have permission to unlock this object": "Dir hutt keng Berechtegung, dësen Objet z’entspären",
         "This object was not locked, so no lock was released.": "Dësen Objet war net gespaart, dofir gouf keng Spär fräigeschalt.",
         "A copy always creates a new object; it cannot upsert.": "Eng Kopie erstellt ëmmer en neien Objet; se kann keen Upsert maachen.",
         "Name the register and the schema this object is moving to.": "Nennt de Register an d'Schema, an déi dësen Objet geréckelt gëtt.",

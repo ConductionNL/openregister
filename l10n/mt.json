@@ -3709,6 +3709,7 @@
         "An upsert needs a signed-in caller.": "Upsert għandu bżonn utent li daħal.",
         "Object not found in specified register/schema": "L-oġġett ma nstabx fir-reġistru/skema speċifikati",
         "Only an administrator may break a lock": "Amministratur biss jista' jkisser serratura",
+        "User does not have permission to unlock this object": "M'għandekx permess tiftaħ is-serratura ta' dan l-oġġett",
         "This object was not locked, so no lock was released.": "Dan l-oġġett ma kienx imsakkar, għalhekk l-ebda serratura ma ġiet rilaxxata.",
         "A copy always creates a new object; it cannot upsert.": "Kopja dejjem toħloq oġġett ġdid; ma tistax tagħmel upsert.",
         "Name the register and the schema this object is moving to.": "Semmi r-reġistru u l-iskema fejn qed jiċċaqlaq dan l-oġġett.",

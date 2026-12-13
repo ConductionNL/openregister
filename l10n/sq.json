@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Një upsert ka nevojë për një përdorues të identifikuar.",
         "Object not found in specified register/schema": "Objekti nuk u gjet në regjistrin/skemën e dhënë",
         "Only an administrator may break a lock": "Vetëm një administrator mund të thyejë një bllokim",
+        "User does not have permission to unlock this object": "Nuk keni leje ta shkyçni këtë objekt",
         "This object was not locked, so no lock was released.": "Ky objekt nuk ishte i bllokuar, ndaj asnjë bllokim nuk u lirua.",
         "A copy always creates a new object; it cannot upsert.": "Një kopje krijon gjithmonë objekt të ri; nuk mund të bëjë upsert.",
         "Name the register and the schema this object is moving to.": "Emërto regjistrin dhe skemën ku po zhvendoset ky objekt.",

@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Upsert vaatii kirjautuneen käyttäjän.",
         "Object not found in specified register/schema": "Objektia ei löytynyt annetusta rekisteristä/skeemasta",
         "Only an administrator may break a lock": "Vain ylläpitäjä voi murtaa lukituksen",
+        "User does not have permission to unlock this object": "Sinulla ei ole oikeutta avata tämän objektin lukitusta",
         "This object was not locked, so no lock was released.": "Tämä objekti ei ollut lukittu, joten lukitusta ei vapautettu.",
         "A copy always creates a new object; it cannot upsert.": "Kopio luo aina uuden objektin; se ei voi tehdä upsertia.",
         "Name the register and the schema this object is moving to.": "Nimeä rekisteri ja skeema, johon tämä objekti siirretään.",

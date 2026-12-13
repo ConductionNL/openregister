@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Az upserthez bejelentkezett felhasználó kell.",
         "Object not found in specified register/schema": "Az objektum nem található a megadott nyilvántartásban/sémában",
         "Only an administrator may break a lock": "Zárolást csak rendszergazda törhet fel",
+        "User does not have permission to unlock this object": "Nincs jogosultsága feloldani ennek az objektumnak a zárolását",
         "This object was not locked, so no lock was released.": "Ez az objektum nem volt zárolva, ezért nem lett zárolás feloldva.",
         "A copy always creates a new object; it cannot upsert.": "A másolat mindig új objektumot hoz létre; nem végezhet upsertet.",
         "Name the register and the schema this object is moving to.": "Add meg a nyilvántartást és a sémát, ahová ez az objektum kerül.",

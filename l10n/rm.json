@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "In upsert dovra in utilisader annunzià.",
         "Object not found in specified register/schema": "Object betg chattà en il register/la schema inditgà",
         "Only an administrator may break a lock": "Mo in administratur dastga rumper in bloccament",
+        "User does not have permission to unlock this object": "Vus na avais betg il dretg da deblocar quest object",
         "This object was not locked, so no lock was released.": "Quest object n'era betg bloccà, perquai n'è nagin bloccament vegnì liberà.",
         "A copy always creates a new object; it cannot upsert.": "Ina copia creescha adina in object nov; ella na po betg far upsert.",
         "Name the register and the schema this object is moving to.": "Numna il register e la schema nua che quest object vegn spustà.",

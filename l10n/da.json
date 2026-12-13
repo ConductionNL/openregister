@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "En upsert kræver en indlogget bruger.",
         "Object not found in specified register/schema": "Objektet blev ikke fundet i det angivne register/skema",
         "Only an administrator may break a lock": "Kun en administrator kan bryde en lås",
+        "User does not have permission to unlock this object": "Du har ikke tilladelse til at låse dette objekt op",
         "This object was not locked, so no lock was released.": "Dette objekt var ikke låst, så ingen lås blev frigivet.",
         "A copy always creates a new object; it cannot upsert.": "En kopi opretter altid et nyt objekt; den kan ikke lave upsert.",
         "Name the register and the schema this object is moving to.": "Angiv registret og skemaet, som dette objekt flyttes til.",

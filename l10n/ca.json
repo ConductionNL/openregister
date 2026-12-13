@@ -3703,6 +3703,7 @@
         "An upsert needs a signed-in caller.": "Un upsert necessita un usuari amb sessió iniciada.",
         "Object not found in specified register/schema": "No s'ha trobat l'objecte al registre/esquema indicat",
         "Only an administrator may break a lock": "Només un administrador pot trencar un bloqueig",
+        "User does not have permission to unlock this object": "No teniu permís per desbloquejar aquest objecte",
         "This object was not locked, so no lock was released.": "Aquest objecte no estava bloquejat, així que no s'ha alliberat cap bloqueig.",
         "A copy always creates a new object; it cannot upsert.": "Una còpia sempre crea un objecte nou; no pot fer upsert.",
         "Name the register and the schema this object is moving to.": "Indiqueu el registre i l'esquema on es mou aquest objecte.",
