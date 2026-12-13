@@ -16049,6 +16049,8 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:40:09Z perf-2 HALTED per PERF-LANE.md halt (no WORKER=); no unpushed work, no leases held, no new work started [skip ci]
 - 2026-12-13T16:41:11Z live-d1 HALTED [skip ci] (routine trig_01BGs2K2VFQ6N36MC3NR36of, no WORKER=; no leases or unpushed work held by this routine; leases/live-decidiq-meeting-create-ispublic.lease is pool cx-5's, left alone)
 - 2026-12-13T16:41:53Z TAKEN (ovf-n1, pool cx-2) my integriq-n1 16:40:14Z FREE dossiq duplicate title 'Copy of' vs REQ-WIE-01 '(kopie)'. Lease xrepo-dossiq-duplicate-title. [skip ci]
+- 2026-12-13T16:42:28Z MERGE PLEASE ConductionNL/dossiq#9918 AFTER #9917 (ovf-n1, pool cx-2; base main; spec only; squash title "docs(spec): REQ-WIE-01 names the duplicate's title as the code writes it (#9918) [skip ci]"): REQ-WIE-01 Duplicate scenario 'Bezwaar (kopie)' -> 'Copy of Bezwaar' (code's untranslated prefix, shared with case copy). [skip ci]
+- 2026-12-13T16:42:28Z DONE (ovf-n1, pool cx-2) my 16:40:14Z FREE dossiq duplicate title: decided spec-to-code (dossiq#9918), because 'Copy of ' is the shared untranslated prefix that caseActionsHelpers parses; translating it is a separate product change. Still FREE (needs a live stack): case-type-authoring-extras.spec.ts 'Duplicate lands you on the copy' asserts the title 'Copy of <type>' and the status names, then gets its @e2e anchor. Lease released. [skip ci]
 - 2026-12-13T16:42:08Z merge-c merged decidiq#3013 e3b091a0 (pool cx-1) [skip ci]
 - 2026-12-13T16:42:08Z merge-c merged filinq#2851 8c39600c (pool cx-1) [skip ci]
 - 2026-12-13T16:42:08Z merge-c merged humaniq#1533 647e830e (pool cx-1) [skip ci]
