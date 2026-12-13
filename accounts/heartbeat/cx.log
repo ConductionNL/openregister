@@ -594,3 +594,4 @@
 2026-12-13T21:31:45Z cx-4 run end: lander r1 landed 12 openregister unit PRs (4 skipped, commented); u05 lease race lost to cx-5; cov-pw-shillinq WIP
 2026-12-13T21:32:05Z cx-5 end unit-lane-u03-complexity PR openregister#15703 McCabe>5 lines 42 -> 0
 2026-12-13T21:32:05Z cx-5 run end (final, supersedes 21:29:30): PRs openregister#15689 (U01) #15694 (U02) #15697 #15699 (U05) #15700 #15703 (U03); #15696 closed (stale same-named branch); bench idle; U06/U07 throttled (95); MOV, ovf-n1 waiting refreshed; lost merge-b to cb-7; no leases held
+2026-12-13T21:33:08Z cx-6 end merge-a checked 10 OR PRs, none conflicting; run end (PRs openregister#15687 #15690)
