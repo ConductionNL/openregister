@@ -6,15 +6,17 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 
 | short | role | weekly reset | environment | status |
 |---|---|---|---|---|
-| gm | COORDINATOR from Mon 15 Dec 05:00 | Mon 05:00 |  | waiting for tokens |
+| gm | COORDINATOR from Mon 15 Dec 05:00 | Mon 05:00 |  | OUT until Mon 14 Dec 05:00 (also out of usage credits) |
 | dd | coordinator until gm has tokens, then worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | coordinating; pool dd-1..8 created DISABLED, enable on Monday |
-| ag | worker | Tue 06:00 |  | to set up |
-| jc | worker | Tue 13:00 |  | to set up |
-| rc | worker | Thu 22:00 |  | to set up |
-| cx | worker | Sat 04:00 |  | to set up |
-| rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | to set up |
-| cb | worker | Sun 20:00 |  | to set up |
-| cc | worker | Sun 15:00 |  | to set up |
+| ag | worker | Tue 06:00 |  | OUT until Tue 15 Dec 05:00, setup timer 05:05 |
+| jc | worker | Tue 13:00 |  | OUT until Tue 15 Dec 12:00, setup timer 12:05 |
+| rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
+| cx | worker | Sat 04:00 |  | setting up (13 Dec 09:45Z) |
+| rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT until Sat 19 Dec 10:00, setup timer 10:05 |
+| cb | worker | Sun 20:00 |  | OUT until Sun 13 Dec 20:00, setup timer 20:05 |
+| cc | worker | Sun 15:00 |  | OUT until Sun 13 Dec 15:00, setup timer 15:05 |
+
+The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).
 
 ## Rules
 - The coordinator account runs ONLY coordinator, merge and departed-prs, plus the laptop relays. No building, testing or measuring there: its tokens are for coordination.
