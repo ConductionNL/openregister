@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
  */
 final class SchemaMapperConfigurationKeyTest extends TestCase {
 	use RecordingQueryBuilderTrait;

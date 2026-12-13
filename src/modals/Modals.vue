@@ -53,6 +53,7 @@ import { navigationStore } from '../store/store.js'
 	<UploadFiles v-if="navigationStore.modal === 'uploadFiles'" />
 	<ViewSource v-if="navigationStore.modal === 'viewSource'" />
 	<ViewConfiguration v-if="navigationStore.modal === 'viewConfiguration'" />
+	<PreviewConfiguration v-if="navigationStore.modal === 'previewConfiguration'" />
 	<JoinOrganisation v-if="navigationStore.modal === 'joinOrganisation'" />
 	<!-- EditOrganisation: modal={{ navigationStore.modal }} -->
 	<EditOrganisation v-if="navigationStore.modal === 'editOrganisation'" />
@@ -79,6 +80,7 @@ const PublishRegister = defineAsyncComponent(() => import('./register/PublishReg
 const DeleteRegister = defineAsyncComponent(() => import('./register/DeleteRegister.vue'))
 const DeleteConfiguration = defineAsyncComponent(() => import('./configuration/DeleteConfiguration.vue'))
 const ExportConfiguration = defineAsyncComponent(() => import('./configuration/ExportConfiguration.vue'))
+const PreviewConfiguration = defineAsyncComponent(() => import('./configuration/PreviewConfiguration.vue'))
 const InstanceBackup = defineAsyncComponent(() => import('./configuration/InstanceBackup.vue'))
 const PublishConfiguration = defineAsyncComponent(() => import('./configuration/PublishConfiguration.vue'))
 const PublishToGitlab = defineAsyncComponent(() => import('./gitlab/PublishToGitlab.vue'))
@@ -165,6 +167,7 @@ export default {
 		PurgeMultiple,
 		ViewSource,
 		ViewConfiguration,
+		PreviewConfiguration,
 		JoinOrganisation,
 		EditOrganisation,
 		DeleteOrganisation,

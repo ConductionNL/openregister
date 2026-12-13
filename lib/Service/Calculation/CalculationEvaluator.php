@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Calculation;
 use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use Throwable;
 
 /**
@@ -391,13 +391,13 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PlaceholderResolverInterface $placeholders Shared placeholder resolver for literal-string interpolation.
+	 * @param FilterPlaceholdersInterface $placeholders Shared placeholder resolver for literal-string interpolation (Core's port).
 	 * @param RateSchedule        $rates        The arithmetic behind graduated and bandRate.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly PlaceholderResolverInterface $placeholders,
+		private readonly FilterPlaceholdersInterface $placeholders,
 		private readonly RateSchedule $rates = new RateSchedule(),
 	) {
 	}//end __construct()

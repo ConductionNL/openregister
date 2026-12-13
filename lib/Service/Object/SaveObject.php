@@ -1207,8 +1207,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function cascadeObjects(CascadeRun $run, Schema $schema): array {
 		try {
-			$schemaObject = $schema->getSchemaObject($this->urlGenerator);
-			$properties = json_decode(json_encode($schemaObject), associative: true)['properties'] ?? [];
+			$properties = $schema->getSchemaArray($this->urlGenerator)['properties'] ?? [];
 		} catch (Exception $e) {
 			return $run->data;
 		}
@@ -2078,7 +2077,7 @@ class SaveObject implements SaveObjectInterface {
 	private function fillMissingSchemaPropertiesWithNull(array $data, int|string $schemaId): array {
 		try {
 			$schema = $this->getCachedSchema(schemaId: $schemaId);
-			$schemaObject = json_decode(json_encode($schema->getSchemaObject($this->urlGenerator)), associative: true);
+			$schemaObject = $schema->getSchemaArray($this->urlGenerator);
 			$properties = $schemaObject['properties'] ?? [];
 		} catch (Exception $e) {
 			return $data;
