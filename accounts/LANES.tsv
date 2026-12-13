@@ -108,5 +108,6 @@ modularity-builder-b3	25	app-lanes/prompts/moved/modularity-builder-b3.md	LANE=m
 modularity-builder-b4	25	app-lanes/prompts/moved/modularity-builder-b4.md	LANE=modularity-builder-b4 (reads modularity/packages)
 modularity-builder-b5	25	app-lanes/prompts/moved/modularity-builder-b5.md	LANE=modularity-builder-b5 (reads modularity/packages)
 modularity-builder-b6	25	app-lanes/prompts/moved/modularity-builder-b6.md	LANE=modularity-builder-b6 (reads modularity/packages)
-modularity-lander-r1	25	app-lanes/prompts/moved/modularity-lander-r1.md	LANE=modularity-lander-r1 (reads modularity/packages)
+modularity-lander-r1	10	app-lanes/prompts/moved/modularity-lander-r1.md	LANE=modularity-lander-r1 (reads modularity/packages)
 modularity-lander-r2	25	app-lanes/prompts/moved/modularity-lander-r2.md	LANE=modularity-lander-r2 (reads modularity/packages)
+bench-fleet	20	app-lanes/prompts/bench-fleet.md	LANE=bench-fleet
