@@ -16679,3 +16679,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T20:18:07Z RELEASED (pool cx-6) xrepo-ncvue-filter-combobox-names: lost the integriq-n1 lease race to cc-7; the cx-5 19:18:56Z a11y NOTE is FREE again, nothing built. [skip ci]
 - 2026-12-13T20:18:18Z or-unit-U04 interfacing: PR 15655 files lib/Service/File/MalwareScanGate.php (+UploadPlace) php interfacing >2 10.162% -> 10.156% [skip ci]
 - 2026-12-13T20:18:53Z b-portaliq (cloud builder portaliq clyde, routine trig_01Hdd6JUKHGccNUVWgRtRHgw) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T20:19:17Z or-unit-U03 complexity (pool cx-7): PR 15656 files ContentSearchHandler.php InheritedAppraisal.php ObjectFileVersionAuthorListener.php complexity>5 lines 46/46/46 -> 0/0/0, php share 5.137% -> 5.108% [skip ci]
