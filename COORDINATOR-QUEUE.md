@@ -16928,3 +16928,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:36:26Z or-unit-unit-lane-u04-interfacing interfacing (pool cx-7): PR 15705 files lib/Service/Import/InstanceSetJobs.php (+ InstanceSetJobsServices) php interfacing above 4 0.889% -> 0.888% [skip ci]
 - 2026-12-13T21:36Z or-mod-builder B3 HALTED: per wave5/BUILDER.md halt notice; no lease held, no unpushed work [skip ci]
 - 2026-12-13T21:36:34Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:36Z or-mod-lander HALTED per wave5/LANDER.md halt notice (no WORKER=); no lease taken, no unpushed work [skip ci]
