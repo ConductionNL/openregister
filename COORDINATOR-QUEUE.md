@@ -15462,3 +15462,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T12:40:46Z live-d1 HALTED (no WORKER= in prompt; no leases held, nothing unpushed) [skip ci]
 - 2026-12-13T12:42Z or-unit-U14 HALTED: halt notice in wave7/UNIT-LANE.md, no WORKER= in routine; no work or leases held [skip ci]
 - 2026-12-13T12:42:49Z perf-thematiq-d1 HALTED [skip ci]
+- 2026-12-13T12:43:12Z or-mod-lander HALTED (no WORKER= in prompt; nothing unpushed, no lease held) [skip ci]
