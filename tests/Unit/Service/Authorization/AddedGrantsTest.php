@@ -163,4 +163,20 @@ class AddedGrantsTest extends TestCase {
 		);
 		$this->assertSame([], (new AddedGrants())->roleActionsAdded(old: null, new: [['name' => '', 'actions' => ['read']], 'junk']));
 	}//end testARoleDefinitionThatGainsAnActionIsReported()
+	/**
+	 * A role matrix entry that is not a role name with groups, an unknown role, or a matrix without definitions grants nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRoleMatrixGrantsNothing(): void {
+		$definitions = [['name' => 'editor', 'actions' => ['update']], 'junk', ['name' => 7, 'actions' => ['read']]];
+
+		$this->assertSame(
+			[],
+			(new AddedGrants())->between(old: [], new: '{"roles":{"editor":"stagiairs","ghost":["x"]}}', definitions: $definitions)
+		);
+		$this->assertSame([], (new AddedGrants())->between(old: [], new: ['roles' => ['editor' => ['x']]]));
+		$this->assertSame([], (new AddedGrants())->between(old: [], new: ['roles' => 'editor'], definitions: $definitions));
+		$this->assertSame(['update'], (new AddedGrants())->between(old: '{"roles":{"editor":[]}}', new: '{"roles":{"editor":["x"]}}', definitions: $definitions));
+	}//end testAMalformedRoleMatrixGrantsNothing()
 }//end class
