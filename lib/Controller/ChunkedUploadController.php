@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
+use OCA\OpenRegister\Service\File\UploadCaller;
+use OCA\OpenRegister\Service\File\UploadPart;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -83,7 +85,7 @@ class ChunkedUploadController extends Controller {
 	public function open(string $register, string $schema, string $id): JSONResponse {
 		try {
 			$object = $this->ensureObjectAccess(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			$plan = $this->services->uploads->open(object: $object, userId: $this->userId(), declared: $this->request->getParams());
+			$plan = $this->services->uploads->open(caller: new UploadCaller(object: $object, userId: $this->userId()), declared: $this->request->getParams());
 
 			return new JSONResponse(data: $plan, statusCode: 201);
 		} catch (Exception $e) {
@@ -110,10 +112,10 @@ class ChunkedUploadController extends Controller {
 	public function part(string $register, string $schema, string $id, string $uploadId, int $n): JSONResponse {
 		try {
 			$object  = $this->ensureObjectAccess(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, userId: $this->userId(), object: $object);
+			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, caller: new UploadCaller(object: $object, userId: $this->userId()));
 			$bytes   = $this->services->body->read(maxBytes: max(UploadSettingsReaderInterface::MAX_PART_SIZE, $session->getPartSize()));
 
-			return new JSONResponse(data: $this->services->uploads->storePart(session: $session, n: $n, bytes: $bytes));
+			return new JSONResponse(data: $this->services->uploads->storePart(session: $session, part: new UploadPart(n: $n, bytes: $bytes)));
 		} catch (Exception $e) {
 			return $this->failed(e: $e);
 		}
@@ -137,7 +139,7 @@ class ChunkedUploadController extends Controller {
 	public function status(string $register, string $schema, string $id, string $uploadId): JSONResponse {
 		try {
 			$object  = $this->ensureObjectAccess(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, userId: $this->userId(), object: $object);
+			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, caller: new UploadCaller(object: $object, userId: $this->userId()));
 
 			return new JSONResponse(data: $this->services->uploads->status(session: $session));
 		} catch (Exception $e) {
@@ -163,7 +165,7 @@ class ChunkedUploadController extends Controller {
 	public function complete(string $register, string $schema, string $id, string $uploadId): JSONResponse {
 		try {
 			$object  = $this->ensureObjectAccess(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
-			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, userId: $this->userId(), object: $object);
+			$session = $this->services->uploads->sessionFor(uploadId: $uploadId, caller: new UploadCaller(object: $object, userId: $this->userId()));
 			$file    = $this->services->uploads->complete(session: $session, object: $object);
 
 			return new JSONResponse(data: $this->services->fileReader->formatFile($file), statusCode: 201);

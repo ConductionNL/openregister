@@ -10,6 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Consumer\ConsumerSecretMask
+ * @uses \OCA\OpenRegister\Db\Consumer
  */
 class ConsumerSecretMaskTest extends TestCase {
 	private function consumer(array $configuration): Consumer {
@@ -85,5 +86,15 @@ class ConsumerSecretMaskTest extends TestCase {
 		);
 
 		$this->assertSame(['algorithm' => 'HS256'], $restored);
+	}
+
+	public function testAConsumerWithoutAConfigurationIsReturnedAsSerialised(): void {
+		$consumer = new Consumer();
+		$consumer->setAuthorizationConfiguration(null);
+
+		$masked = (new ConsumerSecretMask())->masked(consumer: $consumer);
+
+		$this->assertNull($masked['authorizationConfiguration']);
+		$this->assertSame($consumer->jsonSerialize(), $masked);
 	}
 }
