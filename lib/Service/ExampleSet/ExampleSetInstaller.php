@@ -258,10 +258,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	private function checkObject(ExampleSetCheckRun $run, array $object): void {
 		$type = $object['register'].' '.$object['schema'];
 		$run->checked[$type] = (($run->checked[$type] ?? 0) + 1);
-		$resolved = $this->resolve(
-			object: $object,
-			scope: new ExampleSetResolveScope(context: $run->objectContext(), planned: $run->planned)
-		);
+		$resolved = $this->resolve(object: $object, scope: $this->checkScope(run: $run));
 		if (($resolved['skippable'] ?? false) === true) {
 			// An optional entry whose lookup found nothing (its app is not
 			// installed, or the row is not there) is left out, not refused.
@@ -277,6 +274,17 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$this->planObject(run: $run, declared: new ExampleSetResolvedObject(object: $object, resolved: $resolved));
 	}//end checkObject()
+
+	/**
+	 * The scope a check resolves an object in: the check's object context and the ids it plans.
+	 *
+	 * @param ExampleSetCheckRun $run The check.
+	 *
+	 * @return ExampleSetResolveScope The resolve scope.
+	 */
+	private function checkScope(ExampleSetCheckRun $run): ExampleSetResolveScope {
+		return new ExampleSetResolveScope(context: $run->objectContext(), planned: $run->planned);
+	}//end checkScope()
 
 	/**
 	 * Validate a resolved object and its files, and let it stand in for the objects declared after it.
@@ -624,17 +632,14 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return void
 	 */
 	private function installObject(ExampleSetInstallRun $run, array $object): void {
-		$type = $object['register'].' '.$object['schema'];
 		$name = $run->fragment['app'].'/'.$object['key'];
-		$run->report['types'][$type] ??= ['declared' => 0, 'created' => 0, 'kept' => 0, 'arrived' => 0];
-		$run->report['types'][$type]['declared']++;
+		$this->countDeclared(run: $run, type: $object['register'].' '.$object['schema']);
 
 		$held = $this->kept(record: $run->record, name: $name);
 		if ($held['error'] !== '') {
 			// A read that failed proves nothing about the object: writing it again would leave two copies and
 			// forget the original, so nothing is written and the recorded id stays.
-			$run->report['dropped'][] = $run->fragment['file'].': object "'.$object['key'].'": the object the record holds could not be read ('
-				.$held['error'].')';
+			$run->report['dropped'][] = $this->installWhere(run: $run, object: $object).': the object the record holds could not be read ('.$held['error'].')';
 			$run->objects[$object['key']] = ['id' => (string) $run->record['objects'][$name]['id']];
 			return;
 		}
@@ -646,6 +651,31 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		$this->createObject(run: $run, object: $object);
 	}//end installObject()
+
+	/**
+	 * Count one more declared object of a type in the install report, opening the type's counters on first sight.
+	 *
+	 * @param ExampleSetInstallRun $run  The install; its report's `types` grows.
+	 * @param string               $type The object's `register schema`.
+	 *
+	 * @return void
+	 */
+	private function countDeclared(ExampleSetInstallRun $run, string $type): void {
+		$run->report['types'][$type] ??= ['declared' => 0, 'created' => 0, 'kept' => 0, 'arrived' => 0];
+		$run->report['types'][$type]['declared']++;
+	}//end countDeclared()
+
+	/**
+	 * Where an install message about a declared object points: its fragment file and object key.
+	 *
+	 * @param ExampleSetInstallRun $run    The install; its current fragment.
+	 * @param array<string, mixed> $object The declared object.
+	 *
+	 * @return string The message prefix.
+	 */
+	private function installWhere(ExampleSetInstallRun $run, array $object): string {
+		return $run->fragment['file'].': object "'.$object['key'].'"';
+	}//end installWhere()
 
 	/**
 	 * Keep an object an earlier run wrote: attach the files declared after it, then refresh its references or, on
@@ -929,56 +959,71 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return $held->row;
 		}
 
+		$entry = $this->refreshedEntry(run: $run, held: $held);
+		if ($entry === null) {
+			return $held->row;
+		}
+
 		$name = $run->fragment['app'].'/'.$object['key'].'#references';
-		$made = $this->refreshedReferences(run: $run, held: $held);
-		if ($made['error'] !== '') {
-			$run->report['dropped'][]      = $run->fragment['file'].': object "'.$object['key'].'": its references cannot be refreshed: '.$made['error'];
-			$run->report['changes'][$name] = 'failed';
-			return $held->row;
-		}
+		$this->recordReferences(run: $run, refreshed: new ExampleSetRecordedObject(name: $name, entry: $entry));
 
-		if ($made['entry'] === null) {
-			return $held->row;
-		}
-
-		$this->recordReferences(run: $run, refreshed: new ExampleSetRecordedObject(name: $name, entry: $made['entry']));
-
-		$ref = new ObjectRef(register: $object['register'], schema: $object['schema'], id: (string) $made['entry']['id']);
+		$ref = new ObjectRef(register: $object['register'], schema: $object['schema'], id: (string) $entry['id']);
 
 		return ($this->objects->store->row(ref: $ref) ?? $held->row);
 	}//end refreshReferences()
 
 	/**
-	 * Resolve a kept object's reference fields again and write the ones that differ; the fields somebody changed
-	 * since the install are left, and named under `left`.
+	 * Refresh a kept object's references and report the outcome: the fields left as somebody changed them, and a
+	 * failed refresh as dropped and `failed` under `changes`.
 	 *
-	 * @param ExampleSetInstallRun $run  The install; the report gains what is left.
+	 * @param ExampleSetInstallRun $run  The install; the report gains what is left and what failed.
 	 * @param ExampleSetKeptObject $held The declared object, the object as stored and the context its placeholders draw on.
 	 *
-	 * @return array{entry: array<string, mixed>|null, error: string} The change entry the refresh made, or why it failed.
+	 * @return array<string, mixed>|null The change entry the refresh made, or null when it made none or failed.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-kept-object-follows-the-objects-it-references-req-exs-023
+	 */
+	private function refreshedEntry(ExampleSetInstallRun $run, ExampleSetKeptObject $held): ?array {
+		$where = $this->installWhere(run: $run, object: $held->object);
+		$made  = $this->refreshedReferences(run: $run, held: $held);
+		foreach (($made['left'] ?? []) as $field) {
+			$run->report['left'][] = $where.': field "'.$field.'" was changed after the install and is left as it is';
+		}
+
+		if ($made['error'] === '') {
+			return $made['entry'];
+		}
+
+		$run->report['dropped'][] = $where.': its references cannot be refreshed: '.$made['error'];
+		$run->report['changes'][$run->fragment['app'].'/'.$held->object['key'].'#references'] = 'failed';
+		return null;
+	}//end refreshedEntry()
+
+	/**
+	 * Resolve a kept object's reference fields again and write the ones that differ; the fields somebody changed
+	 * since the install are left, and named under `left` in the result.
+	 *
+	 * @param ExampleSetInstallRun $run  The install; its fragment and record.
+	 * @param ExampleSetKeptObject $held The declared object, the object as stored and the context its placeholders draw on.
+	 *
+	 * @return array{entry: array<string, mixed>|null, error: string, left?: array<int, string>} The change entry the
+	 *         refresh made and the fields it left, or why it failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-kept-object-follows-the-objects-it-references-req-exs-023
 	 */
 	private function refreshedReferences(ExampleSetInstallRun $run, ExampleSetKeptObject $held): array {
 		$object   = $held->object;
-		$key      = $run->fragment['app'].'/'.$object['key'];
 		$resolved = $this->resolve(object: $object, scope: new ExampleSetResolveScope(context: $held->context));
 		if ($resolved['refusal'] !== '') {
 			return ['entry' => null, 'error' => $resolved['refusal']];
 		}
 
-		$made = $this->writers->changes->refresh(
+		return $this->writers->changes->refresh(
 			object: $object,
 			row: $held->row,
 			values: array_intersect_key($resolved['data'], array_flip($this->referenceFields(object: $object))),
-			written: $this->writers->changes->writtenReferences(record: $run->record, key: $key)
+			written: $this->writers->changes->writtenReferences(record: $run->record, key: $run->fragment['app'].'/'.$object['key'])
 		);
-		foreach ($made['left'] as $field) {
-			$run->report['left'][] = $run->fragment['file'].': object "'.$object['key'].'": field "'.$field
-				.'" was changed after the install and is left as it is';
-		}
-
-		return $made;
 	}//end refreshedReferences()
 
 	/**
@@ -1544,31 +1589,56 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array<string, mixed> The finished report.
 	 */
 	private function proven(ExampleSetInstallRun $run): array {
-		$report = $run->report;
-		foreach ($run->record['objects'] as $name => $held) {
-			$type   = $held['register'].' '.$held['schema'];
-			$read   = $this->objects->store->readRow(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
-			$stored = $read['row'];
-			if ($stored === null) {
-				$report['missing'][] = self::missingObject(label: $type.' '.$name, error: $read['error']);
-				continue;
-			}
-
-			if (isset($report['types'][$type]) === true) {
-				$report['types'][$type]['arrived']++;
-			}
-
-			foreach ($this->objects->proof->lostPaths(declared: ($run->written[$name] ?? []), stored: $stored) as $path) {
-				$report['lost'][] = $type.' '.$name.': '.$path;
-			}
-		}
-
-		$report            = $this->provenParts(report: $report, record: $run->record);
+		$report            = $this->provenParts(report: $this->provenObjects(run: $run), record: $run->record);
 		$report['missing'] = array_merge($report['missing'], $this->setup->people->missing(record: $run->record));
 		$report['ok']      = self::nothingWentWrong(report: $report);
 
 		return $report;
 	}//end proven()
+
+	/**
+	 * The report so far with every recorded object read back: missing ones under `missing`, arrivals counted per
+	 * type, and the declared values that were not kept under `lost`.
+	 *
+	 * @param ExampleSetInstallRun $run The install: the report so far, the record as written and what this run sent.
+	 *
+	 * @return array<string, mixed> The report with the objects proven.
+	 */
+	private function provenObjects(ExampleSetInstallRun $run): array {
+		$report = $run->report;
+		foreach (array_keys($run->record['objects']) as $name) {
+			$proof             = $this->provenObject(run: $run, name: (string) $name);
+			$report['missing'] = array_merge($report['missing'], $proof['missing']);
+			$report['lost']    = array_merge($report['lost'], $proof['lost']);
+			if ($proof['arrived'] !== null && isset($report['types'][$proof['arrived']]) === true) {
+				$report['types'][$proof['arrived']]['arrived']++;
+			}
+		}
+
+		return $report;
+	}//end provenObjects()
+
+	/**
+	 * Read one recorded object back.
+	 *
+	 * @param ExampleSetInstallRun $run  The install: the record as written and what this run sent.
+	 * @param string               $name The object's record key (`app/key`).
+	 *
+	 * @return array{missing: array<int, mixed>, lost: array<int, string>, arrived: string|null} What is missing, what
+	 *         was not kept, and the type that arrived (null when the object is missing).
+	 */
+	private function provenObject(ExampleSetInstallRun $run, string $name): array {
+		$held = $run->record['objects'][$name];
+		$type = $held['register'].' '.$held['schema'];
+		$read = $this->kept(record: $run->record, name: $name);
+		if ($read['row'] === null) {
+			return ['missing' => [self::missingObject(label: $type.' '.$name, error: $read['error'])], 'lost' => [], 'arrived' => null];
+		}
+
+		$lost = $this->objects->proof->lostPaths(declared: ($run->written[$name] ?? []), stored: $read['row']);
+
+		return ['missing' => [], 'lost' => array_map(static fn ($path): string => $type.' '.$name.': '.$path, $lost), 'arrived' => $type];
+	}//end provenObject()
 
 	/**
 	 * How a missing object is reported: a read that failed is not "not there", so it names why,
@@ -1802,25 +1872,35 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$fragment = $run->fragment;
 		$refusals = [];
 		foreach (($fragment['userPreferences'] ?? []) as $entry) {
-			$where  = $fragment['file'].': user preference "'.$entry['key'].'"';
-			$filled = $this->filledPreference(entry: $entry, context: $context);
-			$uid    = $filled['uid'];
-			if ($filled['gaps'] !== []) {
-				$refusals[] = $where.': cannot resolve '.implode(', ', array_unique($filled['gaps']));
-				continue;
-			}
-
-			$refusal = $this->setup->userPreferences->refusal(
-				preference: new UserPreferenceKey(entry: ['user' => $uid, 'app' => $fragment['app'], 'key' => $entry['key']]),
-				users: $run->users
-			);
+			$filled  = $this->filledPreference(entry: $entry, context: $context);
+			$refusal = $this->filledPreferenceRefusal(run: $run, filled: ($filled + ['key' => $entry['key']]));
 			if ($refusal !== '') {
-				$refusals[] = $where.': '.$refusal;
+				$refusals[] = $fragment['file'].': user preference "'.$entry['key'].'": '.$refusal;
 			}
 		}
 
 		return $refusals;
 	}//end checkUserPreferences()
+
+	/**
+	 * Why one filled user preference may not be written: a placeholder that did not resolve, or an account or key the
+	 * set may not write.
+	 *
+	 * @param ExampleSetCheckRun   $run    The check: the fragment and the account ids the set creates or adopts.
+	 * @param array<string, mixed> $filled The filled preference: `uid`, `gaps` and the preference `key`.
+	 *
+	 * @return string The refusal, or '' when the preference may be written.
+	 */
+	private function filledPreferenceRefusal(ExampleSetCheckRun $run, array $filled): string {
+		if ($filled['gaps'] !== []) {
+			return 'cannot resolve '.implode(', ', array_unique($filled['gaps']));
+		}
+
+		return $this->setup->userPreferences->refusal(
+			preference: new UserPreferenceKey(entry: ['user' => $filled['uid'], 'app' => $run->fragment['app'], 'key' => $filled['key']]),
+			users: $run->users
+		);
+	}//end filledPreferenceRefusal()
 
 	/**
 	 * A user preference's user, filled in, and the placeholders its user and value leave unresolved.

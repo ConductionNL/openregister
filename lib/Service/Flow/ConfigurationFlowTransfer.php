@@ -37,6 +37,47 @@ use Psr\Log\LoggerInterface;
 class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 	/**
+	 * Importable string fields and their setters; a null value is stored as null.
+	 *
+	 * @var array<string, string>
+	 */
+	private const STRING_FIELDS = [
+		'name' => 'setName',
+		'description' => 'setDescription',
+		'app' => 'setApp',
+		'applicationSlug' => 'setApplicationSlug',
+		'trigger' => 'setTrigger',
+		'triggerRegister' => 'setTriggerRegister',
+		'triggerSchema' => 'setTriggerSchema',
+		'cron' => 'setCron',
+		'executionMode' => 'setExecutionMode',
+		'notes' => 'setNotes',
+		'comment' => 'setComment',
+	];
+
+	/**
+	 * Importable array fields and their setters; a null value is stored as an empty array.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ARRAY_FIELDS = [
+		'nodes' => 'setNodes',
+		'edges' => 'setEdges',
+		'annotations' => 'setAnnotations',
+		'limits' => 'setLimits',
+	];
+
+	/**
+	 * Inheritable settings and their setters; null is stored since it means "inherit the instance default".
+	 *
+	 * @var array<string, string>
+	 */
+	private const INHERITABLE_FIELDS = [
+		'retentionDays' => 'setRetentionDays',
+		'auditEnabled' => 'setAuditEnabled',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowMapperInterface     $flowMapper         Resolves, inserts and updates flows.
@@ -70,27 +111,31 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		foreach ($flowUuids as $flowUuid) {
 			try {
 				$flow = $this->flowMapper->findByUuid($flowUuid);
-				$flowArray = $flow->jsonSerialize();
-				unset(
-					$flowArray['id'],
-					$flowArray['owner'],
-					$flowArray['organisation']
-				);
-
-				$flows[$flow->getUuid()] = $flowArray;
+				$flows[$flow->getUuid()] = $this->exportableFlow(flow: $flow);
 			} catch (Exception $e) {
 				$this->logger->warning(
 					message: '[ExportHandler] Failed to export flow',
-					context: [
-						'flowUuid' => $flowUuid,
-						'error' => $e->getMessage(),
-					]
+					context: ['flowUuid' => $flowUuid, 'error' => $e->getMessage()]
 				);
-			}//end try
-		}//end foreach
+			}
+		}
 
 		return $flows;
 	}//end exportFlows()
+
+	/**
+	 * A flow's serialised form without its instance-specific properties.
+	 *
+	 * @param Flow $flow The flow to export.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function exportableFlow(Flow $flow): array {
+		$flowArray = $flow->jsonSerialize();
+		unset($flowArray['id'], $flowArray['owner'], $flowArray['organisation']);
+
+		return $flowArray;
+	}//end exportableFlow()
 
 	/**
 	 * Import a single flow from configuration data.
@@ -121,20 +166,13 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function importFlow(array $data, ?string $owner = null, ?string $organisation = null, bool $force = false): ?Flow {
-		$uuid = trim((string)($data['uuid'] ?? ''));
-		if ($uuid === '') {
-			$this->logger->warning(
-				message: '[ConfigurationFlowTransfer] Flow has no uuid — skipping',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+		$uuid = $this->importedUuid(data: $data);
+		if ($uuid === null) {
 			return null;
 		}
 
 		$existingFlow = $this->findFlowByUuid(uuid: $uuid);
-		if ($existingFlow !== null
-			&& $force === false
-			&& $this->flowGraphUnchanged(existing: $existingFlow, data: $data) === true
-		) {
+		if ($force === false && $this->flowGraphUnchanged(existing: $existingFlow, data: $data) === true) {
 			return $existingFlow;
 		}
 
@@ -144,6 +182,26 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 
 		return $this->publishImportedFlow(flow: $this->persistFlow(flow: $flow, isNew: ($existingFlow === null)));
 	}//end importFlow()
+
+	/**
+	 * The trimmed uuid of an imported flow, or null (logged) when it has none.
+	 *
+	 * @param array $data The flow data from the JSON config.
+	 *
+	 * @return string|null The uuid, or null to skip the flow.
+	 */
+	private function importedUuid(array $data): ?string {
+		$uuid = trim((string)($data['uuid'] ?? ''));
+		if ($uuid !== '') {
+			return $uuid;
+		}
+
+		$this->logger->warning(
+			message: '[ConfigurationFlowTransfer] Flow has no uuid — skipping',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return null;
+	}//end importedUuid()
 
 	/**
 	 * The flow an import writes fields onto: a fresh one, or the caller's existing one opened for editing.
@@ -222,39 +280,43 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * own `graphSignature()` compares, so "nothing to do" here means the same
 	 * thing it means on the authoring API.
 	 *
-	 * @param Flow $existing The stored flow.
-	 * @param array $data The imported flow data.
+	 * @param Flow|null $existing The stored flow, or null when there is none.
+	 * @param array     $data     The imported flow data.
 	 *
-	 * @return bool True when the graph is unchanged.
+	 * @return bool True when a stored flow exists and its graph is unchanged.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function flowGraphUnchanged(Flow $existing, array $data): bool {
-		$signature = static function (array $nodes, array $edges, array $limits, string $executionMode): string {
-			return (string)json_encode([
-				'nodes' => $nodes,
-				'edges' => $edges,
-				'limits' => $limits,
-				'executionMode' => $executionMode,
-			]);
-		};
+	private function flowGraphUnchanged(?Flow $existing, array $data): bool {
+		if ($existing === null) {
+			return false;
+		}
 
-		$existingSignature = $signature(
-			(array)($existing->getNodes() ?? []),
-			(array)($existing->getEdges() ?? []),
-			(array)($existing->getLimits() ?? []),
-			(string)($existing->getExecutionMode() ?? Flow::MODE_ASYNC)
-		);
+		$existingGraph = [
+			'nodes' => $existing->getNodes(),
+			'edges' => $existing->getEdges(),
+			'limits' => $existing->getLimits(),
+			'executionMode' => $existing->getExecutionMode(),
+		];
 
-		$importedSignature = $signature(
-			(array)($data['nodes'] ?? []),
-			(array)($data['edges'] ?? []),
-			(array)($data['limits'] ?? []),
-			(string)($data['executionMode'] ?? Flow::MODE_ASYNC)
-		);
-
-		return $existingSignature === $importedSignature;
+		return $this->graphSignature(graph: $existingGraph) === $this->graphSignature(graph: $data);
 	}//end flowGraphUnchanged()
+
+	/**
+	 * The comparable signature of a flow graph: nodes, edges, limits and execution mode.
+	 *
+	 * @param array $graph The graph keys; a missing or null key takes its default.
+	 *
+	 * @return string The JSON signature.
+	 */
+	private function graphSignature(array $graph): string {
+		return (string)json_encode([
+			'nodes' => (array)($graph['nodes'] ?? []),
+			'edges' => (array)($graph['edges'] ?? []),
+			'limits' => (array)($graph['limits'] ?? []),
+			'executionMode' => (string)($graph['executionMode'] ?? Flow::MODE_ASYNC),
+		]);
+	}//end graphSignature()
 
 	/**
 	 * Open a draft on a published flow so its definition can be edited.
@@ -282,10 +344,7 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		try {
 			$this->flowVersionService->createDraft(flow: $flow);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[ConfigurationFlowTransfer] Could not open a draft for flow "' . $flow->getUuid() . '": ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warn(message: 'Could not open a draft for flow "' . $flow->getUuid() . '": ' . $e->getMessage());
 		}
 
 		return $flow;
@@ -308,43 +367,12 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function applyImportedFlowFields(Flow $flow, array $data): void {
-		$strings = [
-			'name' => 'setName',
-			'description' => 'setDescription',
-			'app' => 'setApp',
-			'applicationSlug' => 'setApplicationSlug',
-			'trigger' => 'setTrigger',
-			'triggerRegister' => 'setTriggerRegister',
-			'triggerSchema' => 'setTriggerSchema',
-			'cron' => 'setCron',
-			'executionMode' => 'setExecutionMode',
-			'notes' => 'setNotes',
-			'comment' => 'setComment',
-		];
-
-		foreach ($strings as $key => $setter) {
-			if (array_key_exists($key, $data) === true) {
-				$value = $data[$key];
-				if ($value === null) {
-					$flow->$setter(null);
-					continue;
-				}
-
-				$flow->$setter((string)$value);
-			}
+		foreach (array_intersect_key(self::STRING_FIELDS, $data) as $key => $setter) {
+			$flow->$setter($this->nullableString(value: $data[$key]));
 		}
 
-		$arrays = [
-			'nodes' => 'setNodes',
-			'edges' => 'setEdges',
-			'annotations' => 'setAnnotations',
-			'limits' => 'setLimits',
-		];
-
-		foreach ($arrays as $key => $setter) {
-			if (array_key_exists($key, $data) === true) {
-				$flow->$setter((array)($data[$key] ?? []));
-			}
+		foreach (array_intersect_key(self::ARRAY_FIELDS, $data) as $key => $setter) {
+			$flow->$setter((array)($data[$key] ?? []));
 		}
 
 		if (array_key_exists('enabled', $data) === true) {
@@ -354,25 +382,45 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		// Mirrors FlowService::applyInheritableSettings(): null is stored, not
 		// skipped, since it means "inherit the instance default" rather than
 		// "field absent".
-		$inheritable = [
-			'retentionDays' => ['setRetentionDays', static fn ($value) => max(1, (int)$value)],
-			'auditEnabled' => ['setAuditEnabled', static fn ($value) => (bool)$value],
-		];
-
-		foreach ($inheritable as $key => [$setter, $cast]) {
-			if (array_key_exists($key, $data) === false) {
-				continue;
-			}
-
-			$value = $data[$key];
-			if ($value === null) {
-				$flow->$setter(null);
-				continue;
-			}
-
-			$flow->$setter($cast($value));
+		foreach (array_intersect_key(self::INHERITABLE_FIELDS, $data) as $key => $setter) {
+			$flow->$setter($this->inheritableValue(key: $key, value: $data[$key]));
 		}
 	}//end applyImportedFlowFields()
+
+	/**
+	 * A raw string field as a string, keeping null.
+	 *
+	 * @param mixed $value The imported value.
+	 *
+	 * @return string|null The value cast to string, or null.
+	 */
+	private function nullableString(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end nullableString()
+
+	/**
+	 * An inheritable setting cast for its setter, keeping null: retention is at least one day.
+	 *
+	 * @param string $key   The setting key (see INHERITABLE_FIELDS).
+	 * @param mixed  $value The imported value.
+	 *
+	 * @return int|bool|null The cast value, or null to inherit the instance default.
+	 */
+	private function inheritableValue(string $key, mixed $value): int|bool|null {
+		if ($value === null) {
+			return null;
+		}
+
+		if ($key === 'retentionDays') {
+			return max(1, (int)$value);
+		}
+
+		return (bool)$value;
+	}//end inheritableValue()
 
 	/**
 	 * Publish an imported flow's draft head through the validated publish path.
@@ -395,17 +443,41 @@ class ConfigurationFlowTransfer implements ConfigurationFlowTransferInterface {
 		try {
 			$this->flowVersionService->publish(flow: $flow);
 		} catch (FlowLifecycleRefused $e) {
-			$this->logger->warning(
-				message: '[ConfigurationFlowTransfer] Imported flow "' . $flow->getUuid() . '" stays a draft; publish refused: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'reason' => $e->getReason()]
-			);
+			$this->warnPublishRefused(flow: $flow, refusal: $e);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[ConfigurationFlowTransfer] Publishing imported flow "' . $flow->getUuid() . '" failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->warn(message: 'Publishing imported flow "' . $flow->getUuid() . '" failed: ' . $e->getMessage());
 		}
 
 		return $flow;
 	}//end publishImportedFlow()
+
+	/**
+	 * Log that the publish guard refused an imported flow, which stays a draft.
+	 *
+	 * @param Flow                 $flow    The imported flow.
+	 * @param FlowLifecycleRefused $refusal The guard's refusal.
+	 *
+	 * @return void
+	 */
+	private function warnPublishRefused(Flow $flow, FlowLifecycleRefused $refusal): void {
+		$this->warn(
+			message: 'Imported flow "' . $flow->getUuid() . '" stays a draft; publish refused: ' . $refusal->getMessage(),
+			context: ['reason' => $refusal->getReason()]
+		);
+	}//end warnPublishRefused()
+
+	/**
+	 * Log a warning under this class's prefix.
+	 *
+	 * @param string               $message The message, without prefix.
+	 * @param array<string, mixed> $context Extra log context.
+	 *
+	 * @return void
+	 */
+	private function warn(string $message, array $context = []): void {
+		$this->logger->warning(
+			message: '[ConfigurationFlowTransfer] ' . $message,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
+		);
+	}//end warn()
 }//end class
