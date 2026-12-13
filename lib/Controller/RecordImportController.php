@@ -28,23 +28,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Controller\Support\RecordImportTargets;
+use OCA\OpenRegister\Controller\Support\RecordImportControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping;
-use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
-use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
-use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest;
-use OCA\OpenRegister\Service\Import\RecordImport\RecordImportService;
 use OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Administrator-only: there is no `#[NoAdminRequired]` on any action.
@@ -62,28 +56,16 @@ class RecordImportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                  $appName     The app id.
-	 * @param IRequest                $request     The request.
-	 * @param RecordImportTargets     $targets     Finds the target register and schema.
-	 * @param RecordFileReader        $reader      Reads the file's columns.
-	 * @param ColumnMapper            $mapper      Proposes and confirms the column mapping.
-	 * @param RecordImportService     $importer    Writes the rows.
-	 * @param FailedRowExport         $failures    Exports the failed rows.
-	 * @param ImportProgress          $progress    Where a running import reports the rows it has read.
-	 * @param IUserSession            $userSession The signed-in administrator, who owns the progress entry.
+	 * @param string                         $appName  The app id.
+	 * @param IRequest                       $request  The request.
+	 * @param RecordImportControllerServices $services The target lookup, reading, outcome and session services.
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly RecordImportTargets $targets,
-		private readonly RecordFileReader $reader,
-		private readonly ColumnMapper $mapper,
-		private readonly RecordImportService $importer,
-		private readonly FailedRowExport $failures,
-		private readonly ImportProgress $progress,
-		private readonly IUserSession $userSession,
+		private readonly RecordImportControllerServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -122,9 +104,9 @@ class RecordImportController extends Controller {
 	 * @return array<string, mixed> Format, columns, properties, mapped and unmatched.
 	 */
 	private function proposal(array $target, array $file): array {
-		$columns    = $this->reader->columns(path: $file['path'], format: $file['format']);
+		$columns    = $this->services->reading->reader->columns(path: $file['path'], format: $file['format']);
 		$properties = self::propertyNames(schema: $target['schema']);
-		$proposal   = $this->mapper->propose(columns: $columns, properties: $properties);
+		$proposal   = $this->services->reading->mapper->propose(columns: $columns, properties: $properties);
 
 		return [
 			'format'     => $file['format'],
@@ -196,12 +178,12 @@ class RecordImportController extends Controller {
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function progress(string $token): JSONResponse {
-		$key = $this->progress->key(userId: $this->userId(), token: $token);
+		$key = $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
 		if ($key === null) {
 			return self::error(message: 'The progress token must be 8 to 64 letters, digits, dashes or underscores.', status: Http::STATUS_BAD_REQUEST);
 		}
 
-		$progress = $this->progress->read(key: $key);
+		$progress = $this->services->outcome->progress->read(key: $key);
 		if ($progress === null) {
 			return self::error(message: 'No progress has been reported for this token.', status: Http::STATUS_NOT_FOUND);
 		}
@@ -309,9 +291,9 @@ class RecordImportController extends Controller {
 	 * @return ConfirmedMapping|JSONResponse The confirmed mapping, or the error.
 	 */
 	private function confirmedMapping(array $input): ConfirmedMapping|JSONResponse {
-		$columns = $this->reader->columns(path: $input['file']['path'], format: $input['file']['format']);
+		$columns = $this->services->reading->reader->columns(path: $input['file']['path'], format: $input['file']['format']);
 		try {
-			return $this->mapper->confirm(
+			return $this->services->reading->mapper->confirm(
 				columns: $columns,
 				properties: self::propertyNames(schema: $input['target']['schema']),
 				decisions: $input['decisions'],
@@ -346,7 +328,7 @@ class RecordImportController extends Controller {
 	 */
 	private function withFailedRows(array $result, array $file): array {
 		if ($result['failedCount'] > 0) {
-			$export = $this->failures->export(path: $file['path'], format: $file['format'], failures: $result['failures']);
+			$export = $this->services->outcome->failures->export(path: $file['path'], format: $file['format'], failures: $result['failures']);
 			$result['failedRows'] = $export['csv'];
 			$result['failedRowsUnplaced'] = $export['unplaced'];
 		}
@@ -366,10 +348,10 @@ class RecordImportController extends Controller {
 	 */
 	private function report(RecordImportRequest $request, bool $dryRun): array {
 		if ($dryRun === true) {
-			return $this->importer->dryRun(request: $request);
+			return $this->services->outcome->importer->dryRun(request: $request);
 		}
 
-		return $this->importer->import(request: $request);
+		return $this->services->outcome->importer->import(request: $request);
 	}//end report()
 
 	/**
@@ -383,8 +365,8 @@ class RecordImportController extends Controller {
 	private function target(string $register, string $schema): array|JSONResponse {
 		try {
 			return [
-				'register' => $this->targets->registers->find(id: $register),
-				'schema'   => $this->targets->schemas->find(id: $schema),
+				'register' => $this->services->targets->registers->find(id: $register),
+				'schema'   => $this->services->targets->schemas->find(id: $schema),
 			];
 		} catch (DoesNotExistException $missing) {
 			unset($missing);
@@ -404,7 +386,7 @@ class RecordImportController extends Controller {
 		}
 
 		try {
-			$format = $this->reader->formatOf(fileName: (string)($file['name'] ?? ''));
+			$format = $this->services->reading->reader->formatOf(fileName: (string)($file['name'] ?? ''));
 		} catch (InvalidArgumentException $notARecordFile) {
 			return self::error(message: $notARecordFile->getMessage(), status: Http::STATUS_BAD_REQUEST);
 		}
@@ -489,7 +471,7 @@ class RecordImportController extends Controller {
 			return null;
 		}
 
-		return $this->progress->key(userId: $this->userId(), token: $token);
+		return $this->services->outcome->progress->key(userId: $this->userId(), token: $token);
 	}//end progressKey()
 
 	/**
@@ -498,7 +480,7 @@ class RecordImportController extends Controller {
 	 * @return string
 	 */
 	private function userId(): string {
-		return (string)$this->userSession->getUser()?->getUID();
+		return (string)$this->services->userSession->getUser()?->getUID();
 	}//end userId()
 
 	/**

@@ -64,6 +64,7 @@ use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
@@ -217,13 +218,13 @@ final class FilesRegistrar
                 userSession: $container->get('OCP\IUserSession'),
                 userManager: $container->get('OCP\IUserManager')
             ),
-            visibility: $container->get(ObjectTimelineInterface::class),
             versions: $container->get(NoteVersionService::class),
-            // No lock: NoteService builds its lock rules from the comments
-            // manager and accounts above (openregister#5146).
-            events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-            closures: $container->get(EntryClosureCheckInterface::class),
-            audience: $container->get(AudienceGroupCheckInterface::class)
+            timeline: new NoteTimeline(
+                visibility: $container->get(ObjectTimelineInterface::class),
+                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+                closures: $container->get(EntryClosureCheckInterface::class),
+                audience: $container->get(AudienceGroupCheckInterface::class)
+            )
         );
     }//end buildNoteService()
 }//end class

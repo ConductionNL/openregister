@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
