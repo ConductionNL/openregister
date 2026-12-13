@@ -56,6 +56,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
  * @uses   \OCA\OpenRegister\Support\QueryLimit
  * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
