@@ -1,1 +1,1 @@
-2026-12-13T21:04:00Z cc-3 planninq#1610 (6 kanban due-date) + #1611 (my-work empty), merge refused (protected ref), queued MERGE PLEASE. Finding: fresh non-admin /projects shows 'Could not load projects'; dashboard empty text differs from spec
+2026-12-13T23:23:45Z cb-6 branch cov-pw-planninq/new-user-empty-states: 1 scenario (my-work nothing-assigned), mutation-checked. Other 3 empty-state scenarios blocked in sandbox (sqlite lacks JSON_CONTAINS: non-admin project reads 500), need MariaDB/PG stack; no PR opened
