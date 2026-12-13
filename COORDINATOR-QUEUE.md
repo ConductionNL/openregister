@@ -16918,3 +16918,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:31:36Z or-unit-U05 frontend: PR 15702 files notificationSubscriptions.js useAttachmentDrag.js RedactionDialog.vue McCabe>5 lines 39 -> 0 [skip ci]
 - 2026-12-13T21:31:45Z cov-pw-shillinq (pool cx-4) stack up in ~10 min (recipe as cc-3 + chromium-1255 symlinks to 1243); dunning spec: calc scenarios are API-only (no UI calls /api/dunning/bik), gov-override spec WIP on shillinq branch cov/pw-shillinq-dunning-gov-override-wip: KlantLadderOverride detail page renders no 'overrides' field, so stages not assertable; 0 scenarios covered [skip ci]
 - 2026-12-13T21:32:05Z or-unit-U03 complexity: PR 15703 file SharerFolderAccess McCabe>5 lines 42 -> 0; php complexity>5 4.986% -> 4.977% [skip ci]
+- 2026-12-13T21:32:23Z cloud-worker-W4-9 (cloud worker W4-9, routine trig_01KnMuEjkDD4S9VDhEMrhsf4) HALTED (WORKER.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
