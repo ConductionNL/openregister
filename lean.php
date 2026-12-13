@@ -93,6 +93,8 @@ if ($openRegisterLeanQuery !== '') {
 }
 
 $openRegisterLeanRoute = (new LeanRouter())->match(method: $openRegisterLeanMethod, requestUri: $openRegisterLeanUri);
+// A read on the normal v1 path (a web-server rule routes it here) is served lean only while lean_api_default is on.
+$openRegisterLeanDefaultPath = LeanRouter::isDefaultPath(requestUri: $openRegisterLeanUri);
 $openRegisterLeanHeaders = [];
 if (function_exists('apache_request_headers') === true && is_array(apache_request_headers()) === true) {
 	$openRegisterLeanHeaders = apache_request_headers();
@@ -169,6 +171,8 @@ if ($openRegisterLeanPreflight === null) {
 				'upgrade pending'            => \OCP\Util::needUpgrade() === false,
 				'app disabled'               => $openRegisterLeanAppMgr->isEnabledForAnyone('openregister') === true,
 				'lean_api_enabled off'       => $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_ENABLED, '0') === '1',
+				'lean_api_default off'       => $openRegisterLeanDefaultPath === false
+					|| $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_DEFAULT, '0') === '1',
 				'lean_api_create off'        => $openRegisterLeanWrites === false
 					|| $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_CREATE, '0') === '1',
 			]
@@ -254,6 +258,8 @@ $openRegisterLeanGateReason = (new LeanGate())->reason(
 		'createEnabled'     => $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_CREATE, '0') === '1',
 		'instanceAvailable' => $openRegisterLeanAvailable,
 		'listenersMatch'    => $openRegisterLeanListenersMatch,
+		'defaultPath'       => $openRegisterLeanDefaultPath,
+		'defaultEnabled'    => $openRegisterLeanAppConfig->getValueString('openregister', LeanGate::FLAG_DEFAULT, '0') === '1',
 	],
 );
 if ($openRegisterLeanGateReason !== null) {
