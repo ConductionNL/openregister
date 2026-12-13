@@ -16542,3 +16542,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:35:45Z b-opencatalogi HALTED (routine trig_01HeULTmPVNeDqg1M4dBAE2A, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:36:07Z ovf-d1 HALTED (routine trig_01ShA4SABzNU8Hsz1BXG3tVQ, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T19:36Z or-mod-lander HALTED (LANDER.md halt; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-13T19:36Z or-mod-builder B3 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
