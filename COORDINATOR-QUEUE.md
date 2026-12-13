@@ -15713,3 +15713,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T14:46:13Z live-dossiq-1 HALTED [skip ci] (routine trig_01LpwvtJpnYk1S1fPAiC4CZr, no WORKER=; no leases or unpushed work held)
 - 2026-12-13T14:43:43Z live-thematiq-1 (acct5, trig_018jq7Lc8MzqU9NQ2RY4XXyN) HALTED: no WORKER= in routine prompt; nothing unpushed, no lease held; own routine paused (enabled:false) per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-13T14:46:41Z widget-kit-7 HALTED [skip ci] (routine trig_01EUPWMvusJmeHNrXQSXc8Lk, no WORKER=; no leases or unpushed work held; lane already closed by cx-6 14:25Z)
+- 2026-12-13T14:46Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt, no WORKER=, no leases held, no unpushed work [skip ci]
