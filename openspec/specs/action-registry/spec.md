@@ -236,7 +236,7 @@ Actions with a `schedule` field (cron expression) MUST be executable on a time-b
 - **AND** `last_executed_at` MUST be updated on the action entity
 
 #### Scenario: Scheduled action respects enabled/active status
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude the ActionScheduleJob background job skips a disabled action; no page triggers or shows that decision
 - **GIVEN** action `daily-report` with `schedule: '0 8 * * *'` but `enabled: false`
 - **WHEN** the `ActionScheduleJob` evaluates the action
 - **THEN** the action MUST be skipped
@@ -308,7 +308,7 @@ A test endpoint MUST allow administrators to simulate action execution against a
 - **AND** NO actual object mutations, event dispatches, or audit trail entries MUST occur
 
 #### Scenario: Dry-run reports filter mismatch
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude OpenRegister has no actions page; the dry-run is an API endpoint (POST /api/actions/{id}/test) with no screen in this app
 - **GIVEN** action `validate-bsn` with `filter_condition: { "data.object.type": "person" }`
 - **WHEN** a test payload with `data.object.type: 'organization'` is submitted
 - **THEN** the response MUST indicate `matched: false`
@@ -342,7 +342,7 @@ Every action execution MUST be logged in the `oc_openregister_action_logs` table
 - **AND** `last_executed_at` MUST be updated
 
 #### Scenario: Failed action execution logs the error
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a failing background execution writing an ActionLog row and a counter; OpenRegister has no actions page that shows either
 - **GIVEN** action `validate-bsn` execution fails with a timeout after 30s
 - **WHEN** the failure is processed
 - **THEN** an `ActionLog` entry MUST be created with `status: 'failure'` and `error_message` containing the timeout details
