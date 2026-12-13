@@ -66,19 +66,45 @@ final class ImageUrlValue {
 	 */
 	public function validate(mixed $value, string $propertyName): ?string {
 		$image = self::normalised(value: $value);
-		if (is_array($image) === false || ($image !== [] && array_is_list($image) === true)) {
+		if (self::isImageShape(image: $image) === false) {
 			return "Property '{$propertyName}': image-url must be a URL or an object with a 'url'";
 		}
 
-		$problem = $this->urlProblem(url: ($image['url'] ?? null));
-		$problem ??= $this->sizeProblem(image: $image);
-		$problem ??= $this->formatProblem(image: $image);
+		$problem = $this->firstProblem(image: $image);
 		if ($problem === null) {
 			return null;
 		}
 
 		return "Property '{$propertyName}': {$problem}";
 	}//end validate()
+
+	/**
+	 * Whether a normalised value has the object form: a map, or empty.
+	 *
+	 * @param mixed $image The normalised value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $image
+	 */
+	private static function isImageShape(mixed $image): bool {
+		return is_array($image) === true && ($image === [] || array_is_list($image) === false);
+	}//end isImageShape()
+
+	/**
+	 * The first problem with the object form: its address, then its size, then its alt text and format.
+	 *
+	 * @param array $image The object form.
+	 *
+	 * @return string|null Null when there is none.
+	 */
+	private function firstProblem(array $image): ?string {
+		$problem = $this->urlProblem(url: ($image['url'] ?? null));
+		$problem ??= $this->sizeProblem(image: $image);
+		$problem ??= $this->formatProblem(image: $image);
+
+		return $problem;
+	}//end firstProblem()
 
 	/**
 	 * What is wrong with the image address.
@@ -112,14 +138,24 @@ final class ImageUrlValue {
 	 */
 	private function sizeProblem(array $image): ?string {
 		foreach (['width', 'height'] as $member) {
-			$size = ($image[$member] ?? null);
-			if ($size !== null && (is_int($size) === false || $size <= 0)) {
+			if (self::isPositiveIntOrAbsent(size: ($image[$member] ?? null)) === false) {
 				return "'{$member}' must be a positive integer";
 			}
 		}
 
 		return null;
 	}//end sizeProblem()
+
+	/**
+	 * Whether a size member is absent or a positive integer.
+	 *
+	 * @param mixed $size The member.
+	 *
+	 * @return bool
+	 */
+	private static function isPositiveIntOrAbsent(mixed $size): bool {
+		return $size === null || (is_int($size) === true && $size > 0);
+	}//end isPositiveIntOrAbsent()
 
 	/**
 	 * What is wrong with the optional alt text and image format.
@@ -129,13 +165,33 @@ final class ImageUrlValue {
 	 * @return string|null Null when the alt text is a string and the format a known one.
 	 */
 	private function formatProblem(array $image): ?string {
-		$altText = ($image['altText'] ?? null);
+		return (self::altTextProblem(altText: ($image['altText'] ?? null)) ?? self::formatValueProblem(format: ($image['format'] ?? null)));
+	}//end formatProblem()
+
+	/**
+	 * What is wrong with the optional alt text.
+	 *
+	 * @param mixed $altText The `altText` member.
+	 *
+	 * @return string|null Null when it is absent or a string.
+	 */
+	private static function altTextProblem(mixed $altText): ?string {
 		if ($altText !== null && is_string($altText) === false) {
 			return "'altText' must be a string";
 		}
 
-		$format = ($image['format'] ?? null);
-		if ($format === null || (is_string($format) === true && in_array($format, self::FORMATS, true) === true)) {
+		return null;
+	}//end altTextProblem()
+
+	/**
+	 * What is wrong with the optional image format.
+	 *
+	 * @param mixed $format The `format` member.
+	 *
+	 * @return string|null Null when it is absent or a known one.
+	 */
+	private static function formatValueProblem(mixed $format): ?string {
+		if (self::isKnownFormat(format: $format) === true) {
 			return null;
 		}
 
@@ -145,5 +201,16 @@ final class ImageUrlValue {
 		}
 
 		return "format '{$label}' is not one of " . implode('|', self::FORMATS);
-	}//end formatProblem()
+	}//end formatValueProblem()
+
+	/**
+	 * Whether a format member is absent or one of the known formats.
+	 *
+	 * @param mixed $format The `format` member.
+	 *
+	 * @return bool
+	 */
+	private static function isKnownFormat(mixed $format): bool {
+		return $format === null || (is_string($format) === true && in_array($format, self::FORMATS, true) === true);
+	}//end isKnownFormat()
 }//end class
