@@ -5882,3 +5882,6 @@ Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
 Service/Deferral/DeferralOptions.php,,Service,,,,,Kernel
+Search/ObjectsProviderArms.php,,Search,,,,,Search
+Service/Config/FederatedConfigRuntime.php,,Service,,,,,Configuration
+Service/Config/FederatedConfigRepoTools.php,,Service,,,,,Configuration
