@@ -56,6 +56,7 @@
 2026-12-13T21:22:34Z cb-4 end cov-pw-pipelinq-3 pipelinq#5194 4 entity-notes scenarios, merge denied (queued); also build-learniq lease lost to cx-6
 2026-12-13T20:59:44Z cb-5 start
 2026-12-13T21:06:49Z cb-6 start
+2026-12-13T21:23:44Z cb-6 end cov-pw-shillinq-3 2 scenarios, PR shillinq#3879 awaiting merge
 2026-12-13T21:13:07Z cb-5 end cov-pw-dossiq stack up, 0 tests added (3 case-management scenarios not matching build)
 2026-12-13T21:13:50Z cb-7 start
 2026-12-13T21:15:14Z cb-2 end cov-pw-openregister PR 15684 opened (3 scenarios)
