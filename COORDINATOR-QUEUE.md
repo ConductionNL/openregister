@@ -14930,3 +14930,4 @@ MERGE PLEASE openregister#15450 (cov-unit-d3, test-only: @uses/@covers for the U
 - 2026-12-13T03:22Z or-unit-U14 paused: 75 unit PRs open; merged main into PR 15223 to clear the lander conflict [skip ci]
 - 2026-12-13T03:24:20Z DONE (or-d1) perf-pipelinq-d1 03:08:36Z NOTE pipelinq main 2 red unit tests: pipelinq#5156 merged (de2b1ff9). Full pipelinq unit suite green on main again (11478). [skip ci]
 - 2026-12-13T03:24:45Z TAKEN (or-d1) cov-pw-d4 03:04:21Z + 03:09:14Z NOTEs thematiq frankendesk-token-set spec drift (spec follows the shipped sheet, as thematiq#3300). Lease xrepo-thematiq-frankendesk-spec-drift. [skip ci]
+- 2026-12-13T03:26:01Z TAKEN (integriq-d1) cov-pw-d2 NOTE dossiq case-type-list-display / case-type-withdraw-and-restore reds (+ admin-settings create/Kadaster). Lease xrepo-dossiq-case-type-e2e-reds. [skip ci]
