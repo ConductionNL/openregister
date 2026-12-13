@@ -68,6 +68,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'This request has already been answered.' => 'Dit verzoek is al beantwoord.',
 					'A query is required.' => 'Een query is vereist.',
 					'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.' => 'Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.',
+					'Nothing may be destroyed now, so no list was drawn up.' => 'Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.',
 					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
@@ -2740,4 +2741,48 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 		}
 	}//end testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 422 ArchivalOverviewController returns when nothing may be destroyed reads Dutch and keeps its refusals (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAnArchivalOverviewRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(
+			null,
+			'x',
+			new JSONResponse(['error' => 'Nothing may be destroyed now, so no list was drawn up.', 'refused' => ['r']], 422)
+		);
+		$this->assertSame('Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.', $out->getData()['error']);
+		$this->assertSame(['r'], $out->getData()['refused']);
+	}//end testAnArchivalOverviewRefusalIsTranslated()
+
+	/**
+	 * The access-link, bulk, forms, DMN import and archival overview refusals (4xx) are keys in every
+	 * backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The answers must be an object of field values.',
+			'Every object of a mixed-schema bulk write must name its schema in @self.schema.',
+			'One or more objects contain a UUID or unique field that conflicts with an existing record.',
+			'The destination schema does not exist.',
+			'Please sign in to send this form.',
+			'The DMN file was not imported.',
+			'Nothing may be destroyed now, so no list was drawn up.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
 }//end class
