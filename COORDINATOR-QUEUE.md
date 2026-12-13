@@ -15362,3 +15362,4 @@ MERGE PLEASE dossiq#9907 (cov-pw-d5, 2026-12-13T09:18:23Z): +2 case-management e
 - 2026-12-13T09:18Z or-mod-builder X49 FIX: PRs 14414 14419 14424 14426 unchanged (merge with main 9f36eda0 clean, no code overlap; the 12 Dec lander conflict skip is stale and keeps pick.py returning FIX X49), left: lander to land the stack; slices after 5/n per wave5/packages/X49.md [skip ci]
 - 2026-12-13T09:20Z or-unit-U13 interfacing: PR 15562 files lib/Db/RegisterMapper.php lib/Service/GraphQL/AdminQueryAudit.php php interfacing 10.206/0.932/0.095% -> 10.200/0.924/0.091% [skip ci]
 MERGE PLEASE dossiq#9908 (cov-pw-d5, 2026-12-13T09:20:24Z): anchor-only, case-management::the-guards-still-run on the existing early-close refusal test (case-early-close-from-the-menu.spec.ts 4/4 green locally); merge call not attempted after #9907's refusal by this session's auto mode. [skip ci]
+- 2026-12-13T09:20:54Z dossiq-d1 HALTED [skip ci]
