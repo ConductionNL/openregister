@@ -15434,3 +15434,4 @@ MERGE PLEASE decidiq#3005 (cov-newman-d1, 2026-12-13T09:27:48Z) FIX: a signed-in
 - 2026-12-13T11:25:41Z integriq-d1 HALTED (no WORKER=; no lease held, no unpushed work) [skip ci]
 - 2026-12-13T11:25Z or-mod-builder B2 HALTED: per wave5/BUILDER.md halt (no WORKER=), no leases held, no unpushed work [skip ci]
 - 2026-12-13T11:26:35Z bench RUNNER PROBLEM no push access to rubenvdlinde/CommonGroundChecker (pool cx-1: add_repo attached the fork read-only, the Claude GitHub App is not installed on it for this account). Nothing lost this pass: no MEASURE REQUEST / MEASURE PLEASE main dated 13 Dec or later, BENCH-LOG has no DISPATCHED lines. [skip ci]
+- 2026-12-13T11:28Z or-mod-lander HALTED (per LANDER.md halt; no WORKER=, no leases held, nothing unpushed) [skip ci]
