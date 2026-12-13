@@ -578,3 +578,5 @@
 2026-12-13T21:14:22Z cx-7 end coordinator 3 DECIDED, health unchanged
 2026-12-13T21:14:48Z cx-8 start
 2026-12-13T21:15:47Z cx-7 end bench idle (no requests)
+2026-12-13T21:17:29Z cx-3 end unit-lane-u03-complexity PR openregister#15695 complexity>5 lines 43 -> 0
+2026-12-13T21:17:29Z cx-3 run end: 6 PRs (openregister#15683 #15685 #15688 #15693 #15695 unit lanes), WSP3 DONE, waiting renewed for signin-theme/lander/ovf-d1/perf lanes
