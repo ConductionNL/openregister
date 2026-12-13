@@ -79,6 +79,9 @@ class OperationsQueryController extends Controller {
 	 * @return JSONResponse The GraphQL result, or 400 `READ_ONLY` when the query writes.
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function run(): JSONResponse {
 		$request = $this->queryRequest();
@@ -105,6 +108,9 @@ class OperationsQueryController extends Controller {
 	 * @return JSONResponse|DataDownloadResponse The file, 400 `READ_ONLY` when the query writes, or 422 when there is nothing to download.
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
 		$request = $this->queryRequest();

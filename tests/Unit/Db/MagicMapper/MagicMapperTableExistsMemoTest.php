@@ -34,7 +34,9 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCP\IAppConfig;
+use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -66,6 +68,16 @@ class MagicMapperTableExistsMemoTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $executed = [];
+
+	/**
+	 * The cache factory the container hands out, null for none.
+	 */
+	private ?ICacheFactory $cacheFactory = null;
+
+	protected function tearDown(): void {
+		MagicCatalogueCache::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * A MagicMapper over a connection that answers the probe as $this->exists says.
@@ -141,6 +153,7 @@ class MagicMapperTableExistsMemoTest extends TestCase {
 			DateTimeNormalizerInterface::class => $this->createMock(DateTimeNormalizer::class),
 			ConditionMatcher::class => $this->createMock(ConditionMatcher::class),
 			SchemaTypeConverterInterface::class => $this->createMock(SchemaTypeConverter::class),
+			ICacheFactory::class => $this->cacheFactory,
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): ?object => ($services[$id] ?? null));
@@ -199,4 +212,53 @@ class MagicMapperTableExistsMemoTest extends TestCase {
 		$this->assertCount(1, $this->executed);
 		$this->assertStringStartsWith('DROP TABLE IF EXISTS', $this->executed[0]);
 	}//end testADroppedTableIsAskedAgain()
+
+	/**
+	 * Give the mappers of this test a local and a distributed cache that outlive a request.
+	 *
+	 * @return void
+	 */
+	private function withSharedCaches(): void {
+		$local = MagicCatalogueCacheTest::memoryCache();
+		$shared = MagicCatalogueCacheTest::memoryCache();
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($local);
+		$factory->method('createDistributed')->willReturn($shared);
+		$this->cacheFactory = $factory;
+	}//end withSharedCaches()
+
+	/**
+	 * A later request answers "exists" from the shared cache, without a catalogue query.
+	 *
+	 * @return void
+	 */
+	public function testALaterRequestDoesNotProbeAnExistingTableAgain(): void {
+		$this->withSharedCaches();
+		$this->assertTrue($this->mapper()->checkTableExistsInDatabase(tableName: 'openregister_table_7_8'));
+
+		MagicCatalogueCache::reset();
+		$this->assertTrue($this->mapper()->checkTableExistsInDatabase(tableName: 'openregister_table_7_8'));
+
+		$this->assertSame(1, $this->probes);
+	}//end testALaterRequestDoesNotProbeAnExistingTableAgain()
+
+	/**
+	 * A drop takes the shared "exists" away from later requests too.
+	 *
+	 * @return void
+	 */
+	public function testALaterRequestProbesADroppedTableAgain(): void {
+		$this->withSharedCaches();
+		$mapper = $this->mapper();
+		$mapper->checkTableExistsInDatabase(tableName: 'openregister_table_7_8');
+		$mapper->dropTable(tableName: 'openregister_table_7_8');
+		$this->exists = false;
+
+		MagicCatalogueCache::reset();
+		$this->assertFalse($this->mapper()->checkTableExistsInDatabase(tableName: 'openregister_table_7_8'));
+
+		$this->assertSame(2, $this->probes);
+	}//end testALaterRequestProbesADroppedTableAgain()
 }//end class
