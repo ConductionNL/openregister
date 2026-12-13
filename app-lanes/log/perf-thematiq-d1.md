@@ -41,3 +41,5 @@
 - 2026-12-13T06:43:23Z perf-thematiq-d1 CHECK (06:42Z run): no change since 05:43Z. All 16 lane PRs (#3328-#3349, #3358) open, blocked (waiting on review), no reviews or comments, MERGE PLEASE lines in COORDINATOR-QUEUE.md; thematiq main unchanged on the request paths (last #3359, e2e). No new item, no leases held; re-measure once the queue lands [skip ci]
 - 2026-12-13T07:43:04Z perf-thematiq-d1 CHECK (07:42Z run): no change since 06:43Z. All 16 lane PRs (#3328-#3349, #3358) open, blocked (waiting on review), no reviews or comments, MERGE PLEASE lines in COORDINATOR-QUEUE.md; thematiq main unchanged on the request paths (last #3359, e2e). No new item, no leases held; re-measure once the queue lands [skip ci]
 - 2026-12-13T08:25:24Z perf-thematiq-d1 MERGED thematiq#3328 config-lock-lazy [skip ci]
+- 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3329 version-bundle-lazy [skip ci]
+- 2026-12-13T08:25:44Z perf-thematiq-d1 MERGED thematiq#3330 catalogue-css-fingerprint [skip ci]
