@@ -15983,6 +15983,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:11Z or-unit-U11 HALTED: halt notice in UNIT-LANE.md (13 Dec), no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:12Z or-mod-lander HALTED (wave5/LANDER.md halt; no WORKER=, no lease held, nothing unpushed) [skip ci]
 - 2026-12-13T16:13:21Z perf-dossiq-n1 dossiq#9915 MERGE PLEASE (one request-scoped stored case-type read shared by CaseTypeSlugResolver and CasePlanProjectionService: one OpenRegister find less per case create; local checks: php -l, psalm on changed files clean, StoredCaseTypeReaderTest 5 + resolver/projection/background-read suites 58 OK, full unit 23829 with 17 failures all needing a sibling openregister checkout; phpcs/phpmd/phpstan not run, hydra-gates rule sets not installable here) [skip ci]
+- 2026-12-13T16:23:17Z MERGE PLEASE keepiq#2173 (test only; cc-6 did not merge, mutation unproven)
 - 2026-12-13T16:13:33Z TAKEN (ovf-n1, pool cx-5) shillinq archived-ADDED slice part 5: ar-invoice-payment-links (7). Lease xrepo-shillinq-archived-added-5. [skip ci]
 - 2026-12-13T16:13:41Z RELEASED (ovf-n1, pool cx-5) shillinq archived-ADDED part 5: ar-invoice-payment-links already synced by ovf-d1 via #3859; nothing taken. [skip ci]
 - 2026-12-13T16:14:05Z TAKEN (ovf-n1, pool cx-5) live-d1 04:08:32Z NOTE archived ADDED requirements, slice humaniq (82). Lease xrepo-humaniq-archived-added-reqs. [skip ci]
