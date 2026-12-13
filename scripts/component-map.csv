@@ -4867,6 +4867,9 @@ Migration/Version1Date20261114100018.php,88,Migration,,,,,Platform
 Service/File/DocumentStoreMoveGuard.php,132,Service,Service,Service/File/DocumentStoreMoveGuard.php,0,,Kernel
 Service/File/DocumentStoreMoving.php,54,Service,Service,Service/File/DocumentStoreMoving.php,0,,Kernel
 Service/File/DocumentStoreMove.php,1005,Service,Service,Service/File/DocumentStoreMove.php,0,,Core
+Service/File/DocumentShareCarrier.php,283,Service,Service,Service/File/DocumentShareCarrier.php,0,,Core
+Service/File/DocumentMoveLedger.php,192,Service,Service,Service/File/DocumentMoveLedger.php,0,,Core
+Service/File/DocumentColumnRewriter.php,107,Service,Service,Service/File/DocumentColumnRewriter.php,0,,Core
 Service/File/DocumentCopyInto.php,60,Service,Service,Service/File/DocumentCopyInto.php,0,,Core
 Service/File/DocumentCopyRun.php,114,Service,Service,Service/File/DocumentCopyRun.php,0,,Core
 Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMoveOutcome.php,0,,Core
