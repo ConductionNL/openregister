@@ -16434,3 +16434,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T18:55:45Z or-unit-U05 frontend: PR 15617 files src/modals/object/MassDeleteObject.vue src/store/modules/object-relations/relationCache.js js size >15 1.248% -> 1.131%, vue 1.921% -> 1.857% (#15616 opened by mistake on a reused merged branch name, closed) (pool cc-8) [skip ci]
 - 2026-12-13T18:56:10Z cov-pw-d5 HALTED (no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T18:58:10Z or-unit-U04 interfacing: PR 15618 files lib/Controller/ObjectsController.php (+ new Controller/Support/CrossTableTargets.php) php interfacing >2 10.162% -> 10.154%; CredentialBrokerService.php and AuditTrailMapper.php released untouched (remaining units are public signatures other apps call) (pool cx-4) [skip ci]
+- 2026-12-13T18:58:18Z or-mod-lander HALTED (routine trig_018oFWZoK889yVcDTar3gXDQ, no WORKER=; nothing unpushed, no lease held) [skip ci]
