@@ -16636,3 +16636,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T20:01:26Z or-unit-U01 size-service: PR 15649 files LifecycleOffEdgeMove.php php size>15 16.387% -> 16.377% (cx-1) [skip ci]
 - 2026-12-13T20:01:26Z live-dossiq-1 (cloud live lane, routine trig_01LpwvtJpnYk1S1fPAiC4CZr) HALTED (no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T20:02:20Z helper-humaniq-1 HALTED (routine trig_01JN2iMXBZMBnjPqhApceUV6, no WORKER=; nothing unpushed, released own expired lease help-humaniq-live-sweep, no new work started) [skip ci]
+- 2026-12-13T20:02:48Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
