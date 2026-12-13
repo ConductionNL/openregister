@@ -1,6 +1,6 @@
 import json,re,os,sys,glob,subprocess,collections
 ROOT=os.environ.get('COV_MEASURE_ROOT') or os.path.expanduser('~/sig-lanes/cov-measure'); L=ROOT+'/dotgithub/hydra-gates/scripts/lib'
-BR={'openregister':'main','thematiq':'main','launchpad':'main','pipelinq':'main','dossiq':'main'}
+BR={a:'main' for a in ['openregister','thematiq','launchpad','opencatalogi','integriq','filinq','stackiq','larpinq','dossiq','pipelinq','shillinq','learniq','portaliq','decidiq','buildiq','keepiq','hermiq','humaniq','versioniq','planninq']}
 APPS=sorted(['openregister','thematiq','launchpad','opencatalogi','integriq','filinq','stackiq','larpinq','dossiq','pipelinq','shillinq','learniq','portaliq','decidiq','buildiq','keepiq','hermiq','humaniq','versioniq','planninq'])
 APIRX=re.compile(r'/api(/|$)')
 def appid(d):
@@ -152,6 +152,6 @@ if __name__=='__main__':
     for a in ([x for x in sys.argv[1:] if not x.startswith('--')] or APPS):
         d=ROOT+'/'+a; id_=appid(d)
         sha=subprocess.run(['git','-C',d,'rev-parse','--short','HEAD'],capture_output=True,text=True).stdout.strip()
-        res.append({'app':a,'id':id_,'phpunit':phpunit(d),'newman':newman(d,id_,a),'playwright':playwright(d,a),'branch':BR.get(a,'development'),'sha':sha})
+        res.append({'app':a,'id':id_,'phpunit':phpunit(d),'newman':newman(d,id_,a),'playwright':playwright(d,a),'branch':BR.get(a,'main'),'sha':sha})
         print(a,res[-1]['phpunit']['lib_php_files'],res[-1]['newman']['routes_api'],res[-1]['newman']['api_routes_hit_ci_run_collection'],res[-1]['playwright']['covered'],flush=True)
     json.dump(res,open(ROOT+'/out/measure.json','w'),indent=1)
