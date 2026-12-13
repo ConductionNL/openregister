@@ -165,6 +165,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  * @uses \OCA\OpenRegister\Exception\ValidationException
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 
