@@ -16958,3 +16958,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:45:59Z or-unit-U05 frontend: PR 15712 files flow-code-runner/lib/limits.js AgentsIndex.vue EditWebhook.vue McCabe>5 lines 34 -> 0 [skip ci]
 - 2026-12-13T21:46:21Z or-unit-U02 size-other (pool cx-2): PR 15711 files lib/Mcp/Db/AgentMapper.php (lines >15 93 -> 22), PR 15713 files lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php (283 -> 170); php size >15 15.882% -> 15.856% [skip ci]
 - 2026-12-13T21:46:43Z or-unit-U01 size-service: PR 15714 files ObjectSlugBackfillService size>15 lines 108 -> 28; php size>15 15.882% -> 15.864% [skip ci]
+- 2026-12-13T21:47Z or-mod-builder B4 HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
