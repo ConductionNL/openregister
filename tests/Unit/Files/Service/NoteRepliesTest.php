@@ -60,6 +60,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
  * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+ * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class NoteRepliesTest extends TestCase {
 
@@ -137,7 +139,7 @@ class NoteRepliesTest extends TestCase {
 					$this->createMock(PermissionHandler::class),
 					$this->createMock(AuditTrailMapper::class)
 				),
-				$this->createMock(\OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface::class)
+				$this->createMock(\Psr\Container\ContainerInterface::class)
 			),
 			versions: $this->createMock(NoteVersionService::class)
 		);

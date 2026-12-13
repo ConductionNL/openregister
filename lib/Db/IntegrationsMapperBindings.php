@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 
@@ -54,6 +55,7 @@ final class IntegrationsMapperBindings {
 		CospendLinkMapperInterface::class     => CospendLinkMapper::class,
 		DeckLinkMapperInterface::class        => DeckLinkMapper::class,
 		EmailLinkMapperInterface::class       => EmailLinkMapper::class,
+		EmailLinkParentInterface::class       => EmailLinkMapper::class,
 		EndpointLogMapperInterface::class     => EndpointLogMapper::class,
 		EndpointMapperInterface::class        => EndpointMapper::class,
 		FederatedShareMapperInterface::class  => FederatedShareMapper::class,

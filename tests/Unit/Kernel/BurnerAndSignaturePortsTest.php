@@ -48,7 +48,7 @@ final class BurnerAndSignaturePortsTest extends TestCase {
 	}
 
 	public function testThePortsHoldOnlyWhatTheFileCallersAsk(): void {
-		$this->assertSame(['burn'], $this->methodNames(ImageBurnerInterface::class));
+		$this->assertSame(['burn', 'burnPdfPages'], $this->methodNames(ImageBurnerInterface::class));
 		$this->assertSame(['forget', 'store'], $this->methodNames(TextSignatureStoreInterface::class));
 	}
 

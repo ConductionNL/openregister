@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 final class AutoTransitionQueueFlushTest extends TestCase {
 	public function testFlushQueuedFlushesTheDeferralBuffer(): void {
-		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral = $this->createMock(ListenerDeferralInterface::class);
 		$deferral->expects($this->once())->method('flushAll');
 
 		(new AutoTransitionQueue($deferral, $this->createMock(LoggerInterface::class)))->flushQueued();

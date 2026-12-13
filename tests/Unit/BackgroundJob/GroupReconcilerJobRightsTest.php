@@ -62,6 +62,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class GroupReconcilerJobRightsTest extends TestCase {
 

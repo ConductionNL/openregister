@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Listener\CommentsEntityListener
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class CommentsEntityListenerBehaviourTest extends TestCase {
 

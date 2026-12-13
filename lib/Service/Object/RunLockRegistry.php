@@ -111,12 +111,6 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
 	private function lockRowFor(ObjectEntity $object, LockRunStep $step): RunObjectLock {
-		$payload = ($object->getLocked() ?? []);
-		$expires = null;
-		if (isset($payload['expiration']) === true) {
-			$expires = new DateTime((string)$payload['expiration']);
-		}
-
 		$row = new RunObjectLock();
 		$row->setRunUuid((string)$step->runUuid);
 		$row->setObjectUuid((string)$object->getUuid());
@@ -124,10 +118,28 @@ class RunLockRegistry implements RunLockReleaseInterface {
 		$row->setSchemaId((string)$object->getSchema());
 		$row->setNodeId($step->nodeId);
 		$row->setLockedAt(new DateTime());
-		$row->setExpiresAt($expires);
+		$row->setExpiresAt($this->expiryOf(object: $object));
 
 		return $row;
 	}//end lockRowFor()
+
+	/**
+	 * When the object's lock expires, or null for a lock without an expiration.
+	 *
+	 * @param ObjectEntity $object The locked object.
+	 *
+	 * @return DateTime|null The expiry
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
+	 */
+	private function expiryOf(ObjectEntity $object): ?DateTime {
+		$payload = ($object->getLocked() ?? []);
+		if (isset($payload['expiration']) === false) {
+			return null;
+		}
+
+		return new DateTime((string)$payload['expiration']);
+	}//end expiryOf()
 
 	/**
 	 * Forget one run's row for one object, after the lock has been released.
@@ -231,77 +243,109 @@ class RunLockRegistry implements RunLockReleaseInterface {
 	 * @return bool True when a lock was released.
 	 */
 	private function releaseRecorded(RunObjectLock $row): bool {
-		$runUuid = trim((string)$row->getRunUuid());
-		$objectUuid = trim((string)$row->getObjectUuid());
-		if ($runUuid === '' || $objectUuid === '') {
+		$ids = $this->idsOf(row: $row);
+		if ($ids['runUuid'] === '' || $ids['objectUuid'] === '') {
 			return false;
 		}
 
 		try {
-			// EVERY scoping filter is off, deliberately, and each one is a way
-			// this sweep could quietly do nothing.
-			//
-			// `_rbac` / `_multitenancy`: both release layers run from a
-			// background job or `occ`, which have NO SESSION, so a scoped read
-			// resolves as Anonymous and answers "no such object". The sweep
-			// would then report zero locks to release and the lock would be
-			// held until its TTL, with no error anywhere. This is the same
-			// defect that made `prune-retired` count zero rows and delete
-			// schemas that held data (openregister#3440).
-			//
-			// `includeDeleted`: a soft-deleted object can still carry a live
-			// lock, and it is precisely the object nobody is watching. Leaving
-			// it out would strand that lock and its registry row forever.
-			$context = $this->recording->objects->findAcrossAllSources(
-				identifier: $objectUuid,
-				includeDeleted: true,
-				_rbac: false,
-				_multitenancy: false
-			);
-			$objectBefore = $context['object'];
-
-			if ($objectBefore->getLockedByRun() !== $runUuid) {
-				// Stale bookkeeping, or another run holds it now.
-				return false;
-			}
-
-			$objectAfter = $this->recording->objects->unlockObjectEntity(
-				entity: $objectBefore,
-				register: $context['register'],
-				schema: $context['schema'],
-				runUuid: null,
-				break: true
-			);
-
-			$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $objectBefore, new: $objectAfter, action: 'unlock'));
-
-			$this->recording->logger->info(
-				message: '[RunLockRegistry] Released a run lock',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'runUuid' => $runUuid,
-					'objectUuid' => $objectUuid,
-				]
-			);
-
-			return true;
+			return $this->releaseIfHeld(ids: $ids);
 		} catch (Throwable $e) {
 			// Never propagate: layer 1 runs inside the run's own terminal
 			// write transaction, and a throw would unwind the status change.
 			// The TTL is the remaining backstop and the sweep sees the row again.
 			$this->recording->logger->warning(
 				message: '[RunLockRegistry] Could not release a run lock',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'runUuid' => $runUuid,
-					'objectUuid' => $objectUuid,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__] + $ids + ['error' => $e->getMessage()]
 			);
 
 			return false;
-		}//end try
+		}
 	}//end releaseRecorded()
+
+	/**
+	 * The run and the object a registry row names, trimmed.
+	 *
+	 * @param RunObjectLock $row The registry row.
+	 *
+	 * @return array{runUuid: string, objectUuid: string} The ids.
+	 */
+	private function idsOf(RunObjectLock $row): array {
+		return [
+			'runUuid' => trim((string)$row->getRunUuid()),
+			'objectUuid' => trim((string)$row->getObjectUuid()),
+		];
+	}//end idsOf()
+
+	/**
+	 * Release the object's lock when the object says the run still holds it.
+	 *
+	 * @param array{runUuid: string, objectUuid: string} $ids The run and the object, trimmed.
+	 *
+	 * @return bool True when a lock was released.
+	 */
+	private function releaseIfHeld(array $ids): bool {
+		$context = $this->findUnscoped(objectUuid: $ids['objectUuid']);
+		if ($context['object']->getLockedByRun() !== $ids['runUuid']) {
+			// Stale bookkeeping, or another run holds it now.
+			return false;
+		}
+
+		$this->breakLock(context: $context);
+		$this->recording->logger->info(
+			message: '[RunLockRegistry] Released a run lock',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $ids
+		);
+
+		return true;
+	}//end releaseIfHeld()
+
+	/**
+	 * The object with its register and schema, read with every scoping filter off.
+	 *
+	 * EVERY scoping filter is off, deliberately, and each one is a way this
+	 * sweep could quietly do nothing.
+	 *
+	 * `_rbac` / `_multitenancy`: both release layers run from a background job
+	 * or `occ`, which have NO SESSION, so a scoped read resolves as Anonymous
+	 * and answers "no such object". The sweep would then report zero locks to
+	 * release and the lock would be held until its TTL, with no error
+	 * anywhere. This is the same defect that made `prune-retired` count zero
+	 * rows and delete schemas that held data (openregister#3440).
+	 *
+	 * `includeDeleted`: a soft-deleted object can still carry a live lock, and
+	 * it is precisely the object nobody is watching. Leaving it out would
+	 * strand that lock and its registry row forever.
+	 *
+	 * @param string $objectUuid The object.
+	 *
+	 * @return array{object: ObjectEntity, register: mixed, schema: mixed} The object and its address.
+	 */
+	private function findUnscoped(string $objectUuid): array {
+		return $this->recording->objects->findAcrossAllSources(
+			identifier: $objectUuid,
+			includeDeleted: true,
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end findUnscoped()
+
+	/**
+	 * Break the run's lock on the object and audit the unlock.
+	 *
+	 * @param array $context The object, its register and its schema.
+	 *
+	 * @return void
+	 */
+	private function breakLock(array $context): void {
+		$objectAfter = $this->recording->objects->unlockObjectEntity(
+			entity: $context['object'],
+			register: $context['register'],
+			schema: $context['schema'],
+			runUuid: null,
+			break: true
+		);
+
+		$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'unlock'));
+	}//end breakLock()
 }//end class

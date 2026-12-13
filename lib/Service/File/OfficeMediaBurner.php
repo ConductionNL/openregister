@@ -62,7 +62,7 @@ class OfficeMediaBurner {
 	/**
 	 * Constructor.
 	 *
-	 * @param ImageBurnerInterface $burner The burner of one raster (ImageBurner).
+	 * @param ImageBurnerInterface $burner The burner of one raster.
 	 */
 	public function __construct(
 		private readonly ImageBurnerInterface $burner,

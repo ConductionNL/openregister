@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
+use OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener;
 use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Contract\ObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
@@ -119,6 +120,20 @@ final class SmallFolderStatementGapsTest extends TestCase {
 		self::assertSame(ContextChatRegistrar::BINDINGS, $aliases);
 		self::assertNotSame([], $aliases);
 	}//end testContextChatRegistersEachBindingAsAServiceAlias()
+
+	public function testContextChatRegistersItsOwnProviderListener(): void {
+		$listeners = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			static function (string $event, string $listener) use (&$listeners): void {
+				$listeners[] = [$event, $listener];
+			}
+		);
+
+		ContextChatRegistrar::register($context);
+
+		self::assertSame([['OCP\\ContextChat\\Events\\ContentProviderRegisterEvent', ContentProviderRegistrationListener::class]], $listeners);
+	}//end testContextChatRegistersItsOwnProviderListener()
 }//end class
 
 namespace OCA\Doriath\Service;

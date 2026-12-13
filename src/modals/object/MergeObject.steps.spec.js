@@ -255,3 +255,51 @@ describe('MergeObject display helpers', () => {
 		expect(ctx.showFileList).toBe(true)
 	})
 })
+
+describe('MergeObject initial state and options', () => {
+	it('starts on step 1 with every list shown and every choice on transfer', () => {
+		expect(MergeObject.data.call({})).toEqual({
+			step: 1,
+			loading: false,
+			searchTerm: '',
+			availableObjects: [],
+			selectedTargetObject: null,
+			mergedData: {},
+			customValues: {},
+			propertySelections: {},
+			fileAction: 'transfer',
+			relationAction: 'transfer',
+			referenceAction: 'transfer',
+			mergeResult: null,
+			showFileList: true,
+			showRelationList: true,
+			showReferenceList: true,
+			sourceFiles: [],
+			sourceRelations: [],
+			sourceIncomingReferences: [],
+		})
+	})
+
+	it('offers only the filled sides, then the custom option', () => {
+		const ctx = context({ selectedTargetObject: TARGET })
+
+		expect(ctx.getMergeOptions('name')).toEqual([
+			{ label: 'From source: Ada', value: 'Ada' },
+			{ label: 'From target: Ada L.', value: 'Ada L.' },
+			{ label: 'Other value', value: 'custom' },
+		])
+		expect(ctx.getMergeOptions('city')).toEqual([
+			{ label: 'From source: Delft', value: 'Delft' },
+			{ label: 'Other value', value: 'custom' },
+		])
+		expect(ctx.getMergeOptions('note')).toEqual([{ label: 'Other value', value: 'custom' }])
+	})
+
+	it('shows booleans and numbers as text and truncates at the bound', () => {
+		const ctx = context()
+
+		expect(ctx.displayValue(false)).toBe('false')
+		expect(ctx.displayValue('abc', 3)).toBe('abc')
+		expect(ctx.displayValue([1], 2)).toBe('[\n...')
+	})
+})

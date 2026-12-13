@@ -51,11 +51,6 @@ class ImageBurner implements ImageBurnerInterface {
 	];
 
 	/**
-	 * The type whose page images {@see burnPdfPages()} burns.
-	 */
-	public const PDF_TYPE = 'application/pdf';
-
-	/**
 	 * The JPEG block grid, with 2x2 chroma subsampling.
 	 */
 	private const JPEG_GRID = 16;

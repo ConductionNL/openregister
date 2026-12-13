@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 296;
+	private const LISTENER_COUNT = 295;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -73,8 +73,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * FlowCalendarIndexListener (#2905: a flow authored in the flows register reaches the flow table; 290 -> 292).
 	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
 	 * Files at once; 292 -> 293).
+	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
+	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
 	 */
-	private const SEQUENCE_SHA256 = 'f6bc924163837ab8a88c19f5fa373d2732382bfe8903cb1eed4dbdfb93e964ad';
+	private const SEQUENCE_SHA256 = '4170a27495fb87976f24241b612210bb6f6a1590abc50b859ef77839ea5ce9e7';
 
 	/**
 	 * The registration calls, in call order, with every argument.
