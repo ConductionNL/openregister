@@ -355,6 +355,7 @@ components:
       - ".*/lib/Db/EntityRelation/[^/]*"
       - ".*/lib/Db/Integration/[^/]*"
       - ".*/lib/Db/MagicMapper/AccentFoldingSetting[.]php"
+      - ".*/lib/Db/MagicMapper/AccentFoldingState[.]php"
       - ".*/lib/Db/MagicMapper/AliasedRows[.]php"
       - ".*/lib/Db/MagicMapper/ArrayElementFilter[.]php"
       - ".*/lib/Db/MagicMapper/BoundQueryColumn[.]php"
