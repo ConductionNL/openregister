@@ -253,4 +253,21 @@ class ApiPathAliasesTest extends TestCase {
 
 		$this->assertSame(expected: $original, actual: ApiPathAliases::withVersionedAliases(routes: $original));
 	}//end testAResourceThatIsNotDeprecatedGainsNoAlias()
+
+	/**
+	 * Folding keeps a resource that is already versioned, or a protocol, as a resource: nothing to fold.
+	 *
+	 * @return void
+	 */
+	public function testFoldingKeepsAResourceThatIsNotDeprecated(): void {
+		$original = [
+			'resources' => [
+				'Things'  => ['url' => '/api/v1/things'],
+				'Graphql' => ['url' => 'api/graphql'],
+			],
+			'routes'    => [],
+		];
+
+		$this->assertSame(expected: $original, actual: ApiPathAliases::withVersionedPaths(routes: $original));
+	}//end testFoldingKeepsAResourceThatIsNotDeprecated()
 }//end class
