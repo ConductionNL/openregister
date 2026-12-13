@@ -8,7 +8,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude backend quota enforcement service — covered by PHPUnit
 Define enforcement of per-organisation resource quotas (storage, bandwidth, API requests) to prevent any single tenant from monopolizing shared resources in a SaaS deployment. The Organisation entity already has `storageQuota`, `bandwidthQuota`, and `requestQuota` fields; this spec defines their enforcement, tracking, and overage handling.
 
 **Source**: SaaS resource management; BIO availability requirements; fair-use policies for shared government platforms.
@@ -19,12 +18,14 @@ Define enforcement of per-organisation resource quotas (storage, bandwidth, API 
 A `TenantQuotaMiddleware` MUST check the active organisation's request quota before any controller method executes. Quota counters MUST be cached in APCu for performance.
 
 #### Scenario: Request within quota is allowed
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** Organisation "Gemeente Utrecht" has `requestQuota: 10000` (per hour) and current usage is 5000
 - **AND** a new API request arrives scoped to this Organisation
 - **THEN** the middleware MUST allow the request to proceed
 - **AND** the APCu counter for this Organisation MUST be incremented by 1
 
 #### Scenario: Request exceeding quota is rejected
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** Organisation "Gemeente Utrecht" has `requestQuota: 10000` (per hour) and current usage is 10000
 - **AND** a new API request arrives scoped to this Organisation
 - **THEN** the middleware MUST return HTTP 429 Too Many Requests
@@ -32,6 +33,7 @@ A `TenantQuotaMiddleware` MUST check the active organisation's request quota bef
 - **AND** the response body MUST include `{"error": "Request quota exceeded", "quota": 10000, "resetAt": "<ISO8601>"}`
 
 #### Scenario: Null request quota means unlimited
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** Organisation "Gemeente Utrecht" has `requestQuota: null`
 - **AND** an API request arrives
 - **THEN** the middleware MUST allow the request without quota checking
@@ -40,12 +42,14 @@ A `TenantQuotaMiddleware` MUST check the active organisation's request quota bef
 Storage quota MUST be checked when creating or updating objects that would increase the organisation's total storage usage.
 
 #### Scenario: Object creation within storage quota
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** Organisation "Gemeente Utrecht" has `storageQuota: 1073741824` (1 GB) and current usage is 500 MB
 - **AND** a new object with 100 KB of data is created
 - **THEN** the object MUST be created successfully
 - **AND** the organisation's storage usage counter MUST be updated
 
 #### Scenario: Object creation exceeding storage quota is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** Organisation "Gemeente Utrecht" has `storageQuota: 1073741824` (1 GB) and current usage is 1023 MB
 - **AND** a new object with 10 MB of data is created
 - **THEN** the API MUST return HTTP 507 Insufficient Storage
@@ -55,12 +59,14 @@ Storage quota MUST be checked when creating or updating objects that would incre
 Outgoing response bandwidth MUST be tracked per organisation and enforced against the `bandwidthQuota` (bytes per hour).
 
 #### Scenario: Response within bandwidth quota
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** Organisation "Gemeente Utrecht" has `bandwidthQuota: 10737418240` (10 GB/hour) and current hourly usage is 5 GB
 - **AND** a response of 1 MB is sent
 - **THEN** the response MUST be sent normally
 - **AND** the bandwidth counter MUST be incremented by the response size
 
 #### Scenario: Bandwidth quota exceeded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** Organisation "Gemeente Utrecht" has exceeded its `bandwidthQuota`
 - **AND** a new API request arrives
 - **THEN** the middleware MUST return HTTP 429 Too Many Requests with `Retry-After` header
@@ -70,12 +76,14 @@ Outgoing response bandwidth MUST be tracked per organisation and enforced agains
 APCu-based counters MUST be flushed to the `openregister_tenant_usage` database table by a background job for dashboard display and historical tracking.
 
 #### Scenario: Background job persists usage data
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the `TenantUsageSyncJob` runs (every 5 minutes)
 - **THEN** it MUST read all APCu counters for all organisations
 - **AND** it MUST upsert rows in `openregister_tenant_usage` with columns: `organisation_uuid`, `period` (hourly bucket), `request_count`, `bandwidth_bytes`, `storage_bytes`
 - **AND** it MUST reset the APCu hourly counters after successful persistence
 
 #### Scenario: Usage data is available for dashboard
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an administrator calls `GET /api/organisations/{uuid}/usage`
 - **THEN** the response MUST include current-hour usage (from APCu if available, database otherwise)
 - **AND** the response MUST include historical usage for the last 30 days (from database)
@@ -86,6 +94,7 @@ APCu-based counters MUST be flushed to the `openregister_tenant_usage` database 
 The database migration MUST create the `openregister_tenant_usage` table, which counts usage per organisation and period.
 
 #### Scenario: Migration creates usage table
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **WHEN** the database migration runs
 - **THEN** a table `openregister_tenant_usage` MUST be created with columns: `id` (bigint, primary key), `organisation_uuid` (varchar, indexed), `period` (datetime, indexed), `request_count` (bigint, default 0), `bandwidth_bytes` (bigint, default 0), `storage_bytes` (bigint, default 0), `created` (datetime), `updated` (datetime)
 - **AND** a composite index MUST exist on (`organisation_uuid`, `period`)
@@ -105,6 +114,7 @@ The middleware SHALL convert tenant status and quota exceptions raised during th
 Any other exception type is re-thrown so the upstream pipeline can apply its own handling.
 
 #### Scenario: Suspended organisation rejection
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `beforeController()` threw `TenantStatusException("Organisation is suspended", "suspended", 403)`
 - **WHEN** the controller middleware pipeline invokes `afterException()`
 - **THEN** the returned response is a `JSONResponse` with body `{ "error": "Organisation is suspended", "status": "suspended" }`
@@ -112,12 +122,14 @@ Any other exception type is re-thrown so the upstream pipeline can apply its own
 - **AND** no `Retry-After` header is set
 
 #### Scenario: Request quota exceeded — Retry-After header is set
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `checkRequestQuota()` threw `TenantQuotaExceededException("Request quota exceeded", 10000, "2026-05-24T15:00:00+00:00", 1234)`
 - **WHEN** `afterException()` runs
 - **THEN** the response is `JSONResponse({ "error": "Request quota exceeded", "quota": 10000, "resetAt": "2026-05-24T15:00:00+00:00" }, 429)`
 - **AND** the response carries header `Retry-After: 1234`
 
 #### Scenario: Non-tenant exception is re-thrown
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the controller body threw `\OCP\AppFramework\Http\BadRequestException("bad input")`
 - **WHEN** `afterException()` runs
 - **THEN** the middleware does NOT match either tenant family
@@ -131,6 +143,7 @@ from the rendered output, and SHALL NOT encode the answer's data a second time
 to measure it. Answers that are not JSON SHALL count nothing.
 
 #### Scenario: A JSON list counts its rendered size
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a user whose active organisation has a bandwidth quota
 - **WHEN** an OpenRegister endpoint answers with a 2.6 MB JSON body
