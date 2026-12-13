@@ -16858,6 +16858,7 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:08:25Z or-unit-U04 interfacing: PR 15691 file lib/Service/TimeEntryCaptureService.php (+ new TimeCapture; book 3 -> 1, newTask 4 -> 2, linkOf 4 gone) php interfacing >2 10.162% -> 10.152% (pool cx-2; ObjectEventSubscription::register/subscribe and AppWebhookEvents::declare skipped: cross-app public API called from leaf apps' boot()) [skip ci]
 - 2026-12-13T21:08:52Z b-dossiq (cloud builder dossiq acct5, routine trig_01RKKEVsoXz5NGMXRS3M8byV) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:08:53Z helper-pipelinq-4 (cloud helper pipelinq lane 4, routine trig_019Y7wB8BR2ei2jxH585UUwN) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:31:28Z cc-6 MERGE PLEASE hermiq#2372 (cov-pw-hermiq: agent catalogue + memory fact e2e, mutation-checked; auto-mode refused my own merge) [skip ci]
 - 2026-12-13T21:10:34Z helper-dossiq-1 (cloud helper other apps 1 clyde, routine trig_01Mn72jRLY3rus8JoVVbYUqt) HALTED (HELPER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:11:02Z or-unit-U03 complexity: PR 15692 files lib/Service/Rbac/ViewShareListValidator.php lib/Service/Rbac/BreakGlassDeclaration.php php complexity>5 5.137% -> 5.124% (pool cx-1) [skip ci]
 - 2026-12-13T21:11:42Z b-pipelinq (cloud builder pipelinq clyde, routine trig_01MyzjH2a8i9W5mxg2Yf5QmZ) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
@@ -16954,3 +16955,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:43:50Z b-stackiq (cloud builder stackiq clyde, routine trig_01Xhtuyn3iPPJCG62CnHze4e) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:41:58Z helper-decidiq-1 (cloud helper decidiq 1 clyde, routine trig_01QwVcHWL6k4dqzHwPSjCB5f) HALTED (HELPER-LANE.md halt notice; no WORKER=; no leases held, nothing unpushed, no new work started) [skip ci]
 - 2026-12-13T21:44:28Z b-filinq (cloud builder filinq clyde, routine trig_01GUZsYVA4gtFjQYyD4qbwtH) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
+- 2026-12-13T21:45:59Z or-unit-U05 frontend: PR 15712 files flow-code-runner/lib/limits.js AgentsIndex.vue EditWebhook.vue McCabe>5 lines 34 -> 0 [skip ci]

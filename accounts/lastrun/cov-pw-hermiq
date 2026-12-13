@@ -1,1 +1,1 @@
-2026-12-13T15:14:54Z cc-5 1 spec merged hermiq#2367 (skills-marketplace a-skill-without-an-origin-is-still-valid); stack recipe: NC34 copy + PLAYWRIGHT_BROWSERS_PATH symlink 1243->1259 + disable firstrunwizard
+2026-12-13T21:31:28Z cc-6 hermiq#2371 merged (3 skills-marketplace provenance scenarios), hermiq#2372 open MERGE PLEASE (2 agent-management-ui scenarios incl. memory exclude removed); recipe: serve on :8095 (localhost:8080 is treated as shared instance), PLAYWRIGHT_BROWSERS_PATH dir with 1259->1243 symlinks, detail-grid widgets mount lazily so wheel-scroll
