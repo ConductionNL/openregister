@@ -1,1 +1,1 @@
-2026-12-13T20:46:38Z cx-2 portaliq#4488 nlOwnAvailability (REQ-CES-004) MERGE PLEASE, stacked on #4487/#4486; next: backups/changes blocks, then the own-area environment page placing the widgets
+2026-12-13T20:51:40Z cx-2 portaliq#4487 health, #4488 availability, #4489 changes widgets MERGE PLEASE (stack on #4486, merge in order); next after merge: back-ups/apps/storage/domain blocks + own-area environment page placing the widgets
