@@ -40,6 +40,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\ComplianceServiceBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
  * @uses   \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
 final class ComplianceServiceRegistrarTest extends TestCase {
 

@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema
+ * @covers \OCA\OpenRegister\Search\ObjectsProviderArms
  */
 final class ContentSearchFileHitsTest extends TestCase {
 
