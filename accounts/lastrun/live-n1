@@ -1,1 +1,1 @@
-2026-12-13T18:10:30Z cc-6 live-n1: own CLOUD rows re-read, remaining ones (opencatalogi SPARQL endpoint, hermiq hydra leaves) need a full stack/feature build; nothing done, no PR
+2026-12-13T18:20:21Z cx-8 nothing free: CLOUD rows left are opencatalogi dcat-sparql-endpoint (on hold, no OR query endpoint) and hermiq hydra leaves (full stack)
