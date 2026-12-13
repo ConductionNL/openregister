@@ -113,3 +113,4 @@
 2026-12-13T22:59:48Z cb-5 start
 2026-12-13T23:04:04Z cb-1 end cov-pw-launchpad launchpad#4339 4 scenarios
 2026-12-13T23:05:09Z cb-3 start cov-unit-pipelinq
+2026-12-13T23:05:54Z cb-3 end cov-unit-pipelinq done (ceiling, baseline 99.19)
