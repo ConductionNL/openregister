@@ -113,6 +113,11 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\SearchPeriod
+ * @uses \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
@@ -176,11 +181,20 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->deleteHandler = $this->createMock(DeleteObject::class);
 		$this->utility = $this->createMock(UtilityHandler::class);
 		$this->utility->method('normalizeEntity')->willReturnCallback(
-			static fn (mixed $entity, string $type): Register|Schema => $type === 'register' ? self::register((int)$entity) : self::schema((int)$entity)
+			static fn (mixed $entity, string $type): Register|Schema|null => match (true) {
+				$entity === 'gone' => null,
+				$type === 'register' => self::register((int)$entity),
+				default => self::schema((int)$entity),
+			}
 		);
 		$this->migrationHandler = $this->createMock(MigrationHandler::class);
-		$shares = new SharedMasterDataService($this->createMock(IDBConnection::class));
-		(new ReflectionClass($shares))->getProperty('declarations')->setValue($shares, $declarations);
+		$connection = $this->createMock(IDBConnection::class);
+		$shares = new SharedMasterDataService($connection);
+		// The declarations are memoised per connection; seed this connection's.
+		$memo = (new ReflectionClass(SharedMasterDataService::class))->getProperty('declarationMemo');
+		$byConnection = ($memo->getValue() ?? new \WeakMap());
+		$byConnection[$connection] = $declarations;
+		$memo->setValue(null, $byConnection);
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => $id === SharedMasterDataService::class ? $shares : null
@@ -395,6 +409,35 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 
 		$this->expectException(SharedMasterDataWriteException::class);
 		self::move($service, [11, 3], [10, 2]);
+	}
+
+	public function testAMoveIntoASharedSchemaUnderARegisterThatDoesNotResolveIsStillRefused(): void {
+		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 3));
+		$this->migrationHandler->expects($this->never())->method('migrateObjects');
+
+		$this->expectException(SharedMasterDataWriteException::class);
+		$service->migrate(
+			migration: new ObjectMigration(
+				source: new RegisterSchemaRef(register: 10, schema: 2),
+				target: new RegisterSchemaRef(register: 'gone', schema: 3),
+				objectIds: ['holder-row'],
+				mapping: []
+			)
+		);
+	}
+
+	public function testAMoveUnderATargetRegisterThatDoesNotResolveAsksTheShareOfNoRegister(): void {
+		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::REGISTERS, 0));
+		$this->migrationHandler->expects($this->once())->method('migrateObjects')->willReturn(['success' => true, 'statistics' => [], 'details' => [], 'warnings' => [], 'errors' => []]);
+
+		$service->migrate(
+			migration: new ObjectMigration(
+				source: new RegisterSchemaRef(register: 10, schema: 2),
+				target: new RegisterSchemaRef(register: 'gone', schema: 3),
+				objectIds: ['holder-row'],
+				mapping: []
+			)
+		);
 	}
 
 	public function testTheHolderMayMoveRows(): void {

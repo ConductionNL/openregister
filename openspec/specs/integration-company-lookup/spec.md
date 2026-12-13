@@ -35,7 +35,6 @@ and SHALL never raise a fatal. The provider methods SHALL return
 - WHEN a client calls `GET /api/integrations/kvk/company?kvkNumber=69599084`
 - THEN the response is `200 { results, total }` carrying the raw KvK rows for
   that number
-- @e2e exclude Backend integration endpoint — verified by PHPUnit (router mocked) + a live OpenConnector source, not a browser flow.
 
 #### Scenario: KvK lookup degrades when the source is missing
 
@@ -43,7 +42,6 @@ and SHALL never raise a fatal. The provider methods SHALL return
 - WHEN a client calls `GET /api/integrations/kvk/company?kvkNumber=69599084`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `openconnector-source-missing` (or `openconnector-down`), and no fatal is raised
-- @e2e exclude Backend degraded path — verified by PHPUnit + a live source-missing probe, not a browser flow.
 
 #### Scenario: KvK lookup degrades when KvK is unreachable
 
@@ -81,7 +79,6 @@ SHALL never raise a fatal.
 - WHEN a client calls `GET /api/integrations/opencorporates/search?q=Acme&jurisdiction=nl`
 - THEN the response is `200 { results, total, limit, page }` carrying the raw
   OpenCorporates company rows
-- @e2e exclude Backend integration endpoint — verified by PHPUnit (router mocked) + a live source, not a browser flow.
 
 #### Scenario: OpenCorporates search degrades on a missing/down source
 
@@ -91,7 +88,6 @@ SHALL never raise a fatal.
 - THEN the response is `503 { error, details: { cause } }` (cause
   `openconnector-source-missing` when absent, `upstream-service-down` /
   `provider-auth` when dormant), and no fatal is raised
-- @e2e exclude Backend degraded path — verified by PHPUnit + a live probe, not a browser flow.
 
 ### Requirement: A company lookup without a usable source reads the mock KvK register
 

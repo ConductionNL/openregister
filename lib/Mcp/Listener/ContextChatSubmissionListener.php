@@ -63,7 +63,7 @@ use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Deferral\DeferralOptions;
-use OCA\OpenRegister\Service\Deferral\DeferredEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;

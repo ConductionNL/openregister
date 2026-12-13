@@ -32,7 +32,7 @@ use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Deferral\DeferralOptions;
-use OCA\OpenRegister\Service\Deferral\DeferredEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;

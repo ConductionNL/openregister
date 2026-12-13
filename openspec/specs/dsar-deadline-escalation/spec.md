@@ -37,7 +37,6 @@ materialised calculations.
 
 #### Scenario: Terminal cases are left alone
 
-@e2e exclude sweep terminal-state skip — covered by PHPUnit TemporalCalculationSweepServiceTest::testSweepRewritesOnlyChangedNonTerminalObjects
 
 - **WHEN** a case is in a terminal lifecycle state (fulfilled, refused, closed)
 - **THEN** the sweep does not recompute or rewrite it
@@ -63,7 +62,6 @@ declared on the register (ADR-031), not hard-coded in the job.
 
 #### Scenario: Breach stamp is written once
 
-@e2e exclude write-once stamp semantics — covered by PHPUnit TemporalCalculationSweepServiceTest::testRecomputeMatrixIncludingBreachStamp (already-breached case keeps its original stamp)
 
 - **WHEN** later sweeps recompute an already-breached case
 - **THEN** `breachedAt` keeps its original value and no further breach notification is dispatched
