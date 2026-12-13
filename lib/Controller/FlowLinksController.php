@@ -122,6 +122,9 @@ class FlowLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); FlowLinkService::linkOperation refuses every non-administrator (requireLinkingAdmin, 403).
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
 		return $this->operationLinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
@@ -140,6 +143,9 @@ class FlowLinksController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); FlowLinkService::unlinkOperation refuses every non-administrator (403).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $operationId): JSONResponse {
 		return $this->operationUnlinked(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), operationId: $operationId);
