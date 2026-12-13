@@ -64,6 +64,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
 class DocumentStoreMoveTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

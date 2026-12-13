@@ -1941,6 +1941,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 14168,
- "total_loc": 563775,
+ "total_loc": 563800,
  "violation_degree": 0.0039
 }
