@@ -16005,3 +16005,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:24Z or-unit-U12 interfacing: HALTED per UNIT-LANE.md halt notice (no WORKER=); no unpushed work, no leases held [skip ci]
 - 2026-12-13T16:24:15Z W4-5 HALTED (cloud worker routine still firing; no WORKER=, no unpushed work, no lease held) [skip ci]
 - 2026-12-13T16:24:32Z b-hermiq HALTED (builder routine acct5 still firing; no WORKER=, no unpushed work, no active lease; stale expired lease help-hermiq-development-reds from 30 Nov left as is) [skip ci]
+- 2026-12-13T16:24Z environments-coordinator MERGE PLEASE ConductionNL/design-system#1510 base main (notifications panel boards, Fable design, coordinator looked at the renders); diff check: build.py --only conduction-NotificationsOpen exit 0, board_fresh fresh, screens.json only conduction boards, _common.json 0 keys dropped [skip ci]
