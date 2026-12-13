@@ -69,6 +69,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 					'A query is required.' => 'Een query is vereist.',
 					'Unresolved conflicts. Confirm each conflicting property via "resolveConflicts" before applying.' => 'Onopgeloste conflicten. Bevestig elke conflicterende eigenschap via "resolveConflicts" voordat je toepast.',
 					'Nothing may be destroyed now, so no list was drawn up.' => 'Er mag nu niets worden vernietigd, dus er is geen lijst opgesteld.',
+					'A subject needs uuid, register and schema.' => 'Een subject heeft uuid, register en schema nodig.',
 					'Reading who calls this instance, and editing the version declaration, are administrator actions.' => 'Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.',
 					'The schema "%s" has no property "%s".' => 'Het schema "%s" heeft geen eigenschap "%s".',
 					'_cursor pages by UUID and cannot be combined with %s' => '_cursor bladert op UUID en kan niet worden gecombineerd met %s',
@@ -2785,4 +2786,45 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheBulkFormsDmnAndArchivalRefusalsAreInEveryCatalogue()
+
+	/**
+	 * The 400 FlowNodeRunController returns for an incomplete subject reads Dutch (#1904).
+	 *
+	 * @return void
+	 */
+	public function testAFlowNodeRunSubjectRefusalIsTranslated(): void {
+		$out = $this->middleware()->afterController(null, 'x', new JSONResponse(['error' => 'A subject needs uuid, register and schema.'], 400));
+		$this->assertSame('Een subject heeft uuid, register en schema nodig.', $out->getData()['error']);
+	}//end testAFlowNodeRunSubjectRefusalIsTranslated()
+
+	/**
+	 * The flow run, hardening, federated config, file relation, collection, audit settings and
+	 * action rights refusals (4xx) are keys in every backend locale, translated everywhere but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue(): void {
+		$keys  = [
+			'The since parameter must be an ISO 8601 date or date-time.',
+			'The completed-runs read needs a subject: pass the subject object uuid as `subject`.',
+			'A subject needs uuid, register and schema.',
+			'Send floors as a map of control to number.',
+			'An install needs one owner/name repo and a path without empty, "." or ".." segments.',
+			'The query parameter fileId is required',
+			'A collectionId is required',
+			"Send the group id under 'group'; an empty string clears it.",
+			'"groups" must be an object of action to group ids.',
+		];
+		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$this->assertCount(37, $files);
+		foreach ($files as $file) {
+			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			foreach ($keys as $key) {
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
+				}
+			}
+		}
+	}//end testTheFlowHardeningAndSettingsRefusalsAreInEveryCatalogue()
 }//end class
