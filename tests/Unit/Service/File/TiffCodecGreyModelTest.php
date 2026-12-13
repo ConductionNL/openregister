@@ -37,7 +37,7 @@ final class TiffCodecGreyModelTest extends TestCase {
 							&& ($samples === 1 || ($samples === 2 && $bits === 8 && $alpha === true));
 						$this->assertSame(
 							$expected,
-							$method->invoke(null, $photometric, $samples, $bits, $alpha),
+							$method->invoke(null, sprintf('%d/%d/%d', $photometric, $samples, $bits), $alpha),
 							sprintf('%d/%d/%d alpha=%s', $photometric, $samples, $bits, var_export($alpha, true))
 						);
 					}
