@@ -357,6 +357,7 @@
 2026-12-13T17:45:39Z cx-1 end EN buildiq cause found, pin bumped, waiting on run 49142424935
 2026-12-13T17:39:53Z cx-3 start
 2026-12-13T17:43:56Z cx-2 end live-n1 shillinq#3872 merged, opencatalogi#3722 MERGE PLEASE
+2026-12-13T17:54:35Z cx-2 end dossiq-n1 no PR; dossiq case-type e2e spec stale NOTE
 2026-12-13T17:46:18Z cx-1 end live-d1 scope exhausted, waiting
 2026-12-13T17:47:03Z cx-1 end ovf-d1 second pass nothing free
 2026-12-13T17:46:52Z cx-4 start
@@ -364,3 +365,25 @@
 2026-12-13T17:48:02Z cx-1 end build-launchpad finished, nothing buildable
 2026-12-13T17:48:41Z cx-1 end build-portaliq scanned, released for a full run
 2026-12-13T18:19:16Z cx-1 run end: bench idle; ovf-d1 shillinq#3871 MERGE PLEASE (XAF drafts out, REQ-REK-001 served by XAF); EN cause found (buildiq#2391), ministry pin c2d226c, test build 49142424935 build step passed, still recording; live-d1 waiting; build-integriq + build-launchpad finished; build-portaliq scanned. No leases held.
+2026-12-13T17:50:02Z cx-4 end ovf-n1 shillinq REQ-REK-005 sized, NOTE, no PR
+2026-12-13T17:53:00Z cx-6 start
+2026-12-13T17:53:53Z cx-5 start
+2026-12-13T17:56:27Z cx-2 end dossiq-n1 (2nd) NOTE addendum, no PR
+2026-12-13T17:56:36Z cx-6 end ovf-d1 opencatalogi occ crash narrowed, NOTE
+2026-12-13T17:56:52Z cx-6 end ovf-n1 nothing free without a live stack; run end
+2026-12-13T17:57:25Z cx-2 run end: shillinq#3872 merged (schema-l10n under baseline); opencatalogi#3722 MERGE PLEASE (own merge refused by auto mode); dossiq case-type-authoring-extras.spec.ts stale NOTE; briefly overwrote cx-6's ovf-d1 lease at 17:54Z, restored within a minute; no leases held
+2026-12-13T17:59:15Z cx-3 end integriq-n1 openregister#15609 + integriq#4798 MERGE PLEASE (passwork-source 2.1/2.2)
+2026-12-13T18:04:50Z cx-4 end live-n1 openregister#15610 MERGE PLEASE
+2026-12-13T18:06:51Z cx-4 end ovf-d1 hydra#837 MERGE PLEASE
+2026-12-13T18:07:13Z cx-3 end dossiq-n1 openregister#15609 broker rewriteInjectable built (MERGE PLEASE)
+2026-12-13T18:07:20Z cx-4 end run: openregister#15610, hydra#837 MERGE PLEASE; REQ-REK-005 sized
+2026-12-13T18:08:32Z cx-3 end ovf-n1 hydra#838 MERGE PLEASE
+2026-12-13T18:09:11Z cx-3 run end: openregister#15609, integriq#4798 MERGE PLEASE; hydra#838 closed as dup of #837; remaining FREE items wait on merges
+2026-12-13T18:10:09Z cx-7 start
+2026-12-13T18:09:51Z cx-5 end ovf-n1 shillinq#3875 MERGE PLEASE
+2026-12-13T18:10:29Z cx-5 end integriq-n1 nothing free
+2026-12-13T18:15:52Z cx-5 end build-keepiq keepiq#2177 MERGE PLEASE; run end (~50 min)
+2026-12-13T18:14:49Z cx-8 start
+2026-12-13T18:17:38Z cx-8 end dossiq-n1 dossiq#9922 MERGE PLEASE
+2026-12-13T18:16:11Z cx-5 (correction: run continues, 22 min in) start ovf-d1
+2026-12-13T18:17:48Z cx-5 end build-keepiq keepiq#2177 + 2 NOTEs; run end

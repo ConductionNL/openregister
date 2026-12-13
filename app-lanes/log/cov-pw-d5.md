@@ -116,3 +116,4 @@
 - 2026-12-13T09:23:26Z MERGED dossiq#9907 and dossiq#9908 (by the merge queue after MERGE PLEASE): case-management +3 (a-delegated-administrators-area-is-on-the-row, dqhandover, the-guards-still-run). [skip ci]
 - 2026-12-13T12:55:50Z HALTED cov-pw-d5: halt notice (Ruben 13 Dec, move to coordinator + worker pool); no new work started, no lease held. [skip ci]
 - 2026-12-13T14:55:40Z HALTED cov-pw-d5: halt notice still in force; no new work started, no lease held. [skip ci]
+- 2026-12-13T17:55:58Z HALTED cov-pw-d5: halt notice still in force; no new work started, no lease held. [skip ci]

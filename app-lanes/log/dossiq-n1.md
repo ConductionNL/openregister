@@ -34,3 +34,7 @@
 - 2026-12-13T17:22:52Z OVERFLOW run start (dossiq-n1, pool cx-5). START shillinq REQ-REK-003 council export, lease xrepo-shillinq-rekenkamer-council [skip ci]
 - 2026-12-13T17:28:06Z OVERFLOW shillinq#3867 MERGE PLEASE after #3865 (REQ-REK-003 council export). Lease released. Run end (dossiq-n1, pool cx-5). [skip ci]
 - 2026-12-13T17:35:34Z pool dossiq-n1 (cc-1): own scope empty (DOSSIQ-FIXES built, PRODUCT GAPS 1-5 merged, no new NOTE since 17:28Z); nothing built. [skip ci]
+- 2026-12-13T17:54:35Z pool dossiq-n1 (cx-2): own scope empty; OR main l10n gates re-run green (test:l10n, parity 36/36, browser-en); live check of the dossiq Duplicate e2e: case-type-authoring-extras.spec.ts stale against the tabbed case type page (queue NOTE), nothing built. [skip ci]
+- 2026-12-13T18:01:59Z pool dossiq-n1 (cx-3): own scope empty. OVERFLOW START openregister/broker-rewrites-an-injectable-secret-in-place build on app-lane/integriq-n1/broker-in-place-secret-write (#15609). [skip ci]
+- 2026-12-13T18:07:13Z OVERFLOW openregister/broker-rewrites-an-injectable-secret-in-place (pool cx-3) built on #15609 (458a119e), MERGE PLEASE; tasks 2.1/2.2 (tell integriq, archive) left for after the merge. Lease released. [skip ci]
+- 2026-12-13T18:17:38Z OVERFLOW (dossiq-n1, pool cx-8) dossiq#9922 case-type e2e onto the tabbed page, MERGE PLEASE. Own scope still empty (open dossiq changes all release-later/external). Lease released. [skip ci]
