@@ -114,25 +114,59 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public const MAX_PACKAGE_FILES = 4096;
 
 	/**
+	 * The org settings store, read for the allowlist and trust settings.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Names who installed a bundle in the log; null logs no actor.
+	 *
+	 * @var IUserSession|null
+	 */
+	private readonly ?IUserSession $userSession;
+
+	/**
+	 * Reads packages out of repositories; built from the transport when null.
+	 *
+	 * @var GitHubRepoReader|null
+	 */
+	private readonly ?GitHubRepoReader $repoReader;
+
+	/**
+	 * Commits many files at once; built from the transport when null.
+	 *
+	 * @var GitHubTreeCommitter|null
+	 */
+	private readonly ?GitHubTreeCommitter $treeCommitter;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FederatedConfigTransport    $transport The credential, signing and HTTP collaborators federated config sharing talks through.
-	 * @param ShareableConfigTypeRegistry $registry  The contributed types.
-	 * @param IAppConfig                  $appConfig Reads the org source allowlist.
-	 * @param LoggerInterface             $logger    The logger.
-	 * @param GitHubRepoReader|null       $repoReader    Reads packages out of repositories; built from the transport when null.
-	 * @param GitHubTreeCommitter|null    $treeCommitter Commits many files at once; built from the transport when null.
-	 * @param IUserSession|null           $userSession   Names who installed a bundle in the log.
+	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
+	 * @param ShareableConfigTypeRegistry   $registry  The contributed types.
+	 * @param FederatedConfigRuntime        $runtime   The org settings store, the logger and the user session.
+	 * @param FederatedConfigRepoTools|null $repoTools The repository reader and tree committer; each is built from the transport when null.
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
 		private readonly ShareableConfigTypeRegistry $registry,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-		private readonly ?GitHubRepoReader $repoReader = null,
-		private readonly ?GitHubTreeCommitter $treeCommitter = null,
-		private readonly ?IUserSession $userSession = null,
+		FederatedConfigRuntime $runtime,
+		?FederatedConfigRepoTools $repoTools = null,
 	) {
+		$this->appConfig     = $runtime->appConfig;
+		$this->logger        = $runtime->logger;
+		$this->userSession   = $runtime->userSession;
+		$this->repoReader    = $repoTools?->repoReader;
+		$this->treeCommitter = $repoTools?->treeCommitter;
 	}//end __construct()
 
 	/**
