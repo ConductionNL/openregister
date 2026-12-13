@@ -16554,3 +16554,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T19:38:31Z or-unit-U05 frontend: PR 15634 files src/files/attachAction.js src/components/userSettings/OAuth2ConnectionsSection.vue js size >15 1.248->1.131%, vue -18 lines (pool cb-7) [skip ci]
 - 2026-12-13T19:39:26Z or-unit-U03 complexity: PR 15635 files ScriptManifestLoader.php LifecycleEdgeList.php RelationDecisionService.php php complexity >5 5.137% -> 5.108% [skip ci]
 - 2026-12-13T19:39:50Z b-filinq (cloud builder filinq acct5, routine trig_017e9W6HXhVjmJSUnZtribpM) HALTED again (no WORKER=; nothing unpushed, no lease held, no new work started; this routine keeps firing hourly, pause it) [skip ci]
+- 2026-12-13T19:40:01Z perf-2 HALTED (routine trig_01WWCC6uCgnT76hSZBUtGFNe 'cloud perf 2 openregister (acct5)', no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
