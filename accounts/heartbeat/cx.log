@@ -480,3 +480,5 @@
 2026-12-13T19:55:28Z cx-5 end build-pipelinq waiting renewed (#5184 open)
 2026-12-13T19:55:16Z cx-2 start build-pipelinq
 2026-12-13T19:55:42Z cx-2 lost build-pipelinq race to cx-5 (lease restored)
+2026-12-13T19:56:34Z cx-5 end perf-stackiq-n1 check baf0ad60, nothing on path
+2026-12-13T19:55:55Z cx-2 start modularity-builder-b2
