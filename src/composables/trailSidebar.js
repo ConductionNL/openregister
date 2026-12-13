@@ -16,6 +16,18 @@ import SidebarFilterSelect from '../sidebars/SidebarFilterSelect.vue'
 import { trailUserOptions } from '../services/trailFilters.js'
 
 /**
+ * The filter and statistics components every trail sidebar renders.
+ */
+const TRAIL_SIDEBAR_COMPONENTS = {
+	CountListItem,
+	ScopeFiltersTab,
+	SidebarFilterSelect,
+	SidebarStatCard,
+	StatisticsSidebarTab,
+	TrailUserDateFields,
+}
+
+/**
  * A mixin for a trail sidebar.
  *
  * @param {Function} trailList Returns the trail list the users are taken from
@@ -23,14 +35,7 @@ import { trailUserOptions } from '../services/trailFilters.js'
  */
 export function trailSidebar(trailList) {
 	return {
-		components: {
-			CountListItem,
-			ScopeFiltersTab,
-			SidebarFilterSelect,
-			SidebarStatCard,
-			StatisticsSidebarTab,
-			TrailUserDateFields,
-		},
+		components: { ...TRAIL_SIDEBAR_COMPONENTS },
 
 		data() {
 			return {
