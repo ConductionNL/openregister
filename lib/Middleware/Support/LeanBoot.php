@@ -127,8 +127,10 @@ final class LeanBoot {
 	 * @param string $content The content.
 	 *
 	 * @return bool True when the file is in place.
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
-	private static function writeCopy(string $file, string $content): bool {
+	public static function writeCopy(string $file, string $content): bool {
 		if (self::writableDirectory(dir: dirname($file)) === false) {
 			return false;
 		}

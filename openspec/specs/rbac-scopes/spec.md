@@ -1815,8 +1815,6 @@ cannot be resolved, the summary SHALL be withheld.
 - **THEN** it is refused
 
 #### Scenario: a column heading is a value
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
-
 - **GIVEN** a kanban view grouped on a property the caller may not read
 - **WHEN** the board is opened
 - **THEN** the distinct values are not returned as columns

@@ -115,6 +115,7 @@ use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
@@ -2344,8 +2345,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $result;
 		}
 
-		$result['results'] = DraftKeysOnList::annotate(
-			results: $result['results'],
+		$annotation = new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
@@ -2354,6 +2354,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
 			)
 		);
+		$result['results'] = $annotation->annotate(results: $result['results']);
 
 		return $result;
 	}//end withDraftKeys()
@@ -4227,13 +4228,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function interceptedBody(string $register, string $schema): array {
 		$object = $this->request->getParams();
-		if ($this->services->transfer->eventDispatcher === null) {
+		if ($this->services->transfer->get()->eventDispatcher === null) {
 			return $object;
 		}
 
 		try {
 			$event = new ObjectWriteRequestEvent(request: $this->request, eventType: 'object.creating');
-			$this->services->transfer->eventDispatcher->dispatchTyped($event);
+			$this->services->transfer->get()->eventDispatcher->dispatchTyped($event);
 			return $event->getBody();
 		} catch (\Throwable $e) {
 			// A listener failure must not break the API: log it and keep the original request.
@@ -4426,7 +4427,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$create->objectService->clearCreatedSubObjects();
 		$save = $create->saver(body: $this->withClientCauseAttempt(object: $create->object));
 
-		$upsert = $this->services->transfer->upsertOnKeyHandler;
+		$upsert = $this->services->transfer->get()->upsertOnKeyHandler;
 		if ($create->controls->upsertOn === '' || $upsert === null) {
 			return ['object' => $save(null), 'created' => true];
 		}
@@ -4592,7 +4593,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			);
 		}
 
-		if ($this->services->transfer->upsertOnKeyHandler === null
+		if ($this->services->transfer->get()->upsertOnKeyHandler === null
 			|| ($resolved['registerEntity'] instanceof Register) === false
 			|| ($resolved['schemaEntity'] instanceof Schema) === false
 		) {
@@ -6230,10 +6231,8 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 			$copied = $this->createdCopy(created: $created, create: $copy->create);
 			$links  = $this->container->get(\OCA\OpenRegister\Service\Object\CopyObject::class)->links(
-				source: $copy->source,
-				copy: $copied,
-				include: $copy->include,
-				objects: $copy->create->objectService
+				pair: new ObjectCopyLinks(source: $copy->source, copy: $copied, objects: $copy->create->objectService),
+				include: $copy->include
 			);
 			$db->commit();
 		} catch (\Throwable $e) {
