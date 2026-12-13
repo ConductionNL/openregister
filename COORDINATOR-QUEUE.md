@@ -16983,3 +16983,4 @@ MERGE PLEASE larpinq#1318
 - 2026-12-13T21:52:13Z cov-pw-d4 HALTED (routine trig_01FoNWkFgqsEiSpjcgiiAyx8, no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
 - 2026-12-13T21:52:12Z or-unit-U05 frontend: PR 15718 files EntitiesTab.vue lockBreak.js EditSchema.vue McCabe>5 lines 28 -> 0 [skip ci]
 - 2026-12-13T21:52:26Z or-unit-U05 frontend: PR 15718 files EntitiesTab.vue lockBreak.js EditSchema.vue McCabe>5 lines 28 -> 0 [skip ci]
+- 2026-12-13T21:52:07Z b-buildiq (cloud builder buildiq acct5, routine trig_01AQ8fWvPpioanSR4v5EvaEA) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no new work started) [skip ci]
