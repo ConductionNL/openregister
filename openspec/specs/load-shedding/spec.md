@@ -30,7 +30,6 @@ Open Register SHALL keep a circuit breaker per dependency: the database, the LLM
 - **GIVEN** the source's breaker is open and its cool-down of 30 seconds has passed
 - **WHEN** two caseworkers load the list at the same moment and the database answers again
 - **THEN** one request is the probe and succeeds, the other is refused with 503, and the next request after that passes
-- @e2e exclude {specified only; timing behaviour, task 1.1 covers it in tests/Unit/Service/Resilience/CircuitBreakerTest.php}
 
 ### Requirement: A refusal names the dependency class and when to retry
 
@@ -54,7 +53,6 @@ Open Register SHALL treat its database as under pressure when, over the last 60 
 - **WHEN** a data steward starts an export with `GET /api/objects/zaken/zaak/export` and a caseworker saves one case with `PUT /api/objects/zaken/zaak/{id}`
 - **THEN** the export gets 503 with `Retry-After: 30` and `dependency` `database`
 - **AND** the save succeeds with 200
-- @e2e exclude {specified only; pressure needs a load fixture, task 3.1 covers it in tests/Unit/Middleware/LoadSheddingSheddableTest.php}
 
 ### Requirement: A webhook to a failing receiver waits for it
 
@@ -66,7 +64,6 @@ When the breaker for a webhook receiver's host is open, Open Register SHALL NOT 
 - **WHEN** caseworkers update 200 records in the next minute
 - **THEN** the receiver gets no request until the cool-down ends
 - **AND** the 200 deliveries are queued for retry with their attempt count unchanged
-- @e2e exclude {specified only; task 2.4 covers it in tests/Unit/Service/WebhookServiceBreakerTest.php}
 
 ### Requirement: Administrators see and reset breakers
 

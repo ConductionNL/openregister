@@ -48,6 +48,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\LegalHoldService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
 class LinkedRetentionConflictFinderTest extends TestCase {
 

@@ -146,15 +146,15 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	/**
 	 * Register an audited read of an object on the audit trail.
 	 *
-	 * Writes the `read` row when the caller did not opt out (`$audit`) and the
-	 * instance records audit trails. A write failure is NOT swallowed: the
-	 * audit trail is a legal record and its failure must stay visible, exactly
-	 * as it was when `GetObject` wrote the row itself.
+	 * Builds the `read` row when the caller did not opt out (`$audit`) and the
+	 * instance records audit trails; the row is written when the request ends,
+	 * with every other read row of the request (AuditTrailMapper::deferRead()).
+	 * A failed write is logged at error level.
 	 *
 	 * @param ObjectEntity $object The object that was read.
 	 * @param bool         $audit  False for an internal load that must not be audited.
 	 *
-	 * @return AuditTrail|null The row written, or null when none was due.
+	 * @return AuditTrail|null The row, written when the request ends, or null when none was due.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `audit` flag of GetObject::find()'s request.
 	 *
@@ -170,7 +170,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		// read path shares; null when no rule mediated the read.
 		$rule = $this->readRules?->resolve(object: $object);
 
-		return $this->auditTrails->recordRead(object: $object, ruleDigest: $rule?->digest, ruleVersion: $rule?->version);
+		return $this->auditTrails->deferRead(object: $object, ruleDigest: $rule?->digest, ruleVersion: $rule?->version);
 
 	}//end registerAuditRead()
 
