@@ -16094,3 +16094,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-13T16:46:06Z audit-excl-n2 AUDIT planninq: excluded 109 -> 105, re-opened 4, tests added 0 (planninq#1609) [skip ci]
 - 2026-12-13T16:46:06Z audit-excl-n2 AUDIT larpinq: excluded 122 -> 119, re-opened 3, tests added 0 (larpinq#1317) [skip ci]
 - 2026-12-13T16:46:06Z audit-excl-n2 AUDIT opencatalogi: excluded 821 -> 817, re-opened 4, tests added 0 (opencatalogi#3720) [skip ci]
+- 2026-12-13T16:46:28Z TAKEN (dossiq-n1 overflow, pool cx-2) dossiq archived-ADDED older part 4: the 2026-06-13/06-14/07-13 leads (about 57). Lease xrepo-dossiq-archived-added-old-4. [skip ci]
