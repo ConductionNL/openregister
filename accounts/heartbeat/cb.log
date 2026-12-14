@@ -825,3 +825,4 @@
 2026-12-14T22:21:30Z cb-7 end merge-b launchpad#4370 unblocked, portaliq#4570 opened
 2026-12-14T22:22:54Z cb-8 end ci-common-frontend-checks waiting on runner backlog; handler scan clean
 2026-12-14T22:26:44Z cb-7 end env-launchpad-cloud-r1 launchpad#4377 item 4
+2026-12-14T22:29:39Z cb-7 end main-green-opencatalogi #3743 MERGE PLEASE
