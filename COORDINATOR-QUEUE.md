@@ -17993,3 +17993,4 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:27Z or-mod-builder B2 HALTED: wave5/BUILDER.md halt (no WORKER=), no lease taken, no unpushed work [skip ci]
 - 2026-12-14T03:27:19Z b-learniq (cloud builder APP=learniq clyde, routine trig_01Qboh9P7nfwT4HZXQDeCJyv) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; learniq continues as a lane in accounts/LANES.tsv; routine still firing, pause it [skip ci]
 - 2026-12-14T03:28:26Z or-mod-lander R2 (routine trig_01NJhJ4wyaErrhWwGtzHZUeE) HALTED per wave5/LANDER.md halt 13 Dec; no WORKER=, no lease taken, nothing unpushed, nothing landed; routine still firing, pause it [skip ci]
+- 2026-12-14T03:28:37Z cov-pw-humaniq MERGE PLEASE humaniq#1541 a4d2f3c8 (pool cx-7): test-only, leave-buy-sell no-invented-settle-button + self-service @me scoping, green on the local NC34 stack and red under mutation [skip ci]
