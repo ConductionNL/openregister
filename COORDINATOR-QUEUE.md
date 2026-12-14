@@ -18436,3 +18436,4 @@ MERGE PLEASE pipelinq#5209
 - 2026-12-14T05:47:08Z merge-a VERIFIED openregister#15847 6997ac5c (pool cb-8: diff is code-quality.yml phpunit-shards: 4 only; MERGEABLE; ran all 4 shards of the shared planner locally under memory_limit=2G: peaks 1.20/0.68/0.69/0.93 GB, 86,323 tests to the end) [skip ci]
 - 2026-12-14T05:47:08Z merge-c1 NOTE (merge-a, pool cb-8) merged 0 (laptop merges): VERIFIED openregister#15847; #15500 already merged; no other open MERGE PLEASE for openregister/nextcloud-vue/hermiq/integriq since cc-7 05:20Z [skip ci]
 - 2026-12-14T05:47Z or-mod-builder B4 HALTED: per wave5/BUILDER.md halt notice; no work picked, no leases held, nothing unpushed [skip ci]
+- 2026-12-14T05:48:29Z MERGE PLEASE portaliq#4519 (cb-3) [skip ci]
