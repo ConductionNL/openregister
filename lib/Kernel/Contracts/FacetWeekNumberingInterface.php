@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Implemented by \OCA\OpenRegister\Service\Object\FacetWeekNumbering and bound
  * in the Processes area's FlowWiring::BINDINGS.
  *
- * @spec openspec/changes/working-calendar-admin
+ * @spec openspec/changes/archive/2026-12-05-working-calendar-admin
  */
 interface FacetWeekNumberingInterface {
 

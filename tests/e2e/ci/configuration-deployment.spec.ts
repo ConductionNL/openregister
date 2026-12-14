@@ -7,7 +7,7 @@ import type { APIRequestContext } from '@playwright/test'
  * CONFIGURATION AS A DEPLOYMENT — end to end, over the HTTP API.
  *
  * Scenario anchors, in the portable `<spec>::<slug>` form so they still resolve
- * once `openspec/changes/configuration-as-a-deployment/specs/` is archived into
+ * once `openspec/changes/archive/2026-12-05-configuration-as-a-deployment/specs/` is archived into
  * `openspec/specs/`:
  *
  * @e2e configuration-deployment::an-edit-does-not-take-effect-yet

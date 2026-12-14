@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -121,10 +122,10 @@ class ContactServiceUpdateRoleGoldenTest extends TestCase {
 	 * @param Throwable|null $fail       What getCard throws.
 	 * @param string|null    $objectUuid The object scope.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testUpdateRole(int $linkId, string $card, ?Throwable $fail, ?string $objectUuid): void {
 		$service = $this->service($card, $fail);
 		try {

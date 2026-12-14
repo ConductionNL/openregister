@@ -32,8 +32,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "2026-01-02T03:04:05+00:00"
+            "createdAt": "2026-01-02T03:04:05+00:00",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -83,8 +87,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -122,8 +130,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -161,8 +173,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -200,8 +216,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -239,8 +259,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",
@@ -278,8 +302,12 @@
             "capacityConfirmedAt": null,
             "personMatch": null,
             "uncertain": null,
+            "policyMatch": null,
             "archiveMember": null,
-            "createdAt": "now"
+            "createdAt": "now",
+            "redactionDecision": "undecided",
+            "decidedBy": null,
+            "decidedAt": null
         },
         "updated": [
             "entityId",

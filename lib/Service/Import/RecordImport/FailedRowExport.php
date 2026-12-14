@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use RuntimeException;
  * mapping step lists as unmatched, to be ignored. A failure without a line
  * (none is known for it) cannot be placed on a row and is counted instead.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 class FailedRowExport {
 
@@ -66,20 +66,10 @@ class FailedRowExport {
 	 *
 	 * @return array{csv: string, rows: int, unplaced: int} The CSV, its row count, and the failures that name no line.
 	 *
-	 * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	public function export(string $path, string $format, array $failures): array {
-		$reasons = [];
-		$unplaced = 0;
-		foreach ($failures as $failure) {
-			if (($failure['line'] ?? null) === null) {
-				$unplaced++;
-				continue;
-			}
-
-			$line = (int)$failure['line'];
-			$reasons[$line] = (isset($reasons[$line]) === true) ? $reasons[$line] . '; ' . $failure['reason'] : $failure['reason'];
-		}
+		['reasons' => $reasons, 'unplaced' => $unplaced] = self::reasonsByLine(failures: $failures);
 
 		$columns = $this->reader->columns(path: $path, format: $format);
 		$handle  = self::buffer();
@@ -103,6 +93,35 @@ class FailedRowExport {
 
 		return ['csv' => $csv, 'rows' => $rows, 'unplaced' => $unplaced];
 	}//end export()
+
+	/**
+	 * The failures' reasons per line (joined with `; ` when a line failed more than once),
+	 * and how many failures name no line.
+	 *
+	 * @param list<array{line: int|null, reason: string}> $failures The import result's failures.
+	 *
+	 * @return array{reasons: array<int, string>, unplaced: int}
+	 */
+	private static function reasonsByLine(array $failures): array {
+		$reasons = [];
+		$unplaced = 0;
+		foreach ($failures as $failure) {
+			if (($failure['line'] ?? null) === null) {
+				$unplaced++;
+				continue;
+			}
+
+			$line = (int)$failure['line'];
+			if (isset($reasons[$line]) === true) {
+				$reasons[$line] .= '; ' . $failure['reason'];
+				continue;
+			}
+
+			$reasons[$line] = $failure['reason'];
+		}
+
+		return ['reasons' => $reasons, 'unplaced' => $unplaced];
+	}//end reasonsByLine()
 
 	/**
 	 * The reason column's name for a file with these columns.
@@ -130,22 +149,30 @@ class FailedRowExport {
 	private static function cells(array $columns, array $values): array {
 		$cells = [];
 		foreach ($columns as $column) {
-			$value = ($values[$column] ?? null);
-			if (is_array($value) === true || is_object($value) === true) {
-				$cells[] = (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-				continue;
-			}
-
-			if (is_bool($value) === true) {
-				$cells[] = ($value === true) ? 'true' : 'false';
-				continue;
-			}
-
-			$cells[] = (string)($value ?? '');
+			$cells[] = self::cell(value: ($values[$column] ?? null));
 		}
 
 		return $cells;
 	}//end cells()
+
+	/**
+	 * One cell: a missing value is empty, a boolean `true`/`false`, a structured one JSON.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private static function cell(mixed $value): string {
+		if (is_array($value) === true || is_object($value) === true) {
+			return (string)json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		}
+
+		if (is_bool($value) === true) {
+			return var_export($value, true);
+		}
+
+		return (string)($value ?? '');
+	}//end cell()
 
 	/**
 	 * An in-memory stream to write the CSV into.

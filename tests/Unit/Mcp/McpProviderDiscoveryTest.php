@@ -39,10 +39,10 @@ class McpProviderDiscoveryTest extends TestCase {
 		(new McpProviderDiscovery())->register(context: $context);
 
 		$this->assertSame(
-			expected: ['OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService'],
-			actual: $context->services
+			['OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService'],
+			$context->services
 		);
-		$this->assertCount(expectedCount: 0, haystack: $context->listeners);
+		$this->assertCount(0, $context->listeners);
 	}//end testRegistersMcpToolsServiceOnly()
 
 	/**
@@ -55,16 +55,16 @@ class McpProviderDiscoveryTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		(new McpProviderDiscovery())->register(context: $context);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn([]);
 
 		$doubles   = [IAppManager::class => $appManager];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
 				if (isset($doubles[$id]) === false) {
 					$class        = new ReflectionClass(objectOrClass: $id);
-					$doubles[$id] = $class->isFinal() === true ? $class->newInstanceWithoutConstructor() : $this->createMock(originalClassName: $id);
+					$doubles[$id] = $class->isFinal() === true ? $class->newInstanceWithoutConstructor() : $this->createMock($id);
 				}
 
 				return $doubles[$id];
@@ -73,7 +73,7 @@ class McpProviderDiscoveryTest extends TestCase {
 
 		$service = ($context->factories[McpToolsService::class])($container);
 
-		$this->assertInstanceOf(expected: McpToolsService::class, actual: $service);
+		$this->assertInstanceOf(McpToolsService::class, $service);
 	}//end testTheFactoryBuildsMcpToolsService()
 	/**
 	 * The built-in providers are Integrations' own four, then the contributed ones in their order.
@@ -82,24 +82,24 @@ class McpProviderDiscoveryTest extends TestCase {
 	 */
 	public function testTheContributedProvidersFollowTheOwnBuiltIns(): void {
 		$own = [
-			RegistersToolProvider::class    => $this->createMock(originalClassName: IMcpToolProvider::class),
-			SchemasToolProvider::class      => $this->createMock(originalClassName: IMcpToolProvider::class),
-			ObjectsToolProvider::class      => $this->createMock(originalClassName: IMcpToolProvider::class),
-			IntegrationsToolProvider::class => $this->createMock(originalClassName: IMcpToolProvider::class),
+			RegistersToolProvider::class    => $this->createMock(IMcpToolProvider::class),
+			SchemasToolProvider::class      => $this->createMock(IMcpToolProvider::class),
+			ObjectsToolProvider::class      => $this->createMock(IMcpToolProvider::class),
+			IntegrationsToolProvider::class => $this->createMock(IMcpToolProvider::class),
 		];
-		$first  = $this->createMock(originalClassName: IMcpToolProvider::class);
-		$second = $this->createMock(originalClassName: IMcpToolProvider::class);
+		$first  = $this->createMock(IMcpToolProvider::class);
+		$second = $this->createMock(IMcpToolProvider::class);
 
-		$contributed = $this->createMock(originalClassName: BuiltInToolProvidersInterface::class);
+		$contributed = $this->createMock(BuiltInToolProvidersInterface::class);
 		$contributed->method('providers')->willReturn([$first, $second]);
 
 		$services  = $own + [BuiltInToolProvidersInterface::class => $contributed];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
 
 		$providers = (new ReflectionMethod(McpProviderDiscovery::class, 'builtInProviders'))
 			->invoke(new McpProviderDiscovery(), $container);
 
-		$this->assertSame(expected: [...array_values($own), $first, $second], actual: $providers);
+		$this->assertSame([...array_values($own), $first, $second], $providers);
 	}//end testTheContributedProvidersFollowTheOwnBuiltIns()
 }//end class

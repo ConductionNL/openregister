@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Listener\CommentsEntityListener;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
@@ -34,10 +34,11 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Listener\CommentsEntityListener
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
-	private MagicMapperInterface&MockObject $mapper;
+	private ObjectReaderInterface&MockObject $mapper;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -52,7 +53,7 @@ class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(MagicMapperInterface::class);
+		$this->mapper = $this->createMock(ObjectReaderInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->catalog = $this->createMock(CommentsCollectionCatalog::class);
 	}

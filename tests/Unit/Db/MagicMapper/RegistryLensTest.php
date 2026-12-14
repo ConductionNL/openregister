@@ -36,12 +36,16 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 class RegistryLensTest extends TestCase {
 
@@ -102,9 +106,8 @@ class RegistryLensTest extends TestCase {
 
 	/**
 	 * A lens it cannot read is refused, never dropped: dropping answers the whole list.
-	 *
-	 * @dataProvider refusedLenses
 	 */
+	#[DataProvider('refusedLenses')]
 	public function testALensThatCannotBeReadIsRefused(mixed $lens): void {
 		$this->expectException(RegistryLensException::class);
 		(new RegistryLens())->parse(['_registry' => $lens]);
@@ -202,4 +205,16 @@ class RegistryLensTest extends TestCase {
 			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 	}//end handler()
+
+	public function testAStateListIsTrimmedAndDeduplicated(): void {
+		$this->assertSame(
+			['states' => ['none', 'active'], 'updatedBefore' => '2026-10-24 00:00:00'],
+			(new RegistryLens())->parse(['_registry' => ['state' => [' None ', 'none', 'ACTIVE'], 'updatedBefore' => ' 2026-10-24 ']])
+		);
+	}//end testAStateListIsTrimmedAndDeduplicated()
+
+	public function testAMomentOfOnlyWhitespaceIsRefused(): void {
+		$this->expectException(RegistryLensException::class);
+		(new RegistryLens())->parse(['_registry' => ['updatedBefore' => '   ']]);
+	}//end testAMomentOfOnlyWhitespaceIsRefused()
 }//end class

@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+ * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ class FlowNodeTaxonomyResolver {
 	 *
 	 * @param LoggerInterface $logger Where a declaration outside the vocabulary is reported.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
 	 */
 	public function __construct(private readonly LoggerInterface $logger) {
 
@@ -68,7 +68,7 @@ class FlowNodeTaxonomyResolver {
 	 *
 	 * @return string One of IFlowNodeTaxonomy::KINDS.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function kindOf(IFlowNode $node): string {
 		return $this->declared(
@@ -90,7 +90,7 @@ class FlowNodeTaxonomyResolver {
 	 *
 	 * @return string One of IFlowNodeTaxonomy::CATEGORIES.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
 	public function categoryOf(IFlowNode $node): string {
 		return $this->declared(
@@ -178,7 +178,7 @@ class FlowNodeTaxonomyResolver {
 	 *
 	 * @return string The value to serve.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
 	 */
 	private function declared(IFlowNode $node, FlowTaxonomyVocabulary $vocabulary): string {
 		if (($node instanceof IFlowNodeTaxonomy) === false) {

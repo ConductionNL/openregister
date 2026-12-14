@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -149,4 +149,22 @@ class DocumentStoreTest extends TestCase {
 		$this->assertFalse($described['separate']);
 		$this->assertSame(0, $described['freeBytes']);
 	}//end testDescribeNamesObjectStorage()
+
+	/**
+	 * The one-time move counts as done only when its app-config flag says so, default not done.
+	 *
+	 * @return void
+	 */
+	public function testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo(): void {
+		foreach ([true, false] as $done) {
+			$config = $this->createMock(IAppConfig::class);
+			$config->expects($this->once())->method('getValueBool')
+				->with('openregister', DocumentStore::MOVE_DONE_KEY, false)
+				->willReturn($done);
+
+			$store = new DocumentStore(appConfig: $config, rootFolder: $this->createMock(IRootFolder::class));
+
+			$this->assertSame($done, $store->movedIntoTheAccount());
+		}
+	}//end testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo()
 }//end class

@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ConsentEnvelopeOnSaveListener;
+use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -73,7 +74,7 @@ class ConsentEnvelopeOnSaveGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ConsentEnvelopeOnSaveListener($schemas, $session, $request, $this->createMock(LoggerInterface::class));
+		return new ConsentEnvelopeOnSaveListener($schemas, $session, $request, $this->createMock(LoggerInterface::class), new ConsentEnvelopeEvaluator());
 	}//end listener()
 
 	/**

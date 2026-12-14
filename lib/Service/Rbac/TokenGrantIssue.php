@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use DateTimeInterface;
 /**
  * The grant as submitted, the verbs its issuer holds, and the moment of issue.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class TokenGrantIssue {
 	/**

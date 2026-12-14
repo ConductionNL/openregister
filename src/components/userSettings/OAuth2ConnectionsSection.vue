@@ -137,14 +137,25 @@ import {
 } from '@nextcloud/vue'
 
 /**
+ * What to tell the person when a start is refused, per HTTP status; `default` for any other.
+ *
+ * @type {{[status: string]: function(): string}}
+ */
+const START_FAILURE_MESSAGES = {
+	409: () => t('openregister', 'This provider is not set up on this server yet. Ask your administrator to configure it.'),
+	502: () => t('openregister', "The provider's server did not accept the connection. Try again later."),
+	default: () => t('openregister', 'Could not start the connection. Check the provider and try again.'),
+}
+
+/**
  * Fetch the caller's credentials and the providers that can be connected.
  *
  * @return {Promise<Array<object>>} The two axios responses.
  */
 function fetchCredentialsAndProviders() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/credentials')),
-		axios.get(generateUrl('/apps/openregister/api/credentials/providers')),
+		axios.get(generateUrl('/apps/openregister/api/v1/credentials')),
+		axios.get(generateUrl('/apps/openregister/api/v1/credentials/providers')),
 	])
 }
 
@@ -272,7 +283,7 @@ export default {
 			this.error = ''
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/credentials/oauth2/{id}', {
+					generateUrl('/apps/openregister/api/v1/credentials/oauth2/{id}', {
 						id: connection.id,
 					}),
 				)
@@ -297,7 +308,7 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.post(
-					generateUrl('/apps/openregister/api/credentials/oauth2/start'),
+					generateUrl('/apps/openregister/api/v1/credentials/oauth2/start'),
 					{ ...payload, returnUrl: window.location.pathname },
 				)
 				this.navigateTo(response.data.authorizationUrl)
@@ -319,24 +330,8 @@ export default {
 		 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 		 */
 		startFailureMessage(status) {
-			if (status === 409) {
-				return t(
-					'openregister',
-					'This provider is not set up on this server yet. Ask your administrator to configure it.',
-				)
-			}
-
-			if (status === 502) {
-				return t(
-					'openregister',
-					"The provider's server did not accept the connection. Try again later.",
-				)
-			}
-
-			return t(
-				'openregister',
-				'Could not start the connection. Check the provider and try again.',
-			)
+			const message = START_FAILURE_MESSAGES[status] ?? START_FAILURE_MESSAGES.default
+			return message()
 		},
 
 		/**

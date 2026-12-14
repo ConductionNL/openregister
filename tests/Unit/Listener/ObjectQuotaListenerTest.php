@@ -24,12 +24,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -42,15 +42,14 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ObjectQuotaListener;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
-use OCA\OpenRegister\Db\SchemaCatalog;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 
 /**
  * @coversDefaultClass \OCA\OpenRegister\Listener\ObjectQuotaListener
@@ -144,7 +143,7 @@ class ObjectQuotaListenerTest extends TestCase {
 	}//end service()
 
 	private function listener(): ObjectQuotaListener {
-		return new ObjectQuotaListener($this->service(), $this->eventSchemaLookup($this->schemas, $this->logger));
+		return new ObjectQuotaListener($this->service(), new RegisterScopedSchemaResolver($this->createMock(RegisterMapperInterface::class), $this->schemas), $this->logger);
 	}//end listener()
 
 	/**
@@ -216,9 +215,7 @@ class ObjectQuotaListenerTest extends TestCase {
 		];
 	}//end invalidLimits()
 
-	/**
-	 * @dataProvider invalidLimits
-	 */
+	#[DataProvider('invalidLimits')]
 	public function testAnInvalidLimitIsNoQuota(mixed $limit): void {
 		$annotation = [];
 		if ($limit !== null) {
@@ -243,6 +240,21 @@ class ObjectQuotaListenerTest extends TestCase {
 		$this->assertSame([], $this->counts);
 	}//end testAnObjectWithoutAnOrganisationIsNotCounted()
 
+	/**
+	 * A create naming a schema that cannot be read has no quota to read: it is not counted and not refused here
+	 * (the save path refuses an unknown schema itself).
+	 */
+	public function testASchemaThatCannotBeReadIsNotCountedOrRefused(): void {
+		$this->schemas->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema 42'));
+		$this->existing = 50;
+
+		$event = $this->create();
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+		$this->assertSame([], $this->counts);
+	}//end testASchemaThatCannotBeReadIsNotCountedOrRefused()
+
 	public function testAnUpdateNeverCounts(): void {
 		$this->schemaWith(['x-openregister-quota' => ['perOrganisation' => 1]]);
 		$this->existing = 50;
@@ -264,7 +276,7 @@ class ObjectQuotaListenerTest extends TestCase {
 		$this->logger->expects($this->once())->method('error');
 
 		$event = new ObjectCreatingEvent($this->newObject());
-		(new ObjectQuotaListener($this->service(objects: $objects), $this->eventSchemaLookup($this->schemas, $this->logger)))->handle($event);
+		(new ObjectQuotaListener($this->service(objects: $objects), new RegisterScopedSchemaResolver($this->createMock(RegisterMapperInterface::class), $this->schemas), $this->logger))->handle($event);
 
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame(ObjectQuotaListener::ERROR_CODE_UNCHECKED, $event->getErrors()['code']);
@@ -320,13 +332,4 @@ class ObjectQuotaListenerTest extends TestCase {
 		);
 	}//end testTheListenerIsSubscribedToObjectCreatingEvent()
 
-	/**
-	 * The schema lookup a listener under test resolves through.
-	 */
-	private function eventSchemaLookup(SchemaMapperInterface $schemas, LoggerInterface $logger): EventSchemaLookup {
-		return new EventSchemaLookup(
-			new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $schemas, $this->createMock(MagicMapperInterface::class)),
-			$logger
-		);
-	}
 }//end class

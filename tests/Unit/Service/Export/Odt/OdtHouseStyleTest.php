@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -109,5 +109,61 @@ class OdtHouseStyleTest extends TestCase {
 
 		$this->assertSame($style, OdtHouseStyle::withLogo($style, null));
 		$this->assertNull(OdtHouseStyle::withLogo(null, null));
+	}
+
+	public function testWithFontsPutsEachFontOnItsRoleAndKeepsTheRest(): void {
+		require_once __DIR__ . '/OdtFontTest.php';
+		require_once __DIR__ . '/OdtLogoTest.php';
+		$logo = \OCA\OpenRegister\Service\Export\Odt\OdtLogo::fromBytes(OdtLogoTest::png(10, 10));
+		$heading = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Kop', OdtFontTest::sfnt());
+		$body = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('body', 'Tekst', OdtFontTest::sfnt());
+		$style = new OdtHouseStyle(headBackground: '#112233', footerLines: ['Regel'], logo: $logo);
+
+		$combined = OdtHouseStyle::withFonts($style, [$body, $heading]);
+		$this->assertSame('#112233', $combined?->headBackground);
+		$this->assertSame(['Regel'], $combined->footerLines);
+		$this->assertSame($logo, $combined->logo);
+		$this->assertSame($heading, $combined->headingFont);
+		$this->assertSame($body, $combined->bodyFont);
+		$this->assertSame([$heading, $body], $combined->fonts());
+
+		$bodyOnly = OdtHouseStyle::withFonts(null, [$body]);
+		$this->assertNull($bodyOnly?->headingFont);
+		$this->assertSame($body, $bodyOnly->bodyFont);
+		$this->assertSame([$body], $bodyOnly->fonts());
+
+		$this->assertSame($style, OdtHouseStyle::withFonts($style, []));
+		$this->assertNull(OdtHouseStyle::withFonts(null, []));
+
+		// Adding the logo afterwards keeps the fonts.
+		$this->assertSame($heading, OdtHouseStyle::withLogo($combined, $logo)?->headingFont);
+		$this->assertSame($body, OdtHouseStyle::withLogo($combined, $logo)?->bodyFont);
+	}
+
+	public function testFooterLinesThatAreNotAListAreIgnoredButTheLinksStay(): void {
+		$style = OdtHouseStyle::fromProfile(profile: ['footer' => ['lines' => 'Gemeente Hilversum', 'privacyUrl' => 'https://example.org/privacy']]);
+
+		$this->assertNotNull($style);
+		$this->assertSame(['https://example.org/privacy'], $style->footerLines);
+	}
+
+	public function testWithFontsKeepsTheLastFontOfARole(): void {
+		require_once __DIR__ . '/OdtFontTest.php';
+		$first = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Eerste', OdtFontTest::sfnt());
+		$last = \OCA\OpenRegister\Service\Export\Odt\OdtFont::fromBytes('heading', 'Laatste', OdtFontTest::sfnt());
+
+		$style = OdtHouseStyle::withFonts(null, [$first, $last]);
+
+		$this->assertSame($last, $style?->headingFont);
+		$this->assertNull($style->bodyFont);
+	}
+
+	public function testOnlyTheFooterLinksMakeAStyle(): void {
+		$style = OdtHouseStyle::fromProfile(profile: ['colours' => 'rood', 'footer' => ['accessibilityUrl' => ' https://example.org/a11y ', 'privacyUrl' => '']]);
+
+		$this->assertNotNull($style);
+		$this->assertNull($style->headBackground);
+		$this->assertSame(['https://example.org/a11y'], $style->footerLines);
+		$this->assertNull(OdtHouseStyle::fromProfile(profile: ['footer' => ['lines' => ['', '  '], 'privacyUrl' => 42]]));
 	}
 }//end class

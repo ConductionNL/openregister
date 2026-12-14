@@ -24,13 +24,13 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="testEndpoint()">
 							<template #icon>
 								<PlayCircle :size="20" />
 							</template>
-							Test
+							{{ t('openregister', 'Test') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -38,7 +38,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -46,27 +46,27 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 
 				<div class="detailGrid">
 					<div class="gridContent gridFullWidth">
-						<b>ID:</b>
+						<b>{{ t('openregister', 'ID:') }}</b>
 						<p>{{ endpointStore.endpointItem.uuid }}</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Endpoint Path:</b>
+						<b>{{ t('openregister', 'Endpoint path') }}:</b>
 						<p>{{ endpointStore.endpointItem.endpoint }}</p>
 					</div>
 					<div class="gridContent">
-						<b>Method:</b>
+						<b>{{ t('openregister', 'Method') }}:</b>
 						<p>{{ endpointStore.endpointItem.method }}</p>
 					</div>
 					<div class="gridContent">
-						<b>Target Type:</b>
+						<b>{{ t('openregister', 'Target type') }}:</b>
 						<p>{{ endpointStore.endpointItem.targetType }}</p>
 					</div>
 					<div class="gridContent">
-						<b>Target ID:</b>
-						<p>{{ endpointStore.endpointItem.targetId || 'N/A' }}</p>
+						<b>{{ t('openregister', 'Target ID') }}:</b>
+						<p>{{ endpointStore.endpointItem.targetId || t('openregister', 'N/A') }}</p>
 					</div>
 					<div class="gridContent">
-						<b>Version:</b>
+						<b>{{ t('openregister', 'Version') }}:</b>
 						<p>{{ endpointStore.endpointItem.version }}</p>
 					</div>
 					<div
@@ -75,7 +75,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 							&& endpointStore.endpointItem.groups.length > 0
 						"
 						class="gridContent gridFullWidth">
-						<b>Allowed Groups:</b>
+						<b>{{ t('openregister', 'Allowed groups') }}:</b>
 						<p>{{ endpointStore.endpointItem.groups.join(', ') }}</p>
 					</div>
 				</div>

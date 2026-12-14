@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+ * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function actions(): array {
 		$nodeRights = $this->nodeRights->nodeRights();
@@ -101,7 +101,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @return array<int, array{action: string, app: string, description: string, nodeTypes: array<int, string>, groups: array<int, string>}>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function actionsWithGroups(): array {
 		$actions = $this->actions();
@@ -121,7 +121,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @throws InvalidArgumentException Naming every unknown action, or a malformed group list.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function setGroups(array $groups): void {
 		$known   = array_column($this->actions(), 'action');

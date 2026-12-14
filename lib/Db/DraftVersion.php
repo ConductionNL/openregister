@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 
 declare(strict_types=1);
@@ -58,9 +58,12 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
  *
+ * Counts to Kernel (scripts/component-map.csv): a plain entity that depends on
+ * nothing beyond OCP, and Kernel/Contracts/Core/ObjectDraftsInterface names it.
+ *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/records-draft-versions/design.md
+ * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
 class DraftVersion extends Entity implements JsonSerializable {
 
@@ -163,7 +166,7 @@ class DraftVersion extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/records-draft-versions/design.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
 	public function jsonSerialize(): array {
 		$delta = ($this->delta ?? []);

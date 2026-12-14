@@ -25,8 +25,9 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStatsHandler;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,6 +49,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest
  */
 final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 
@@ -96,10 +98,10 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 	 *
 	 * @return VectorEmbeddings
 	 */
-	private function service(?SettingsServiceInterface $settings = null): VectorEmbeddings {
+	private function service(?AppSettingsInterface $settings = null): VectorEmbeddings {
 		return new VectorEmbeddings(
 			$this->createMock(IDBConnection::class),
-			$settings ?? $this->createMock(SettingsServiceInterface::class),
+			$settings ?? $this->createMock(AppSettingsInterface::class),
 			new VectorEmbeddingHandlers($this->generator, $this->storage, $this->search, $this->stats),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -193,7 +195,7 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testHybridSearchEmbedsWithTheConfiguredProviderAndFuses(): void {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn(['embeddingProvider' => 'ollama', 'ollamaConfig' => ['model' => 'm1', 'url' => 'http://o']]);
 		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
 		$embedder->expects($this->once())->method('embedText')->with('needle')->willReturn([0.5, 0.25]);
@@ -214,6 +216,32 @@ final class VectorEmbeddingsDelegationGoldenTest extends TestCase {
 			$this->service($settings)->hybridSearch(request: new HybridSearchRequest(query: 'needle', keywordResults: $keyword, limit: 7, weights: $weights))
 		);
 	}//end testHybridSearchEmbedsWithTheConfiguredProviderAndFuses()
+
+	/**
+	 * A semantic search embeds the query with the provider it names and hands the vector, limit and filters to the search handler.
+	 *
+	 * @return void
+	 */
+	public function testSemanticSearchEmbedsWithTheNamedProviderAndSearches(): void {
+		$settings = $this->createMock(AppSettingsInterface::class);
+		$settings->method('getLLMSettingsOnly')->willReturn(['embeddingProvider' => 'openai', 'ollamaConfig' => ['model' => 'm1', 'url' => 'http://o']]);
+		$embedder = $this->createMock(EmbeddingGeneratorInterface::class);
+		$embedder->expects($this->once())->method('embedText')->with('parkeervergunning')->willReturn([0.1, 0.9]);
+		$this->generator->method('getDefaultDimensions')->willReturn(2);
+		$this->generator->expects($this->once())
+			->method('getGenerator')
+			->with($this->callback(static fn (array $config): bool => $config['provider'] === 'ollama' && $config['model'] === 'm1'))
+			->willReturn($embedder);
+		$this->search->expects($this->once())
+			->method('semanticSearch')
+			->with(new VectorQuery(embedding: [0.1, 0.9], limit: 3, filters: ['entity_type' => 'object']))
+			->willReturn([['id' => 'v1', 'similarity' => 0.93]]);
+
+		$this->assertSame(
+			[['id' => 'v1', 'similarity' => 0.93]],
+			$this->service($settings)->semanticSearch(request: new SemanticSearchRequest(query: 'parkeervergunning', limit: 3, filters: ['entity_type' => 'object'], provider: 'ollama'))
+		);
+	}//end testSemanticSearchEmbedsWithTheNamedProviderAndSearches()
 
 	/**
 	 * Build a stored vector.

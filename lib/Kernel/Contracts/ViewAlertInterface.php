@@ -33,7 +33,7 @@ interface ViewAlertInterface {
 	 *
 	 * @return string The operator.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function getOperator(): string;
 
@@ -42,7 +42,7 @@ interface ViewAlertInterface {
 	 *
 	 * @return int The threshold.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function getThreshold(): int;
 
@@ -51,7 +51,7 @@ interface ViewAlertInterface {
 	 *
 	 * @return string[] The recipients.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function getRecipients(): array;
 
@@ -60,7 +60,19 @@ interface ViewAlertInterface {
 	 *
 	 * @return string[] The channels.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	public function getChannels(): array;
+
+	/**
+	 * What a fresh count does to the alert's state: the state to store and whether anybody is told.
+	 *
+	 * @param string $state The stored state.
+	 * @param int    $count The fresh count.
+	 *
+	 * @return array{state: string, fires: bool} The decision.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 */
+	public function decide(string $state, int $count): array;
 }//end interface

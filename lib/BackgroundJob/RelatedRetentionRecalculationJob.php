@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -52,18 +53,20 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time   The clock
-	 * @param RelatedRetentionLookup $lookup Object, schema and register mappers
-	 * @param RelatedRetentionRules  $rules  Dependant index, reference calculator and retention service
-	 * @param LoggerInterface        $logger The logger
+	 * @param ITimeFactory              $time    The clock
+	 * @param RelatedRetentionLookup    $lookup  Object, schema and register mappers
+	 * @param RelatedRetentionRules     $rules   Dependant index, reference calculator and retention service
+	 * @param LoggerInterface           $logger  The logger
+	 * @param ObjectOperationsInterface $objects The object port, whose system scope the recalculation runs in
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly RelatedRetentionLookup $lookup,
 		private readonly RelatedRetentionRules $rules,
 		private readonly LoggerInterface $logger,
+		private readonly ObjectOperationsInterface $objects,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -75,14 +78,10 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	protected function run($argument): void {
-		$uuid = '';
-		if (is_array($argument) === true) {
-			$uuid = trim((string)($argument['uuid'] ?? ''));
-		}
-
+		$uuid = self::uuidOf(argument: $argument);
 		if ($uuid === '') {
 			$this->logger->warning('[RelatedRetentionRecalculationJob] queued without a uuid; nothing to do');
 			return;
@@ -98,43 +97,113 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	}//end run()
 
 	/**
+	 * The trimmed `uuid` of the job argument, or '' when there is none.
+	 *
+	 * @param mixed $argument The job argument.
+	 *
+	 * @return string The uuid.
+	 */
+	private static function uuidOf(mixed $argument): string {
+		if (is_array($argument) === false) {
+			return '';
+		}
+
+		return trim((string)($argument['uuid'] ?? ''));
+	}//end uuidOf()
+
+	/**
 	 * Recalculate and store every dependant of a source record.
+	 *
+	 * Runs as the system, whatever process runs the job. Under `occ` or system
+	 * cron the mappers already trust a caller without a user; a job run by a web
+	 * or AJAX cron request has no user either but is not trusted, so the relation
+	 * lookup kept only rows without an organisation and every dependant that has
+	 * one was silently left on its old date.
 	 *
 	 * @param string $uuid The source record's uuid
 	 *
 	 * @return int How many dependants got a new destruction date
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateDependantsOf(string $uuid): int {
+		return $this->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));
+	}//end recalculateDependantsOf()
+
+	/**
+	 * Recalculate and store every dependant of a source record, inside the system scope.
+	 *
+	 * @param string $uuid The source record's uuid
+	 *
+	 * @return int How many dependants got a new destruction date
+	 */
+	private function recalculateAsSystem(string $uuid): int {
 		$this->lookup->objectMapper->invalidateTableMemos();
 		$source = $this->lookup->objectMapper->find(identifier: $uuid, _rbac: false, _multitenancy: false);
 		$sourceSchema = $this->lookup->schemaMapper->find(id: (string)$source->getSchema(), _rbac: false, _multitenancy: false);
 
 		$changed = 0;
 		foreach ($this->rules->index->dependantsOf(source: $sourceSchema) as $dependant) {
-			$schema = $dependant['schema'];
-			foreach ($this->lookup->registerMapper->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
-				$register = $this->lookup->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
-				$rows = $this->lookup->objectMapper->findByRelationBatchInSchema(
-					uuids: [$uuid],
-					schemaId: (int)$schema->getId(),
-					registerId: (int)$registerId,
-					fieldName: $dependant['relation'],
-					additionalFieldNames: [$dependant['relation']]
-				);
-
-				foreach (array_chunk($rows, self::BATCH) as $batch) {
-					$changed += $this->recalculateBatch(
-						batch: $batch,
-						place: new RetentionDependantPlace(sourceUuid: $uuid, relation: $dependant['relation'], register: $register, schema: $schema)
-					);
-				}
-			}//end foreach
-		}//end foreach
+			$changed += $this->recalculateDependant(uuid: $uuid, dependant: $dependant);
+		}
 
 		return $changed;
-	}//end recalculateDependantsOf()
+	}//end recalculateAsSystem()
+
+	/**
+	 * Recalculate one dependant schema's objects that point at the source, in every register holding it.
+	 *
+	 * @param string               $uuid      The source object's uuid.
+	 * @param array<string, mixed> $dependant The dependant schema and its relation.
+	 *
+	 * @return int How many objects changed.
+	 */
+	private function recalculateDependant(string $uuid, array $dependant): int {
+		$schema  = $dependant['schema'];
+		$changed = 0;
+		foreach ($this->lookup->registerMapper->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+			$register = $this->lookup->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false);
+			$place    = new RetentionDependantPlace(sourceUuid: $uuid, relation: $dependant['relation'], register: $register, schema: $schema);
+			$changed += $this->recalculateRows(rows: $this->dependantRows(place: $place, registerId: $registerId), place: $place);
+		}
+
+		return $changed;
+	}//end recalculateDependant()
+
+	/**
+	 * The objects of a place's schema in one register whose relation points at the source.
+	 *
+	 * @param RetentionDependantPlace $place      The source, relation and schema.
+	 * @param int|string              $registerId The register to look in.
+	 *
+	 * @return array<int, ObjectEntity> The dependant objects.
+	 */
+	private function dependantRows(RetentionDependantPlace $place, int|string $registerId): array {
+		return $this->lookup->objectMapper->findByRelationBatchInSchema(
+			uuids: [$place->sourceUuid],
+			schemaId: (int)$place->schema->getId(),
+			registerId: (int)$registerId,
+			fieldName: $place->relation,
+			additionalFieldNames: [$place->relation]
+		);
+	}//end dependantRows()
+
+	/**
+	 * Recalculate the rows found for one place, in batches.
+	 *
+	 * @param array<int, ObjectEntity> $rows  The dependant objects.
+	 * @param RetentionDependantPlace  $place Where they were found.
+	 *
+	 * @return int How many objects changed.
+	 */
+	private function recalculateRows(array $rows, RetentionDependantPlace $place): int {
+		$changed = 0;
+		foreach (array_chunk($rows, self::BATCH) as $batch) {
+			$changed += $this->recalculateBatch(batch: $batch, place: $place);
+		}
+
+		return $changed;
+	}//end recalculateRows()
 
 	/**
 	 * Recalculate one batch of candidate dependants.
@@ -168,7 +237,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @return bool True when it got a new destruction date
 	 */
 	private function recalculateOne(ObjectEntity $object, RetentionDependantPlace $place): bool {
-		$reference = $this->rules->calculator->referenceOf(value: (($object->getObject() ?? [])[$place->relation] ?? null));
+		$reference = $this->rules->calculator->referenceOf(value: ($object->getObject()[$place->relation] ?? null));
 		if ($reference === null || str_ends_with($reference, $place->sourceUuid) === false) {
 			return false;
 		}

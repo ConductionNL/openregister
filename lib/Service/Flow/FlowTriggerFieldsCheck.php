@@ -35,7 +35,7 @@ use Throwable;
  * A register or schema that does not resolve leaves the check to the run: the
  * trigger index would not match it either.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  */
 class FlowTriggerFieldsCheck {
 
@@ -61,7 +61,7 @@ class FlowTriggerFieldsCheck {
 	 *
 	 * @throws FlowLifecycleRefused When a trigger watches an unknown property.
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function refuseUnknownChangedFields(string $flowId, array $graph): void {
 		foreach ((array)($graph['nodes'] ?? []) as $node) {
@@ -75,7 +75,7 @@ class FlowTriggerFieldsCheck {
 				continue;
 			}
 
-			$properties = array_map('strval', array_keys($schema->getProperties() ?? []));
+			$properties = array_map('strval', array_keys($schema->getProperties()));
 			$unknown = array_values(array_diff(array_map('strval', (array)$config['changedFields']), $properties));
 			if ($unknown !== []) {
 				throw new FlowLifecycleRefused(

@@ -68,7 +68,7 @@ class TaskVtodoDocumentComposeTest extends TestCase {
 				'X-OPENREGISTER-SCHEMA:9',
 				'X-OPENREGISTER-OBJECT:abc-1',
 				'X-OPENREGISTER-DATA:eyJrIjoidiJ9',
-				'LINK;LINKREL="related";LABEL="Case "A"";VALUE=URI:/apps/openregister/api/objects/7/9/abc-1',
+				'LINK;LINKREL="related";LABEL="Case "A"";VALUE=URI:/apps/openregister/api/v1/objects/7/9/abc-1',
 				'END:VTODO',
 				'END:VCALENDAR',
 				'',
@@ -82,6 +82,6 @@ class TaskVtodoDocumentComposeTest extends TestCase {
 
 		$this->assertStringContainsString("\r\nSUMMARY:Untitled task\r\n", $document['calendarData']);
 		$this->assertStringContainsString("\r\nX-OPENREGISTER-OBJECT:u\r\n", $document['calendarData']);
-		$this->assertStringContainsString('VALUE=URI:/apps/openregister/api/objects/1/2/u', $document['calendarData']);
+		$this->assertStringContainsString('VALUE=URI:/apps/openregister/api/v1/objects/1/2/u', $document['calendarData']);
 	}//end testComposeWithoutSummaryOrFieldsUsesTheDefaults()
 }//end class

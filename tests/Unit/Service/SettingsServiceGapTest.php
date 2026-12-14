@@ -31,7 +31,10 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\LlmSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -98,17 +101,21 @@ class SettingsServiceGapTest extends TestCase {
 		$this->configurationSettingsHandler = $this->createMock(ConfigurationSettingsHandler::class);
 
 		$this->service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$db,
-			null,
-			null,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $db,
+			container: null,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: null,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 
@@ -608,6 +615,22 @@ class SettingsServiceGapTest extends TestCase {
 			);
 
 		$this->service->setDeckDefault(schemaSlug: 'case', placement: new DeckPlacement(boardId: 4, stackId: 5));
+	}
+
+	/**
+	 * A placement that cannot be encoded is not written at all, rather than as an empty value.
+	 *
+	 * @return void
+	 */
+	public function testSetDeckDefaultWritesNothingWhenThePairCannotBeEncoded(): void {
+		$this->config->expects($this->never())->method('setAppValue');
+		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
+
+		try {
+			$this->service->setDeckDefault(schemaSlug: 'case', placement: new DeckPlacement(boardId: 4, stackId: 5));
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 
 	// clearDeckDefault() was removed together with this test: it had no

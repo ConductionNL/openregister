@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
  * The schema API (Core) asks; the flow trigger rename check (Processes)
  * answers and is bound to this contract in its own registrar.
  *
- * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
  */
 interface SchemaRenameWarningsInterface {
 
@@ -40,7 +40,7 @@ interface SchemaRenameWarningsInterface {
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 *
-	 * @spec openspec/changes/flow-trigger-transitions-and-changed-fields/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
 	public function warningsFor(Schema $schema, SchemaChangeSet $changeSet): array;
 }//end interface

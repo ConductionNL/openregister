@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-openregisters-own-account-holds-every-managed-folder-req-ofoa-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-openregisters-own-account-holds-every-managed-folder-req-ofoa-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\FileHandlerSupportInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -62,7 +63,7 @@ class FolderManagementHandlerLazyFileServiceTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
 			fileService: null,
@@ -79,13 +80,13 @@ class FolderManagementHandlerLazyFileServiceTest extends TestCase {
 		$account = $this->createMock(IUser::class);
 		$account->method('getUID')->willReturn('openregister');
 
-		$fileService = $this->createMock(FileHandlerSupportInterface::class);
+		$fileService = $this->createMock(FileAccountInterface::class);
 		$fileService->method('getUser')->willReturn($account);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())
 			->method('get')
-			->with(FileHandlerSupportInterface::class)
+			->with(FileAccountInterface::class)
 			->willReturn($fileService);
 
 		$folder = $this->createMock(Folder::class);

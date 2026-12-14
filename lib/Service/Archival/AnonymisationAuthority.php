@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * The trail entry recording the act names both (REQ-AAO-006): an auditor asks
  * who removed the values and on whose say-so, and "the system" answers neither.
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
  */
 final class AnonymisationAuthority {
 

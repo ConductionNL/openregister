@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IDateTimeZone;
@@ -76,13 +75,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private array $declarationCache = [];
 
 	/**
-	 * Builds one VEVENT per declared date.
-	 *
-	 * @var ObjectDateEventBuilder
-	 */
-	private readonly ObjectDateEventBuilder $eventBuilder;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectCalendarFeedSources   $sources   The stores the object calendar feed reads from.
@@ -94,7 +86,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		private readonly ObjectCalendarFeedRendering $rendering,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->eventBuilder = $rendering->eventBuilder;
 	}//end __construct()
 
 	/**
@@ -132,21 +123,35 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @return string|null The calendar, or null.
 	 */
 	private function renderAs(IUser $user, CalendarFeedToken $token): ?string {
+		return $this->asUserOrNull(
+			user: $user,
+			work: fn (): ?string => $this->renderAsCurrentUser(token: $token),
+			what: 'Feed render'
+		);
+	}//end renderAs()
+
+	/**
+	 * Run work as a user; a failure is logged and answers null.
+	 *
+	 * @param IUser         $user The user to run as.
+	 * @param callable(): T $work The work.
+	 * @param string        $what What the work is, for the log line.
+	 *
+	 * @return T|null The work's result, or null when it failed.
+	 *
+	 * @template T
+	 */
+	private function asUserOrNull(IUser $user, callable $work, string $what): mixed {
 		try {
-			return $this->sources->objects->runAs(
-				$user,
-				function () use ($token): ?string {
-					return $this->renderAsCurrentUser(token: $token);
-				}
-			);
+			return $this->sources->objects()->runAs($user, $work);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
-				'[ObjectCalendarFeedService] Feed render failed: ' . $failure->getMessage(),
+				'[ObjectCalendarFeedService] ' . $what . ' failed: ' . $failure->getMessage(),
 				['exception' => $failure]
 			);
 			return null;
 		}
-	}//end renderAs()
+	}//end asUserOrNull()
 
 	/**
 	 * Render the feed as whoever the session currently is.
@@ -190,23 +195,14 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @return ObjectDateEvents|null The events, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
-		try {
-			return $this->sources->objects->runAs(
-				$user,
-				function () use ($scopeType, $scopeId): ?ObjectDateEvents {
-					return $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId);
-				}
-			);
-		} catch (Throwable $failure) {
-			$this->logger->warning(
-				'[ObjectCalendarFeedService] Event generation failed: ' . $failure->getMessage(),
-				['exception' => $failure]
-			);
-			return null;
-		}
+		return $this->asUserOrNull(
+			user: $user,
+			work: fn (): ?ObjectDateEvents => $this->eventsAsCurrentUser(scopeType: $scopeType, scopeId: $scopeId),
+			what: 'Event generation'
+		);
 	}//end eventsFor()
 
 	/**
@@ -266,15 +262,9 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	private function objectEvents(ObjectEntity $object, DateTimeZone $timeZone): array {
 		$events = [];
 		foreach ($this->declarationsFor(object: $object) as $declaration) {
-			$event = $this->eventBuilder->build(
-				occurrence: new ObjectDateOccurrence(
-					object: $object,
-					schemaId: (string)$object->getSchema(),
-					declaration: $declaration,
-					timeZone: $timeZone
-				)
+			$event = $this->rendering->eventBuilder()->build(
+				occurrence: self::occurrenceOf(object: $object, declaration: $declaration, timeZone: $timeZone)
 			);
-
 			if ($event !== null) {
 				$events[] = $event;
 			}
@@ -282,6 +272,24 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 
 		return $events;
 	}//end objectEvents()
+
+	/**
+	 * One declared date of an object, in the feed's time zone.
+	 *
+	 * @param ObjectEntity          $object      The object.
+	 * @param ObjectDateDeclaration $declaration The date declaration.
+	 * @param DateTimeZone          $timeZone    The feed's time zone.
+	 *
+	 * @return ObjectDateOccurrence The occurrence.
+	 */
+	private static function occurrenceOf(ObjectEntity $object, ObjectDateDeclaration $declaration, DateTimeZone $timeZone): ObjectDateOccurrence {
+		return new ObjectDateOccurrence(
+			object: $object,
+			schemaId: (string)$object->getSchema(),
+			declaration: $declaration,
+			timeZone: $timeZone
+		);
+	}//end occurrenceOf()
 
 	/**
 	 * Resolve what a token covers: one schema, or one saved view.
@@ -315,10 +323,10 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @return array{name: string, schemaId: null, viewId: string} The scope.
 	 */
 	private function viewScope(string $viewId): array {
-		$view = $this->sources->views->find($viewId);
+		$view = $this->sources->views->find(viewId: $viewId);
 
 		return [
-			'name' => $this->displayName(candidate: (string)$view->getName()),
+			'name' => $this->displayName(candidate: (string)$view->name),
 			'schemaId' => null,
 			'viewId' => $viewId,
 		];
@@ -370,30 +378,57 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
 	private function listObjects(array $scope): array {
-		$query = ['_limit' => self::MAX_OBJECTS];
-		$views = null;
+		$views = self::viewsOf(scope: $scope);
 
-		if ($scope['viewId'] !== null) {
-			$views = [$scope['viewId']];
-		}
-
-		if ($views === null) {
-			$query['@self'] = ['schema' => $scope['schemaId']];
-		}
-
-		$results = $this->sources->objects->searchObjects(
-			query: $query,
+		// The paginated search: a schema without its register resolves no
+		// single magic table, while a one-item schema list is a multi-schema
+		// search that finds the owning register(s) itself.
+		$page = $this->sources->objects()->searchObjectsPaginated(
+			query: self::feedQuery(scope: $scope, views: $views),
 			_rbac: true,
 			_multitenancy: true,
 			options: new SearchOptions(views: $views)
 		);
 
+		$results = ($page['results'] ?? []);
 		if (is_array($results) === false) {
 			return [];
 		}
 
-		return $results;
+		return array_values($results);
 	}//end listObjects()
+
+	/**
+	 * The search query of a feed: capped, and narrowed to the schema when no view scopes it.
+	 *
+	 * @param array{name: string, schemaId: string|null, viewId: string|null} $scope The scope.
+	 * @param array<int, string>|null                                         $views The view ids, or null.
+	 *
+	 * @return array<string, mixed> The query.
+	 */
+	private static function feedQuery(array $scope, ?array $views): array {
+		$query = ['_limit' => self::MAX_OBJECTS];
+		if ($views === null) {
+			$query['@self'] = ['schema' => [$scope['schemaId']]];
+		}
+
+		return $query;
+	}//end feedQuery()
+
+	/**
+	 * The views a feed's scope names: its one view, or null when it is scoped to a schema.
+	 *
+	 * @param array{name: string, schemaId: string|null, viewId: string|null} $scope The scope.
+	 *
+	 * @return array<int, string>|null The view ids.
+	 */
+	private static function viewsOf(array $scope): ?array {
+		if ($scope['viewId'] === null) {
+			return null;
+		}
+
+		return [$scope['viewId']];
+	}//end viewsOf()
 
 	/**
 	 * Whether an object may appear in a feed at all.

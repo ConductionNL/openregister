@@ -15,12 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
+
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 
 /**
  * `scope` names the team a property belongs to, and COMPILES INTO THE
@@ -46,14 +48,14 @@ namespace OCA\OpenRegister\Service\Schemas;
  * sources for one question, where the quiet resolution is whichever the code
  * happens to read first.
  *
- * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class ScopedPropertyDeclaration {
 
 	/**
 	 * The vocabulary key.
 	 */
-	public const ANNOTATION = 'scope';
+	public const ANNOTATION = PropertyAuthorization::SCOPE_ANNOTATION;
 
 	/**
 	 * The key it compiles into.
@@ -73,7 +75,7 @@ final class ScopedPropertyDeclaration {
 	 *
 	 * @var array<int, string>
 	 */
-	public const ACTIONS = ['read', 'update'];
+	public const ACTIONS = PropertyAuthorization::SCOPE_ACTIONS;
 
 	/**
 	 * What a scope name may look like.
@@ -114,7 +116,7 @@ final class ScopedPropertyDeclaration {
 	 *
 	 * @throws ScopedPropertyException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function fromProperty(array $property, string $path = ''): ?string {
 		if (array_key_exists(self::ANNOTATION, $property) === false) {
@@ -160,15 +162,10 @@ final class ScopedPropertyDeclaration {
 	 *
 	 * @return array<string, array<int, string>> The authorization block.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function authorizationFor(string $scope): array {
-		$block = [];
-		foreach (self::ACTIONS as $action) {
-			$block[$action] = [$scope];
-		}
-
-		return $block;
+		return PropertyAuthorization::forScope(scope: $scope);
 	}//end authorizationFor()
 
 	/**
@@ -181,7 +178,7 @@ final class ScopedPropertyDeclaration {
 	 *
 	 * @throws ScopedPropertyException When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/fields-a-user-adds-and-choices-a-record-narrows/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
 		self::fromProperty(property: $property, path: $path);

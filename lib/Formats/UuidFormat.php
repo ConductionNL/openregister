@@ -34,22 +34,27 @@ use Opis\JsonSchema\Format;
  *  - canonical: 8-4-4-4-12 hex with hyphens (the JSON-Schema `format: uuid`).
  *  - prefixed:  an app prefix + `-` + a canonical UUID (e.g. `foo-uuid-...`).
  *  - hex32:     32 unbroken hex characters (no hyphens).
+ *
+ * @spec openspec/specs/format-validators/spec.md#requirement-a-single-shared-uuid-format-validator
  */
 class UuidFormat implements Format {
 	/**
 	 * Canonical 8-4-4-4-12 UUID.
+	 *
+	 * Every pattern here carries `D`: without it `$` also matches before a
+	 * final newline, so `"<uuid>\n"` would pass as a UUID.
 	 */
-	private const CANONICAL = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+	private const CANONICAL = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
 	/**
 	 * A lowercase-letter prefix, a hyphen, then a canonical UUID.
 	 */
-	private const PREFIXED = '/^[a-z]+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+	private const PREFIXED = '/^[a-z]+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
 	/**
 	 * 32 unbroken hex characters.
 	 */
-	private const HEX32 = '/^[0-9a-f]{32}$/i';
+	private const HEX32 = '/^[0-9a-f]{32}$/iD';
 
 	/**
 	 * JSON-Schema Format hook — validates the canonical UUID shape.

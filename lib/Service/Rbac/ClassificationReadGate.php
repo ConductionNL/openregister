@@ -33,13 +33,14 @@ use Psr\Log\LoggerInterface;
  * `public` scope) on every action, because a ceiling says the object is not
  * reachable by that principal at all. A clearance refuses a read of an
  * object ranking above it. An administrator is cleared to the top level and
- * so is never refused on clearance; a ceiling on `public` still holds for an
+ * so is never refused on clearance, unless the scale binds administrators to
+ * the group mappings (`administratorClearance: groups`); a ceiling on `public` still holds for an
  * anonymous administrator, which cannot exist.
  *
  * A schema without the block refuses nothing, so every schema that has not
  * declared one reads exactly as before.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 final class ClassificationReadGate {
 
@@ -73,7 +74,7 @@ final class ClassificationReadGate {
 	 *
 	 * @return string|null The refusal, naming the ceiling or the two levels.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function refusal(Schema $schema, ObjectEntity $object, ClassificationCaller $caller): ?string {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();
@@ -134,11 +135,13 @@ final class ClassificationReadGate {
 	 * @param ClassificationCaller $caller   Who asks.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function clearanceRefusal(ClassificationScale $scale, string $objectId, array $data, ClassificationCaller $caller): ?string {
 		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
-		if (in_array('admin', $caller->groups, true) === true) {
-			$clearance = $this->clearances->forAdministrator(scale: $scale);
+		if ($caller->isAdministrator() === true) {
+			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
 		}
 
 		if ($this->classification->readable(scale: $scale, clearance: $clearance, objectId: $objectId, data: $data) === true) {

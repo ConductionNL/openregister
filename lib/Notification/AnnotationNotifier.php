@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
@@ -57,6 +58,7 @@ class AnnotationNotifier implements INotifier {
 	private const SUBJECT_TEMPLATES = [
 		'object_created' => 'Object "%1$s" created in register "%2$s"',
 		'object_updated' => 'Object "%1$s" updated in register "%2$s"',
+		'object_deleted' => 'Object "%1$s" deleted from register "%2$s"',
 		'object_transitioned' => 'Object "%1$s" assigned to you in register "%2$s"',
 		'object_note_added' => 'New note on "%1$s" in register "%2$s"',
 	];
@@ -72,9 +74,17 @@ class AnnotationNotifier implements INotifier {
 	private const SUBJECT_TEMPLATES_WITHOUT_REGISTER = [
 		'object_created' => 'Object "%1$s" created',
 		'object_updated' => 'Object "%1$s" updated',
+		'object_deleted' => 'Object "%1$s" deleted',
 		'object_transitioned' => 'Object "%1$s" assigned to you',
 		'object_note_added' => 'New note on "%1$s"',
 	];
+
+	/**
+	 * Object data read for a property placeholder, keyed by register and uuid.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $objectDataCache = [];
 
 	/**
 	 * Constructor.
@@ -290,9 +300,11 @@ class AnnotationNotifier implements INotifier {
 	 * label wins, falling back to `en` then the first available locale.
 	 *
 	 * A `task-verb` target arrives with `method: POST` and is rendered as a
-	 * state-changing action; everything else renders GET, as before. The
-	 * method is whitelisted here so a resolved action can never smuggle an
-	 * arbitrary verb into the client.
+	 * state-changing action; everything else is a link the client opens
+	 * (WEB): the notifications app sends any other type as a background
+	 * request and then drops the notification. The method is whitelisted
+	 * here so a resolved action can never smuggle an arbitrary verb into the
+	 * client.
 	 *
 	 * @param NotificationPrepareRun $run     The notification, the recipient locale and the count so far.
 	 * @param array<int, mixed>      $actions Resolved actions (each element validated at runtime).
@@ -300,7 +312,7 @@ class AnnotationNotifier implements INotifier {
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function addDeclaredActions(NotificationPrepareRun $run, array $actions): void {
 		foreach ($actions as $action) {
@@ -361,12 +373,16 @@ class AnnotationNotifier implements INotifier {
 	}//end actionUrl()
 
 	/**
-	 * The label of a declared action: the recipient's locale, else `en`, else the first, else "Open".
+	 * The label of a declared action: the recipient's locale, else `en`
+	 * translated through OpenRegister's catalogue into the recipient's
+	 * locale, else the first, else "Open".
 	 *
 	 * @param array<string, mixed> $action       One resolved action.
 	 * @param string               $languageCode The recipient's locale.
 	 *
 	 * @return string The parsed label.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function actionLabel(array $action, string $languageCode): string {
 		$labelMap = ($action['label'] ?? []);
@@ -374,26 +390,59 @@ class AnnotationNotifier implements INotifier {
 			$labelMap = [];
 		}
 
-		$fallbackLabel = 'Open';
-		$firstLabel = reset($labelMap);
-		if ($firstLabel !== false) {
-			$fallbackLabel = $firstLabel;
+		if (isset($labelMap[$languageCode]) === true) {
+			return (string)$labelMap[$languageCode];
 		}
 
-		return (string)($labelMap[$languageCode] ?? ($labelMap['en'] ?? $fallbackLabel));
+		if (isset($labelMap['en']) === true) {
+			return $this->englishLabelIn(label: (string)$labelMap['en'], languageCode: $languageCode);
+		}
+
+		$firstLabel = reset($labelMap);
+		if ($firstLabel !== false) {
+			return (string)$firstLabel;
+		}
+
+		return 'Open';
 	}//end actionLabel()
 
 	/**
-	 * The whitelisted HTTP method of a declared action; GET for anything else.
+	 * An English action label in the recipient's language when the catalogue
+	 * has it, the English label otherwise. A label with a `%` is not looked
+	 * up, since the catalogue would read it as a format string.
+	 *
+	 * @param string $label        The English label.
+	 * @param string $languageCode The recipient's locale.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function englishLabelIn(string $label, string $languageCode): string {
+		if ($label === '' || $languageCode === 'en' || str_contains($label, '%') === true) {
+			return $label;
+		}
+
+		$translated = $this->factory->get('openregister', $languageCode)->t($label);
+		if ($translated === '') {
+			return $label;
+		}
+
+		return $translated;
+	}//end englishLabelIn()
+
+	/**
+	 * The request type of a declared action: POST, PUT or DELETE as declared,
+	 * a link to open (WEB) for GET and anything else.
 	 *
 	 * @param array<string, mixed> $action One resolved action.
 	 *
-	 * @return string GET, POST, PUT or DELETE.
+	 * @return string WEB, POST, PUT or DELETE.
 	 */
 	private function actionMethod(array $action): string {
 		$method = strtoupper((string)($action['method'] ?? 'GET'));
-		if (in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true) === false) {
-			return 'GET';
+		if (in_array($method, ['POST', 'PUT', 'DELETE'], true) === false) {
+			return IAction::TYPE_WEB;
 		}
 
 		return $method;
@@ -434,14 +483,12 @@ class AnnotationNotifier implements INotifier {
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function buildObjectLink(array $params): ?string {
-		$registerId = (string)($params['registerId'] ?? '');
-		$schemaId = (string)($params['schemaId'] ?? '');
-		$objectUuid = (string)($params['objectUuid'] ?? '');
-		if ($registerId === '' || $schemaId === '' || $objectUuid === '') {
+		$ref = self::objectRefOf(params: $params);
+		if ($ref === null) {
 			return null;
 		}
 
-		$owned = $this->resolveOwnedLink(ref: new ObjectRef(register: $registerId, schema: $schemaId, id: $objectUuid));
+		$owned = $this->resolveOwnedLink(ref: $ref);
 		if ($owned !== null) {
 			return $owned;
 		}
@@ -450,8 +497,40 @@ class AnnotationNotifier implements INotifier {
 		// objects/{register}/{schema}/{uuid}. The old #/registers/... hash
 		// opened the dashboard (cloud check, 9 October 2026).
 		return $this->links->urls->linkToRouteAbsolute('openregister.dashboard.page')
-			. sprintf('objects/%s/%s/%s', rawurlencode($registerId), rawurlencode($schemaId), rawurlencode($objectUuid));
+			. sprintf('objects/%s/%s/%s', rawurlencode((string)$ref->register), rawurlencode((string)$ref->schema), rawurlencode($ref->id));
 	}//end buildObjectLink()
+
+	/**
+	 * The object a notification names, or null when it lacks the register, the schema or the object.
+	 *
+	 * @param array<string,mixed> $params Subject parameters from the notification.
+	 *
+	 * @return ObjectRef|null
+	 */
+	private static function objectRefOf(array $params): ?ObjectRef {
+		$ref = new ObjectRef(
+			register: self::paramText(params: $params, key: 'registerId'),
+			schema: self::paramText(params: $params, key: 'schemaId'),
+			id: self::paramText(params: $params, key: 'objectUuid')
+		);
+		if (in_array('', [$ref->register, $ref->schema, $ref->id], true) === true) {
+			return null;
+		}
+
+		return $ref;
+	}//end objectRefOf()
+
+	/**
+	 * One subject parameter as text, empty when absent.
+	 *
+	 * @param array<string,mixed> $params Subject parameters from the notification.
+	 * @param string              $key    The parameter.
+	 *
+	 * @return string
+	 */
+	private static function paramText(array $params, string $key): string {
+		return (string)($params[$key] ?? '');
+	}//end paramText()
 
 	/**
 	 * The owning app's absolute detail link from the deep link registry, or null.
@@ -463,25 +542,114 @@ class AnnotationNotifier implements INotifier {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
 	private function resolveOwnedLink(ObjectRef $ref): ?string {
-		if ($this->links->resolver === null || is_numeric($ref->register) === false || is_numeric($ref->schema) === false) {
+		if ($this->canResolve(ref: $ref) === false) {
 			return null;
 		}
 
+		$owned = $this->claimedUrl(ref: $ref);
+		if ((string)$owned === '' || $this->hasPlaceholder(url: $owned) === true) {
+			return null;
+		}
+
+		return $this->absolute(url: $owned);
+	}//end resolveOwnedLink()
+
+	/**
+	 * Whether the deep link registry can be asked: it is wired and the register and schema are ids.
+	 *
+	 * @param ObjectRef $ref The object.
+	 *
+	 * @return bool
+	 */
+	private function canResolve(ObjectRef $ref): bool {
+		return $this->links->resolver !== null && is_numeric($ref->register) === true && is_numeric($ref->schema) === true;
+	}//end canResolve()
+
+	/**
+	 * The detail route the owning app claims for the object, resolved on the object's own data when it names a property.
+	 *
+	 * @param ObjectRef $ref The object.
+	 *
+	 * @return string|null The route, or null when no app claimed the schema.
+	 */
+	private function claimedUrl(ObjectRef $ref): ?string {
 		$owned = $this->links->resolver->resolveUrl(
 			registerId: (int)$ref->register,
 			schemaId: (int)$ref->schema,
 			objectData: ['uuid' => $ref->id, 'id' => $ref->id]
 		);
-		if ($owned === null || $owned === '') {
-			return null;
+		if ($owned !== null && $this->hasPlaceholder(url: $owned) === true) {
+			// The route names a property (planninq: /projects/{project}?task={uuid}):
+			// resolve again on the object's own data, read as the recipient.
+			$owned = $this->links->resolver->resolveUrl(
+				registerId: (int)$ref->register,
+				schemaId: (int)$ref->schema,
+				objectData: ($this->objectData(ref: $ref) + ['uuid' => $ref->id, 'id' => $ref->id])
+			);
 		}
 
-		if (str_starts_with($owned, 'http://') === true || str_starts_with($owned, 'https://') === true) {
-			return $owned;
+		return $owned;
+	}//end claimedUrl()
+
+	/**
+	 * A link made absolute, unless it already is.
+	 *
+	 * @param string $url The link.
+	 *
+	 * @return string
+	 */
+	private function absolute(string $url): string {
+		if (preg_match('#^https?://#', $url) === 1) {
+			return $url;
 		}
 
-		return $this->links->urls->getAbsoluteURL($owned);
-	}//end resolveOwnedLink()
+		return $this->links->urls->getAbsoluteURL($url);
+	}//end absolute()
+
+	/**
+	 * Whether a resolved route still holds a `{placeholder}`.
+	 *
+	 * @param string $url The resolved route.
+	 *
+	 * @return bool True when a placeholder is left.
+	 */
+	private function hasPlaceholder(string $url): bool {
+		return preg_match('/\{[A-Za-z_][A-Za-z0-9_]*\}/', $url) === 1;
+	}//end hasPlaceholder()
+
+	/**
+	 * The object's own data, read with the recipient's rights, or [] when it cannot be read.
+	 *
+	 * Read once per object per request: a notification list can name the same object often.
+	 *
+	 * @param ObjectRef $ref The register id, schema id and object uuid.
+	 *
+	 * @return array<string,mixed> The object's properties, or [].
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
+	 */
+	private function objectData(ObjectRef $ref): array {
+		if ($this->links->objects === null) {
+			return [];
+		}
+
+		$key = $ref->register . '/' . $ref->id;
+		if (array_key_exists($key, $this->objectDataCache) === true) {
+			return $this->objectDataCache[$key];
+		}
+
+		$data = [];
+		try {
+			$found = $this->links->objects->findAcrossAllSources(identifier: $ref->id, registerIdScope: (int)$ref->register);
+			$data = $found['object']->getObject();
+		} catch (\Throwable) {
+			// Gone, or not readable for this recipient: the link falls back to Open Register's object view.
+			$data = [];
+		}
+
+		$this->objectDataCache[$key] = $data;
+		return $data;
+	}//end objectData()
 
 	/**
 	 * Attach the primary "View" action, linking where the notification links.
@@ -498,7 +666,7 @@ class AnnotationNotifier implements INotifier {
 		$action->setLabel('view')
 			->setParsedLabel($run->l->t('View'))
 			->setPrimary(true)
-			->setLink($link, 'GET');
+			->setLink($link, IAction::TYPE_WEB);
 		$run->notification->addParsedAction($action);
 	}//end addViewAction()
 }//end class

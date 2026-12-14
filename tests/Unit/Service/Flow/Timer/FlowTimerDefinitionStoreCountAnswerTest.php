@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore;
 use OCA\OpenRegister\Service\ObjectService;
@@ -35,6 +37,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  */
 class FlowTimerDefinitionStoreCountAnswerTest extends TestCase {
 
@@ -45,7 +48,7 @@ class FlowTimerDefinitionStoreCountAnswerTest extends TestCase {
 			->willReturn(3);
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->with('openregister')->willReturn(realpath(__DIR__ . '/../../../../..'));
-		$store = new FlowTimerDefinitionStore(objects: $objects, appManager: $appManager, logger: new NullLogger());
+		$store = new FlowTimerDefinitionStore(container: new OneServiceContainer(ObjectOperationsInterface::class, $objects), appManager: $appManager, logger: new NullLogger());
 
 		self::assertSame(['nl-national', 'example-organisation'], array_keys($store->calendars()));
 	}//end testACountAnswerFallsBackToTheShippedDescriptor()

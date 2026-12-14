@@ -102,8 +102,8 @@ final class OutdatedTranslations {
 	 */
 	private function flagProperty(ObjectUpdateRun $run, mixed $property): void {
 		$source = $this->sourceLanguage(run: $run, property: $property);
-		$old = self::languageValue(value: ((array)($run->oldObject->getObject() ?? []))[$property] ?? null, language: $source);
-		$new = self::languageValue(value: ((array)($run->updated->getObject() ?? []))[$property] ?? null, language: $source);
+		$old = self::languageValue(value: ((array)($run->oldObject->getObject()))[$property] ?? null, language: $source);
+		$new = self::languageValue(value: ((array)($run->updated->getObject()))[$property] ?? null, language: $source);
 		if ($old === null || $new === null || $old === $new) {
 			return;
 		}

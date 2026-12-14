@@ -123,6 +123,13 @@ class ComputedFieldHandler {
 	private ?Environment $twig = null;
 
 	/**
+	 * The loader the Twig environment renders from; render() adds each expression to it.
+	 *
+	 * @var ArrayLoader|null
+	 */
+	private ?ArrayLoader $loader = null;
+
+	/**
 	 * The fields in a dependency cycle, memoised per schema definition.
 	 *
 	 * @var array<string, array<string, true>>
@@ -175,7 +182,8 @@ class ComputedFieldHandler {
 		}
 
 		// Autoescape disabled: see the docblock.
-		$this->twig = new Environment(new ArrayLoader(), ['autoescape' => false]);
+		$this->loader = new ArrayLoader();
+		$this->twig = new Environment($this->loader, ['autoescape' => false]);
 
 		// Add the mapping extension for custom filters and functions.
 		$this->mappingTwig->installOn(twig: $this->twig);
@@ -203,6 +211,9 @@ class ComputedFieldHandler {
 			allowedFunctions: self::SANDBOX_FUNCTIONS
 		);
 
+		// Twig marks SandboxExtension internal since 3.29; registering it is still how an existing environment is sandboxed.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @psalm-suppress from a /** */ block.
+		/** @psalm-suppress InternalClass, InternalMethod */
 		return new SandboxExtension($policy, sandboxed: true);
 	}//end sandbox()
 
@@ -249,7 +260,7 @@ class ComputedFieldHandler {
 	 */
 	private function expressionsFor(Schema $schema, string $evaluateOn): array {
 		$expressions = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isComputedOn(property: $property, evaluateOn: $evaluateOn) === true && empty($property['computed']['expression']) === false) {
 				$expressions[(string)$propertyName] = $property['computed']['expression'];
 			}
@@ -410,13 +421,7 @@ class ComputedFieldHandler {
 	private function render(ComputedExpression $computed, array $context): string {
 		$name = $computed->templateName();
 		$twig = $this->getTwig();
-
-		/*
-		 * @var \Twig\Loader\ArrayLoader $loader
-		 */
-
-		$loader = $twig->getLoader();
-		$loader->setTemplate($name, $computed->expression);
+		$this->loader?->setTemplate($name, $computed->expression);
 
 		return trim($twig->render($name, $context));
 	}//end render()
@@ -461,7 +466,7 @@ class ComputedFieldHandler {
 	 */
 	private function resolveReferences(array $data, Schema $schema): array {
 		$refs = [];
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isReferenceProperty(property: $property) === true) {
 				$refs[$propertyName] = $this->referencedData(propertyName: $propertyName, refValue: $data[$propertyName] ?? null);
 			}
@@ -499,7 +504,7 @@ class ComputedFieldHandler {
 		}
 
 		try {
-			return $this->objectMapper->find(identifier: $refValue, _rbac: false, _multitenancy: false)->getObject() ?? [];
+			return $this->objectMapper->find(identifier: $refValue, _rbac: false, _multitenancy: false)->getObject();
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[ComputedFieldHandler] Failed to resolve reference',
@@ -549,7 +554,7 @@ class ComputedFieldHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function hasComputedProperties(Schema $schema): bool {
-		foreach ($schema->getProperties() ?? [] as $property) {
+		foreach ($schema->getProperties() as $property) {
 			if ($this->isComputed(property: $property) === true) {
 				return true;
 			}
@@ -597,7 +602,7 @@ class ComputedFieldHandler {
 	 */
 	public function getComputedPropertyNames(Schema $schema, string $evaluateOn = 'save'): array {
 		$names = [];
-		foreach ($schema->getProperties() ?? [] as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			if ($this->isComputedOn(property: $property, evaluateOn: $evaluateOn) === true) {
 				$names[] = $propertyName;
 			}
@@ -632,7 +637,7 @@ class ComputedFieldHandler {
 	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
 	 */
 	public function detectCircularDependencies(Schema $schema): array {
-		$properties = $schema->getProperties() ?? [];
+		$properties = $schema->getProperties();
 		$computedNames = $this->computedNames(properties: $properties);
 		if ($computedNames === []) {
 			return [];

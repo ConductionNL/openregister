@@ -1,0 +1,413 @@
+{
+	"info": {
+		"_postman_id": "or-webhook-lifecycle-2026-12-05",
+		"name": "OpenRegister webhook lifecycle",
+		"description": "Webhook lifecycle against /api/webhooks: the event catalogue, create, read, list, update, a test delivery, its delivery log and statistics, disable, delete. The target is the instance itself, so every delivery is refused by the outbound-request guard (loopback) and logged as a failure with that reason: the collection proves a delivery is attempted and recorded, not that a remote receiver got it (CI has no outbound network). Deliveries for object events are queued and sent by the background job, which Newman cannot run. Creates and removes its own webhook. Closes api-test-coverage: Webhook delivery and lifecycle testing.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "webhookId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "01 - Event catalogue",
+			"item": [
+				{
+					"name": "GET /api/webhooks/events lists ObjectCreatedEvent",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('catalogue answers 200', () => pm.response.to.have.status(200));",
+									"pm.test('ObjectCreatedEvent can be subscribed to', () => {",
+									"  const classes = pm.response.json().events.map(e => e.class);",
+									"  pm.expect(classes).to.include('OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/events"
+					}
+				}
+			]
+		},
+		{
+			"name": "02 - Create and read",
+			"item": [
+				{
+					"name": "POST /api/webhooks -> 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('webhook created', () => pm.response.to.have.status(201));",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('webhookId', b.id);",
+									"pm.test('created enabled, with the event and no deliveries yet', () => {",
+									"  pm.expect(b.enabled).to.equal(true);",
+									"  pm.expect(b.events).to.include('OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent');",
+									"  pm.expect(b.totalDeliveries).to.equal(0);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"newman webhook lifecycle\", \"url\": \"{{baseUrl}}/status.php\", \"method\": \"POST\", \"events\": [\"OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatedEvent\"], \"enabled\": true}"
+						}
+					}
+				},
+				{
+					"name": "GET /api/webhooks/{id} -> 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('webhook readable', () => pm.response.to.have.status(200));",
+									"pm.test('it is the one created', () => pm.expect(pm.response.json().name).to.equal('newman webhook lifecycle'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}"
+					}
+				},
+				{
+					"name": "GET /api/webhooks lists it",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('list answers 200', () => pm.response.to.have.status(200));",
+									"pm.test('the list holds the webhook', () => {",
+									"  const b = pm.response.json();",
+									"  const rows = Array.isArray(b) ? b : (b.results || []);",
+									"  pm.expect(rows.map(r => String(r.id))).to.include(String(pm.collectionVariables.get('webhookId')));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks"
+					}
+				}
+			]
+		},
+		{
+			"name": "03 - Delivery",
+			"item": [
+				{
+					"name": "POST /api/webhooks/{id}/test -> refused by the outbound guard",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a test delivery to loopback is refused', () => pm.expect(pm.response.json().success).to.equal(false));",
+									"pm.test('the refusal names the blocked range', () => pm.expect(pm.response.json().message).to.match(/blocked IP range/i));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}/test"
+					}
+				},
+				{
+					"name": "GET /api/webhooks/{id}/logs -> the attempt is logged",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('logs answer 200', () => pm.response.to.have.status(200));",
+									"pm.test('the test delivery is logged as a failure with its reason', () => {",
+									"  const rows = pm.response.json().results;",
+									"  pm.expect(rows.length).to.be.at.least(1);",
+									"  const t = rows.find(r => /TestEvent$/.test(r.eventClass));",
+									"  pm.expect(t, 'a TestEvent row').to.exist;",
+									"  pm.expect(t.success).to.equal(false);",
+									"  pm.expect(t.errorMessage || '').to.match(/blocked IP range/i);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}/logs"
+					}
+				},
+				{
+					"name": "GET /api/webhooks/{id}/logs/stats -> one failed",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('stats answer 200', () => pm.response.to.have.status(200));",
+									"pm.test('stats count the failed attempt', () => {",
+									"  const s = pm.response.json();",
+									"  pm.expect(s.total).to.be.at.least(1);",
+									"  pm.expect(s.failed).to.be.at.least(1);",
+									"  pm.expect(s.successful).to.equal(0);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}/logs/stats"
+					}
+				}
+			]
+		},
+		{
+			"name": "04 - Update",
+			"item": [
+				{
+					"name": "PUT /api/webhooks/{id} disables it",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('update answers 200', () => pm.response.to.have.status(200));",
+									"pm.test('the webhook is disabled', () => pm.expect(pm.response.json().enabled).to.equal(false));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": false}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05 - Delete",
+			"item": [
+				{
+					"name": "DELETE /api/webhooks/{id}",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('delete succeeds', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}"
+					}
+				},
+				{
+					"name": "GET the deleted webhook -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a deleted webhook is gone', () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/webhooks/{{webhookId}}"
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Every request authenticates on its own: drop the session cookie a previous request left in the jar.",
+					"pm.cookies.jar().clear(pm.variables.get('baseUrl'), () => {});"
+				]
+			}
+		}
+	]
+}

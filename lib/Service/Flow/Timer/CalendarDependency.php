@@ -31,7 +31,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Decides whether one timer's resolved calendar is the changed one.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class CalendarDependency {
 
@@ -87,7 +87,7 @@ class CalendarDependency {
 	 *
 	 * @return string One of {@see self::DEPENDS}, {@see self::INDEPENDENT}, {@see self::UNRESOLVABLE}.
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function verdictFor(FlowTimerInterface $timer, string $changedSlug): string {
 		// A timer that NAMES the changed calendar depends on it whatever the

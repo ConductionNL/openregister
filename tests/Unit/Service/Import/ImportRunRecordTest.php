@@ -12,13 +12,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
@@ -27,11 +28,9 @@ use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Import\ConflictPolicy;
 use OCA\OpenRegister\Service\Import\ImportCommit;
@@ -45,7 +44,6 @@ use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -127,8 +125,8 @@ final class ImportRunRecordTest extends TestCase {
 			static fn (array $rowData): array => $rowData + ['@self' => ['register' => 1, 'schema' => 2]]
 		);
 
-		$validateObject = $this->createMock(ValidateObject::class);
-		$validateObject->method('validateObject')->willReturn(new ValidationResult(null));
+		$validateObject = $this->createMock(ObjectWriterInterface::class);
+		$validateObject->method('validate')->willReturn(new ValidationResult(null));
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->matchResolver = $this->createMock(MatchResolver::class);
@@ -148,7 +146,8 @@ final class ImportRunRecordTest extends TestCase {
 				$importService
 			),
 			new ImportPreviewTargets(
-				new SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(MagicMapperInterface::class)),
+				$registerMapper,
+				$schemaMapper,
 				$validateObject,
 				$this->objectService
 			)

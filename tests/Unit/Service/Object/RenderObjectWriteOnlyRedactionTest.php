@@ -71,7 +71,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\Object\RenderContext
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
@@ -101,6 +101,11 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -110,6 +115,13 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return Schema
 	 */
+	/**
+	 * Schemas find() returns by id instead of the renderer's own schema.
+	 *
+	 * @var array<string, Schema>
+	 */
+	private array $otherSchemas = [];
+
 	private function schemaWithWriteOnlySecrets(): Schema {
 		$schema = new Schema();
 		$ref = new ReflectionClass($schema);
@@ -138,9 +150,15 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return RenderObject
 	 */
-	private function renderer(Schema $schema, ?\Psr\Container\ContainerInterface $container = null): RenderObject {
+	private function renderer(
+		Schema $schema,
+		?\Psr\Container\ContainerInterface $container = null,
+		?\OCA\OpenRegister\Service\Object\RenderReadExtensions $extensions = null
+	): RenderObject {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($schema);
+		$schemaMapper->method('find')->willReturnCallback(
+			fn (int|string $id): Schema => ($this->otherSchemas[(string) $id] ?? $schema)
+		);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
@@ -158,7 +176,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationPassthrough(),
-					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
 					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
 					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
@@ -171,7 +189,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: $this->createMock(\Psr\Log\LoggerInterface::class),
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(),
+				extensions: ($extensions ?? new \OCA\OpenRegister\Service\Object\RenderReadExtensions()),
 				container: $container
 			),
 			propertyRbacHandler: $this->realPropertyRbacHandler()
@@ -429,6 +447,25 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAPageMixingSchemasRedactsEachRowByItsOwnSchema(): void {
+		$plain = new Schema();
+		$plain->setId(214);
+		$plain->setSlug('plain');
+		$plain->setProperties(['name' => ['type' => 'string'], 'apiKey' => ['type' => 'string']]);
+		$this->otherSchemas = ['214' => $plain];
+
+		$row = static fn (int $schema): array => [
+			'name' => 'n',
+			'apiKey' => 'KEY',
+			'@self' => ['schema' => $schema, 'relations' => []],
+		];
+		$rows = [$row(213), $row(213), $row(214), $row(214), $row(213)];
+
+		$this->renderer($this->schemaWithWriteOnlySecrets())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame([false, false, true, true, false], array_map(static fn (array $r): bool => array_key_exists('apiKey', $r), $rows));
+	}
+
 	public function testCheapPathRowRedactionStripsWriteOnlyFromArrayRows(): void {
 		$rows = [
 			[
@@ -659,5 +696,118 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$this->assertSame(['title' => 'Case', 'bsn' => '***', '@self' => ['schema' => 214]], $rows[1]);
 		$this->assertSame(['title' => 'Plain', 'bsn' => '***', '@self' => ['schema' => 214]], $rows[2]);
 	}
-}
 
+	/**
+	 * A schema with one encrypted property and no property read rules.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWithAnEncryptedProperty(): Schema {
+		$schema = new Schema();
+		$ref = new ReflectionClass($schema);
+		$idProp = $ref->getProperty('id');
+		$idProp->setAccessible(true);
+		$idProp->setValue($schema, 213);
+		$schema->setSlug('care-record');
+		$schema->setProperties(
+			[
+				'player' => ['type' => 'string'],
+				'allergies' => ['type' => 'string', 'x-openregister-encrypted' => true],
+			]
+		);
+
+		return $schema;
+	}
+
+	/**
+	 * Read extensions whose encryption handler turns `enc:<value>` into `<value>` for the encrypted properties.
+	 *
+	 * @return \OCA\OpenRegister\Service\Object\RenderReadExtensions
+	 */
+	private function decryptingExtensions(): \OCA\OpenRegister\Service\Object\RenderReadExtensions {
+		$handler = $this->createMock(\OCA\OpenRegister\Service\FieldEncryptionHandler::class);
+		$handler->method('decryptInScope')->willReturnCallback(
+			static function (array $data, \OCA\OpenRegister\Service\FieldDecryptionScope $scope): array {
+				foreach ($scope->schema->getEncryptedProperties() as $property) {
+					if (is_string($data[$property] ?? null) === true && str_starts_with($data[$property], 'enc:') === true) {
+						$data[$property] = substr($data[$property], 4);
+					}
+				}
+
+				return $data;
+			}
+		);
+
+		return new \OCA\OpenRegister\Service\Object\RenderReadExtensions(fieldEncryption: $handler);
+	}
+
+	/**
+	 * An entity row of the care-record schema with an encrypted allergy.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function careRecord(): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setUuid('aaaaaaaa-bbbb-cccc-dddd-ffffffffffff');
+		$entity->setSchema(213);
+		$entity->setRegister(65);
+		$entity->setObject(['player' => 'Anna', 'allergies' => 'enc:hazelnuts']);
+
+		return $entity;
+	}
+
+	/**
+	 * A list row of a schema without property read rules is decrypted, as the
+	 * single-object read of the same object is; it used to keep the envelope.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+	 *
+	 * @return void
+	 */
+	public function testCheapPathDecryptsEntityRowsOfASchemaWithoutReadRules(): void {
+		$rows = [$this->careRecord()];
+
+		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
+
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+	}
+
+	/**
+	 * An admin's list (`_rbac: false` from ObjectsController) is decrypted too,
+	 * for entity and array rows alike.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
+	 *
+	 * @return void
+	 */
+	public function testCheapPathDecryptsAnAdminsRbacFalseList(): void {
+		$rows = [
+			$this->careRecord(),
+			['player' => 'Karel', 'allergies' => 'enc:gluten', '@self' => ['schema' => 213]],
+		];
+
+		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, false);
+
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+		$this->assertSame('gluten', $rows[1]['allergies']);
+	}
+
+	/**
+	 * A system operation reads the stored envelope, as before.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md
+	 *
+	 * @return void
+	 */
+	public function testCheapPathLeavesTheEnvelopeInASystemOperation(): void {
+		$rows = [$this->careRecord()];
+
+		\OCA\OpenRegister\Service\SystemOperationContext::run(
+			function () use (&$rows) {
+				$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
+			}
+		);
+
+		$this->assertSame('enc:hazelnuts', $rows[0]->getObject()['allergies']);
+	}
+}

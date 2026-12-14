@@ -44,7 +44,7 @@ interface ElementMappingValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors, empty when the mapping is sound.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function validate(array $mapping, array $properties): array;
 }//end interface

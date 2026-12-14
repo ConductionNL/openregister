@@ -116,6 +116,17 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 			return;
 		}
 
+		$this->warnUnusableChains(schema: $schema);
+	}//end handle()
+
+	/**
+	 * Warns about every declared chain of a schema that does not compile.
+	 *
+	 * @param Schema $schema The saved schema.
+	 *
+	 * @return void
+	 */
+	private function warnUnusableChains(Schema $schema): void {
 		$chains = $this->declaredChains(schema: $schema);
 		if ($chains === null) {
 			return;
@@ -126,7 +137,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 				$this->warnUnusableChain(schema: $schema, chainKey: $chainKey);
 			}
 		}
-	}//end handle()
+	}//end warnUnusableChains()
 
 
 	/**
@@ -260,6 +271,20 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 		}
 
 		$body = $this->templateRules(spec: $spec, tiers: $tiers) + ['positions' => $positions];
+
+		return $this->withChangeGate(body: $body, spec: $spec, chainKey: $chainKey);
+	}//end templateBody()
+
+	/**
+	 * A template body with the chain's change gate, when it declares one.
+	 *
+	 * @param array<string, mixed> $body     The rules and positions.
+	 * @param array<string, mixed> $spec     The declared chain.
+	 * @param string               $chainKey The declarative chain key.
+	 *
+	 * @return array<string, mixed>|null The body, or null when the declared change gate is unusable.
+	 */
+	private function withChangeGate(array $body, array $spec, string $chainKey): ?array {
 		if (ChangeGateDeclaration::declaredIn(chain: $spec) === false) {
 			return $body;
 		}
@@ -272,7 +297,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 		$body['changeGate'] = $changeGate->toArray();
 
 		return $body;
-	}//end templateBody()
+	}//end withChangeGate()
 
 	/**
 	 * The change gate a chain declares, when it is usable.
@@ -393,7 +418,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>> The ordered positions.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	private function compilePositions(array $approvers, int $schemaId): array {
 		$positions = [];
@@ -452,7 +477,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @return int The version.
 	 *
-	 * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
 	public static function templateVersionOf(array $positions): int {
 		$forms = [];

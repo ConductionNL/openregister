@@ -103,7 +103,7 @@ describe('CalendarProviderTab mounted', () => {
 	it('shows only the switch while the provider is off', () => {
 		const wrapper = mount(withRealSetup(CalendarProviderTab), { props: { schema: SCHEMA } })
 
-		expect(wrapper.find('h3').text()).toBe('Calendar Provider Configuration')
+		expect(wrapper.find('h3').text()).toBe('Calendar provider configuration')
 		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })).toHaveLength(1)
 		expect(wrapper.find('button.save').exists()).toBe(false)
 	})

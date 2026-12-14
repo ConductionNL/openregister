@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Calendar;
+namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
@@ -158,6 +158,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$this->assertSame('Kerkstraat 42', $result['objects'][0]['LOCATION'][0]);
 	}
 
+	public function testAnEmptyLocationValueAddsNoLocation(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'naam' => 'Test',
+			'locatie' => '',
+		]);
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'titleTemplate' => '{naam}',
+			'locationField' => 'locatie',
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertArrayNotHasKey('LOCATION', $result['objects'][0]);
+	}
+
 	public function testStatusMappingWithConfiguredMapping(): void {
 		$object = $this->createObjectEntity([
 			'startdatum' => '2026-03-25',
@@ -230,6 +248,24 @@ class CalendarEventTransformerTest extends TestCase {
 		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
 
 		$this->assertSame('/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
+	}
+
+	/**
+	 * With the URL generator the event URL is absolute (RFC 5545 URL is a URI) and
+	 * carries the instance's public address.
+	 */
+	public function testUrlIsAbsoluteThroughTheUrlGenerator(): void {
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
+		$urls->expects($this->once())->method('linkToRouteAbsolute')
+			->with('openregister.ui.objectDetail', ['register' => '5', 'schema' => '12', 'id' => 'abc-123'])
+			->willReturn('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123');
+
+		$object = $this->createObjectEntity(['startdatum' => '2026-03-25', 'naam' => 'Test'], 'abc-123', 5);
+		$config = ['enabled' => true, 'dtstart' => 'startdatum', 'titleTemplate' => '{naam}'];
+
+		$result = (new CalendarEventTransformer($urls))->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('https://raad.gemeente.nl/apps/openregister/objects/5/12/abc-123', $result['objects'][0]['URL'][0]);
 	}
 
 	public function testCategoriesIncludeOpenRegisterAndSchemaName(): void {
@@ -352,6 +388,32 @@ class CalendarEventTransformerTest extends TestCase {
 		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
 
 		$this->assertSame('20260410', $result['objects'][0]['DTEND'][0]);
+	}
+
+	/**
+	 * A configured end field the object leaves empty falls back to the default end: the next day for an all-day event.
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredEndFieldTheObjectLeavesEmptyEndsTheNextDay(): void {
+		$object = $this->createObjectEntity([
+			'startdatum' => '2026-03-25',
+			'einddatum' => '',
+			'naam' => 'Test',
+		]);
+
+		$config = [
+			'enabled' => true,
+			'dtstart' => 'startdatum',
+			'dtend' => 'einddatum',
+			'titleTemplate' => '{naam}',
+			'allDay' => true,
+		];
+
+		$result = $this->transformer->transform($object, new CalendarDefinition($this->schema, $config));
+
+		$this->assertSame('20260326', $result['objects'][0]['DTEND'][0]);
+		$this->assertSame('DATE', $result['objects'][0]['DTEND'][1]['VALUE']);
 	}
 
 	public function testNaiveDateTimeKeepsZSuffix(): void {

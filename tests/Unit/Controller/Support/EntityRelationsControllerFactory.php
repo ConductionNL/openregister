@@ -20,14 +20,14 @@ final class EntityRelationsControllerFactory {
 	 *
 	 * @param string $appName Ignored: the controller uses Application::APP_ID.
 	 * @param IRequest $request Constructor argument.
-	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
+	 * @param \OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param IRootFolder $rootFolder Constructor argument.
 	 * @param PermissionHandler $permissionHandler Constructor argument.
 	 * @param MagicMapper $magicMapper Constructor argument.
 	 * @param SchemaMapper $schemaMapper Constructor argument.
 	 * @param RegisterMapper $registerMapper Constructor argument.
-	 * @param EmailLinkMapper $emailLinkMapper Constructor argument.
+	 * @param EmailLinkParentInterface $emailLinkParents Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param RelationDecisionService $relationDecisions Constructor argument.
 	 * @param DecisionVisibility $decisionVisibility Constructor argument.
@@ -38,18 +38,19 @@ final class EntityRelationsControllerFactory {
 	public static function args(
 		string $appName,
 		\OCP\IRequest $request,
-		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
+		\OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface $entityRelationMapper,
 		\OCP\IUserSession $userSession,
 		\OCP\Files\IRootFolder $rootFolder,
 		\OCA\OpenRegister\Service\Object\PermissionHandler $permissionHandler,
 		\OCA\OpenRegister\Db\MagicMapper $magicMapper,
 		\OCA\OpenRegister\Db\SchemaMapper $schemaMapper,
 		\OCA\OpenRegister\Db\RegisterMapper $registerMapper,
-		\OCA\OpenRegister\Db\EmailLinkMapper $emailLinkMapper,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkParentInterface $emailLinkParents,
 		\Psr\Log\LoggerInterface $logger,
 		\OCA\OpenRegister\Service\Decision\RelationDecisionService $relationDecisions,
 		\OCA\OpenRegister\Service\Decision\DecisionVisibility $decisionVisibility,
 		\OCP\IGroupManager $groupManager,
+		?\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners $fileOwners = null,
 	): array {
 		return [
 			$request,
@@ -63,12 +64,13 @@ final class EntityRelationsControllerFactory {
 					),
 				),
 				links: new \OCA\OpenRegister\Controller\Support\EntityRelationsLinks(
-					emailLinkMapper: $emailLinkMapper,
+					emailLinkParents: $emailLinkParents,
 				),
 				domain: new \OCA\OpenRegister\Controller\Support\EntityRelationsDomain(
 					permissionHandler: $permissionHandler,
 					relationDecisions: $relationDecisions,
 					decisionVisibility: $decisionVisibility,
+					fileOwners: $fileOwners,
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\EntityRelationsPlatform(
 					session: new \OCA\OpenRegister\Controller\Support\ControllerSession(

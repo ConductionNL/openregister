@@ -36,13 +36,11 @@ use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
-use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -60,6 +58,8 @@ use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 
 /**
  * Token-scoped federation serving endpoints (read; write-through in a later phase).
@@ -79,6 +79,23 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 class FederationController extends Controller {
 
 	/**
+	 * The parameters a share create reads, in order, with the value an absent one takes.
+	 *
+	 * @var array<string, string|null>
+	 */
+	private const SHARE_PARAM_DEFAULTS = [
+		'scope'             => 'schema',
+		'register'          => null,
+		'schema'            => null,
+		'objectUri'         => null,
+		'queryFilter'       => null,
+		'permissions'       => 'read',
+		'sharedWith'        => null,
+		'remoteInstanceUrl' => null,
+		'crosses'           => null,
+	];
+
+	/**
 	 * Brute-force throttler action name for failed share-token presentations.
 	 *
 	 * Shared by every endpoint on this controller so a caller cannot spread
@@ -86,7 +103,7 @@ class FederationController extends Controller {
 	 *
 	 * @var string
 	 */
-	public const THROTTLE_ACTION = ThrottledSurfacesInterface::FEDERATION_SHARE_SURFACE;
+	public const THROTTLE_ACTION = 'openregister_federation_share_token';
 
 	/**
 	 * Confidentiality values treated as public (servable through a schema share).
@@ -158,9 +175,9 @@ class FederationController extends Controller {
 	/**
 	 * Keeps an object-scope share to the properties its creator may read.
 	 *
-	 * @var CreatorPropertyFilter
+	 * @var SharedObjectPropertiesInterface
 	 */
-	private readonly CreatorPropertyFilter $creatorProperties;
+	private readonly SharedObjectPropertiesInterface $creatorProperties;
 
 	/**
 	 * Judges the share's recipient by the deny rules, as one more principal (REQ-PCF-001).
@@ -231,20 +248,8 @@ class FederationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createShare(): JSONResponse {
-		$params = [
-			'scope' => $this->request->getParam('scope', 'schema'),
-			'register' => $this->request->getParam('register'),
-			'schema' => $this->request->getParam('schema'),
-			'objectUri' => $this->request->getParam('objectUri'),
-			'queryFilter' => $this->request->getParam('queryFilter'),
-			'permissions' => $this->request->getParam('permissions', 'read'),
-			'sharedWith' => $this->request->getParam('sharedWith'),
-			'remoteInstanceUrl' => $this->request->getParam('remoteInstanceUrl'),
-			'crosses' => $this->request->getParam('crosses'),
-		];
-
 		try {
-			$share = $this->shareService->createOutgoingShare(params: $params);
+			$share = $this->shareService->createOutgoingShare(params: $this->shareParams());
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotAuthorizedException $e) {
@@ -258,6 +263,20 @@ class FederationController extends Controller {
 
 		return new JSONResponse(data: $share, statusCode: Http::STATUS_CREATED);
 	}//end createShare()
+
+	/**
+	 * The share a create request asks for, read from its parameters (`scope` defaults to `schema`, `permissions` to `read`).
+	 *
+	 * @return array<string, mixed> The share parameters for createOutgoingShare().
+	 */
+	private function shareParams(): array {
+		$params = [];
+		foreach (self::SHARE_PARAM_DEFAULTS as $name => $default) {
+			$params[$name] = $this->request->getParam($name, $default);
+		}
+
+		return $params;
+	}//end shareParams()
 
 	/**
 	 * Revoke a federated share.
@@ -308,7 +327,7 @@ class FederationController extends Controller {
 	 *       another organisation's id is a 404, and the change goes through `setStatus()` with
 	 *       the same rights check as a revoke.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function acceptShare(int $id): JSONResponse {
@@ -325,7 +344,7 @@ class FederationController extends Controller {
 	 * @no-admin-idor-exempt The id IS caller-supplied, and it is checked one layer down, as for
 	 *       {@see acceptShare()}.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function declineShare(int $id): JSONResponse {
@@ -516,6 +535,14 @@ class FederationController extends Controller {
 		// `@self: {organisation: 'somebody-else'}` kept it, so the pin this
 		// comment describes did not hold. The same `+` is what let a supplied
 		// `@self.id` through. A pin has to overwrite, or it is a default.
+		//
+		// The payload's value alone is not the pin that holds: SaveObject only
+		// honours `@self.organisation` from an admin or a verified member, and a
+		// token request has no user, so it was dropped and the object landed in
+		// the DEFAULT organisation. The pin that holds is SaveActor's trusted
+		// organisation, which SaveObject applies to a new object whatever the
+		// session. The check after the save refuses (and removes) anything that
+		// still landed elsewhere.
 		$self['organisation'] = $share->getOrganisation();
 		$data['@self'] = $self;
 
@@ -523,7 +550,8 @@ class FederationController extends Controller {
 			$saved = $this->objectService->saveObject(
 				object: $data,
 				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema())
+					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+					actor: new SaveActor(organisation: $share->getOrganisation())
 				),
 				_rbac: false,
 				_multitenancy: false
@@ -533,8 +561,43 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
+		if ($saved->getOrganisation() !== $share->getOrganisation()) {
+			$this->removeMisplacedObject(saved: $saved, share: $share);
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
 		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
 	}//end createObject()
+
+	/**
+	 * Remove an object a token create stored outside the share's organisation.
+	 *
+	 * @param ObjectEntity   $saved The object the save returned.
+	 * @param FederatedShare $share The share it was written through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function removeMisplacedObject(ObjectEntity $saved, FederatedShare $share): void {
+		$this->logger->error(
+			'[Federation] a token create landed outside the share organisation; removing it',
+			['share' => $share->getId(), 'expected' => $share->getOrganisation(), 'stored' => $saved->getOrganisation()]
+		);
+		try {
+			$this->objectService->deleteObject(
+				deletion: new ObjectDeletion(
+					uuid: (string)$saved->getUuid(),
+					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+					reach: fn (string $uuid): bool => $uuid !== '' && $this->reachableEntity(share: $share, id: $uuid) !== null
+				),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->error('[Federation] could not remove a misplaced object: ' . $e->getMessage());
+		}
+	}//end removeMisplacedObject()
 
 	/**
 	 * Update a shared object (read-write shares only).
@@ -605,7 +668,7 @@ class FederationController extends Controller {
 
 		$share = $target['share'];
 		try {
-			$ok = $this->objectService->deleteObject(
+			$deleted = $this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
 					uuid: $target['uuid'],
 					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
@@ -621,7 +684,7 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Could not delete object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: ['deleted' => $ok]);
+		return new JSONResponse(data: ['deleted' => $deleted]);
 	}//end deleteObject()
 
 	/**
@@ -829,6 +892,18 @@ class FederationController extends Controller {
 
 		$this->setServeContext(share: $share);
 
+		return $this->findsObject(config: $config, uuid: $uuid);
+	}//end queryCoversObject()
+
+	/**
+	 * Whether the share's narrowed search returns the object with this uuid.
+	 *
+	 * @param array<string, mixed> $config The search, narrowed to the uuid.
+	 * @param string               $uuid   The object's uuid.
+	 *
+	 * @return bool True when it is among the hits.
+	 */
+	private function findsObject(array $config, string $uuid): bool {
 		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $hit) {
 			if ($uuid !== '' && $hit instanceof ObjectEntity === true && $hit->getUuid() === $uuid) {
 				return true;
@@ -836,7 +911,7 @@ class FederationController extends Controller {
 		}
 
 		return false;
-	}//end queryCoversObject()
+	}//end findsObject()
 
 	/**
 	 * Whether a query's own `_ids` condition lists the record, by uuid or slug as the search does.
@@ -1027,12 +1102,7 @@ class FederationController extends Controller {
 		 * The organisation + confidentiality guards run in PHP (applyShareVisibility).
 		 */
 
-		$filters = [];
-
-		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
-			// The objectUri stores the object uuid for an object-scope share.
-			$filters['uuid'] = $this->uuidFromUri(uri: $share->getObjectUri());
-		}
+		$filters = $this->objectScopeFilters(share: $share);
 
 		if ($share->getScope() === 'query' && is_array($share->getQueryFilter()) === true) {
 			$filters = array_merge($filters, $share->getQueryFilter());
@@ -1042,6 +1112,22 @@ class FederationController extends Controller {
 
 		return ['filters' => $filters];
 	}//end buildScopeConfig()
+
+	/**
+	 * The uuid filter of an object-scope share; none for any other scope or without an object URI.
+	 *
+	 * @param FederatedShare $share The share.
+	 *
+	 * @return array<string, string> The filters.
+	 */
+	private function objectScopeFilters(FederatedShare $share): array {
+		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
+			// The objectUri stores the object uuid for an object-scope share.
+			return ['uuid' => $this->uuidFromUri(uri: $share->getObjectUri())];
+		}
+
+		return [];
+	}//end objectScopeFilters()
 
 	/**
 	 * Set the register/schema context on ObjectService for a share.
@@ -1126,6 +1212,8 @@ class FederationController extends Controller {
 	 * @param ObjectEntity   $object The object.
 	 *
 	 * @return array<string, mixed> The rendered object.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function rendered(FederatedShare $share, ObjectEntity $object): array {
 		$rendered = $object->jsonSerialize();

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 /**
  * Where a portal reads and completes the tasks of its subject.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
  */
 final class PortalTaskSources {
 	/**

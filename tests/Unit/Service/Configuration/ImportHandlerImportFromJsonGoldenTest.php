@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -79,6 +80,18 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
+ * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 
@@ -109,6 +122,20 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 * @var string
 	 */
 	private string $lastSaved = '';
+
+	/**
+	 * Per schema slug, what the first save (from the imported data) reports it ignored.
+	 *
+	 * @var array<string, list<array<string, mixed>>>
+	 */
+	private array $firstSaveDropped = [];
+
+	/**
+	 * The slug of a schema just created and not yet asked about, or null.
+	 *
+	 * @var string|null
+	 */
+	private ?string $justCreated = null;
 
 	/**
 	 * Path of the golden file.
@@ -185,9 +212,8 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testImportFromJsonMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 
@@ -214,7 +240,7 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	public function testDiscardedAnnotationsReachTheImportResult(): void {
 		$this->discardedBySlug = [
@@ -239,6 +265,52 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 		);
 		self::assertContains('alpha', array_map(static fn (Schema $schema): string => (string)$schema->getSlug(), $result['schemas']));
 	}//end testDiscardedAnnotationsReachTheImportResult()
+
+	/**
+	 * What only the first save of a schema ignored is kept next to what the second save ignored,
+	 * each entry once; another schema's entry in the first save's list is left out (openregister#3985).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
+	 */
+	public function testWhatOnlyTheFirstSaveIgnoredReachesTheImportResult(): void {
+		$both = ['family' => 'aggregations', 'schema' => 'alpha', 'messages' => ['Unknown filter field "x".']];
+		$firstOnly = ['family' => 'calculations', 'schema' => 'alpha', 'messages' => ['Unknown op.']];
+		$secondOnly = ['family' => 'quality', 'schema' => 'alpha', 'messages' => ['Bad weight.']];
+		$this->firstSaveDropped = [
+			'alpha' => [$both, $firstOnly, ['family' => 'quality', 'schema' => 'other', 'messages' => ['Not this schema.']]],
+		];
+		$this->discardedBySlug = ['alpha' => [$secondOnly, $both]];
+		$data = self::configuration();
+		$handler = $this->handler(stored: ['kind' => 'none', 'data' => $data]);
+
+		$result = $handler->importFromJson(data: $data, configuration: new Configuration(), owner: 'owner', appId: 'app', version: '1.0.0', force: false);
+
+		self::assertSame([$secondOnly, $both, $firstOnly], $result['warnings']);
+	}//end testWhatOnlyTheFirstSaveIgnoredReachesTheImportResult()
+
+	/**
+	 * A schema declaring `x-property-rbac`, which nothing enforces, is imported with a warning (#4064).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-import-warns-about-x-property-rbac-which-is-not-enforced
+	 */
+	public function testAnUnenforcedPropertyRbacReachesTheImportWarnings(): void {
+		$data = self::configuration();
+		$data['components']['schemas']['gamma']['x-property-rbac'] = ['read' => ['anyOf' => [['match' => ['field' => 'learnerId', 'operator' => 'eq', 'value' => '$userId']]]]];
+		$handler = $this->handler(stored: ['kind' => 'none', 'data' => $data]);
+
+		$result = $handler->importFromJson(data: $data, configuration: new Configuration(), owner: 'owner', appId: 'app', version: '1.0.0', force: false);
+
+		$rbac = array_values(array_filter($result['warnings'], static fn (array $warning): bool => $warning['family'] === 'property-rbac'));
+		self::assertCount(1, $rbac);
+		self::assertSame('gamma', $rbac[0]['schema']);
+		self::assertStringContainsString('x-property-rbac on the schema is not enforced', $rbac[0]['messages'][0]);
+		self::assertStringContainsString('every signed-in user', $rbac[0]['messages'][0]);
+		self::assertContains('gamma', array_map(static fn (Schema $schema): string => (string)$schema->getSlug(), $result['schemas']));
+	}//end testAnUnenforcedPropertyRbacReachesTheImportWarnings()
 
 	/**
 	 * Run one case and return what it recorded.
@@ -316,13 +388,24 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 		$schemaMapper->method('find')->willThrowException(new DoesNotExistException('not found'));
 		$schemaMapper->method('findBySlugInIds')->willReturn(null);
 		$schemaMapper->method('findByApplicationAndSlug')->willReturn(null);
-		$schemaMapper->method('createFromArray')->willReturnCallback(fn (array $d): Schema => $this->schema(op: 'schema.create', data: $d));
+		$schemaMapper->method('createFromArray')->willReturnCallback(function (array $d): Schema {
+			$this->justCreated = (string)$d['slug'];
+			return $this->schema(op: 'schema.create', data: $d);
+		});
 		$schemaMapper->method('updateFromArray')->willReturnCallback(fn (int $id, array $d): Schema => $this->schema(op: 'schema.update', data: $d + ['id' => $id]));
 		$schemaMapper->method('update')->willReturnCallback(function (Schema $schema): Schema {
 			$this->lastSaved = (string)$schema->getSlug();
 			return $schema;
 		});
-		$schemaMapper->method('discardedAnnotations')->willReturnCallback(fn (): array => $this->discardedBySlug[$this->lastSaved] ?? []);
+		$schemaMapper->method('discardedAnnotations')->willReturnCallback(function (): array {
+			if ($this->justCreated !== null) {
+				$created = $this->justCreated;
+				$this->justCreated = null;
+				return $this->firstSaveDropped[$created] ?? [];
+			}
+
+			return $this->discardedBySlug[$this->lastSaved] ?? [];
+		});
 		$registerMapper->method('createFromArray')->willReturnCallback(function (array $d): Register {
 			$this->calls[] = ['register.create' => $d];
 			$register = new Register();
@@ -346,15 +429,17 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $objectService,
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		$hash = (new ReflectionMethod($handler, 'computeDefinitionHash'))->invoke($handler, $stored['data']);

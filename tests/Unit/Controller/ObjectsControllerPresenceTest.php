@@ -23,7 +23,7 @@ declare(strict_types=1);
  * @link https://www.OpenRegister.app
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PresenceLookup;
+use OCA\OpenRegister\Listener\PresencePushInterface;
 
 /**
  * Contract tests for objects#presenceBeat, presenceDepart and presenceList.
@@ -62,6 +63,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private PresenceService&MockObject $presence;
 	private IRequest&MockObject $request;
+	private PresencePushInterface&MockObject $pusher;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -71,11 +73,16 @@ class ObjectsControllerPresenceTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->presence = $this->createMock(PresenceService::class);
 		$this->request = $this->createMock(IRequest::class);
+		$this->pusher = $this->createMock(PresencePushInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === ObjectPresenceInterface::class) {
 					return new ObjectPresenceTracker(presence: $this->presence);
+				}
+
+				if ($id === PresencePushInterface::class) {
+					return $this->pusher;
 				}
 
 				if ($id === 'userId') {
@@ -100,7 +107,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 			$this->createMock(IGroupManager::class),
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -208,6 +215,62 @@ class ObjectsControllerPresenceTest extends TestCase {
 	}//end testARenewedBeatAnswersTheOthersAndTheIntervalWithoutPushing()
 
 	/**
+	 * An arriving beat pushes everybody now present to the object's watchers.
+	 *
+	 * @return void
+	 */
+	public function testAnArrivingBeatPushesWhoIsPresent(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('heartbeat')->willReturn(['arrived' => true]);
+		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
+		$this->pusher->expects($this->once())->method('pushPresence')->with(
+			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'uuid-123'),
+			[['userId' => 'bob']]
+		);
+
+		$response = $this->controller->presenceBeat('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+	}//end testAnArrivingBeatPushesWhoIsPresent()
+
+	/**
+	 * A renewed beat pushes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARenewedBeatPushesNothing(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('heartbeat')->willReturn(['arrived' => false]);
+		$this->presence->method('present')->willReturn([]);
+		$this->pusher->expects($this->never())->method('pushPresence');
+
+		$this->controller->presenceBeat('reg', 'sch', 'uuid-123');
+	}//end testARenewedBeatPushesNothing()
+
+	/**
+	 * A real departure pushes who is left to the object's watchers.
+	 *
+	 * @return void
+	 */
+	public function testARealDeparturePushesWhoIsLeft(): void {
+		$this->signedIn();
+		$this->objectIsReadable();
+		$this->presence->method('depart')->willReturn(true);
+		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
+		$this->pusher->expects($this->once())->method('pushPresence')->with(
+			$this->callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'uuid-123'),
+			[['userId' => 'bob']]
+		);
+
+		$response = $this->controller->presenceDepart('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['userId' => 'bob']], $response->getData()['present']);
+	}//end testARealDeparturePushesWhoIsLeft()
+
+	/**
 	 * Departing when the caller was not there changes nothing and still
 	 * answers who is left. A page unmounting twice is ordinary.
 	 *
@@ -215,6 +278,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 */
 	public function testDepartingWhenNotPresentStillAnswersWhoIsLeft(): void {
 		$this->signedIn();
+		$this->objectIsReadable();
 		$this->presence->method('depart')->willReturn(false);
 		$this->presence->method('present')->willReturn([['userId' => 'bob']]);
 
@@ -223,6 +287,26 @@ class ObjectsControllerPresenceTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame([['userId' => 'bob']], $response->getData()['present']);
 	}//end testDepartingWhenNotPresentStillAnswersWhoIsLeft()
+
+	/**
+	 * Departing from an object the caller cannot read still removes the
+	 * caller's own entry, but names nobody: who else has an object open is
+	 * only told to someone who may read it.
+	 *
+	 * @return void
+	 */
+	public function testDepartingFromAnObjectTheCallerCannotReadNamesNobody(): void {
+		$this->signedIn();
+		$this->objectIsUnreadable();
+		$this->presence->expects($this->once())->method('depart')->with(self::CALLER, 'uuid-123')->willReturn(true);
+		$this->presence->expects($this->never())->method('present');
+		$this->pusher->expects($this->never())->method('pushPresence');
+
+		$response = $this->controller->presenceDepart('reg', 'sch', 'uuid-123');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([], $response->getData()['present']);
+	}//end testDepartingFromAnObjectTheCallerCannotReadNamesNobody()
 
 	/**
 	 * The list answers everybody except the caller: a reader asking who else
@@ -252,6 +336,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 */
 	public function testABeaconPostMarkedDeleteDeparts(): void {
 		$this->signedIn();
+		$this->objectIsReadable();
 		$this->request->method('getParam')->willReturnMap([['_method', null, 'DELETE']]);
 		$this->presence->expects($this->once())
 			->method('depart')
@@ -288,7 +373,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePresencePostRouteIsRegistered(): void {
-		$routes = include __DIR__.'/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include __DIR__.'/../../../appinfo/routes.php');
 		$match  = array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => $route['url'] === '/api/objects/{register}/{schema}/{id}/presence' && $route['verb'] === 'POST'

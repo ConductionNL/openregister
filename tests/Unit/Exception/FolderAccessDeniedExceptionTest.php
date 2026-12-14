@@ -53,9 +53,9 @@ class FolderAccessDeniedExceptionTest extends TestCase {
 	public function testCarriesAttemptedFolderId(): void {
 		$exception = new FolderAccessDeniedException(attemptedFolderId: '999');
 
-		$this->assertSame(expected: '999', actual: $exception->getAttemptedFolderId());
-		$this->assertSame(expected: 0, actual: $exception->getCode());
-		$this->assertSame(expected: 403, actual: FolderAccessDeniedException::HTTP_STATUS);
-		$this->assertStringContainsString(needle: '999', haystack: $exception->getMessage());
+		$this->assertSame('999', $exception->getAttemptedFolderId());
+		$this->assertSame(0, $exception->getCode());
+		$this->assertSame(403, FolderAccessDeniedException::HTTP_STATUS);
+		$this->assertStringContainsString('999', $exception->getMessage());
 	}//end testCarriesAttemptedFolderId()
 }//end class

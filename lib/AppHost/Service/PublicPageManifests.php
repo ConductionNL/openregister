@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+ * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Finds a leaf app's manifest, and records one that cannot be read.
  *
- * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+ * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
  */
 final class PublicPageManifests {
 	/**
@@ -39,7 +39,7 @@ final class PublicPageManifests {
 	 * @param IAppManager     $appManager Resolves a leaf app's install path.
 	 * @param LoggerInterface $logger     PSR logger.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	public function __construct(
 		public readonly IAppManager $appManager,

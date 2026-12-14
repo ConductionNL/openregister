@@ -11,10 +11,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-object-attribution/specs/flow-object-attribution/spec.md
+ * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditFlowAttribution;
 use OCA\OpenRegister\Db\AuditTrail;

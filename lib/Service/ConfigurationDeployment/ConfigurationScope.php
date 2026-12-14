@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
  * A layer whose reference is null is not part of the read: the instance
  * layer alone answers when none is named.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationScope {
 
@@ -44,7 +44,7 @@ final class ConfigurationScope {
 	 * @param string|null $bundle   The bundle bound to the subject, when there is one.
 	 * @param string|null $subject  The schema, case type or role, when there is one.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly ?string $register = null,

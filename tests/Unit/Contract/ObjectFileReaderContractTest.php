@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Contract;
+namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
@@ -43,7 +43,7 @@ class ObjectFileReaderContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderImplementsTheInterface(): void {
-		$this->assertTrue(condition: is_a(ObjectFileReader::class, ObjectFileReaderInterface::class, true));
+		$this->assertTrue(is_a(ObjectFileReader::class, ObjectFileReaderInterface::class, true));
 	}//end testTheReaderImplementsTheInterface()
 
 	/**
@@ -56,8 +56,8 @@ class ObjectFileReaderContractTest extends TestCase {
 		$source = (string)file_get_contents(filename: __DIR__ . '/../../../lib/Service/ServiceRegistrar.php');
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/registerService\(\s*ObjectFileReaderInterface::class,\s*function \(\$c\) \{\s*return \$c->get\(ObjectFileReader::class\);/',
-			string: $source
+			'/registerService\(\s*ObjectFileReaderInterface::class,\s*function \(\$c\) \{\s*return \$c->get\(ObjectFileReader::class\);/',
+			$source
 		);
 	}//end testTheContainerBindsTheInterface()
 
@@ -67,11 +67,11 @@ class ObjectFileReaderContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testReadingThroughTheInterfaceKeepsOnlyFiles(): void {
-		$letter = $this->createMock(originalClassName: File::class);
-		$scan   = $this->createMock(originalClassName: File::class);
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$letter = $this->createMock(File::class);
+		$scan   = $this->createMock(File::class);
+		$folder = $this->createMock(Folder::class);
 
-		$fileService = $this->createMock(originalClassName: ObjectFilesInterface::class);
+		$fileService = $this->createMock(ObjectFilesInterface::class);
 		$fileService->expects($this->once())
 			->method('getFiles')
 			->with('client-1')
@@ -79,7 +79,7 @@ class ObjectFileReaderContractTest extends TestCase {
 
 		$files = $this->readThrough(reader: new ObjectFileReader(fileService: $fileService));
 
-		$this->assertSame(expected: [$letter, $scan], actual: $files);
+		$this->assertSame([$letter, $scan], $files);
 	}//end testReadingThroughTheInterfaceKeepsOnlyFiles()
 
 	/**
@@ -88,10 +88,10 @@ class ObjectFileReaderContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectWithoutFilesAnswersAnEmptyList(): void {
-		$fileService = $this->createMock(originalClassName: ObjectFilesInterface::class);
+		$fileService = $this->createMock(ObjectFilesInterface::class);
 		$fileService->method('getFiles')->willReturn([]);
 
-		$this->assertSame(expected: [], actual: $this->readThrough(reader: new ObjectFileReader(fileService: $fileService)));
+		$this->assertSame([], $this->readThrough(reader: new ObjectFileReader(fileService: $fileService)));
 	}//end testAnObjectWithoutFilesAnswersAnEmptyList()
 
 	/**
@@ -100,10 +100,10 @@ class ObjectFileReaderContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownObjectIsNotFound(): void {
-		$fileService = $this->createMock(originalClassName: ObjectFilesInterface::class);
+		$fileService = $this->createMock(ObjectFilesInterface::class);
 		$fileService->method('getFiles')->willThrowException(new DoesNotExistException('Object not found'));
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->readThrough(reader: new ObjectFileReader(fileService: $fileService));
 	}//end testAnUnknownObjectIsNotFound()

@@ -31,13 +31,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\AggregateVisibilityInterface;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Support\FilterParams;
 use OCP\AppFramework\Db\Entity;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
@@ -54,41 +53,49 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 class ViewPresentationService {
 
 	/**
+	 * The object service, resolved on the first board or calendar read.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
 	 * Constructor.
 	 *
+	 * The object service comes from the container on first use, not here:
+	 * every OpenRegister page reads GET /api/views at boot, which builds this
+	 * service through ViewsController, and building the object service is
+	 * ~7 ms of construction on PHP 8.3. Only the board and calendar reads use it.
+	 *
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper for enum/property discovery
-	 * @param ObjectOperationsInterface $objectService Object service for the paginated object query
+	 * @param ContainerInterface $container Resolves the object service for the paginated object query
 	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param PropertyRbacHandlerInterface|null $propertyRbac Judges whether the caller may group on a governed property.
-	 *                                               Nullable and last so no construction site shifts; absent, a
-	 *                                               governed grouping property is refused, which is safe
+	 * @param PropertyAccessInterface $propertyRbac Judges whether the caller may group on a governed property (Core port).
 	 * @param RegisterMapperInterface|null $registerMapper Reads the board's register for a register-scoped schema slug.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		// LAST AND NULLABLE so every existing construction keeps working. The
-		// container always supplies it; null happens only in a hand-built test,
-		// and then a GOVERNED grouping property is refused, which is the safe
-		// direction.
-		private readonly ?PropertyRbacHandlerInterface $propertyRbac = null,
-		// Also last and nullable: reads the board's register so its schema
+		private readonly PropertyAccessInterface $propertyRbac,
+		// Last and nullable: reads the board's register so its schema
 		// slug resolves inside it. Absent, the lookup is the global one.
 		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * The shared answer to "may a summary over this property be shown".
+	 * The object service for the paginated object query, resolved once.
 	 *
-	 * @return AggregateVisibilityInterface The answer.
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-kanban-columns-and-cards-req-view-kanban-02
 	 */
-	private function aggregateVisibility(): AggregateVisibilityInterface {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac, logger: $this->logger);
-	}//end aggregateVisibility()
+	private function objects(): ObjectOperationsInterface {
+		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * Build the kanban board for a view: one column per distinct value of
@@ -180,8 +187,8 @@ class ViewPresentationService {
 		// the enum/columnOrder-less fallback, which discovers distinct values
 		// via the existing facet machinery and therefore needs the same
 		// register/schema scoping as the per-column card queries).
-		$this->objectService->setRegister(register: $registerRef);
-		$this->objectService->setSchema(schema: $schemaRef);
+		$this->objects()->setRegister(register: $registerRef);
+		$this->objects()->setSchema(schema: $schemaRef);
 
 		return $schema->getProperties()[$groupByField]['enum'] ?? null;
 	}//end openKanbanGrouping()
@@ -203,7 +210,7 @@ class ViewPresentationService {
 		// view. The cards inside the columns are stripped correctly by the
 		// render path, which is exactly what makes this hard to notice: the
 		// board looks empty and correct while its headings are the leak.
-		if ($this->aggregateVisibility()->maySummariseValues(schema: $schema, property: $groupByField) === false) {
+		if ($this->propertyRbac->maySummariseValues(schema: $schema, property: $groupByField) === false) {
 			throw new InvalidArgumentException(
 				sprintf(
 					'This board groups on \'%s\', which you may not read, so it cannot be drawn for you.',
@@ -224,7 +231,7 @@ class ViewPresentationService {
 	private function kanbanColumns(KanbanBoardRun $board, array $columnQueries): array {
 		$columns = [];
 		foreach ($columnQueries as $columnQuery) {
-			$result = $this->objectService->searchObjectsPaginated(query: $columnQuery);
+			$result = $this->objects()->searchObjectsPaginated(query: $columnQuery);
 
 			$columns[] = [
 				'value' => $columnQuery[$board->groupByField],
@@ -321,8 +328,8 @@ class ViewPresentationService {
 			throw new InvalidArgumentException('Calendar view requires a register and schema in its query');
 		}
 
-		$this->objectService->setRegister(register: $registerRef);
-		$this->objectService->setSchema(schema: $schemaRef);
+		$this->objects()->setRegister(register: $registerRef);
+		$this->objects()->setSchema(schema: $schemaRef);
 
 		return $this->buildBaseObjectQuery(query: $query);
 	}//end calendarBaseQuery()
@@ -361,7 +368,7 @@ class ViewPresentationService {
 	private function mergeByIdentity(array $queries): array {
 		$objectsById = [];
 		foreach ($queries as $query) {
-			foreach (($this->objectService->searchObjectsPaginated(query: $query)['results'] ?? []) as $object) {
+			foreach (($this->objects()->searchObjectsPaginated(query: $query)['results'] ?? []) as $object) {
 				$objectsById[$this->objectIdentity(object: $object)] = $object;
 			}
 		}
@@ -407,7 +414,7 @@ class ViewPresentationService {
 		try {
 			$facetQuery = $baseQuery;
 			$facetQuery['_facets'] = [$groupByField => ['type' => 'terms']];
-			$facets = $this->objectService->getFacetsForObjects(query: $facetQuery);
+			$facets = $this->objects()->getFacetsForObjects(query: $facetQuery);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[ViewPresentationService] Failed to discover distinct kanban column values: ' . $e->getMessage(),

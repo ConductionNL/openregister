@@ -24,7 +24,7 @@
 						<NcTextField
 							v-model="activeViewName"
 							:placeholder="t('openregister', 'View name')"
-							:label="t('openregister', 'View Name')"
+							:label="t('openregister', 'View name')"
 							class="activeViewNameInput">
 							<template #trailing-button-icon>
 								<Pencil :size="20" />
@@ -84,7 +84,7 @@
 					<NcTextField
 						v-model="viewName"
 						:placeholder="t('openregister', 'Enter view name...')"
-						:label="t('openregister', 'View Name')"
+						:label="t('openregister', 'View name')"
 						:required="true"
 						:error="viewName.trim() === '' && viewNameTouched"
 						:helperText="
@@ -130,7 +130,7 @@
 
 			<!-- Filter Section -->
 			<div class="filterSection">
-				<h3>{{ t('openregister', 'Filter Objects') }}</h3>
+				<h3>{{ t('openregister', 'Filter objects') }}</h3>
 				<div
 					v-for="picker in scopePickers"
 					:key="picker.id"
@@ -163,7 +163,7 @@
 			<!-- Unified Faceting Section -->
 			<div class="section">
 				<h3 class="sectionTitle">
-					{{ t('openregister', 'Advanced Filters') }}
+					{{ t('openregister', 'Advanced filters') }}
 				</h3>
 
 				<!-- Stage 1: Facet Discovery -->
@@ -178,7 +178,7 @@
 							<NcLoadingIcon v-if="facetsLoading" :size="20" />
 							<FilterIcon v-else :size="20" />
 						</template>
-						{{ t('openregister', 'Load Advanced Filters') }}
+						{{ t('openregister', 'Load advanced filters') }}
 					</NcButton>
 					<p class="facets-description">
 						{{
@@ -203,7 +203,7 @@
 				<!-- Available Facets (Stage 1 Complete) -->
 				<div v-else-if="facetableFields" class="available-facets-container">
 					<h4 class="available-facets-title">
-						{{ t('openregister', 'Available Filters') }}
+						{{ t('openregister', 'Available filters') }}
 					</h4>
 
 					<!-- Metadata and Object Field Facets -->
@@ -265,7 +265,7 @@
 					v-else-if="facetData && Object.keys(facetData).length > 0"
 					class="active-facets-container">
 					<h4 class="active-facets-title">
-						{{ t('openregister', 'Active Filters') }}
+						{{ t('openregister', 'Active filters') }}
 					</h4>
 
 					<!-- Metadata facets (@self) -->
@@ -309,7 +309,7 @@
 					<!-- Reset Facets Button -->
 					<div class="facets-reset-container">
 						<NcButton variant="secondary" @click="resetFacets">
-							{{ t('openregister', 'Reset Filters') }}
+							{{ t('openregister', 'Reset filters') }}
 						</NcButton>
 					</div>
 				</div>
@@ -327,7 +327,7 @@
 				</template>
 
 				<div class="viewsSection">
-					<h3>{{ t('openregister', 'Saved Views') }}</h3>
+					<h3>{{ t('openregister', 'Saved views') }}</h3>
 					<p class="viewsDescription">
 						{{
 							t(
@@ -342,7 +342,7 @@
 						<NcTextField
 							v-model="viewSearchQuery"
 							:placeholder="t('openregister', 'Search views...')"
-							:label="t('openregister', 'Search Views')">
+							:label="t('openregister', 'Search views')">
 							<template #icon>
 								<Magnify :size="20" />
 							</template>
@@ -378,7 +378,7 @@
 								<div class="viewRowTitle">
 									<strong>{{
 										view.name
-										|| t('openregister', 'Untitled View')
+										|| t('openregister', 'Untitled view')
 									}}</strong>
 									<span
 										v-if="view.isDefault"
@@ -490,6 +490,7 @@
 <script>
 import { CnIndexSidebar, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -573,6 +574,30 @@ const INITIAL_STATE = {
 }
 
 /**
+ * Sort order of two views by whether they are favourites: favourites first,
+ * 0 when both or neither are.
+ *
+ * @param {boolean} aFavorited Whether the first view is a favourite
+ * @param {boolean} bFavorited Whether the second view is a favourite
+ * @return {number} -1, 1 or 0
+ */
+function favouritesFirst(aFavorited, bFavorited) {
+	if (Boolean(aFavorited) === Boolean(bFavorited)) return 0
+	return aFavorited ? -1 : 1
+}
+
+/**
+ * Sort order of two views by name.
+ *
+ * @param {object} a The first view
+ * @param {object} b The second view
+ * @return {number} The comparison
+ */
+function byViewName(a, b) {
+	return (a.name || '').localeCompare(b.name || '')
+}
+
+/**
  * An NcSelect options bag for a multi-select that returns only the IDs.
  *
  * @param {Array<object>} options The options, each with a value and a title
@@ -587,6 +612,21 @@ function pickerOptions(options) {
 			return option.title || option.label || ''
 		},
 	}
+}
+
+/**
+ * The schema properties marked `facetable`, which the sidebar's Filters
+ * section shows as one select each. The list request asks their facets
+ * (`_facets=a,b`) so each select offers the values present, with counts.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-faceted-search-with-configurable-facets
+ * @param {object|undefined} schema The selected schema
+ * @return {string[]} The facetable property names
+ */
+function facetableNames(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.facetable === true)
+		.map(([name]) => name)
 }
 
 /**
@@ -661,7 +701,7 @@ function schemaPicker(sidebar) {
 function metadataFacetCategory(facetableFields) {
 	return {
 		key: '@self',
-		title: t('openregister', 'Metadata Filters'),
+		title: t('openregister', 'Metadata filters'),
 		entries: facetEntries(
 			facetableFields['@self'],
 			(fieldName) => [
@@ -682,7 +722,7 @@ function metadataFacetCategory(facetableFields) {
 function contentFacetCategory(facetableFields) {
 	return {
 		key: 'object_fields',
-		title: t('openregister', 'Content Filters'),
+		title: t('openregister', 'Content filters'),
 		entries: facetEntries(
 			facetableFields.object_fields,
 			(fieldName) => [fieldName, `facet-${fieldName}`],
@@ -758,7 +798,7 @@ export default {
 		 * Whether the signed-in user owns the active view; only the owner may
 		 * share it by link.
 		 *
-		 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+		 * @spec openspec/specs/public-access-links/spec.md
 		 * @return {boolean}
 		 */
 		ownsActiveView() {
@@ -799,7 +839,7 @@ export default {
 		 * @return {string} Current search string
 		 */
 		searchValueForSidebar() {
-			return objectStore.searchParams.search || ''
+			return objectStore.searchParams._search || ''
 		},
 
 		/**
@@ -905,16 +945,7 @@ export default {
 			}
 
 			// Sort: favorited views first, then by name
-			return views.sort((a, b) => {
-				const aFavorited = this.isFavorited(a)
-				const bFavorited = this.isFavorited(b)
-
-				if (aFavorited && !bFavorited) return -1
-				if (!aFavorited && bFavorited) return 1
-
-				// Both favorited or both not favorited - sort by name
-				return (a.name || '').localeCompare(b.name || '')
-			})
+			return views.sort((a, b) => favouritesFirst(this.isFavorited(a), this.isFavorited(b)) || byViewName(a, b))
 		},
 
 		/**
@@ -1070,19 +1101,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1098,7 +1129,7 @@ export default {
 		 */
 		onSearchInput(value) {
 			const search = value || ''
-			objectStore.updateSearchParams({ search })
+			objectStore.updateSearchParams({ _search: search })
 			this.searchTerms = search
 				? search.trim().split(/\s+/).filter(Boolean)
 				: []
@@ -1127,7 +1158,7 @@ export default {
 		 * CnIndexSidebar @columns-change: persist visible columns.
 		 *
 		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @param {Array<string>} columns
 		 */
 		onColumnsChange(columns) {
@@ -1350,9 +1381,11 @@ export default {
 			} else {
 				registerStore.setRegisterItem(null)
 			}
+			let facets = []
 			if (schemaId) {
 				const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
 				if (schema) schemaStore.setSchemaItem(schema)
+				facets = facetableNames(schema)
 			} else {
 				schemaStore.setSchemaItem(null)
 			}
@@ -1364,11 +1397,15 @@ export default {
 			objectStore.setSearchParams({
 				register: registerId,
 				schema: schemaId,
-				search,
+				// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
+				_search: search,
 				filters,
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
 				_extend: ['@self.can'],
+				// The Filters section asks one question per facetable property and
+				// draws its options from the facets of this same list request.
+				...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
 			})
 			objectStore.refetchSearchCollection()
 		},
@@ -1765,6 +1802,22 @@ export default {
 		},
 
 		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
+		},
+
+		/**
 		 * Apply a saved view's stored query config to the live search state and re-run search.
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md
@@ -1868,14 +1921,14 @@ export default {
 				this.showSaveForm = false
 
 				// Show success message
-				OC.Notification.showTemporary(
+				showSuccess(
 					this.t('openregister', 'View saved successfully!'),
 				)
 			} catch (error) {
 				console.error('Error saving view:', error)
 				// A refused presentation stays in the form, under the field it names.
 				this.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to save view: {error}', {
 						error: error.message,
 					}),
@@ -1903,7 +1956,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		onViewPresentationInput(presentation) {
 			this.viewPresentation = presentation
@@ -1914,7 +1967,7 @@ export default {
 		 * Put the save form's presentation back to a table, with no refusal.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		resetViewPresentation() {
 			this.viewPresentation = { viewType: 'table' }
@@ -1952,12 +2005,12 @@ export default {
 				viewsStore.activeView = updatedView
 				this.activeViewName = viewsStore.activeView.name
 
-				OC.Notification.showTemporary(
+				showSuccess(
 					this.t('openregister', 'View updated successfully!'),
 				)
 			} catch (error) {
 				console.error('Error updating view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to update view: {error}', {
 						error: error.message,
 					}),
@@ -2011,7 +2064,7 @@ export default {
 				this.activeTab = 'search-tab'
 			} catch (error) {
 				console.error('Error loading view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to load view: {error}', {
 						error: error.message,
 					}),
@@ -2074,7 +2127,7 @@ export default {
 				// eslint-disable-next-line @nextcloud/no-deprecations
 				const currentUser = OC.getCurrentUser()?.uid
 				if (!currentUser) {
-					OC.Notification.showTemporary(
+					showError(
 						this.t(
 							'openregister',
 							'You must be logged in to favorite views',
@@ -2094,7 +2147,7 @@ export default {
 				// Use PATCH to update only the favoredBy property
 				const response = await fetch(
 					generateUrl(
-						`/apps/openregister/api/views/${view.id || view.uuid}`,
+						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
 					),
 					{
 						method: 'PATCH',
@@ -2115,14 +2168,14 @@ export default {
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
 
-				OC.Notification.showTemporary(
+				showSuccess(
 					!isFavorited
 						? this.t('openregister', 'Added to favorites')
 						: this.t('openregister', 'Removed from favorites'),
 				)
 			} catch (error) {
 				console.error('Error toggling favorite:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to update favorite status'),
 				)
 			}
@@ -2213,7 +2266,7 @@ export default {
 				}
 			})
 			objectStore.updateSearchParams({
-				search:
+				_search:
 					this.searchTerms.length > 0 ? this.searchTerms.join(' ') : '',
 				filters: activeFilters,
 			})

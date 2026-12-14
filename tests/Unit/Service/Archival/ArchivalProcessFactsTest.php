@@ -18,10 +18,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver;

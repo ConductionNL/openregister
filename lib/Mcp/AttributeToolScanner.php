@@ -131,7 +131,7 @@ final class AttributeToolScanner {
 	}//end scanClass()
 
 	/**
-	 * Reflect the scanned class; a missing or unreflectable class is logged.
+	 * Reflect the scanned class; a missing class is logged.
 	 *
 	 * @param ToolScanSubject $subject The class being scanned.
 	 *
@@ -143,12 +143,8 @@ final class AttributeToolScanner {
 			return null;
 		}
 
-		try {
-			return new ReflectionClass($subject->className);
-		} catch (Throwable $e) {
-			$subject->warn(message: '[AttributeToolScanner] Could not reflect scannable class', context: ['error' => $e->getMessage()]);
-			return null;
-		}
+		// The class exists, so reflecting it cannot fail.
+		return new ReflectionClass($subject->className);
 	}//end reflect()
 
 	/**

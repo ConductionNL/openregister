@@ -48,7 +48,7 @@ interface AuditTrailPageQueryInterface {
 	 *
 	 * @throws \InvalidArgumentException When `from` or `to` is not a date.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	public function page(AuditTrail\AuditPageRequest $request): array;
 
@@ -60,7 +60,7 @@ interface AuditTrailPageQueryInterface {
 	 *
 	 * @return array{results: AuditTrail[], truncated: bool} The rows, and whether more matched than the ceiling.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function collect(AuditTrail\AuditTrailCriteria $criteria, int $ceiling): array;
 }//end interface

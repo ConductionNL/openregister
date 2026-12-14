@@ -85,6 +85,7 @@ exports[`EditSchemaProperty initial state matches the golden state 1`] = `
   "behavior": "",
   "required": false,
   "deprecated": false,
+  "translatable": false,
   "visible": true,
   "hideOnCollection": false,
   "facetable": true,
@@ -223,6 +224,8 @@ exports[`EditSchemaProperty initial state matches the golden state 1`] = `
  "schemaLoading": false,
  "selectedRegister": null,
  "selectedSchema": null,
- "titleRows": []
+ "accessGroups": [],
+ "titleRows": [],
+ "messageRows": []
 }"
 `;

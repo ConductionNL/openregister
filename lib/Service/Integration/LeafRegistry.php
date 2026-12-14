@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Event\RegisterLeafProvidersEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ use Throwable;
  * renderMode, data-provider-requires-provider) rejects and skips a bad leaf
  * without breaking the catalogue.
  */
-class LeafRegistry implements LeafRegistryInterface {
+class LeafRegistry implements LeafRegistryInterface, LeafClientBundlesInterface {
 
 	/**
 	 * Whether the catalogue has been collected this request.
@@ -130,7 +131,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	 *
 	 * @return bool Whether it may register.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
 	private function renderSurfaceCanRender(LeafDescriptor $descriptor): bool {
 		$providingApp = self::renderSurfaceApp(descriptor: $descriptor);
@@ -385,8 +386,6 @@ class LeafRegistry implements LeafRegistryInterface {
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
-		$id = $descriptor->getId();
-
 		$refusal = $this->refusalForLeaf(descriptor: $descriptor, provider: $provider);
 		if ($refusal !== null) {
 			$this->logger->warning($refusal);
@@ -458,7 +457,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	private static function identityRefusal(LeafDescriptor $descriptor): ?string {
 		$id = $descriptor->getId();
 
-		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $id) === 0) {
 			return sprintf('[LeafRegistry] leaf id "%s" is not kebab-case — skipping', $id);
 		}
 
@@ -551,6 +550,40 @@ class LeafRegistry implements LeafRegistryInterface {
 		$this->ensureLoaded();
 		return array_values($this->descriptors);
 	}//end getDescriptors()
+
+	/**
+	 * The providing app of every render-surface leaf, in catalogue order.
+	 *
+	 * @return array<int, string|null> One entry per render-surface leaf; null for a built-in leaf.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	public function renderSurfaceApps(): array {
+		$apps = [];
+		foreach ($this->getDescriptors() as $descriptor) {
+			if (in_array(LeafDescriptor::KIND_RENDER_SURFACE, $descriptor->getKinds(), true) === true) {
+				$apps[] = $descriptor->getRequiredApp();
+			}
+		}
+
+		return $apps;
+	}//end renderSurfaceApps()
+
+	/**
+	 * Whether an app ships a built leaf bundle.
+	 *
+	 * The same LeafBundle that refuses a render surface at registration answers
+	 * the page loader, so the two cannot disagree.
+	 *
+	 * @param string $appId The providing app.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
+	 */
+	public function hasLeafBundle(string $appId): bool {
+		return $this->leafBundle->existsFor(appId: $appId);
+	}//end hasLeafBundle()
 
 	/**
 	 * Look up a collected leaf descriptor by id.

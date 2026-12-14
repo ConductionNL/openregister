@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
 use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,6 +50,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  */
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 
@@ -68,7 +72,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 	private function subject(): ExampleSetTalkConversations {
 		$services  = [
 			ExampleSetTalkStore::class     => $this->talk,
-			TalkLinkMapperInterface::class => $this->links,
+			\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class => new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->links, $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class)),
 			ObjectOperationsInterface::class            => $this->objects,
 		];
 		$container = $this->createMock(ContainerInterface::class);
@@ -96,9 +100,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 		$this->assertSame('talk conversation', $this->subject()->noun());
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARowIsRefusedForItsFirstFault(array $data, string $refusal): void {
 		$this->assertSame($refusal, $this->subject()->refusal($data, ['anna', 'bob', 'cleo']));
 	}
@@ -271,9 +273,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 		$this->assertSame('removed', $this->subject()->revert(['token' => 'tok-1', 'object' => 'obj-1', 'createdRoom' => true]));
 	}
 
-	/**
-	 * @dataProvider keptEntries
-	 */
+	#[DataProvider('keptEntries')]
 	public function testRevertKeepsARoomTheSetDidNotCreate(array $entry): void {
 		$this->links->expects($this->once())->method('deleteByObjectAndRoom')->with('obj-1', 'tok-1');
 		$this->talk->expects($this->never())->method('roomExists');

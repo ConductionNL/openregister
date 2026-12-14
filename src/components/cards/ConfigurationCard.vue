@@ -29,7 +29,7 @@
 					</template>
 					<span v-else class="configBadge configBadge--external">
 						<Cloud :size="16" />
-						External
+						{{ t('openregister', 'External') }}
 					</span>
 					<span
 						v-if="
@@ -52,13 +52,13 @@
 						v-if="hasUpdateAvailable"
 						class="configBadge configBadge--update">
 						<Update :size="16" />
-						Update Available
+						{{ t('openregister', 'Update available') }}
 					</span>
 					<span
 						v-if="isPublished"
 						class="configBadge configBadge--published">
 						<CloudUploadOutline :size="16" />
-						Published
+						{{ t('openregister', 'Published') }}
 					</span>
 				</template>
 				<template v-else>
@@ -70,7 +70,7 @@
 					</span>
 					<span class="configBadge configBadge--discovered">
 						<Magnify :size="16" />
-						Discovered
+						{{ t('openregister', 'Discovered') }}
 					</span>
 				</template>
 			</h2>
@@ -137,9 +137,9 @@
 					"
 					class="metaItem">
 					<Tag :size="16" />
-					v{{
-						displayConfiguration.version
-						|| displayConfiguration.localVersion
+					{{
+						'v' + (displayConfiguration.version
+							|| displayConfiguration.localVersion)
 					}}
 				</span>
 
@@ -152,7 +152,7 @@
 					"
 					class="metaItem">
 					<Update :size="16" />
-					v{{ displayConfiguration.remoteVersion }} available
+					{{ t('openregister', '{version} available', { version: 'v' + displayConfiguration.remoteVersion }) }}
 				</span>
 			</div>
 		</div>
@@ -205,6 +205,26 @@ import { configurationStore, navigationStore } from '../../store/store.js'
  * - preview-update: Preview available updates
  */
 /**
+ * Source types that mark a configuration as made on this instance.
+ */
+const LOCAL_SOURCE_TYPES = ['local', 'manual']
+
+/**
+ * Configuration fields that, when set, give the card footer something to show.
+ */
+const FOOTER_METADATA_KEYS = ['organization', 'stars', 'app', 'sourceType', 'localVersion', 'remoteVersion']
+
+/**
+ * Whether an `isLocal` value says local: boolean true or the string 'true'.
+ *
+ * @param {boolean|string|undefined} isLocal The stored flag
+ * @return {boolean} True when local
+ */
+function isLocalFlag(isLocal) {
+	return isLocal === true || isLocal === 'true'
+}
+
+/**
  * Ask for the configurations imported for an app.
  *
  * @param {string} appId The app id
@@ -212,7 +232,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
  */
 function fetchConfigurationsOfApp(appId) {
 	return fetch(
-		`/index.php/apps/openregister/api/configurations?app=${encodeURIComponent(appId)}`,
+		`/index.php/apps/openregister/api/v1/configurations?app=${encodeURIComponent(appId)}`,
 		{
 			method: 'GET',
 			headers: {
@@ -299,12 +319,12 @@ export default {
 		discoveredActions() {
 			return [
 				{
-					label: 'Import',
+					label: t('openregister', 'Import'),
 					icon: CloudUpload,
 					run: () => this.$emit('import', this.configuration),
 				},
 				{
-					label: 'View Source',
+					label: t('openregister', 'View source'),
 					icon: OpenInNew,
 					run: () => this.openInNewTab(this.viewSourceUrl),
 					hidden: !this.viewSourceUrl,
@@ -426,18 +446,11 @@ export default {
 			// Check both displayConfiguration and original configuration prop
 			const displayConfig = this.displayConfiguration
 			const originalConfig = this.configuration
-
-			// Debug logging removed for production
-
-			// Check isLocal property from either source (boolean true or string 'true')
-			const isLocal = displayConfig.isLocal ?? originalConfig.isLocal
-			if (isLocal === true || isLocal === 'true') {
+			if (isLocalFlag(displayConfig.isLocal ?? originalConfig.isLocal)) {
 				return true
 			}
-
 			// Fallback: check sourceType from either source
-			const sourceType = displayConfig.sourceType ?? originalConfig.sourceType
-			return sourceType === 'local' || sourceType === 'manual'
+			return LOCAL_SOURCE_TYPES.includes(displayConfig.sourceType ?? originalConfig.sourceType)
 		},
 
 		/**
@@ -514,15 +527,7 @@ export default {
 		 */
 		hasMetadata() {
 			const config = this.displayConfiguration
-			return !!(
-				this.repositoryFullName
-				|| config.organization
-				|| config.stars
-				|| config.app
-				|| config.sourceType
-				|| config.localVersion
-				|| config.remoteVersion
-			)
+			return !!this.repositoryFullName || FOOTER_METADATA_KEYS.some((key) => !!config[key])
 		},
 
 		/**
@@ -611,6 +616,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		getSourceTypeLabel: sourceTypeLabel,
 		getSyncStatusText: syncStatusText,
 
@@ -733,7 +739,7 @@ export default {
 		/**
 		 * Open the GitLab publish dialog for this configuration.
 		 *
-		 * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
 		 */
 		handlePublishGitLab() {
 			configurationStore.setConfigurationItem(this.existingConfiguration || this.displayConfiguration)
@@ -790,7 +796,7 @@ export default {
  */
 function previewUpdateAction(card) {
 	return {
-		label: 'Preview Update',
+		label: t('openregister', 'Preview update'),
 		icon: EyeOutline,
 		run: () => card.handlePreviewUpdate(),
 		hidden: !card.hasUpdateAvailable,
@@ -805,7 +811,7 @@ function previewUpdateAction(card) {
  */
 function checkVersionAction(card) {
 	return {
-		label: 'Check Version',
+		label: t('openregister', 'Check version'),
 		icon: Sync,
 		run: () => card.handleCheckVersion(),
 		hidden: !card.isRemoteConfiguration,
@@ -820,7 +826,7 @@ function checkVersionAction(card) {
  */
 function exportAction(card) {
 	return {
-		label: 'Export',
+		label: t('openregister', 'Export'),
 		icon: Download,
 		run: () => card.handleExport(),
 	}
@@ -848,11 +854,11 @@ function publishAction(card) {
  *
  * @param {object} card The configuration card
  * @return {object} The action
- * @spec openspec/changes/capability-rows-verified-b/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-b/tasks.md#task-2.1
  */
 function gitlabPublishAction(card) {
 	return {
-		label: t('openregister', 'Publish Configuration to GitLab'),
+		label: t('openregister', 'Publish configuration to GitLab'),
 		icon: CloudUploadOutline,
 		run: () => card.handlePublishGitLab(),
 		hidden: !card.isLocalConfiguration,

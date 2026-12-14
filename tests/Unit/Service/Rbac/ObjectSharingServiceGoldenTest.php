@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\Rbac\LinkInvitation;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
@@ -205,7 +206,7 @@ final class ObjectSharingServiceGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturn($spec[1] ?? []);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($hasFolder === true ? $this->createMock(Folder::class) : null);
 
 		$shares = $this->createMock(IManager::class);

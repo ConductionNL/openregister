@@ -54,6 +54,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  * @uses \OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
+ * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
+ * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
+ * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
+ * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
+ * @uses \OCA\OpenRegister\Service\Rules\ValidatedWrite
+ * @uses \OCA\OpenRegister\Service\Rules\ValidationInput
+ * @uses \OCA\OpenRegister\Service\Rules\ValidationVerdict
  *
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
  */

@@ -20,12 +20,12 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Lifecycle;
+namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -47,7 +47,40 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
  * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphBlock
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRun
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Exception\InvalidTransitionInputException
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class TransitionEngineGraphMovesTest extends TestCase {
 	private const PARENT = '00000000-0000-0000-0000-000000000000';
@@ -100,6 +133,13 @@ class TransitionEngineGraphMovesTest extends TestCase {
 	 * @var list<ObjectTransitionedEvent>
 	 */
 	private array $events = [];
+
+	/**
+	 * The configs the sibling reads were made with.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $siblingReads = [];
 
 	protected function setUp(): void {
 		$this->objectService = $this->createMock(ObjectService::class);
@@ -189,17 +229,20 @@ class TransitionEngineGraphMovesTest extends TestCase {
 				$extras
 			),
 		];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 
 		$this->objectService->method('find')->willReturn($case);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->objectService->method('findAll')->willReturn(
-			[
-				$this->statusType(self::S3, 'Afgehandeld', 3, true),
-				$this->statusType(self::S1, 'Ontvangen', 1, false),
-				$this->statusType(self::S2, 'In behandeling', 2, false),
-			]
+		$this->objectService->method('findAll')->willReturnCallback(
+			function (array $config = []): array {
+				$this->siblingReads[] = $config;
+				return [
+					$this->statusType(self::S3, 'Afgehandeld', 3, true),
+					$this->statusType(self::S1, 'Ontvangen', 1, false),
+					$this->statusType(self::S2, 'In behandeling', 2, false),
+				];
+			}
 		);
 	}//end wire()
 
@@ -234,6 +277,25 @@ class TransitionEngineGraphMovesTest extends TestCase {
 	private function offered(): array {
 		return array_column($this->engine->availableActions(self::CASE), 'action');
 	}//end offered()
+
+	/**
+	 * The siblings are read in the case's own register: a schema alone names no object table.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-side-moves-set-a-second-field-and-freeze-the-graph-while-set
+	 */
+	public function testTheSiblingsAreReadInTheCasesRegister(): void {
+		$this->wire(self::S2, self::suspension());
+
+		$this->assertContains('suspend', $this->offered());
+		$this->assertNotEmpty($this->siblingReads);
+		$this->assertSame(
+			['register' => '1', 'schema' => 'statustype', 'caseType' => self::PARENT],
+			$this->siblingReads[0]['filters']
+		);
+		$this->assertSame(['order' => 'ASC'], $this->siblingReads[0]['sort']);
+	}//end testTheSiblingsAreReadInTheCasesRegister()
 
 	public function testTheFormIsPublishedOnTheMoveToATerminalStatusOnly(): void {
 		$this->wire(self::S2, self::closingForm());
@@ -405,7 +467,7 @@ class TransitionEngineGraphMovesTest extends TestCase {
 	/**
 	 * The reopen is named while it saves, so the audit row records a reopen, and released after.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
 	public function testReopenIsDeclaredAsAReopenWhileItSaves(): void {
 		$this->wire(self::S3, ['reopen' => ['to' => 'first']]);

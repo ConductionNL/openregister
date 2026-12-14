@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -29,11 +29,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export\Odt;
 
 use DOMDocument;
+use DOMElement;
 
 /**
  * An embeddable logo: its bytes, type, package file name and frame size.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 final class OdtLogo {
 
@@ -91,10 +92,10 @@ final class OdtLogo {
 	 *
 	 * @return self|null The logo, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function fromBytes(string $bytes): ?self {
-		if ($bytes === '' || strlen($bytes) > self::MAX_BYTES) {
+		if (self::isWithinSizeLimit(bytes: $bytes) === false) {
 			return null;
 		}
 
@@ -108,7 +109,31 @@ final class OdtLogo {
 			return null;
 		}
 
-		[$width, $height] = $size;
+		[$widthCm, $heightCm] = self::frame(width: $size[0], height: $size[1]);
+
+		return new self(bytes: $bytes, mime: $mime, widthCm: round($widthCm, 3), heightCm: round($heightCm, 3));
+	}//end fromBytes()
+
+	/**
+	 * Whether the bytes are not empty and at most the maximum logo size.
+	 *
+	 * @param string $bytes The image bytes.
+	 *
+	 * @return bool
+	 */
+	private static function isWithinSizeLimit(string $bytes): bool {
+		return ($bytes !== '' && strlen($bytes) <= self::MAX_BYTES);
+	}//end isWithinSizeLimit()
+
+	/**
+	 * The frame in centimetres: the header height, its width in proportion, narrowed to the maximum width.
+	 *
+	 * @param float $width  The intrinsic width.
+	 * @param float $height The intrinsic height.
+	 *
+	 * @return array{0: float, 1: float} Width and height in centimetres.
+	 */
+	private static function frame(float $width, float $height): array {
 		$heightCm = self::HEIGHT_CM;
 		$widthCm = ($heightCm * $width / $height);
 		if ($widthCm > self::MAX_WIDTH_CM) {
@@ -116,15 +141,15 @@ final class OdtLogo {
 			$widthCm = self::MAX_WIDTH_CM;
 		}
 
-		return new self(bytes: $bytes, mime: $mime, widthCm: round($widthCm, 3), heightCm: round($heightCm, 3));
-	}//end fromBytes()
+		return [$widthCm, $heightCm];
+	}//end frame()
 
 	/**
 	 * The path of the logo inside the ODT package.
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function packagePath(): string {
 		return 'Pictures/logo.' . self::EXTENSIONS[$this->mime];
@@ -174,21 +199,53 @@ final class OdtLogo {
 			return false;
 		}
 
-		foreach ($dom->getElementsByTagName('*') as $element) {
-			foreach ($element->attributes as $attribute) {
-				if ($attribute->localName !== 'href') {
-					continue;
-				}
+		return self::hasOutsideReference(dom: $dom) === false;
+	}//end isSafeSvg()
 
-				$target = trim($attribute->value);
-				if (str_starts_with($target, '#') === false && str_starts_with($target, 'data:image/') === false) {
-					return false;
-				}
+	/**
+	 * Whether any element's href points outside the document: not a `#` fragment and not a `data:image/` URI.
+	 *
+	 * @param DOMDocument $dom The parsed SVG.
+	 *
+	 * @return bool
+	 */
+	private static function hasOutsideReference(DOMDocument $dom): bool {
+		foreach ($dom->getElementsByTagName('*') as $element) {
+			if (self::hrefsOutside(element: $element) === true) {
+				return true;
 			}
 		}
 
-		return true;
-	}//end isSafeSvg()
+		return false;
+	}//end hasOutsideReference()
+
+	/**
+	 * Whether one of the element's href attributes points outside the document.
+	 *
+	 * @param DOMElement $element The element.
+	 *
+	 * @return bool
+	 */
+	private static function hrefsOutside(DOMElement $element): bool {
+		foreach ($element->attributes as $attribute) {
+			if ($attribute->localName === 'href' && self::isOutsideTarget(target: trim($attribute->value)) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hrefsOutside()
+
+	/**
+	 * Whether an href target is neither a `#` fragment nor a `data:image/` URI.
+	 *
+	 * @param string $target The trimmed href value.
+	 *
+	 * @return bool
+	 */
+	private static function isOutsideTarget(string $target): bool {
+		return (str_starts_with($target, '#') === false && str_starts_with($target, 'data:image/') === false);
+	}//end isOutsideTarget()
 
 	/**
 	 * The intrinsic width and height of the image, or null when they cannot be read.
@@ -197,17 +254,24 @@ final class OdtLogo {
 	 * @param string $mime  The detected type.
 	 *
 	 * @return array{0: float, 1: float}|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function pixelSize(string $bytes, string $mime): ?array {
 		if ($mime !== 'image/svg+xml') {
-			$info = @getimagesizefromstring($bytes);
-			if ($info === false || $info[0] < 1 || $info[1] < 1) {
-				return null;
-			}
-
-			return [(float) $info[0], (float) $info[1]];
+			return self::rasterSize(bytes: $bytes);
 		}
 
+		return self::svgSize(bytes: $bytes);
+	}//end pixelSize()
+
+	/**
+	 * The size of an SVG: its width and height, else its viewBox, else a square.
+	 *
+	 * @param string $bytes The SVG bytes, already checked to be a safe SVG.
+	 *
+	 * @return array{0: float, 1: float}
+	 */
+	private static function svgSize(string $bytes): array {
 		$dom = new DOMDocument();
 		$dom->loadXML($bytes, LIBXML_NONET);
 		$root = $dom->documentElement;
@@ -217,14 +281,58 @@ final class OdtLogo {
 			return [$width, $height];
 		}
 
-		$box = preg_split('/[\s,]+/', trim($root->getAttribute('viewBox')));
-		if (is_array($box) === true && count($box) === 4 && (float) $box[2] > 0 && (float) $box[3] > 0) {
-			return [(float) $box[2], (float) $box[3]];
+		// An SVG without a size draws in a square frame.
+		return (self::viewBoxSize(viewBox: $root->getAttribute('viewBox')) ?? [1.0, 1.0]);
+	}//end svgSize()
+
+	/**
+	 * The width and height of a viewBox, or null when it is not four numbers with a positive size.
+	 *
+	 * @param string $viewBox The viewBox attribute.
+	 *
+	 * @return array{0: float, 1: float}|null
+	 */
+	private static function viewBoxSize(string $viewBox): ?array {
+		$box = preg_split('/[\s,]+/', trim($viewBox));
+		if (is_array($box) === false || count($box) !== 4) {
+			return null;
 		}
 
-		// An SVG without a size draws in a square frame.
-		return [1.0, 1.0];
-	}//end pixelSize()
+		return self::positiveSize(width: (float) $box[2], height: (float) $box[3]);
+	}//end viewBoxSize()
+
+	/**
+	 * The width and height, or null unless both are positive.
+	 *
+	 * @param float $width  The width.
+	 * @param float $height The height.
+	 *
+	 * @return array{0: float, 1: float}|null
+	 */
+	private static function positiveSize(float $width, float $height): ?array {
+		if ($width > 0 && $height > 0) {
+			return [$width, $height];
+		}
+
+		return null;
+	}//end positiveSize()
+
+	/**
+	 * The width and height of a raster image, or null when they cannot be read.
+	 *
+	 * @param string $bytes The bytes.
+	 *
+	 * @return array{0: float, 1: float}|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
+	 */
+	private static function rasterSize(string $bytes): ?array {
+		$info = @getimagesizefromstring($bytes);
+		if ($info === false || $info[0] < 1 || $info[1] < 1) {
+			return null;
+		}
+
+		return [(float) $info[0], (float) $info[1]];
+	}//end rasterSize()
 
 	/**
 	 * A positive SVG length in user units or pixels, or null for any other unit or value.

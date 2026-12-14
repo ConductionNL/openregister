@@ -14,6 +14,7 @@ use OCA\OpenRegister\Service\StoredEvent;
 use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -53,9 +54,7 @@ class CalendarEventServiceVeventGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testVeventGolden(string $ics): void {
 		$service = new CalendarEventService(
 			$this->createMock(CalDavBackend::class),

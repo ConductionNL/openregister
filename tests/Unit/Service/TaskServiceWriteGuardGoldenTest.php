@@ -11,8 +11,8 @@
  * document createTask writes and the exact document a standalone update
  * stores, and the Tasks-app deep link.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
  */
 
 declare(strict_types=1);
@@ -171,7 +171,7 @@ class TaskServiceWriteGuardGoldenTest extends TestCase {
 			. "SUMMARY:Line\\none\\, two\\; three\\\\\r\nDESCRIPTION:Desc\\, here\r\nSTATUS:IN-PROCESS\r\nPRIORITY:7\r\n"
 			. "DUE:20300102T030405Z\r\nX-OPENREGISTER-REGISTER:3\r\nX-OPENREGISTER-SCHEMA:4\r\nX-OPENREGISTER-OBJECT:obj-1\r\n"
 			. 'X-OPENREGISTER-DATA:' . base64_encode('{"assignee":"bob"}') . "\r\n"
-			. "LINK;LINKREL=\"related\";LABEL=\"Title\\; with\\, chars\";VALUE=URI:/apps/openregister/api/objects/3/4/obj-1\r\n"
+			. "LINK;LINKREL=\"related\";LABEL=\"Title\\; with\\, chars\";VALUE=URI:/apps/openregister/api/v1/objects/3/4/obj-1\r\n"
 			. "END:VTODO\r\nEND:VCALENDAR\r\n";
 		$this->assertSame(5, $written[0]);
 		$this->assertMatchesRegularExpression('/^[0-9A-F]{32}\.ics$/', $written[1]);
@@ -196,7 +196,7 @@ class TaskServiceWriteGuardGoldenTest extends TestCase {
 		$this->assertSame(
 			"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//OpenRegister//Tasks//EN\r\nBEGIN:VTODO\r\nUID:*\r\nDTSTAMP:*\r\n"
 			. "SUMMARY:Untitled task\r\nSTATUS:NEEDS-ACTION\r\nPRIORITY:0\r\nX-OPENREGISTER-REGISTER:1\r\nX-OPENREGISTER-SCHEMA:2\r\n"
-			. "X-OPENREGISTER-OBJECT:o\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/objects/1/2/o\r\n"
+			. "X-OPENREGISTER-OBJECT:o\r\nLINK;LINKREL=\"related\";LABEL=\"T\";VALUE=URI:/apps/openregister/api/v1/objects/1/2/o\r\n"
 			. "END:VTODO\r\nEND:VCALENDAR\r\n",
 			$this->stable($written)
 		);

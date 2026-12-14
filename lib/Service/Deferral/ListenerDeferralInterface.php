@@ -22,49 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deferral;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface as DeferralPort;
+
 /**
  * Deferring listener work to actor-forwarded chunk jobs.
  *
- * Declares only what listeners outside lib/Service use. ContractBindings
+ * DEFAULT_CHUNK_SIZE, isDeferralEnabled(), defer() and flushAll() come from
+ * the Core port it extends. ContractBindings
  * binds it to ListenerDeferralService, so every listener resolves the same
  * shared instance and its buffers coalesce.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-interface ListenerDeferralInterface {
-
-	/**
-	 * Default maximum entries per enqueued job.
-	 *
-	 * @var int
-	 */
-	public const DEFAULT_CHUNK_SIZE = 100;
-
-	/**
-	 * Whether deferral is enabled on this instance.
-	 *
-	 * @return bool True when listener work should be deferred to jobs.
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	public function isDeferralEnabled(): bool;
-
-	/**
-	 * Buffer one entry for a deferred job class.
-	 *
-	 * @param string      $jobClass  Job class the entry is enqueued for.
-	 * @param array       $entry     The entry payload.
-	 * @param int         $chunkSize Maximum entries per enqueued job.
-	 * @param string|null $dedupeKey Optional coalescing key within the buffer.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 */
-	public function defer(
-		string $jobClass,
-		array $entry,
-		int $chunkSize = self::DEFAULT_CHUNK_SIZE,
-		?string $dedupeKey = null,
-	): void;
+interface ListenerDeferralInterface extends DeferralPort {
 }//end interface

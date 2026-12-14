@@ -174,7 +174,7 @@ class MdtoSourceReader {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-generate-mdto-compliant-xml-metadata-per-object
 	 */
 	public function name(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$name = ($this->values->textAt(value: $data, key: 'title')
 			?? $this->values->textAt(value: $data, key: 'naam')
 			?? $this->values->textAt(value: $data, key: 'name')
@@ -298,7 +298,7 @@ class MdtoSourceReader {
 	 *
 	 * @return list<array{role: string, name: string, id: string|null}> The parties; empty when none is named.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
 	 */
 	public function parties(ObjectEntity $object): array {
 		$declared = ($this->sourceOf(object: $object)->annotation['parties'] ?? null);
@@ -308,16 +308,10 @@ class MdtoSourceReader {
 
 		$parties = [];
 		foreach ($declared as $party) {
-			if (is_array($party) === false || is_string($party['name'] ?? null) === false || $party['name'] === '') {
-				continue;
+			$read = self::partyOf(party: $party);
+			if ($read !== null) {
+				$parties[] = $read;
 			}
-
-			$id = null;
-			if (isset($party['id']) === true) {
-				$id = (string) $party['id'];
-			}
-
-			$parties[] = ['role' => (string) ($party['role'] ?? ''), 'name' => $party['name'], 'id' => $id];
 		}
 
 		return $parties;
@@ -334,7 +328,7 @@ class MdtoSourceReader {
 	 *
 	 * @return list<array{id: string, name: string|null}> The parts.
 	 *
-	 * @spec openspec/changes/archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
 	 */
 	public function parts(ObjectEntity $object): array {
 		$declared = ($this->sourceOf(object: $object)->annotation['containment']['parts'] ?? null);
@@ -344,20 +338,85 @@ class MdtoSourceReader {
 
 		$parts = [];
 		foreach ($declared as $part) {
-			if (is_array($part) === false || is_string(($part['id'] ?? null)) === false || $part['id'] === '') {
-				continue;
+			$read = self::partOf(part: $part);
+			if ($read !== null) {
+				$parts[] = $read;
 			}
-
-			$name = null;
-			if (is_string(($part['name'] ?? null)) === true && $part['name'] !== '') {
-				$name = $part['name'];
-			}
-
-			$parts[] = ['id' => $part['id'], 'name' => $name];
 		}
 
 		return $parts;
 	}//end parts()
+
+	/**
+	 * One declared party, or null when it is not an object with a non-empty name.
+	 *
+	 * @param mixed $party The declared party.
+	 *
+	 * @return array{role: string, name: string, id: string|null}|null
+	 */
+	private static function partyOf(mixed $party): array|null {
+		if (is_array($party) === false || self::hasText(value: ($party['name'] ?? null)) === false) {
+			return null;
+		}
+
+		return ['role' => (string) ($party['role'] ?? ''), 'name' => $party['name'], 'id' => self::idOf(party: $party)];
+	}//end partyOf()
+
+	/**
+	 * A party's id as a string, or null when it carries none.
+	 *
+	 * @param array<array-key, mixed> $party The declared party.
+	 *
+	 * @return string|null
+	 */
+	private static function idOf(array $party): string|null {
+		if (isset($party['id']) === true) {
+			return (string) $party['id'];
+		}
+
+		return null;
+	}//end idOf()
+
+	/**
+	 * One declared part, or null when it is not an object with a non-empty string id.
+	 *
+	 * @param mixed $part The declared part.
+	 *
+	 * @return array{id: string, name: string|null}|null
+	 */
+	private static function partOf(mixed $part): array|null {
+		if (is_array($part) === false || self::hasText(value: ($part['id'] ?? null)) === false) {
+			return null;
+		}
+
+		return ['id' => $part['id'], 'name' => self::textOrNull(value: ($part['name'] ?? null))];
+	}//end partOf()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function hasText(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end hasText()
+
+	/**
+	 * A non-empty string as itself; anything else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function textOrNull(mixed $value): string|null {
+		if (self::hasText(value: $value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end textOrNull()
 
 	/**
 	 * Report an ACTIVE legal hold as a use restriction.

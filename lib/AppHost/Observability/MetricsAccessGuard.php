@@ -43,7 +43,7 @@ use Throwable;
  * then the caller's address against the allowed ranges. Anything that cannot be
  * read or parsed counts as not configured, so a failure refuses, never admits.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
  */
 class MetricsAccessGuard {
 
@@ -65,7 +65,7 @@ class MetricsAccessGuard {
 	 * @param IAppConfig    $appConfig    The calling app's token and address ranges.
 	 * @param IFactory      $ipFactory    Parses addresses and ranges.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
@@ -83,7 +83,7 @@ class MetricsAccessGuard {
 	 *
 	 * @return int Http::STATUS_OK, Http::STATUS_UNAUTHORIZED or Http::STATUS_FORBIDDEN.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
 	public function decide(string $appId, IRequest $request): int {
 		if ($this->isAdminSession() === true) {
@@ -122,7 +122,7 @@ class MetricsAccessGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
 	public function presentsToken(IRequest $request): bool {
 		return self::bearerToken(header: (string)$request->getHeader('Authorization')) !== null;

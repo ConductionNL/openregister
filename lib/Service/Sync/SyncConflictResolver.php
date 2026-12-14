@@ -25,6 +25,10 @@
 
 namespace OCA\OpenRegister\Service\Sync;
 
+use OCA\OpenRegister\Db\Source;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
+use Throwable;
+
 /**
  * Resolves source-vs-local conflicts using a configurable strategy.
  *
@@ -53,6 +57,26 @@ final class SyncConflictResolver {
 	public const MANUAL = 'manual';
 
 	/**
+	 * The source item is refused: the local object stays untouched and is never linked.
+	 */
+	public const REJECT = 'reject';
+
+	/**
+	 * Collision reason: no sync record, but a local object already holds the external id.
+	 */
+	public const REASON_PRE_EXISTING_CLAIM = 'pre-existing-claim';
+
+	/**
+	 * Collision reason: the linked object was edited after the harvest last wrote it.
+	 */
+	public const REASON_LOCAL_EDITED = 'local-edited';
+
+	/**
+	 * Collision reason: the linked object was deleted locally.
+	 */
+	public const REASON_LOCAL_DELETED = 'local-deleted';
+
+	/**
 	 * Resolution outcome: apply the source data.
 	 */
 	public const APPLY_SOURCE = 'apply_source';
@@ -68,6 +92,31 @@ final class SyncConflictResolver {
 	public const DEFER = 'defer';
 
 	/**
+	 * Resolution outcome: refuse the source item (status rejected, payload cleared).
+	 */
+	public const REJECT_SOURCE = 'reject_source';
+
+	/**
+	 * The outcome of a real conflict per strategy; newest-wins compares timestamps instead.
+	 */
+	private const OUTCOMES = [
+		self::SOURCE_WINS => self::APPLY_SOURCE,
+		self::LOCAL_WINS  => self::KEEP_LOCAL,
+		self::REJECT      => self::REJECT_SOURCE,
+		self::MANUAL      => self::DEFER,
+	];
+
+	/**
+	 * Build the resolver.
+	 *
+	 * @param DecisionTableEvaluator $evaluator Evaluates a source's conflictRules per collision.
+	 */
+	public function __construct(
+		private readonly DecisionTableEvaluator $evaluator = new DecisionTableEvaluator(),
+	) {
+	}//end __construct()
+
+	/**
 	 * All recognised strategy values.
 	 *
 	 * @return list<string> The known strategies
@@ -75,7 +124,7 @@ final class SyncConflictResolver {
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function strategies(): array {
-		return [self::SOURCE_WINS, self::LOCAL_WINS, self::NEWEST_WINS, self::MANUAL];
+		return [self::SOURCE_WINS, self::LOCAL_WINS, self::NEWEST_WINS, self::MANUAL, self::REJECT];
 	}//end strategies()
 
 	/**
@@ -118,6 +167,139 @@ final class SyncConflictResolver {
 	}//end resolve()
 
 	/**
+	 * The strategy one collision follows.
+	 *
+	 * A locally deleted object is always left to a person (manual), whatever
+	 * the source says: recreating what someone removed is not the harvest's
+	 * call. Otherwise the source's conflictRules decision table picks the
+	 * strategy from the reason, the external id and the mapped payload's
+	 * top-level fields; no table, no match, an evaluation error or an output
+	 * that is not a known strategy fall back to the source's conflictStrategy.
+	 *
+	 * @param Source               $source     The source.
+	 * @param string               $reason     The collision reason (one of the REASON_* constants).
+	 * @param string               $externalId The item's external id.
+	 * @param array<string, mixed> $mapped     The mapped payload.
+	 *
+	 * @return string One of the strategy constants.
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 */
+	public function strategyFor(Source $source, string $reason, string $externalId, array $mapped): string {
+		if ($reason === self::REASON_LOCAL_DELETED) {
+			return self::MANUAL;
+		}
+
+		$fallback = (string)($source->getConflictStrategy() ?? self::SOURCE_WINS);
+		$picked   = $this->tableStrategy(
+			rules: $source->getConflictRules(),
+			inputs: ['conflictReason' => $reason, 'externalId' => $externalId] + $mapped
+		);
+
+		return ($picked ?? $fallback);
+	}//end strategyFor()
+
+	/**
+	 * The known strategy a conflictRules table picks for these inputs, or null.
+	 *
+	 * No table, a table that matches no row or cannot be evaluated, and an
+	 * output that is not a known strategy all yield null, so the caller falls
+	 * back to conflictStrategy.
+	 *
+	 * @param mixed                $rules  The decision table, if any.
+	 * @param array<string, mixed> $inputs Every available input.
+	 *
+	 * @return string|null
+	 */
+	private function tableStrategy(mixed $rules, array $inputs): ?string {
+		if (is_array($rules) === false || $rules === []) {
+			return null;
+		}
+
+		return $this->evaluatedStrategy(rules: $rules, inputs: $this->declaredInputs(rules: $rules, inputs: $inputs));
+	}//end tableStrategy()
+
+	/**
+	 * The known strategy the table outputs for the declared inputs, or null.
+	 *
+	 * @param array<string, mixed> $rules  The decision table.
+	 * @param array<string, mixed> $inputs The inputs the table declares.
+	 *
+	 * @return string|null
+	 */
+	private function evaluatedStrategy(array $rules, array $inputs): ?string {
+		try {
+			$result = $this->evaluator->evaluate(decisionTable: $rules, inputs: $inputs);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return $this->knownStrategy(output: ($result['outputs']['strategy'] ?? null));
+	}//end evaluatedStrategy()
+
+	/**
+	 * A table's strategy output as a known strategy, or null.
+	 *
+	 * @param mixed $output The `strategy` output.
+	 *
+	 * @return string|null
+	 */
+	private function knownStrategy(mixed $output): ?string {
+		if (is_string($output) === false) {
+			return null;
+		}
+
+		// A FEEL string literal ("reject") names the same strategy as the bare word.
+		$strategy = trim($output, '"');
+
+		if ($this->isValidStrategy(strategy: $strategy) === false) {
+			return null;
+		}
+
+		return $strategy;
+	}//end knownStrategy()
+
+	/**
+	 * The inputs a table declares, each with its value or null when the item lacks it.
+	 *
+	 * @param array<string, mixed> $rules  The decision table.
+	 * @param array<string, mixed> $inputs Every available input.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function declaredInputs(array $rules, array $inputs): array {
+		$declared = [];
+		foreach (($rules['inputs'] ?? []) as $input) {
+			$name = $this->inputName(input: $input);
+			if ($name !== null) {
+				$declared[$name] = ($inputs[$name] ?? null);
+			}
+		}
+
+		return $declared;
+	}//end declaredInputs()
+
+	/**
+	 * The name of a declared table input, or null when it has none.
+	 *
+	 * @param mixed $input One entry of the table's `inputs`.
+	 *
+	 * @return string|null
+	 */
+	private function inputName(mixed $input): ?string {
+		$name = null;
+		if (is_array($input) === true) {
+			$name = ($input['name'] ?? null);
+		}
+
+		if (is_string($name) === false || $name === '') {
+			return null;
+		}
+
+		return $name;
+	}//end inputName()
+
+	/**
 	 * The outcome of a real conflict under a known strategy.
 	 *
 	 * @param string       $strategy The configured strategy, known to be valid.
@@ -126,17 +308,11 @@ final class SyncConflictResolver {
 	 * @return string One of APPLY_SOURCE, KEEP_LOCAL, DEFER
 	 */
 	private function conflictOutcome(string $strategy, SyncConflict $conflict): string {
-		switch ($strategy) {
-			case self::SOURCE_WINS:
-				return self::APPLY_SOURCE;
-			case self::LOCAL_WINS:
-				return self::KEEP_LOCAL;
-			case self::NEWEST_WINS:
-				return $this->resolveNewest(conflict: $conflict);
-			case self::MANUAL:
-			default:
-				return self::DEFER;
-		}//end switch
+		if ($strategy === self::NEWEST_WINS) {
+			return $this->resolveNewest(conflict: $conflict);
+		}
+
+		return (self::OUTCOMES[$strategy] ?? self::DEFER);
 	}//end conflictOutcome()
 
 	/**

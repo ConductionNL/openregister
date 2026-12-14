@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IRequest;
  * Every refusal here happens before a pack is read or written, and is thrown
  * as an exception the controller answers in the shared error shape.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 class MigrationPackRequestReader implements MigrationPackRequestReaderInterface {
 	/**
@@ -43,7 +43,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 * @param PackDefinitionValidator $validator Reports what is wrong with a raw body that lost its id.
 	 * @param IL10N                   $l10n      Translates the refusals the caller is shown.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function __construct(
 		private readonly PackDefinitionValidator $validator,
@@ -63,7 +63,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function routeId(IRequest $request, int $dispatchedId): int {
 		$routeId = (string)($this->routeParams(request: $request)['id'] ?? '');
@@ -96,7 +96,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @throws InvalidPackDefinitionException When the raw form's id is the route id.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function definition(IRequest $request): array {
 		$params = $request->getParams();
@@ -164,19 +164,41 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @throws MigrationPackRequestException When it is not a date-time as the API answers `updatedAt`.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable {
 		$params = $request->getParams();
-		if (is_array($params['definition'] ?? null) === false
-			|| array_key_exists('expectedUpdatedAt', $params) === false
-			|| $params['expectedUpdatedAt'] === null
-		) {
+		if (self::namesVersion(params: $params) === false) {
 			return null;
 		}
 
-		$expected = $params['expectedUpdatedAt'];
-		$parsed   = false;
+		return $this->parsedVersion(expected: $params['expectedUpdatedAt']);
+	}//end expectedUpdatedAt()
+
+	/**
+	 * Whether an update request names the version it was based on: an envelope with a non-null `expectedUpdatedAt`.
+	 *
+	 * @param array<mixed> $params The request parameters.
+	 *
+	 * @return bool
+	 */
+	private static function namesVersion(array $params): bool {
+		return is_array($params['definition'] ?? null) === true
+			&& array_key_exists('expectedUpdatedAt', $params) === true
+			&& $params['expectedUpdatedAt'] !== null;
+	}//end namesVersion()
+
+	/**
+	 * The named version as a date-time, in the format the API answers `updatedAt`.
+	 *
+	 * @param mixed $expected The `expectedUpdatedAt` as sent.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws MigrationPackRequestException When it is not such a date-time.
+	 */
+	private function parsedVersion(mixed $expected): DateTimeImmutable {
+		$parsed = false;
 		if (is_string($expected) === true) {
 			$parsed = DateTimeImmutable::createFromFormat(DATE_ATOM, $expected);
 		}
@@ -189,7 +211,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 		}
 
 		return $parsed;
-	}//end expectedUpdatedAt()
+	}//end parsedVersion()
 
 	/**
 	 * Read the pack document from the uploaded `file` of an import request.
@@ -239,7 +261,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @throws MigrationPackRequestException When the body is malformed, or has too many or too large rows.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function previewInput(IRequest $request): array {
 		$definition = $request->getParam('definition');
@@ -272,7 +294,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @throws MigrationPackRequestException When the rows are not a list of objects, or too many.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	private function sampleRows(mixed $rows): array {
 		if (is_array($rows) === false || array_is_list($rows) === false) {
@@ -286,21 +308,30 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 			);
 		}
 
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				throw $this->rowsAreNotAList();
-			}
+		if (self::allRowsAreObjects(rows: $rows) === false) {
+			throw $this->rowsAreNotAList();
 		}
 
 		return $rows;
 	}//end sampleRows()
 
 	/**
+	 * Whether every sample row is an object (an array).
+	 *
+	 * @param array<mixed> $rows The sample rows.
+	 *
+	 * @return bool
+	 */
+	private static function allRowsAreObjects(array $rows): bool {
+		return array_filter($rows, static fn (mixed $row): bool => is_array($row) === false) === [];
+	}//end allRowsAreObjects()
+
+	/**
 	 * The refusal for sample rows that are not a list of objects.
 	 *
 	 * @return MigrationPackRequestException
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	private function rowsAreNotAList(): MigrationPackRequestException {
 		return new MigrationPackRequestException(
@@ -321,7 +352,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @psalm-suppress NoInterfaceProperties `urlParams` is a documented read-only property of IRequest.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	private function routeParams(IRequest $request): array {
 		if (isset($request->urlParams) === false) {

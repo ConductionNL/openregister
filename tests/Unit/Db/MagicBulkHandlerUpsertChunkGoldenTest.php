@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +43,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  */
 class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/magic-bulk-upsert-chunk-golden.json';
@@ -187,7 +187,6 @@ class MagicBulkHandlerUpsertChunkGoldenTest extends TestCase {
 
 		return new MagicBulkHandler(
 			sql: new MagicTableSql(db: $db, config: $config, logger: $logger),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
 		);
 	}//end makeHandler()

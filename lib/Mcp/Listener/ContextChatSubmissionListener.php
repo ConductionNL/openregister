@@ -60,13 +60,17 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -77,7 +81,7 @@ use Throwable;
  *
  * @spec openspec/specs/context-chat-provider/spec.md
  */
-class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface {
+class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface, ContextChatObjectListenerInterface {
 
 	/**
 	 * Request-scoped cache of "seen" (logged in at least once) user ids,
@@ -148,7 +152,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * as those servers do; see the fleet note in ContextChatReindexCommand.
 	 *
 	 * @param ContextChatSubmissionServices $services          Container, schema lookup, user manager and logger.
-	 * @param PermissionHandlerInterface    $permissionHandler RBAC evaluator, used for the publication predicate + audience.
+	 * @param ObjectAccessInterface         $permissionHandler RBAC evaluator (Core's object-access port), used for the publication predicate + audience.
 	 *
 	 * @return void
 	 *
@@ -156,7 +160,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	public function __construct(
 		ContextChatSubmissionServices $services,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 	) {
 		$this->container = $services->container;
 		$this->schemaMapper = $services->schemaMapper;
@@ -252,7 +256,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
 		$object = null;
@@ -274,10 +278,12 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$this->deferral?->defer(
-			jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-			entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()],
-			dedupeKey: $uuid
+		$this->deferral?->deferEntry(
+			deferred: new DeferredEntry(
+				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
+				entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
+			),
+			options: new DeferralOptions(dedupeKey: $uuid)
 		);
 	}//end deferEvent()
 
@@ -425,8 +431,10 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		$userIds = [];
 		try {
 			$this->userManager->callForSeenUsers(
-				function ($user) use (&$userIds): void {
+				function (IUser $user) use (&$userIds): bool {
 					$userIds[] = $user->getUID();
+					// True keeps callForSeenUsers going; false would stop it.
+					return true;
 				}
 			);
 		} catch (Throwable $e) {
@@ -521,7 +529,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @return string The title.
 	 */
 	private function resolveTitle(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		$name = ($data['name'] ?? $object->getName() ?? null);
 		if (is_string($name) === true && $name !== '') {
@@ -549,7 +557,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
 	private function renderContent(ContextChatCandidate $candidate): string {
-		$data = ($candidate->object->getObject() ?? []);
+		$data = $candidate->object->getObject();
 		$writeOnly = $candidate->schema->getWriteOnlyProperties();
 		$lines = [];
 
@@ -564,7 +572,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				continue;
 			}
 
-			$lines[] = $key . ': ' . $value;
+			$lines[] = $key . ': ' . (string) $value;
 		}
 
 		return implode(PHP_EOL, $lines);

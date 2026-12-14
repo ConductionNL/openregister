@@ -68,6 +68,12 @@ final class ArchivalRetentionGuardReportGoldenTest extends TestCase {
 		'action' => 'Point this record at a live parent, or record why the reference may dangle.',
 	];
 
+	private const CASCADE_HOLD = [
+		'message' => 'This record is under a legal hold. Its parent is gone, this record stays.',
+		'basis' => 'A hold placed by a records officer, usually for a case or an investigation.',
+		'action' => 'Point this record at a live parent, or clean it up once the hold is released.',
+	];
+
 	private const CASCADE_UNRESOLVED = [
 		'message' => 'We could not read the retention rules for this record, so we left it alone.',
 		'basis' => 'Precaution, because a retention rule we cannot read may be a legal one.',
@@ -221,4 +227,31 @@ final class ArchivalRetentionGuardReportGoldenTest extends TestCase {
 			$this->warnings
 		);
 	}//end testCascadeReports()
+
+	/**
+	 * A held cascade target is kept on the hold, asked before the schema (openregister#3975 finding 2).
+	 *
+	 * On an ordinary schema, an archival one and an unresolvable one alike the
+	 * answer is the hold: a records officer's hold on THIS record, not the
+	 * schema's retention, and no schema warning is logged for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+	 */
+	public function testAHeldCascadeTargetIsKeptOnTheHold(): void {
+		$guard = $this->guard();
+
+		foreach (['contact' => 'contact', 'besluit' => 'besluit', '404' => 404] as $carried => $schema) {
+			$this->assertSame(
+				expected: array_merge(
+					['uuid' => 'c-1', 'schema' => (string)$carried, 'ground' => 'ACTIVE_LEGAL_HOLD', 'operation' => 'cascade'],
+					self::CASCADE_HOLD
+				),
+				actual: $guard->heldCascadeRefusal(uuid: 'c-1', schemaIdentifier: $schema)
+			);
+		}
+
+		$this->assertSame(expected: [], actual: $this->warnings);
+	}//end testAHeldCascadeTargetIsKeptOnTheHold()
 }//end class

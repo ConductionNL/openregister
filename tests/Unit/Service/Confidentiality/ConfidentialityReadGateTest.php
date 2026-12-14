@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
+use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IUserSession;
@@ -30,14 +31,16 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
  * @uses   \OCA\OpenRegister\Service\ComparableInstants
- * @uses   \OCA\OpenRegister\Service\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Service\UndeclaredPropertyConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk
  */
 final class ConfidentialityReadGateTest extends TestCase {
 
@@ -107,14 +110,7 @@ final class ConfidentialityReadGateTest extends TestCase {
 	 * @return bool
 	 */
 	private function refused(array $object, array $groups = ['staff'], ?Schema $schema = null, ?string $userId = 'pieter'): bool {
-		return $this->gate()->refuses(
-			schema: ($schema ?? self::schema()),
-			action: 'read',
-			envelope: $object,
-			userId: $userId,
-			groups: $groups,
-			owner: 'someone-else'
-		);
+		return $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: ($schema ?? self::schema()), action: 'read'))->about(envelope: $object, owner: 'someone-else')->askedBy(userId: $userId, groups: $groups));
 	}
 
 	public function testReadIsRefusedBelowClearanceAndBeforeRelease(): void {
@@ -150,20 +146,34 @@ final class ConfidentialityReadGateTest extends TestCase {
 
 	public function testTheOwnerAndAnAdministratorPass(): void {
 		$besluit = ['confidentialityTier' => 'confidential'];
-		$owner = $this->gate()->refuses(schema: self::schema(), action: 'read', envelope: $besluit, userId: 'pieter', groups: [], owner: 'pieter');
-		$admin = $this->gate()->refuses(schema: self::schema(), action: 'read', envelope: $besluit, userId: 'root', groups: ['admin'], owner: 'someone-else');
+		$owner = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'read'))->about(envelope: $besluit, owner: 'pieter')->askedBy(userId: 'pieter', groups: []));
+		$admin = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'read'))->about(envelope: $besluit, owner: 'someone-else')->askedBy(userId: 'root', groups: ['admin']));
 
 		$this->assertFalse($owner);
 		$this->assertFalse($admin);
 	}
 
+	/**
+	 * Nextcloud's verdict wins over the group list: an `admin` member outside the allowed range is narrowed.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 */
+	public function testNextcloudsAdministratorVerdictWinsOverTheGroupList(): void {
+		$besluit = ['confidentialityTier' => 'confidential'];
+		$outsideRange = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'read'))->about(envelope: $besluit, owner: 'someone-else')->askedBy(userId: 'root', groups: ['admin'])->administrator(administrator: false));
+		$insideRange  = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'read'))->about(envelope: $besluit, owner: 'someone-else')->askedBy(userId: 'root', groups: ['admin'])->administrator(administrator: true));
+
+		$this->assertTrue($outsideRange);
+		$this->assertFalse($insideRange);
+	}
+
 	public function testAnAnonymousCallerIsNeverTheOwnerOfAnUnownedObject(): void {
-		$refused = $this->gate()->refuses(schema: self::schema(), action: 'read', envelope: ['confidentialityTier' => 'confidential'], userId: null, groups: [], owner: null);
+		$refused = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'read'))->about(envelope: ['confidentialityTier' => 'confidential'], owner: null)->askedBy(userId: null, groups: []));
 		$this->assertTrue($refused);
 	}
 
 	public function testOnlyTheReadIsGoverned(): void {
-		$refused = $this->gate()->refuses(schema: self::schema(), action: 'update', envelope: ['confidentialityTier' => 'confidential'], userId: 'pieter', groups: [], owner: 'someone-else');
+		$refused = $this->gate()->refuses(ask: (new ConfidentialityReadAsk(schema: self::schema(), action: 'update'))->about(envelope: ['confidentialityTier' => 'confidential'], owner: 'someone-else')->askedBy(userId: 'pieter', groups: []));
 		$this->assertFalse($refused);
 	}
 
@@ -182,8 +192,8 @@ final class ConfidentialityReadGateTest extends TestCase {
 		);
 
 		$gate = $this->gate($logger);
-		$tiered = $gate->refuses(schema: $schema, action: 'read', envelope: ['confidentialityTier' => 'public'], userId: 'jan', groups: ['raadsleden'], owner: 'someone-else');
-		$untiered = $gate->refuses(schema: $schema, action: 'read', envelope: [], userId: 'jan', groups: ['raadsleden'], owner: 'someone-else');
+		$tiered = $gate->refuses(ask: (new ConfidentialityReadAsk(schema: $schema, action: 'read'))->about(envelope: ['confidentialityTier' => 'public'], owner: 'someone-else')->askedBy(userId: 'jan', groups: ['raadsleden']));
+		$untiered = $gate->refuses(ask: (new ConfidentialityReadAsk(schema: $schema, action: 'read'))->about(envelope: [], owner: 'someone-else')->askedBy(userId: 'jan', groups: ['raadsleden']));
 
 		$this->assertTrue($tiered, 'any object with a tier is hidden, even its least restrictive one');
 		$this->assertFalse($untiered, 'an object without a tier stays readable');

@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Tool;
 
 use BadMethodCallException;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
@@ -229,7 +229,7 @@ class ToolDispatchGoldenTest extends TestCase
             'register'    => RegisterServiceInterface::class,
             'objects'     => ObjectOperationsInterface::class,
             'agent'       => AgentMapper::class,
-            'application' => ApplicationMapperInterface::class,
+            'application' => ApplicationRecordsInterface::class,
         };
         $methods = match ($kind) {
             'schema', 'register'   => ['find'],

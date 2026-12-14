@@ -41,10 +41,10 @@ class HookStoppedExceptionDependentTest extends TestCase {
 
 		$dependent = HookStoppedException::forDependent(refusal: $refusal);
 
-		$this->assertStringNotContainsString(needle: 'Alice', haystack: $dependent->getMessage());
+		$this->assertStringNotContainsString('Alice', $dependent->getMessage());
 		$this->assertSame(
-			expected: ['message' => $dependent->getMessage(), 'code' => 'object-locked', 'status' => 423],
-			actual: $dependent->getErrors()
+			['message' => $dependent->getMessage(), 'code' => 'object-locked', 'status' => 423],
+			$dependent->getErrors()
 		);
 	}//end testTheDependentRefusalKeepsCodeAndStatusOnly()
 }//end class

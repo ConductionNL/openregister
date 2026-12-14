@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 
 declare(strict_types=1);
@@ -54,6 +54,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailTarget
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  */
 class AuditTrailNodeTest extends TestCase {

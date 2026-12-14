@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Schema;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\PropertyConversionService;
 use PHPUnit\Framework\TestCase;

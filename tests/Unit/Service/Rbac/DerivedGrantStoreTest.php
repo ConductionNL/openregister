@@ -80,7 +80,7 @@ class DerivedGrantStoreTest extends TestCase {
 	 * @return DerivedGrantStore The store under test.
 	 */
 	private function storeFor(array $accounts): DerivedGrantStore {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function (string $userId, string $app, string $key, string $default = ''): string {
 				return ($this->preferences[$userId . '/' . $key] ?? $default);
@@ -92,14 +92,14 @@ class DerivedGrantStoreTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->rules);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('callForSeenUsers')->willReturnCallback(
 			function (callable $callback) use ($accounts): void {
 				foreach ($accounts as $uid) {
-					$user = $this->createMock(originalClassName: IUser::class);
+					$user = $this->createMock(IUser::class);
 					$user->method('getUID')->willReturn($uid);
 					$callback($user);
 				}

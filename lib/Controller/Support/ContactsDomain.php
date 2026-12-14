@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\ContactServiceInterface;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
@@ -39,7 +39,7 @@ final class ContactsDomain {
 	 * @param ContactServiceInterface $contactService   Contact service
 	 * @param ObjectOperationsInterface           $objectService    Object service
 	 * @param ContactMatcherInterface $matchingService  Contact matching service
-	 * @param DeepLinkRegistryServiceInterface $deepLinkRegistry Deep link registry
+	 * @param AppDeepLinksInterface $deepLinkRegistry Deep link registry
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
@@ -47,7 +47,7 @@ final class ContactsDomain {
 		public readonly ContactServiceInterface $contactService,
 		public readonly ObjectOperationsInterface $objectService,
 		public readonly ContactMatcherInterface $matchingService,
-		public readonly DeepLinkRegistryServiceInterface $deepLinkRegistry,
+		public readonly AppDeepLinksInterface $deepLinkRegistry,
 	) {
 	}//end __construct()
 }//end class

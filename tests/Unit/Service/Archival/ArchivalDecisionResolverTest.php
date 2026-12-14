@@ -18,12 +18,13 @@ declare(strict_types=1);
  * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver;
 use OCA\OpenRegister\Service\Archival\RecordState;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -550,12 +551,12 @@ class ArchivalDecisionResolverTest extends TestCase {
 	 * one list, and this walks it so a future addition to RecordState that is
 	 * not understood here fails instead of passing through.
 	 *
-	 * @dataProvider storedStateProvider
 	 *
 	 * @param string $stored The spelling as stored on the record.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[DataProvider('storedStateProvider')]
 	public function testEveryStoredSpellingResolvesToItsEnglishState(
 		string $stored
 	): void {

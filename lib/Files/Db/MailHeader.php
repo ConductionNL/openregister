@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+ * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
  */
 class MailHeader extends Entity implements JsonSerializable {
 	// Serialises every registered field in registration order, dates as ISO 8601.
@@ -118,7 +118,7 @@ class MailHeader extends Entity implements JsonSerializable {
 	 *
 	 * @return self The row, not yet stored.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public static function fromHeaders(int $fileId, array $headers): self {
 		$row = new self();
@@ -149,7 +149,7 @@ class MailHeader extends Entity implements JsonSerializable {
 	 *
 	 * @return array<int, string> The ids.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	public function references(): array {
 		$decoded = json_decode($this->referenceIds, true);

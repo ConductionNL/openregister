@@ -84,9 +84,6 @@ class LinkedEntityPropertyHandler {
 	 */
 	public function extractAndPopulate(ObjectEntity $object, Schema $schema): ObjectEntity {
 		$properties = $schema->getProperties();
-		if (is_array($properties) === false) {
-			return $object;
-		}
 
 		// Merge extracted IDs into metadata columns, preserving ad-hoc links.
 		foreach ($this->extractIds(properties: $properties, data: $object->getObject()) as $ncType => $ids) {

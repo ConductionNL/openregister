@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ class AnonymisationPlanner {
 	 *
 	 * @return array<string, array<string, mixed>> Property name to its treatment.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function profileOf(array $annotation): array {
 		$profile = ($annotation[AnonymisationProfile::ANNOTATION_KEY] ?? null);
@@ -104,7 +104,7 @@ class AnonymisationPlanner {
 	 *
 	 * @return string[] The refusals, empty when the profile is sound.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function refusals(array $annotation, array $declaredProperties): array {
 		$refusals = [];
@@ -130,7 +130,7 @@ class AnonymisationPlanner {
 	 *
 	 * @return array{changed: string[], kept: string[]} The two lists, both sorted.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function plan(array $annotation, array $payload): array {
 		$profile = $this->profileOf(annotation: $annotation);
@@ -246,7 +246,7 @@ class AnonymisationPlanner {
 	 *
 	 * @throws InvalidArgumentException When the profile cannot mean what it says.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function assertSound(array $annotation, array $declaredProperties): void {
 		$refusals = $this->refusals(annotation: $annotation, declaredProperties: $declaredProperties);

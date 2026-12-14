@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The fourteenth type is LifecycleProviderException,
  *   answered as 502 so a provider that could not be asked never reads as "nothing to do".
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 class ObjectActionsController extends Controller {
 
@@ -172,7 +172,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $register and $schema are route segments; the object names its own.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -191,7 +191,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $register and $schema are route segments; the object names its own.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -208,22 +208,18 @@ class ObjectActionsController extends Controller {
 	 * @return JSONResponse `{actions: [...]}`.
 	 *
 	 * @no-admin-idor-exempt Takes no object id: it lists the schema's bulk actions.
-	 *   ObjectActionList::forSelection() keeps an entry only when ObjectActionGate::may()
-	 *   grants the caller its right at schema level with RBAC on; each object is
-	 *   checked again when the action runs on it. The schema itself is loaded without
-	 *   RBAC or multitenancy (MacroActionResolver::loadSchema()), so where neither the
-	 *   schema nor its register declares authorization (default-open unless default-closed
-	 *   is enforced) any signed-in user sees that schema's action declarations (key,
-	 *   label, description, inputs and the rest of ObjectActionList's shape), also for a
-	 *   schema of another organisation. No object data is returned.
+	 *   The schema is loaded within the caller's organisation and answers 404 unless the
+	 *   caller may read it at schema level with RBAC on (#4926). ObjectActionList::forSelection()
+	 *   then keeps an entry only when ObjectActionGate::may() grants the caller its right;
+	 *   each object is checked again when the action runs on it. No object data is returned.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function selection(string $register, string $schema): JSONResponse {
-		$subjectSchema = $this->macros->loadSchema(schema: $schema);
-		if ($subjectSchema === null) {
+		$subjectSchema = $this->macros->loadSchemaInScope(schema: $schema);
+		if ($subjectSchema === null || $this->list->maySeeSelection(schema: $subjectSchema) === false) {
 			return new JSONResponse(['error' => 'No such schema'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -236,15 +232,19 @@ class ObjectActionsController extends Controller {
 	 * @param string $register The register slug or id.
 	 * @param string $schema   The schema slug or id.
 	 * @param string $id       The object's id, uuid or slug.
-	 * @param string $action   The action key.
+	 * @param string $key      The action key. Not `$action`: the router keeps that name for the controller method, so it would arrive as null.
 	 *
 	 * @return JSONResponse The outcome, or 202 with the run for async and suspended runs.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: subjectOf() finds the object through ObjectService (read RBAC + multitenancy), 'no such object'
+	 *   otherwise; ObjectActionRunner runs the action through the object's save path, so its guards, condition, transition
+	 *   authorization and the caller's update RBAC still apply.
 	 */
 	#[NoAdminRequired]
-	public function invoke(string $register, string $schema, string $id, string $action): JSONResponse {
-		return $this->invokeOn(ref: new ObjectRef(register: $register, schema: $schema, id: $id), action: $action);
+	public function invoke(string $register, string $schema, string $id, string $key): JSONResponse {
+		return $this->invokeOn(ref: new ObjectRef(register: $register, schema: $schema, id: $id), action: $key);
 	}//end invoke()
 
 	/**
@@ -256,15 +256,19 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @param string $register The register slug or id.
 	 * @param string $schema   The schema slug or id.
-	 * @param string $action   The action key.
+	 * @param string $key      The action key (see invoke()).
 	 *
 	 * @return JSONResponse The summary per object and `next`.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 *
+	 * @no-admin-idor-exempt Guarded per object: each selected id goes through subjectOf() (read RBAC + multitenancy) and ObjectActionRunner (save
+	 *   path: guards, transition authorization, update RBAC); a selection above the limit becomes a bulk job whose executor
+	 *   checks the update right on every object.
 	 */
 	#[NoAdminRequired]
-	public function invokeOnSelection(string $register, string $schema, string $action): JSONResponse {
-		return $this->selectionInvoked(table: new RegisterSchemaRef(register: $register, schema: $schema), action: $action);
+	public function invokeOnSelection(string $register, string $schema, string $key): JSONResponse {
+		return $this->selectionInvoked(table: new RegisterSchemaRef(register: $register, schema: $schema), action: $key);
 	}//end invokeOnSelection()
 
 	/**
@@ -274,7 +278,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The actions, or the refusal.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	private function actionsFor(string $id): JSONResponse {
 		$subject = $this->subjectOf(id: $id);
@@ -300,7 +304,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The runs, or the refusal.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	private function historyFor(string $id): JSONResponse {
 		$subject = $this->subjectOf(id: $id);
@@ -323,7 +327,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The run's answer, or the refusal.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	private function invokeOn(ObjectRef $ref, string $action): JSONResponse {
 		$inputs = $this->request->getParam('inputs', []);
@@ -351,7 +355,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return JSONResponse The run's answer, the job, or the refusal.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	private function selectionInvoked(RegisterSchemaRef $table, string $action): JSONResponse {
 		$selection = $this->requestedSelection(table: $table, action: $action);
@@ -375,7 +379,7 @@ class ObjectActionsController extends Controller {
 	 *
 	 * @return ObjectActionsSelection|null The selection, or null for a malformed body.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	private function requestedSelection(RegisterSchemaRef $table, string $action): ?ObjectActionsSelection {
 		$ids = $this->request->getParam('ids', []);

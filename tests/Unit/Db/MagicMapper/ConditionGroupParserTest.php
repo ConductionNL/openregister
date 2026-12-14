@@ -42,7 +42,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
  * @uses \OCA\OpenRegister\Exception\ConditionGroupException
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class ConditionGroupParserTest extends TestCase {
 
@@ -214,4 +214,20 @@ class ConditionGroupParserTest extends TestCase {
 
 		$this->assertSame($expected, $actual, 'ConditionGroupParser::OPERATORS drifted from the handler\'s COMPARISON_OPERATORS');
 	}//end testTheOperatorSetMatchesTheHandlersComparisonOperators()
+	public function testAChildThatIsNeitherGroupNorLeafIsRefusedAtItsPath(): void {
+		try {
+			$this->parser->parse(['type' => 'AND', 'children' => ['loose']]);
+			$this->fail('A scalar child was accepted.');
+		} catch (ConditionGroupException $e) {
+			$this->assertStringContainsString('A condition must be a group or a leaf.', $e->getMessage());
+			$this->assertSame('$.children[0]', $e->getPath());
+		}
+	}//end testAChildThatIsNeitherGroupNorLeafIsRefusedAtItsPath()
+
+	public function testAnOperatorThatIsNotTextIsNamedByItsType(): void {
+		$this->expectException(ConditionGroupException::class);
+		$this->expectExceptionMessage('"array" is not a condition operator.');
+
+		$this->parser->parse(['type' => 'AND', 'children' => [['field' => 'place', 'operator' => ['eq'], 'value' => 'x']]]);
+	}//end testAnOperatorThatIsNotTextIsNamedByItsType()
 }//end class

@@ -29,7 +29,7 @@ class GdprRegistrarTest extends TestCase {
 		GdprRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\Gdpr\Export\PadesSigner',
 				'OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceSourceRegistry',
 				'OCA\OpenRegister\Service\Gdpr\Identity\NullIdentityVerifyProvider',
@@ -37,7 +37,7 @@ class GdprRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Gdpr\Regulator\NullRegulatorEscalateProvider',
 				'OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistry',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -55,12 +55,12 @@ class GdprRegistrarTest extends TestCase {
 		GdprRegistrar::register(context: $context);
 
 		$doubles = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles, &$container, $context) {
 				if (isset($doubles[$id]) === false) {
 					$final = (new ReflectionClass(objectOrClass: $id))->isFinal();
-					$doubles[$id] = $final === true ? $context->factories[$id]($container) : $this->createMock(originalClassName: $id);
+					$doubles[$id] = $final === true ? $context->factories[$id]($container) : $this->createMock($id);
 				}
 
 				return $doubles[$id];
@@ -68,7 +68,7 @@ class GdprRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 }//end class

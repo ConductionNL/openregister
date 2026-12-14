@@ -17,10 +17,10 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -47,6 +47,13 @@ use Psr\Log\LoggerInterface;
  */
 class RelationGraphServiceTest extends TestCase {
 	/**
+	 * Every uuid the object store was asked for, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $reads = [];
+
+	/**
 	 * Build a graph service over a fixed chain of objects.
 	 *
 	 * Each object references the next, so depth is the only thing that decides
@@ -69,6 +76,7 @@ class RelationGraphServiceTest extends TestCase {
 		$objectMapper->method('find')->willReturnCallback(
 			function (mixed $identifier) use ($chain): ObjectEntity {
 				$uuid = (string)$identifier;
+				$this->reads[] = $uuid;
 				if (isset($chain[$uuid]) === false) {
 					throw new \RuntimeException('no such object');
 				}
@@ -121,7 +129,7 @@ class RelationGraphServiceTest extends TestCase {
 	/**
 	 * Scenario: what is this case linked to.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testADepthTwoRequestReturnsTheObjectsAndTheirTypedEdges(): void {
 		$service = $this->service(['a' => ['b'], 'b' => ['c'], 'c' => []]);
@@ -143,6 +151,25 @@ class RelationGraphServiceTest extends TestCase {
 		$this->assertFalse($graph['truncated']);
 		$this->assertNull($graph['truncatedBy']);
 	}//end testADepthTwoRequestReturnsTheObjectsAndTheirTypedEdges()
+
+	/**
+	 * One walk reads each object from the store once, however often the walk
+	 * meets it as a node, an edge end or the frontier (#3975 finding 7); the
+	 * next walk reads afresh.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function testAWalkReadsEachObjectOnce(): void {
+		$service = $this->service(['a' => ['b', 'c'], 'b' => ['c', 'a'], 'c' => ['a'], 'gone' => []]);
+
+		$service->graph(rootUuid: 'a', options: new GraphExportOptions(depth: 3));
+
+		$this->assertSame(array_values(array_unique($this->reads)), $this->reads, 'no uuid may be read twice in one walk');
+
+		$first = count($this->reads);
+		$service->graph(rootUuid: 'a', options: new GraphExportOptions(depth: 3));
+		$this->assertSame(2 * $first, count($this->reads), 'a second walk does not reuse the first one\'s objects');
+	}//end testAWalkReadsEachObjectOnce()
 
 	/**
 	 * A walk that still had somewhere to go says so, even within the ceiling.
@@ -176,7 +203,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * A request above the administered maximum is BOUNDED at the maximum and
 	 * marked, rather than refused or silently answered at a smaller depth.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testARequestAboveTheMaximumIsBoundedAtItAndMarked(): void {
 		$service = $this->service(
@@ -251,7 +278,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * object you may not read" and "a link to another system" are different
 	 * answers to "what is this case linked to".
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnExternalAddressIsANamedGraphNode(): void {
 		$external = new ObjectRelation();
@@ -293,7 +320,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * The export is an edge list with a header, and the truncation marker
 	 * rides along as a row so it survives a paste into a sheet.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testTheExportIsAnEdgeListThatCarriesItsTruncation(): void {
 		$service = $this->service(['a' => ['b'], 'b' => ['c'], 'c' => []]);

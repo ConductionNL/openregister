@@ -136,7 +136,7 @@ class MagicColumnRetyperTest extends TestCase {
 	}//end testAFailedJsonRetypeIsLoggedAndNotReported()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testOrderedJsonMovesMysqlJsonColumnsToCheckedText(): void {
 		$current = [
@@ -168,7 +168,7 @@ class MagicColumnRetyperTest extends TestCase {
 	}//end testOrderedJsonMovesMysqlJsonColumnsToCheckedText()
 
 	/**
-	 * @spec openspec/changes/put-preserve-key-order/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAFailedMysqlTextRetypeIsLoggedAndNotReported(): void {
 		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['meta' => ['type' => 'json']], ['meta' => ['type' => 'json_ordered']]), false, false, true);

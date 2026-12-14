@@ -77,7 +77,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 */
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		try {
-			return $this->providerSamples(appId: $appId);
+			return self::familyOf(samples: $this->providerSamples(appId: $appId), name: $descriptor->name);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[AppHost\\Metrics] provider for app "%s" threw: %s', $appId, $e->getMessage()),
@@ -86,6 +86,30 @@ class ProviderMetricSource implements MetricSourceInterface {
 			return [];
 		}//end try
 	}//end collect()
+
+	/**
+	 * The family a descriptor names, when the provider reports one by that name; else everything.
+	 *
+	 * The engine collects once per provider descriptor, so returning every family
+	 * from each rendered each one N times (openregister#2308). A descriptor that
+	 * names none of the provider's families keeps the escape-hatch behaviour of
+	 * passing all of them on; the engine drops a family it already rendered.
+	 *
+	 * @param MetricSample[] $samples The provider's samples.
+	 * @param string         $name    The descriptor's metric name.
+	 *
+	 * @return MetricSample[]
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-grouped-metrics-keep-their-label-names-and-their-zero-series-req-aho-grp-001
+	 */
+	private static function familyOf(array $samples, string $name): array {
+		$named = array_values(array_filter($samples, static fn (MetricSample $sample): bool => $sample->name === $name));
+		if ($named !== []) {
+			return $named;
+		}
+
+		return $samples;
+	}//end familyOf()
 
 	/**
 	 * The samples the app's own IMetricsProvider reports; none when it has no provider.

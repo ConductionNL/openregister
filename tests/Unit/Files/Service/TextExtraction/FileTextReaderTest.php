@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/a-file-text-read-for-consuming-apps/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Rbac\ClassificationScale;
  * because raising is always the safe direction. A floor that cannot be read or
  * placed refuses nothing, as {@see ClassificationLimits::belowFloor()} decides.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
  */
 final class ClassificationFloorGuard {
 
@@ -60,7 +60,7 @@ final class ClassificationFloorGuard {
 	 *
 	 * @throws ValidationException When the label ranks below the floor.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	public function refuseBelowFloor(Schema $schema, array $data): void {
 		$block = (new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION))->value();

@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -19,7 +19,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Files\Controller\Support\FileEditing;
+use OCA\OpenRegister\Files\Controller\Support\FileAccessGuards;
 use OCA\OpenRegister\Files\Controller\Support\FileGuards;
+use OCA\OpenRegister\Files\Controller\Support\FileTransferGuards;
 use OCA\OpenRegister\Files\Controller\Support\FilePlatform;
 use OCA\OpenRegister\Files\Controller\Support\FilesControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileStore;
@@ -36,6 +38,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -46,6 +49,20 @@ use ReflectionMethod;
  */
 #[CoversClass(DocumentStoreMoveGuard::class)]
 #[CoversClass(DocumentStoreMoving::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
 class FilesControllerMoveGuardTest extends TestCase {
 
 	/**
@@ -119,7 +136,7 @@ class FilesControllerMoveGuardTest extends TestCase {
 					eventDispatcher: $this->createMock(IEventDispatcher::class),
 					userSession: $session,
 				),
-				guards: new FileGuards(objectFileAccess: $access, moveGuard: $this->guard()),
+				guards: new FileGuards(access: new FileAccessGuards(objectFileAccess: $access), transfer: new FileTransferGuards(moveGuard: $this->guard(), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck())),
 				editing: new FileEditing(),
 			)
 		);

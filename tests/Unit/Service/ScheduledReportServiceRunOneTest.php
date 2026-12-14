@@ -141,7 +141,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn($fileExists);
 		if ($fileExists === false) {
-			$folder->expects(self::once())->method('newFile');
+			$folder->expects(self::once())->method('newFile')->willReturn($this->createMock(\OCP\Files\File::class));
 		} else {
 			$existingFile = $this->createMock(\OCP\Files\File::class);
 			$existingFile->expects(self::once())->method('putContent');
@@ -208,6 +208,68 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		self::assertSame('failed', $report->getLastStatus());
 		self::assertStringContainsString('9000', (string)$report->getLastError());
 	}//end testExportTooLargeMarksFailedAndNotifiesWithoutThrowing()
+
+	/**
+	 * Characterisation: a too-large export is logged as a warning, any other failure
+	 * as an error; both mark the report failed with the exception message and notify.
+	 *
+	 * @return void
+	 */
+	public function testFailureLogLevelFollowsTheFailureKind(): void {
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('alice');
+		$this->userManager->method('get')->with('alice')->willReturn($owner);
+		$this->notificationManager->method('createNotification')->willReturn($this->createMock(INotification::class));
+		$this->notificationManager->expects(self::exactly(2))->method('notify');
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		foreach (['warning', 'error'] as $level) {
+			$logger->method($level)->willReturnCallback(
+				function (string $message, array $context) use (&$logged, $level): void {
+					$logged[] = [$level, $message, array_keys($context), $context['reportId'] ?? null];
+				}
+			);
+		}
+
+		$service = $this->serviceWith(logger: $logger);
+		$this->exportService->method('exportToPdf')->willThrowException(new ExportTooLargeException(rowCount: 9000, maxRows: 5000));
+		$this->exportService->method('exportToCsv')->willThrowException(new \RuntimeException('disk gone'));
+
+		$service->runOne(report: $this->makeReport('pdf'));
+		$csv = $this->makeReport('csv');
+		$service->runOne(report: $csv);
+
+		self::assertSame(
+			[
+				['warning', '[ScheduledReportService] Export too large', ['file', 'line', 'reportId', 'error'], 7],
+				['error', '[ScheduledReportService] Scheduled report run failed', ['file', 'line', 'reportId', 'error'], 7],
+			],
+			$logged
+		);
+		self::assertSame('failed', $csv->getLastStatus());
+		self::assertSame('disk gone', $csv->getLastError());
+	}//end testFailureLogLevelFollowsTheFailureKind()
+
+	/**
+	 * The service under test with the given logger.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return ScheduledReportService
+	 */
+	private function serviceWith(LoggerInterface $logger): ScheduledReportService {
+		return new ScheduledReportService(
+			new ScheduledReportStores($this->mapper, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
+			new ScheduledReportExporters($this->exportService, null, null),
+			new ScheduledReportDelivery(
+				new ScheduledReportOwnerServices($this->userManager, $this->userSession, $this->rootFolder, $this->notificationManager),
+				$this->mailer,
+				$this->config
+			),
+			$logger
+		);
+	}//end serviceWith()
 
 	public function testMissingOwnerAccountMarksFailedWithoutNotifying(): void {
 		$report = $this->makeReport('csv');

@@ -52,6 +52,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -275,7 +277,7 @@ class SettingsChangeAuditor {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	public function recordImport(string $app, SettingsImport $import): int {
 		return $this->write(
@@ -305,11 +307,8 @@ class SettingsChangeAuditor {
 
 		return new AuditEntry(
 			uuid: Uuid::v4()->toRfc4122(),
-			action: $action,
-			user: $userId,
-			userName: $userName,
-			changed: $changed,
-			created: new DateTimeImmutable()
+			change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+			actor: new AuditActor(user: $userId, userName: $userName),
 		);
 	}//end row()
 

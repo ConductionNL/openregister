@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 
 declare(strict_types=1);
@@ -66,7 +66,7 @@ interface MigrationPackRequestReaderInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function routeId(IRequest $request, int $dispatchedId): int;
 
@@ -92,7 +92,7 @@ interface MigrationPackRequestReaderInterface {
 	 *
 	 * @throws InvalidPackDefinitionException When the raw form's id is the route id.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function definition(IRequest $request): array;
 
@@ -109,7 +109,7 @@ interface MigrationPackRequestReaderInterface {
 	 *
 	 * @throws MigrationPackRequestException When it is not a date-time as the API answers `updatedAt`.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable;
 
@@ -138,7 +138,7 @@ interface MigrationPackRequestReaderInterface {
 	 *
 	 * @throws MigrationPackRequestException When the body is malformed, or has too many or too large rows.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function previewInput(IRequest $request): array;
 }//end interface

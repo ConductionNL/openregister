@@ -3,19 +3,21 @@
 
 // Styles the settings sections share, each keeping its own class names.
 
-// A status callout: a tinted box with a coloured left border and a bold,
-// coloured badge line, in a success, warning and error tone. The section
-// keeps its own class names; $box is the box and $badge its badge line, the
-// tones are $box--success, $box--warning and $box--error.
+// A status callout: a tinted box with a thin coloured border and a bold,
+// coloured badge line, in an info, success, warning and error tone. The
+// section keeps its own class names; $box is the box and $badge its badge
+// line, the tones are $box--info, $box--success, $box--warning and
+// $box--error. The border runs all the way round: a thick one-sided stripe
+// on a rounded box curls round its corners.
 @mixin status-callout($box, $badge) {
 	#{$box} {
 		padding: 16px;
 		border-radius: var(--border-radius-large);
-		border-left: 4px solid;
+		border: 1px solid;
 		margin-bottom: 16px;
 	}
 
-	@each $tone in (success, warning, error) {
+	@each $tone in (info, success, warning, error) {
 		#{$box}--#{$tone} {
 			background: var(--color-#{$tone}-light, rgba(var(--color-#{$tone}-rgb), 0.1));
 			border-color: var(--color-#{$tone});

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ApplicationServiceInterface;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\BulkActionRegistryInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
@@ -122,9 +123,9 @@ final class D11InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class, string $contract): void {
-		$bindings = ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + PlatformServiceRegistrar::BINDINGS;
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$bindings = ContractBindings::BINDINGS + FilesServiceBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + PlatformServiceRegistrar::BINDINGS;
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

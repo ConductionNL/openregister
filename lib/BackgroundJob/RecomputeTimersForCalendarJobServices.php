@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Flow\Timer\CalendarRecomputeInterface;
 /**
  * Where the timers are, the supersession path and the recompute rule.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class RecomputeTimersForCalendarJobServices {
 	/**

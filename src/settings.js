@@ -5,6 +5,7 @@ import { createApp, h } from 'vue'
 import Settings from './views/settings/Settings.vue'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
+import { moveSectionAnchorToTab, scrollToWhenDrawn } from './views/settings/adminTabFragment.js'
 
 // Register nextcloud-vue's own catalogue before anything renders, so the
 // library's labels follow the reader's language on this page too.
@@ -14,6 +15,10 @@ registerLibraryTranslations()
 // any sub-component that calls useIntegrationRegistry() needs the registry
 // populated before render. Idempotent. See ADR-019.
 ensureIntegrationRegistry()
+
+// A link written before the page had tabs names a section (`#api-tokens`):
+// open the tab that holds it, then bring the section into view once drawn.
+const linkedSection = moveSectionAnchorToTab(window)
 
 // Create Pinia instance
 const pinia = createPinia()
@@ -33,3 +38,4 @@ app.mixin({
 })
 app.use(pinia)
 app.mount('#settings')
+scrollToWhenDrawn(linkedSection)

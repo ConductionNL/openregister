@@ -124,6 +124,7 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$saved = new ObjectEntity();
 		$write = $this->write(data: ['photo' => 'data:image/png;base64,AA', 'name' => 'Ann']);
 		$entity = $write->entity;
+		$entity->setObject(['photo' => 'data:image/png;base64,AA', 'name' => 'Ann']);
 		$this->objects->expects($this->once())->method('update')->with($this->identicalTo($entity), null, $this->identicalTo($this->schema))->willReturn($saved);
 
 		$this->assertSame($saved, $this->properties()->storeForCreate($write));
@@ -131,6 +132,26 @@ class ObjectFilePropertiesStoreTest extends TestCase {
 		$this->assertNull($entity->getImage());
 		$this->assertSame($saved, $write->entity, 'the write carries the saved entity onward');
 	}//end testCreateWritesTheFileIdsBack()
+
+	/**
+	 * What the creating listeners filled in survives the file write-back (#4598).
+	 *
+	 * A lifecycle's initial state is filled on the saved object, not in the request
+	 * data; writing the request data back used to null it, and the update then
+	 * failed with lifecycle-invalid-value.
+	 *
+	 * @return void
+	 */
+	public function testCreateKeepsWhatTheCreatingListenersFilledIn(): void {
+		$write = $this->write(data: ['photo' => null, 'name' => 'Ann']);
+		$entity = $write->entity;
+		$entity->setObject(['photo' => null, 'name' => 'Ann', 'status' => 'Draft']);
+		$this->objects->method('update')->willReturnArgument(0);
+
+		$this->properties()->storeForCreate($write);
+
+		$this->assertSame(['photo' => 42, 'name' => 'Ann', 'status' => 'Draft'], array_intersect_key($entity->getObject(), ['photo' => 1, 'name' => 1, 'status' => 1]));
+	}//end testCreateKeepsWhatTheCreatingListenersFilledIn()
 
 	/**
 	 * Without file properties nothing is written and the entity comes back as it was.

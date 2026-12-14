@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform;
@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ProbeResultCache::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 final class AnonymisationExAppResolutionTest extends TestCase {
 
 	/**

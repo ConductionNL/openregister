@@ -61,7 +61,7 @@ class ConfigurationsControllerTest extends TestCase {
 	}
 
 	public function testShowSuccess(): void {
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('find')->willReturn($config);
 
 		$result = $this->controller->show(1);
@@ -82,7 +82,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'title' => 'Test',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('createFromArray')->willReturn($config);
 
 		$result = $this->controller->create();
@@ -94,7 +94,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'title' => 'Test',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -118,7 +118,7 @@ class ConfigurationsControllerTest extends TestCase {
 
 	public function testUpdateSuccess(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('updateFromArray')->willReturn($config);
 
 		$result = $this->controller->update(1);
@@ -134,7 +134,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'created' => '2020-01-01',
 			'title' => 'Updated',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')
@@ -152,7 +152,7 @@ class ConfigurationsControllerTest extends TestCase {
 
 	public function testPatchDelegatesToUpdate(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Patched']);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('updateFromArray')->willReturn($config);
 
 		$result = $this->controller->patch(1);
@@ -161,7 +161,7 @@ class ConfigurationsControllerTest extends TestCase {
 	}
 
 	public function testDestroySuccess(): void {
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper->method('find')->willReturn($config);
 
 		$result = $this->controller->destroy(1);
@@ -185,7 +185,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'GH Config',
 			'sourceType' => 'github',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -204,7 +204,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'Manual Config',
 			'sourceType' => 'manual',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -224,7 +224,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'Unknown Config',
 			'sourceType' => 'exotic',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -244,7 +244,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'data' => 'also-ignored',
 			'title' => 'Kept',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('createFromArray')
@@ -265,7 +265,7 @@ class ConfigurationsControllerTest extends TestCase {
 			'title' => 'URL Config',
 			'sourceType' => 'url',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')
@@ -283,7 +283,7 @@ class ConfigurationsControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([
 			'sourceType' => 'local',
 		]);
-		$config = $this->createMock(\OCA\OpenRegister\Db\Configuration::class);
+		$config = new \OCA\OpenRegister\Db\Configuration();
 		$this->configurationMapper
 			->expects($this->once())
 			->method('updateFromArray')

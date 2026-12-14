@@ -29,6 +29,7 @@ Organisation, n8n, and Publishing.
   `false`, provider sub-configs present with their default URLs/models, and
   `vectorConfig` defaulting to `backend: 'php'`, `solrField: '_embedding_'`)
 - **AND** no value MUST be written to `IAppConfig` as a side effect of reading
+- @e2e exclude a read of IAppConfig with no screen that can show the stored-or-default distinction or the absence of a write; PHPUnit LlmSettingsHandlerTest::testGetLlmSettingsReturnsDefaultWhenEmpty; an API check is Newman's job, Playwright tests the UI only
 
 #### Scenario: Update applies PATCH-merge over stored values
 - **GIVEN** a domain already has stored settings in `IAppConfig`
@@ -44,6 +45,7 @@ Organisation, n8n, and Publishing.
 - **THEN** each of LLM, File, Object, Retention, Archival, SOLR, search backend,
   RBAC, Multitenancy, Organisation, n8n, and Publishing MUST be reachable through
   its typed getter and (where mutable) its typed updater
+- @e2e exclude a structural property of the PHP facade with no screen; PHPUnit SettingsStraightThroughTest::testTheDomainMapCoversEveryUpdateMethodOnTheFacade
 
 ### Requirement: SettingsService MUST act as a thin facade delegating each domain to a specialized handler
 `SettingsService` MUST be the single public entry point for settings persistence
@@ -67,6 +69,7 @@ respective business-logic services.
 - **THEN** the facade MUST read the value directly from `IAppConfig` and return a
   safe default (`active: 'solr'`, `available: ['solr','elasticsearch']`) on
   empty or error rather than dereferencing an uninitialized handler
+- @e2e exclude a dependency-injection bootstrap path no browser can reach; PHPUnit SearchBackendHandlerTest::testGetSearchBackendConfigReturnsDefaultWhenEmpty and SettingsServiceDeepTest::testGetSearchBackendConfigReturnsDatabase
 
 ### Requirement: The capability MUST orchestrate cache statistics, clearing, and warmup
 The facade MUST expose cache management delegated to `CacheSettingsHandler`:
@@ -78,6 +81,7 @@ default to clearing all caches when none is supplied.
 - **WHEN** `clearCache()` is called with no argument
 - **THEN** the handler MUST be invoked with cache type `'all'`
 - **AND** a result array describing the clear operation MUST be returned
+- @e2e tests/e2e/ci/settings-management.spec.ts
 
 #### Scenario: Cache statistics are aggregated into dashboard stats
 - **WHEN** `getStats()` is called
@@ -85,6 +89,7 @@ default to clearing all caches when none is supplied.
   `getCacheStats()`
 - **AND** a failure to gather cache stats MUST be captured as an `error` entry
   rather than aborting the whole stats response
+- @e2e exclude the cache section of GET /api/settings/stats is shown on no screen (the Cache tab reads GET /api/settings/cache); PHPUnit SettingsServiceTest::testGetStatsHandlesCacheStatsException and ::testGetStatsWithCacheExceptionRecordsErrorInCacheKey
 
 ### Requirement: Mass validation MUST orchestrate batch jobs over all objects with serial or parallel processing
 Mass validation MUST validate the `mode` parameter (only `serial` or `parallel`)
@@ -101,17 +106,20 @@ successful, and failed counts, duration, throughput, and memory usage.
 - **WHEN** `massValidateObjects(mode: 'turbo')` is called
 - **THEN** an `InvalidArgumentException` MUST be thrown before any object is
   processed
+- @e2e exclude the mass validate dialog only offers serial and parallel, so a browser cannot send another mode; PHPUnit SettingsServiceTest::testMassValidateObjectsInvalidMode and ::testMassValidateObjectsModeValidatedFirst
 
 #### Scenario: collectErrors short-circuit behavior
 - **GIVEN** an object fails to re-save during serial processing
 - **WHEN** `collectErrors` is `false`
 - **THEN** processing of the current batch MUST stop at the first failure
+- @e2e exclude needs an object whose re-save fails, which a clean instance cannot produce from the UI; PHPUnit SettingsServiceMassValidateGoldenTest::testMassValidateGolden ('serial with objects' with collectErrors false)
 
 #### Scenario: collectErrors accumulates all failures
 - **GIVEN** multiple objects fail to re-save during processing
 - **WHEN** `collectErrors` is `true`
 - **THEN** processing MUST continue past each failure
 - **AND** every failure MUST be accumulated into the `errors` array
+- @e2e exclude needs objects whose re-save fails, which a clean instance cannot produce from the UI; PHPUnit SettingsServiceTest::testMassValidateObjectsCollectsErrorsAndContinues
 
 #### Scenario: Results carry aggregate statistics
 - **WHEN** a mass-validation run completes
@@ -119,6 +127,7 @@ successful, and failed counts, duration, throughput, and memory usage.
   `processed_objects`, `successful_saves`, `failed_saves`, `duration_seconds`,
   `batches_processed`, and `objects_per_second`
 - **AND** a `memory_usage` section with start/end/peak figures
+- @e2e tests/e2e/ci/settings-management.spec.ts
 
 ### Requirement: The capability MUST expose environment introspection and configuration rebase
 The facade MUST expose read-only environment introspection — application
@@ -139,10 +148,32 @@ when data is unavailable (e.g. return `null`/empty rather than throwing), and
 - **THEN** the cache MUST be cleared
 - **AND** the result MUST report `success: true` with a `rebased.cache` entry
   and a `timestamp`
+- @e2e exclude the rebase dialog posts no component list, so no screen selects one; PHPUnit SettingsServiceTest::testRebaseCacheOnly and ::testRebaseCacheComponent
 
 #### Scenario: Rebase failure is reported, not thrown
 - **GIVEN** a rebase sub-operation raises an exception
 - **WHEN** `rebase()` is called
 - **THEN** the result MUST report `success: false` with an `error` of
   `'Rebase failed'` and the exception message rather than propagating the throw
+- @e2e exclude needs a rebase sub-operation that throws, which a live instance cannot be made to do from the UI; PHPUnit SettingsServiceTest::testRebaseExceptionPath and ::testRebaseReturnsErrorOnException
 
+### Requirement: The settings facade writes drafts and seeds defaults from an administered action (REQ-CAD-006)
+
+Every domain handler behind the settings facade SHALL accept a draft write
+as well as a live write, so that no domain can be changed outside the
+deployment lifecycle once drafting is switched on. Seeding a working
+default configuration SHALL be available as an administered action on a
+running instance, and SHALL write drafts rather than live values.
+
+#### Scenario: no domain escapes the lifecycle
+
+- **GIVEN** drafting switched on
+- **WHEN** a setting in any domain is written
+- **THEN** it is written as a draft and the live value is unchanged
+
+#### Scenario: a new instance gets a working vocabulary to review
+
+- **GIVEN** an administrator on a fresh instance
+- **WHEN** they run the seed action
+- **THEN** the defaults exist as a draft set, ready to review and deploy
+- @e2e tests/e2e/ci/configuration-deployment.spec.ts

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * Decides where the object tree walk stops: depth, node budget and the end of a climb; holds no state.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectTreeBounds {
 	/**
@@ -38,7 +38,7 @@ final class ObjectTreeBounds {
 	 *
 	 * @return int The depth.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function effectiveDepth(int|null $asked, int $declared): int {
 		if ($asked === null) {
@@ -55,7 +55,7 @@ final class ObjectTreeBounds {
 	 *
 	 * @return array{done: bool, truncatedBy: string|null}|null The stop.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function levelStop(array|null $read): array|null {
 		if ($read === null) {
@@ -82,7 +82,7 @@ final class ObjectTreeBounds {
 	 *
 	 * @return array{children: array<string, string>, overflow: bool} The children.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function withinBudget(array $rows, array $read): array {
 		$budget = max(0, $read['budget']);
@@ -105,7 +105,7 @@ final class ObjectTreeBounds {
 	 *
 	 * @return array{chain: array<string, ObjectEntity>, truncatedBy: string|null, topParent: string|null} The climb.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function climbEnd(array $chain, array $step): array {
 		if ($step['object'] === null) {
@@ -122,7 +122,7 @@ final class ObjectTreeBounds {
 	 *
 	 * @return string|null The uuid.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function reference(mixed $value): ?string {
 		if (is_array($value) === true) {

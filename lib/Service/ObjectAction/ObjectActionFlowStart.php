@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\FlowRun;
 /**
  * The started run of a flow or steps body.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 final class ObjectActionFlowStart {
 
@@ -57,10 +57,17 @@ final class ObjectActionFlowStart {
 	/**
 	 * Whether the run completed.
 	 *
-	 * @return bool True when its status is completed.
+	 * Asks the run's outcome, not its status: inline steps are lowered to a flow
+	 * that ends at an End node, which halts the run as `stopped`, and a clean stop
+	 * at an End is how a flow completes ({@see FlowRun::getOutcome()}). Asking the
+	 * status answered every steps action with 422 "The run ended stopped.".
+	 *
+	 * @return bool True when the run's outcome is completed.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function isCompleted(): bool {
-		return (string)$this->run->getStatus() === FlowRun::STATUS_COMPLETED;
+		return $this->run->getOutcome() === FlowRun::STATUS_COMPLETED;
 	}//end isCompleted()
 
 	/**
@@ -110,7 +117,9 @@ final class ObjectActionFlowStart {
 	 *
 	 * @param string $key The action key.
 	 *
-	 * @return array<string, mixed> The body.
+	 * @return array<string, mixed> The body; with `details` when the failed step refused with any.
+	 *
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function endedBody(string $key): array {
 		$status = (string)$this->run->getStatus();
@@ -119,8 +128,31 @@ final class ObjectActionFlowStart {
 			$error = sprintf('The run ended %s.', $status);
 		}
 
-		return ['error' => $error, 'run' => (string)$this->run->getUuid(), 'outcome' => $status, 'action' => $key, 'links' => $this->links()];
+		$body    = ['error' => $error, 'run' => (string)$this->run->getUuid(), 'outcome' => $status, 'action' => $key, 'links' => $this->links()];
+		$details = $this->refusalDetails();
+		if ($details !== []) {
+			$body['details'] = $details;
+		}
+
+		return $body;
 	}//end endedBody()
+
+	/**
+	 * The details of the run's last failed step that refused with any.
+	 *
+	 * @return array<string, mixed> The details; empty when no failed step carries any.
+	 *
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 */
+	private function refusalDetails(): array {
+		foreach (array_reverse(($this->run->getLog() ?? [])) as $entry) {
+			if (is_array($entry) === true && ($entry['status'] ?? null) === 'failed' && is_array($entry['details'] ?? null) === true) {
+				return $entry['details'];
+			}
+		}
+
+		return [];
+	}//end refusalDetails()
 
 	/**
 	 * The 200 body of a completed run.
@@ -133,7 +165,7 @@ final class ObjectActionFlowStart {
 	public function completedBody(ObjectActionDefinition $definition, mixed $next): array {
 		return [
 			'run' => (string)$this->run->getUuid(),
-			'outcome' => (string)$this->run->getStatus(),
+			'outcome' => $this->run->getOutcome(),
 			'action' => $definition->key,
 			'kind' => $definition->kind,
 			'next' => $next,

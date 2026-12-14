@@ -5,18 +5,20 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Object;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * The cases were recorded on the private ObjectService::normalizeDateValues().
  *
  * @covers \OCA\OpenRegister\Service\Object\ObjectDateValues
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
  */
 class ObjectDateValuesTest extends TestCase {
 	/**
@@ -60,6 +62,15 @@ class ObjectDateValuesTest extends TestCase {
 
 		$this->assertSame(['when' => '2024-01-15'], $result);
 	}//end testAPlainDateIsNotParsed()
+
+	public function testADateWithATrailingNewlineIsParsedToItsDate(): void {
+		$result = (new ObjectDateValues(new DateTimeNormalizer(new NullLogger())))->normalize(
+			["when" => "2024-01-15\n"],
+			['when' => ['format' => 'date']]
+		);
+
+		$this->assertSame(['when' => '2024-01-15'], $result);
+	}//end testADateWithATrailingNewlineIsParsedToItsDate()
 
 	public function testAPropertyTheObjectDoesNotHoldStaysAbsent(): void {
 		$this->assertSame([], $this->normalize([], ['when' => ['format' => 'date']]));

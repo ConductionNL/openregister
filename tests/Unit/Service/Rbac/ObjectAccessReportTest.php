@@ -69,6 +69,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
+ * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  */
 class ObjectAccessReportTest extends TestCase {
 
@@ -192,6 +193,42 @@ class ObjectAccessReportTest extends TestCase {
 		$this->assertSame(['read', 'update'], $byPrincipal['behandelaars']['verbs']);
 		$this->assertSame('behandelaar', $byPrincipal['behandelaars']['rules'][0]['role']);
 	}//end testTheSetIsReadFromObjectSchemaAndRegisterWithTheRegistersRoles()
+
+	/**
+	 * The object's register and schema are loaded without the reader's organisation filter.
+	 *
+	 * A reader whose active organisation is not the one that installed the
+	 * register (a municipality's employee on an app's own register) read no
+	 * rule at all: the filtered lookup threw, both came back null, and the
+	 * grants list showed only the owner and the shares.
+	 *
+	 * @return void
+	 */
+	public function testTheTableIsLoadedWithoutTheReadersOrganisationFilter(): void {
+		$register = new Register();
+		$register->setSlug('dossiq');
+		$register->setAuthorization(['read' => ['dossiq-medewerkers']]);
+
+		$schema = new Schema();
+		$schema->setSlug('case');
+
+		$this->registers->expects($this->once())->method('find')
+			->with('dossiq', false, false)
+			->willReturn($register);
+		$this->schemas->expects($this->once())->method('find')
+			->with(95, [], false, false)
+			->willReturn($schema);
+		$this->appConfig->method('getValueString')->willReturn('enforcing');
+
+		$set = $this->report->setFor(
+			object: $this->object([]),
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 95)
+		);
+
+		$this->assertSame('dossiq', $set['register']);
+		$this->assertSame('case', $set['schema']);
+		$this->assertSame(['dossiq-medewerkers'], array_column($set['holders'], 'principal'));
+	}//end testTheTableIsLoadedWithoutTheReadersOrganisationFilter()
 
 	/**
 	 * A register or schema that cannot be resolved is reported as null, not thrown.

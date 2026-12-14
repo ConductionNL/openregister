@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Mcp\BuiltIn;
+namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -185,6 +185,72 @@ class FlowMcpToolProviderTest extends TestCase {
 		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1']);
 
 		$this->assertNull($seen);
+	}
+
+	/**
+	 * #2159: command parameters travel as the run's `inputs`, which the
+	 * action-inputs step exposes as {{inputs.<name>}}.
+	 */
+	public function testRunFlowPassesItsParametersAsTheRunsInputs(): void {
+		$this->signedInAs('alice');
+
+		$run = new FlowRun();
+		$run->setUuid('run-44');
+		$run->setStatus(FlowRun::STATUS_QUEUED);
+
+		$seen = null;
+		$this->runner->expects($this->once())
+			->method('queueRun')
+			->willReturnCallback(
+				function (string $flowId, FlowRunQueueOptions $options) use ($run, &$seen) {
+					$seen = $options->context;
+					return $run;
+				}
+			);
+
+		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1', 'parameters' => ['label' => 'urgent', 'count' => 2]]);
+
+		$this->assertSame(['inputs' => ['label' => 'urgent', 'count' => 2]], $seen);
+	}
+
+	public function testRunFlowWithoutParametersQueuesAnEmptyContext(): void {
+		$this->signedInAs('alice');
+
+		$run = new FlowRun();
+		$run->setUuid('run-45');
+		$run->setStatus(FlowRun::STATUS_QUEUED);
+
+		$seen = null;
+		$this->runner->expects($this->once())
+			->method('queueRun')
+			->willReturnCallback(
+				function (string $flowId, FlowRunQueueOptions $options) use ($run, &$seen) {
+					$seen = $options->context;
+					return $run;
+				}
+			);
+
+		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1']);
+
+		$this->assertSame([], $seen);
+	}
+
+	public function testRunFlowRefusesParametersThatAreAList(): void {
+		$this->signedInAs('alice');
+		$this->runner->expects($this->never())->method('queueRun');
+
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('must be an object of named values');
+		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1', 'parameters' => ['a', 'b']]);
+	}
+
+	public function testRunFlowRefusesAParameterNameThatIsNotAnIdentifier(): void {
+		$this->signedInAs('alice');
+		$this->runner->expects($this->never())->method('queueRun');
+
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage("'bad name'");
+		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1', 'parameters' => ['bad name' => 1]]);
 	}
 
 	public function testRunFlowNeedsAFlowId(): void {

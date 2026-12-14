@@ -37,7 +37,7 @@ class FederatedShareContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoredShareImplementsTheContract(): void {
-		$this->assertInstanceOf(expected: FederatedShareInterface::class, actual: new FederatedShare());
+		$this->assertInstanceOf(FederatedShareInterface::class, new FederatedShare());
 	}//end testTheStoredShareImplementsTheContract()
 
 	/**
@@ -50,8 +50,8 @@ class FederatedShareContractTest extends TestCase {
 		preg_match_all('/@method\s+\S+\s+(get[A-Za-z]+)\(\)/', $doc, $matches);
 		$getters = $matches[1];
 
-		$this->assertContains(needle: 'getOwner', haystack: $getters);
-		$this->assertContains(needle: 'getExpiresAt', haystack: $getters);
+		$this->assertContains('getOwner', $getters);
+		$this->assertContains('getExpiresAt', $getters);
 
 		$share = new FederatedShare();
 		$share->setId(7);
@@ -66,7 +66,7 @@ class FederatedShareContractTest extends TestCase {
 		$share->setExpiresAt(new DateTime('2026-01-02T00:00:00+00:00'));
 
 		foreach ($getters as $getter) {
-			$this->assertNotNull(actual: $share->$getter(), message: $getter.' answers on the stored share');
+			$this->assertNotNull($share->$getter(), $getter.' answers on the stored share');
 		}
 	}//end testEveryContractAccessorReadsTheStoredColumn()
 
@@ -99,6 +99,6 @@ class FederatedShareContractTest extends TestCase {
 
 		$lifetime = (new FixedClock(test: $this))->lifetime(now: '2026-01-02 00:00:00');
 
-		$this->assertTrue(condition: $lifetime->hasExpired(share: $share));
+		$this->assertTrue($lifetime->hasExpired(share: $share));
 	}//end testALifetimeCheckReadsAnyContractImplementation()
 }//end class

@@ -64,6 +64,8 @@ interface RenderObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lenses/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function applyLensesToRows(array &$rows, bool $_rbac=true): void;
 
@@ -76,6 +78,8 @@ interface RenderObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void;
 
@@ -95,6 +99,8 @@ interface RenderObjectInterface {
 	 * @psalm-return list<ObjectEntity>
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function renderEntities(
 		array $entities,
@@ -119,6 +125,8 @@ interface RenderObjectInterface {
 	 * @psalm-return list<ObjectEntity>
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function renderRows(array $entities, RenderSelection $selection, bool $_rbac = true, bool $_multitenancy = true): array;
 }//end interface

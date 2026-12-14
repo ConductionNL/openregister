@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\DependantRetentionIndex;
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -55,7 +57,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob
@@ -79,6 +81,8 @@ use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
  * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage
  * @uses \OCA\OpenRegister\Service\RetentionRules
  * @uses \OCA\OpenRegister\Service\RetentionStores
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
 class RelatedRetentionRecalculationJobTest extends TestCase {
 
@@ -123,6 +127,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		]);
 
 		$this->schemaMapper->method('findAll')->willReturn([$this->clientSchema, $this->contactSchema]);
+		$this->schemaMapper->method('findAllWithArchiveKey')->willReturn([$this->contactSchema]);
 		$this->schemaMapper->method('find')->willReturn($this->clientSchema);
 
 		$calculator = new ArchiveActionDateCalculator($this->objectMapper, $logger);
@@ -130,15 +135,12 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 
 		$settings = $this->createMock(ObjectRetentionHandler::class);
 		$retention = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),
 				$calculator,
-				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $logger)
+				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $logger)
 			),
 			$this->createMock(IUserSession::class),
 			$logger
@@ -149,8 +151,22 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
 			new RelatedRetentionRules($this->index, $calculator, $retention),
 			$logger,
+			$this->systemScope(),
 		);
 	}//end setUp()
+
+	/**
+	 * An object port whose system scope is the real one.
+	 *
+	 * @return ObjectOperationsInterface The port.
+	 */
+	private function systemScope(): ObjectOperationsInterface {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('runAsSystem')->willReturnCallback(
+			static fn (callable $operation): mixed => SystemOperationContext::run($operation)
+		);
+		return $objects;
+	}//end systemScope()
 
 	/**
 	 * A contact person of the client, created before the client had an end date.
@@ -188,7 +204,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end slim()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAClientsEndDateRecalculatesItsTwoContactPersons(): void {
 		$client = new ObjectEntity();
@@ -208,6 +224,10 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$other = $this->contact(uuid: 'k3', client: 'another-client');
 		$rows = [self::CLIENT => $client, 'k1' => $first, 'k2' => $second, 'k3' => $other];
 		$this->objectMapper->method('find')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
 		$this->objectMapper->method('findByRelationBatchInSchema')
@@ -232,11 +252,63 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end testAClientsEndDateRecalculatesItsTwoContactPersons()
 
 	/**
+	 * The lookup and the store run as the system, and the scope ends with the job.
+	 *
+	 * A web or AJAX cron request has no user and is not a trusted caller, so
+	 * without the scope the relation lookup kept only rows without an
+	 * organisation (seen live on Nextcloud 34: the contact kept its old date).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function testTheDependantsAreReadAndStoredAsTheSystem(): void {
+		$client = new ObjectEntity();
+		$client->setUuid(self::CLIENT);
+		$client->setSchema('7');
+		$client->setObject(['name' => 'Bakkerij Jansen', 'relationshipEndedAt' => '2026-10-01']);
+
+		$register = new Register();
+		$register->setId(3);
+		$this->registerMapper->method('getAllRegisterIdsWithSchema')->with(8)->willReturn([3]);
+		$this->registerMapper->method('find')->willReturn($register);
+
+		$contact = $this->contact(uuid: 'k1', client: self::CLIENT);
+		$rows    = [self::CLIENT => $client, 'k1' => $contact];
+		$this->objectMapper->method('find')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
+
+		$scopes = [];
+		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+			function () use (&$scopes, $contact): array {
+				$scopes['lookup'] = SystemOperationContext::isActive();
+				return [$this->slim(row: $contact)];
+			}
+		);
+		$this->objectMapper->method('update')->willReturnCallback(
+			static function (ObjectEntity $entity) use (&$scopes): ObjectEntity {
+				$scopes['store'] = SystemOperationContext::isActive();
+				return $entity;
+			}
+		);
+
+		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertSame(1, $this->job->recalculateDependantsOf(uuid: self::CLIENT));
+		$this->assertSame(['lookup' => true, 'store' => true], $scopes);
+		$this->assertFalse(SystemOperationContext::isActive());
+	}//end testTheDependantsAreReadAndStoredAsTheSystem()
+
+	/**
 	 * A dependant that cannot be stored is logged and skipped; the others still follow.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testADependantThatFailsToStoreIsSkippedAndTheRestFollow(): void {
 		$client = new ObjectEntity();
@@ -253,6 +325,10 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$second = $this->contact(uuid: 'k2', client: self::CLIENT);
 		$rows = [self::CLIENT => $client, 'k1' => $first, 'k2' => $second];
 		$this->objectMapper->method('find')->willReturnCallback(
+			static fn (string $identifier): ObjectEntity => $rows[$identifier]
+		);
+		// The calculator follows the relation through the reader port.
+		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
 		$this->objectMapper->method('findByRelationBatchInSchema')
@@ -282,7 +358,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheTableMemosAreDroppedBeforeTheSourceIsLookedUp(): void {
 		$order = [];
@@ -305,7 +381,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end testTheTableMemosAreDroppedBeforeTheSourceIsLookedUp()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheListenerQueuesOnceWhenTheWatchedDateChanges(): void {
 		$jobList = $this->createMock(IJobList::class);
@@ -333,7 +409,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 	}//end testTheListenerQueuesOnceWhenTheWatchedDateChanges()
 
 	/**
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testTheListenerIgnoresAnEditThatLeavesTheDateAlone(): void {
 		$jobList = $this->createMock(IJobList::class);

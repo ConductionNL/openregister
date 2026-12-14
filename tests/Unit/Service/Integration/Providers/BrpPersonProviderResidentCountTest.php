@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- test method names say what each proves; matches BrpPersonProviderTest.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,6 +45,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AbstractIntegrationProvider::class)]
 #[UsesClass(ProviderUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BrpPersonProviderResidentCountTest extends TestCase {
 
 	private const ADDRESS = '0518010000123456';
@@ -78,9 +82,7 @@ class BrpPersonProviderResidentCountTest extends TestCase {
 		}
 
 		$this->provider = new BrpPersonProvider(
-			$this->router,
-			$this->createMock(IAppManager::class),
-			$this->createMock(IL10N::class),
+			new ConnectorRouting($this->router, $this->createMock(IAppManager::class), $this->createMock(IL10N::class)),
 			$logger
 		);
 	}//end setUp()
@@ -151,12 +153,12 @@ class BrpPersonProviderResidentCountTest extends TestCase {
 	}//end settingsThatDoNotAllowTheCount()
 
 	/**
-	 * @dataProvider settingsThatDoNotAllowTheCount
 	 *
 	 * @param array<string, mixed> $configuration The source configuration.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('settingsThatDoNotAllowTheCount')]
 	public function testWithoutTheSettingTheRegistryIsNotAsked(array $configuration): void {
 		$this->router->method('sourceConfiguration')->willReturn($configuration);
 		$this->router->expects($this->never())->method('callWithMeta');

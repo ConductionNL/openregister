@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  *
  * Passed between the write helpers of {@see HandoffService}.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffSourceRestore {
 
@@ -45,7 +45,7 @@ final class HandoffSourceRestore {
 	 * @param string               $registerRef The source register reference for the revert write.
 	 * @param string               $schemaRef   The source schema reference for the revert write.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $source,

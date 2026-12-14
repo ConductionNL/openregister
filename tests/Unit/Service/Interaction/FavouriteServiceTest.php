@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Interaction;
+namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
@@ -48,7 +48,7 @@ class FavouriteServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->watchers = $this->createMock(originalClassName: WatcherService::class);
+		$this->watchers = $this->createMock(WatcherService::class);
 
 	}//end setUp()
 
@@ -58,7 +58,7 @@ class FavouriteServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStarIsAQuietFollow(): void {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->watchers->expects($this->once())
 			->method('followQuietlyAt')
 			->with(new AddressedObject(object: $object, register: 'zaken', schema: 'zaak'))
@@ -74,10 +74,10 @@ class FavouriteServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnstarIsAnUnfollow(): void {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->watchers->expects($this->once())->method('unwatch')->with($object)->willReturn(true);
 
-		$this->assertTrue(condition: (new FavouriteService($this->watchers))->unstar(object: $object));
+		$this->assertTrue((new FavouriteService($this->watchers))->unstar(object: $object));
 
 	}//end testUnstarIsAnUnfollow()
 }//end class

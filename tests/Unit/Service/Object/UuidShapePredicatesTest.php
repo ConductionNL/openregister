@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -47,7 +48,7 @@ class UuidShapePredicatesTest extends TestCase {
 			'upper prefix'       => ['ID-' . self::UUID, true, true, true, true],
 			'digit prefix'       => ['a1-' . self::UUID, false, false, false, false],
 			'two prefixes'       => ['a-b-' . self::UUID, false, false, false, false],
-			'uuid newline'       => [self::UUID . "\n", true, true, true, true],
+			'uuid newline'       => [self::UUID . "\n", false, false, false, false],
 			'uuid short'         => [substr(self::UUID, 1), false, false, false, false],
 			'hex31'              => [substr($hex, 1), false, false, false, false],
 			'hex33'              => [$hex . 'a', false, false, false, false],
@@ -62,9 +63,7 @@ class UuidShapePredicatesTest extends TestCase {
 		];
 	}//end values()
 
-	/**
-	 * @dataProvider values
-	 */
+	#[DataProvider('values')]
 	public function testPredicates(string $value, bool $util, bool $looks, bool $ref, bool $trait): void {
 		$this->assertSame(
 			[$util, $looks, $ref, $trait],

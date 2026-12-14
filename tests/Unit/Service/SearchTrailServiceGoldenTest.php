@@ -27,11 +27,11 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailOutcome;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -57,7 +57,8 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	private function service(?int $retentionDays = null, ?bool $selfClearing = null): SearchTrailService {
 		return new SearchTrailService(
 			$this->trailMapper,
-			new RegisterSchemaMappers($this->registerMapper, $this->schemaMapper),
+			$this->registerMapper,
+			$this->schemaMapper,
 			$retentionDays,
 			$selfClearing
 		);
@@ -142,9 +143,7 @@ class SearchTrailServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider clearOutcomes
-	 */
+	#[DataProvider('clearOutcomes')]
 	public function testClearOutcomes(string $method, bool $cleared, int $deleted, string $message): void {
 		$this->trailMapper->expects($this->once())->method('clearLogs')->willReturnCallback(function (...$args) use ($cleared) {
 			$this->assertSame([], $args);
@@ -170,9 +169,7 @@ class SearchTrailServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider clearFailures
-	 */
+	#[DataProvider('clearFailures')]
 	public function testClearFailures(string $method, string $message): void {
 		$this->trailMapper->method('clearLogs')->willThrowException(new Exception('no table'));
 
@@ -279,12 +276,12 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider configCases
 	 *
 	 * @param array<string, mixed> $config
 	 * @param array<string, mixed> $expectedQuery
 	 * @param array<string, mixed> $expectedPaging
 	 */
+	#[DataProvider('configCases')]
 	public function testConfigProcessingAndPaging(array $config, array $expectedQuery, int $total, array $expectedPaging): void {
 		$queries = [];
 		$this->trailMapper->expects($this->once())->method('findAll')
@@ -563,11 +560,11 @@ class SearchTrailServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider activityCases
 	 *
 	 * @param list<array<string, mixed>> $activity
 	 * @param array<string, mixed> $insights
 	 */
+	#[DataProvider('activityCases')]
 	public function testSearchActivity(array $activity, array $insights): void {
 		$this->trailMapper->expects($this->once())->method('getSearchActivityByTime')
 			->willReturnCallback(function (...$args) use ($activity) {

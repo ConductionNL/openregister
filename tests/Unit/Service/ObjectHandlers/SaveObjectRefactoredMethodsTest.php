@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Testable Schema subclass for SaveObjectRefactoredMethods tests.
@@ -94,15 +95,6 @@ class RefactoredTestableSchema extends Schema {
 	 */
 	public function getProperties(): array {
 		return $this->testProperties ?? [];
-	}
-
-	/**
-	 * Override hasPropertyAuthorization to return false in tests.
-	 *
-	 * @return bool
-	 */
-	public function hasPropertyAuthorization(): bool {
-		return false;
 	}
 }
 
@@ -240,8 +232,8 @@ class SaveObjectRefactoredMethodsTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -693,8 +685,7 @@ class SaveObjectRefactoredMethodsTest extends TestCase {
 		$result = $this->saveObject->saveObject(
 			data: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->mockRegister, schema: $this->mockSchema), uuid: $uuid, policy: new SavePolicy(silent: true, validation: false)),
-			_rbac: false,
-			_multitenancy: false
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		// Assertions.

@@ -46,12 +46,14 @@ class FlowRunRow {
 	 * @param array        $attribution The resolved user/organisation/declaredBy.
 	 * @param integer|null $version     The published version this run is pinned to,
 	 *                                  or null for an interactive test run of a draft.
+	 * @param string|null  $credentialIdentity Whose credentials the run resolves as; null for its acting user.
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	public function __construct(
 		private readonly array $attribution,
 		private readonly ?int $version,
+		private readonly ?string $credentialIdentity = null,
 	) {
 	}//end __construct()
 
@@ -127,6 +129,9 @@ class FlowRunRow {
 		// is a schedule and the acting identity is the user its trigger names.
 		$run->setTriggeredBy($this->attribution['user']);
 		$run->setRunAs($this->attribution['user']);
+		// Whose credentials the steps resolve as: the acting user, or the
+		// owner of a flow that lends its credential (shared-credentials-and-flows D4).
+		$run->setCredentialIdentity($this->credentialIdentity ?? $this->attribution['user']);
 		$run->setOrganisation($this->attribution['organisation']);
 		$run->setCreated(new DateTime());
 		$run->setUpdated(new DateTime());

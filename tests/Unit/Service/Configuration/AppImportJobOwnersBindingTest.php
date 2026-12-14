@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppImportJobOwnersInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\ContractBindings;
@@ -50,7 +50,7 @@ final class AppImportJobOwnersBindingTest extends TestCase {
 				: ''
 		);
 
-		$owners = new AppImportJobRecorder(auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class), appConfig: $config, logger: new NullLogger());
+		$owners = new AppImportJobRecorder(auditRecorder: $this->createMock(AuditRecorderInterface::class), appConfig: $config, logger: new NullLogger());
 
 		self::assertInstanceOf(AppImportJobOwnersInterface::class, $owners);
 		self::assertSame('myapp', $owners->appForJob(importJobId: 'j1'));

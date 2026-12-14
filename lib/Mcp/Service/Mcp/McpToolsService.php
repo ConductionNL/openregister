@@ -215,7 +215,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
 	 */
 	public function callTool(string $name, array $arguments): array {
-		$this->logger->debug(message: '[MCP] Tool call', context: ['tool' => $name, 'arguments' => $arguments]);
+		$this->logger->debug(message: '[MCP] Tool call', context: ['tool' => $name, 'argumentNames' => array_keys($arguments)]);
 		$match = $this->findProviderForTool(toolId: $name);
 		if ($match === null) {
 			throw new InvalidArgumentException('Unknown tool: ' . $name);
@@ -384,7 +384,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 * Idempotent: if a provider with the same `getAppId()` is already
 	 * registered, the call is a no-op. This handles the dual-path case
 	 * where (a) OR's factory in `McpProviderDiscovery::register`
-	 * discovers the provider by walking `IAppManager::getInstalledApps()`
+	 * collects the provider the app announced on RegisterMcpToolProvidersEvent
 	 * AND (b) the consumer app's own `Application::boot()` also calls
 	 * `addProvider()` to be self-sufficient when OR's discovery path
 	 * misses the app (e.g. alias not registered on OR's container scope).

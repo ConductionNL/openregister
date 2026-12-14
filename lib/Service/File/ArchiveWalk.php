@@ -15,7 +15,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * Members and uncompressed bytes seen so far, across nested archives.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 final class ArchiveWalk {
 
@@ -66,7 +66,7 @@ final class ArchiveWalk {
 	 *
 	 * @return string|null The bound's name, or null.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function exceeds(int $size, int $compressed): ?string {
 		if ($size > 0 && ($compressed <= 0 || $size > $compressed * $this->bounds->maxRatio)) {

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
 /**
  * Reads the divergence of one subject from its shipped baseline.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 interface ShippedDivergenceSourceInterface {
 
@@ -48,7 +48,7 @@ interface ShippedDivergenceSourceInterface {
 	 *
 	 * @return array<string, mixed>|null The report.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function forSubject(string $subject): ?array;
 }//end interface

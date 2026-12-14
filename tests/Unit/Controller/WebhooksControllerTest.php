@@ -135,9 +135,9 @@ class WebhooksControllerTest extends TestCase {
 	 *
 	 * @param array $config Method return value map
 	 *
-	 * @return WebhookLog&MockObject
+	 * @return WebhookLog
 	 */
-	private function createWebhookLogMockForRetry(array $config = []): WebhookLog&MockObject {
+	private function createWebhookLogMockForRetry(array $config = []): WebhookLog {
 		$defaults = [
 			'getWebhook' => 1,
 			'getSuccess' => false,
@@ -153,27 +153,14 @@ class WebhooksControllerTest extends TestCase {
 
 		$merged = array_merge($defaults, $config);
 
-		// All getter methods on WebhookLog are magic (__call) so they must
-		// use addMethods, not onlyMethods. Only getPayloadArray is a real method.
-		$log = $this->getMockBuilder(WebhookLog::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getPayloadArray'])
-			->addMethods([
-				'getWebhook', 'getSuccess', 'getEventClass',
-				'getRequestBody', 'getPayload', 'getAttempt',
-				'getErrorMessage', 'getStatusCode', 'getResponseBody',
-			])
-			->getMock();
+		$log = new WebhookLog();
+		$log->setId($config['id'] ?? 1);
+		foreach ($merged as $getter => $value) {
+			if ($getter === 'getPayloadArray' || $value === null) {
+				continue;
+			}
 
-		// Set ID via reflection.
-		$ref = new \ReflectionClass($log);
-		$parent = $ref->getParentClass();
-		$idProp = $parent->getProperty('id');
-		$idProp->setAccessible(true);
-		$idProp->setValue($log, $config['id'] ?? 1);
-
-		foreach ($merged as $method => $returnValue) {
-			$log->method($method)->willReturn($returnValue);
+			$log->{'set' . substr($getter, 3)}($value);
 		}
 
 		return $log;
@@ -365,6 +352,46 @@ class WebhooksControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertEquals(201, $result->getStatus());
+	}
+
+	public function testCreateUpdateAndDestroyLogTheWebhookTheyChanged(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Test Webhook', 'url' => 'https://example.com/hook']);
+		$webhook = $this->createWebhookEntity();
+		$this->webhookMapper->method('createFromArray')->willReturn($webhook);
+		$this->webhookMapper->method('updateFromArray')->willReturn($webhook);
+		$this->webhookMapper->method('find')->willReturn($webhook);
+		$lines = [];
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context) use (&$lines): void {
+				unset($context['file'], $context['line']);
+				$lines[] = [$message, $context];
+			}
+		);
+
+		$this->assertSame(201, $this->controller->create()->getStatus());
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame(204, $this->controller->destroy(1)->getStatus());
+
+		$this->assertSame(
+			[
+				['[WebhooksController] Webhook created', ['id' => 1, 'name' => 'Test Webhook', 'url' => 'https://example.com/hook']],
+				['[WebhooksController] Webhook updated', ['id' => 1, 'name' => 'Test Webhook']],
+				['[WebhooksController] Webhook deleted', ['id' => 1, 'name' => 'Test Webhook']],
+			],
+			$lines
+		);
+	}
+
+	public function testIndexAnswersThePageAndTheFilteredTotal(): void {
+		$this->request->method('getParams')->willReturn(['filters' => ['enabled' => true]]);
+		$first = $this->createWebhookEntity();
+		$this->webhookMapper->method('findAll')->willReturnOnConsecutiveCalls([$first], [$first, new Webhook(), new Webhook()]);
+
+		$result = $this->controller->index();
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(3, $result->getData()['total']);
+		$this->assertSame([$first->jsonSerialize()], $result->getData()['results']);
 	}
 
 	public function testFailedCreateAndUpdateLogFieldNamesNotValues(): void {

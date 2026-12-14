@@ -81,14 +81,14 @@ describe('EndpointDetails', () => {
 		expect(text).toContain('Finds things')
 		expect(text).toContain('/api/search')
 		expect(text).toContain('N/A')
-		expect(text).toContain('Allowed Groups:')
+		expect(text).toContain('Allowed groups:')
 		expect(text).toContain('admin, staff')
 	})
 
 	it('hides the groups row without groups and shows a set target', () => {
 		endpointStore.endpointItem = { ...ITEM, groups: [], targetId: '42' }
 		const wrapper = mount(EndpointDetails)
-		expect(wrapper.text()).not.toContain('Allowed Groups:')
+		expect(wrapper.text()).not.toContain('Allowed groups:')
 		expect(wrapper.text()).toContain('42')
 		expect(wrapper.text()).not.toContain('N/A')
 	})

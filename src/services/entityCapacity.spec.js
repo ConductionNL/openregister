@@ -10,7 +10,7 @@ import {
 /**
  * The capacity line and confirm control of a detected person (task 2.3).
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { patch: jest.fn() } }))
@@ -70,7 +70,7 @@ describe('entityCapacity', () => {
 
 		expect(axios.patch).toHaveBeenCalledTimes(1)
 		expect(axios.patch).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/entity-relations/42',
+			'/gen/apps/openregister/api/v1/entity-relations/42',
 			{ capacity: 'public-office' },
 		)
 		expect(answer).toEqual({ id: 42, capacityApplied: 'public-office', skipAnonymization: true })

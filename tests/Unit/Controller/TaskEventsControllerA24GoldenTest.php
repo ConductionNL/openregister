@@ -31,8 +31,8 @@ use OCA\OpenRegister\Controller\TaskEventsController;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskEventsControllerFactory;
@@ -40,9 +40,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Service\LinkTarget;
 
 /**
  * Pins allowed and refused outcomes of TaskEventsController.
@@ -145,10 +145,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testAbsentTaskIsRefused(callable $verb): void {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$this->authorization->expects($this->never())->method('mayRead');
@@ -165,10 +165,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testInvisibleTaskIsRefused(callable $verb): void {
 		$task = $this->task();
 		$this->tasks->method('get')->with('t-1')->willReturn($task);
@@ -221,9 +221,9 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	public function testCreate(): void {
 		$this->givenReadable();
 		$link = new CalendarLink();
-		$this->links->expects($this->once())->method('createLinkedEvent')
-			->with((new LinkTarget(objectUuid: 'real-uuid', registerId: 4))->inSchema(schemaId: 9), ['summary' => 'Meet', 'objectTitle' => 'real-uuid'])
-			->willReturn($link);
+		$this->links->expects($this->once())->method('createLinkedEventOn')
+			->with(new ObjectRef(register: 4, schema: 9, id: 'real-uuid'), ['summary' => 'Meet', 'objectTitle' => 'real-uuid'])
+			->willReturn($link->jsonSerialize());
 
 		$blank = $this->controller(params: ['summary' => '  '])->create('t-1');
 		$ok = $this->controller(params: ['summary' => 'Meet'])->create('t-1');
@@ -239,7 +239,7 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 */
 	public function testCreateFailure(): void {
 		$this->givenReadable();
-		$this->links->method('createLinkedEvent')->willThrowException(new Exception('nope'));
+		$this->links->method('createLinkedEventOn')->willThrowException(new Exception('nope'));
 
 		$response = $this->controller(params: ['summary' => 'Meet'])->create('t-1');
 
@@ -254,9 +254,9 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	public function testLink(): void {
 		$this->givenReadable();
 		$link = new CalendarLink();
-		$this->links->method('linkLocatedEvent')
-			->with((new LinkTarget(objectUuid: 'real-uuid', registerId: 4))->inSchema(schemaId: 9), new CalendarEventKey(calendarUri: 'cal', eventUid: 'uid-1'))
-			->willReturnOnConsecutiveCalls($link, $this->throwException(new Exception('dup')));
+		$this->links->method('linkLocatedEventOn')
+			->with(new ObjectRef(register: 4, schema: 9, id: 'real-uuid'), 'cal', 'uid-1')
+			->willReturnOnConsecutiveCalls($link->jsonSerialize(), $this->throwException(new Exception('dup')));
 
 		$missing = $this->controller(params: ['calendarUri' => 'cal', 'eventUid' => ' '])->link('t-1');
 		$ok = $this->controller(params: ['calendarUri' => ' cal ', 'eventUid' => 'uid-1'])->link('t-1');
@@ -285,16 +285,26 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	}//end testUnlink()
 
 	/**
+	 * Linked events none of which is the event being destroyed.
+	 *
+	 * @return array<string, array{0: array<int, array<string, mixed>>}>
+	 */
+	public static function foreignLinks(): array {
+		return [
+			'no linked events'              => [[]],
+			'another event'                 => [[['id' => 'other.ics', 'calendarId' => 1, 'uid' => 'u']]],
+			'same id, other or no calendar' => [[['id' => 'ev.ics', 'uid' => 'u'], ['id' => 'ev.ics', 'calendarId' => 2, 'uid' => 'u']]],
+		];
+	}//end foreignLinks()
+
+	/**
 	 * Destroy of an event not linked to this task is 404 and deletes nothing.
 	 *
 	 * @param array<int, array<string, mixed>> $linked The task's linked events.
 	 *
-	 * @testWith [[]]
-	 *           [[{"id": "other.ics", "calendarId": 1, "uid": "u"}]]
-	 *           [[{"id": "ev.ics", "uid": "u"}, {"id": "ev.ics", "calendarId": 2, "uid": "u"}]]
-	 *
 	 * @return void
 	 */
+	#[DataProvider('foreignLinks')]
 	public function testDestroyForeignEventIsRefused(array $linked): void {
 		$this->givenReadable();
 		$this->links->method('getLinkedEvents')->willReturn($linked);

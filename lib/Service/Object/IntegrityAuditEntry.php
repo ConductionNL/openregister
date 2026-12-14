@@ -114,7 +114,7 @@ final class IntegrityAuditEntry {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-cascade-evidence-is-findable-and-lasts-as-long-as-the-recovery-window
 	 */
 	public function lastingUntil(?\DateTimeImmutable $until): self {
 		$this->expiresNoEarlierThan = $until;

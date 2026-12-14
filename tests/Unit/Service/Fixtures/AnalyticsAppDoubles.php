@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Fixtures;
+namespace OCA\OpenRegister\Tests\Unit\Service\Fixtures;
 
 if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
 	eval('namespace OCA\\Analytics\\Service; class ReportService {}');

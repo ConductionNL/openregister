@@ -100,4 +100,11 @@ final class ObjectSaveFlags {
 	 * @var string|null
 	 */
 	public ?string $owner = null;
+
+	/**
+	 * The organisation of a new object, from trusted server code only.
+	 *
+	 * @var string|null
+	 */
+	public ?string $organisation = null;
 }//end class

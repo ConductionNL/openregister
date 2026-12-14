@@ -124,6 +124,9 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
  */
 class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 
@@ -165,17 +168,17 @@ class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 		$this->store->offer(register: 'crm', schema: 'ticket');
 		$id = $this->store->seed(register: 'crm', schema: 'ticket', data: ['key' => 'afvalpas', 'slaDeadline' => '2026-10-20T17:00:00+00:00']);
 		$this->ticketChange(set: ['slaDeadline' => '2026-10-15T17:00:00+00:00']);
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
 
 		$this->ticketChange(set: null);
 		$this->store->rows['crm ticket'][$id]['slaDeadline'] = '2026-10-16T17:00:00+00:00';
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertContains(needle: 'change alpha/ticket-eerst: the set no longer declares it', haystack: $report['left']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertContains('change alpha/ticket-eerst: the set no longer declares it', $report['left']);
 
 		$this->remover->remove(set: 'demo');
-		$this->assertSame(expected: '2026-10-16T17:00:00+00:00', actual: $this->store->rows['crm ticket'][$id]['slaDeadline']);
+		$this->assertSame('2026-10-16T17:00:00+00:00', $this->store->rows['crm ticket'][$id]['slaDeadline']);
 	}//end testAChangeTheSetNoLongerDeclaresIsLetGo()
 
 	/**
@@ -190,15 +193,15 @@ class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 		$case = ['key' => 'case-1', 'register' => 'cases', 'schema' => 'case', 'data' => ['title' => 'Zaak']];
 		$read = ['key' => 'esra-opende', 'data' => ['user' => '{{cast:esra.uid}}', 'objectUuid' => '{{object:case-1.id}}']];
 		$this->app(app: 'alpha', fragment: ['objects' => [$case], 'readStates' => [$read]]);
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
 
 		$this->app(app: 'alpha', fragment: ['objects' => [$case], 'readStates' => []]);
 		$this->readStates = [];
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertNotContains(needle: 'read state alpha/esra-opende', haystack: $report['missing']);
-		$this->assertContains(needle: 'read state alpha/esra-opende: the set no longer declares it', haystack: $report['left']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertNotContains('read state alpha/esra-opende', $report['missing']);
+		$this->assertContains('read state alpha/esra-opende: the set no longer declares it', $report['left']);
 	}//end testAReadStateTheSetNoLongerDeclaresIsLetGo()
 
 	/**
@@ -213,13 +216,13 @@ class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 		$this->store->seed(register: 'crm', schema: 'ticket', data: ['key' => 'afvalpas', 'slaDeadline' => null]);
 		$this->ticketChange(set: ['slaDeadline' => '2026-10-15T17:00:00+00:00']);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 
 		$plan['fragments'] = array_values(array_filter($plan['fragments'], static fn (array $fragment): bool => $fragment['app'] !== 'alpha'));
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['left']);
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame([], $report['left']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}//end testAnEntryOfAnAppOutsideThePlanIsKept()
 
 	/**
@@ -235,13 +238,13 @@ class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 		$id = $this->store->seed(register: 'crm', schema: 'ticket', data: ['key' => 'afvalpas']);
 		$this->ticketChange(set: ['contactRef' => 'c32e7c7a-470d-42e4-9c07-e673bfce516e']);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 
 		$this->store->rows['crm ticket'][$id]['contactRef'] = null;
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: 'c32e7c7a-470d-42e4-9c07-e673bfce516e', actual: $this->store->rows['crm ticket'][$id]['contactRef']);
-		$this->assertSame(expected: 'refreshed', actual: $report['changes']['alpha/ticket-eerst']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame('c32e7c7a-470d-42e4-9c07-e673bfce516e', $this->store->rows['crm ticket'][$id]['contactRef']);
+		$this->assertSame('refreshed', $report['changes']['alpha/ticket-eerst']);
 	}//end testARefreshWritesAgainAFieldThatReadsBackNull()
 }//end class

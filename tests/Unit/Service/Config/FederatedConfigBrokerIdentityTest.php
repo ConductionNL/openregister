@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Config;
+namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BrokeredPublishTarget;
 use OCA\OpenRegister\Service\Config\BrokerIdentity;
@@ -47,6 +47,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigPublishTarget::class)]
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigBrokerIdentityTest extends TestCase {
 
 	/**
@@ -150,8 +153,7 @@ final class FederatedConfigBrokerIdentityTest extends TestCase {
 		return new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, ($clients ?? $this->createMock(IClientService::class))),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 	}
 

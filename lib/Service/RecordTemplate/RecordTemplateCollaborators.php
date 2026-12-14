@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where record templates are stored and their schemas looked up.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 final class RecordTemplateCollaborators {
 	/**

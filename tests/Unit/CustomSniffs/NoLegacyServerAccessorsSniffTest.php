@@ -25,6 +25,13 @@ use PHP_CodeSniffer\Files\DummyFile;
 use PHP_CodeSniffer\Ruleset;
 use PHPUnit\Framework\TestCase;
 
+// On PHP < 8.4 PHPCS polyfills T_PUBLIC_SET and friends as strings, and
+// nikic/php-parser refuses to start once a token it emulates is not an int.
+// The coverage driver parses lib/ with php-parser after every test, so PHPCS
+// loading first crashes the run. php-parser's integer ids loaded first are
+// accepted by PHPCS, which only defines the tokens that are still missing.
+require_once __DIR__ . '/../../../vendor/nikic/php-parser/lib/PhpParser/compatibility_tokens.php';
+
 // PHPCS has its own autoloader (not exposed via composer's classmap).
 require_once __DIR__ . '/../../../vendor/squizlabs/php_codesniffer/autoload.php';
 
@@ -110,10 +117,10 @@ final class NoLegacyServerAccessorsSniffTest extends TestCase {
 	public function testFlagsGetSystemConfig(): void {
 		$messages = $this->runSniff(source: '<?php $x = \OC::$server->getSystemConfig()->getValue("foo");');
 
-		$this->assertNotEmpty(actual: $messages, message: 'Expected an error for getSystemConfig');
+		$this->assertNotEmpty($messages, 'Expected an error for getSystemConfig');
 		$this->assertStringContainsString(
-			needle: 'Named accessor \OC::$server->getSystemConfig()',
-			haystack: $messages[0]
+			'Named accessor \OC::$server->getSystemConfig()',
+			$messages[0]
 		);
 
 	}//end testFlagsGetSystemConfig()
@@ -126,9 +133,9 @@ final class NoLegacyServerAccessorsSniffTest extends TestCase {
 	public function testFlagsGetDatabaseConnection(): void {
 		$messages = $this->runSniff(source: '<?php $db = \OC::$server->getDatabaseConnection();');
 
-		$this->assertNotEmpty(actual: $messages);
-		$this->assertStringContainsString(needle: 'getDatabaseConnection', haystack: $messages[0]);
-		$this->assertStringContainsString(needle: 'OCP\IDBConnection', haystack: $messages[0]);
+		$this->assertNotEmpty($messages);
+		$this->assertStringContainsString('getDatabaseConnection', $messages[0]);
+		$this->assertStringContainsString('OCP\IDBConnection', $messages[0]);
 
 	}//end testFlagsGetDatabaseConnection()
 
@@ -140,8 +147,8 @@ final class NoLegacyServerAccessorsSniffTest extends TestCase {
 	public function testFlagsGetLogger(): void {
 		$messages = $this->runSniff(source: '<?php \OC::$server->getLogger()->info("x");');
 
-		$this->assertNotEmpty(actual: $messages);
-		$this->assertStringContainsString(needle: 'getLogger', haystack: $messages[0]);
+		$this->assertNotEmpty($messages);
+		$this->assertStringContainsString('getLogger', $messages[0]);
 
 	}//end testFlagsGetLogger()
 
@@ -155,7 +162,7 @@ final class NoLegacyServerAccessorsSniffTest extends TestCase {
 			source: '<?php $tool = \OC::$server->get(\OCP\IConfig::class);'
 		);
 
-		$this->assertEmpty(actual: $messages, message: 'PSR-11 get() should not be flagged in this change');
+		$this->assertEmpty($messages, 'PSR-11 get() should not be flagged in this change');
 
 	}//end testIgnoresPsr11Get()
 
@@ -169,7 +176,7 @@ final class NoLegacyServerAccessorsSniffTest extends TestCase {
 			source: '<?php class Foo { public function bar() { return $this->config->getSystemValue("x"); } }'
 		);
 
-		$this->assertEmpty(actual: $messages);
+		$this->assertEmpty($messages);
 
 	}//end testIgnoresThisPropertyAccess()
 
@@ -192,7 +199,7 @@ PHP;
 
 		$messages = $this->runSniff(source: $source);
 
-		$this->assertEmpty(actual: $messages, message: 'Docblock examples must not trip the sniff');
+		$this->assertEmpty($messages, 'Docblock examples must not trip the sniff');
 
 	}//end testIgnoresDocblockExample()
 
@@ -206,7 +213,7 @@ PHP;
 			source: '<?php $x = "Avoid \\OC::\$server->getSystemConfig() — use DI instead";'
 		);
 
-		$this->assertEmpty(actual: $messages, message: 'String literals must not trip the sniff');
+		$this->assertEmpty($messages, 'String literals must not trip the sniff');
 
 	}//end testIgnoresStringLiteral()
 }//end class

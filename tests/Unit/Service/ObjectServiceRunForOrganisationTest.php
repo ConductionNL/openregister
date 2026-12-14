@@ -25,9 +25,13 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
+use OCP\IGroupManager;
+use OCP\IUserManager;
 
 /**
  * runForOrganisation() refuses an unknown organisation, then runs the callable
@@ -38,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
  */
 class ObjectServiceRunForOrganisationTest extends TestCase {
 
@@ -70,7 +75,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 
 		$reflection = new ReflectionClass(ObjectService::class);
 		$this->service = $reflection->newInstanceWithoutConstructor();
-		foreach (['userSession' => $session, 'organisationService' => $organisations] as $name => $value) {
+		foreach (['caller' => new ObjectCallerServices(userSession: $session, userManager: $this->createMock(IUserManager::class), groupManager: $this->createMock(IGroupManager::class)), 'organisationService' => $organisations] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setAccessible(true);
 			$property->setValue($this->service, $value);
@@ -116,9 +121,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		return ['unknown' => ['org-x'], 'empty' => ['']];
 	}//end unknownOrganisations()
 
-	/**
-	 * @dataProvider unknownOrganisations
-	 */
+	#[DataProvider('unknownOrganisations')]
 	public function testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns(string $uuid): void {
 		$ran = false;
 		try {

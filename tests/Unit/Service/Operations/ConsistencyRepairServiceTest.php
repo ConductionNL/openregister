@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -234,5 +234,25 @@ final class ConsistencyRepairServiceTest extends TestCase {
 		$this->assertFalse($applied['recorded']);
 		$this->assertNull($this->deletedIds);
 		$this->assertSame([], $this->recorded);
+	}
+
+	/**
+	 * Rows the check reports without an id are skipped: a delete is keyed on the ids it was shown, and
+	 * when no row carries one nothing is deleted at all.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAnIdAreNeverDeleted(): void {
+		$this->deletedRows = 1;
+		$applied = $this->service([['uuid' => 'no-id'], ['id' => 9]])->apply('orphan-relations', 'noor');
+		$this->assertSame(1, $applied['changed']);
+		$this->assertSame([9], $this->deletedIds);
+
+		$this->deletedIds = null;
+		$applied = $this->service([['uuid' => 'no-id']])->apply('orphan-relations', 'noor');
+		$this->assertSame(0, $applied['changed']);
+		$this->assertNull($this->deletedIds, 'A delete ran with no id to key it on.');
 	}
 }

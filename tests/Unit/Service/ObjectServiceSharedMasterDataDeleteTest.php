@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -112,6 +113,11 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\SearchPeriod
+ * @uses \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
  * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
@@ -127,17 +133,24 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
 class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&UtilityHandler */
-	private MockObject $utility;
+	private UtilityHandler&MockObject $utility;
 
 	/** @var MockObject&MigrationHandler */
-	private MockObject $migrationHandler;
+	private MigrationHandler&MockObject $migrationHandler;
 
 	/**
 	 * The schema each delete right was asked of.
@@ -168,11 +181,20 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->deleteHandler = $this->createMock(DeleteObject::class);
 		$this->utility = $this->createMock(UtilityHandler::class);
 		$this->utility->method('normalizeEntity')->willReturnCallback(
-			static fn (mixed $entity, string $type): Register|Schema => $type === 'register' ? self::register((int)$entity) : self::schema((int)$entity)
+			static fn (mixed $entity, string $type): Register|Schema|null => match (true) {
+				$entity === 'gone' => null,
+				$type === 'register' => self::register((int)$entity),
+				default => self::schema((int)$entity),
+			}
 		);
 		$this->migrationHandler = $this->createMock(MigrationHandler::class);
-		$shares = new SharedMasterDataService($this->createMock(IDBConnection::class));
-		(new ReflectionClass($shares))->getProperty('declarations')->setValue($shares, $declarations);
+		$connection = $this->createMock(IDBConnection::class);
+		$shares = new SharedMasterDataService($connection);
+		// The declarations are memoised per connection; seed this connection's.
+		$memo = (new ReflectionClass(SharedMasterDataService::class))->getProperty('declarationMemo');
+		$byConnection = ($memo->getValue() ?? new \WeakMap());
+		$byConnection[$connection] = $declarations;
+		$memo->setValue(null, $byConnection);
 		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => $id === SharedMasterDataService::class ? $shares : null
@@ -389,6 +411,35 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		self::move($service, [11, 3], [10, 2]);
 	}
 
+	public function testAMoveIntoASharedSchemaUnderARegisterThatDoesNotResolveIsStillRefused(): void {
+		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 3));
+		$this->migrationHandler->expects($this->never())->method('migrateObjects');
+
+		$this->expectException(SharedMasterDataWriteException::class);
+		$service->migrate(
+			migration: new ObjectMigration(
+				source: new RegisterSchemaRef(register: 10, schema: 2),
+				target: new RegisterSchemaRef(register: 'gone', schema: 3),
+				objectIds: ['holder-row'],
+				mapping: []
+			)
+		);
+	}
+
+	public function testAMoveUnderATargetRegisterThatDoesNotResolveAsksTheShareOfNoRegister(): void {
+		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::REGISTERS, 0));
+		$this->migrationHandler->expects($this->once())->method('migrateObjects')->willReturn(['success' => true, 'statistics' => [], 'details' => [], 'warnings' => [], 'errors' => []]);
+
+		$service->migrate(
+			migration: new ObjectMigration(
+				source: new RegisterSchemaRef(register: 10, schema: 2),
+				target: new RegisterSchemaRef(register: 'gone', schema: 3),
+				objectIds: ['holder-row'],
+				mapping: []
+			)
+		);
+	}
+
 	public function testTheHolderMayMoveRows(): void {
 		$service = $this->service(['org-holder'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->migrationHandler->expects($this->once())->method('migrateObjects')->willReturn(['success' => true, 'statistics' => [], 'details' => [], 'warnings' => [], 'errors' => []]);
@@ -447,9 +498,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		];
 	}//end unscopedConsumerCalls()
 
-	/**
-	 * @dataProvider unscopedConsumerCalls
-	 */
+	#[DataProvider('unscopedConsumerCalls')]
 	public function testAConsumerMayNotDeleteWithoutAScope(string $table, int $id, ?int $register, ?int $schema): void {
 		$service = $this->service(['org-consumer'], self::shared($table, $id));
 		if ($register !== null && $schema !== null) {
@@ -552,9 +601,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		];
 	}//end singleFlags()
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskOnTheScopedRoute(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
@@ -563,9 +610,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$service->deleteObject(deletion: new ObjectDeletion(uuid: 'holder-row', target: new ObjectFindTarget(register: self::register(10), schema: self::schema(2))), _rbac: $rbac, _multitenancy: $multitenancy);
 	}
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskWithoutAScope(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');
@@ -612,9 +657,7 @@ class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 		$this->assertSame('OBJECT_NOT_PERMITTED', $result['skipped_reasons']['holder-row']['error'] ?? null);
 	}
 
-	/**
-	 * @dataProvider singleFlags
-	 */
+	#[DataProvider('singleFlags')]
 	public function testOneFlagIsEnoughToAskOnABulkDelete(bool $rbac, bool $multitenancy): void {
 		$service = $this->service(['org-consumer'], self::shared(SharedMasterDataService::SCHEMAS, 2));
 		$this->deleteHandler->expects($this->never())->method('deleteObject');

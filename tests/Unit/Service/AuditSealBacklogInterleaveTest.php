@@ -21,14 +21,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/audit-seal-backlog-repair/specs/audit-hash-chain/spec.md#requirement-the-seal-pass-shall-never-re-hash-an-already-sealed-row
+ * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-seal-pass-shall-never-re-hash-an-already-sealed-row
  */
 
 declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditHashService;
@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(AuditHashService::class)]
 #[UsesClass(AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class AuditSealBacklogInterleaveTest extends TestCase {
 
 	/**

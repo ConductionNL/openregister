@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
@@ -54,6 +54,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Controller\SchemasController
  * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Controller\Support\SchemaPlatform
  * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
  * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
@@ -64,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
  * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
  * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class SchemasControllerAmbiguousSlugLogTest extends TestCase {
 

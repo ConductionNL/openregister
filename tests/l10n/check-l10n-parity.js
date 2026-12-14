@@ -97,6 +97,11 @@ const {
 // old locale gets reviewed, and it becomes enforced from that moment.
 const COGNATES_ENFORCED = new Set(configuredLocales())
 
+// The old value a correction record quotes: "was 'X'", "was Croatian ('X')", "Was `X`".
+// The quote must follow "was" in the same clause, or "nothing was wrong; corrected to
+// 'Y'" would read the NEW value as the old one.
+const QUOTED_OLD_VALUE = /\bwas\b[^'\u2018"`(.;:]{0,60}\(?['\u2018"`]([^'\u2019"`]{3,})['\u2019"`]/i
+
 function readJson(p) {
 	return JSON.parse(fs.readFileSync(p, 'utf8'))
 }
@@ -343,6 +348,18 @@ for (const set of sets) {
 					&& hasIdenticalForm(k, locObj[k])))
 			: []
 
+		// A correction record that quotes the value it replaced ("was 'X'") while the
+		// bundle holds X again: the fix was lost and the record now vouches for the
+		// defect. This happened to whole audits (ca, is, sk) with every gate green.
+		const corrections = enforced ? loadLocaleConfig(loc).corrections : {}
+		const revertedCorrections = Object.keys(corrections).filter((k) => {
+			if (!Object.hasOwn(locObj, k) || typeof locObj[k] !== 'string') {
+				return false
+			}
+			const m = String(corrections[k]).match(QUOTED_OLD_VALUE)
+			return m !== null && locObj[k] === m[1]
+		})
+
 		// Everything here is fatal, for every locale. Empty values and wrong plural
 		// arity are RUNTIME faults — the string renders blank — and a missing key
 		// breaks the parity invariant. Unjustified identical values and stale cognate
@@ -354,6 +371,7 @@ for (const set of sets) {
 			|| missing.length > 0
 			|| unjustified.length > 0
 			|| staleCognates.length > 0
+			|| revertedCorrections.length > 0
 			|| pluralHack.length > 0
 			|| pluralCollision.length > 0
 			|| (strictIdentical && identical.length > 0)
@@ -366,6 +384,7 @@ for (const set of sets) {
 			identical,
 			unjustified,
 			staleCognates,
+			revertedCorrections,
 			badArity,
 			pluralHack,
 			pluralCollision,
@@ -448,6 +467,9 @@ for (const f of failures) {
 		}
 		for (const k of f.staleCognates.slice(0, 6)) {
 			console.error(`      stale cognate record (value is no longer identical): ${JSON.stringify(k)}`)
+		}
+		for (const k of (f.revertedCorrections || []).slice(0, 6)) {
+			console.error(`      reverted correction (value is back to the one its record says was replaced): ${JSON.stringify(k)}`)
 		}
 		for (const b of f.badArity.slice(0, 6)) {
 			console.error(`      arity:     ${JSON.stringify(b.key)} has ${b.got} form(s), `

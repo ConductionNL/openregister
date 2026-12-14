@@ -66,7 +66,7 @@ import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
  * A read only: an index is switched on or off on the field, and the table
  * follows on its next synchronisation.
  *
- * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
  */
 export default {
 	name: 'SchemaIndexesTab',
@@ -95,7 +95,7 @@ export default {
 		 *
 		 * @return {string|number} The id, else the uuid or slug.
 		 *
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 		 */
 		schemaReference() {
 			return this.schema.id || this.schema.uuid || this.schema.slug
@@ -117,7 +117,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 		 */
 		async load() {
 			this.loading = true
@@ -145,7 +145,7 @@ export default {
 		 * @param {string|null} flag The flag the API reports.
 		 * @return {string} The label.
 		 *
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 		 */
 		flagLabel(flag) {
 			const labels = {

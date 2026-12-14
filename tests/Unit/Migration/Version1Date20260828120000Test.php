@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-object-attribution
+ * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
  */
 
 declare(strict_types=1);
@@ -110,5 +110,16 @@ class Version1Date20260828120000Test extends TestCase {
 		$schema->expects($this->never())->method('getTable');
 
 		$this->assertSame($schema, (new Version1Date20260828120000())->changeSchema($this->createMock(IOutput::class), static fn (): ISchemaWrapper => $schema, []));
+	}
+
+	/**
+	 * The step is targeted: run on its own (`occ migrations:execute`) it reads only
+	 * the audit table, so SQLite does not have to introspect every JSON column of
+	 * the instance first, which it cannot ("Unknown database type json").
+	 *
+	 * @spec openspec/specs/flow-object-attribution/spec.md
+	 */
+	public function testTheStepIsTargetedSoItRunsOnItsOwnOnSqlite(): void {
+		$this->assertInstanceOf(\OCA\OpenRegister\Migration\TargetedMigrationStep::class, new \OCA\OpenRegister\Migration\Version1Date20260828120000());
 	}
 }

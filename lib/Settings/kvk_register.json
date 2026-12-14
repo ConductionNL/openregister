@@ -3,7 +3,7 @@
   "info": {
     "title": "KVK Mock Register",
     "description": "Mock KVK (Kamer van Koophandel) register with Disney-themed test data from the official KVK test environment, supplemented with realistic fictional Dutch businesses.",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "x-wire-standard": {
     "standard": "KVK — Kamer van Koophandel (official KVK test environment)",
@@ -194,7 +194,10 @@
       "vestiging": {
         "slug": "vestiging",
         "title": "Vestiging",
-        "version": "1.0.0",
+        "version": "1.1.0",
+        "configuration": {
+          "objectNameField": "eersteHandelsnaam"
+        },
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "A branch/establishment of a business",
         "description": "Represents a vestiging (branch/establishment) in the KVK Handelsregister. Each vestiging has a unique 12-digit vestigingsnummer and is linked to a parent business via kvkNummer. Contains address information, employee counts, and SBI activity codes.",

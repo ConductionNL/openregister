@@ -61,7 +61,7 @@ class AdminGate implements AdminGateInterface {
 	 * @return bool True when the signed-in caller is an admin.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdmin(): bool {
 		if ($this->userSession === null || $this->groupManager === null) {

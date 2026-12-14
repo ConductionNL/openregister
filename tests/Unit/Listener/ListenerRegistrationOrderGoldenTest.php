@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 273;
+	private const LISTENER_COUNT = 296;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -47,8 +47,44 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * (count 263 -> 264). The deadline warning then appended one TaskDueSoonListener
 	 * registration on FlowTimerFiredEvent, after CaseItemTimerListener (264 -> 265).
 	 * Then the cross-app semantic reference listeners (8 registrations, count 265 -> 273).
+	 * Then three FlowCalendarIndexListener registrations after FlowTriggerListener on the object
+	 * created, updated and deleted events (273 -> 276).
+	 * The write validator then listens on ObjectCreatingEvent and ObjectUpdatingEvent (count 276 -> 278).
+	 * Then ObjectFolderReshareGuard on BeforeShareCreatedEvent, right after
+	 * PlatformShareRoutingListener in the same slot (count 278 -> 279).
+	 * Then the ChangeGateListener took the decided approval sequences too,
+	 * on TaskSequenceCompletedEvent after the ApprovalChainAdvanceListener and on the new
+	 * TaskSequenceRejectedEvent (279 -> 281).
+	 * Then one PersonalTokenGrantRevokedListener registration on TokenInvalidatedEvent in
+	 * AccessListenerRegistrar (scoped-api-tokens, 281 -> 282).
+	 * Then two JourneyValidationListener registrations (ObjectCreatingEvent, ObjectUpdatingEvent)
+	 * (count 282 -> 284).
+	 * Then EntityEditAuditListener also took the three organisation events
+	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
+	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
+	 * Then SearchIndexListener on ObjectCreated/Updated/DeletedEvent (unified-search-index-table, 282 -> 285 counted here).
+	 * Then StateDeleteGuardListener on ObjectDeletingEvent, after ObjectStateDeleteGuardListener, and on
+	 * ObjectLeavingEvent after the concept leaving guard (lifecycle-state-refuses-delete, 285 -> 287).
+ * Then LifecycleMoveAnnounceListener on ObjectUpdatedEvent, after LifecycleActionRecordListener
+ * (a-plain-lifecycle-move-fires-the-transitioned-event, 287 -> 288).
+	 * Then FolderAccessDeniedAuditListener on FolderAccessDeniedEvent, after the entity edit audit
+	 * listeners (functional-areas-depend-in-one-direction 3.2: Core announces, Compliance audits; 288 -> 289).
+	 * Then RegisterFlowWriteThroughInterface on ObjectCreatedEvent and ObjectUpdatedEvent, after
+	 * FlowCalendarIndexListener (#2905: a flow authored in the flows register reaches the flow table; 290 -> 292).
+	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
+	 * Files at once; 292 -> 293).
+	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
+	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
+	 * Then TablesTableDeletedListener on OCA\Tables\Event\TableDeletedEvent is registered by event name
+	 * without a class_exists() check (#15555), so it is in the sequence without the Tables app too
+	 * (295 -> 296); every other registration is unchanged and in the same order.
+	 * Then X61: the Integrations and MCP listeners (webhook delivery, leaf script, handoff checks and
+	 * queue drain, MCP declaration checks, context chat) register under their Kernel contracts in
+	 * Kernel\Contracts\Integrations instead of their concrete classes, in the same slots; the
+	 * AppEventWebhookListenerInterface alias moved to IntegrationRegistrar with the other bindings
+	 * (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '52c42f0ad1a9b7628b309e3ae3e44c9eb563e80087c24cc0a3fa1a4027ac3f7d';
+	private const SEQUENCE_SHA256 = '03bd3b125b04cfda80c63b765b1ba927d4c61f04684a44ec47776ef5a7d6b790';
 
 	/**
 	 * The registration calls, in call order, with every argument.

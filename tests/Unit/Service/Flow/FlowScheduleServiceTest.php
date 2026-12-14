@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowRun;
@@ -74,6 +74,67 @@ class FlowScheduleServiceTest extends TestCase {
 	private function schedule(string $id, string $cron, ?string $owner = null, string $since = '2026-07-25T09:00:00+00:00'): array {
 		return $this->candidate($id, ['enabled' => true, 'trigger' => 'schedule', 'cron' => $cron, 'owner' => $owner, 'since' => $since]);
 	}//end schedule()
+
+	/**
+	 * The next run is read from the last fire, then the last save, then $now, and
+	 * reading it records nothing and queues nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	public function testTheNextRunIsReadWithoutFiringOrRecording(): void {
+		$this->store['flow_sched_last_fired'] = '2026-07-25T09:58:00+00:00';
+		$this->registry->method('scheduledFlows')->willReturn(
+			[
+				$this->schedule(id: 'fired', cron: '*/5 * * * *'),
+				$this->schedule(id: 'saved', cron: '0 6 2 12 *', owner: 'pieter', since: '2026-07-25T09:00:00+00:00'),
+				$this->schedule(id: 'unseen', cron: '0 * * * *', owner: 'pieter', since: ''),
+				$this->candidate(id: 'disabled', data: ['enabled' => false, 'trigger' => 'schedule', 'cron' => '*/5 * * * *']),
+				$this->schedule(id: 'broken', cron: 'not a cron'),
+			]
+		);
+		$this->runs->expects($this->never())->method('queueRun');
+		$before = $this->store;
+
+		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:30+00:00'));
+
+		$this->assertSame(['fired', 'saved', 'unseen'], array_keys($next));
+		$this->assertSame('2026-07-25T10:00:00+00:00', $next['fired']->format(DATE_ATOM));
+		$this->assertSame('2026-12-02T06:00:00+00:00', $next['saved']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame('2026-07-25T11:00:00+00:00', $next['unseen']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame($before, $this->store, 'Reading the next run must not record a baseline or a fire.');
+	}//end testTheNextRunIsReadWithoutFiringOrRecording()
+
+	/**
+	 * The next run of a flow with a trigger timezone is read in that timezone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	public function testTheNextRunHonoursTheTriggerTimezone(): void {
+		$flow = $this->schedule(id: 'zoned', cron: '0 7 * * *', owner: 'pieter', since: '2026-07-25T09:00:00+00:00');
+		$flow['timezone'] = 'Europe/Amsterdam';
+		$this->registry->method('scheduledFlows')->willReturn([$flow]);
+
+		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00'));
+
+		$this->assertSame('2026-07-26T05:00:00+00:00', $next['zoned']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+	}//end testTheNextRunHonoursTheTriggerTimezone()
+
+	/**
+	 * No flow store answers: no next runs, no error.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	public function testNoFlowStoreReadsNoNextRuns(): void {
+		$this->registry->method('scheduledFlows')->willThrowException(new \RuntimeException('no such register'));
+
+		$this->assertSame([], $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00')));
+	}//end testNoFlowStoreReadsNoNextRuns()
 
 	/**
 	 * A flow planned for a later date does not fire on the first tick that sees it.

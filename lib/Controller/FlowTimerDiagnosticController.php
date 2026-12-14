@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCP\IUserSession;
 /**
  * The read-only term-engine diagnostic.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class FlowTimerDiagnosticController extends Controller {
 
@@ -120,7 +120,7 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @return JSONResponse The walk, or a refusal.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function explain(array $calendar = [], string $anchorAt = '', array $sla = [], array $ladder = []): JSONResponse {
@@ -134,7 +134,7 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @return JSONResponse The walk, or a refusal.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function explainAsAdmin(TermExplanationRequest $term): JSONResponse {
 		$refusal = $this->requireAdmin();
@@ -159,7 +159,7 @@ class FlowTimerDiagnosticController extends Controller {
 	 *
 	 * @throws FlowTimerValidationException When the anchor or the calendar cannot be read.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	private function termQuery(TermExplanationRequest $term): TermQuery {
 		$anchor = $this->readAnchor(anchorAt: $term->anchorAt);

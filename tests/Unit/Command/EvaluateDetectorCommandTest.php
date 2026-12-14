@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
+use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
@@ -55,6 +56,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(DetectorEvaluationService::class)]
 #[UsesClass(EvaluationCorpus::class)]
 #[UsesClass(DetectorEvaluation::class)]
+#[UsesClass(DetectorMeasurement::class)]
 #[UsesClass(DetectorEvaluationStore::class)]
 #[UsesClass(DetectorVersion::class)]
 #[UsesClass(EntityRecognitionHandler::class)]
@@ -66,6 +68,11 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(BackendState::class)]
 #[UsesClass(BackendInfo::class)]
 #[UsesClass(ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 final class EvaluateDetectorCommandTest extends TestCase {
 	use InMemoryAppConfigTrait;
 
@@ -101,7 +108,7 @@ final class EvaluateDetectorCommandTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymisationBackendService: $this->createMock(AnonymisationBackendService::class)
+				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -110,7 +117,7 @@ final class EvaluateDetectorCommandTest extends TestCase {
 		$backends = $this->createMock(AnonymisationBackendService::class);
 		$backends->method('getState')->willReturn(
 			new BackendState(
-				entityRecognitionEnabled: true,
+				recognitionEnabled: true,
 				activeMethod: 'regex',
 				effectiveMethod: 'regex',
 				backends: ['regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, detector: $record)]
@@ -195,5 +202,19 @@ final class EvaluateDetectorCommandTest extends TestCase {
 		$this->assertSame(1, $tester->execute(['--corpus' => self::CORPUS, '--method' => 'nope']));
 		$this->assertStringContainsString('No backend is called "nope".', $tester->getDisplay());
 		$this->assertSame([], $this->configValues);
+	}
+
+	/**
+	 * Without --corpus the shipped corpus is measured.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testWithoutACorpusTheShippedCorpusIsMeasured(): void {
+		$tester = $this->tester(record: self::regexRecord('1.0.0'));
+
+		$this->assertSame(0, $tester->execute(['--json' => true]));
+		$this->assertSame('nl-woo-synthetic', $this->stored()['corpus']);
 	}
 }

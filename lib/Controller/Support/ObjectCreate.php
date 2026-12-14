@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
+use OCA\OpenRegister\Service\Object\ClientWrite;
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -66,7 +67,7 @@ final class ObjectCreate {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function saver(array $body): Closure {
-		return fn (?string $uuid): ObjectEntity => $this->objectService->saveObject(
+		return fn (?string $uuid): ObjectEntity => ClientWrite::run(save: fn (): ObjectEntity => $this->objectService->saveObject(
 			object: $body,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $this->resolved['register'], schema: $this->resolved['schema']),
@@ -76,6 +77,6 @@ final class ObjectCreate {
 			),
 			_rbac: $this->controls->caller->scoped,
 			_multitenancy: true
-		);
+		));
 	}//end saver()
 }//end class

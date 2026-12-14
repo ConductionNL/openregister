@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
  * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedObject
  * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedOptions
+ * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedRowScope
  */
 class ActivityFeedServiceAuditRowsTest extends TestCase {
 

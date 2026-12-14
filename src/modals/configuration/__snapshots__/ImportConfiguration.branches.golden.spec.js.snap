@@ -87,7 +87,7 @@ exports[`ImportConfiguration.fetchBranches fetches github branches, answering fa
 {
   "branches": [],
   "configFiles": [],
-  "error": "Failed to fetch branches",
+  "error": "Failed to load branches",
   "loading": false,
   "log": [
     [
@@ -303,7 +303,7 @@ exports[`ImportConfiguration.fetchBranches fetches gitlab branches, answering fa
 {
   "branches": [],
   "configFiles": [],
-  "error": "Failed to fetch branches",
+  "error": "Failed to load branches",
   "loading": false,
   "log": [
     [

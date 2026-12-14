@@ -70,7 +70,7 @@ export const SPECIAL_RIGHTS = [
  *
  * @param {*} entry The entry as stored
  * @return {boolean} True for a narrowed entry
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function isNarrowedEntry(entry) {
 	return entry !== null && typeof entry === 'object' && !Array.isArray(entry)
@@ -82,7 +82,7 @@ export function isNarrowedEntry(entry) {
  *
  * @param {*} entries The stored list
  * @return {{plain: Array<string>, narrowed: Array<object>}} The split
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function splitEntries(entries) {
 	const list = Array.isArray(entries) ? entries : []
@@ -99,10 +99,43 @@ export function splitEntries(entries) {
  * @param {Array<object>} narrowed The narrowed entries kept
  * @param {Array<string>} groupIds The picked group ids
  * @return {Array<string|object>} The list to store
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function mergeEntries(narrowed, groupIds) {
 	return [...(Array.isArray(narrowed) ? narrowed : []), ...groupIds]
+}
+
+/**
+ * The group of a narrowed entry as text, empty when it names none.
+ *
+ * @param {{group?: string}} entry The entry
+ * @return {string} The group
+ */
+function narrowedGroup(entry) {
+	return String(entry?.group ?? '')
+}
+
+/**
+ * The register a narrowed entry is limited to, null when it names none.
+ *
+ * @param {{register?: string}} entry The entry
+ * @return {string|null} The register
+ */
+function narrowedRegister(entry) {
+	const register = entry?.register
+	return typeof register === 'string' && register !== '' ? register : null
+}
+
+/**
+ * The schemas a narrowed entry is limited to as one comma-separated line,
+ * null when it names none.
+ *
+ * @param {{schemas?: Array<string>}} entry The entry
+ * @return {string|null} The schemas
+ */
+function narrowedSchemas(entry) {
+	const schemas = entry?.schemas
+	return Array.isArray(schemas) && schemas.length > 0 ? schemas.join(', ') : null
 }
 
 /**
@@ -111,12 +144,12 @@ export function mergeEntries(narrowed, groupIds) {
  *
  * @param {{group?: string, register?: string, schemas?: Array<string>}} entry The entry
  * @return {string} The line
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function narrowedEntryLabel(entry) {
-	const group = String(entry?.group ?? '')
-	const register = typeof entry?.register === 'string' && entry.register !== '' ? entry.register : null
-	const schemas = Array.isArray(entry?.schemas) && entry.schemas.length > 0 ? entry.schemas.join(', ') : null
+	const group = narrowedGroup(entry)
+	const register = narrowedRegister(entry)
+	const schemas = narrowedSchemas(entry)
 
 	if (register !== null && schemas !== null) {
 		return t('openregister', '{group}, only for {schemas} in register {register}', { group, schemas, register })

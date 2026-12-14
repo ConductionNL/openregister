@@ -25,44 +25,61 @@ exports[`EntitiesTab golden renders the loading state while the body loads 1`] =
 
 exports[`ObjectsTab golden renders the linked objects and reloads when the message changes 1`] = `
 "<section class="or-tab-objects" aria-label="t:Connected to">
-  <h4 class="or-mail-panel__section-title">t:Connected to</h4>
+  <h4 class="or-mail-panel__section-title">t:Connected to<span class="or-mail-panel__count"> · 2</span></h4>
   <div class="or-mail-object-list">
     <div class="or-mail-object-card">
-      <div class="or-mail-object-card__header"><span class="or-mail-object-card__kind"><span class="or-mail-object-card__schema">Zaken</span>
-        <!--v-if--></span>
-        <div data-stub="NcButton" variant="tertiary" aria-label="t:Remove connection to Zaak 1"><i data-icon="Close" size="20"></i></div>
-      </div><a class="or-mail-object-card__title" href="/index.php/apps/openregister/registers/2/5/u-1" title="t:Open connected item">Zaak 1</a>
-      <!--v-if-->
-      <!--v-if-->
+      <div class="or-mail-object-card__body"><span class="or-mail-object-card__kind"><span class="or-mail-object-card__schema">Zaken</span>
+        <!--v-if--></span><a class="or-mail-object-card__title" href="/index.php/apps/openregister/registers/2/5/u-1" title="t:Open connected item">Zaak 1</a>
+        <!--v-if-->
+      </div>
+      <ncactions class="or-mail-object-card__menu" aria-label="t:Actions for zaken Zaak 1" data-testid="or-mail-card-actions-u-1">
+        <ncactionbutton closeafterclick="true"> t:Add note</ncactionbutton>
+        <ncactionbutton closeafterclick="true"> t:Add task</ncactionbutton>
+        <ncactionbutton closeafterclick="true"> t:Add card</ncactionbutton>
+        <ncactionseparator></ncactionseparator>
+        <ncactionbutton class="danger" closeafterclick="true"> t:Disconnect</ncactionbutton>
+      </ncactions>
       <!--v-if-->
     </div>
     <div class="or-mail-object-card">
-      <div class="or-mail-object-card__header"><span class="or-mail-object-card__kind"><span class="or-mail-object-card__schema">Leads</span><span class="or-mail-object-card__id">#L-2</span></span>
-        <div data-stub="NcButton" variant="tertiary" aria-label="t:Remove connection to Lead 2"><i data-icon="Close" size="20"></i></div>
-      </div><a class="or-mail-object-card__title" href="/apps/pipelinq/leads/u-2" title="t:Open connected item">Lead 2</a>
-      <p class="or-mail-object-card__sub">Met at the trade fair</p>
-      <!--v-if-->
+      <div class="or-mail-object-card__body"><span class="or-mail-object-card__kind"><span class="or-mail-object-card__schema">Leads</span><span class="or-mail-object-card__id">#L-2</span></span><a class="or-mail-object-card__title" href="/apps/pipelinq/leads/u-2" title="t:Open connected item">Lead 2</a>
+        <!--v-if-->
+      </div>
+      <ncactions class="or-mail-object-card__menu" aria-label="t:Actions for leads L-2" data-testid="or-mail-card-actions-u-2">
+        <ncactionbutton closeafterclick="true"> t:Add note</ncactionbutton>
+        <ncactionbutton closeafterclick="true"> t:Add task</ncactionbutton>
+        <ncactionbutton closeafterclick="true"> t:Add card</ncactionbutton>
+        <ncactionseparator></ncactionseparator>
+        <ncactionbutton class="danger" closeafterclick="true"> t:Disconnect</ncactionbutton>
+      </ncactions>
       <!--v-if-->
     </div>
   </div>
+  <!--v-if-->
   <!---->
 </section>"
 `;
 
 exports[`ObjectsTab golden renders the loading state while the links load 1`] = `
 "<section class="or-tab-objects" aria-label="t:Connected to">
-  <h4 class="or-mail-panel__section-title">t:Connected to</h4>
+  <h4 class="or-mail-panel__section-title">t:Connected to
+    <!--v-if-->
+  </h4>
   <div class="or-tab-loading">
-    <div data-stub="NcLoadingIcon" size="20"></div><span>t:Loading connections...</span>
+    <div data-stub="NcLoadingIcon" size="20"></div><span>t:Loading connections…</span>
   </div>
+  <!--v-if-->
   <!---->
 </section>"
 `;
 
 exports[`ObjectsTab golden says it is not connected yet and counts zero without an account 1`] = `
 "<section class="or-tab-objects" aria-label="t:Connected to">
-  <h4 class="or-mail-panel__section-title">t:Connected to</h4>
+  <h4 class="or-mail-panel__section-title">t:Connected to
+    <!--v-if-->
+  </h4>
   <p class="or-mail-object-empty">t:Not connected to anything yet.</p>
+  <!--v-if-->
   <!---->
 </section>"
 `;

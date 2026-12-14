@@ -68,10 +68,16 @@ use OCP\AppFramework\Db\Entity;
  * @method void setDurationMs(?int $durationMs)
  * @method string|null getSteps()
  * @method void setSteps(?string $steps)
+ * @method string|null getVerification()
+ * @method void setVerification(?string $verification)
  * @method string|null getDetector()
  * @method void setDetector(?string $detector)
+ * @method string|null getProfile()
+ * @method void setProfile(?string $profile)
  * @method DateTime getCreated()
  * @method void setCreated(DateTime $created)
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One field per column of the log table; the profile column is REQ-RPD-006.
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */
@@ -179,11 +185,25 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	protected ?string $steps = null;
 
 	/**
+	 * The written copy's irreversibility verdict, as JSON: verdict, output mode, routes and counts.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $verification = null;
+
+	/**
 	 * The version record of the detection backend that ran, as JSON (REQ-ADI-001).
 	 *
 	 * @var string|null
 	 */
 	protected ?string $detector = null;
+
+	/**
+	 * The redaction profile the run was under, as JSON (`slug`, `name`, `chosenBy`, `method`; REQ-RPD-006).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $profile = null;
 
 	/**
 	 * Created timestamp.
@@ -210,7 +230,9 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'replacements', type: 'integer');
 		$this->addType(fieldName: 'durationMs', type: 'integer');
 		$this->addType(fieldName: 'steps', type: 'string');
+		$this->addType(fieldName: 'verification', type: 'string');
 		$this->addType(fieldName: 'detector', type: 'string');
+		$this->addType(fieldName: 'profile', type: 'string');
 		$this->addType(fieldName: 'created', type: 'datetime');
 
 		$this->created = new DateTime();
@@ -239,7 +261,7 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, array{outcome: string, reason?: string}>|null The outcomes, or null when absent.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */
 	public function getStepsArray(): ?array {
 		if ($this->steps === null) {
@@ -253,6 +275,26 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 
 		return $decoded;
 	}//end getStepsArray()
+
+	/**
+	 * Decode the irreversibility verdict.
+	 *
+	 * @return array<string, mixed>|null The verdict, or null when the run verified no copy.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 */
+	public function getVerificationArray(): ?array {
+		if ($this->verification === null) {
+			return null;
+		}
+
+		$decoded = json_decode($this->verification, true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end getVerificationArray()
 
 	/**
 	 * Decode the detector version record of the run.
@@ -275,15 +317,37 @@ class AnonymisationLog extends Entity implements JsonSerializable {
 	}//end getDetectorArray()
 
 	/**
-	 * The serialised sanitization report, step outcomes and detector record, decoded.
+	 * Decode the redaction profile the run was under.
 	 *
-	 * @return array{sanitization: array|null, steps: array|null, detector: array|null}
+	 * @return array<string, mixed>|null The profile, or null when the run had none.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public function getProfileArray(): ?array {
+		if ($this->profile === null) {
+			return null;
+		}
+
+		$decoded = json_decode($this->profile, true);
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
+	}//end getProfileArray()
+
+	/**
+	 * The serialised sanitization report, step outcomes, verdict and detector record, decoded.
+	 *
+	 * @return array{sanitization: array|null, steps: array|null, verification: array|null, detector: array|null, profile: array|null}
 	 */
 	protected function jsonOverrides(): array {
 		return [
 			'sanitization' => $this->getSanitizationArray(),
 			'steps' => $this->getStepsArray(),
+			'verification' => $this->getVerificationArray(),
 			'detector' => $this->getDetectorArray(),
+			'profile' => $this->getProfileArray(),
 		];
 	}//end jsonOverrides()
 }//end class

@@ -42,7 +42,7 @@ describe('PublishConfiguration', () => {
 		expect(form.props('sectionClass')).toBe('formSection--config')
 		expect(form.props('preselectPublished')).toBe(true)
 		expect(form.props('copy')).toEqual({
-			title: 't:Publish Configuration to GitHub',
+			title: 't:Publish configuration to GitHub',
 			entityHeading: 't:Configuration',
 			filePathPlaceholder: 't:e.g., lib/settings/config.json',
 			filePathHint: 't:Path where the configuration file will be saved in the repository',

@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
  */
 class MetricsAccessGuardTest extends TestCase {
 

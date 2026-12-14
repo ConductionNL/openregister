@@ -110,7 +110,7 @@ class InheritedGeoCollector implements InheritedGeoCollectorInterface {
 	 */
 	private function ownFeatures(ObjectEntity $object): array {
 		$own = $this->featuresOf(source: $object->getGeo());
-		foreach ($own as $index => $feature) {
+		foreach (array_keys($own) as $index) {
 			$own[$index]['properties']['_source'] = 'own';
 			$own[$index]['properties']['_superseded'] = false;
 		}
@@ -160,7 +160,7 @@ class InheritedGeoCollector implements InheritedGeoCollectorInterface {
 			return [];
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$references = [];
 		foreach ($sources as $source) {
 			$references[] = new InheritedReference(source: $source, value: ($data[$source['through']] ?? null));

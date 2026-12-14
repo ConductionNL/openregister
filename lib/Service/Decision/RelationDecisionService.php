@@ -29,12 +29,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -70,12 +70,14 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
 	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
+	 * @param AlwaysMatchOverrideInterface|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
 		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
+		private readonly ?AlwaysMatchOverrideInterface $alwaysMatches=null,
 	) {
 	}//end __construct()
 
@@ -105,6 +107,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		$current    = $this->stores->decisions->find(uuid: $linkedUuid);
 		$run        = new DecisionRun(relation: $relation, actor: $actor, linkedUuid: $linkedUuid, current: $current);
 		$this->assertMayChange(run: $run);
+		$this->assertMayOverridePolicy(run: $run, given: $given);
 
 		return $this->record(run: $run, given: $given);
 	}//end decide()
@@ -136,7 +139,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @return array<string, mixed> The fields, with the policy's decision and ground filled in.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
 	private function withCapacityRule(array $body): array {
 		$capacity = ($body['capacity'] ?? null);
@@ -144,12 +147,31 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			return $body;
 		}
 
-		$policy = CapacityPolicy::fromStored(stored: null);
-		if ($this->fileSettings !== null) {
-			$policy = $this->fileSettings->capacityPolicy();
+		return $this->withRule(body: $body, rule: $this->capacityPolicy()->ruleFor(capacity: $capacity));
+	}//end withCapacityRule()
+
+	/**
+	 * The capacity policy in force: the file settings' one, else the stored default.
+	 *
+	 * @return CapacityPolicy
+	 */
+	private function capacityPolicy(): CapacityPolicy {
+		if ($this->fileSettings === null) {
+			return CapacityPolicy::fromStored(stored: null);
 		}
 
-		$rule = $policy->ruleFor(capacity: $capacity);
+		return $this->fileSettings->capacityPolicy();
+	}//end capacityPolicy()
+
+	/**
+	 * Fill in a capacity rule's decision and ground where the body does not set them.
+	 *
+	 * @param array<string, mixed> $body The decision fields.
+	 * @param array<string, mixed> $rule The rule: `decision` (release|withhold) and `ground` (or null).
+	 *
+	 * @return array<string, mixed> The fields, with the rule's decision and ground filled in.
+	 */
+	private function withRule(array $body, array $rule): array {
 		if (array_key_exists('skipAnonymization', $body) === false) {
 			$body['skipAnonymization'] = ($rule['decision'] === 'release');
 		}
@@ -159,7 +181,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		}
 
 		return $body;
-	}//end withCapacityRule()
+	}//end withRule()
 
 	/**
 	 * Write the change and, when it is a new decision, record and link it, in one transaction.
@@ -176,12 +198,13 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 
 		$this->stores->db->beginTransaction();
 		try {
-			$run->relation = $this->stores->relationMapper->updateDecisionMetadata(
-				edit: new DecisionMetadataEdit(relation: $run->relation, fields: $given->fields, actingUser: $run->actor)
-			);
-			// On a decided relation a change of verdict or grounds is always a new decision.
-			$changed = ($run->current !== null && $before !== [$run->relation->getBases(), $run->relation->getSkipAnonymization()]);
-			if ($changed === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
+			// The relation store's one implementation writes the row it is given and returns the stored row.
+			// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $updated */
+			$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
+			$run->relation = $updated;
+			if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
 				$this->stores->db->commit();
 				return ['relation' => $run->relation, 'decision' => $run->current];
 			}
@@ -190,12 +213,15 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			// Compare-and-swap on the link read at the start: two reviewers taking a
 			// first decision at once cannot both link theirs (the second finds
 			// the link taken and is refused).
-			$run->relation = $this->stores->relationMapper->linkDecision(
+			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
+			/** @var EntityRelation $linked */
+			$linked        = $this->stores->relationMapper->linkDecision(
 				relation: $run->relation,
 				decisionUuid: (string)$decision->getUuid(),
 				expectedUuid: $run->linkedUuid,
 				guarded: true
 			);
+			$run->relation = $linked;
 			$this->stores->db->commit();
 		} catch (DecisionConflictException) {
 			$this->stores->db->rollBack();
@@ -207,6 +233,20 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 
 		return ['relation' => $run->relation, 'decision' => $decision];
 	}//end record()
+
+	/**
+	 * Whether the write changed the verdict or grounds of a decided relation.
+	 *
+	 * On a decided relation such a change is always a new decision.
+	 *
+	 * @param DecisionRun $run    The decide pass, its relation as written.
+	 * @param array       $before The relation's [bases, skipAnonymization] before the write.
+	 *
+	 * @return bool
+	 */
+	private function changedVerdict(DecisionRun $run, array $before): bool {
+		return $run->current !== null && $before !== [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
+	}//end changedVerdict()
 
 	/**
 	 * The decision that supersedes the current one, from the relation as written.
@@ -261,6 +301,35 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 			throw new DecisionOwnedException(refusal: $refusal);
 		}
 	}//end assertMayChange()
+
+	/**
+	 * Refuse releasing an always-rule match unless a supervisor or administrator gives a reason.
+	 *
+	 * @param DecisionRun   $run   The decide pass, before any write.
+	 * @param GivenDecision $given What the body gives.
+	 *
+	 * @return void
+	 *
+	 * @throws DecisionOwnedException When the change releases an always match without the right or a reason.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+	 */
+	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
+		if ($this->alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
+			return;
+		}
+
+		$refusal = $this->alwaysMatches->refusal(
+			policyMatch: $run->relation->getPolicyMatch(),
+			fields: $given->fields,
+			note: $given->note,
+			actorId: $run->actor->getUID(),
+			policy: $this->policies->forRelation(relation: $run->relation)['policy']
+		);
+		if ($refusal !== null) {
+			throw new DecisionOwnedException(refusal: $refusal);
+		}
+	}//end assertMayOverridePolicy()
 
 	/**
 	 * The decision whose ownership the change must respect: the current one, else

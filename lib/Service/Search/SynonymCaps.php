@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * The caps on one dictionary expansion (ADR-011 Rule 2 value object).
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SynonymCaps {
 

@@ -280,6 +280,64 @@ class Webhook extends Entity implements JsonSerializable {
 	}//end __construct()
 
 	/**
+	 * The configuration key that makes a webhook a per-target delivery template.
+	 *
+	 * Such a webhook is never fanned out by an event; it carries the retry
+	 * policy, headers, secret and timeout for deliveries an app sends to a URL
+	 * it names per delivery (WebhookService::dispatchTo()).
+	 */
+	public const PER_TARGET_DELIVERY = 'perTargetDelivery';
+
+	/**
+	 * The configuration key that sends the event payload as the request body, without an envelope.
+	 */
+	public const PAYLOAD_AS_IS = 'payloadAsIs';
+
+	/**
+	 * Whether this webhook sends the event payload as it is, without the event envelope.
+	 *
+	 * @return bool True when `configuration.payloadAsIs` is true.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
+	 */
+	public function sendsPayloadAsIs(): bool {
+		return ($this->getConfigurationArray()[self::PAYLOAD_AS_IS] ?? false) === true;
+	}//end sendsPayloadAsIs()
+
+	/**
+	 * Whether this webhook delivers only to the URL each delivery names.
+	 *
+	 * @return bool True when `configuration.perTargetDelivery` is true.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	public function deliversPerTarget(): bool {
+		return ($this->getConfigurationArray()[self::PER_TARGET_DELIVERY] ?? false) === true;
+	}//end deliversPerTarget()
+
+	/**
+	 * A copy of this webhook that sends to another URL.
+	 *
+	 * The copy keeps the id, so the delivery log and the statistics stay on this
+	 * row, but its URL change is not marked for update: a statistics write after
+	 * the delivery never stores the target as the row's own URL.
+	 *
+	 * @param string $url The URL this delivery goes to.
+	 *
+	 * @return static The retargeted copy.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-per-target-webhook-delivers-only-to-the-url-it-is-given-req-ptd-001
+	 */
+	public function forTarget(string $url): static {
+		$copy = clone $this;
+		// phpcs:disable CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
+		$copy->setUrl($url);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+		$copy->resetUpdatedFields();
+		return $copy;
+	}//end forTarget()
+
+	/**
 	 * Get events as array
 	 *
 	 * @return array

@@ -35,11 +35,13 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTime;
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -47,7 +49,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
  */
-class DraftService {
+class DraftService implements DraftPreviewInterface {
 
 	/**
 	 * The key reserved for the published version.
@@ -61,7 +63,7 @@ class DraftService {
 	 *
 	 * @var string
 	 */
-	private const KEY_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+	private const KEY_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/D';
 
 	/**
 	 * The longest draft key, the width of its column.
@@ -85,11 +87,8 @@ class DraftService {
 	/**
 	 * Make a named draft of an object, storing only the fields that differ from the live object.
 	 *
-	 * @param ObjectEntity         $object  The live object.
-	 * @param string               $key     The draft key.
-	 * @param string               $name    A human-readable name; the key when empty.
-	 * @param array<string, mixed> $changes The changed fields.
-	 * @param string               $actor   The user making the draft.
+	 * @param ObjectEntity $object The live object.
+	 * @param NewDraft     $new    The draft key, its name (the key when empty), the changed fields and the user making it.
 	 *
 	 * @return DraftVersion The stored draft.
 	 *
@@ -97,8 +96,8 @@ class DraftService {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
-	public function create(ObjectEntity $object, string $key, string $name, array $changes, string $actor): DraftVersion {
-		$key = self::validKey(key: $key);
+	public function create(ObjectEntity $object, NewDraft $new): DraftVersion {
+		$key = self::validKey(key: $new->key);
 		$objectUuid = (string)$object->getUuid();
 		if ($this->drafts->findByKey(objectUuid: $objectUuid, key: $key) !== null) {
 			throw new InvalidArgumentException('This object already has a draft with the key "' . $key . '".');
@@ -111,14 +110,14 @@ class DraftService {
 		$draft->setObjectRegister(self::idOrNull(value: $object->getRegister()));
 		$draft->setObjectSchema(self::idOrNull(value: $object->getSchema()));
 		$draft->setDraftKey($key);
-		$draft->setName(trim($name));
-		if (trim($name) === '') {
+		$draft->setName(trim($new->name));
+		if (trim($new->name) === '') {
 			$draft->setName($key);
 		}
 
-		$draft->setCreatedBy($actor);
+		$draft->setCreatedBy($new->actor);
 		$draft->setBaseVersion(self::idOrNull(value: $object->getVersion()));
-		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $object), changes: $changes));
+		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $object), changes: $new->changes));
 		$draft->setCreated($now);
 		$draft->setUpdated($now);
 
@@ -129,10 +128,8 @@ class DraftService {
 	 * Apply further changes to a draft; a field changed back to its live value leaves the delta.
 	 *
 	 * @param DraftVersion         $draft   The draft.
-	 * @param ObjectEntity         $object  The live object.
-	 * @param Schema               $schema  The object's schema.
+	 * @param DraftAccess          $access  The live object, its schema and the calling user.
 	 * @param array<string, mixed> $changes The changed fields.
-	 * @param string|null          $caller  The calling user.
 	 *
 	 * @return DraftVersion The stored draft.
 	 *
@@ -140,11 +137,11 @@ class DraftService {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
-	public function update(DraftVersion $draft, ObjectEntity $object, Schema $schema, array $changes, ?string $caller): DraftVersion {
-		$this->assertMayAccess(draft: $draft, object: $object, schema: $schema, caller: $caller);
+	public function update(DraftVersion $draft, DraftAccess $access, array $changes): DraftVersion {
+		$this->assertMayAccess(draft: $draft, access: $access);
 
 		$merged = array_replace(($draft->getDelta() ?? []), $changes);
-		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $object), changes: $merged));
+		$draft->setDelta(self::deltaAgainst(live: self::liveData(object: $access->object), changes: $merged));
 		$draft->setUpdated(new DateTime());
 
 		return $this->drafts->update(entity: $draft);
@@ -153,19 +150,19 @@ class DraftService {
 	/**
 	 * The drafts of an object the caller may see; the others are left out.
 	 *
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess $access The live object, its schema and the calling user.
 	 *
 	 * @return array<int, DraftVersion> The visible drafts, oldest first.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
-	public function visibleDrafts(ObjectEntity $object, Schema $schema, ?string $caller): array {
-		$drafts = $this->drafts->findForObject(objectUuid: (string)$object->getUuid());
-		if ($drafts === [] || $this->mayWrite(object: $object, schema: $schema, caller: $caller) === true) {
+	public function visibleDrafts(DraftAccess $access): array {
+		$drafts = $this->drafts->findForObject(objectUuid: (string)$access->object->getUuid());
+		if ($drafts === [] || $this->mayWrite(access: $access) === true) {
 			return $drafts;
 		}
+
+		$caller = $access->caller;
 
 		return array_values(
 			array_filter(
@@ -176,12 +173,62 @@ class DraftService {
 	}//end visibleDrafts()
 
 	/**
+	 * Every draft of the given objects, grouped by object uuid, in one read.
+	 *
+	 * Not filtered for the caller: {@see visibleAmong()} decides that per object.
+	 *
+	 * @param array<int, string> $objectUuids The objects' uuids.
+	 *
+	 * @return array<string, array<int, DraftVersion>> The drafts per object uuid.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 */
+	public function draftsOf(array $objectUuids): array {
+		if ($objectUuids === []) {
+			return [];
+		}
+
+		$grouped = [];
+		foreach ($this->drafts->findForObjects(objectUuids: $objectUuids) as $draft) {
+			$grouped[(string)$draft->getObjectUuid()][] = $draft;
+		}
+
+		return $grouped;
+	}//end draftsOf()
+
+	/**
+	 * The drafts of one object the caller may see, from drafts already read.
+	 *
+	 * The caller's own drafts are always visible. The others need `update` on
+	 * the object, which needs the object itself: without it (null) they stay
+	 * hidden, so a lookup that failed never widens what is shown.
+	 *
+	 * @param array<int, DraftVersion> $drafts The object's drafts.
+	 * @param ObjectEntity|null        $object The live object, or null when it could not be read.
+	 * @param Schema                   $schema The object's schema.
+	 * @param string|null              $caller The calling user.
+	 *
+	 * @return array<int, DraftVersion> The visible drafts, in the order given.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
+	 */
+	public function visibleAmong(array $drafts, ?ObjectEntity $object, Schema $schema, ?string $caller): array {
+		if ($caller === null || $drafts === []) {
+			return [];
+		}
+
+		if ($object !== null && $this->mayWrite(access: new DraftAccess(object: $object, schema: $schema, caller: $caller)) === true) {
+			return array_values($drafts);
+		}
+
+		return array_values(array_filter($drafts, static fn (DraftVersion $draft): bool => $draft->getCreatedBy() === $caller));
+	}//end visibleAmong()
+
+	/**
 	 * Delete a draft the caller may see.
 	 *
 	 * @param DraftVersion $draft  The draft.
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess  $access The live object, its schema and the calling user.
 	 *
 	 * @return void
 	 *
@@ -189,26 +236,24 @@ class DraftService {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
-	public function discard(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller): void {
-		$this->assertMayAccess(draft: $draft, object: $object, schema: $schema, caller: $caller);
+	public function discard(DraftVersion $draft, DraftAccess $access): void {
+		$this->assertMayAccess(draft: $draft, access: $access);
 		$this->drafts->delete(entity: $draft);
 	}//end discard()
 
 	/**
 	 * One draft of an object by its key, when the caller may see it.
 	 *
-	 * @param ObjectEntity $object The object the draft belongs to.
-	 * @param Schema       $schema The object's schema.
-	 * @param string       $key    The draft key.
-	 * @param string|null  $caller The caller.
+	 * @param DraftAccess $access The object the draft belongs to, its schema and the caller.
+	 * @param string      $key    The draft key.
 	 *
 	 * @return DraftVersion|null The draft, or null when there is none or the caller may not see it.
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
-	public function find(ObjectEntity $object, Schema $schema, string $key, ?string $caller): ?DraftVersion {
-		$draft = $this->drafts->findByKey(objectUuid: (string)$object->getUuid(), key: $key);
-		if ($draft === null || $this->mayAccess(draft: $draft, object: $object, schema: $schema, caller: $caller) === false) {
+	public function find(DraftAccess $access, string $key): ?DraftVersion {
+		$draft = $this->drafts->findByKey(objectUuid: (string)$access->object->getUuid(), key: $key);
+		if ($draft === null || $this->mayAccess(draft: $draft, access: $access) === false) {
 			return null;
 		}
 
@@ -220,16 +265,14 @@ class DraftService {
 	 * so it needs the right to update it (content-versioning, "Write permission
 	 * required for draft creation").
 	 *
-	 * @param ObjectEntity $object The object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The caller.
+	 * @param DraftAccess $access The object, its schema and the caller.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/records-draft-versions
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
 	 */
-	public function mayCreate(ObjectEntity $object, Schema $schema, ?string $caller): bool {
-		return $this->mayWrite(object: $object, schema: $schema, caller: $caller);
+	public function mayCreate(DraftAccess $access): bool {
+		return $this->mayWrite(access: $access);
 	}//end mayCreate()
 
 	/**
@@ -247,23 +290,100 @@ class DraftService {
 	}//end merged()
 
 	/**
+	 * A copy of the live object carrying the merged data; never saved.
+	 *
+	 * @param ObjectEntity $object The live object.
+	 * @param DraftVersion $draft  The draft.
+	 *
+	 * @return ObjectEntity The copy.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function mergedCopy(ObjectEntity $object, DraftVersion $draft): ObjectEntity {
+		$copy = clone $object;
+		$copy->setObject($this->merged(object: $object, draft: $draft));
+
+		return $copy;
+	}//end mergedCopy()
+
+	/**
+	 * One draft by its own uuid, with no caller check.
+	 *
+	 * Only for a principal that already holds the draft by other means: a
+	 * preview link, minted by someone who could see the draft, is that principal.
+	 *
+	 * @param string $uuid The draft's uuid.
+	 *
+	 * @return DraftVersion|null The draft, or null when it is gone.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function heldByLink(string $uuid): ?DraftVersion {
+		$uuid = trim($uuid);
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $this->drafts->findByUuid(uuid: $uuid);
+	}//end heldByLink()
+
+	/**
+	 * The draft a preview link holds, as the link needs to mark it.
+	 *
+	 * @param string $draftUuid The draft's own uuid.
+	 *
+	 * @return array{objectUuid: string, key: string, name: string}|null The draft, or null when it is gone.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function previewedDraft(string $draftUuid): ?array {
+		$draft = $this->heldByLink(uuid: $draftUuid);
+		if ($draft === null) {
+			return null;
+		}
+
+		return [
+			'objectUuid' => (string) $draft->getObjectUuid(),
+			'key'        => (string) $draft->getDraftKey(),
+			'name'       => (string) $draft->getName(),
+		];
+	}//end previewedDraft()
+
+	/**
+	 * A copy of the live object carrying the draft's merged data; never saved.
+	 *
+	 * @param ObjectEntityInterface $object    The live object.
+	 * @param string                $draftUuid The draft's own uuid.
+	 *
+	 * @return ObjectEntityInterface|null The copy, or null when the draft is gone or the object is not a stored one.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
+	 */
+	public function previewCopy(ObjectEntityInterface $object, string $draftUuid): ?ObjectEntityInterface {
+		$draft = $this->heldByLink(uuid: $draftUuid);
+		if ($draft === null || $object instanceof ObjectEntity === false) {
+			return null;
+		}
+
+		return $this->mergedCopy(object: $object, draft: $draft);
+	}//end previewCopy()
+
+	/**
 	 * Whether the caller may see and change a draft: its creator, or a caller with `update` on the object.
 	 *
 	 * @param DraftVersion $draft  The draft.
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess  $access The live object, its schema and the calling user.
 	 *
 	 * @return bool True when the caller may.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
-	public function mayAccess(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller): bool {
-		if ($caller !== null && $draft->getCreatedBy() === $caller) {
+	public function mayAccess(DraftVersion $draft, DraftAccess $access): bool {
+		if ($access->caller !== null && $draft->getCreatedBy() === $access->caller) {
 			return true;
 		}
 
-		return $this->mayWrite(object: $object, schema: $schema, caller: $caller);
+		return $this->mayWrite(access: $access);
 	}//end mayAccess()
 
 	/**
@@ -275,7 +395,7 @@ class DraftService {
 	 *
 	 * @throws InvalidArgumentException When the key is malformed or reserved.
 	 *
-	 * @spec openspec/changes/records-draft-versions/tasks.md
+	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/tasks.md
 	 */
 	public static function validKey(string $key): string {
 		if ($key === self::MAIN) {
@@ -295,16 +415,14 @@ class DraftService {
 	 * Refuse a caller who may not see the draft.
 	 *
 	 * @param DraftVersion $draft  The draft.
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess  $access The live object, its schema and the calling user.
 	 *
 	 * @return void
 	 *
 	 * @throws NotAuthorizedException When the caller may not.
 	 */
-	private function assertMayAccess(DraftVersion $draft, ObjectEntity $object, Schema $schema, ?string $caller): void {
-		if ($this->mayAccess(draft: $draft, object: $object, schema: $schema, caller: $caller) === false) {
+	private function assertMayAccess(DraftVersion $draft, DraftAccess $access): void {
+		if ($this->mayAccess(draft: $draft, access: $access) === false) {
 			throw new NotAuthorizedException(message: 'Only the draft\'s creator or a user who may change the object may do this.');
 		}
 	}//end assertMayAccess()
@@ -312,21 +430,19 @@ class DraftService {
 	/**
 	 * Whether the caller may update the object.
 	 *
-	 * @param ObjectEntity $object The live object.
-	 * @param Schema       $schema The object's schema.
-	 * @param string|null  $caller The calling user.
+	 * @param DraftAccess $access The live object, its schema and the calling user.
 	 *
 	 * @return bool True when they may.
 	 */
-	private function mayWrite(ObjectEntity $object, Schema $schema, ?string $caller): bool {
-		if ($caller === null) {
+	private function mayWrite(DraftAccess $access): bool {
+		if ($access->caller === null) {
 			return false;
 		}
 
 		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: $caller, objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
+			ask: (new PermissionAsk(schema: $access->schema, action: 'update'))
+				->askedBy(userId: $access->caller, objectOwner: $access->object->getOwner())
+				->about(object: $access->object, register: null)
 		);
 	}//end mayWrite()
 
@@ -365,9 +481,6 @@ class DraftService {
 	 */
 	private static function liveData(ObjectEntity $object): array {
 		$data = $object->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
 
 		unset($data['@self']);
 		return $data;

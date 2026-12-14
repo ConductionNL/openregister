@@ -22,26 +22,26 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The collaborators of RecordTemplatesController, wired by DI autowiring.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 final class RecordTemplatesControllerServices {
 	/**
 	 * Bundle the services.
 	 *
 	 * @param RecordTemplateStoreInterface $templates Decides and stores.
-	 * @param ViewerReachResolverInterface $viewers   Names the caller and their groups.
+	 * @param ViewerReachInterface         $viewers   Names the caller and their groups.
 	 * @param LoggerInterface              $logger    Logger.
 	 */
 	public function __construct(
 		public readonly RecordTemplateStoreInterface $templates,
-		public readonly ViewerReachResolverInterface $viewers,
+		public readonly ViewerReachInterface $viewers,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

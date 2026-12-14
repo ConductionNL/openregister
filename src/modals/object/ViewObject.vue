@@ -10,7 +10,7 @@ import {
 
 <template>
 	<div>
-		<NcDialog
+		<CnDialog
 			v-if="navigationStore.modal === 'viewObject'"
 			:name="getModalTitle()"
 			size="large"
@@ -20,7 +20,7 @@ import {
 				<div v-if="showRegisterSchemaSelection" class="selection-step">
 					<div class="selection-container">
 						<h3>
-							{{ t('openregister', 'Select Register and Schema') }}
+							{{ t('openregister', 'Select register and schema') }}
 						</h3>
 						<p class="selection-hint">
 							{{
@@ -41,7 +41,7 @@ import {
 								<NcSelect
 									id="register-select"
 									v-model="selectedRegisterForNewObject"
-									inputLabel="Selected Register For New Object"
+									:inputLabel="t('openregister', 'Register')"
 									:options="availableRegisters"
 									label="title"
 									trackBy="id"
@@ -60,7 +60,7 @@ import {
 								<NcSelect
 									id="schema-select"
 									v-model="selectedSchemaForNewObject"
-									inputLabel="Selected Schema For New Object"
+									:inputLabel="t('openregister', 'Schema')"
 									:options="availableSchemas"
 									label="title"
 									trackBy="id"
@@ -77,7 +77,7 @@ import {
 								<template #icon>
 									<ArrowRight :size="20" />
 								</template>
-								{{ t('openregister', 'Continue to Properties') }}
+								{{ t('openregister', 'Continue to properties') }}
 							</NcButton>
 						</div>
 					</div>
@@ -100,12 +100,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Property
+													{{ t('openregister', 'Property') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 											</tr>
 										</thead>
@@ -447,7 +447,7 @@ import {
 															class="json-value"
 															>{{ formatValue(propertyValue(key, value)) }}</pre>
 														<span
-															v-else-if="isValidDate(propertyValue(key, value))"
+															v-else-if="displaysAsDate(propertyValue(key, value), currentSchema?.properties?.[key])"
 															:title="`Date: ${new Date(propertyValue(key, value)).toISOString()}${editedSuffix(key)}`"
 															>{{
 																new Date(
@@ -487,12 +487,12 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Value
+													{{ t('openregister', 'Value') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnActions">
-													Actions
+													{{ t('openregister', 'Actions') }}
 												</th>
 											</tr>
 										</thead>
@@ -582,13 +582,13 @@ import {
 											variant="secondary"
 											size="small"
 											@click="formatJSON">
-											Format JSON
+											{{ t('openregister', 'Format JSON') }}
 										</NcButton>
 									</div>
 									<span
 										v-if="!isValidJson(jsonData)"
 										class="error-message">
-										Invalid JSON format
+										{{ t('openregister', 'Invalid JSON format') }}
 									</span>
 								</div>
 							</AppTab>
@@ -636,7 +636,7 @@ import {
 														:aria-label="
 															t(
 																'openregister',
-																'Select All',
+																'Select all',
 															)
 														"
 														@update:modelValue="
@@ -646,22 +646,22 @@ import {
 												<th
 													scope="col"
 													class="tableColumnExpanded">
-													Name
+													{{ t('openregister', 'Name') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Size
+													{{ t('openregister', 'Size') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Type
+													{{ t('openregister', 'Type') }}
 												</th>
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													Labels
+													{{ t('openregister', 'Labels') }}
 												</th>
 												<th
 													scope="col"
@@ -675,10 +675,14 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? 'Select one or more files to use mass actions'
-																: `Mass actions (${selectedAttachments.length} selected)`
+																? t('openregister', 'Select one or more files to use mass actions')
+																: t('openregister', '{count} selected', { count: selectedAttachments.length })
 														"
-														:menuName="`Mass Actions (${selectedAttachments.length})`">
+														:menuName="
+						t('openregister', 'Mass actions ({count})', {
+							count: selectedAttachments.length,
+						})
+					">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -704,16 +708,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
-															{{
-																selectedAttachments.length
-															}}
-															file{{
-																selectedAttachments.length
-																> 1
-																	? 's'
-																	: ''
-															}}
+															{{ t('openregister', 'Delete selected ({count})', { count: selectedAttachments.length }) }}
 														</NcActionButton>
 													</NcActions>
 												</th>
@@ -768,7 +763,7 @@ import {
 															!attachment.accessUrl
 															&& !attachment.downloadUrl
 														"
-														title="Not shared"
+														:title="t('openregister', 'Not shared')"
 														class="warningIcon"
 														:size="20" />
 													<!-- Show published icon if file is shared -->
@@ -792,7 +787,7 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || 'No type'
+														attachment?.type || t('openregister', 'No type')
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -885,7 +880,7 @@ import {
 																<OpenInNew
 																	:size="20" />
 															</template>
-															View
+															{{ t('openregister', 'View') }}
 														</NcActionButton>
 														<NcActionButton
 															@click="
@@ -896,7 +891,7 @@ import {
 															<template #icon>
 																<Tag :size="20" />
 															</template>
-															Labels
+															{{ t('openregister', 'Labels') }}
 														</NcActionButton>
 														<NcActionButton
 															:disabled="
@@ -921,7 +916,7 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															Delete
+															{{ t('openregister', 'Delete') }}
 														</NcActionButton>
 													</NcActions>
 												</td>
@@ -931,11 +926,11 @@ import {
 								</div>
 								<NcEmptyContent
 									v-else
-									name="No files attached"
+									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? 'Save the object first to attach files'
-											: 'No files have been attached to this object'
+											? t('openregister', 'Save the object first to attach files')
+											: t('openregister', 'No files have been attached to this object')
 									">
 									<template #icon>
 										<FileOutline :size="64" />
@@ -971,12 +966,19 @@ import {
 								</AppTab>
 							</template>
 						</AppTabs>
+						<NcNoteCard
+							v-if="error"
+							type="error"
+							class="note-card"
+							data-testid="view-object-save-error">
+							<p>{{ error }}</p>
+						</NcNoteCard>
 					</div>
 				</div>
 			</div>
 
 			<template #actions>
-				<CloseCancelButton label="Close" @click="closeModal" />
+				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="
@@ -988,13 +990,13 @@ import {
 					<template #icon>
 						<Upload :size="20" />
 					</template>
-					Add File
+					{{ t('openregister', 'Add file') }}
 				</NcButton>
 				<NcButton v-if="!isNewObject" @click="viewAuditTrails">
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					Audit Trails
+					{{ t('openregister', 'Audit trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -1012,13 +1014,16 @@ import {
 					}}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { getRequestToken } from '@nextcloud/auth'
 import { showWarning } from '@nextcloud/dialogs'
+import { generateUrl } from '@nextcloud/router'
 import {
 	NcActionButton,
 	NcActions,
@@ -1026,7 +1031,6 @@ import {
 	NcCheckboxRadioSwitch,
 	NcCounterBubble,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1077,6 +1081,7 @@ import {
 import {
 	convertInputValue,
 	defaultValueFor,
+	displaysAsDate,
 	inputTypeFor,
 	isValidDate,
 	isValidPropertyValue,
@@ -1098,7 +1103,7 @@ import {
  * @return {string|number} The value or 'Not set'
  */
 function orNotSet(value) {
-	return value || 'Not set'
+	return value || t('openregister', 'Not set')
 }
 
 /**
@@ -1118,7 +1123,8 @@ function localTimeOrNotSet(value) {
  * @return {string} 'Valid', 'Invalid' or 'Not validated'
  */
 function validationText(self) {
-	if (self?.validation === null) {
+	// An object-source (virtual) row has no @self block (#2722).
+	if (!self || self.validation === null) {
 		return 'Not validated'
 	}
 	return self.validation ? 'Valid' : 'Invalid'
@@ -1140,6 +1146,11 @@ const BLANK_VALUES = {
  * @return {unknown}
  */
 function blankValueFor(property) {
+	// A geometry not drawn yet is null, not `{}`: the server refuses an empty
+	// object as an invalid geometry (geo-metadata-kaart, REQ-GEOMAP-001).
+	if (editorFor(property) === 'geometry') {
+		return null
+	}
 	return Object.hasOwn(BLANK_VALUES, property.type)
 		? BLANK_VALUES[property.type]()
 		: null
@@ -1299,6 +1310,132 @@ function idOf(reference) {
 }
 
 /**
+ * The register, schema and object ids of a record, whether its `@self` holds
+ * them as ids or as embedded objects; the object id falls back to the
+ * record's own id.
+ *
+ * @param {object} item The record.
+ * @return {{registerId: unknown, schemaId: unknown, objectId: unknown}} The ids.
+ */
+function recordIdsOf(item) {
+	return {
+		registerId: idOf(item['@self']?.register),
+		schemaId: idOf(item['@self']?.schema),
+		objectId: item['@self']?.id || item?.id,
+	}
+}
+
+/**
+ * Whether a record's register, schema and object ids are all set.
+ *
+ * @param {{registerId: unknown, schemaId: unknown, objectId: unknown}} ids The ids.
+ * @return {boolean} True when every id is set.
+ */
+function hasRecordIds({ registerId, schemaId, objectId }) {
+	return Boolean(registerId && schemaId && objectId)
+}
+
+/**
+ * The keys of the properties a schema marks translatable.
+ *
+ * @param {object|null} schema The schema.
+ * @return {string[]} The keys.
+ */
+function translatableKeys(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.translatable === true)
+		.map(([key]) => key)
+}
+
+/**
+ * The `{lang: value}` maps among a record's values for some keys; any other
+ * value (a string, a list, nothing) is left out.
+ *
+ * @param {object|null} all The record with every language.
+ * @param {string[]} keys The keys to read.
+ * @return {object} Per key, its translation map.
+ */
+function translationMaps(all, keys) {
+	return Object.fromEntries(keys
+		.map((key) => [key, all?.[key]])
+		.filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value)))
+}
+
+/**
+ * The JSON answer of a GET to the app's own API.
+ *
+ * @param {string} url The URL.
+ * @return {Promise<unknown>} The parsed body, or undefined when the request was refused.
+ */
+async function fetchJson(url) {
+	const response = await fetch(url, {
+		headers: { Accept: 'application/json', requesttoken: getRequestToken() || '' },
+	})
+	return response.ok ? response.json() : undefined
+}
+
+/**
+ * Whether a record holds a key of its own; false without a record.
+ *
+ * @param {object|null} item The record.
+ * @param {string} key The key.
+ * @return {boolean} True when the record holds the key.
+ */
+function holdsKey(item, key) {
+	return Boolean(item) && Object.hasOwn(item, key)
+}
+
+/**
+ * The register, schema and id the relation tabs scope to: the record's own,
+ * the register and schema falling back to the selected ones.
+ *
+ * @param {object} self The record's metadata.
+ * @return {{register: unknown, schema: unknown, id: unknown}} The context.
+ */
+function relationContextOf(self) {
+	return {
+		register: self.register ?? registerStore.registerItem?.id,
+		schema: self.schema ?? schemaStore.schemaItem?.id,
+		id: self.id || self.uuid,
+	}
+}
+
+/**
+ * The name a saved record is shown by: its metadata name, its own name or its id.
+ *
+ * @param {object} item The record.
+ * @return {string} The name.
+ */
+function recordDisplayName(item) {
+	return item['@self']?.name || item.name || item.id
+}
+
+/**
+ * The name a schema is shown by: its title, its name or 'Unknown schema'.
+ *
+ * @param {object|null} schema The schema.
+ * @return {string} The name.
+ */
+function schemaDisplayName(schema) {
+	return schema?.title || schema?.name || t('openregister', 'Unknown schema')
+}
+
+/**
+ * Whether an immutable property already holds a value, and so may no longer
+ * change.
+ *
+ * @param {object|undefined} property The schema property.
+ * @param {unknown} value Its current value.
+ * @return {boolean} True for an immutable property with a value.
+ */
+function isFilledImmutable(property, value) {
+	return Boolean(property?.immutable)
+		&& value !== null
+		&& value !== undefined
+		&& value !== ''
+}
+
+/**
  * The properties a schema inherits from its allOf parents, later parents
  * overriding earlier ones.
  *
@@ -1367,6 +1504,9 @@ function addObjectFields(fields, item) {
 	}
 }
 
+/** The JSON schema type of each `typeof` result that has one of its own. */
+const VALUE_TYPES = { boolean: 'boolean', number: 'number', object: 'object' }
+
 /**
  * The JSON schema type a value looks like; anything else is a string.
  *
@@ -1374,13 +1514,28 @@ function addObjectFields(fields, item) {
  * @return {string} The type
  */
 function valueType(value) {
-	if (typeof value === 'boolean' || typeof value === 'number') {
-		return typeof value
-	}
 	if (Array.isArray(value)) {
 		return 'array'
 	}
-	return typeof value === 'object' && value !== null ? 'object' : 'string'
+	return value === null ? 'string' : (VALUE_TYPES[typeof value] ?? 'string')
+}
+
+/**
+ * The metadata rows read from an object's `@self` block.
+ *
+ * @param {object|undefined} self The object's `@self` block
+ * @return {Array<Array>} The [key, value, hasAction] rows
+ */
+function selfMetadataRows(self) {
+	return [
+		['Version', orNotSet(self?.version), false],
+		['Created', localTimeOrNotSet(self?.created), false],
+		['Updated', localTimeOrNotSet(self?.updated), false],
+		['Validation', validationText(self), false],
+		['Owner', orNotSet(self?.owner), false],
+		['Application', orNotSet(self?.application), false],
+		['Organisation', orNotSet(self?.organisation), false],
+	]
 }
 
 /**
@@ -1458,6 +1613,20 @@ const PROPERTY_PROBLEMS = [
 ]
 
 /**
+ * The message of the first property problem a check shows.
+ *
+ * @param {object} check The key, value, property and required flag being checked.
+ * @return {string|null} The message, or null when no problem applies.
+ */
+function firstPropertyProblem(check) {
+	for (const problem of PROPERTY_PROBLEMS) {
+		const message = problem(check)
+		if (message) return message
+	}
+	return null
+}
+
+/**
  * A value as JSON, or as plain text when it cannot be serialised.
  *
  * @param {object} value The value
@@ -1492,11 +1661,11 @@ const INLINE_TYPES = ['string', 'number', 'integer', 'boolean']
  * object's register, schema and id.
  */
 const RELATION_TABS = [
-	{ title: 'Emails', component: 'EmailsTab' },
-	{ title: 'Events', component: 'EventsTab' },
-	{ title: 'Contacts', component: 'ContactsTab' },
-	{ title: 'Deck', component: 'DeckTab' },
-	{ title: 'Relations', component: 'RelationsTab' },
+	{ title: t('openregister', 'Emails'), component: 'EmailsTab' },
+	{ title: t('openregister', 'Events'), component: 'EventsTab' },
+	{ title: t('openregister', 'Contacts'), component: 'ContactsTab' },
+	{ title: t('openregister', 'Deck'), component: 'DeckTab' },
+	{ title: t('openregister', 'Relations'), component: 'RelationsTab' },
 ]
 
 /**
@@ -1532,7 +1701,7 @@ export default {
 	name: 'ViewObject',
 	components: {
 		RecordTemplatePicker,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCounterBubble,
@@ -1775,19 +1944,12 @@ export default {
 			// Use formData instead of objectStore.objectItem to reflect real-time changes
 			const obj = this.formData || objectStore?.objectItem
 			if (!obj) return []
-			const self = obj['@self']
 
 			return [
 				['ID', orNotSet(obj.id), true],
 				['Register', orNotSet(this.registerTitle), false],
 				['Schema', orNotSet(this.schemaTitle), false],
-				['Version', orNotSet(self?.version), false],
-				['Created', localTimeOrNotSet(self?.created), false],
-				['Updated', localTimeOrNotSet(self?.updated), false],
-				['Validation', validationText(self), false],
-				['Owner', orNotSet(self?.owner), false],
-				['Application', orNotSet(self?.application), false],
-				['Organisation', orNotSet(self?.organisation), false],
+				...selfMetadataRows(obj['@self']),
 			]
 		},
 
@@ -1809,15 +1971,8 @@ export default {
 			if (!self) {
 				return null
 			}
-
-			const register = self.register ?? registerStore.registerItem?.id
-			const schema = self.schema ?? schemaStore.schemaItem?.id
-			const id = self.id || self.uuid
-			if (!register || !schema || !id) {
-				return null
-			}
-
-			return { register, schema, id }
+			const context = relationContextOf(self)
+			return Object.values(context).every(Boolean) ? context : null
 		},
 	},
 
@@ -1855,15 +2010,7 @@ export default {
 				) {
 					return
 				}
-				if (newSchema && this.isNewObject) {
-					// Re-initialize data when schema becomes available for new objects
-					this.initializeData()
-				}
-				// Force Vue to re-evaluate computed properties. Only legal once the
-				// render effect exists — see the `isMounted` note in data().
-				if (this.isMounted) {
-					this.$forceUpdate()
-				}
+				this.refreshForSchema(newSchema)
 			},
 
 			immediate: true,
@@ -2052,17 +2199,7 @@ export default {
 				return 'Add Object'
 			}
 
-			const name =
-				objectStore.objectItem['@self']?.name
-				|| objectStore.objectItem.name
-				|| objectStore.objectItem.id
-
-			const schemaName =
-				this.currentSchema?.title
-				|| this.currentSchema?.name
-				|| 'Unknown Schema'
-
-			return `${name} (${schemaName})`
+			return `${recordDisplayName(objectStore.objectItem)} (${schemaDisplayName(this.currentSchema)})`
 		},
 
 		/**
@@ -2071,8 +2208,8 @@ export default {
 		async loadTitles() {
 			// Only load titles if we have an existing object with @self data
 			if (!objectStore.objectItem || !objectStore.objectItem['@self']) {
-				this.registerTitle = 'Not set'
-				this.schemaTitle = 'Not set'
+				this.registerTitle = t('openregister', 'Not set')
+				this.schemaTitle = t('openregister', 'Not set')
 				return
 			}
 
@@ -2083,8 +2220,8 @@ export default {
 				objectStore.objectItem['@self'].schema,
 			)
 
-			this.registerTitle = register?.title || 'Not set'
-			this.schemaTitle = schema?.title || 'Not set'
+			this.registerTitle = register?.title || t('openregister', 'Not set')
+			this.schemaTitle = schema?.title || t('openregister', 'Not set')
 		},
 
 		/**
@@ -2151,6 +2288,15 @@ export default {
 		},
 
 		/**
+		 * @param {unknown} value The value to show.
+		 * @param {object} [property] The schema property.
+		 * @spec exclude display helper choosing the date rendering
+		 */
+		displaysAsDate(value, property) {
+			return displaysAsDate(value, property)
+		},
+
+		/**
 		 * @param {unknown} val
 		 * @spec exclude display helper formatting value as JSON
 		 */
@@ -2186,7 +2332,75 @@ export default {
 			this.jsonData = JSON.stringify(initialData, null, 2)
 			if (objectStore.objectItem) {
 				this.fetchObjectFiles(objectStore.objectItem)
+				this.loadAllTranslations(objectStore.objectItem)
 			}
+		},
+
+		/**
+		 * Put every language of the record's translatable fields in the form.
+		 * The record as the page holds it carries one negotiated string per
+		 * translatable field (the reader's language, or its fallback), which
+		 * the editor reads as the default language's value: an English reader
+		 * saw the English text in the NL row, and saving wrote it over the
+		 * Dutch. The record is read again with `_translations=all` and each
+		 * translatable field takes its `{lang: value}` map, unless the user
+		 * already changed it.
+		 *
+		 * @param {object} item The record.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/register-i18n/spec.md#scenario-edit-translations-via-language-tabs
+		 */
+		async loadAllTranslations(item) {
+			const target = this.translationTarget(item)
+			if (!target) {
+				return
+			}
+			const before = this.formData
+			const original = { ...before }
+			try {
+				const all = await fetchJson(target.url)
+				if (all === undefined || this.formData !== before) return
+				this.applyTranslations(all, target.keys.filter((key) => this.formData[key] === original[key]))
+			} catch {
+				// Keep the record as the page holds it.
+			}
+		},
+
+		/**
+		 * What loadAllTranslations() fetches for a record: the URL of the
+		 * record with every language and its translatable keys, or null when
+		 * the record lacks an id, the schema translates nothing or the
+		 * register has a single language.
+		 *
+		 * @param {object} item The record.
+		 * @return {{url: string, keys: string[]}|null} The target.
+		 * @spec exclude helper of loadAllTranslations
+		 */
+		translationTarget(item) {
+			const ids = recordIdsOf(item)
+			const keys = translatableKeys(this.currentSchema)
+			if (!hasRecordIds(ids) || keys.length === 0 || this.registerLanguages.length < 2) {
+				return null
+			}
+			const { registerId, schemaId, objectId } = ids
+			return {
+				url: generateUrl(`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`),
+				keys,
+			}
+		},
+
+		/**
+		 * Put the loaded translation maps of some keys in the form and the JSON.
+		 *
+		 * @param {object|null} all The record with every language.
+		 * @param {string[]} keys The keys the user has not changed.
+		 * @return {void}
+		 * @spec exclude helper of loadAllTranslations
+		 */
+		applyTranslations(all, keys) {
+			const next = { ...this.formData, ...translationMaps(all, keys) }
+			this.formData = next
+			this.jsonData = JSON.stringify(next, null, 2)
 		},
 
 		/**
@@ -2197,7 +2411,7 @@ export default {
 		 * @param {object} applied The applied template.
 		 * @param {object} applied.values The values that still fit.
 		 * @return {void}
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 */
 		applyRecordTemplate({ values }) {
 			this.formData = { ...this.blankObjectData(), ...(values || {}) }
@@ -2232,12 +2446,11 @@ export default {
 		 * @spec exclude store plumbing fetching a record's files
 		 */
 		fetchObjectFiles(item) {
-			const registerId = idOf(item['@self']?.register)
-			const schemaId = idOf(item['@self']?.schema)
-			const objectId = item['@self']?.id || item?.id
-			if (!registerId || !schemaId || !objectId) {
+			const ids = recordIdsOf(item)
+			if (!hasRecordIds(ids)) {
 				return
 			}
+			const { registerId, schemaId, objectId } = ids
 			const type = `${registerId}-${schemaId}`
 			if (!objectStore.objectTypes?.includes(type)) {
 				objectStore.registerObjectType(type, schemaId, registerId)
@@ -2250,17 +2463,26 @@ export default {
 		 */
 		async saveObject() {
 			if (!this.currentRegister || !this.currentSchema) {
-				this.error = 'Register and schema are required'
+				this.error = t('openregister', 'Register and schema are required')
 				return
 			}
+			await this.storeAndMarkSaved()
+		},
 
+		/**
+		 * Store the form and mark it saved, or show why it failed.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude modal submit handler delegating to objectStore.saveObject
+		 */
+		async storeAndMarkSaved() {
 			this.isSaving = true
 			this.error = null
 
 			try {
 				this.markSaved(await this.storeObject(this.objectPayload()))
 			} catch (e) {
-				this.error = e.message || 'Failed to save object'
+				this.error = e.message || t('openregister', 'Failed to save object')
 				this.success = false
 			} finally {
 				this.isSaving = false
@@ -2318,19 +2540,31 @@ export default {
 		 */
 		async storeObject(dataToSave) {
 			const type = `${this.currentRegister.id}-${this.currentSchema.id}`
-			objectStore.registerObjectType(
-				type,
-				this.currentSchema.id,
-				this.currentRegister.id,
-			)
+			objectStore.registerObjectType(type, this.currentSchema.id, this.currentRegister.id)
 			const data = await objectStore.saveObject(type, dataToSave)
-			if (data) objectStore.setObjectItem(data)
+			if (!data) {
+				// The store answers a refused save with null and keeps the
+				// server's reason (naming the property) until its next request.
+				throw new Error(objectStore.errors?.[type]?.message || t('openregister', 'Failed to save object'))
+			}
+			objectStore.setObjectItem(data)
+			await this.refreshSavedObjectLists()
+			return data
+		},
+
+		/**
+		 * Refresh the object list of the current register and schema and the
+		 * search collection after a save.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude modal submit handler delegating to objectStore.saveObject
+		 */
+		async refreshSavedObjectLists() {
 			await objectStore.refreshObjectList({
 				register: this.currentRegister.id,
 				schema: this.currentSchema.id,
 			})
 			objectStore.refetchSearchCollection()
-			return data
 		},
 
 		/**
@@ -2344,7 +2578,7 @@ export default {
 				const parsed = JSON.parse(this.jsonData)
 				this.formData = parsed
 			} catch {
-				this.error = 'Invalid JSON format'
+				this.error = t('openregister', 'Invalid JSON format')
 			} finally {
 				this.$nextTick(() => {
 					this.isInternalUpdate = false
@@ -2406,11 +2640,10 @@ export default {
 
 		/**
 		 * @param {string} key
-		 * @param {number} index
-		 * @param {unknown} value
+		 * @param {{index: number, value: unknown}} item The position and the new value
 		 * @spec exclude form-state helper updating an array item
 		 */
-		updateArrayItem(key, index, value) {
+		updateArrayItem(key, { index, value }) {
 			if (!this.formData[key]) {
 				this.formData[key] = []
 			}
@@ -2629,9 +2862,6 @@ export default {
 		 * @spec exclude file-label save handler delegating to services/fileMetadata
 		 */
 		async saveFileLabels(file) {
-			const { type, objectId } = this._getFileParams()
-			const { registerId, schemaId } = this._getRegisterSchemaIds()
-
 			// Snapshot the current value so we can revert on failure.
 			const previousLabels = Array.isArray(file.labels) ? [...file.labels] : []
 			const nextLabels = [...this.editingLabels]
@@ -2641,17 +2871,7 @@ export default {
 			this.labelsLoading = true
 
 			try {
-				await updateFileLabels({
-					registerId,
-					schemaId,
-					objectId,
-					fileId: file.id,
-					labels: nextLabels,
-				})
-				// Re-fetch to pick up server-side normalisation (dedup, tag
-				// resolution) and any other fields that change as a side
-				// effect of the label update.
-				await objectStore.fetchFiles(type, objectId)
+				await this.persistFileLabels(file.id, nextLabels)
 				this.cancelFileLabels()
 			} catch (error) {
 				// Revert the optimistic update so the UI matches the server.
@@ -2664,6 +2884,23 @@ export default {
 		},
 
 		/**
+		 * Store a file's labels, then re-fetch the files to pick up
+		 * server-side normalisation (dedup, tag resolution) and any other
+		 * field that changes as a side effect of the label update.
+		 *
+		 * @param {number|string} fileId The file
+		 * @param {string[]} labels Its new labels
+		 * @return {Promise<void>}
+		 * @spec exclude file-label save handler delegating to services/fileMetadata
+		 */
+		async persistFileLabels(fileId, labels) {
+			const { type, objectId } = this._getFileParams()
+			const { registerId, schemaId } = this._getRegisterSchemaIds()
+			await updateFileLabels({ registerId, schemaId, objectId, fileId, labels })
+			await objectStore.fetchFiles(type, objectId)
+		},
+
+		/**
 		 * @param {string} key
 		 * @param {unknown} value
 		 * @spec exclude computed CSS-class helper for property validation state
@@ -2673,40 +2910,26 @@ export default {
 			if (key === '@self') {
 				return ''
 			}
-
-			// Check if property exists in schema
 			const schemaProperty = this.currentSchema?.properties?.[key]
-			const existsInObject = objectStore.objectItem
-				? Object.hasOwn(objectStore.objectItem, key)
-				: false
-
 			if (!schemaProperty) {
 				// Property exists in object but not in schema - warning (yellow)
 				return 'property-warning'
 			}
-
-			if (!existsInObject) {
+			if (!holdsKey(objectStore.objectItem, key)) {
 				// Property exists in schema but not in object yet - neutral (no special class)
 				return 'property-new'
 			}
-
-			// Property exists in both schema and object, validate the value
-			if (this.isValidPropertyValue(key, value, schemaProperty)) {
-				// Valid property - success (green)
-				return 'property-valid'
-			} else {
-				// Invalid property - error (red)
-				return 'property-invalid'
-			}
+			// In both schema and object: valid (green) or invalid (red)
+			return this.isValidPropertyValue(key, value) ? 'property-valid' : 'property-invalid'
 		},
 
 		/**
-		 * @param {string} key
+		 * @param {string} key The property, which the current schema defines
 		 * @param {unknown} value
-		 * @param {object} schemaProperty
 		 * @spec exclude client-side property-value validation helper
 		 */
-		isValidPropertyValue(key, value, schemaProperty) {
+		isValidPropertyValue(key, value) {
+			const schemaProperty = this.currentSchema.properties[key]
 			const isRequired =
 				this.currentSchema?.required?.includes(key)
 				|| schemaProperty.required
@@ -2730,11 +2953,7 @@ export default {
 				required: this.isRequiredProperty(key, property),
 				isValidDate: (v) => this.isValidDate(v),
 			}
-			for (const problem of PROPERTY_PROBLEMS) {
-				const message = problem(check)
-				if (message) return message
-			}
-			return `Property '${key}' has an invalid value`
+			return firstPropertyProblem(check) || `Property '${key}' has an invalid value`
 		},
 
 		/**
@@ -2809,13 +3028,19 @@ export default {
 		/**
 		 * Start editing a property inline when its type allows it (same as
 		 * EditObject.vue); free-form properties outside the schema always can.
+		 * A `geo:*` property is an object, but has its own editor (the
+		 * geometry editor), so it is edited inline too.
 		 *
 		 * @param {string} key The property
-		 * @spec exclude UI plumbing — inline edit selection
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		editInline(key) {
 			const schemaProperty = this.currentSchema?.properties?.[key]
-			if (!schemaProperty || INLINE_TYPES.includes(schemaProperty.type)) {
+			if (
+				!schemaProperty
+				|| INLINE_TYPES.includes(schemaProperty.type)
+				|| editorFor(schemaProperty, this.registerLanguages) === 'geometry'
+			) {
 				this.selectProperty(key)
 				return
 			}
@@ -2907,6 +3132,23 @@ export default {
 		},
 
 		/**
+		 * Re-initialize a new object's data once its schema is there, and let Vue
+		 * re-evaluate computed properties. That is only legal once the render
+		 * effect exists — see the `isMounted` note in data().
+		 *
+		 * @param {object|null} newSchema The schema now selected
+		 * @return {void}
+		 */
+		refreshForSchema(newSchema) {
+			if (newSchema && this.isNewObject) {
+				this.initializeData()
+			}
+			if (this.isMounted) {
+				this.$forceUpdate()
+			}
+		},
+
+		/**
 		 * Show a property's pending change notice, and forget it and its timer.
 		 *
 		 * @param {string} key The property
@@ -2915,11 +3157,7 @@ export default {
 		showPendingChange(key) {
 			const notification = this.pendingNotifications[key]
 			if (notification) {
-				this.showPropertyChangeNotification(
-					key,
-					notification.oldValue,
-					notification.newValue,
-				)
+				this.showPropertyChangeNotification(key, notification)
 				delete this.pendingNotifications[key]
 			}
 			delete this.propertyChangeDebounceTimers[key]
@@ -2943,11 +3181,10 @@ export default {
 
 		/**
 		 * @param {string} key
-		 * @param {unknown} oldValue
-		 * @param {unknown} newValue
+		 * @param {{oldValue: unknown, newValue: unknown}} change The value before and after
 		 * @spec exclude toast notification UI helper for property changes
 		 */
-		showPropertyChangeNotification(key, oldValue, newValue) {
+		showPropertyChangeNotification(key, { oldValue, newValue }) {
 			// Clear any existing toasts before showing a new one
 			this.clearAllToasts()
 
@@ -2973,52 +3210,55 @@ export default {
 		},
 
 		/**
-		 * @param {string} key
-		 * @param {unknown} value
-		 * @spec exclude display helper checking property editability (const/immutable)
+		 * Whether the object's own `@self.readOnlyProperties` lists this property:
+		 * the reader may see it but its authorization rule does not let them
+		 * change it. A hint the form follows; the server still refuses the write.
+		 * A new record has no stored `@self`, so nothing is read-only there.
+		 *
+		 * @param {string} key The property
+		 * @return {boolean} True when the reader may not change it
+		 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+		 */
+		isReadOnlyForReader(key) {
+			const readOnly = objectStore?.objectItem?.['@self']?.readOnlyProperties
+			return Array.isArray(readOnly) && readOnly.includes(key)
+		},
+
+		/**
+		 * @param {string} key The property
+		 * @param {unknown} value Its current value, for the immutable check
+		 * @spec exclude display helper checking property editability (read-only for the reader, const, immutable)
 		 */
 		isPropertyEditable(key, value) {
+			// The server says this reader may see the field but not change it.
+			if (this.isReadOnlyForReader(key)) return false
+
 			const schemaProperty = this.currentSchema?.properties?.[key]
 
 			// If no schema property, allow editing (it's a free-form property)
 			if (!schemaProperty) return true
 
-			// Check if property is const
-			if (schemaProperty.const !== undefined) {
-				return false // Const properties cannot be edited
-			}
-
-			// Check if property is immutable and already has a value
-			if (
-				schemaProperty.immutable
-				&& value !== null
-				&& value !== undefined
-				&& value !== ''
-			) {
-				return false // Immutable properties with values cannot be edited
-			}
-
-			return true
+			// A const property, or an immutable one that already has a value, cannot be edited
+			return schemaProperty.const === undefined && !isFilledImmutable(schemaProperty, value)
 		},
 
 		/**
-		 * @param {string} key
-		 * @param {unknown} value
+		 * @param {string} key The property
+		 * @param {unknown} value Its current value, named in the immutable warning
 		 * @spec exclude display helper building editability warning text
 		 */
 		getEditabilityWarning(key, value) {
+			if (this.isReadOnlyForReader(key)) {
+				return t('openregister', 'Read only')
+			}
+
 			const schemaProperty = this.currentSchema?.properties?.[key]
 
 			if (schemaProperty?.const !== undefined) {
 				return `This property is constant and must always be '${schemaProperty.const}'. Const properties cannot be modified to maintain data integrity.`
 			}
 
-			if (
-				schemaProperty?.immutable
-				&& value !== null
-				&& value !== undefined
-				&& value !== ''
-			) {
+			if (isFilledImmutable(schemaProperty, value)) {
 				return `This property is immutable and cannot be changed once it has a value. Current value: '${value}'. Immutable properties preserve data consistency.`
 			}
 
@@ -3048,7 +3288,7 @@ export default {
 		 *
 		 * @param {object|string|null} value The stored value.
 		 * @return {object|null}
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		geometryValueFor(value) {
 			if (typeof value === 'string') {

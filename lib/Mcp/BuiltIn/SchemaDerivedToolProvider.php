@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use stdClass;
 
 /**
  * SchemaDerivedToolProvider
@@ -98,6 +99,15 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * marker) in `search` results to keep token cost sane.
 	 */
 	private const TRUNCATE_LENGTH = 500;
+
+	/**
+	 * What a derived read renders beyond the stored row: the schema's virtual
+	 * (`materialise: false`) calculations, as `_extend=calculations` gives on REST.
+	 * Without it an agent never sees a declared value such as a lead's staleness.
+	 *
+	 * @var list<string>
+	 */
+	private const READ_EXTEND = ['calculations'];
 
 	/**
 	 * The `id` input property of the verbs that address one object.
@@ -273,26 +283,37 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			return [];
 		}
 
-		$slug = $this->schemaSlug(schema: $schema);
-		$toolsConfig = ($annotation['tools'] ?? null);
-
 		$descriptors = [];
-		foreach ($this->enabledVerbs(toolsConfig: $toolsConfig) as $verb) {
-			$tool = new DerivedToolDefinition(
-				schema: $schema,
-				slug: $slug,
-				verb: $verb,
-				verbConfig: $this->verbConfig(toolsConfig: $toolsConfig, verb: $verb)
-			);
-			if ($this->claimToolId(tool: $tool, emittedIds: $emittedIds) === false) {
-				continue;
+		foreach ($this->toolDefinitions(schema: $schema, toolsConfig: $annotation['tools'] ?? null) as $tool) {
+			if ($this->claimToolId(tool: $tool, emittedIds: $emittedIds) === true) {
+				$descriptors[] = $this->buildDescriptor(tool: $tool);
 			}
-
-			$descriptors[] = $this->buildDescriptor(tool: $tool);
 		}
 
 		return $descriptors;
 	}//end descriptorsForSchema()
+
+	/**
+	 * One tool definition per verb an MCP-enabled schema exposes, in canonical verb order.
+	 *
+	 * @param Schema $schema      The schema being derived.
+	 * @param mixed  $toolsConfig The annotation's `tools` block.
+	 *
+	 * @return list<DerivedToolDefinition> The definitions.
+	 */
+	private function toolDefinitions(Schema $schema, mixed $toolsConfig): array {
+		$slug = $this->schemaSlug(schema: $schema);
+
+		return array_map(
+			fn (string $verb): DerivedToolDefinition => new DerivedToolDefinition(
+				schema: $schema,
+				slug: $slug,
+				verb: $verb,
+				verbConfig: $this->verbConfig(toolsConfig: $toolsConfig, verb: $verb)
+			),
+			$this->enabledVerbs(toolsConfig: $toolsConfig)
+		);
+	}//end toolDefinitions()
 
 	/**
 	 * The verbs a schema exposes: all of them, or those its `tools` block names.
@@ -357,16 +378,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		// A second schema row claiming the same id — see getTools().
 		if (array_key_exists($id, $emittedIds) === true) {
-			$this->logger->warning(
-				message: '[SchemaDerivedToolProvider] duplicate tool id suppressed — two schema rows share one slug',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'toolId' => $id,
-					'keptSchemaId' => $emittedIds[$id],
-					'droppedSchemaId' => $schema->getId(),
-				]
-			);
+			$this->warnDuplicateToolId(tool: $tool, keptSchemaId: $emittedIds[$id]);
 			return false;
 		}
 
@@ -374,6 +386,27 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		return true;
 	}//end claimToolId()
+
+	/**
+	 * Log that a second schema row claimed an id already emitted, so its tool is dropped.
+	 *
+	 * @param DerivedToolDefinition $tool         The dropped tool.
+	 * @param mixed                 $keptSchemaId The id of the schema that kept the tool id.
+	 *
+	 * @return void
+	 */
+	private function warnDuplicateToolId(DerivedToolDefinition $tool, mixed $keptSchemaId): void {
+		$this->logger->warning(
+			message: '[SchemaDerivedToolProvider] duplicate tool id suppressed — two schema rows share one slug',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'toolId' => $this->toolId(tool: $tool),
+				'keptSchemaId' => $keptSchemaId,
+				'droppedSchemaId' => $tool->schema->getId(),
+			]
+		);
+	}//end warnDuplicateToolId()
 
 	/**
 	 * Dispatch a tool invocation by its parsed `{appId}.{schema}.{verb}` id.
@@ -399,22 +432,29 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			throw new InvalidArgumentException('Unknown tool: ' . $toolId);
 		}
 
-		$schema = $resolved['schema'];
-		$register = $resolved['register'];
-		$verb = $resolved['verb'];
+		$call = new DerivedToolCall(schema: $resolved['schema'], register: $resolved['register'], arguments: $arguments);
 
 		return $this->audit()->run(
-			target: new ToolAuditTarget(toolId: $toolId, register: $register?->getId(), schema: $schema->getId()),
-			invocation: new AuditedInvocation(
-				arguments: $arguments,
-				call: fn (): array => $this->runVerb(
-					verb: $verb,
-					call: new DerivedToolCall(schema: $schema, register: $register, arguments: $arguments)
-				),
-				summarise: fn (array $result): array => $this->resultSummary(verb: $verb, result: $result)
-			)
+			target: new ToolAuditTarget(toolId: $toolId, register: $call->register?->getId(), schema: $call->schema->getId()),
+			invocation: $this->auditedInvocation(verb: $resolved['verb'], call: $call)
 		);
 	}//end invokeTool()
+
+	/**
+	 * The audited unit of work for one verb call: run the verb, then summarise its result.
+	 *
+	 * @param string          $verb The verb.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments.
+	 *
+	 * @return AuditedInvocation The invocation the audit wraps.
+	 */
+	private function auditedInvocation(string $verb, DerivedToolCall $call): AuditedInvocation {
+		return new AuditedInvocation(
+			arguments: $call->arguments,
+			call: fn (): array => $this->runVerb(verb: $verb, call: $call),
+			summarise: fn (array $result): array => $this->resultSummary(verb: $verb, result: $result)
+		);
+	}//end auditedInvocation()
 
 	/**
 	 * Run one verb of a schema-derived tool.
@@ -505,6 +545,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'limit' => $window->pageSize,
 			'offset' => $window->offset(),
 			'filters' => $filters,
+			'extend' => self::READ_EXTEND,
 		];
 	}//end windowConfig()
 
@@ -549,11 +590,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @throws InvalidArgumentException If `filters` is not an object or names an undeclared property.
 	 */
 	private function declaredFilters(Schema $schema, array $arguments): array {
-		$annotation = $this->mcpAnnotation(schema: $schema);
-		$declaredFilters = ($annotation['tools']['search']['filters'] ?? []);
-		if (is_array($declaredFilters) === false) {
-			$declaredFilters = [];
-		}
+		$declaredFilters = $this->declaredFilterNames(schema: $schema);
 
 		$filters = ($arguments['filters'] ?? []);
 		if (is_array($filters) === false) {
@@ -563,17 +600,29 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 		foreach (array_keys($filters) as $filterKey) {
 			if (in_array($filterKey, $declaredFilters, true) === false) {
 				throw new InvalidArgumentException(
-					sprintf(
-						'Undeclared search filter "%s". Declared filters: [%s].',
-						(string)$filterKey,
-						implode(', ', $declaredFilters)
-					)
+					sprintf('Undeclared search filter "%s". Declared filters: [%s].', (string)$filterKey, implode(', ', $declaredFilters))
 				);
 			}
 		}
 
 		return $filters;
 	}//end declaredFilters()
+
+	/**
+	 * The filter names the schema's search verb declares; none when the block is absent or malformed.
+	 *
+	 * @param Schema $schema The target schema.
+	 *
+	 * @return array<mixed> The declared filter names.
+	 */
+	private function declaredFilterNames(Schema $schema): array {
+		$declaredFilters = ($this->mcpAnnotation(schema: $schema)['tools']['search']['filters'] ?? []);
+		if (is_array($declaredFilters) === false) {
+			return [];
+		}
+
+		return $declaredFilters;
+	}//end declaredFilterNames()
 
 	/**
 	 * The requested page, at least 1.
@@ -628,7 +677,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 
 		$object = WriteCause::asLookup(fn () => $this->objectService->find(
 			id: $arguments['id'],
-			options: new ObjectFindOptions(register: $register, schema: $schema)
+			options: new ObjectFindOptions(register: $register, schema: $schema, extend: self::READ_EXTEND)
 		));
 
 		return $object->jsonSerialize();
@@ -658,32 +707,50 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	}//end create()
 
 	/**
-	 * Update verb: write an existing object through `ObjectService` (RBAC intact).
+	 * Update verb: merge the given properties into an existing object through `ObjectService` (RBAC intact).
 	 *
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the object payload.
+	 * The tool's inputSchema requires only `id`, so a call names just the
+	 * properties it changes. They are merged over the stored object, as the
+	 * REST PATCH route does; writing the arguments alone would replace the
+	 * object and fail on every required property the call left out.
+	 *
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the properties to change.
 	 *
 	 * @return array<string, mixed> Serialized updated object.
 	 *
 	 * @throws InvalidArgumentException If `id` is missing.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-005-writes-go-through-objectservice-with-rbac-intact
 	 */
 	private function update(DerivedToolCall $call): array {
-		$schema = $call->schema;
-		$register = $call->register;
-		$arguments = $call->arguments;
+		$this->requireParam(arguments: $call->arguments, param: 'id');
 
-		$this->requireParam(arguments: $arguments, param: 'id');
-
-		$id = $arguments['id'];
-		$data = $arguments;
+		$id = $call->arguments['id'];
+		$data = $call->arguments;
 		unset($data['id']);
 
 		$object = $this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
+			object: array_merge($this->storedObject(call: $call, id: (string)$id), $data),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $call->register, schema: $call->schema), uuid: $id)
 		);
 
 		return $object->jsonSerialize();
 	}//end update()
+
+	/**
+	 * The stored properties of the object an update merges over.
+	 *
+	 * @param DerivedToolCall $call The target schema and its register.
+	 * @param string          $id   The object id.
+	 *
+	 * @return array<string, mixed> The stored object.
+	 */
+	private function storedObject(DerivedToolCall $call, string $id): array {
+		return $this->objectService->findSilent(
+			id: $id,
+			options: new ObjectFindOptions(register: $call->register, schema: $call->schema)
+		)->getObject();
+	}//end storedObject()
 
 	/**
 	 * Delete verb: remove an object through `ObjectService` (RBAC intact — an
@@ -747,11 +814,10 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function buildDescriptor(DerivedToolDefinition $tool): array {
 		$slug = $tool->slug;
 		$verb = $tool->verb;
-		$verbConfig = $tool->verbConfig;
 		$descriptor = [
 			'id' => $this->toolId(tool: $tool),
 			'name' => $slug . '_' . $verb,
-			'description' => $this->description(tool: $tool, override: $verbConfig['description'] ?? null),
+			'description' => $this->description(tool: $tool, override: $tool->verbConfig['description'] ?? null),
 			'inputSchema' => $this->buildInputSchema(tool: $tool),
 
 			// The id's three parts, carried as FIELDS rather than only joined
@@ -770,40 +836,42 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'action' => $verb,
 		];
 
-		$outputSchema = $this->buildOutputSchema(verb: $verb);
+		return $descriptor + $this->optionalDescriptorFields(tool: $tool);
+	}//end buildDescriptor()
+
+	/**
+	 * The descriptor fields a verb carries only when present: its output schema, then the
+	 * annotation hints, `scope` and `reach` it declares.
+	 *
+	 * MCP 2025-11-25 annotation hints are untrusted UX metadata only, per design.md; they
+	 * inform the LLM and never gate execution. The dialect's per-verb `scope` (REQ-DIALECT-001,
+	 * validated against McpAnnotationValidator::SCOPES at save time) is emitted additively and
+	 * omitted entirely when the verb didn't declare one — no default is invented, because an
+	 * invented `read` would be a claim the dialect never made. The verb's declared `reach`
+	 * (validated against ToolReachLevels::ORDER at save time) is carried under the key
+	 * ToolReachResolver reads, so a declared reach replaces the one inferred from the verb.
+	 * Like the hints, `scope` and `reach` are ADVISORY metadata only: ObjectService RBAC remains
+	 * the authoritative invoke-time gate (REQ-DERIVED-005), and nothing in this class reads them back.
+	 *
+	 * @param DerivedToolDefinition $tool The verb and its config.
+	 *
+	 * @return array<string, mixed> The optional fields, in descriptor order.
+	 */
+	private function optionalDescriptorFields(DerivedToolDefinition $tool): array {
+		$fields = [];
+		$outputSchema = $this->buildOutputSchema(verb: $tool->verb);
 		if ($outputSchema !== null) {
-			$descriptor['outputSchema'] = $outputSchema;
+			$fields['outputSchema'] = $outputSchema;
 		}
 
-		// MCP 2025-11-25 annotation hints — untrusted UX metadata only, per
-		// design.md; they inform the LLM and never gate execution.
-		foreach (McpAnnotationValidator::HINT_KEYS as $hintKey) {
-			if (isset($verbConfig[$hintKey]) === true) {
-				$descriptor[$hintKey] = $verbConfig[$hintKey];
+		foreach ([...McpAnnotationValidator::HINT_KEYS, 'scope', ToolReachLevels::REACH_KEY] as $key) {
+			if (isset($tool->verbConfig[$key]) === true) {
+				$fields[$key] = $tool->verbConfig[$key];
 			}
 		}
 
-		// The dialect's per-verb `scope` (REQ-DIALECT-001, validated against
-		// McpAnnotationValidator::SCOPES at save time). Emitted additively,
-		// omitted entirely when the verb didn't declare one — no default is
-		// invented, because an invented `read` would be a claim the dialect
-		// never made. Like the hints above it is ADVISORY metadata only:
-		// ObjectService RBAC remains the authoritative invoke-time gate
-		// (REQ-DERIVED-005), and nothing in this class reads `scope` back.
-		if (isset($verbConfig['scope']) === true) {
-			$descriptor['scope'] = $verbConfig['scope'];
-		}
-
-		// The verb's declared `reach` (validated against ToolReachLevels::ORDER
-		// at save time), carried under the key ToolReachResolver reads, so a
-		// declared reach replaces the one inferred from the verb. Omitted when
-		// not declared, like `scope`: advisory, never an invoke-time gate.
-		if (isset($verbConfig[ToolReachLevels::REACH_KEY]) === true) {
-			$descriptor[ToolReachLevels::REACH_KEY] = $verbConfig[ToolReachLevels::REACH_KEY];
-		}
-
-		return $descriptor;
-	}//end buildDescriptor()
+		return $fields;
+	}//end optionalDescriptorFields()
 
 	/**
 	 * Resolve a verb's description: the declared override, else a generated
@@ -847,7 +915,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'create' => $this->createInputSchema(tool: $tool),
 			'update' => $this->updateInputSchema(tool: $tool),
 			'delete' => self::ID_INPUT_SCHEMA,
-			default => ['type' => 'object', 'properties' => []],
+			default => ['type' => 'object', 'properties' => new stdClass()],
 		};
 	}//end buildInputSchema()
 
@@ -859,9 +927,16 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array<string, mixed>
 	 */
 	private function searchInputSchema(DerivedToolDefinition $tool): array {
+		// An empty `properties` must serialise as `{}`, not `[]`: clients reject a tool
+		// whose schema carries a JSON array there (#4479).
+		$properties = $this->filterProperties(properties: $tool->schema->getProperties(), verbConfig: $tool->verbConfig);
+		if ($properties === []) {
+			$properties = new stdClass();
+		}
+
 		$filters = [
 			'type' => 'object',
-			'properties' => $this->filterProperties(properties: ($tool->schema->getProperties() ?? []), verbConfig: $tool->verbConfig),
+			'properties' => $properties,
 			'additionalProperties' => false,
 		];
 
@@ -901,8 +976,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function createInputSchema(DerivedToolDefinition $tool): array {
 		return [
 			'type' => 'object',
-			'properties' => $this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? [])),
-			'required' => ($tool->schema->getRequired() ?? []),
+			'properties' => $this->jsonSchemaSafeMap(properties: $tool->schema->getProperties()),
+			'required' => ($tool->schema->getRequired()),
 		];
 	}//end createInputSchema()
 
@@ -918,7 +993,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'type' => 'object',
 			'properties' => array_merge(
 				['id' => self::ID_INPUT_PROPERTY],
-				$this->jsonSchemaSafeMap(properties: ($tool->schema->getProperties() ?? []))
+				$this->jsonSchemaSafeMap(properties: $tool->schema->getProperties())
 			),
 			'required' => ['id'],
 		];
@@ -1237,6 +1312,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @param array<string, mixed> $result The verb's return value.
 	 *
 	 * @return array<string, mixed> The result summary.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ToolInvocationDigest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resultSummary(string $verb, array $result): array {
 		if ($verb === 'search') {

@@ -36,10 +36,9 @@ use OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess;
 use OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform;
 use OCA\OpenRegister\Notifications\Service\EmailService;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -60,6 +59,8 @@ use OCA\OpenRegister\Notifications\Service\EmailLinkRequest;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class EmailsControllerBehaviourTest extends TestCase {
 
 	private EmailService&MockObject $emails;
@@ -68,7 +69,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
 
-	private PermissionHandlerInterface&MockObject $permissions;
+	private ObjectAccessInterface&MockObject $permissions;
 
 	private ObjectEntity $object;
 
@@ -76,7 +77,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 		$this->emails = $this->createMock(EmailService::class);
 		$this->links = $this->createMock(EmailLinkServiceInterface::class);
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('uuid-1');
 		$this->object->setRegister('3');
@@ -95,7 +96,7 @@ class EmailsControllerBehaviourTest extends TestCase {
 			new EmailsControllerServices(
 				new EmailsDomain($this->emails, $this->links),
 				new EmailsObjectAccess($this->objects, $this->permissions),
-				new EmailsPlatform($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class))
+				new EmailsPlatform($this->createMock(LoggerInterface::class))
 			)
 		);
 	}

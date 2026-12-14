@@ -19,15 +19,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ActionDateFollower;
@@ -43,7 +43,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 
 	private ArchiveActionDateCalculator&MockObject $calculator;
 
-	private AuditTrailMapperInterface&MockObject $audit;
+	private AuditTrailMapper&MockObject $audit;
 
 	/**
 	 * Info lines logged, in order.
@@ -57,7 +57,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	protected function setUp(): void {
 		$this->logged     = [];
 		$this->calculator = $this->createMock(ArchiveActionDateCalculator::class);
-		$this->audit      = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit      = $this->createMock(AuditTrailMapper::class);
 		$logger           = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message): void {
@@ -89,7 +89,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	 */
 	public function testFrozenOrPeriodlessRecordsAreLeftAlone(): void {
 		$this->calculator->expects($this->never())->method('calculate');
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$blocks = [
 			['archiefstatus' => 'transferred', 'bewaartermijn' => 'P5Y'],
@@ -127,7 +127,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 		$this->setUp();
 		$object = $this->record(['bewaartermijn' => 'P5Y']);
 		$this->calculator->method('calculate')->willReturn(null);
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 		$this->assertFalse($this->follower->follow($object, new Schema()), 'no date before, none now');
 	}//end testAnUnchangedDateChangesNothing()
 
@@ -139,9 +139,9 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	public function testALostSourceDateClearsTheDate(): void {
 		$object = $this->record(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2031-01-01', 'other' => 'kept']);
 		$this->calculator->method('calculate')->willReturn(null);
-		$this->audit->expects($this->once())->method('recordObjectEvent')->with(
+		$this->audit->expects($this->once())->method('writeObjectEvent')->with(
 			$this->callback(
-				static fn (ObjectAuditEvent $event): bool => $event->object === $object
+				static fn (ObjectAuditEntry $event): bool => $event->object === $object
 					&& $event->action === 'archival.destruction_date_removed'
 					&& $event->context === [
 						'archiefactiedatum' => ['old' => '2031-01-01', 'new' => null],
@@ -163,7 +163,7 @@ class ActionDateFollowerGoldenTest extends TestCase {
 	public function testANewDateIsStoredAndLogged(): void {
 		$object = $this->record(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2031-01-01', 'other' => 'kept']);
 		$this->calculator->method('calculate')->willReturn('2032-02-02');
-		$this->audit->expects($this->never())->method('recordObjectEvent');
+		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->assertTrue($this->follower->follow($object, new Schema()));
 		$this->assertSame(['bewaartermijn' => 'P5Y', 'archiefactiedatum' => '2032-02-02', 'other' => 'kept'], $object->getRetention());

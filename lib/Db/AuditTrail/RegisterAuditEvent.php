@@ -57,7 +57,7 @@ final class RegisterAuditEvent {
 			throw new InvalidArgumentException('A register event names a register id, got ' . $register . '.');
 		}
 
-		if (preg_match('/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/', $action) !== 1) {
+		if (preg_match('/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/D', $action) !== 1) {
 			throw new InvalidArgumentException('A register event action is namespaced as <area>.<verb>, got "' . $action . '".');
 		}
 	}//end __construct()

@@ -95,10 +95,10 @@ function kpiWidgets() {
  */
 function panelWidgets() {
 	return [
-		flushWidget('popular-terms', t('openregister', 'Popular Search Terms')),
-		flushWidget('objects-by-register', t('openregister', 'Objects by Register')),
-		flushWidget('objects-by-schema', t('openregister', 'Objects by Schema')),
-		customWidget('objects-chart', t('openregister', 'Objects Distribution')),
+		flushWidget('popular-terms', t('openregister', 'Popular search terms')),
+		flushWidget('objects-by-register', t('openregister', 'Objects by register')),
+		flushWidget('objects-by-schema', t('openregister', 'Objects by schema')),
+		customWidget('objects-chart', t('openregister', 'Objects distribution')),
 	]
 }
 
@@ -146,7 +146,7 @@ function countColumn(label) {
  */
 export function termColumns() {
 	return [
-		{ key: 'term', label: t('openregister', 'Search Term'), sortable: true },
+		{ key: 'term', label: t('openregister', 'Search term'), sortable: true },
 		countColumn(t('openregister', 'Count')),
 		{ key: 'effectiveness', label: t('openregister', 'Effectiveness') },
 	]
@@ -184,12 +184,17 @@ export function chartRows(chartData) {
  *
  * @param {Array<string>} labels The slice labels
  * @return {object} The options
+ * @spec openspec/changes/archive/2026-12-10-dashboard-chart-without-animation/tasks.md
  */
 export function pieChartOptions(labels) {
 	const legend = { position: 'bottom' }
 	const small = { chart: { width: 200 }, legend }
 	return {
-		chart: { type: 'pie' },
+		// No animation: an animated ApexCharts chart redraws its SVG and
+		// measures every text on each frame of its 800 ms default animation,
+		// main-thread work on every dashboard load (the register detail charts
+		// turned it off for the same reason, see detailChartOptions.js).
+		chart: { type: 'pie', animations: { enabled: false } },
 		labels,
 		legend,
 		responsive: [{ breakpoint: 480, options: small }],

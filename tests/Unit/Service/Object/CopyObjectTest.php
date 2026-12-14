@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\CopyObject;
+use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,7 +51,14 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  *
- * @spec openspec/changes/records-copy-with-links/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\ObjectCopyLinks
  */
 class CopyObjectTest extends TestCase {
 
@@ -186,7 +194,7 @@ class CopyObjectTest extends TestCase {
 		];
 		$service = $this->service(rows: $rows, readable: ['leverancier-1' => $this->entity('leverancier-1')]);
 
-		$links = $service->links(source: $this->entity('src'), copy: $this->entity('copy'), include: ['relationRows'], objects: $this->objects);
+		$links = $service->links(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects), include: ['relationRows']);
 
 		$this->assertSame(['copied', 'copied', 'skipped', 'skipped'], array_column($links['relationRows'], 'outcome'));
 		$this->assertSame(['r1', 'r2', 'r3', 'r4'], array_column($links['relationRows'], 'id'));
@@ -212,7 +220,7 @@ class CopyObjectTest extends TestCase {
 		$rows    = [$this->row('r1', ['kind' => ObjectRelation::KIND_OBJECT, 'origin' => ObjectRelation::ORIGIN_MANUAL, 'targetUuid' => 'secret'])];
 		$service = $this->service(rows: $rows);
 
-		$outcomes = $service->relationRows(source: $this->entity('src'), copy: $this->entity('copy'), objects: $this->objects);
+		$outcomes = $service->relationRows(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects));
 
 		$this->assertSame([['id' => 'r1', 'title' => 'secret', 'outcome' => 'skipped', 'reason' => 'You may not read the linked object.']], $outcomes);
 		$this->assertSame([], $this->rowsWritten);
@@ -231,7 +239,7 @@ class CopyObjectTest extends TestCase {
 			updatable: ['suite']
 		);
 
-		$outcomes = $service->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $this->objects);
+		$outcomes = $service->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects));
 
 		$this->assertSame([['id' => 'suite', 'title' => 'Basis', 'outcome' => 'copied', 'reason' => null]], $outcomes);
 		$this->assertSame([[['id' => 'suite', 'naam' => 'Basis', 'applications' => ['other', 'src', 'copy']], 'suite', true]], $this->saves);
@@ -249,7 +257,7 @@ class CopyObjectTest extends TestCase {
 			usedBy: [['applications' => ['src'], '@self' => ['id' => 'suite', 'name' => 'Basis']]]
 		);
 
-		$outcomes = $service->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $this->objects);
+		$outcomes = $service->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects));
 
 		$this->assertSame('skipped', $outcomes[0]['outcome']);
 		$this->assertSame('You may not update this object.', $outcomes[0]['reason']);
@@ -270,7 +278,7 @@ class CopyObjectTest extends TestCase {
 			updatable: ['single', 'hidden']
 		);
 
-		$outcomes = $service->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $this->objects);
+		$outcomes = $service->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects));
 
 		$this->assertSame(
 			['Only a single-valued reference points at the source; a copy does not take it over.', 'You may not read this object.'],
@@ -292,7 +300,7 @@ class CopyObjectTest extends TestCase {
 			saveFails: true
 		);
 
-		$outcomes = $service->incoming(source: $this->entity('src'), copy: $this->entity('copy'), objects: $this->objects);
+		$outcomes = $service->incoming(pair: new ObjectCopyLinks($this->entity('src'), $this->entity('copy'), $this->objects));
 
 		$this->assertSame('skipped', $outcomes[0]['outcome']);
 		$this->assertSame('The reference could not be added: disk full', $outcomes[0]['reason']);

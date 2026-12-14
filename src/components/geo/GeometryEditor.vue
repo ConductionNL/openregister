@@ -30,7 +30,7 @@ import { translate as t } from '@nextcloud/l10n'
  * is the fallback, and shows what will be saved. The server validates the
  * geometry on save (REQ-GEOMAP-001).
  *
- * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+ * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 import { NcTextArea } from '@nextcloud/vue'
 import { drawnGeometry, drawShapes, parseGeometryText } from '../../services/geo/geometryValue.js'
@@ -111,7 +111,7 @@ export default {
 		 * The JSON text changed: emit it when it is an object, else say why not.
 		 *
 		 * @param {string} text The text.
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		onText(text) {
 			this.text = text
@@ -129,7 +129,7 @@ export default {
 		 * A shape was drawn: it replaces the value.
 		 *
 		 * @param {object} layer The drawn Leaflet layer.
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 */
 		onDrawn(layer) {
 			const geometry = drawnGeometry(layer, this.geoType)
@@ -163,16 +163,28 @@ export default {
 			const layer = defaultBaseLayer()
 			L.tileLayer(tileUrl(layer), { attribution: layer.label, maxZoom: 19 }).addTo(this.map)
 			this.drawnLayer = new L.FeatureGroup().addTo(this.map)
-			if (L.Control && L.Control.Draw) {
-				const shapes = drawShapes(this.geoType)
-				this.map.addControl(new L.Control.Draw({
-					draw: { ...shapes, rectangle: false, circle: false, circlemarker: false },
-					edit: { featureGroup: this.drawnLayer },
-				}))
-				this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
-				this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
-			}
+			this.addDrawControl(L)
 			this.showValue()
+		},
+
+		/**
+		 * Add the draw control for the shapes the property's format allows,
+		 * when the draw plugin is loaded.
+		 *
+		 * @param {object} L The Leaflet library.
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 */
+		addDrawControl(L) {
+			if (!L.Control || !L.Control.Draw) {
+				return
+			}
+			const shapes = drawShapes(this.geoType)
+			this.map.addControl(new L.Control.Draw({
+				draw: { ...shapes, rectangle: false, circle: false, circlemarker: false },
+				edit: { featureGroup: this.drawnLayer },
+			}))
+			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
+			this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
 		},
 
 		/**
@@ -185,9 +197,18 @@ export default {
 			}
 			this.drawnLayer.clearLayers()
 			const value = parseGeometryText(this.text).value
-			if (value === null) {
-				return
+			if (value !== null) {
+				this.drawValue(L, value)
 			}
+		},
+
+		/**
+		 * Draw a geometry on the map and fit the map to it.
+		 *
+		 * @param {object} L The Leaflet library.
+		 * @param {object} value The GeoJSON geometry.
+		 */
+		drawValue(L, value) {
 			try {
 				L.geoJSON(value).eachLayer((shape) => this.drawnLayer.addLayer(shape))
 				const bounds = this.drawnLayer.getBounds()

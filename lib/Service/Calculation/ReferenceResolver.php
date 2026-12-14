@@ -74,7 +74,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-1
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -98,7 +98,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @return array<string, mixed> Map of reference name to resolved data (or null).
 	 *
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function resolveAll(array $payload, array $references, mixed $register, ?string $organisation): array {
 		$referrer = new ReferringObject(payload: $payload, register: $register, organisation: $organisation);
@@ -119,7 +119,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array{refs: array<string, mixed>, unresolved: list<string>} The map and the unresolved names.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function resolveReferences(ReferringObject $referrer, array $references): array {
 		$refs = [];
@@ -233,7 +233,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @return array{entity: ObjectEntity|null, attempted: bool} The admitted object; attempted, since a key was set.
 	 *
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -293,7 +293,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @return array{entity: ObjectEntity|null, attempted: bool} The most-relevant admitted row, and whether rows matched.
 	 *
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveLookup(ReferenceQuery $query, array $spec): array {
 		$criteria = ($spec['filters'] ?? []);

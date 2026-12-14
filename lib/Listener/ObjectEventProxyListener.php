@@ -177,6 +177,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	public function handle(Event $event): void {
 		$subscriptions = ObjectEventSubscription::subscriptionsFor($event::class);
@@ -232,7 +234,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return float Nanoseconds spent inside the listener.
 	 */
 	private function timedHandle(IEventListener $listener, Event $event): float {
-		$this->trace['invoked']++;
+		$this->trace['invoked'] += 1.0;
 		$handlerStart = (float)hrtime(true);
 		$listener->handle($event);
 		return ((float)hrtime(true) - $handlerStart);
@@ -248,7 +250,7 @@ final class ObjectEventProxyListener implements IEventListener {
 			return 0.0;
 		}
 
-		$this->trace['dispatch']++;
+		$this->trace['dispatch'] += 1.0;
 		return (float)hrtime(true);
 	}//end traceDispatch()
 
@@ -261,7 +263,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private function traceCount(string $counter): void {
 		if ($this->traceOn === true) {
-			$this->trace[$counter]++;
+			$this->trace[$counter] += 1.0;
 		}
 	}//end traceCount()
 
@@ -279,8 +281,8 @@ final class ObjectEventProxyListener implements IEventListener {
 		}
 
 		$total = ((float)hrtime(true) - $start);
-		$this->trace['proxyUs'] += (($total - $listenerNs) / 1000);
-		$this->trace['listenerUs'] += ($listenerNs / 1000);
+		$this->trace['proxyUs'] += (($total - $listenerNs) / 1000.0);
+		$this->trace['listenerUs'] += ($listenerNs / 1000.0);
 	}//end traceTotals()
 
 	/**
@@ -420,6 +422,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param ObjectEventFilterRun $run    The written object's (non-null) id and which filter this is.
 	 *
 	 * @return boolean
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function tokensMatch(array $tokens, ObjectEventFilterRun $run): bool {
 		$slugs = [];
@@ -522,6 +526,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param boolean $isSchema True for schemas, false for registers.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function declaredTokens(bool $isSchema): array {
 		if ($isSchema === true) {
@@ -620,11 +626,13 @@ final class ObjectEventProxyListener implements IEventListener {
 	private function rememberMap(ObjectEventSlugMapRun $run, array $map): array {
 		if ($run->isSchema === true) {
 			$this->schemaIds = $map;
-		} else {
+		}
+
+		if ($run->isSchema === false) {
 			$this->registerIds = $map;
 		}
 
-		$this->trace['mapUs'] += (((float)hrtime(true) - $run->mapStart) / 1000);
+		$this->trace['mapUs'] += (((float)hrtime(true) - $run->mapStart) / 1000.0);
 
 		return $map;
 	}//end rememberMap()
@@ -692,6 +700,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * Shares the write-path probe's flag file so one `touch` arms both, and
 	 * costs a single `file_exists` per process when off.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A diagnostics flag; a path outside open_basedir reads as off without a warning.
+	 *
 	 * @return boolean
 	 */
 	private function traceEnabled(): bool {
@@ -719,6 +729,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * the mechanism has to beat, since a filter that costs more than the
 	 * handlers it skips is a net loss.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
+	 *
 	 * @return void
 	 */
 	private function flushTrace(): void {
@@ -734,6 +746,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * This request's trace counters as one log line.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function traceLine(): string {
 		$trace = $this->trace;

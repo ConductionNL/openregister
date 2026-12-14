@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\MappingsControllerFactory;
 use Exception;
@@ -10,7 +10,7 @@ use OCA\OpenRegister\Controller\MappingsController;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Service\MappingService;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for MappingsController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class MappingsControllerTest extends TestCase {
 	private MappingsController $controller;
@@ -30,7 +30,7 @@ class MappingsControllerTest extends TestCase {
 	private IAppConfig&MockObject $config;
 	private MappingMapper&MockObject $mappingMapper;
 	private MappingService&MockObject $mappingService;
-	private OrganisationService&MockObject $organisationService;
+	private TenancyInterface&MockObject $organisationService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -40,7 +40,7 @@ class MappingsControllerTest extends TestCase {
 		$this->config = $this->createMock(IAppConfig::class);
 		$this->mappingMapper = $this->createMock(MappingMapper::class);
 		$this->mappingService = $this->createMock(MappingService::class);
-		$this->organisationService = $this->createMock(OrganisationService::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = MappingsControllerFactory::create(
@@ -55,8 +55,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsResults(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'test']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->mappingMapper->method('findAll')->willReturn([$mapping]);
@@ -104,8 +103,9 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'test']);
+		$mapping = new Mapping();
+		$mapping->setId(1);
+		$mapping->setName('test');
 
 		$this->mappingMapper->method('find')->willReturn($mapping);
 
@@ -138,8 +138,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateReturnsCreatedMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'new']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['name' => 'new']);
 		$this->mappingMapper->method('createFromArray')->willReturn($mapping);
@@ -150,8 +149,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateRemovesIdFromData(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1]);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['id' => 5, 'name' => 'test']);
 		$this->mappingMapper->expects($this->once())
@@ -165,8 +163,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateRemovesInternalParams(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1]);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['_route' => 'test', 'name' => 'test']);
 		$this->mappingMapper->expects($this->once())
@@ -177,6 +174,16 @@ class MappingsControllerTest extends TestCase {
 			->willReturn($mapping);
 
 		$this->controller->create();
+	}
+
+	public function testCreateWithoutANameAnswers400AndCreatesNothing(): void {
+		$this->request->method('getParams')->willReturn(['id' => 5]);
+		$this->mappingMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame(['error' => 'name is required', 'field' => 'name'], $result->getData());
 	}
 
 	public function testCreateReturns500OnException(): void {
@@ -190,8 +197,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testUpdateReturnsUpdatedMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'updated']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['name' => 'updated']);
 		$this->mappingMapper->method('updateFromArray')->willReturn($mapping);
@@ -221,8 +227,27 @@ class MappingsControllerTest extends TestCase {
 		$this->assertSame(500, $result->getStatus());
 	}
 
+	public function testPatchIsAnUpdateOfTheSameMapping(): void {
+		$mapping = new Mapping();
+
+		$this->request->method('getParams')->willReturn(['name' => 'patched']);
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(7, $this->anything())
+			->willReturn($mapping);
+
+		$this->assertSame(200, $this->controller->patch(7)->getStatus());
+	}
+
+	public function testPatchOfAnUnknownMappingIs404(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'patched']);
+		$this->mappingMapper->method('updateFromArray')
+			->willThrowException(new DoesNotExistException('Not found'));
+
+		$this->assertSame(404, $this->controller->patch(999)->getStatus());
+	}
+
 	public function testDestroyReturnsEmptyOnSuccess(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->method('find')->willReturn($mapping);
 		$this->mappingMapper->expects($this->once())->method('delete');

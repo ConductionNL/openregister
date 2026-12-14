@@ -105,6 +105,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-15
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->tagRowsOf(objectId: $ref->id);
@@ -165,6 +166,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 *
 	 * @spec exclude NotImplemented write stub — tag writes still route through TagsController;
 	 *   the consolidated write path is owned by pluggable-integration-registry tasks 18-22, not this stub.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls create() by name with the RefIntegrationProvider shape.
 	 */
 	public function create(ObjectRef $ref, array $payload): array {
 		throw new NotImplementedException(

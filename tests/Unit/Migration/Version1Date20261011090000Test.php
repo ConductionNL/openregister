@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261011090000
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class Version1Date20261011090000Test extends TestCase {
 	use SchemaTableMockTrait;

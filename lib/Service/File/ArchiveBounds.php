@@ -15,7 +15,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\File;
  * How far an archive is opened: members, uncompressed bytes, the expansion
  * ratio per member and the nesting depth.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 final class ArchiveBounds {
 
@@ -73,7 +73,7 @@ final class ArchiveBounds {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public static function fromSettings(array $fileSettings): self {
 		$stored = $fileSettings[self::SETTINGS_KEY] ?? [];
@@ -104,7 +104,7 @@ final class ArchiveBounds {
 	 *
 	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function toArray(): array {
 		return [

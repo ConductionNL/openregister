@@ -44,8 +44,11 @@ final class FleetAppNames {
 			return null;
 		}
 
-		$suffix = ltrim($path->suffix, '/');
-		return '/apps/' . $id . ($path->suffix !== '' ? '/' . $suffix : '');
+		if ($path->suffix === '') {
+			return '/apps/' . $id;
+		}
+
+		return '/apps/' . $id . '/' . ltrim($path->suffix, '/');
 	}//end appPath()
 
 	/**

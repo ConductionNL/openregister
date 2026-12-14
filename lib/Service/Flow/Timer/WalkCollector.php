@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use DateTimeInterface;
 /**
  * Collects one row per day the walk examined.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class WalkCollector {
 
@@ -96,7 +96,7 @@ class WalkCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function examine(DateTimeInterface $day, string $kind): void {
 		$this->examined++;
@@ -113,12 +113,33 @@ class WalkCollector {
 	}//end examine()
 
 	/**
+	 * Record one examined day from what the calendar answered for it.
+	 *
+	 * The kind is read here ({@see self::kindOf()}), so a caller holding a
+	 * collector does not reach the class by name to label the day.
+	 *
+	 * @param DateTimeInterface $day     The day examined.
+	 * @param bool              $counted Whether the day counted as a working day.
+	 * @param string|null       $rule    The calendar rule that made it non-working, if any.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function examineDay(DateTimeInterface $day, bool $counted, ?string $rule): void {
+		$this->examine(day: $day, kind: self::kindOf(counted: $counted, rule: $rule));
+	}//end examineDay()
+
+	/**
 	 * What a day was: working, or the rule (or the weekend) that skipped it.
 	 *
 	 * @param bool        $counted Whether the day counted as a working day.
 	 * @param string|null $rule    The calendar rule that made it non-working, if any.
 	 *
 	 * @return string `working`, the rule's name, or `weekend`.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public static function kindOf(bool $counted, ?string $rule): string {
 		if ($counted === true) {
@@ -133,7 +154,7 @@ class WalkCollector {
 	 *
 	 * @return array<int, array{date: string, kind: string, counted: bool}> The walk.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function walk(): array {
 		return $this->rows;
@@ -144,7 +165,7 @@ class WalkCollector {
 	 *
 	 * @return array<int, array{date: string, kind: string, counted: bool}> The skipped days.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function skipped(): array {
 		return array_values(
@@ -157,7 +178,7 @@ class WalkCollector {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function examinedCount(): int {
 		return $this->examined;
@@ -168,7 +189,7 @@ class WalkCollector {
 	 *
 	 * @return bool True when rows were dropped.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function isTruncated(): bool {
 		return ($this->examined > count($this->rows));

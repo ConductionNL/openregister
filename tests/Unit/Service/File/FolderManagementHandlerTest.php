@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -115,7 +116,7 @@ class FolderManagementHandlerTest extends TestCase {
 			$this->userSession,
 			$this->groupManager,
 			$this->logger,
-			$this->auditTrailMapper,
+			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
 			$this->mountCache,
 			$this->folderRecorder
 		);
@@ -157,7 +158,7 @@ class FolderManagementHandlerTest extends TestCase {
 			$session,
 			$this->groupManager,
 			$this->logger,
-			$this->auditTrailMapper,
+			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
 			$this->mountCache,
 			$this->folderRecorder
 		);
@@ -292,7 +293,7 @@ class FolderManagementHandlerTest extends TestCase {
 			$userSession,
 			$this->groupManager,
 			$this->logger,
-			$this->auditTrailMapper,
+			new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
 			$this->mountCache,
 			$this->folderRecorder
 		);

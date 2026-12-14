@@ -40,7 +40,7 @@ function useLegacySearch() {
 	 *
 	 */
 	function getSearchResults() {
-		fetch('/index.php/apps/openregister/api/search?_search=' + search.value, {
+		fetch('/index.php/apps/openregister/api/v1/search?_search=' + search.value, {
 			method: 'GET',
 		})
 			.then((response) => {
@@ -153,7 +153,7 @@ function useObjectSearch() {
 		const queryPart = searchQueryString ? `?${searchQueryString}` : ''
 		const register = selection.searchObjectsDataRegister.value?.id || ''
 		const schema = selection.searchObjectsDataSchema.value?.id || ''
-		return `/index.php/apps/openregister/api/objects/${register}/${schema}${queryPart}`
+		return `/index.php/apps/openregister/api/v1/objects/${register}/${schema}${queryPart}`
 	}
 
 	/**

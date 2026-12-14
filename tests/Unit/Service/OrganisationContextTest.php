@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -116,9 +117,7 @@ class OrganisationContextTest extends TestCase {
 		return ['empty' => [''], 'whitespace' => ['  ']];
 	}//end emptyUuids()
 
-	/**
-	 * @dataProvider emptyUuids
-	 */
+	#[DataProvider('emptyUuids')]
 	public function testAnEmptyOrganisationIsRefusedBeforeTheCallableRuns(string $uuid): void {
 		$ran = false;
 		try {

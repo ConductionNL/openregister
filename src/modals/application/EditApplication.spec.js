@@ -41,7 +41,7 @@ jest.mock('../../components/shared/GroupSelect.vue', () => ({
 }))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
 	__esModule: true,
-	default: { name: 'CloseCancelButton', props: ['label'], emits: ['click'], template: '<button class="cancel" @click="$emit(\'click\')">{{ label }}</button>' },
+	default: { name: 'CloseCancelButton', props: ['label', 'success'], emits: ['click'], template: '<button class="cancel" @click="$emit(\'click\')">{{ label || (success ? \'Close\' : \'Cancel\') }}</button>' },
 }))
 jest.mock('../../components/tabs/AppTabs.vue', () => ({ __esModule: true, default: { name: 'AppTabs', template: '<div><slot /></div>' } }))
 jest.mock('../../components/tabs/AppTab.vue', () => ({ __esModule: true, default: { name: 'AppTab', template: '<div><slot name="title" /><slot /></div>' } }))
@@ -110,7 +110,7 @@ describe('EditApplication', () => {
 
 		it('titles a new application Create, with a disabled Create button until it has a name', async () => {
 			const wrapper = await mountModal()
-			expect(wrapper.find('h2').text()).toBe('Create Application')
+			expect(wrapper.find('h2').text()).toBe('Create application')
 			expect(wrapper.find('button.save').text()).toBe('Create')
 			expect(wrapper.find('button.save').attributes('disabled')).toBeDefined()
 			await wrapper.find('input').setValue('Zaken')
@@ -120,7 +120,7 @@ describe('EditApplication', () => {
 		it('loads an existing application, mapping its group ids to known or placeholder groups', async () => {
 			applicationStore.applicationItem = { uuid: 'u1', name: 'Zaken', groups: ['staff', 'ghost'] }
 			const wrapper = await mountModal()
-			expect(wrapper.find('h2').text()).toBe('Edit Application')
+			expect(wrapper.find('h2').text()).toBe('Edit application')
 			expect(wrapper.find('button.save').text()).toBe('Save')
 			expect(wrapper.findComponent({ name: 'GroupSelect' }).props('modelValue')).toEqual([
 				GROUPS[1],

@@ -241,7 +241,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -280,7 +280,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -319,7 +319,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -358,7 +358,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -397,7 +397,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -432,7 +432,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -467,7 +467,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {
@@ -502,7 +502,7 @@ exports[`SearchTrailIndex bulk delete and cleanup bulk deletes 2 selected, confi
     ],
     [
       "fetch",
-      "/index.php/apps/openregister/api/search-trails/bulk-delete",
+      "/index.php/apps/openregister/api/v1/search-trails",
       {
         "body": "{"ids":["a","b"]}",
         "headers": {

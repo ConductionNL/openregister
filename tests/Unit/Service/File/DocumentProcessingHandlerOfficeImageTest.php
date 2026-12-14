@@ -32,6 +32,8 @@ use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
@@ -61,6 +63,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
  * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
@@ -81,6 +85,12 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
  * @uses   \OCA\OpenRegister\Service\File\OcrWords
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 
@@ -251,8 +261,12 @@ final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
-				images: $images
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				),
+				formats: new DocumentRedactionFormats(
+					images: $images
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

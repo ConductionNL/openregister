@@ -85,6 +85,13 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\VerbListing
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Controller\Support\DraftVersionRead
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerShowGoldenTest extends TestCase {
 	use AdminFollowsGroups;
@@ -129,8 +136,9 @@ class ObjectsControllerShowGoldenTest extends TestCase {
 			'render without self' => [['_extend' => ['_registers']], ['render' => 'noSelf']],
 			'reveal' => [['_reveal' => 'bsn'], []],
 			'reveal container answers else' => [['_reveal' => 'bsn'], ['noReveal' => true]],
-			'actions fail' => [[], ['actions' => 'fails']],
-			'unread counts' => [[], ['unread' => ['notes' => 1]]],
+			'actions fail' => [['_extend' => ['@self.actions']], ['actions' => 'fails']],
+			'unread counts' => [['_extend' => ['@self.unreadCounts']], ['unread' => ['notes' => 1]]],
+			'actions asked' => [['_extend' => '@self.actions'], []],
 		];
 	}
 

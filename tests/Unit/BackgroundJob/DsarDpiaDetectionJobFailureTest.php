@@ -51,6 +51,13 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Gdpr\DpiaDetectionRun
  * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class DsarDpiaDetectionJobFailureTest extends TestCase {
 
@@ -70,7 +77,8 @@ class DsarDpiaDetectionJobFailureTest extends TestCase {
 		$this->appConfig        = $this->createMock(IAppConfig::class);
 		$this->objectService    = $this->createMock(ObjectService::class);
 		$this->packResolver     = $this->createMock(DsarPolicyPackResolver::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		// A real writeObjectEvent() over a mocked recordObjectEvent(): the port call reaches the trail as before.
+		$this->auditTrailMapper = $this->getMockBuilder(AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['recordObjectEvent'])->getMock();
 		$this->logger           = $this->createMock(LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
@@ -83,7 +91,7 @@ class DsarDpiaDetectionJobFailureTest extends TestCase {
 				objectService: $this->objectService,
 				packResolver: $this->packResolver,
 				detectionService: new DpiaPatternDetectionService(),
-				auditTrailMapper: $this->auditTrailMapper
+				auditRecorder: $this->auditTrailMapper
 			)
 		);
 	}//end setUp()

@@ -25,6 +25,7 @@ jest.mock('@nextcloud/l10n', () => ({
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
 jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
+	showInfo: jest.fn(),
 	showSuccess: jest.fn(),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -436,6 +437,12 @@ describe('list page action menus golden', () => {
 			wrapper.vm.$.proxy.viewMode = PAGES[page].viewMode
 			await flushPromises()
 		}
+		// Row menus mount on demand (ActionMenu stand-ins): point at each so
+		// the menus, and what their entries reach, are those of before.
+		for (const standIn of wrapper.findAll('button.actionMenuStandIn')) {
+			await standIn.trigger('pointerenter')
+		}
+		await flushPromises()
 		const html = markup(wrapper)
 		expect(html).toContain('x-ncactionbutton')
 		expect(html).toMatchSnapshot()

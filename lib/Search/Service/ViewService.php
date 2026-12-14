@@ -32,10 +32,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
-use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
@@ -68,6 +68,8 @@ class ViewService {
 	 * @param ViewMapperInterface $viewMapper View mapper for database operations
 	 * @param LoggerInterface $logger Logger for error tracking
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper for presentation field validation
+	 * @param ObjectAccessInterface $objectAccess Reads the hierarchy a tree view's schema declares (Core port)
+	 * @param ViewAlertsInterface $viewAlerts Reads a declared count alert into its stored form (Core port)
 	 * @param RegisterMapperInterface|null $registerMapper Reads the view's register, so its schema slug resolves
 	 *                                     inside it; last and nullable so no construction site shifts
 	 *
@@ -77,6 +79,8 @@ class ViewService {
 		private readonly ViewMapperInterface $viewMapper,
 		private readonly LoggerInterface $logger,
 		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly ObjectAccessInterface $objectAccess,
+		private readonly ViewAlertsInterface $viewAlerts,
 		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
 	}//end __construct()
@@ -380,7 +384,7 @@ class ViewService {
 	 *
 	 * Null leaves the alert as it was, so a save that does not mention it
 	 * cannot drop it. An empty array clears it. A declaration is read through
-	 * ViewAlert::parse(), which refuses a malformed one naming its field.
+	 * ViewAlertsInterface::canonical(), which refuses a malformed one naming its field.
 	 *
 	 * The alert's state restarts only when the declaration CHANGES. The edit
 	 * screen sends the whole view on every save; re-arming a fired alert each
@@ -395,14 +399,14 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException When the declared alert does not read.
 	 *
-	 * @spec openspec/changes/saved-view-count-alert/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
 	private function applyAlert(View $view, ?array $alert): void {
 		if ($alert === null) {
 			return;
 		}
 
-		$canonical = ViewAlert::parse(raw: $alert)?->jsonSerialize();
+		$canonical = $this->viewAlerts->canonical(raw: $alert);
 		if ($canonical === $view->getAlert()) {
 			return;
 		}
@@ -428,6 +432,33 @@ class ViewService {
 			}
 		}
 	}//end clearDefaultForUser()
+
+	/**
+	 * The view as a reader sees it with a presentation of this page only.
+	 *
+	 * A reader may switch the open view to another presentation without
+	 * changing it (REQ-VIEW-PRES-07). The board and the calendar are built on
+	 * the server, so they need that presentation for one request. It is
+	 * validated exactly as a save would be, and set on a copy that is never
+	 * stored.
+	 *
+	 * @param View  $view         The view the caller may read
+	 * @param array $presentation The presentation of this page
+	 *
+	 * @return View A copy of the view carrying that presentation
+	 *
+	 * @throws InvalidArgumentException If the presentation cannot render
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+	 */
+	public function withSessionPresentation(View $view, array $presentation): View {
+		$this->validatePresentationConfig(presentation: $presentation, query: ($view->getQuery() ?? []));
+
+		$session = clone $view;
+		$session->setPresentation($presentation);
+
+		return $session;
+	}//end withSessionPresentation()
 
 	/**
 	 * Validate a presentation config against the view's schema.
@@ -504,7 +535,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If the presentation cannot render
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function validateGalleryPresentation(PresentationCheck $check): void {
 		$this->assertRequiredField(check: $check, path: 'gallery.titleField');
@@ -537,7 +568,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If cardFields is not a list of the schema's properties
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private function assertGalleryCardFields(PresentationCheck $check): void {
 		$this->assertOptionalPropertyList(check: $check, path: 'gallery.cardFields');
@@ -547,7 +578,7 @@ class ViewService {
 	 * A tree presentation needs a schema that declares a hierarchy, a labelField,
 	 * and optionally a list of extra fields per node, each a property of that schema.
 	 *
-	 * The hierarchy is read through AccessDeclarationValidators::hierarchyParentOf(),
+	 * The hierarchy is read through ObjectAccessInterface::hierarchyParentOf(),
 	 * the same reader access inheritance uses, so a schema declares it once.
 	 *
 	 * @param PresentationCheck $check The presentation and the view's query
@@ -560,10 +591,10 @@ class ViewService {
 	 */
 	private function validateTreePresentation(PresentationCheck $check): void {
 		$schema = $this->viewSchema(check: $check, label: 'tree');
-		if (AccessDeclarationValidators::hierarchyParentOf(schema: $schema) === null) {
+		if ($this->objectAccess->hierarchyParentOf(schema: $schema) === null) {
 			throw new InvalidArgumentException(
 				'A tree presentation requires a schema that declares '
-				. AccessDeclarationValidators::HIERARCHY_ANNOTATION . '; the view\'s schema declares no hierarchy'
+				. Schema::HIERARCHY_ANNOTATION . '; the view\'s schema declares no hierarchy'
 			);
 		}
 
@@ -610,7 +641,7 @@ class ViewService {
 	 *
 	 * @return bool True when it can be a gallery cover.
 	 *
-	 * @spec openspec/changes/records-gallery-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-records-as-a-gallery
 	 */
 	private static function isFileOrImageProperty(mixed $property): bool {
 		if (is_array($property) === false) {

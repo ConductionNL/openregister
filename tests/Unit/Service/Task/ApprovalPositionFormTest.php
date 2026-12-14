@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,6 +35,7 @@ use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\Task\ApprovalPositionForm;
+use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCA\OpenRegister\Service\Task\TaskSequenceService;
 use OCA\OpenRegister\Service\Task\TaskSequenceServices;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\App\IAppManager;
@@ -59,7 +61,7 @@ use Psr\Log\NullLogger;
 /**
  * A position's form is compiled, refused when unrenderable, and carried into its task.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 final class ApprovalPositionFormTest extends TestCase {
 
@@ -184,7 +186,7 @@ final class ApprovalPositionFormTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder(), forms: $this->reader()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class))
+			guards: new TaskGuards(sequenceGuard: new TaskSequenceDecisionGuard(sequences: $this->createMock(TaskSequenceMapper::class)))
 		);
 
 		$sequenceRows = $this->createMock(TaskSequenceMapper::class);
@@ -346,7 +348,7 @@ final class ApprovalPositionFormTest extends TestCase {
 	}//end body()
 
 	public function testAValidFormPassesTheSchemaSave(): void {
-		$guard = new ApprovalPositionFormGuard(forms: $this->reader(), l10n: $this->l10n());
+		$guard = new ApprovalPositionFormGuard(forms: $this->reader(), l10n: $this->l10n(), configurationCheck: new ConfigurationCheck());
 
 		self::assertTrue(ApprovalPositionFormGuard::declaresForms(data: $this->body(forms: [self::amountForm()])));
 		self::assertSame([], $guard->violations(data: $this->body(forms: [self::amountForm(), ['kind' => 'external', 'formId' => 12]])));
@@ -356,7 +358,7 @@ final class ApprovalPositionFormTest extends TestCase {
 	}//end testAValidFormPassesTheSchemaSave()
 
 	public function testAnUnrenderableFieldIsRefusedNamingChainPositionFieldAndReason(): void {
-		$guard = new ApprovalPositionFormGuard(forms: $this->reader(), l10n: $this->l10n());
+		$guard = new ApprovalPositionFormGuard(forms: $this->reader(), l10n: $this->l10n(), configurationCheck: new ConfigurationCheck());
 
 		$violations = $guard->violations(
 			data: $this->body(
@@ -380,7 +382,7 @@ final class ApprovalPositionFormTest extends TestCase {
 	}//end testAnUnrenderableFieldIsRefusedNamingChainPositionFieldAndReason()
 
 	public function testAMalformedFormIsRefusedWithTheReadersReason(): void {
-		$guard = new ApprovalPositionFormGuard(forms: $this->reader(formsInstalled: false), l10n: $this->l10n());
+		$guard = new ApprovalPositionFormGuard(forms: $this->reader(formsInstalled: false), l10n: $this->l10n(), configurationCheck: new ConfigurationCheck());
 
 		$violations = $guard->violations(
 			data: $this->body(

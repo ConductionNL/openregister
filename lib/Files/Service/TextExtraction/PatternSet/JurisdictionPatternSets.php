@@ -35,12 +35,11 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * regex, Presidio, OpenAnonymiser, LLM and hybrid alike. Where the backend
  * already returned an entity for an overlapping span, the backend's entity is
  * kept and the set's dropped, so a backend keeps its type and confidence. The
- * one exception is the generic regex PHONE pattern, which matches any run of
- * digits, including the `12` of `12-GBK-3`: a span a set proved with its
- * validator (a BSN by the elfproef, a plate by its sidecode) is not a phone
- * number, so under the regex method that PHONE gives way.
+ * one exception is the generic regex PHONE pattern: a span a set proved with
+ * its validator (a BSN by the elfproef, a plate by its sidecode) is not a phone
+ * number, so under the regex method an overlapping PHONE gives way.
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class JurisdictionPatternSets {
 
@@ -65,7 +64,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public static function codes(): array {
 		return array_keys(self::SETS);
@@ -78,7 +77,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public static function unknown(array $codes): array {
 		return array_values(
@@ -99,7 +98,7 @@ class JurisdictionPatternSets {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function merge(array $entities, EntityDetectionQuery $query, array $codes, bool $isRegex): array {
 		$found = $this->found(query: $query, codes: $codes);
@@ -130,15 +129,30 @@ class JurisdictionPatternSets {
 				continue;
 			}
 
-			foreach ($set->detect(text: $query->text) as $entity) {
-				if ($query->wants(type: $entity['type']) === true && $entity['confidence'] >= $query->confidenceThreshold) {
-					$found[] = $entity;
-				}
-			}
+			array_push($found, ...self::wanted(query: $query, entities: $set->detect(text: $query->text)));
 		}
 
 		return $found;
 	}//end found()
+
+	/**
+	 * The detected entities a query wants, at or above its confidence threshold.
+	 *
+	 * @param EntityDetectionQuery            $query    The query.
+	 * @param array<int, array<string, mixed>> $entities The detected entities.
+	 *
+	 * @return list<array<string, mixed>> The wanted entities, in order.
+	 */
+	private static function wanted(EntityDetectionQuery $query, array $entities): array {
+		$wanted = [];
+		foreach ($entities as $entity) {
+			if ($query->wants(type: $entity['type']) === true && $entity['confidence'] >= $query->confidenceThreshold) {
+				$wanted[] = $entity;
+			}
+		}
+
+		return $wanted;
+	}//end wanted()
 
 	/**
 	 * The set of a code, built once, or null for an unknown code.
@@ -173,20 +187,27 @@ class JurisdictionPatternSets {
 		return array_values(
 			array_filter(
 				$entities,
-				static function (array $entity) use ($covered, $type): bool {
-					if ($type !== null && $entity['type'] !== $type) {
-						return true;
-					}
-
-					foreach ($covered as $other) {
-						if ($entity['position_start'] < $other['position_end'] && $other['position_start'] < $entity['position_end']) {
-							return false;
-						}
-					}
-
-					return true;
-				}
+				static fn (array $entity): bool => ($type !== null && $entity['type'] !== $type)
+					|| self::overlapsAny(entity: $entity, covered: $covered) === false
 			)
 		);
 	}//end without()
+
+	/**
+	 * Whether an entity's span overlaps any covered span.
+	 *
+	 * @param array<string, mixed>             $entity  The entity.
+	 * @param array<int, array<string, mixed>> $covered The covered entities.
+	 *
+	 * @return bool True when it overlaps one.
+	 */
+	private static function overlapsAny(array $entity, array $covered): bool {
+		foreach ($covered as $other) {
+			if ($entity['position_start'] < $other['position_end'] && $other['position_start'] < $entity['position_end']) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end overlapsAny()
 }//end class

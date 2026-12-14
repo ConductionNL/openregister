@@ -31,12 +31,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use PHPUnit\Framework\TestCase;
@@ -76,10 +76,12 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendTalkMessageNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SwitchNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode
+ * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\UnlockObjectNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
@@ -88,6 +90,10 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
  */
 final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 
@@ -109,6 +115,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'TriggerObjectNode' => ['event', 'triggers'],
 			'TriggerManualNode' => ['event', 'triggers'],
 			'TriggerCalendarNode' => ['event', 'triggers'],
+			'TriggerWebhookNode' => ['event', 'triggers'],
 			'TriggerScheduleNode' => ['event', 'triggers'],
 
 			// People. `await-signal` is a receiveTask by kind and `human` by
@@ -130,7 +137,12 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
+
+			// Integrations. Reading a source is a serviceTask.
+			'HarvestSourceNode' => ['serviceTask', 'integrations'],
+			'McpClientNode' => ['serviceTask', 'integrations'],
 
 			// Logic. Branches and joins are gateways; reshaping is a scriptTask.
 			'SwitchNode' => ['gateway', 'logic'],
@@ -152,6 +164,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'SendEmailNode' => ['sendTask', 'messaging'],
 			'SendNotificationNode' => ['sendTask', 'messaging'],
 			'SendTalkMessageNode' => ['sendTask', 'messaging'],
+			'SurveyInviteNode' => ['sendTask', 'messaging'],
 		];
 	}//end expected()
 

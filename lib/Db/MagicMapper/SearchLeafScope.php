@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\Schema;
  * What every term of one `_search` is matched against: the schema's columns,
  * the platform and the fuzzy flag.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchLeafScope {
 
@@ -85,7 +85,7 @@ final class SearchLeafScope {
 	 *
 	 * @return SearchLeaf The term in this scope.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function term(string $pattern, string $literal): SearchLeaf {
 		return new SearchLeaf(scope: $this, pattern: $pattern, literal: $literal, nullSafe: false);
@@ -99,7 +99,7 @@ final class SearchLeafScope {
 	 *
 	 * @return SearchLeaf The term in this scope.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function nullSafeTerm(string $pattern, string $literal): SearchLeaf {
 		return new SearchLeaf(scope: $this, pattern: $pattern, literal: $literal, nullSafe: true);
@@ -114,7 +114,7 @@ final class SearchLeafScope {
 	 *
 	 * @return bool True when the column is searched.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function hasColumn(string $columnName): bool {
 		return $this->existingColumns === null || in_array($columnName, $this->existingColumns, true) === true;

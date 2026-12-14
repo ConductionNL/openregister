@@ -7,7 +7,7 @@ import { inboxRoute, longDuration, runStatusRows, stepDuration } from './flowPro
  * The workflow progress page: its load, a rendered step row whose counts link
  * to the filtered task inbox, and the helpers behind the cells.
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -97,8 +97,8 @@ describe('FlowProgress', () => {
 
 	it('renders a step row whose counts link to the filtered task inbox', async () => {
 		const wrapper = await mounted({
-			'/gen/apps/openregister/api/flows/flow-1': { name: 'Permit' },
-			'/gen/apps/openregister/api/flows/flow-1/progress': REPORT,
+			'/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' },
+			'/gen/apps/openregister/api/v1/flows/flow-1/progress': REPORT,
 		})
 
 		expect(wrapper.find('[data-testid="flow-progress-title"]').text()).toBe('t:Workflow progress')
@@ -121,7 +121,7 @@ describe('FlowProgress', () => {
 	})
 
 	it('shows the error note when the progress cannot be read', async () => {
-		const wrapper = await mounted({ '/gen/apps/openregister/api/flows/flow-1': { name: 'Permit' } })
+		const wrapper = await mounted({ '/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' } })
 
 		expect(wrapper.find('[data-testid="flow-progress-error"]').exists()).toBe(true)
 		expect(wrapper.find('[data-testid="flow-progress-title"]').exists()).toBe(false)
@@ -129,13 +129,13 @@ describe('FlowProgress', () => {
 
 	it('reads the flow and its progress, in that order of URLs', async () => {
 		await mounted({
-			'/gen/apps/openregister/api/flows/flow-1': { name: 'Permit' },
-			'/gen/apps/openregister/api/flows/flow-1/progress': { ...REPORT, steps: [] },
+			'/gen/apps/openregister/api/v1/flows/flow-1': { name: 'Permit' },
+			'/gen/apps/openregister/api/v1/flows/flow-1/progress': { ...REPORT, steps: [] },
 		})
 
 		expect(axios.get.mock.calls.map(([url]) => url)).toEqual([
-			'/gen/apps/openregister/api/flows/flow-1',
-			'/gen/apps/openregister/api/flows/flow-1/progress',
+			'/gen/apps/openregister/api/v1/flows/flow-1',
+			'/gen/apps/openregister/api/v1/flows/flow-1/progress',
 		])
 	})
 })

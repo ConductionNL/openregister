@@ -14,11 +14,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -26,6 +23,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -56,11 +56,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -68,6 +65,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -91,11 +91,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -103,6 +100,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -133,11 +133,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -145,6 +142,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch badJson, c
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -168,11 +168,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -180,6 +177,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "setObjectItem",
@@ -211,11 +211,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -223,6 +220,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "setObjectItem",
@@ -247,11 +247,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -259,6 +256,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "setObjectItem",
@@ -290,11 +290,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -302,6 +299,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch found, con
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "setObjectItem",
@@ -326,11 +326,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -341,7 +338,10 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
   ],
   [
     "console.error",
-    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+  ],
+  [
+    "refreshObjectList",
   ],
 ]
 `;
@@ -367,11 +367,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -382,7 +379,10 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
   ],
   [
     "console.error",
-    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+  ],
+  [
+    "refreshObjectList",
   ],
 ]
 `;
@@ -401,11 +401,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -416,7 +413,10 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
   ],
   [
     "console.error",
-    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+  ],
+  [
+    "refreshObjectList",
   ],
 ]
 `;
@@ -442,11 +442,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -457,7 +454,10 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch missing, c
   ],
   [
     "console.error",
-    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+    "[ObjectsIndex] deep-link fetch /index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can returned 404",
+  ],
+  [
+    "refreshObjectList",
   ],
 ]
 `;
@@ -476,11 +476,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -488,6 +485,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -518,11 +518,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -530,6 +527,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -553,11 +553,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -565,6 +562,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",
@@ -595,11 +595,8 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
     },
   ],
   [
-    "refreshObjectList",
-  ],
-  [
     "fetch",
-    "/index.php/apps/openregister/api/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
+    "/index.php/apps/openregister/api/v1/objects/r%201/s%2F2/o%3F3?_extend=@self.can",
     {
       "headers": {
         "Accept": "application/json",
@@ -607,6 +604,9 @@ exports[`ObjectsIndex.loadFromRoute (golden) opens a deep link, fetch thrown, co
         "requesttoken": "tok",
       },
     },
+  ],
+  [
+    "refreshObjectList",
   ],
   [
     "console.error",

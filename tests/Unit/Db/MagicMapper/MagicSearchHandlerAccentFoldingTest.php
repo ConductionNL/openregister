@@ -44,6 +44,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use ReflectionMethod;
 use ReflectionProperty;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -91,6 +92,8 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
  * @uses   \OCA\OpenRegister\Service\Search\SearchTokenStream
  * @uses   \OCA\OpenRegister\Service\Search\TokenizeRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 
@@ -217,6 +220,35 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	}//end testSearchFoldingAnswers()
 
 	/**
+	 * `_accents=exact` also drops the stemmed match: a language's stemmer folds
+	 * accents itself, so it would still find "Café" for `cafe`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	public function testExactAccentsDropsTheStemmedMatch(): void {
+		$textSearch = $this->createMock(TextSearchConfiguration::class);
+		$textSearch->method('configured')->willReturn('dutch');
+
+		$handler = new MagicSearchHandler(
+			$this->createMock(IDBConnection::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(MagicRbacHandler::class),
+			$this->createMock(MagicOrganizationHandler::class),
+			new SchemaTypeConverter(),
+			$this->createMock(DateTimeNormalizer::class),
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
+			textSearch: $textSearch
+		);
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'stemmingConfiguration');
+
+		$this->assertSame('dutch', $method->invoke($handler, true, ['_search' => 'cafe']));
+		$this->assertNull($method->invoke($handler, true, ['_search' => 'cafe', '_accents' => 'exact']));
+		$this->assertNull($method->invoke($handler, false, ['_search' => 'cafe']));
+	}//end testExactAccentsDropsTheStemmedMatch()
+
+	/**
 	 * An administrator who switched folding off gets the historical comparison
 	 * even where the database could fold; switched on, it folds.
 	 *
@@ -264,6 +296,26 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 		$sort->folding = null;
 		$this->assertSame('similarity(t._name::text, :term)', (string) $method->invoke($handler, $qb, $sort));
 	}//end testTheRelevanceOrderScoresFoldedText()
+
+	/**
+	 * The `_relevance` column of a fuzzy search scores folded text when the
+	 * search folds, and the plain trigram similarity when it does not, the
+	 * same expression the relevance order uses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 */
+	public function testTheRelevanceColumnScoresFoldedText(): void {
+		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);
+		$method  = new ReflectionMethod(MagicSearchHandler::class, 'relevanceScore');
+
+		$this->assertSame(
+			'similarity(openregister_fold(t._name::text), openregister_fold(:term))',
+			$method->invoke($handler, ':term', $handler->searchFolding(query: []))
+		);
+		$this->assertSame('similarity(t._name::text, :term)', $method->invoke($handler, ':term', null));
+	}//end testTheRelevanceColumnScoresFoldedText()
 
 	/**
 	 * The UNION-path conditions for one search.

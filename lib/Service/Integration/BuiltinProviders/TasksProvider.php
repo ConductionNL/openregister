@@ -146,6 +146,7 @@ class TasksProvider extends CoreIntegrationProvider {
 	 * @return array<int,array<string,mixed>> Tasks rows.
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-14
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->tasksOf(objectId: $ref->id);

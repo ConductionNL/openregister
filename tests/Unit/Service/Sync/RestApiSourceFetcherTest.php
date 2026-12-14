@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;
@@ -39,19 +39,17 @@ class RestApiSourceFetcherTest extends TestCase {
 		return new RestApiSourceFetcher($this->httpClient, $this->crypto, $this->logger);
 	}
 
-	private function makeSource(): Source&MockObject {
+	private function makeSource(): Source {
 		// Source's getters are magic (via Entity::__call), so createMock()
 		// can't auto-detect them as configurable methods — addMethods()
 		// registers them explicitly on the mock's generated class. Every name
 		// here must be backed by a real property: getConfiguration() used to
 		// be in this list and Source has no `configuration` property, so the
 		// double invented an accessor that threw in production.
-		$source = $this->getMockBuilder(Source::class)
-			->addMethods(['getDatabaseUrl', 'getAuthType', 'getAuthConfig'])
-			->getMock();
-		$source->method('getDatabaseUrl')->willReturn('https://example.test/api/records');
-		$source->method('getAuthType')->willReturn('none');
-		$source->method('getAuthConfig')->willReturn([]);
+		$source = new Source();
+		$source->setDatabaseUrl('https://example.test/api/records');
+		$source->setAuthType('none');
+		$source->setAuthConfig([]);
 
 		return $source;
 	}
@@ -118,5 +116,65 @@ class RestApiSourceFetcherTest extends TestCase {
 		$this->assertArrayHasKey('connect_timeout', $capturedOptions);
 		$this->assertSame(30, $capturedOptions['timeout']);
 		$this->assertSame(5, $capturedOptions['connect_timeout']);
+	}
+
+	public function testItDeclaresTheRestApiType(): void {
+		$fetcher = $this->makeFetcher();
+
+		$this->assertSame('rest-api', $fetcher->getType());
+		$this->assertSame('REST API', $fetcher->getDisplayName());
+		$this->assertSame('object', $fetcher->getConfigSchema()['type']);
+		$this->assertTrue($fetcher->supports('openregister'));
+	}
+
+	/**
+	 * The fetcher on the guarded harvest client, over a mocked transport and DNS.
+	 */
+	private function guardedFetcher(\GuzzleHttp\Handler\MockHandler $handler): RestApiSourceFetcher {
+		$addresses = $this->getMockBuilder(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)
+			->onlyMethods(['addressesOf'])
+			->getMock();
+		$addresses->method('addressesOf')->willReturnCallback(
+			static fn (string $host): array => (filter_var($host, FILTER_VALIDATE_IP) !== false) ? [$host] : ['93.184.216.34']
+		);
+		$http = new \OCA\OpenRegister\Service\Sync\HarvestHttpClient(
+			new Client(['handler' => \GuzzleHttp\HandlerStack::create($handler)]),
+			new \OCA\OpenRegister\Service\Http\OutboundUrlGuard($addresses),
+			static function (int $seconds): void {
+			}
+		);
+
+		// The bare client must not be used once the guarded one is there.
+		$this->httpClient->expects($this->never())->method('request');
+
+		return new RestApiSourceFetcher($this->httpClient, $this->crypto, $this->logger, $http);
+	}
+
+	public function testGatherGoesThroughTheGuardedClient(): void {
+		$handler = new \GuzzleHttp\Handler\MockHandler([new Response(200, [], json_encode(['results' => [['id' => 'r1'], ['id' => 'r2']]]))]);
+
+		$ids = $this->guardedFetcher($handler)->gather(source: $this->makeSource(), since: null);
+
+		$this->assertSame(['r1', 'r2'], $ids);
+	}
+
+	public function testAnErrorStatusFromTheGuardedClientFailsTheFetch(): void {
+		$handler = new \GuzzleHttp\Handler\MockHandler([new Response(404, [], json_encode(['error' => 'gone']))]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('HTTP 404');
+		$this->guardedFetcher($handler)->fetch(source: $this->makeSource(), externalId: 'r1');
+	}
+
+	public function testAnEndpointOnAPrivateAddressIsRefused(): void {
+		$handler = new \GuzzleHttp\Handler\MockHandler([new Response(200, [], '[]')]);
+		$source = new Source();
+		$source->setDatabaseUrl('http://169.254.169.254/latest/meta-data');
+		$source->setAuthType('none');
+		$source->setAuthConfig([]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('link-local/metadata');
+		$this->guardedFetcher($handler)->gather(source: $source, since: null);
 	}
 }//end class

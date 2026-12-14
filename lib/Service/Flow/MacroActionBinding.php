@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Reads and shape-checks the macro bindings on declared actions.
  *
- * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+ * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
  */
 final class MacroActionBinding {
 
@@ -80,7 +80,7 @@ final class MacroActionBinding {
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-macro-can-name-a-flow-its-schema-declares
 	 */
 	public static function namesUuid(string $flow): bool {
-		return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $flow) === 1;
+		return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $flow) === 1;
 	}//end namesUuid()
 
 	/**
@@ -96,7 +96,7 @@ final class MacroActionBinding {
 	 *
 	 * @psalm-return list<self>
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	public static function parse(array $configuration): array {
 		$bindings = [];
@@ -126,7 +126,7 @@ final class MacroActionBinding {
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	public static function refusals(array $configuration): array {
 		$refusals = [];
@@ -154,7 +154,7 @@ final class MacroActionBinding {
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	private static function refusalsFor(string $action, array $definition): array {
 		if (array_key_exists('macro', $definition) === false && array_key_exists('flow', $definition) === false) {
@@ -180,7 +180,7 @@ final class MacroActionBinding {
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	private static function macroTypeRefusals(string $action, array $definition): array {
 		if (array_key_exists('macro', $definition) === true && is_bool($definition['macro']) === false) {
@@ -197,7 +197,7 @@ final class MacroActionBinding {
 	 *
 	 * @return bool True when `flow` is present but empty or not a string.
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	private static function namesNoFlow(array $definition): bool {
 		if (array_key_exists('flow', $definition) === false) {
@@ -222,7 +222,7 @@ final class MacroActionBinding {
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
+	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/declared-actions/spec.md#requirement-a-declared-action-may-run-a-manual-flow-as-a-macro
 	 */
 	private static function pairingRefusals(string $action, array $definition): array {
 		if (array_key_exists('flow', $definition) === true) {

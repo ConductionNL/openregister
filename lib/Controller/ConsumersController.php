@@ -26,15 +26,16 @@ use OCA\OpenRegister\Controller\Support\ConsumersControllerServices;
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Consumer\ConsumerSecretMask;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
-use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
+use OCA\OpenRegister\Service\Rbac\TokenGrantRenewals;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\IUserSession;
 
 /**
  * Provides REST API endpoints for managing API consumers.
@@ -59,18 +60,25 @@ class ConsumersController extends Controller {
 	private readonly IL10N $l10n;
 
 	/**
-	 * Refuses a token grant that cannot be issued.
+	 * The verbs this instance knows, and why a token grant cannot be issued.
 	 *
-	 * @var TokenGrantValidator
+	 * @var ObjectGrantsInterface
 	 */
-	private readonly TokenGrantValidator $grantValidator;
+	private readonly ObjectGrantsInterface $grants;
 
 	/**
-	 * The verbs this instance knows.
+	 * Who is changing a consumer, for the recorded renewal.
 	 *
-	 * @var PermissionCatalogueInterface
+	 * @var IUserSession|null
 	 */
-	private readonly PermissionCatalogueInterface $catalogue;
+	private readonly ?IUserSession $userSession;
+
+	/**
+	 * Masks consumer secrets in responses and keeps them on save.
+	 *
+	 * @var ConsumerSecretMask
+	 */
+	private readonly ConsumerSecretMask $secretMask;
 
 	/**
 	 * Constructor.
@@ -85,12 +93,13 @@ class ConsumersController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->consumerMapper = $services->consumerMapper;
 		$this->l10n = $services->l10n;
-		$this->grantValidator = $services->grantValidator;
-		$this->catalogue = $services->catalogue;
+		$this->grants = $services->grants;
+		$this->userSession = $services->userSession;
+		$this->secretMask = new ConsumerSecretMask();
 	}//end __construct()
 
 	/**
-	 * List all consumers.
+	 * List all consumers, with their secrets masked.
 	 *
 	 * @return JSONResponse The list of consumers
 	 *
@@ -103,7 +112,10 @@ class ConsumersController extends Controller {
 
 		return new JSONResponse(
 			[
-				'results' => $consumers,
+				'results' => array_map(
+					fn ($consumer): array => $this->secretMask->masked(consumer: $consumer),
+					$consumers
+				),
 				'total' => $this->consumerMapper->getTotalCallCount(),
 			]
 		);
@@ -111,7 +123,7 @@ class ConsumersController extends Controller {
 	}//end index()
 
 	/**
-	 * Get a single consumer.
+	 * Get a single consumer, with its secrets masked.
 	 *
 	 * @param int $id The consumer ID
 	 *
@@ -124,7 +136,7 @@ class ConsumersController extends Controller {
 	public function show(int $id): JSONResponse {
 		try {
 			$consumer = $this->consumerMapper->find($id);
-			return new JSONResponse($consumer);
+			return new JSONResponse($this->secretMask->masked(consumer: $consumer));
 		} catch (DoesNotExistException $exception) {
 			return new JSONResponse(['error' => $this->l10n->t('Consumer not found')], 404);
 		}
@@ -133,6 +145,8 @@ class ConsumersController extends Controller {
 
 	/**
 	 * Create a new consumer.
+	 *
+	 * The only response that carries the consumer's secrets in the clear.
 	 *
 	 * @return JSONResponse The created consumer
 	 *
@@ -158,7 +172,7 @@ class ConsumersController extends Controller {
 	}//end create()
 
 	/**
-	 * Update a consumer.
+	 * Update a consumer; a secret submitted as the mask keeps its stored value.
 	 *
 	 * @param int $id The consumer ID
 	 *
@@ -178,10 +192,11 @@ class ConsumersController extends Controller {
 			}
 
 			$data['updated'] = new DateTime();
+			$data = $this->withStoredSecrets(id: $id, data: $this->withRecordedRenewal(id: $id, data: $data));
 
 			$consumer = $this->consumerMapper->updateFromArray($id, $data);
 
-			return new JSONResponse($consumer);
+			return new JSONResponse($this->secretMask->masked(consumer: $consumer));
 		} catch (DoesNotExistException $exception) {
 			return new JSONResponse(['error' => $this->l10n->t('Consumer not found')], 404);
 		}
@@ -199,20 +214,92 @@ class ConsumersController extends Controller {
 	 * @return string|null The reason, or null when there is no grant or it may be saved.
 	 */
 	private function grantRefusal(array $data): ?string {
-		$configuration = ($data['configuration'] ?? null);
-		if (is_array($configuration) === false || array_key_exists(TokenGrant::KEY, $configuration) === false) {
-			return null;
+		// The grant is enforced from `authorizationConfiguration` (the column the
+		// authorization service hands to the grant source); `configuration` is
+		// the older spelling and is still checked so neither key skips the validator.
+		foreach (['authorizationConfiguration', 'configuration'] as $key) {
+			$configuration = ($data[$key] ?? null);
+			if (is_array($configuration) === false || array_key_exists(ObjectGrantsInterface::TOKEN_GRANT_KEY, $configuration) === false) {
+				continue;
+			}
+
+			$grant = $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY];
+			if (is_array($grant) === false) {
+				return 'a grant must be an object';
+			}
+
+			$refusal = $this->grants->tokenGrantRefusal(
+				issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->grants->verbs(), now: new DateTimeImmutable())
+			);
+			if ($refusal !== null) {
+				return $refusal;
+			}
 		}
 
-		$grant = $configuration[TokenGrant::KEY];
-		if (is_array($grant) === false) {
-			return 'a grant must be an object';
-		}
-
-		return $this->grantValidator->refusalFor(
-			issue: new TokenGrantIssue(grant: $grant, issuerVerbs: $this->catalogue->verbs(), now: new DateTimeImmutable())
-		);
+		return null;
 	}//end grantRefusal()
+
+	/**
+	 * The submitted consumer with the renewal of its grant recorded.
+	 *
+	 * A changed end date on the grant in `authorizationConfiguration` appends
+	 * one renewal (actor, moment, old and new end date) to the renewals the
+	 * stored consumer carries; a submission without that grant is unchanged.
+	 *
+	 * @param int                  $id   The consumer being updated.
+	 * @param array<string, mixed> $data The submitted consumer.
+	 *
+	 * @return array<string, mixed> The consumer to store.
+	 *
+	 * @throws DoesNotExistException When the consumer does not exist.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function withRecordedRenewal(int $id, array $data): array {
+		$configuration = ($data['authorizationConfiguration'] ?? null);
+		if (is_array($configuration) === false || is_array(($configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null)) === false) {
+			return $data;
+		}
+
+		$stored = $this->consumerMapper->find($id)->getAuthorizationConfiguration();
+
+		$configuration[TokenGrantRenewals::KEY] = TokenGrantRenewals::after(
+			previousGrant: ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null),
+			grant: $configuration[ObjectGrantsInterface::TOKEN_GRANT_KEY],
+			renewals: ($stored[TokenGrantRenewals::KEY] ?? []),
+			actor: (string) $this->userSession?->getUser()?->getUID(),
+			at: (new DateTimeImmutable())->format(DATE_ATOM)
+		);
+		$data['authorizationConfiguration'] = $configuration;
+
+		return $data;
+	}//end withRecordedRenewal()
+
+	/**
+	 * The submitted consumer with every masked secret replaced by the stored one.
+	 *
+	 * @param int                  $id   The consumer being updated.
+	 * @param array<string, mixed> $data The submitted consumer.
+	 *
+	 * @return array<string, mixed> The consumer to store.
+	 *
+	 * @throws DoesNotExistException When the consumer does not exist.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md
+	 */
+	private function withStoredSecrets(int $id, array $data): array {
+		$configuration = ($data['authorizationConfiguration'] ?? null);
+		if (is_array($configuration) === false || $this->secretMask->carriesMask(configuration: $configuration) === false) {
+			return $data;
+		}
+
+		$data['authorizationConfiguration'] = $this->secretMask->restored(
+			submitted: $configuration,
+			stored: $this->consumerMapper->find($id)->getAuthorizationConfiguration()
+		);
+
+		return $data;
+	}//end withStoredSecrets()
 
 	/**
 	 * Delete a consumer.
@@ -243,6 +330,9 @@ class ConsumersController extends Controller {
 	 * @return JSONResponse The updated consumer or error
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function patch(int $id): JSONResponse {
 		return $this->update(id: $id);

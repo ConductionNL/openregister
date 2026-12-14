@@ -27,12 +27,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
 class FileSettingsOpenAnonymiserPasswordTest extends TestCase {
 
@@ -76,7 +85,7 @@ class FileSettingsOpenAnonymiserPasswordTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($config);
+		return new FileSettingsHandler($config, rules: new FileSettingRules());
 
 	}//end handler()
 

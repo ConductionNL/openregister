@@ -25,8 +25,8 @@ jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSave.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 
-const TRUST_URL = '/gen/apps/openregister/api/federated-config/trust'
-const KEY_URL = '/gen/apps/openregister/api/federated-config/public-key'
+const TRUST_URL = '/gen/apps/openregister/api/v1/federated-config/trust'
+const KEY_URL = '/gen/apps/openregister/api/v1/federated-config/public-key'
 
 /**
  * A section instance over plain state.
@@ -130,6 +130,33 @@ describe('FederatedTrustConfiguration', () => {
 			{ field: 'sourceAllowlist', value: 'ConductionNL,acme/configs' },
 			{ field: 'allowUnverifiedBundles', value: 'true' },
 		])
+	})
+
+	it('sends every setting while nothing was loaded', () => {
+		const vm = section()
+		vm.trust.trustedKeys = 'a2V5MQ==, '
+		vm.trust.publishGroups = null
+
+		expect(vm.changes()).toEqual([
+			{ field: 'sourceAllowlist', value: '' },
+			{ field: 'trustedKeys', value: 'a2V5MQ==' },
+			{ field: 'publishGroups', value: '' },
+			{ field: 'installGroups', value: '' },
+			{ field: 'allowUnverifiedBundles', value: '' },
+		])
+	})
+
+	it('saves nothing and keeps the shown settings when nothing changed', async () => {
+		const vm = section()
+		vm.apply(serverTrust())
+		const shown = vm.trust
+
+		await vm.save()
+
+		expect(axios.put).not.toHaveBeenCalled()
+		expect(vm.trust).toBe(shown)
+		expect(showSuccess).toHaveBeenCalledWith('Trust settings saved')
+		expect(vm.saving).toBe(false)
 	})
 
 	it('turns the unsigned-bundle allowance off with an empty value', () => {

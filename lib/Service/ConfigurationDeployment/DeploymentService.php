@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -86,7 +86,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When the set refuses, in full, before anything is written.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deploy(string $setUuid, ?string $name = null): ConfigurationDeployment {
 		$set = $this->values->drafts->loadSet(uuid: $setUuid);
@@ -135,7 +135,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When there is nothing to restore.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function rollback(string $deploymentUuid, ?string $name = null): ConfigurationDeployment {
 		$original = $this->loadDeployment(uuid: $deploymentUuid);
@@ -229,7 +229,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When no such deployment exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function loadDeployment(string $uuid): ConfigurationDeployment {
 		try {
@@ -252,7 +252,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @return ConfigurationDeployment[] The history.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function history(int $limit = 100): array {
 		return $this->records->deployments->findHistory(limit: $limit);
@@ -341,7 +341,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @return array<string, mixed> The undo entry.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function writeOne(DeploymentRun $run, array $change): array {
 		$layer = (string)($change['layer'] ?? ConfigurationLayer::INSTANCE);
@@ -369,7 +369,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException When the state or the approval refuses it.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function requireDeployable(ConfigurationDraftSet $set): void {
 		$deployable = [ConfigurationDraftSet::STATE_OPEN, ConfigurationDraftSet::STATE_APPROVED];
@@ -434,7 +434,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @throws DeploymentRefusedException Naming the value that refused.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function requireNoRefusals(ConfigurationDraftSet $set, array $preview): void {
 		$refusals = $preview['refusals'];
@@ -477,7 +477,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @return string|null The actor.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function actor(): ?string {
 		return $this->session->getUser()?->getUID();

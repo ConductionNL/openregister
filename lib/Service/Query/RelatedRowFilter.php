@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\Service\Query;
  * one case).
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @spec openspec/changes/query-referenced-schema-rows/specs/zoeken-filteren/spec.md
  */
 final class RelatedRowFilter {
 
@@ -72,7 +71,9 @@ final class RelatedRowFilter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-filter-through-a-reference/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $schema,

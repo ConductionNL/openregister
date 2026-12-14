@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +49,7 @@ class SchemaAuthorizationRolesTest extends TestCase {
 	 */
 	public function testARoleAssignmentSurvivesHydrate(): void {
 		$schema = new Schema();
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'title' => 'Case',
@@ -60,7 +61,7 @@ class SchemaAuthorizationRolesTest extends TestCase {
 					],
 				],
 			]
-		);
+		));
 
 		$this->assertSame(
 			expected: [
@@ -83,12 +84,12 @@ class SchemaAuthorizationRolesTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage("Invalid authorization action 'raed'");
 
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'authorization' => ['raed' => ['dossiq-users']],
 			]
-		);
+		));
 	}//end testAnUnknownActionIsStillRefused()
 
 	/**
@@ -102,12 +103,12 @@ class SchemaAuthorizationRolesTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage("Role 'behandelaar' in schema must list at least one group id");
 
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'authorization' => [Schema::ROLES_KEY => ['behandelaar' => []]],
 			]
-		);
+		));
 	}//end testARoleWithNoGroupIsRefused()
 
 	/**
@@ -121,12 +122,12 @@ class SchemaAuthorizationRolesTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('names a role with no name');
 
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'authorization' => [Schema::ROLES_KEY => ['behandelaar', 'coordinator']],
 			]
-		);
+		));
 	}//end testAListOfRoleNamesIsRefused()
 
 	/**
@@ -140,12 +141,12 @@ class SchemaAuthorizationRolesTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage("Role 'behandelaar' in schema lists a group id that is not a non-empty string");
 
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'authorization' => [Schema::ROLES_KEY => ['behandelaar' => ['  ']]],
 			]
-		);
+		));
 	}//end testAnEmptyGroupIdIsRefused()
 
 	/**
@@ -155,12 +156,12 @@ class SchemaAuthorizationRolesTest extends TestCase {
 	 */
 	public function testAnEmptyAssignmentIsAccepted(): void {
 		$schema = new Schema();
-		$schema->hydrate(
+		CheckedSchema::settled($schema->hydrate(
 			object: [
 				'slug' => 'case',
 				'authorization' => ['read' => ['dossiq-users'], Schema::ROLES_KEY => []],
 			]
-		);
+		));
 
 		$this->assertSame(
 			expected: [],

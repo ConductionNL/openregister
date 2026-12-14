@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\LocalConfigurationFile;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -38,6 +39,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  */
 class LocalConfigurationFileTest extends TestCase {
 
@@ -110,9 +112,8 @@ class LocalConfigurationFileTest extends TestCase {
 
 	/**
 	 * Every refusal stops the import with its own message.
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testAFileIsRefusedWithItsReason(string $path, string $reason): void {
 		$handler = new ImportHandler(
 			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
@@ -120,20 +121,22 @@ class LocalConfigurationFileTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: $this->base . '/a/b/c',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: $this->base . '/a/b/c',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Failed to import configuration from file: ' . $reason);
-		$handler->importFromFilePath('app', $path, '1.0.0');
+		$handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport('app', $path, '1.0.0'));
 	}
 
 	/**

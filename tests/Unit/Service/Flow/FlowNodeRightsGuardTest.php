@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -122,7 +122,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testANodesOwnDeclarationIsTheRight(): void {
 		$this->storedMap('{}');
@@ -136,7 +136,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAnUndeclaredOrUnknownStepNeedsNoRight(): void {
 		$this->storedMap('{}');
@@ -159,7 +159,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheAdministratorsMapWinsAndCanLift(): void {
 		$this->storedMap('{"openregister.send-email":null,"openconnector.source-call":"flow.node.source-call"}');
@@ -176,7 +176,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testAMalformedMapDoesNotLiftANodesRight(): void {
 		$this->storedMap('["not","an","object"]');
@@ -190,7 +190,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheRightCanDependOnTheConfiguration(): void {
 		$this->storedMap('{}');
@@ -208,7 +208,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAnAuthorHoldingTheRightMaySave(): void {
 		$this->storedMap('{}');
@@ -227,7 +227,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAStepWithoutItsRightIsRefused(): void {
 		$this->storedMap('{}');
@@ -257,7 +257,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testTheStoredDocumentIsCheckedAsWell(): void {
 		$this->storedMap('{}');
@@ -285,7 +285,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function testAStepOnAnEdgeIsCheckedToo(): void {
 		$this->storedMap('{}');
@@ -297,11 +297,45 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	}//end testAStepOnAnEdgeIsCheckedToo()
 
 	/**
+	 * The signed-in caller is judged on the save paths outside FlowController.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testTheSignedInCallerIsJudged(): void {
+		$this->storedMap('{}');
+		$this->nodes->method('get')->willReturn($this->declaringNode(['[]' => 'flow.node.send-email']));
+		$this->access->method('currentUser')->willReturn($this->user);
+		$this->access->method('may')->willReturn(false);
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->guard()->assertCallerMayAuthor(document: [], stored: ['nodes' => [['type' => 'openregister.send-email']]]);
+	}//end testTheSignedInCallerIsJudged()
+
+	/**
+	 * Command-line work without a user (install, occ, cron) is the app itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testCommandLineWorkWithoutAUserPasses(): void {
+		$this->storedMap('{}');
+		$this->nodes->method('get')->willReturn($this->declaringNode(['[]' => 'flow.node.send-email']));
+		$this->access->method('currentUser')->willReturn(null);
+		$this->access->expects($this->never())->method('may');
+
+		$this->guard()->assertCallerMayAuthor(document: ['nodes' => [['type' => 'openregister.send-email']]]);
+		$this->addToAssertionCount(1);
+	}//end testCommandLineWorkWithoutAUserPasses()
+
+	/**
 	 * The palette says which right each entry needs and locks the ones this caller lacks.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testThePaletteIsLockedForACallerWithoutTheRight(): void {
 		$this->storedMap('{"openconnector.source-call":"flow.node.source-call"}');
@@ -333,7 +367,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function testTheNodeRightsCarryTheirDescriptionAndTypes(): void {
 		$this->storedMap('{"openconnector.source-call":"flow.node.source-call","openregister.send-talk-message":null}');
@@ -372,7 +406,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function testTheMapIsStoredAsAnObject(): void {
 		$this->appConfig->expects($this->once())->method('setValueString')->with('openregister', 'flow_node_rights', '{}');

@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Apply redaction')"
 		size="normal"
 		:noClose="saving"
@@ -44,12 +44,12 @@
 				:submitLabel="t('openregister', 'Apply redaction')"
 				@close="$emit('close')" />
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -62,7 +62,7 @@ export default {
 
 	components: {
 		AvgFormFooter,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 	},
@@ -103,10 +103,21 @@ export default {
 				await avgStore.applyRedaction(this.caseId, this.redaction())
 				this.$emit('redacted')
 			} catch (e) {
-				this.error = avgStore.getError ?? e.message ?? 'Redaction failed'
+				this.error = this.failureMessage(e)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * The message to show when applying the redaction failed: the store's
+		 * error first, then the thrown one.
+		 *
+		 * @param {Error} e The thrown error.
+		 * @return {string} The message.
+		 */
+		failureMessage(e) {
+			return avgStore.getError ?? e.message ?? 'Redaction failed'
 		},
 
 		/**

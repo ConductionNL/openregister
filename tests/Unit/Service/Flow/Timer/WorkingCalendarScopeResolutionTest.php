@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
  */
 
 declare(strict_types=1);
@@ -414,5 +414,19 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$scope = WorkingCalendarScope::ofTimer(timer: $timer);
 
 		$this->assertSame(['gemeente-a', 'timer', 'org-b', null], [$scope->calendarSlug, $scope->namedBy, $scope->organisation, $scope->person]);
+	}
+
+	/**
+	 * A scope that names no person resolves through the plain slug/organisation lookup.
+	 */
+	public function testAScopeWithoutAPersonResolvesThroughThePlainLookup(): void {
+		$calendar  = (new \ReflectionClass(WorkingCalendar::class))->newInstanceWithoutConstructor();
+		$calendars = $this->createMock(WorkingCalendarService::class);
+		$calendars->expects($this->once())->method('resolve')->with('gemeente-a', 'org-b')->willReturn($calendar);
+		$calendars->expects($this->never())->method('resolveScoped');
+
+		$scope = new WorkingCalendarScope(calendarSlug: 'gemeente-a', organisation: 'org-b');
+
+		$this->assertSame($calendar, $scope->calendarFrom(calendars: $calendars));
 	}
 }//end class

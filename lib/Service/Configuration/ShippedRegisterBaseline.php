@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
  * names a release the instance actually ran. Only the parts the app shipped
  * are kept, and the declared configuration block is one of them.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class ShippedRegisterBaseline
 {
@@ -51,7 +51,7 @@ final class ShippedRegisterBaseline
 	 *
 	 * @param ShippedConfigurationGuard|null $guard The guard that keeps baselines; none records nothing.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function __construct(
 		private readonly ?ShippedConfigurationGuard $guard,
@@ -69,7 +69,7 @@ final class ShippedRegisterBaseline
 	 *
 	 * @return bool True when a baseline was recorded.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function record(array $data, SchemaImportOptions $options): bool
 	{
@@ -96,7 +96,7 @@ final class ShippedRegisterBaseline
 	 *
 	 * @return array<string, mixed> The shipped parts.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public static function shippedParts(array $data): array
 	{

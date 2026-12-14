@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\OrphanDeletionGuard;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -116,7 +117,9 @@ final class SaveObjectOrphanDeletionLogTest extends TestCase {
 
 		$reflection = new ReflectionClass(SaveObject::class);
 		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
-		$reflection->getProperty('orphanGuard')->setValue($handler, $guard);
+		$memo = new SaveHelperMemo();
+		$memo->orphanGuard = $guard;
+		$reflection->getProperty('memo')->setValue($handler, $memo);
 		$reflection->getProperty('userSession')->setValue($handler, $session);
 		$reflection->getProperty('logger')->setValue($handler, $logger);
 		$scope = ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => 'p-1'];

@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -81,7 +82,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
  * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -99,6 +100,8 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
@@ -120,7 +123,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow
  * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
@@ -138,6 +141,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
  * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
@@ -155,6 +160,15 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
 class SaveObjectsOrganisationBoundaryTest extends TestCase {
 
@@ -479,9 +493,7 @@ class SaveObjectsOrganisationBoundaryTest extends TestCase {
 		];
 	}//end fallbacks()
 
-	/**
-	 * @dataProvider fallbacks
-	 */
+	#[DataProvider('fallbacks')]
 	public function testAfterAFailedPrefetchOnlyAMissingRowIsACreate(string $fallback, int $passed): void {
 		$this->prefetchFails = true;
 		$this->fallback = $fallback;

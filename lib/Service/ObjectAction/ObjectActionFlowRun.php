@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets and MacroActionBinding are the
  *   request-scoped secret holder and a stateless reader, as in the runner they came from.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionFlowRun {
 
@@ -72,7 +72,7 @@ class ObjectActionFlowRun {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The answer.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function run(ObjectActionTarget $target, ObjectActionInvocation $invocation): array {
 		$definition          = $invocation->definition;
@@ -218,7 +218,7 @@ class ObjectActionFlowRun {
 		}
 
 		$changes = $this->engines->macros->changesOf(run: $start->run, flowUuid: $start->flowUuid);
-		$this->record(run: $run, outcome: $start->outcome(outcome: (string)$start->run->getStatus(), changes: $changes));
+		$this->record(run: $run, outcome: $start->outcome(outcome: $start->run->getOutcome(), changes: $changes));
 		if ($start->isCompleted() === false) {
 			return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: $start->endedBody(key: $definition->key));
 		}

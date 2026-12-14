@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ContactCasesPanel;
 use OCA\OpenRegister\Service\Integration\ContactCasesResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -36,7 +37,7 @@ use RuntimeException;
  * Pins every field of the row a link becomes, the identifiers the reader is
  * called with, and the warning a failed read logs.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 class ContactCasesResolverRowGoldenTest extends TestCase {
 
@@ -93,7 +94,6 @@ class ContactCasesResolverRowGoldenTest extends TestCase {
 	}//end cases()
 
 	/**
-	 * @dataProvider cases
 	 *
 	 * @param array<string,mixed>            $link     The link.
 	 * @param mixed                          $object   What the reader returns, or 'throw'.
@@ -101,6 +101,7 @@ class ContactCasesResolverRowGoldenTest extends TestCase {
 	 * @param array<int,array<int,string>>   $reads    The identifiers the reader is called with.
 	 * @param array<int,array<int,mixed>>    $warnings The warnings logged.
 	 */
+	#[DataProvider('cases')]
 	public function testARowMatchesGolden(array $link, mixed $object, array $expected, array $reads, array $warnings): void {
 		$logged = [];
 		$logger = $this->createMock(LoggerInterface::class);

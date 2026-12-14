@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\ExportService;
  * {@see ExportPage::PUBLIC_SIZE} rows leaves per response. Every served and
  * every refused export is written to the audit trail with actor `anonymous`.
  *
- * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class PublicExportService {
 
@@ -63,7 +63,7 @@ class PublicExportService {
 	 * @param ExportRightService           $rights  Decides whether the public may export the schema.
 	 * @param ExportAuditRecorderInterface $audit   The export audit trail.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		private readonly ExportService $exports,
@@ -83,7 +83,7 @@ class PublicExportService {
 	 *
 	 * @return PublicExportResult The page, or the refusal.
 	 *
-	 * @spec openspec/changes/export-open-formats-and-public-download/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function export(ExportRequest $request, string $format): PublicExportResult {
 		// The rows are read as nobody, whoever the request was built for.

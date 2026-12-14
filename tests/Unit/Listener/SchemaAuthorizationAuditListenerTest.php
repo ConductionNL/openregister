@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/capability-rows-verified-c/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
  */
 
 declare(strict_types=1);
@@ -14,11 +14,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
+use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -68,7 +69,7 @@ final class SchemaAuthorizationAuditListenerTest extends TestCase {
 	 * @return SchemaAuthorizationAuditListener
 	 */
 	private function listener(bool $failing = false): SchemaAuthorizationAuditListener {
-		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->method('insertAuditTrails')->willReturnCallback(
 			function (array $entries) use ($failing): int {
 				if ($failing === true) {
@@ -86,7 +87,7 @@ final class SchemaAuthorizationAuditListenerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new SchemaAuthorizationAuditListener($mapper, $session, $this->createMock(LoggerInterface::class));
+		return new SchemaAuthorizationAuditListener(new AuditRowWriter($mapper, $this->createMock(LoggerInterface::class)), $session);
 	}//end listener()
 
 	/**

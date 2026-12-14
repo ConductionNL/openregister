@@ -15,7 +15,7 @@ declare(strict_types=1);
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ArchivalControllerFactory;
 use OCA\OpenRegister\Controller\ArchivalController;
@@ -105,24 +105,6 @@ class ArchivalControllerTest extends TestCase {
 	// ==================================================================================
 
 	/**
-	 * Create a mock ObjectEntity with magic method support.
-	 *
-	 * ObjectEntity uses __call for getters/setters, so we must use addMethods.
-	 *
-	 * @param array $methods The magic methods to add to the mock.
-	 *
-	 * @return MockObject The mocked ObjectEntity.
-	 */
-	private function createObjectEntityMock(): MockObject {
-		return $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'getObject'])
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRetention', 'setObject'])
-			->getMock();
-	}
-
-	/**
 	 * Set up the user session so the current user is an authenticated archivist.
 	 *
 	 * @param string $uid The user ID.
@@ -184,7 +166,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->listDestructionLists();
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame('Niet geauthenticeerd', $response->getData()['error']);
+		$this->assertSame('Not authenticated', $response->getData()['error']);
 	}
 
 	/**
@@ -196,7 +178,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->listDestructionLists();
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertStringContainsString('archivaris', $response->getData()['error']);
+		$this->assertStringContainsString('archivist', $response->getData()['error']);
 	}
 
 	/**
@@ -280,9 +262,9 @@ class ArchivalControllerTest extends TestCase {
 	public function testGetDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('jsonSerialize')->willReturn(['uuid' => 'dl-1', 'status' => 'in_review']);
-		$object->method('getObject')->willReturn(
+		$object = new ObjectEntity();
+		$object->setUuid('dl-1');
+		$object->setObject(
 			[
 				'status' => 'in_review',
 				'objects' => [
@@ -299,7 +281,8 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->getDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('dl-1', $response->getData()['uuid']);
+		$this->assertSame('dl-1', $response->getData()['id']);
+		$this->assertSame('in_review', $response->getData()['status']);
 		$this->assertSame(['obj-1'], array_column($response->getData()['unassignedEntries'], 'uuid'));
 	}
 
@@ -327,8 +310,9 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('dl-1');
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2'],
 		]);
@@ -354,13 +338,13 @@ class ArchivalControllerTest extends TestCase {
 		// D3 (openregister#393): the approval MUST be written back. It previously was
 		// not, so the list stayed `in_review` in storage and the execution job — which
 		// reloads by uuid and requires status `approved` — refused to run.
-		$object->expects($this->once())->method('setObject')->with($approved);
 		$this->objectMapper->expects($this->once())->method('update')->with($object);
 
 		$response = $this->controller->approveDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(DestructionService::STATUS_APPROVED, $response->getData()['status']);
+		$this->assertSame(expected: ['id' => 'dl-1'] + $approved, actual: $object->getObject());
 	}
 
 	/**
@@ -369,8 +353,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListPartial(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2', 'obj-3'],
 		]);
@@ -404,8 +388,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListDualApprovalConflict(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_AWAITING_SECOND,
 		]);
 
@@ -426,7 +410,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->approveDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		$this->assertStringContainsString('andere archivaris', $response->getData()['error']);
+		$this->assertStringContainsString('different archivist', $response->getData()['error']);
 	}
 
 	/**
@@ -457,8 +441,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testRejectDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 		]);
 
@@ -495,7 +479,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->rejectDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
@@ -548,9 +532,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Lopende rechtszaak',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => true, 'reason' => 'Lopende rechtszaak'],
 		]);
 
@@ -619,7 +603,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->createLegalHold();
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
@@ -673,9 +657,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Rechtszaak afgerond',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => false],
 		]);
 
@@ -707,7 +691,7 @@ class ArchivalControllerTest extends TestCase {
 		$response = $this->controller->releaseLegalHold('obj-1');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertStringContainsString('reden', $response->getData()['error']);
+		$this->assertStringContainsString('reason', $response->getData()['error']);
 	}
 
 	/**
@@ -782,5 +766,27 @@ class ArchivalControllerTest extends TestCase {
 		$this->assertArrayHasKey('results', $data);
 		$this->assertArrayHasKey('total', $data);
 		$this->assertSame(0, $data['total']);
+	}
+
+	/**
+	 * The approve request's action, exclusions and reasons reach the approval choice; absent ones default.
+	 */
+	public function testApproveDestructionListPassesTheStatedChoiceAndDefaults(): void {
+		$this->setUpArchivist();
+
+		$object = new ObjectEntity();
+		$object->setObject(['status' => DestructionService::STATUS_IN_REVIEW]);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->request->method('getParams')->willReturn([]);
+
+		$this->destructionService->expects($this->once())->method('approvalChoice')
+			->with('approve_all', [], [])
+			->willReturn(new ApprovalChoice());
+		$this->destructionService->method('approveList')
+			->willReturn(['status' => DestructionService::STATUS_APPROVED]);
+
+		$response = $this->controller->approveDestructionList('dl-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 }

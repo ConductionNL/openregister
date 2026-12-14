@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -99,6 +99,7 @@ final class DuplicateControllerDismissGoldenTest extends TestCase {
 
 		$duplicates = $this->createMock(DuplicateDetectionService::class);
 		$duplicates->method('dedupAnnotation')->willReturnCallback(fn () => $this->annotation);
+		$duplicates->method('dismissalScope')->willReturnCallback(fn ($register, $schema) => [(string) $register, (string) $schema]);
 		$duplicates->method('effectiveRules')->willReturn([]);
 		$duplicates->method('pairFingerprint')->willReturn('fp-1');
 
@@ -248,4 +249,24 @@ final class DuplicateControllerDismissGoldenTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testUndismissByAMemberReversesTheDismissal()
+
+	public function testAReversalWithoutBothObjectsIsABadRequestBeforeTheGate(): void {
+		$this->params = ['objectA' => 'uuid-a'];
+		$this->dismissals->expects($this->never())->method('undismiss');
+
+		$response = $this->controller()->undismiss('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'A reversal needs two objects.'], $response->getData());
+		$this->assertSame([], $this->asked);
+	}//end testAReversalWithoutBothObjectsIsABadRequestBeforeTheGate()
+
+	public function testReversingAPairThatWasNeverDismissedIsNotFound(): void {
+		$this->dismissals->expects($this->once())->method('undismiss')->willReturn(null);
+
+		$response = $this->controller()->undismiss('reg', 'sch');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'This pair has no dismissal to undo.'], $response->getData());
+	}//end testReversingAPairThatWasNeverDismissedIsNotFound()
 }//end class

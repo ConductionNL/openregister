@@ -61,11 +61,16 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
  * @uses \OCA\OpenRegister\Service\Object\LockStores
  *
- * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+ * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
  * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
  * @uses \OCA\OpenRegister\Service\Object\LockStores
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\UnlockRequest
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class LockHandlerReleaseReportTest extends TestCase {
 
@@ -122,8 +127,8 @@ final class LockHandlerReleaseReportTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}
@@ -158,7 +163,7 @@ final class LockHandlerReleaseReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testReleasingAHeldLockReportsTrue(): void {
 		$object = $this->object(locked: true);
@@ -179,7 +184,7 @@ final class LockHandlerReleaseReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testReleasingNothingReportsFalseAndIsStillIdempotent(): void {
 		$object = $this->object(locked: false);
@@ -203,7 +208,7 @@ final class LockHandlerReleaseReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-is-released-through-its-own-endpoint-and-a-release-says-whether-there-was-one
 	 */
 	public function testAReleaseAndANoOpAreNotTheSameAnswer(): void {
 		$held = new self('held');

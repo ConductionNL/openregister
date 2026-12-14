@@ -42,6 +42,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Repair\V1ChainVerificationRun
  * @uses \OCA\OpenRegister\Service\AuditCanonicalV1
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class RechainAuditTrailV1VerifierGoldenTest extends TestCase {
 

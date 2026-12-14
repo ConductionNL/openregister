@@ -396,6 +396,42 @@ class PartyServiceTest extends TestCase {
 	}//end catalog()
 
 	/**
+	 * An address is searched in every register that holds the party schema: one
+	 * object table is one register and one schema, so the holder in the second
+	 * register is found too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
+	 */
+	public function testAnAddressIsSearchedInEveryRegisterHoldingThePartySchema(): void {
+		$holder  = $this->party(uuid: 'party-in-5', data: ['adressen' => ['tweede@example.org']]);
+		$filters = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$filters, $holder): array {
+				$filters[] = $config['filters'];
+				if (($config['filters']['register'] ?? null) === 5) {
+					return [$holder];
+				}
+
+				return [];
+			}
+		);
+
+		$registers = $this->getMockBuilder(RegisterMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['getAllRegisterIdsWithSchema'])
+			->getMock();
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([3, 5]);
+
+		$service = new PartyService($objects, $this->catalog(schemas: $this->schemas, registers: $registers));
+
+		$this->assertSame($holder, $service->resolveByAddress(address: 'tweede@example.org'));
+		$this->assertSame([['register' => 3, 'schema' => 7], ['register' => 5, 'schema' => 7]], $filters);
+	}//end testAnAddressIsSearchedInEveryRegisterHoldingThePartySchema()
+
+	/**
 	 * A party is read from the party table, without searching every table on the instance.
 	 *
 	 * @return void

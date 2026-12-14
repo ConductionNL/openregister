@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The branches of SaveObject::saveObject() that decide between update, create
@@ -81,7 +82,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
@@ -114,7 +115,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
@@ -138,6 +139,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Service\Quality\UniqueHintScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
+ * @uses   \OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class SaveObjectSaveCallTest extends TestCase {
 
@@ -213,8 +219,8 @@ final class SaveObjectSaveCallTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -268,8 +274,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 		$this->saveObject()->saveObject(
 			data: ['name' => 'New'],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema), uuid: self::UUID, policy: new SavePolicy(failIfExists: true)),
-			_rbac: false,
-			persist: false
+			guards: new ObjectSaveGuards(rbac: false, persist: false)
 		);
 	}
 
@@ -281,7 +286,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 			$this->saveObject()->saveObject(
 				data: ['name' => 'New', CreateGuardInterface::OVERRIDE_KEY => 'true'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema)),
-				_rbac: false
+				guards: new ObjectSaveGuards(rbac: false)
 			);
 			$this->fail('the dedup guard was not reached');
 		} catch (RuntimeException $e) {
@@ -302,7 +307,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 			$this->saveObject()->saveObject(
 				data: ['name' => 'New', CreateGuardInterface::OVERRIDE_KEY => 'no'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema)),
-				_rbac: false
+				guards: new ObjectSaveGuards(rbac: false)
 			);
 		} catch (RuntimeException $e) {
 			$this->assertSame('stop', $e->getMessage());
@@ -320,7 +325,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 			$this->saveObject()->saveObject(
 				data: ['name' => 'New'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema), policy: new SavePolicy(dedupOverride: true)),
-				_rbac: false
+				guards: new ObjectSaveGuards(rbac: false)
 			);
 		} catch (RuntimeException $e) {
 			$this->assertSame('stop', $e->getMessage());
@@ -342,7 +347,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 		$this->services[UniqueHintChecker::class] = $hints;
 
 		try {
-			$this->saveObject()->saveObject(data: ['name' => 'New'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema)), _rbac: false);
+			$this->saveObject()->saveObject(data: ['name' => 'New'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema)), guards: new ObjectSaveGuards(rbac: false));
 		} catch (RuntimeException $e) {
 			$this->assertSame('stop', $e->getMessage());
 		}
@@ -402,7 +407,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 			$this->saveObject()->saveObject(
 				data: ['name' => 'New'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema), uuid: self::UUID),
-				_rbac: false
+				guards: new ObjectSaveGuards(rbac: false)
 			);
 		} catch (RuntimeException $e) {
 			$this->assertSame('stop', $e->getMessage());
@@ -421,7 +426,7 @@ final class SaveObjectSaveCallTest extends TestCase {
 		$this->saveObject()->saveObject(
 			data: ['name' => 'New', '@self' => ['_autoGeneratedUuid' => true]],
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register, schema: $this->schema), uuid: self::UUID),
-			_rbac: false
+			guards: new ObjectSaveGuards(rbac: false)
 		);
 	}
 }

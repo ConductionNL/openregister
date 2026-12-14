@@ -101,7 +101,7 @@ class RenderObjectFilesGoldenTest extends TestCase {
 		$method = new ReflectionMethod($render, 'cacheFileTags');
 		$method->setAccessible(true);
 		$method->invoke($render, [11, '12', 13, 99]);
-		$actual['cacheFileTags'] = ['cache' => (new ReflectionProperty(RenderObject::class, 'fileTagsCache'))->getValue($render), 'calls' => $calls];
+		$actual['cacheFileTags'] = ['cache' => (new ReflectionMethod($render, 'memo'))->invoke($render)->fileTags, 'calls' => $calls];
 
 		if (getenv('UPDATE_GOLDEN') === '1') {
 			file_put_contents(self::FIXTURE, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
@@ -159,7 +159,7 @@ class RenderObjectFilesGoldenTest extends TestCase {
 			)
 		);
 		$runtime = new \OCA\OpenRegister\Service\Object\RenderRuntime(logger: $this->createMock(\Psr\Log\LoggerInterface::class), extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(), container: null);
-		foreach (['stores' => $stores, 'runtime' => $runtime, 'fileTagsCache' => []] as $property => $value) {
+		foreach (['stores' => $stores, 'runtime' => $runtime] as $property => $value) {
 			(new ReflectionProperty(RenderObject::class, $property))->setValue($render, $value);
 		}
 

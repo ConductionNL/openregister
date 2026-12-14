@@ -22,16 +22,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MagicTableTarget.
  *
  * @covers \OCA\OpenRegister\Command\MagicTableTarget
+ * @covers \OCA\OpenRegister\Repair\AddUniqueUuidIndex
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  */
@@ -56,4 +59,20 @@ class MagicTableTargetTest extends TestCase {
 		$this->assertSame('3/8 (oc_openregister_table_3_8)', $this->target(null, null)->label());
 		$this->assertSame('zaken/8 (oc_openregister_table_3_8)', $this->target('zaken', null)->label());
 	}//end testIdsStandInForMissingSlugs()
+
+	public function testTheDuplicateUuidReportListsEachUuidWithItsRows(): void {
+		$this->assertSame(
+			'zaken/case (oc_openregister_table_3_8): no unique uuid index added, resolve these duplicate uuids first: u-1 (2 rows), u-2 (3 rows)',
+			$this->target('zaken', 'case')->duplicateUuidReport(duplicates: ['u-1' => 2, 'u-2' => 3])
+		);
+	}//end testTheDuplicateUuidReportListsEachUuidWithItsRows()
+
+	public function testTheRepairStepReportsTheSameLine(): void {
+		$target = $this->target('zaken', 'case');
+
+		$this->assertSame(
+			$target->duplicateUuidReport(duplicates: ['u-1' => 2]),
+			AddUniqueUuidIndex::duplicateReport(target: $target, duplicates: ['u-1' => 2])
+		);
+	}//end testTheRepairStepReportsTheSameLine()
 }//end class

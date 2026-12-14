@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SearchLeafNullSafeMatchTest extends TestCase {
 
@@ -36,7 +37,7 @@ class SearchLeafNullSafeMatchTest extends TestCase {
 	 * @return SearchLeafScope
 	 */
 	private function scope(bool $isPostgres): SearchLeafScope {
-		return new SearchLeafScope($this->createMock(Schema::class), $isPostgres);
+		return new SearchLeafScope(new Schema(), $isPostgres);
 	}//end scope()
 
 	/**

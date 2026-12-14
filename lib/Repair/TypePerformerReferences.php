@@ -91,6 +91,7 @@ class TypePerformerReferences implements IRepairStep {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give stored flow performers an explicit type';
 	}//end getName()
@@ -104,6 +105,7 @@ class TypePerformerReferences implements IRepairStep {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$flows = $this->container->get(FlowMapperInterface::class);

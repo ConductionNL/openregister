@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * Reads a file's text in the person's own folder with the extraction readers,
  * and writes nothing: no chunk, index, entity or mail header row.
  *
- * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class FileTextFacade {
 
@@ -87,7 +87,7 @@ class FileTextFacade {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function isAvailable(): bool {
 		return true;
@@ -102,7 +102,7 @@ class FileTextFacade {
 	 * @return string|null The sanitised text; null when the person cannot open the
 	 *                     file, it is no file, its type has no reader, or reading failed.
 	 *
-	 * @spec openspec/changes/file-text-facade/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function extractText(int $fileId, string $userId): ?string {
 		if ($fileId <= 0 || $userId === '') {

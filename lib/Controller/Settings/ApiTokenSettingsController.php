@@ -173,6 +173,9 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse JSON response with save result
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function saveApiTokens(): JSONResponse {
 		try {
@@ -241,6 +244,11 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse The failure.
 	 */
 	private function storeFailure(string $action, Exception $e): JSONResponse {
+		$this->logger->error(
+			'[ApiTokenSettingsController] Failed to {action} API tokens',
+			['action' => $action, 'exception' => $e]
+		);
+
 		return new JSONResponse(
 			data: ['error' => 'Failed to ' . $action . ' API tokens: ' . $e->getMessage()],
 			statusCode: 500
@@ -253,6 +261,9 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse Test result
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testGitHubToken(): JSONResponse {
 		$probe = new ApiTokenProbe(service: 'github', token: null, testsSavedToken: false);
@@ -334,6 +345,9 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse Test result
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function testGitLabToken(): JSONResponse {
 		$probe = new ApiTokenProbe(service: 'gitlab', token: null, testsSavedToken: false);

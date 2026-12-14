@@ -24,7 +24,7 @@ declare(strict_types=1);
  * @link https://www.OpenRegister.app
  */
 
-namespace Unit\Service\Schemas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;

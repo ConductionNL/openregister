@@ -22,13 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
 /**
- * What a flow send renders and reports with: the placeholder evaluator, the app config, the logger and the event dispatcher.
+ * What a flow send reports with: the app config, the logger and the event dispatcher.
  *
  * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
  */
@@ -37,13 +36,11 @@ final readonly class FlowMessagingPlatform {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param NotificationTemplatingInterface $templating The dialect's placeholder evaluator.
 	 * @param IAppConfig $appConfig App config for the recipient bound.
 	 * @param LoggerInterface $logger Logger for send diagnostics.
 	 * @param IEventDispatcher $eventDispatcher Announces each sent email (FlowEmailSentEvent).
 	 */
 	public function __construct(
-		public NotificationTemplatingInterface $templating,
 		public IAppConfig $appConfig,
 		public LoggerInterface $logger,
 		public IEventDispatcher $eventDispatcher,

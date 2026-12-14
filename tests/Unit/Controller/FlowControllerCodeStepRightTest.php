@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
  */
 
 declare(strict_types=1);
@@ -39,6 +39,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\FlowController
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
+ * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
+ * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
+ * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  */
 final class FlowControllerCodeStepRightTest extends TestCase {
 

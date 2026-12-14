@@ -1,7 +1,7 @@
 <?php
 
 /**
- * EntityFolderInterface: creating and removing the folder behind a register or object.
+ * EntityFolderInterface: creating, listing and removing the folder behind a register or object.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,10 +25,11 @@ use OCA\OpenRegister\Db\Register;
 use OCP\Files\Node;
 
 /**
- * Creates the folder behind a register or object, and removes a deleted register's folder.
+ * Creates the folder behind a register or object, lists its files, and removes a deleted register's folder.
  *
  * Core asks (the register service provisions and removes register folders);
- * file storage answers. FileFolderServiceInterface extends it, so FileService
+ * Integrations asks (the files provider lists an object's files); file storage
+ * answers. FileFolderServiceInterface extends it, so FileService
  * and every caller of FileFolderServiceInterface keep working.
  */
 interface EntityFolderInterface {
@@ -67,4 +68,25 @@ interface EntityFolderInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function deleteRegisterFolder(Register $register): bool;
+
+	/**
+	 * Get files for either a Register or ObjectEntity.
+	 *
+	 * This unified method handles file retrieval for both entity types,
+	 * using the stored folder IDs for stable access.
+	 *
+	 * @param Register|ObjectEntity $entity The entity to get files for
+	 * @param bool|null $sharedFilesOnly Whether to return only shared files
+	 *
+	 * @return Node[]
+	 *
+	 * @throws \Exception If the entity folder cannot be accessed
+	 *
+	 * @psalm-return   list<\OCP\Files\Node>
+	 * @phpstan-return array<int, Node>
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
+	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
+	 */
+	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array;
 }//end interface

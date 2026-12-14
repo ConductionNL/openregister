@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DemoDataService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -90,13 +91,13 @@ class DemoDataServiceGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param string|null          $descriptor The descriptor content.
 	 * @param array<string, mixed> $options    Scenario options.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDemoDataMatchesGolden(?string $descriptor, array $options): void {
 		$this->log = [];
 		$options = array_merge(['installed' => true, 'result' => ['registers' => [], 'schemas' => []]], $options);

@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * Where a move is reported: the one `moved` audit entry, and the log for a
  * stranded source row or an entry that could not be written.
  *
- * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 final class MoveReporting {
 	/**
@@ -40,7 +40,7 @@ final class MoveReporting {
 	 * @param AuditTrailMapperInterface $audit  The audit trail.
 	 * @param LoggerInterface           $logger The logger.
 	 *
-	 * @spec openspec/changes/identity-survives-a-move/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly AuditTrailMapperInterface $audit,

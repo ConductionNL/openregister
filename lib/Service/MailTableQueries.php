@@ -208,7 +208,7 @@ final class MailTableQueries {
 	 *
 	 * @return IQueryBuilder The query, selecting `id` and `message_id`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function rfcMessageIdsQuery(array $messageIds): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();

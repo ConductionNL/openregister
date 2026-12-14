@@ -16,10 +16,10 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
 use OCA\OpenRegister\Service\Relation\RelationDeclarationException;
@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
  * @covers \OCA\OpenRegister\Service\Relation\RelationDeclarationException
  * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
 class RelationAnnotationValidatorTest extends TestCase {
 	private RelationAnnotationValidator $validator;
@@ -54,7 +55,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a symmetric relation with an inverse label is refused.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testASymmetricRelationWithAnInverseLabelIsRefused(): void {
 		$errors = $this->validator->validate(
@@ -102,7 +103,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a vocabulary key that does not exist is refused.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testATypeTheVocabularyDoesNotHoldIsRefused(): void {
 		$errors = $this->validator->validate(
@@ -127,7 +128,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a vocabulary key is shared by two properties.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testTwoPropertiesMayShareOneVocabularyKey(): void {
 		$this->assertSame(

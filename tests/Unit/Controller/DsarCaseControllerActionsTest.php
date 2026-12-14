@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Controller\DsarCaseController;
 use OCA\OpenRegister\Controller\Support\DsarCaseCases;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
@@ -71,6 +72,12 @@ use RuntimeException;
 #[UsesClass(BulkSaveOptions::class)]
 #[UsesClass(LockTerms::class)]
 #[UsesClass(SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class DsarCaseControllerActionsTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objects;
@@ -157,23 +164,21 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	 * @return void
 	 */
 	private function caseLoaded(bool $mayAct=true): void {
-		$case = $this->createMock(ObjectEntity::class);
-		$case->method('getObject')->willReturn(['handler' => 'handler1']);
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1']);
 		$this->accessor->method('load')->willReturn($case);
 		$this->access->method('mayAct')->willReturn($mayAct);
 	}
 
 	/**
-	 * A saved entity serialising to the given data.
+	 * A real saved entity whose data is the given payload.
 	 *
 	 * @param array<string, mixed> $data The serialised form.
 	 *
 	 * @return ObjectEntity
 	 */
 	private function savedEntity(array $data): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn($data);
-		return $entity;
+		return RealObjectEntity::fromSerialised($data);
 	}
 
 	/**
@@ -203,7 +208,7 @@ final class DsarCaseControllerActionsTest extends TestCase {
 		)->create();
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['uuid' => 'case-new', 'subject' => 'Piet'], $response->getData());
+		$this->assertSame(['uuid' => 'case-new', 'subject' => 'Piet'], array_diff_key($response->getData(), ['@self' => true]));
 		$this->assertSame(
 			[['subject' => 'Piet', '@self' => ['owner' => 'handler1']], true, true],
 			$captured
@@ -224,6 +229,47 @@ final class DsarCaseControllerActionsTest extends TestCase {
 		$response = $this->controller(['subject' => 'Piet', '@self' => ['id' => 'x']])->create();
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
+	/**
+	 * A case created with a receivedAt and no dueAt is saved with dueAt = receivedAt + one month.
+	 *
+	 * @return void
+	 */
+	public function testCreateStampsTheBaseDeadlineOneMonthAfterReceipt(): void {
+		$this->objects->expects($this->once())
+			->method('saveObject')
+			->with(['subjectId' => 'p@example.org', 'type' => 'access', 'receivedAt' => '2026-01-15T09:00:00+00:00', 'dueAt' => '2026-02-15T09:00:00+00:00'])
+			->willReturn($this->savedEntity(['uuid' => 'case-new']));
+
+		$response = $this->controller(['subjectId' => 'p@example.org', 'type' => 'access', 'receivedAt' => '2026-01-15T09:00:00+00:00'])->create();
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
+
+	/**
+	 * A dueAt the caller sent is kept, and a payload without receivedAt gets no dueAt.
+	 *
+	 * @return void
+	 */
+	public function testCreateKeepsAGivenDeadlineAndInventsNoneWithoutReceipt(): void {
+		$saved = [];
+		$this->objects->expects($this->exactly(3))
+			->method('saveObject')
+			->willReturnCallback(
+				function (array $object) use (&$saved): ObjectEntity {
+					$saved[] = $object;
+					return $this->savedEntity(['uuid' => 'case-new']);
+				}
+			);
+
+		$this->controller(['receivedAt' => '2026-01-01T00:00:00+00:00', 'dueAt' => '2026-05-05T00:00:00+00:00'])->create();
+		$this->controller(['subjectId' => 'p@example.org'])->create();
+		$this->controller(['receivedAt' => 'not a date'])->create();
+
+		$this->assertSame('2026-05-05T00:00:00+00:00', $saved[0]['dueAt']);
+		$this->assertArrayNotHasKey('dueAt', $saved[1]);
+		$this->assertArrayNotHasKey('dueAt', $saved[2]);
 	}
 
 	/**
@@ -268,7 +314,7 @@ final class DsarCaseControllerActionsTest extends TestCase {
 		$response = $this->controller(['action' => 'assign'])->transition('case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['uuid' => 'case-1', 'status' => 'assigned'], $response->getData());
+		$this->assertSame(['uuid' => 'case-1', 'status' => 'assigned'], array_diff_key($response->getData(), ['@self' => true]));
 	}
 
 	/**
@@ -421,8 +467,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdentityVerifyOnACaseGoneAfterTheGuardIs404(): void {
-		$case = $this->createMock(ObjectEntity::class);
-		$case->method('getObject')->willReturn(['handler' => 'handler1']);
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1']);
 		$this->accessor->method('load')->willReturnOnConsecutiveCalls($case, null);
 		$this->access->method('mayAct')->willReturn(true);
 		$this->accessor->expects($this->never())->method('save');

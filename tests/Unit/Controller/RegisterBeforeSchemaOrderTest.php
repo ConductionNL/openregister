@@ -43,6 +43,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Unit\Architecture\ControllerSources;
 
@@ -68,9 +69,8 @@ class RegisterBeforeSchemaOrderTest extends TestCase {
 	 * @param string $file The controller file to scan.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerFiles
 	 */
+	#[DataProvider('controllerFiles')]
 	public function testRegisterIsNamedBeforeSchema(string $file): void {
 		$source = file_get_contents($file);
 		$this->assertIsString($source, 'controller source is readable');

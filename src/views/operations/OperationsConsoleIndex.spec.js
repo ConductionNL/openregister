@@ -8,11 +8,13 @@ import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
  * probe time and a reset button, the reset goes to the administrator route and
  * the list is read again, and a per-worker store is said so.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
 
+jest.mock('vue-codemirror6', () => ({ name: 'CodeMirror', render: () => null }))
+jest.mock('@codemirror/lang-json', () => ({ json: () => ({}) }))
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
@@ -62,10 +64,10 @@ const CLOSED_BREAKER = {
  */
 function answering(overview) {
 	axios.get.mockImplementation((url) => {
-		if (url === '/apps/openregister/api/operations/dependencies') {
+		if (url === '/apps/openregister/api/v1/operations/dependencies') {
 			return Promise.resolve({ data: overview })
 		}
-		if (url === '/apps/openregister/api/operations/console') {
+		if (url === '/apps/openregister/api/v1/operations/console') {
 			return Promise.resolve({ data: { panes: [], window: { hours: 24 } } })
 		}
 		return Promise.resolve({ data: {} })
@@ -142,7 +144,7 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 		await section.find('tbody button').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/operations/dependencies/source%3A12/reset')
+		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/operations/dependencies/source%3A12/reset')
 		expect(section.find('.dependenciesEmpty').text()).toBe('No dependency has failed recently.')
 	})
 
@@ -173,7 +175,7 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 
 	it('says so when the dependencies cannot be read', async () => {
 		answering({})
-		axios.get.mockImplementation((url) => (url === '/apps/openregister/api/operations/dependencies'
+		axios.get.mockImplementation((url) => (url === '/apps/openregister/api/v1/operations/dependencies'
 			? Promise.reject(new Error('403'))
 			: Promise.resolve({ data: {} })))
 

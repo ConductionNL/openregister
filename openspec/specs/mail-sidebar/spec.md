@@ -12,7 +12,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude Nextcloud Mail IMailProvider backend — covered by PHPUnit
 
 Provide a sidebar panel inside the Nextcloud Mail app that displays OpenRegister objects related to the currently viewed email. This enables case handlers to see at a glance which cases, applications, or records are associated with an email -- and to create new associations -- without leaving the Mail app. The integration builds on the `openregister_email_links` table and `EmailService` established by the nextcloud-entity-relations spec.
 
@@ -32,6 +31,7 @@ The system SHALL provide a REST endpoint that accepts a Nextcloud Mail account I
 The existing `EmailsController` provides forward lookups (object -> emails). The sidebar needs the reverse: email -> objects. This endpoint is the primary data source for the sidebar's "Linked Objects" section.
 
 #### Scenario: Find objects linked to a specific email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 42 is linked to objects `abc-123` and `def-456` in the `openregister_email_links` table
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/42`
 - **THEN** the response MUST return HTTP 200 with JSON:
@@ -67,16 +67,19 @@ The existing `EmailsController` provides forward lookups (object -> emails). The
 - **AND** each result MUST include `registerTitle` and `schemaTitle` resolved from the Register and Schema entities
 
 #### Scenario: No objects linked to this email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email with account ID 1 and message ID 99 has no entries in `openregister_email_links`
 - **WHEN** a GET request is sent to `/api/emails/by-message/1/99`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Invalid account ID or message ID
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request with non-numeric account or message ID
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "Invalid account ID or message ID"}`
 
 #### Scenario: A non-admin reads the links of mail in their own Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a user who is not an administrator owns Mail account 1, and message `1/42` is linked (`_mail`) to object `abc-123`, which they may read, and to object `def-456`, which they may not read
 - **WHEN** they send a GET request to `/api/linked/mail/1/42`
 - **THEN** the account's owner MUST be checked against the session user BEFORE anything is looked up
@@ -84,15 +87,18 @@ The existing `EmailsController` provides forward lookups (object -> emails). The
 - **AND** register, schema and organisation rows MUST be left out for a non-admin
 
 #### Scenario: A non-admin asks for mail in somebody else's Mail account
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** Mail account 2 belongs to another user
 - **WHEN** a non-admin sends a GET request to `/api/linked/mail/2/42`, or names no account (`/api/linked/mail/x`)
 - **THEN** the response MUST be HTTP 403 and nothing MUST be looked up
 
 #### Scenario: A non-admin asks for a type other than mail
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** a non-admin sends a GET request to `/api/linked/deck/7`
 - **THEN** the response MUST be HTTP 403 (admin only, unchanged)
 
 #### Scenario: An administrator's reverse lookup is unchanged
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **WHEN** an administrator sends a GET request to `/api/linked/{type}/{entityId}`
 - **THEN** the full reverse lookup MUST be returned as before
 
@@ -107,6 +113,7 @@ The system SHALL provide a REST endpoint that accepts a sender email address and
 Case handlers need context beyond the current email. Knowing that the sender has 3 other open cases helps prioritize and cross-reference. This query leverages the `sender` column in `openregister_email_links`.
 
 #### Scenario: Discover objects by sender email
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `burger@test.local` has emails linked to objects `abc-123` (2 emails), `ghi-789` (1 email)
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=burger@test.local`
 - **THEN** the response MUST return HTTP 200 with:
@@ -138,11 +145,13 @@ Case handlers need context beyond the current email. Knowing that the sender has
 - **AND** results MUST be ordered by `linkedEmailCount` descending (most-linked first)
 
 #### Scenario: No objects found for sender
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** sender `unknown@example.com` has no linked emails in any object
 - **WHEN** a GET request is sent to `/api/emails/by-sender?sender=unknown@example.com`
 - **THEN** the response MUST return HTTP 200 with `{"results": [], "total": 0}`
 
 #### Scenario: Missing sender parameter
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a GET request to `/api/emails/by-sender` without the `sender` query parameter
 - **WHEN** the request is processed
 - **THEN** the response MUST return HTTP 400 with `{"error": "The sender parameter is required"}`
@@ -164,6 +173,7 @@ The system SHALL provide a POST endpoint that creates an email-object link with 
 The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requires knowing the register, schema, and object ID upfront and navigates from the object side. The sidebar needs to link from the email side -- the user sees the email and picks an object to link. The quick-link endpoint inverts the flow.
 
 #### Scenario: Quick-link an email to an object from the sidebar
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an authenticated user viewing email (accountId: 1, messageId: 42, subject: "Aanvraag vergunning", sender: "burger@test.local", date: "2026-03-20T10:00:00Z")
 - **WHEN** a POST request is sent to `/api/emails/quick-link` with body:
   ```json
@@ -183,11 +193,13 @@ The existing `POST /api/objects/{register}/{schema}/{id}/emails` endpoint requir
 - **AND** the response MUST return HTTP 201 with the created link including resolved `objectTitle`, `registerTitle`, `schemaTitle`
 
 #### Scenario: Quick-link with non-existent object
+@e2e exclude the 404 answer of the quick-link API for an unknown uuid; the sidebar only offers existing objects, so no page path sends one
 - **GIVEN** a POST with `objectUuid: "nonexistent-uuid"`
 - **WHEN** the system validates the object
 - **THEN** the response MUST return HTTP 404 with `{"error": "Object not found"}`
 
 #### Scenario: Quick-link duplicate prevention
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** email (accountId: 1, messageId: 42) is already linked to object `abc-123`
 - **WHEN** a POST request tries to create the same link
 - **THEN** the response MUST return HTTP 409 with `{"error": "Email already linked to this object"}`
@@ -368,6 +380,34 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 - **AND** if the background refresh returns different data, the UI MUST update seamlessly
 
 ---
+
+### Requirement: A connected item takes a note, a task or a Deck card from the mail
+
+Each item the open mail is connected to SHALL offer three actions under its status: Add note, Add task and Add card. Each SHALL open a dialog that writes through the object's own endpoints (`notes`, `tasks`, `deck/new`) and SHALL carry the mail it came from: its subject and the absolute address that opens it in Mail. A note SHALL take the text with the subject and address under it; a task SHALL take a title (the mail's subject by default), an optional due date, and the subject and address as its description; a card SHALL take a title, a Deck board and list the person can use (the board and list last used for that kind of item picked), an optional due date, and the mail as a link in its description. A successful write SHALL say "Added to {title}"; a failed one SHALL say "Could not add to {title}" and keep the dialog open.
+
+#### Scenario: a task with a due date from a mail
+- **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
+- **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
+- **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
+
+#### Scenario: a Deck card from a mail
+- **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
+- **WHEN** the person picks Add card and confirms with that board and list
+- **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
+
+### Requirement: The Mail panel reads only the schemas linked to mail
+
+The panel SHALL learn which schemas it offers by asking the schema list for `linkedType=mail` (`GET /api/v1/schemas?linkedType=mail`), which the server SHALL answer with only the schemas whose `configuration.linkedTypes` holds `mail`, the page parameters applying to those. It SHALL then ask the register list for just the registers holding those schemas (`GET /api/v1/registers?schema[]=<id>`), which the server SHALL answer with only the registers whose schema list holds one of the given ids. With no mail-linked schema the panel SHALL read no register. A Mail page SHALL therefore not download every schema and register of the instance.
+
+#### Scenario: an instance with many schemas, two linked to mail
+- **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
+- **WHEN** a person opens a mail and the panel loads
+- **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
+
+#### Scenario: no schema linked to mail
+- **GIVEN** no schema lists `mail` among its linked types
+- **WHEN** the panel loads
+- **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
 
 ### Requirement: Webpack entry point for mail sidebar bundle
 
@@ -562,7 +602,7 @@ The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPack
 
 ### REQ-001b: An app's own create dialog for its schema
 
-An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
+An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` (optionally with `title`, the schema's name in the reader's language, see REQ-001c) onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
 
 #### Scenario: An app offers its own dialog
 - **GIVEN** an app has pushed a create dialog for register `dossiq` and schema `case`
@@ -582,6 +622,23 @@ An app that owns a schema MAY replace the panel's generic "New … from this mai
 
 ---
 
+### REQ-001c: The Link tab names its sections in the reader's language, the offered schemas first
+
+Each section of the Link tab SHALL be titled with the schema's name in the reader's language, first match wins: the `title` an app gave its offered create dialog (REQ-001b; the app translates it), then the schema's `configuration.titles` map (`{ "<language>": "<name>" }`, as a property's `titles` modifier) in the page language and then that language's base (`nl` for `nl_NL`), then the stored `title`. The same name, in sentence case, is used inside the tab's sentences ("New zaak from this mail") unless the schema sets `mailObjectName`. The schemas an app offers a create dialog for SHALL come first, the others after them in their own order.
+
+#### Scenario: A Dutch reader sees the case section first, as "Zaak"
+- **GIVEN** a Dutch UI, mail-linked schemas `ActionItem`, `Lead`, `Case` in that order, and dossiq offers a create dialog for `case` with title `Zaak`
+- **WHEN** the person opens the Link tab
+- **THEN** the first section MUST be titled `Zaak`, followed by the other schemas in their order
+- **AND** its create button MUST read "+ New zaak from this mail" in the reader's language ("+ Nieuwe zaak vanuit deze e-mail"), not the stored title
+
+#### Scenario: A schema translates its own title
+- **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
+- **WHEN** a reader with language `nl_NL` opens the Link tab
+- **THEN** its section MUST be titled `Verkoopkans`; a reader in a language the map lacks MUST see `Lead`
+
+---
+
 ### REQ-002: Path-based Mail-app URL routing (Mail 5.x+)
 
 The URL observer SHALL parse both legacy hash-based Mail-app URLs (`#/accounts/{accountId}/folders/{folder}/messages/{messageId}`) and path-based Mail 5.x URLs (`/apps/mail/box/{boxId}/thread/{threadId}` and `/apps/mail/box/{boxId}`). For path-based URLs the `boxId` segment MAY be numeric (mailbox id) or alphabetic (e.g. `priority`, `starred`). The observer SHALL extract `accountId`, `messageId`, and an `isMessageView` flag and SHALL trigger a debounced refresh on change.
@@ -591,29 +648,34 @@ The URL observer SHALL parse both legacy hash-based Mail-app URLs (`#/accounts/{
 The original "Email URL observation for automatic context switching" REQ covered only hash-based routing. Nextcloud Mail 5.x switched to Vue Router history mode with pushState — neither `hashchange` nor `popstate` fires on pushState navigation, so the observer also runs a 500ms polling interval. The path-based pattern is the only one used by current Mail releases.
 
 #### Scenario: Parse path-based URL with numeric mailbox
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2/thread/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL with priority box
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/priority/thread/6`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 6, sender: null }`
 - **AND** `isMessageView` MUST be `true`
 
 #### Scenario: Parse path-based URL without thread (folder view)
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/mail/box/2`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 2, messageId: null, sender: null }`
 - **AND** `isMessageView` MUST be `false`
 
 #### Scenario: Parse legacy hash URL with message
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL hash is `#/accounts/1/folders/INBOX/messages/42`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: 1, messageId: 42, sender: null }`
 
 #### Scenario: Parse unrecognised URL
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the URL is `/apps/files/`
 - **WHEN** `parseMailUrl()` runs
 - **THEN** it MUST return `{ accountId: null, messageId: null, sender: null }`
@@ -645,6 +707,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **AND** the same element MUST NOT be patched twice on subsequent mutations
 
 #### Scenario: Drag-start writes attachment payload
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** the user starts dragging a patched `.attachment` element and the current URL contains `/apps/mail/box/2/thread/42`
 - **WHEN** the `dragstart` listener fires
 - **THEN** `event.dataTransfer.effectAllowed` MUST be `'copy'`
@@ -661,6 +724,7 @@ Mail's `MessageAttachment.vue` (Mail 5.7.x and earlier) does not set `draggable=
 - **AND** show an error toast `"Failed to add attachment to object"` on any thrown error
 
 #### Scenario: Drop is a no-op when payload mime is missing
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 - **GIVEN** a drop event without `application/x-nc-mail-attachment` data
 - **WHEN** the handler runs
 - **THEN** it MUST early-return without making any HTTP call
@@ -697,6 +761,7 @@ Case handlers receiving citizen emails frequently need to copy out names, addres
 - **AND** the rendered group titles MUST be `t('openregister', 'Persons')` and `t('openregister', 'IBANs')` respectively
 
 #### Scenario: Unknown type collapses to Other
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** `entities` contains an item with `type: 'PRODUCT_CODE'` (not in the labels map)
 - **WHEN** `formatType('PRODUCT_CODE')` runs
 - **THEN** it MUST return the literal `'PRODUCT_CODE'` (fallthrough)
@@ -750,6 +815,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **AND** a `[OpenRegister] Sidebar already mounted` debug log MUST be emitted
 
 #### Scenario: Retry until initial-state appears
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** the bundle loads before the Mail app has rendered its initial-state element
 - **WHEN** `tryMount()` checks `isMailAppPage()` and the element is absent
 - **THEN** `setTimeout(tryMount, 1000)` MUST schedule a retry
@@ -764,6 +830,7 @@ The Mail app's Vue root destroys its DOM children during route changes. Mounting
 - **AND** no Vue instance MUST be created
 
 #### Scenario: DOMContentLoaded gating
+@e2e exclude script start-up order against document.readyState; a loaded page cannot show which branch ran
 - **GIVEN** `document.readyState === 'loading'`
 - **WHEN** the module top-level executes
 - **THEN** `mountSidebar` MUST be attached to `DOMContentLoaded` instead of being invoked immediately

@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * What a create through SaveObject::saveObject() does around the insert: the
@@ -170,6 +171,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 final class SaveObjectCreateObjectTest extends TestCase {
 
@@ -243,8 +254,7 @@ final class SaveObjectCreateObjectTest extends TestCase {
 			$saved = $handler->saveObject(
 			data: array_merge(['title' => 'new'], ($case['data'] ?? [])),
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: self::UUID, policy: new SavePolicy(silent: ($args['silent'] ?? false), failIfExists: ($args['failIfExists'] ?? false)), actor: new SaveActor(owner: ($args['_owner'] ?? null), unowned: ($args['_unowned'] ?? false))),
-			_rbac: false,
-			persist: ($args['persist'] ?? true)
+			guards: new ObjectSaveGuards(rbac: false, persist: ($args['persist'] ?? true))
 		);
 		} catch (\RuntimeException $e) {
 			return ['trace' => $this->trace, 'thrown' => $e->getMessage()];
@@ -308,9 +318,23 @@ final class SaveObjectCreateObjectTest extends TestCase {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(function (?ObjectEntity $old = null, ?ObjectEntity $new = null, ?string $action = null): AuditTrail {
 			$this->trace[] = ['audit', $old?->getUuid(), $new?->getUuid(), $action];
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => 1]);
-			return $log;
+			return new class(['log' => 1]) extends AuditTrail {
+				/**
+				 * @param array<string, mixed> $serializedForm The serialized form.
+				 */
+				public function __construct(private readonly array $serializedForm) {
+					parent::__construct();
+				}
+
+				/**
+				 * The serialized form this double stands for.
+				 *
+				 * @return array
+				 */
+				public function jsonSerialize(): array {
+					return $this->serializedForm;
+				}
+			};
 		}));
 		$retention = $this->createMock(RetentionServiceInterface::class);
 		$retention->method('guardClassificationOverride')->willReturnCallback(function (Schema $schema, array $data): void {
@@ -361,8 +385,8 @@ final class SaveObjectCreateObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

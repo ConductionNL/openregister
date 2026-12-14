@@ -471,6 +471,8 @@ final class SchemaPropertyInheritance {
 	 * @throws Exception If the parent has a value and the child is empty.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called on another instance of this class.
 	 */
 	private function assertNotRemoved(array $pair): void {
 		[$parentValue, $childValue] = $pair;

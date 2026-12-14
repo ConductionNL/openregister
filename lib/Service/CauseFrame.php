@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * The cause and run {@see WriteCause::runAs()} pushes for the duration of one operation.
  *
- * @spec openspec/changes/runs-recorded-and-causes-named/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
  */
 final class CauseFrame {
 

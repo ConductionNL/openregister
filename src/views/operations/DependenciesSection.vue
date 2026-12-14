@@ -3,7 +3,7 @@
   Reads GET /api/operations/dependencies and resets a breaker through
   POST /api/operations/dependencies/{key}/reset (administrator only).
 
-  @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+  @spec openspec/specs/load-shedding/spec.md
 
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -80,9 +80,33 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 /**
+ * The line per database pressure state: its words, and whether it wants attention.
+ */
+const PRESSURE_LINES = {
+	off: { text: () => t('openregister', 'Shedding under database pressure is switched off.'), attention: false },
+	pressed: { text: () => t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'), attention: true },
+	calm: { text: () => t('openregister', 'The database is not under pressure.'), attention: false },
+}
+
+/**
+ * Which pressure line applies: switched off wins over under pressure.
+ *
+ * @spec openspec/specs/load-shedding/spec.md
+ * @param {object} pressure The pressure the backend reported.
+ * @return {string} One of off, pressed, calm.
+ */
+function pressureState(pressure) {
+	if (pressure.enabled === false) {
+		return 'off'
+	}
+
+	return pressure.underPressure === true ? 'pressed' : 'calm'
+}
+
+/**
  * The breakers with state, the database pressure, and a reset per open breaker.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 export default {
 	name: 'DependenciesSection',
@@ -123,7 +147,7 @@ export default {
 		/**
 		 * Whether the breakers are kept per PHP worker rather than shared.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {boolean} True without a shared cache.
 		 */
 		perWorker() {
@@ -133,28 +157,13 @@ export default {
 		/**
 		 * The database pressure in words, and whether it wants attention.
 		 *
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 * @return {{text: string, attention: boolean}} The line.
 		 */
 		pressureLine() {
-			if (this.pressure.enabled === false) {
-				return {
-					text: t('openregister', 'Shedding under database pressure is switched off.'),
-					attention: false,
-				}
-			}
+			const line = PRESSURE_LINES[pressureState(this.pressure)]
 
-			if (this.pressure.underPressure === true) {
-				return {
-					text: t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'),
-					attention: true,
-				}
-			}
-
-			return {
-				text: t('openregister', 'The database is not under pressure.'),
-				attention: false,
-			}
+			return { text: line.text(), attention: line.attention }
 		},
 	},
 
@@ -201,13 +210,13 @@ export default {
 		 * Read the breakers and the pressure.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 */
 		async load() {
 			this.error = ''
 
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/operations/dependencies'))
+				const answer = await axios.get(generateUrl('/apps/openregister/api/v1/operations/dependencies'))
 				const data = answer.data || {}
 				this.dependencies = Array.isArray(data.dependencies) ? data.dependencies : []
 				this.pressure = data.pressure || { enabled: true, underPressure: false }
@@ -223,7 +232,7 @@ export default {
 		 *
 		 * @param {string} key The breaker key.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+		 * @spec openspec/specs/load-shedding/spec.md
 		 */
 		async reset(key) {
 			this.resetting = key
@@ -231,7 +240,7 @@ export default {
 
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/operations/dependencies/${encodeURIComponent(key)}/reset`),
+					generateUrl(`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`),
 				)
 				await this.load()
 			} catch (exception) {

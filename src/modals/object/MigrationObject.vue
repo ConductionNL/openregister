@@ -4,7 +4,7 @@ import { n, t } from './l10n.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			n(
 				'openregister',
@@ -418,13 +418,13 @@ import { n, t } from './l10n.js'
 				{{ t('openregister', 'Migrate objects') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -452,7 +452,7 @@ import { failedTransfer } from './transferResult.js'
  * @throws {Error} With the server's error when the migration is refused
  */
 async function postMigration(request) {
-	const response = await fetch('/index.php/apps/openregister/api/migrate', withRequestToken({
+	const response = await fetch('/index.php/apps/openregister/api/v1/migrate', withRequestToken({
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/json',
@@ -467,12 +467,22 @@ async function postMigration(request) {
 	return result
 }
 
+/**
+ * Per wizard step, whether it is complete so "next" may leave it: step 1
+ * needs a selection, step 2 a target register and schema. The mapping step
+ * (3) and the report (4) have no "next".
+ */
+const STEP_COMPLETE = {
+	1: (vm) => vm.selectedObjects.length > 0,
+	2: (vm) => Boolean(vm.targetRegister && vm.targetSchema),
+}
+
 export default {
 	name: 'MigrationObject',
 	components: {
 		SelectedObjectsList,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
@@ -556,7 +566,7 @@ export default {
 			this.loading = true
 			try {
 				const response = await fetch(
-					'/index.php/apps/openregister/api/registers?_extend[]=schemas',
+					'/index.php/apps/openregister/api/v1/registers?_extend[]=schemas',
 				)
 				const data = await response.json()
 				this.availableRegisters = data.results || []
@@ -590,10 +600,9 @@ export default {
 		 * @spec exclude Wizard forward-navigation guard across migration steps; UI step plumbing.
 		 */
 		nextStep() {
-			if (this.step === 1 && this.selectedObjects.length > 0) {
-				this.step = 2
-			} else if (this.step === 2 && this.targetRegister && this.targetSchema) {
-				this.step = 3
+			const canLeave = STEP_COMPLETE[this.step]
+			if (canLeave && canLeave(this)) {
+				this.step++
 			}
 		},
 
@@ -699,7 +708,15 @@ export default {
 
 			// Make sure our mapping is up to date before sending
 			this.convertUIToMapping()
+			await this.submitMigration()
+		},
 
+		/**
+		 * Send the migration and show its report, or the failure.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async submitMigration() {
 			this.loading = true
 			try {
 				this.migrationResult = await postMigration(this.migrationRequest())
@@ -802,7 +819,7 @@ export default {
  * @return {Promise<object>} The schema
  */
 async function fetchSchema(id) {
-	const response = await fetch(`/index.php/apps/openregister/api/schemas/${id}`)
+	const response = await fetch(`/index.php/apps/openregister/api/v1/schemas/${id}`)
 	return response.json()
 }
 </script>

@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
 
 /**
  * Validates the input shape of an ad-hoc timeseries aggregation request.
@@ -391,7 +392,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 * @return string[] Allow-listed field names.
 	 */
 	private function allowedFields(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 		$declared = array_keys($properties);
 		return array_merge($declared, self::METADATA_FIELDS);
 	}//end allowedFields()

@@ -39,7 +39,7 @@ class RouteTableIsUniqueTest extends TestCase {
 	 * @return array<int, array{0: string, 1: string, 2: string}>
 	 */
 	private function declaredRoutes(): array {
-		$declared = require dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 		$routes   = [];
 		foreach (($declared['resources'] ?? []) as $name => $resource) {
 			$url = '/' . ltrim((string) $resource['url'], '/');
@@ -70,6 +70,6 @@ class RouteTableIsUniqueTest extends TestCase {
 
 		$duplicates = array_filter($byKey, static fn (array $names): bool => count($names) > 1);
 
-		$this->assertSame(expected: [], actual: $duplicates, message: 'only the first of these routes is ever reached');
+		$this->assertSame([], $duplicates, 'only the first of these routes is ever reached');
 	}//end testNoTwoRoutesShareAVerbAndPath()
 }//end class

@@ -146,7 +146,7 @@ final class RevertControllerA24GoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-revert-through-the-save-path/specs/content-versioning/spec.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function testEveryRefusal(): void {
 		$cases = [

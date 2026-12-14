@@ -174,7 +174,7 @@ class FlowTimerEntitiesTest extends TestCase {
 		self::assertSame('rung', $event->getKind());
 		self::assertSame('escalation:preBreach:7:calendarDays', $event->getTransition());
 		self::assertSame('preBreach:7:calendarDays', $event->getRungKey());
-		self::assertSame(expected: 'preBreach', actual: $event->getRungTrigger());
+		self::assertSame('preBreach', $event->getRungTrigger());
 		self::assertSame('g', $event->getRecipients()[0]['id']);
 		self::assertSame('medium', $event->getPriority());
 		self::assertSame('termijn-7d', $event->getMessage());
@@ -187,7 +187,7 @@ class FlowTimerEntitiesTest extends TestCase {
 		);
 		self::assertSame('expiry', $event->getKind());
 		self::assertNull($event->getRungKey());
-		self::assertNull(actual: $event->getRungTrigger());
+		self::assertNull($event->getRungTrigger());
 		self::assertSame([], $event->getRecipients());
 		self::assertNull($event->getPriority());
 		self::assertNull($event->getMessage());

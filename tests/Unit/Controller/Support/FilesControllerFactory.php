@@ -34,6 +34,7 @@ final class FilesControllerFactory {
 	 * @param ?FileWriteGuard $fileWriteGuard Constructor argument.
 	 * @param ?FileRestrictionGuard $fileRestrictions Constructor argument.
 	 * @param ?PublishedDigestReader $publishedDigests Constructor argument.
+	 * @param ?UploadMalwareCheck $malwareCheck The upload scan; a clean one when omitted.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -54,6 +55,8 @@ final class FilesControllerFactory {
 		?\OCA\OpenRegister\Service\Object\FileWriteGuard $fileWriteGuard = null,
 		?\OCA\OpenRegister\Files\Service\File\FileRestrictionGuard $fileRestrictions = null,
 		?\OCA\OpenRegister\Service\File\PublishedDigestReader $publishedDigests = null,
+		?\OCA\OpenRegister\Service\File\PublishedDownloadGuard $publishedDownloads = null,
+		?\OCA\OpenRegister\Service\File\UploadMalwareCheck $malwareCheck = null,
 	): array {
 		return [
 			$request,
@@ -71,11 +74,17 @@ final class FilesControllerFactory {
 					l10n: $l10n,
 				),
 				guards: new \OCA\OpenRegister\Files\Controller\Support\FileGuards(
-					objectFileAccess: $objectFileAccess,
-					fileWriteGuard: $fileWriteGuard,
-					fileRestrictions: $fileRestrictions,
-					fileAuditHandler: $fileAuditHandler,
-					publishedDigests: $publishedDigests,
+					access: new \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards(
+						objectFileAccess: $objectFileAccess,
+						fileWriteGuard: $fileWriteGuard,
+						fileRestrictions: $fileRestrictions,
+						fileAuditHandler: $fileAuditHandler,
+					),
+					transfer: new \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards(
+						publishedDigests: $publishedDigests,
+						publishedDownloads: $publishedDownloads,
+						malwareCheck: ($malwareCheck ?? new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					),
 				),
 				editing: new \OCA\OpenRegister\Files\Controller\Support\FileEditing(
 					officeSessionService: $officeSessionService,

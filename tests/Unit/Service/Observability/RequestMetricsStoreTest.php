@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
+use OCA\OpenRegister\Service\Observability\MetricLabels;
+use OCA\OpenRegister\Service\Observability\MetricTally;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\IResult;
@@ -29,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsStore
+ * @covers \OCA\OpenRegister\Service\Observability\MetricLabels
+ * @covers \OCA\OpenRegister\Service\Observability\MetricTally
  */
 final class RequestMetricsStoreTest extends TestCase {
 
@@ -52,7 +56,7 @@ final class RequestMetricsStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAddUpdatesAnExistingRow(): void {
-		$this->store(updated: 1)->add(metricType: 'http_request', entityType: 'GET', entityId: 'objects.index', status: '200', count: 5, sumMs: 300);
+		$this->store(updated: 1)->add(labels: new MetricLabels(metricType: 'http_request', entityType: 'GET', entityId: 'objects.index', status: '200'), tally: new MetricTally(count: 5, sumMs: 300));
 
 		$this->assertSame(
 			[
@@ -72,13 +76,30 @@ final class RequestMetricsStoreTest extends TestCase {
 	}//end testAddUpdatesAnExistingRow()
 
 	/**
+	 * The entity type and the status are cut to their column lengths too; a label set and a
+	 * tally left at their defaults bind an empty route and status and a zero sum.
+	 *
+	 * @return void
+	 */
+	public function testAddCutsEveryLabelAndBindsTheDefaults(): void {
+		$labels = new MetricLabels(metricType: 'db_query', entityType: str_repeat('t', 40), entityId: '', status: str_repeat('s', 30));
+		$this->store(updated: 1)->add(labels: $labels, tally: new MetricTally(count: 3, sumMs: 12));
+		$this->assertSame([3, 12, 1700000000, 'db_query', str_repeat('t', 32), '', str_repeat('s', 20)], $this->bound);
+
+		$this->bound = [];
+		$this->calls = [];
+		$this->store(updated: 1)->add(labels: new MetricLabels(metricType: 'db_slow_query', entityType: 'select'), tally: new MetricTally(count: 1));
+		$this->assertSame([1, 0, 1700000000, 'db_slow_query', 'select', '', ''], $this->bound);
+	}//end testAddCutsEveryLabelAndBindsTheDefaults()
+
+	/**
 	 * Without an existing row one is inserted; over-long parts are cut to the column lengths.
 	 *
 	 * @return void
 	 */
 	public function testAddInsertsWhenNoRowMatched(): void {
 		$route = str_repeat('r', 80);
-		$this->store(updated: 0)->add(metricType: 'http_error', entityType: 'validation', entityId: $route, status: '', count: 2, sumMs: 0);
+		$this->store(updated: 0)->add(labels: new MetricLabels(metricType: 'http_error', entityType: 'validation', entityId: $route, status: ''), tally: new MetricTally(count: 2, sumMs: 0));
 
 		$this->assertSame('insert(openregister_metrics)', $this->calls[9]);
 		$this->assertSame('executeStatement()', $this->calls[11]);
@@ -132,6 +153,62 @@ final class RequestMetricsStoreTest extends TestCase {
 		);
 		$this->assertSame(['cache_lookup'], $this->bound);
 	}//end testCacheTotalsArePerCacheAndOutcome()
+
+	/**
+	 * Database query rows are summed per operation, count and duration both, whatever their other labels.
+	 *
+	 * @return void
+	 */
+	public function testDbQueryTotalsAreSummedPerOperation(): void {
+		$rows = [
+			['entity_type' => 'select', 'entity_id' => '', 'status' => 'a', 'total' => '4', 'sum_ms' => '40'],
+			['entity_type' => 'select', 'entity_id' => '', 'status' => 'b', 'total' => '1', 'sum_ms' => '15'],
+			['entity_type' => 'insert', 'entity_id' => '', 'status' => '', 'total' => '2', 'sum_ms' => null],
+		];
+
+		$this->assertSame(
+			['select' => ['count' => 5, 'sumMs' => 55], 'insert' => ['count' => 2, 'sumMs' => 0]],
+			$this->store(rows: $rows)->dbQueryTotals()
+		);
+		$this->assertSame(['db_query'], $this->bound);
+	}//end testDbQueryTotalsAreSummedPerOperation()
+
+	/**
+	 * Bucket rows are listed one per operation and bucket, in the order read.
+	 *
+	 * @return void
+	 */
+	public function testDbBucketTotalsAreListedPerOperationAndBucket(): void {
+		$rows = [
+			['entity_type' => 'select', 'entity_id' => '', 'status' => '0.01', 'total' => '7', 'sum_ms' => null],
+			['entity_type' => 'select', 'entity_id' => '', 'status' => '+Inf', 'total' => '1', 'sum_ms' => null],
+		];
+
+		$this->assertSame(
+			[
+				['operation' => 'select', 'bucket' => '0.01', 'count' => 7],
+				['operation' => 'select', 'bucket' => '+Inf', 'count' => 1],
+			],
+			$this->store(rows: $rows)->dbBucketTotals()
+		);
+		$this->assertSame(['db_query_bucket'], $this->bound);
+	}//end testDbBucketTotalsAreListedPerOperationAndBucket()
+
+	/**
+	 * Slow query rows are counted per operation.
+	 *
+	 * @return void
+	 */
+	public function testDbSlowTotalsAreCountedPerOperation(): void {
+		$rows = [
+			['entity_type' => 'update', 'entity_id' => '', 'status' => 'a', 'total' => '2', 'sum_ms' => null],
+			['entity_type' => 'update', 'entity_id' => '', 'status' => 'b', 'total' => '3', 'sum_ms' => null],
+			['entity_type' => 'delete', 'entity_id' => '', 'status' => '', 'total' => null, 'sum_ms' => null],
+		];
+
+		$this->assertSame(['update' => 5, 'delete' => 0], $this->store(rows: $rows)->dbSlowTotals());
+		$this->assertSame(['db_slow_query'], $this->bound);
+	}//end testDbSlowTotalsAreCountedPerOperation()
 
 	/**
 	 * A store over a recording query builder.

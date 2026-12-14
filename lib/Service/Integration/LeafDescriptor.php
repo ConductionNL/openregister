@@ -34,6 +34,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
+
 /**
  * Immutable value object describing one contributed leaf.
  *
@@ -99,6 +102,25 @@ final class LeafDescriptor {
 	 * @var string
 	 */
 	public const RENDER_MODE_COMPONENT = 'component';
+
+	/**
+	 * The flat named arguments the apps' leaf listeners are written against, in their
+	 * positional order after the four value-object slots, with their defaults.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public const FLAT_FORM = [
+		'id'                 => null,
+		'label'              => null,
+		'icon'               => null,
+		'requiredApp'        => null,
+		'group'              => null,
+		'surfaces'           => [],
+		'referenceType'      => null,
+		'requiresPermission' => null,
+		'renderMode'         => self::RENDER_MODE_COMPONENT,
+		'loadStrategy'       => null,
+	];
 
 	/**
 	 * Render mode: the render surface is a `mount(el, props)` / `unmount(el)`
@@ -187,25 +209,69 @@ final class LeafDescriptor {
 	private readonly LeafRendering $rendering;
 
 	/**
+	 * The id, label, icon and group of the leaf.
+	 *
+	 * @var LeafIdentity
+	 */
+	private readonly LeafIdentity $identity;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LeafIdentity          $identity     The id, label, icon and group of the leaf.
-	 * @param array<int,string>     $kinds        Non-empty subset of VALID_KINDS.
-	 * @param LeafAvailability|null $availability The app and permission the leaf depends on, or null
-	 *                                            when always available.
-	 * @param LeafRendering|null    $rendering    Surfaces, reference type, render mode and load strategy of
-	 *                                            the render surface, or null for the defaults.
+	 * Takes the value objects, or the flat named arguments every app's leaf
+	 * listener was written against before the value objects existed
+	 * (`new LeafDescriptor(id: ..., label: ..., icon: ..., kinds: ..., requiredApp: ...)`).
+	 * Dropping the flat form made each of those calls throw "Unknown named
+	 * parameter", which the apps catch and log, so their leaves silently never
+	 * registered. A value object, when given, wins over the flat fields of its face.
+	 *
+	 * @param LeafIdentity|null     $identity           The id, label, icon and group of the leaf.
+	 * @param array<int,string>     $kinds              Non-empty subset of VALID_KINDS.
+	 * @param LeafAvailability|null $availability       The app and permission the leaf depends on, or null
+	 *                                                  when always available.
+	 * @param LeafRendering|null    $rendering          Surfaces, reference type, render mode and load strategy of
+	 *                                                  the render surface, or null for the defaults.
+	 * @param mixed                 ...$released        The flat form (see FLAT_FORM): id, label, icon, requiredApp,
+	 *                                                  group, surfaces, referenceType, requiresPermission,
+	 *                                                  renderMode and loadStrategy.
 	 *
 	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When neither an identity nor an id, label and icon are given.
+	 * @throws \Error                    When a flat argument is named that the flat form does not have.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-022
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the flat form.
 	 */
 	public function __construct(
-		private readonly LeafIdentity $identity,
-		private readonly array $kinds,
-		?LeafAvailability $availability = null,
-		?LeafRendering $rendering = null,
+		LeafIdentity|null $identity = null,
+		private readonly array $kinds = [],
+		LeafAvailability|null $availability = null,
+		LeafRendering|null $rendering = null,
+		mixed ...$released,
 	) {
-		$this->availability = $availability ?? new LeafAvailability();
-		$this->rendering = $rendering ?? new LeafRendering();
+		$flat = ReleasedArguments::read(given: $released, defaults: self::FLAT_FORM)->all();
+		if ($identity === null && in_array(null, [$flat['id'], $flat['label'], $flat['icon']], true) === true) {
+			throw new InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
+		}
+
+		$this->identity     = $identity ?? new LeafIdentity(
+			id: (string)$flat['id'],
+			label: (string)$flat['label'],
+			icon: (string)$flat['icon'],
+			group: $flat['group']
+		);
+		$this->availability = $availability ?? new LeafAvailability(
+			requiredApp: $flat['requiredApp'],
+			requiresPermission: $flat['requiresPermission']
+		);
+		$this->rendering    = $rendering ?? new LeafRendering(
+			surfaces: $flat['surfaces'],
+			referenceType: $flat['referenceType'],
+			renderMode: $flat['renderMode'],
+			loadStrategy: $flat['loadStrategy']
+		);
 	}//end __construct()
 
 	/**

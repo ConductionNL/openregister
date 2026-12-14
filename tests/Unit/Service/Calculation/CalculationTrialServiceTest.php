@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
@@ -32,13 +32,13 @@ class CalculationTrialServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 
 		$this->trials = new CalculationTrialService(
 			new CalculationAnnotationValidator(),
 			new CalculationEvaluator(new PlaceholderResolver($userSession)),
-			$this->createMock(originalClassName: CalculationPayloadBuilder::class),
+			$this->createMock(CalculationPayloadBuilder::class),
 		);
 	}
 
@@ -56,9 +56,9 @@ class CalculationTrialServiceTest extends TestCase {
 			['ontvangstdatum' => '2026-01-01']
 		);
 
-		$this->assertTrue(condition: $result['ok']);
-		$this->assertSame(expected: '2026-02-12', actual: $result['value']);
-		$this->assertSame(expected: ['ontvangstdatum'], actual: $result['dependencies']);
+		$this->assertTrue($result['ok']);
+		$this->assertSame('2026-02-12', $result['value']);
+		$this->assertSame(['ontvangstdatum'], $result['dependencies']);
 	}
 
 	/**
@@ -72,9 +72,9 @@ class CalculationTrialServiceTest extends TestCase {
 			['aantal' => 3]
 		);
 
-		$this->assertFalse(condition: $result['ok']);
-		$this->assertSame(expected: 'calculation-unknown-op', actual: $result['error']['code']);
-		$this->assertStringContainsString(needle: 'frobnicate', haystack: $result['error']['message']);
+		$this->assertFalse($result['ok']);
+		$this->assertSame('calculation-unknown-op', $result['error']['code']);
+		$this->assertStringContainsString('frobnicate', $result['error']['message']);
 	}
 
 	/**
@@ -88,9 +88,9 @@ class CalculationTrialServiceTest extends TestCase {
 			['a' => 10, 'b' => 0]
 		);
 
-		$this->assertFalse(condition: $result['ok']);
-		$this->assertSame(expected: 'calculation-trial-failed', actual: $result['error']['code']);
-		$this->assertSame(expected: ['a', 'b'], actual: $result['dependencies']);
+		$this->assertFalse($result['ok']);
+		$this->assertSame('calculation-trial-failed', $result['error']['code']);
+		$this->assertSame(['a', 'b'], $result['dependencies']);
 	}
 
 	/**
@@ -104,7 +104,7 @@ class CalculationTrialServiceTest extends TestCase {
 			[]
 		);
 
-		$this->assertTrue(condition: $result['ok']);
-		$this->assertNull(actual: $result['value'], message: 'a trial must not reserve a running number');
+		$this->assertTrue($result['ok']);
+		$this->assertNull($result['value'], 'a trial must not reserve a running number');
 	}
 }

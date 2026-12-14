@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\StoppableEventInterface;
 
@@ -59,12 +60,12 @@ class ObjectWriteVetoEventsTest extends TestCase {
 	/**
 	 * A fresh event is not stopped and holds no errors or modified data; what a listener sets is kept.
 	 *
-	 * @dataProvider events
 	 *
 	 * @param callable $make Builds the event.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('events')]
 	public function testTheVetoStateIsKept(callable $make): void {
 		$event = $make(new ObjectEntity());
 		$this->assertInstanceOf(Event::class, $event);

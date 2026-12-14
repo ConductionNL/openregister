@@ -202,13 +202,14 @@ describe('statistics overview', () => {
 
 	it('runs the store action of each clear and rebase button', () => {
 		const wrapper = section()
-		const clears = buttons(wrapper, 'Clear All')
-		expect(clears).toHaveLength(3)
+		const clears = buttons(wrapper, 't:Clear all')
+		// The audit trail has no clear action (#1774).
+		expect(clears).toHaveLength(2)
 		clears.forEach((button) => button.vm.$attrs.onClick())
-		buttons(wrapper, 'Rebase All')[0].vm.$attrs.onClick()
+		buttons(wrapper, 't:Rebase all')[0].vm.$attrs.onClick()
 		const settings = globalThis.mockSettingsStore
 		expect(settings.showClearBlobObjectsDialog).toHaveBeenCalledTimes(1)
-		expect(settings.showClearAuditTrailsDialog).toHaveBeenCalledTimes(1)
+		expect(settings.showClearAuditTrailsDialog).not.toHaveBeenCalled()
 		expect(settings.showClearSearchTrailsDialog).toHaveBeenCalledTimes(1)
 		expect(settings.showRebaseDialog).toHaveBeenCalledTimes(1)
 	})

@@ -140,14 +140,14 @@ test.describe('data quality, entities and operations pages', () => {
 
 	test('QualityIndex asks for a register and schema', async ({ page }) => {
 		const e = trackErrors(page)
-		await openPage(page, QualityIndex, /^Data Quality$/)
+		await openPage(page, QualityIndex, /^Data quality$/)
 		await expectSelectionPrompt(page)
 		expectNoErrors(e)
 	})
 
 	test('DuplicatesIndex asks for a register and schema', async ({ page }) => {
 		const e = trackErrors(page)
-		await openPage(page, DuplicatesIndex, /^Duplicate Candidates$/)
+		await openPage(page, DuplicatesIndex, /^Duplicate candidates$/)
 		await expectSelectionPrompt(page)
 		expectNoErrors(e)
 	})
@@ -170,7 +170,7 @@ test.describe('data quality, entities and operations pages', () => {
 		page,
 	}) => {
 		const e = trackErrors(page)
-		await openPage(page, MergeOperationsIndex, /^Merge Operations$/)
+		await openPage(page, MergeOperationsIndex, /^Merge operations$/)
 		await expectSettled(page)
 		expectNoErrors(e)
 	})

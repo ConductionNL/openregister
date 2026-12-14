@@ -25,8 +25,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Settings;
 
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
-use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCP\IConfig;
+use LogicException;
 
 /**
  * Which jurisdiction pattern sets detection runs.
@@ -35,11 +36,10 @@ use OCP\IConfig;
  * set of that country when one exists (`NL` gives `["nl"]`), none otherwise,
  * so an instance outside the Netherlands never matches a Dutch plate by
  * accident. A saved list of codes is kept as saved; an unknown code is refused
- * naming it.
+ * naming it. The codes that exist are Files' rule
+ * (FileSettingRulesInterface::patternSetCodes()).
  *
- * @SuppressWarnings(PHPMD.StaticAccess) JurisdictionPatternSets::codes() and ::unknown() read the registry constant.
- *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 class EntityPatternSetSetting {
 
@@ -53,27 +53,44 @@ class EntityPatternSetSetting {
 	/**
 	 * Constructor.
 	 *
-	 * @param IConfig|null $config The system config, for `default_phone_region`; none gives no default set.
+	 * @param IConfig|null                   $config The system config, for `default_phone_region`; none gives no default set.
+	 * @param FileSettingRulesInterface|null $rules  Files' rules naming the pattern sets that exist; the container always gives them.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function __construct(
 		private readonly ?IConfig $config=null,
+		private readonly ?FileSettingRulesInterface $rules=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Files' rules naming the pattern sets that exist.
+	 *
+	 * @return FileSettingRulesInterface
+	 *
+	 * @throws LogicException When the setting was built without them.
+	 */
+	private function rules(): FileSettingRulesInterface {
+		if ($this->rules === null) {
+			throw new LogicException('EntityPatternSetSetting needs the file setting rules (FileSettingRulesInterface).');
+		}
+
+		return $this->rules;
+	}//end rules()
 
 	/**
 	 * The codes when none were ever saved: the phone region's set, if one exists.
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function defaultCodes(): array {
 		$region = strtolower(trim((string) ($this->config?->getSystemValueString('default_phone_region', '') ?? '')));
-		if ($region !== '' && in_array($region, JurisdictionPatternSets::codes(), true) === true) {
+		if ($region !== '' && in_array($region, $this->rules()->patternSetCodes(), true) === true) {
 			return [$region];
 		}
 
@@ -87,7 +104,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function read(array $stored): array {
 		if (array_key_exists(self::SETTINGS_KEY, $stored) === false || is_array($stored[self::SETTINGS_KEY]) === false) {
@@ -106,7 +123,7 @@ class EntityPatternSetSetting {
 	 *
 	 * @throws UnknownPatternSetException When the value is not a list, or names a code no set has.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function submitted(mixed $codes): array {
 		if (is_array($codes) === false) {
@@ -114,9 +131,9 @@ class EntityPatternSetSetting {
 		}
 
 		$codes   = array_map(self::normalised(...), array_values($codes));
-		$unknown = JurisdictionPatternSets::unknown(codes: $codes);
+		$unknown = $this->rules()->unknownPatternSets(codes: $codes);
 		if ($unknown !== []) {
-			$known = implode(separator: ', ', array: JurisdictionPatternSets::codes());
+			$known = implode(separator: ', ', array: $this->rules()->patternSetCodes());
 			throw new UnknownPatternSetException(
 				message: 'Unknown pattern set: '.implode(separator: ', ', array: $unknown).'. Known: '.$known.'.'
 			);

@@ -1,0 +1,209 @@
+<?php
+
+/**
+ * Lists, confirms and rejects grants held for a second administrator.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
+use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
+use OCA\OpenRegister\Service\Hardening\GrantHold;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\IRequest;
+use OCP\IUserSession;
+
+/**
+ * Administrator-only. Confirming and rejecting need an elevated session and a
+ * different administrator than the one who made the grant. A confirmed grant
+ * is applied to the register or schema as it was asked, and written to the
+ * access change log like any authorization edit; the hold, the confirmation
+ * and the rejection are on the audit trail (GrantHold).
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Applies a grant to either kind of definition and logs it.
+ */
+class HardeningHeldGrantController extends Controller {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IRequest                  $request     The incoming request.
+	 * @param GrantHold                 $holds       The held grants.
+	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
+	 * @param IUserSession              $userSession The administrator.
+	 * @param HeldGrantApplier          $applier     Reads and writes the grant's register or schema.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		IRequest $request,
+		private readonly GrantHold $holds,
+		private readonly ElevationServiceInterface $elevation,
+		private readonly IUserSession $userSession,
+		private readonly HeldGrantApplier $applier,
+	) {
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+	}//end __construct()
+
+	/**
+	 * Every grant waiting for a second administrator, with the threshold in force.
+	 *
+	 * @return JSONResponse The held grants, by id.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
+	 */
+	public function index(): JSONResponse {
+		return new JSONResponse(data: ['threshold' => $this->holds->threshold(), 'heldGrants' => (object) $this->holds->all()]);
+	}//end index()
+
+	/**
+	 * Confirm a held grant and apply it.
+	 *
+	 * @param string $id The held grant.
+	 *
+	 * @return JSONResponse The applied grant, or the refusal.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
+	 */
+	public function confirm(string $id): JSONResponse {
+		$refusal = $this->settleRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$held  = $this->holds->all()[$id];
+		$guard = $this->lastAdministratorRefusal(held: $held);
+		if ($guard !== null) {
+			return new JSONResponse(data: $guard, statusCode: Http::STATUS_CONFLICT);
+		}
+
+		try {
+			$held = $this->holds->confirm(id: $id, confirmedBy: $this->currentUserId());
+		} catch (InvalidArgumentException $invalid) {
+			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if ($held === null) {
+			return new JSONResponse(data: ['error' => 'No such held grant.'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		$this->applier->apply(held: $held);
+
+		return new JSONResponse(data: ['id' => $id, 'confirmed' => true, 'kind' => $held['kind'], 'targetId' => $held['targetId']]);
+	}//end confirm()
+
+	/**
+	 * Reject a held grant; nothing is applied.
+	 *
+	 * @param string $id The held grant.
+	 *
+	 * @return JSONResponse The rejection, or the refusal.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
+	 */
+	public function reject(string $id): JSONResponse {
+		$refusal = $this->settleRefusal(id: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$held = $this->holds->reject(id: $id, rejectedBy: $this->currentUserId());
+		} catch (InvalidArgumentException $invalid) {
+			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if ($held === null) {
+			return new JSONResponse(data: ['error' => 'No such held grant.'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(data: ['id' => $id, 'rejected' => true]);
+	}//end reject()
+
+	/**
+	 * Why a held grant cannot be settled now: a stale session, or no such grant.
+	 *
+	 * @param string $id The held grant.
+	 *
+	 * @return JSONResponse|null The refusal, or null when it may be settled.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
+	 */
+	private function settleRefusal(string $id): ?JSONResponse {
+		try {
+			$this->elevation->requireElevated();
+		} catch (ElevationRequiredExceptionInterface $stale) {
+			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		if (isset($this->holds->all()[$id]) === false) {
+			return new JSONResponse(data: ['error' => 'No such held grant.'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return null;
+	}//end settleRefusal()
+
+	/**
+	 * The last-administrator refusal against the definition as it is stored now.
+	 *
+	 * @param array<string, mixed> $held The held grant.
+	 *
+	 * @return array<string, string>|null The refusal, or null.
+	 */
+	private function lastAdministratorRefusal(array $held): ?array {
+		return LastAdministratorGuard::refusal(
+			kind: $held['kind'],
+			name: (string) $held['name'],
+			stored: $this->applier->storedAuthorization(held: $held),
+			document: ['authorization' => $held['authorization']]
+		);
+	}//end lastAdministratorRefusal()
+
+	/**
+	 * The signed-in administrator's account.
+	 *
+	 * @return string The account, empty without a session.
+	 */
+	private function currentUserId(): string {
+		return ($this->userSession->getUser()?->getUID() ?? '');
+	}//end currentUserId()
+}//end class

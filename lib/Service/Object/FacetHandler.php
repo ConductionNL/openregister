@@ -299,7 +299,7 @@ class FacetHandler {
 	 *
 	 * @return array Facets with performance metadata.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	private function calculateFacets(array $facetQuery, array $facetableConfig, ?FacetWeekRelabelInterface $weeks): array {
 		return (new FacetCalculation(mapper: $this->unifiedObjectMapper, logger: $this->logger, weeks: $weeks))

@@ -175,6 +175,7 @@ interface FileHandlerSupportInterface extends ObjectFilesInterface, FileFolderSe
 	 *
 	 * @param ObjectEntity|string $object The object or object ID
 	 * @param string|int $file The path to the file or file ID to publish
+	 * @param \DateTime|null $depublished When the publication ends (the public share expires then), or null for no end
 	 *
 	 * @return \OCP\Files\File The published file
 	 *
@@ -188,7 +189,7 @@ interface FileHandlerSupportInterface extends ObjectFilesInterface, FileFolderSe
 	 * @spec exclude File publish via public share; deferred to the file-actions FilePublishingHandler
 	 *   follow-up pass (see file-actions tasks.md DROP list).
 	 */
-	public function publishFile(ObjectEntity|string $object, string|int $file): \OCP\Files\File;
+	public function publishFile(ObjectEntity|string $object, string|int $file, ?\DateTime $depublished=null): \OCP\Files\File;
 
 	/**
 	 * Unpublish a file by removing its public share link.

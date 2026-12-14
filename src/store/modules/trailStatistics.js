@@ -1,6 +1,6 @@
 import { statisticsOrEmpty, storeRequest } from '../../services/listPage.js'
 
-const apiUrl = '/index.php/apps/openregister/api'
+const apiUrl = '/index.php/apps/openregister/api/v1'
 
 /**
  * The statistics actions the audit-trail and deleted-objects stores share:

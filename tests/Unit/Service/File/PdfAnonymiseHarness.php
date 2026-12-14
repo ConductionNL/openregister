@@ -18,6 +18,8 @@ use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
@@ -50,6 +52,13 @@ trait PdfAnonymiseHarness {
 	private bool $outputDeleted = false;
 
 	/**
+	 * The scan's chunks with its OCR words; null gives the image seam none.
+	 *
+	 * @var ChunkSourceReaderInterface|null
+	 */
+	private ?ChunkSourceReaderInterface $chunkReader = null;
+
+	/**
 	 * Start every test with no decided region and nothing written.
 	 *
 	 * @return void
@@ -59,6 +68,7 @@ trait PdfAnonymiseHarness {
 		$this->logged = null;
 		$this->output = null;
 		$this->outputDeleted = false;
+		$this->chunkReader = null;
 	}//end startHarness()
 
 	/**
@@ -117,14 +127,18 @@ trait PdfAnonymiseHarness {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
-				images: new ImageRedactionService(
-					$this->createMock(ChunkSourceReaderInterface::class),
-					$this->relations,
-					$entities,
-					new ImageRegionDetectorRegistry($anonymiq),
-					new OcrWordLocator(),
-					new ImageBurner()
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				),
+				formats: new DocumentRedactionFormats(
+					images: new ImageRedactionService(
+						($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
+						$this->relations,
+						$entities,
+						new ImageRegionDetectorRegistry($anonymiq),
+						new OcrWordLocator(),
+						new ImageBurner()
+					)
 				)
 			),
 			logger: $this->createMock(LoggerInterface::class)

@@ -23,21 +23,36 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calendar;
 
 use OCA\OpenRegister\Exception\CalendarDateKindException;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 
 /**
  * Refuses a calendar-provider block whose declared dates cannot be used.
  *
- * The schema's configuration rules in lib/Db run this on save. It reads the
- * block exactly as the feed later will, through
- * {@see ObjectDateDeclaration::allFromConfig()}, so the save refuses what the
- * feed would refuse; it lives here so lib/Db names this small class instead
- * of the declaration value object.
+ * The schema's configuration check in lib/Db runs this on save through the
+ * Core contract it implements. It reads the block exactly as the feed later
+ * will, through {@see ObjectDateDeclaration::allFromConfig()}, so the save
+ * refuses what the feed would refuse.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectDateDeclaration::allFromConfig is a named constructor; there is no instance.
  *
  * @spec openspec/specs/calendar-provider/spec.md
  */
-final class CalendarDateDeclarationCheck {
+final class CalendarDateDeclarationCheck implements CalendarDateDeclarationCheckInterface {
+
+	/**
+	 * Refuse the block when any declared date cannot be used.
+	 *
+	 * @param array<string, mixed> $calendarConfig The calendarProvider config.
+	 *
+	 * @return void
+	 *
+	 * @throws CalendarDateKindException When any declaration cannot be used.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+	 */
+	public function refuseUnusable(array $calendarConfig): void {
+		self::assertDeclarable(calendarConfig: $calendarConfig);
+	}//end refuseUnusable()
 
 	/**
 	 * Refuse the block when any declared date cannot be used.

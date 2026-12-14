@@ -101,6 +101,23 @@ POST   /api/webhooks/{id}/retry/{logId}      Manually retry a failed delivery
 GET    /api/webhooks/events                  List all available event types
 ```
 
+### Webhooks a person owns
+
+Webhooks are not only for administrators. A person who holds the right `webhook.own` can make their own webhooks, for the records they can read. An administrator grants the right per group in **Administration settings, Access, Action rights**. Out of the box only the `admin` group holds it.
+
+An owned webhook is narrower than an administrator's:
+
+- It subscribes to object created, updated and deleted events only, and names at least one of them.
+- It names one register in `filters.register` and one or more schemas in `filters.schema`, all of which its owner can read.
+- It cannot set `interceptRequests` or `allowPrivateTargets`, and it never reaches the instance's own network: a loopback or private address is refused at delivery.
+- One person has at most 20 (the app config `webhookOwnerMax`).
+
+What it delivers is what its owner may see. The object is read again as the owner at delivery time, a property the owner cannot read is left out, the old object of an update is not sent, and a deleted object is sent as identifiers only. If the owner loses the right, is disabled or is deleted, their webhooks stop.
+
+The owner sees and manages only their own webhooks on the same page as the administrator, under **Integration, Webhooks**. Another person's webhook answers 404, and a person without the right gets 403 on the list.
+
+![A person's own webhook on the Webhooks page](owned-webhooks-owner-view.png)
+
 ## In-App Notifications
 
 OpenRegister integrates with Nextcloud's `INotificationManager` for user-facing in-app notifications:
@@ -125,6 +142,7 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 |----------------|-----------|
 | `created` | Object created. |
 | `updated` | Object updated. |
+| `deleted` | Object deleted, by a normal (soft) delete or a permanent one. Fires once per delete, at the moment of the delete, with the object as it was before it, so recipients and the subject are read from that. The dispatch context carries `soft`: true while the object can still be restored. A purge of an object that was soft-deleted earlier fires it again with `soft` false. |
 | `transition` | Object transitioned via the lifecycle state machine. Optional `trigger.action` filters to a specific action. |
 | `scheduled` | Periodic. Requires `trigger.intervalSec >= 60`. The 60s `ScheduledNotificationJob` iterates the schema, optionally narrowed by `trigger.filter` (flat equality, relative-date and inequality operators — see below), and dispatches **at most once per object per dedup fingerprint** until the watched fields change (see *Scheduled trigger filters & per-object dedup* below). |
 | `threshold` | Aggregation crossed a threshold. Requires `trigger.aggregation` (declared on the same schema), `trigger.op` ∈ `[gt, gte, lt, lte, eq, ne]`, and `trigger.value`. `AggregationThresholdListener` re-runs the aggregation on object-write events and dispatches once per below→above transition. |
@@ -315,6 +333,16 @@ Read them with `GET /api/automation-records`:
 
 The response is `{ "results": [...], "limit": n, "offset": n }`, newest first. An admin sees every record; anyone else sees only records of objects they may read. An app in the same server reads the same way through `OCA\OpenRegister\Service\AutomationRecordService::find()`, under the current user.
 
+A consuming app that only wants to know what its automations did reads the same records, under the same access rule, through `GET /api/automation-outcomes`. It takes `keyPrefix` (e.g. `aut-7f3c`), `kind` (`notification` or `lifecycle`), `since`, `until`, `limit` and `offset`, and answers each record in one shape for both kinds:
+
+```json
+{ "kind": "notification", "key": "aut-7f3c-reminder", "at": "2026-11-24T09:30:00+00:00",
+  "subject": { "register": "7", "schema": "12", "id": "Z-2026-0042" },
+  "outcome": "sent", "reason": null, "recipients": 2 }
+```
+
+A lifecycle action that succeeded answers `outcome: done`; `failed`, `partial` and `skipped` are answered as stored. `reason` is the skip's gate or the failure's own text, at most 200 characters. `recipients` (notifications only) is the largest number of people any one channel addressed, so a person reached by mail and in-app counts once. No message body, recipient address or per-channel breakdown is returned.
+
 Records are kept 90 days, set by app config `automation_record_retention_days`, and pruned daily. The dedup log keeps its own, shorter window.
 
 ### User Notification Preferences
@@ -494,4 +522,4 @@ browser closed there is only one source, so no suppression is needed.
 - [Event-Driven Architecture](event-driven-architecture.md) — all mutations dispatch events consumed by `WebhookEventListener`
 - [Workflow Automation](workflow-automation.md) — schema hooks also trigger on object events
 - [Real-Time Updates](realtime-updates.md) — SSE provides in-browser realtime (no polling)
-- [Access Control (RBAC)](access-control.md) — webhooks are organisation-scoped
+- [Access Control (RBAC)](../Features/access-control.md) — webhooks are organisation-scoped

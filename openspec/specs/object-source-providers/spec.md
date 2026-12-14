@@ -16,7 +16,6 @@ persisted to OpenRegister storage. The interface MUST NOT expose create/update/d
 - **WHEN** `find(register, schema, id)` is called for that record
 - **THEN** it returns an `ObjectEntity` carrying the record's data with `register`/`schema`/`@self` set
 - **AND** no row is written to any OpenRegister magic table.
-- `@e2e exclude` Backend interface contract; covered by `ObjectSourceProviderTest` + `CalDavVtodoObjectSourceProviderTest`. No OR-side UI.
 
 #### Scenario: Provider returns null for a missing record
 - **GIVEN** a registered, enabled provider whose source does not hold record `x`
@@ -70,7 +69,6 @@ empty result and log a warning rather than erroring or falling back to the datab
 - **GIVEN** an ordinary schema with no `x-openregister-object-source`
 - **WHEN** its objects are read
 - **THEN** the read goes through MagicMapper exactly as before this change.
-- `@e2e exclude` Backend regression guard; covered by existing object-read tests.
 
 #### Scenario: Missing provider degrades to empty, not error
 - **GIVEN** a schema referencing an object-source provider id that is not registered
@@ -110,10 +108,72 @@ storage.
 - **GIVEN** the acting user has VTODOs in a calendar selected by the provider config
 - **WHEN** `findAll()` runs for a schema bound to `caldav-vtodo`
 - **THEN** each VTODO appears as a virtual object with title/assignee/dueDate/status mapped from the VTODO.
-- `@e2e exclude` Backend CalDAV mapping; covered by `CalDavVtodoObjectSourceProviderTest`.
 
 #### Scenario: Provider disabled when Tasks/Calendar absent
 - **GIVEN** the Calendar/Tasks capability is unavailable
 - **WHEN** `isEnabled()` is checked
 - **THEN** it returns false and reads of a bound schema degrade to empty + warning.
 - `@e2e exclude` Backend capability gating; unit-tested.
+
+### Requirement: A person's own notes on objects as a read-only source
+The system SHALL provide a `notes-source` `ObjectSourceProvider`, bound to the `nc-note` schema of
+the app-gated `notes` register (application `comments`), that lists the acting user's OWN notes on
+OpenRegister objects (Nextcloud comments with objectType `openregister`, actor the acting user,
+verb `comment`), newest first, capped at 200. Each note is a virtual object with `id` (comment id),
+`message`, `objectId`, `objectTitle`, `registerId`, `schemaId` and `created` (ISO-8601), so a
+dashboard can show a person's notes back. It SHALL never write, and SHALL read nobody else's notes.
+
+#### Scenario: A note put on a case from a mail shows in the writer's notes
+- **GIVEN** a user wrote a note on a case (for example from the Mail sidebar's connected item)
+- **WHEN** `findAll()` runs for `notes/nc-note` as that user
+- **THEN** the note appears first, with its text and the case's title as `objectTitle`.
+
+#### Scenario: Another person's notes are absent
+- **GIVEN** a colleague wrote notes on the same case
+- **WHEN** `findAll()` runs for `notes/nc-note` as the first user
+- **THEN** only the first user's own notes are returned; nobody signed in reads an empty list.
+- `@e2e exclude` Backend scoping; unit-tested.
+
+### Requirement: A generic HTTP object-source provider maps a configured source
+
+The system SHALL ship an object-source provider `openconnector-http` that
+reads a schema's objects from a named OpenConnector source through the
+integration router, mapping the response with a declared mapping in
+`x-openregister-object-source.config`, answering `find()` by key and
+`findAll()` by the declared query parameters, read-only, RBAC-scoped and
+degrading to an explained empty result when the source is unavailable.
+
+#### Scenario: a BAG address is served as an object
+
+- **GIVEN** the seeded `bag-adres` schema bound to a configured BAG source
+- **WHEN** `GET /api/objects/{register}/bag-adres/0363200000006110` is called
+- **THEN** the mapped address is returned as a non-persisted object
+
+#### Scenario: a missing source degrades
+
+- **GIVEN** the same schema and no configured source
+- **WHEN** the object is requested
+- **THEN** the response is an explained unavailable result, not a 500
+
+### Requirement: An external register record renders on another object
+
+The system SHALL offer an `external-register` leaf with `widget` and `tab`
+surfaces whose placement names a sourced schema, the host property holding
+the key and the fields to display. The surface SHALL read the record
+through the object source read path, SHALL show when and from where it was
+fetched, SHALL offer a refresh, SHALL never copy the record into the host
+object, and SHALL render an explained empty state when the provider is
+absent or the key is empty.
+
+#### Scenario: a case shows its BAG address
+
+- **GIVEN** a case with `address.identifier` set and a widget placement on `bag-adres` keyed by it
+- **WHEN** a handler opens the case
+- **THEN** the widget shows the address fields and the fetch time
+- @e2e tests/e2e/ci/external-register-leaf.spec.ts
+
+#### Scenario: an empty key shows nothing and explains
+
+- **GIVEN** a case without `address.identifier`
+- **WHEN** the widget renders
+- **THEN** it shows an empty state naming the missing property

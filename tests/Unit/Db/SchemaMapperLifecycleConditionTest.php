@@ -180,7 +180,7 @@ class SchemaMapperLifecycleConditionTest extends TestCase {
 			$this->validate($this->lifecycle(['condition' => ['nosuchoperator' => [1]]]));
 			$this->fail('A malformed condition must refuse the save.');
 		} catch (Exception $e) {
-			$this->assertStringStartsWith(prefix: 'Invalid', string: $e->getMessage());
+			$this->assertStringStartsWith('Invalid', $e->getMessage());
 		}
 	}//end testTheRefusalLeadsWithInvalidSoTheControllerAnswers400()
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Event\FlowTimerFiredEvent;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use OCA\OpenRegister\Kernel\Contracts\FlowTimerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 use OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -50,7 +51,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * value: the timer is superseded, its successor's rungs that now lie in the
  * future fire again, and the task is warned again for the new deadline.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 final class TaskDueSoonWarning {
 
@@ -80,7 +81,7 @@ final class TaskDueSoonWarning {
 	 *              not a deadline warning, the task is gone, terminal or has no
 	 *              deadline, or this deadline value was already warned for.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function onRungFired(FlowTimerFiredEvent $event): bool {
 		$deadline = $this->warnedDeadline(event: $event);
@@ -91,13 +92,7 @@ final class TaskDueSoonWarning {
 		$timer = $event->getTimer();
 		$uuid = (string)$timer->getSubjectUuid();
 
-		try {
-			$task = $this->tasks->get(uuid: $uuid);
-		} catch (DoesNotExistException) {
-			return false;
-		}
-
-		if ($task->isInTerminalState() === true || $task->getDueAt() === null) {
+		if ($this->isOpenWithDeadline(uuid: $uuid) === false) {
 			return false;
 		}
 
@@ -113,6 +108,38 @@ final class TaskDueSoonWarning {
 			reason: sprintf('The deadline %s is near (escalation rung %s).', $marker, (string)$event->getRungKey())
 		);
 
+		return $this->recordWarning(entry: $entry);
+	}//end onRungFired()
+
+	/**
+	 * Whether the task exists, is still open and still has a deadline.
+	 *
+	 * @param string $uuid The task uuid.
+	 *
+	 * @return bool True when the task can be warned.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	private function isOpenWithDeadline(string $uuid): bool {
+		try {
+			$task = $this->tasks->get(uuid: $uuid);
+		} catch (DoesNotExistException) {
+			return false;
+		}
+
+		return $task->isInTerminalState() === false && $task->getDueAt() !== null;
+	}//end isOpenWithDeadline()
+
+	/**
+	 * Write the warning to the task's trail.
+	 *
+	 * @param TaskAuditEntry $entry The `due-soon` entry.
+	 *
+	 * @return bool True when written; false when the task closed between the read and the write.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	private function recordWarning(TaskAuditEntry $entry): bool {
 		try {
 			$this->tasks->recordAction(entry: $entry);
 		} catch (TaskConflictException) {
@@ -121,7 +148,7 @@ final class TaskDueSoonWarning {
 		}
 
 		return true;
-	}//end onRungFired()
+	}//end recordWarning()
 
 	/**
 	 * The deadline a fire warns about, or null when the fire is not a
@@ -131,25 +158,49 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return DateTimeInterface|null The deadline.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	private function warnedDeadline(FlowTimerFiredEvent $event): ?DateTimeInterface {
-		if ($event->getKind() !== FlowTimerFiredEvent::KIND_RUNG
-			|| $event->getRungTrigger() !== EscalationLadderService::TRIGGER_PRE_BREACH
-		) {
+		if (self::isPreBreachRung(event: $event) === false) {
 			return null;
 		}
 
 		$timer = $event->getTimer();
-		if ($timer->getSubjectType() !== 'task'
-			|| $timer->getPurpose() !== FlowTimer::PURPOSE_DUE
-			|| (string)$timer->getSubjectUuid() === ''
-		) {
+		if (self::isTaskDueTimer(timer: $timer) === false) {
 			return null;
 		}
 
 		return $timer->getFireAt();
 	}//end warnedDeadline()
+
+	/**
+	 * Whether the fire is a pre-breach rung of an escalation ladder.
+	 *
+	 * @param FlowTimerFiredEvent $event The fired timer.
+	 *
+	 * @return bool True for a pre-breach rung.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	private static function isPreBreachRung(FlowTimerFiredEvent $event): bool {
+		return $event->getKind() === FlowTimerFiredEvent::KIND_RUNG
+			&& $event->getRungTrigger() === EscalationLadderService::TRIGGER_PRE_BREACH;
+	}//end isPreBreachRung()
+
+	/**
+	 * Whether the timer is the due timer of a task with a subject uuid.
+	 *
+	 * @param FlowTimerInterface $timer The timer.
+	 *
+	 * @return bool True for a task's due timer.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 */
+	private static function isTaskDueTimer(FlowTimerInterface $timer): bool {
+		return $timer->getSubjectType() === 'task'
+			&& $timer->getPurpose() === FlowTimer::PURPOSE_DUE
+			&& (string)$timer->getSubjectUuid() !== '';
+	}//end isTaskDueTimer()
 
 	/**
 	 * Whether the task's trail already holds a `due-soon` for this deadline value.
@@ -159,7 +210,7 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return bool True when it was warned for this deadline.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	private function alreadyWarned(string $uuid, string $marker): bool {
 		foreach ($this->tasks->auditTrail(uuid: $uuid) as $entry) {
@@ -179,7 +230,7 @@ final class TaskDueSoonWarning {
 	 *
 	 * @return string The marker, e.g. `2027-03-12T16:00:00+00:00`.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public static function deadlineMarker(DateTimeInterface $deadline): string {
 		return DateTimeImmutable::createFromInterface($deadline)->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);

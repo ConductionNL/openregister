@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
@@ -60,6 +61,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -78,6 +81,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  */
 class AnonymisationLogVersionTest extends TestCase {
 
@@ -114,7 +121,7 @@ class AnonymisationLogVersionTest extends TestCase {
 	public function testTheRecordIsTheEffectiveBackendsNotTheActiveOnes(): void {
 		$presidio = new DetectorVersion(fields: ['engine' => 'presidio', 'modelVersion' => '1.5', 'changedAt' => '2026-11-01T00:00:00+00:00']);
 		$state = new BackendState(
-			entityRecognitionEnabled: true,
+			recognitionEnabled: true,
 			activeMethod: BackendState::METHOD_OPENANONYMISER,
 			effectiveMethod: BackendState::METHOD_PRESIDIO,
 			backends: [
@@ -167,7 +174,7 @@ class AnonymisationLogVersionTest extends TestCase {
 
 	private function state(string $effective, ?DetectorVersion $detector): BackendState {
 		return new BackendState(
-			entityRecognitionEnabled: false,
+			recognitionEnabled: false,
 			activeMethod: $effective,
 			effectiveMethod: $effective,
 			backends: [$effective => $this->info(method: $effective, detector: $detector)]
@@ -240,8 +247,10 @@ class AnonymisationLogVersionTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
-				detectors: $detectors
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper,
+					detectors: $detectors
+				)
 			),
 			logger: $logger
 		);

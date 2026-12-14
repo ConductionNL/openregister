@@ -4,12 +4,12 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editSource'"
 		:name="
 			sourceStore.sourceItem?.id
-				? t('openregister', 'Edit Source')
-				: t('openregister', 'Add Source')
+				? t('openregister', 'Edit source')
+				: t('openregister', 'Add source')
 		"
 		size="normal"
 		noClose>
@@ -39,6 +39,15 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 				:disabled="loading" />
 
 			<template v-if="!isDatabaseType">
+				<NcTextField
+					v-model="sourceItem.schedule"
+					:disabled="loading"
+					:label="t('openregister', 'Schedule')"
+					placeholder="0 * * * *" />
+				<NcTextField
+					v-model="sourceItem.runAs"
+					:disabled="loading"
+					:label="t('openregister', 'Account')" />
 				<NcTextField
 					v-model="sourceItem.databaseUrl"
 					:disabled="loading"
@@ -108,6 +117,10 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 						)
 					}}
 				</p>
+				<DatabaseTablePicker
+					v-if="sourceItem.id"
+					v-model="connection.tables"
+					:sourceId="sourceItem.id" />
 			</template>
 		</div>
 
@@ -152,14 +165,15 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 				}}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -171,8 +185,9 @@ import DatabaseImportOutline from 'vue-material-design-icons/DatabaseImportOutli
 import Plus from 'vue-material-design-icons/Plus.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+import DatabaseTablePicker from './DatabaseTablePicker.vue'
 import { freshState } from '../../services/initialState.js'
-import { authConfigOf, closedForm, connectionOf, optionOf } from './sourceForm.js'
+import { authConfigOf, closedForm, connectionOf, newTypeOptions, optionOf } from './sourceForm.js'
 
 /**
  * The state every instance of this component starts from.
@@ -182,6 +197,8 @@ const INITIAL_STATE = {
 		title: '',
 		description: '',
 		databaseUrl: '',
+		schedule: '',
+		runAs: '',
 	},
 
 	connection: {
@@ -192,17 +209,18 @@ const INITIAL_STATE = {
 		credential: '',
 		path: '',
 		writable: false,
+		tables: [],
 	},
 
 	typeOptions: {
 		clearable: false,
 		options: [
-			{ label: 'Internal', id: 'internal' },
+			{ label: t('openregister', 'Internal'), id: 'internal' },
 			{ label: 'MongoDB', id: 'mongodb' },
 			{ label: 'Database (virtual register)', id: 'database' },
 		],
 
-		value: { label: 'Internal', id: 'internal' },
+		value: { label: t('openregister', 'Internal'), id: 'internal' },
 	},
 
 	driverOptions: {
@@ -229,7 +247,7 @@ const INITIAL_STATE = {
 export default {
 	name: 'EditSource',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcSelect,
@@ -237,6 +255,7 @@ export default {
 		NcNoteCard,
 		BusyButton,
 		CloseCancelButton,
+		DatabaseTablePicker,
 		// Icons
 		ContentSaveOutline,
 		Plus,
@@ -262,6 +281,7 @@ export default {
 
 	mounted() {
 		this.initializeSourceItem()
+		this.loadTypes()
 	},
 
 	/**
@@ -280,8 +300,32 @@ export default {
 		 */
 		initializeSourceItem() {
 			const source = sourceStore.sourceItem
-			if (!source?.id) return
+			if (!source?.id) {
+				this.prefillRunAs()
+				return
+			}
+			this.loadSource(source)
+		},
 
+		/**
+		 * Prefill the harvest account of a new source with the admin creating
+		 * it, visibly and editable; nothing fills it in silently.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 * @return {void}
+		 */
+		prefillRunAs() {
+			this.sourceItem.runAs = getCurrentUser()?.uid || ''
+		},
+
+		/**
+		 * Fill the form from a stored source: its fields, type, connection and driver.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 * @param {object} source The stored source
+		 * @return {void}
+		 */
+		loadSource(source) {
 			const authConfig = source.authConfig || {}
 			this.sourceItem = { ...source }
 			this.typeOptions.value =
@@ -291,6 +335,39 @@ export default {
 			this.driverOptions.value =
 				optionOf(this.driverOptions, authConfig.driver)
 				|| this.driverOptions.value
+		},
+
+		/**
+		 * Add every source type an app registered to the type list.
+		 *
+		 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+		 * @return {Promise<void>} Resolves when the list is read; a failed read keeps the built-in types.
+		 */
+		async loadTypes() {
+			try {
+				const response = await fetch(generateUrl('/apps/openregister/api/v1/sources/types'), {
+					headers: { requesttoken: window.OC?.requestToken || '' },
+				})
+				if (!response?.ok) return
+				const body = await response.json()
+				this.addTypes(body?.results || [])
+			} catch {
+				// The built-in types stay available.
+			}
+		},
+
+		/**
+		 * Append registered types the list does not hold yet.
+		 *
+		 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+		 * @param {Array<{type: string, displayName: string}>} types The registered types
+		 * @return {void}
+		 */
+		addTypes(types) {
+			const known = this.typeOptions.options.map((option) => option.id)
+			this.typeOptions.options.push(...newTypeOptions(types, known))
+			const current = optionOf(this.typeOptions, sourceStore.sourceItem?.type)
+			if (current) this.typeOptions.value = current
 		},
 
 		/**
@@ -363,7 +440,7 @@ export default {
 		 */
 		showSaveFailure(error) {
 			this.success = false
-			this.error = error.message || 'An error occurred while saving the source'
+			this.error = error.message || t('openregister', 'An error occurred while saving the source')
 		},
 
 		/**
@@ -421,7 +498,7 @@ export default {
 		async postSourceAction(action) {
 			const response = await fetch(
 				generateUrl(
-					`/apps/openregister/api/sources/${this.sourceItem.id}/${action}`,
+					`/apps/openregister/api/v1/sources/${this.sourceItem.id}/${action}`,
 				),
 				{
 					method: 'POST',

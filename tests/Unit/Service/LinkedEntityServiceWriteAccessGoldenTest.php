@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -142,6 +142,22 @@ class LinkedEntityServiceWriteAccessGoldenTest extends TestCase {
 		$this->assertSame(['n-1', 'n-2'], $object->getNotes());
 	}//end testAddLinkAllowedWritesAfterTheCheck()
 
+	/**
+	 * The schema is read for the permission check only, without the organisation filter: a member of another
+	 * organisation than the schema's (a Zuiddrecht employee linking a mail to a dossiq case) is still checked, not refused.
+	 *
+	 * @return void
+	 */
+	public function testAddLinkReadsTheSchemaAcrossOrganisations(): void {
+		$object = $this->object(notes: []);
+		$this->schemaMapper->expects($this->once())->method('find')
+			->with($object->getSchema(), [], false, false)
+			->willReturn($this->schema);
+		$this->expectUpdateCheck(object: $object, allow: true);
+
+		$this->assertSame(['n-1'], $this->service->addLink('o-1', new EntityLink('notes', 'n-1')));
+	}//end testAddLinkReadsTheSchemaAcrossOrganisations()
+
 	public function testAddLinkRefusedNeverWrites(): void {
 		$object = $this->object(notes: ['n-1']);
 		$this->expectUpdateCheck(object: $object, allow: false);
@@ -213,7 +229,7 @@ class LinkedEntityServiceWriteAccessGoldenTest extends TestCase {
 		$register = new Register();
 		$register->setNotes(['n-1']);
 		$this->registerMapper->method('findAll')->willReturnCallback(
-			fn (...$args) => (($args['filters']['uuid'] ?? $args[2]['uuid'] ?? null) === 'r-1') ? [$register] : []
+			fn (...$args) => (($args['filters']['uuid'] ?? $args[0]['uuid'] ?? null) === 'r-1') ? [$register] : []
 		);
 		$this->registerMapper->expects($this->once())->method('update')->with($this->identicalTo($register));
 		$this->permissionHandler->expects($this->never())->method('checkPermission');

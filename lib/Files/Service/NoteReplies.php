@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -35,7 +35,7 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
  * Replies between notes: a reply hangs on a note of the same object that its
  * writer may read, never shows more widely than that note, and outlives it.
  *
- * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
  */
 final class NoteReplies {
 
@@ -50,11 +50,11 @@ final class NoteReplies {
 	 * Constructor.
 	 *
 	 * @param ICommentsManager                   $commentsManager Nextcloud's comments, where notes live.
-	 * @param TimelineVisibilityServiceInterface $visibility      Normalises a note's visibility.
+	 * @param ObjectTimelineInterface            $visibility      Normalises a note's visibility.
 	 */
 	public function __construct(
 		private readonly ICommentsManager $commentsManager,
-		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ObjectTimelineInterface $visibility,
 	) {
 	}//end __construct()
 
@@ -68,15 +68,15 @@ final class NoteReplies {
 	 *
 	 * @throws InvalidNoteParentException When the parent is missing, on another object or hidden from the writer.
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function attach(IComment $reply, NoteDraft $draft): ?string {
 		$parent = $this->parentOf(draft: $draft);
 		$reply->setParentId((string) $draft->parentId);
 
 		// A reply never shows more widely than the note it answers.
-		if ($this->visibilityOf(comment: $parent) === TimelineVisibilityServiceInterface::INTERNAL) {
-			return TimelineVisibilityServiceInterface::INTERNAL;
+		if ($this->visibilityOf(comment: $parent) === ObjectTimelineInterface::INTERNAL) {
+			return ObjectTimelineInterface::INTERNAL;
 		}
 
 		return $draft->visibility;
@@ -91,7 +91,7 @@ final class NoteReplies {
 	 *
 	 * @return array{parentId: int|null, replyCount: int, parentDeleted: bool}
 	 *
-	 * @spec openspec/changes/notes-replies-by-parent/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-reply-to-another-note-on-the-same-record
 	 */
 	public function fields(IComment $comment, array $knownIds=[]): array {
 		$parentId = (int) $comment->getParentId();

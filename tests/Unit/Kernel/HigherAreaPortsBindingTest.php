@@ -30,7 +30,6 @@ use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -62,7 +61,8 @@ final class HigherAreaPortsBindingTest extends TestCase {
 			->willReturnCallback(static fn (IUser $who, string $action): bool => ($who === $user && $action === 'flow.run'));
 
 		$access = new FlowAccess(
-			caller: new CallerContext(userSession: $this->createMock(IUserSession::class), groupManager: $this->createMock(IGroupManager::class)),
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			actionAuth: $rights,
 		);
 

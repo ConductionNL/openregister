@@ -39,7 +39,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Three declarations, each normalised defensively
  * because a malformed one must offer nothing rather than fail the read.
  *
- * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class GraphMoveCatalogue {
 
@@ -60,27 +60,80 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array{properties: list<string>, required: list<string>}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function form(mixed $form): ?array {
-		if (is_array($form) === false || is_array($form['properties'] ?? null) === false) {
+		if (is_array($form) === false) {
 			return null;
 		}
 
-		$properties = array_values(array_filter($form['properties'], static fn (mixed $property): bool => is_string($property) === true && $property !== ''));
+		$properties = self::names(values: ($form['properties'] ?? null));
 		if ($properties === []) {
 			return null;
 		}
 
-		$required = array_values(
+		return ['properties' => $properties, 'required' => self::requiredOf(required: ($form['required'] ?? []), properties: $properties)];
+	}//end form()
+
+	/**
+	 * The non-empty strings of a declared list, in order; none when it is not a list.
+	 *
+	 * @param mixed $values The declared list.
+	 *
+	 * @return list<string>
+	 */
+	private static function names(mixed $values): array {
+		if (is_array($values) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($values, static fn (mixed $value): bool => self::isName(value: $value)));
+	}//end names()
+
+	/**
+	 * The declared required properties that the form actually names.
+	 *
+	 * @param mixed        $required   The `required` declaration.
+	 * @param list<string> $properties The form's properties.
+	 *
+	 * @return list<string>
+	 */
+	private static function requiredOf(mixed $required, array $properties): array {
+		return array_values(
 			array_filter(
-				(array)($form['required'] ?? []),
+				(array)$required,
 				static fn (mixed $r): bool => is_string($r) === true && in_array($r, $properties, true) === true
 			)
 		);
+	}//end requiredOf()
 
-		return ['properties' => $properties, 'required' => $required];
-	}//end form()
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isName(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isName()
+
+	/**
+	 * A declaration's non-empty string value under a key, or null.
+	 *
+	 * @param array<array-key, mixed> $declaration The declaration.
+	 * @param string                  $key         The key.
+	 *
+	 * @return string|null
+	 */
+	private static function text(array $declaration, string $key): ?string {
+		$value = ($declaration[$key] ?? null);
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end text()
 
 	/**
 	 * Whether the graph, a side move or the reopen declares a form: whether any action takes a payload.
@@ -89,25 +142,14 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declaresForms(array $graph): bool {
-		if ($this->form(form: ($graph['form'] ?? null)) !== null) {
-			return true;
-		}
+		$forms   = array_column($this->sideMoves(graph: $graph), 'form');
+		$forms[] = $this->form(form: ($graph['form'] ?? null));
+		$forms[] = ($this->reopen(graph: $graph)['form'] ?? null);
 
-		$reopen = $this->reopen(graph: $graph);
-		if ($reopen !== null && $reopen['form'] !== null) {
-			return true;
-		}
-
-		foreach ($this->sideMoves(graph: $graph) as $sideMove) {
-			if ($sideMove['form'] !== null) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_filter($forms, static fn (?array $form): bool => $form !== null) !== [];
 	}//end declaresForms()
 
 	/**
@@ -118,7 +160,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array{properties: list<string>, required: list<string>}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function moveForm(array $graph, bool $targetFinal): ?array {
 		$declared = ($graph['form'] ?? null);
@@ -140,7 +182,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function withForm(array $action, ?array $form): array {
 		if ($form === null) {
@@ -172,11 +214,10 @@ final class GraphMoveCatalogue {
 	 * @throws InvalidTransitionInputException When a key is not in the form.
 	 * @throws RuntimeException When a required value is missing.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function acceptedValues(?array $form, array $data, string $action): array {
-		$properties = ($form['properties'] ?? []);
-		$unknown = array_values(array_map('strval', array_diff(array_keys($data), $properties)));
+		$unknown = self::unknownKeys(data: $data, properties: ($form['properties'] ?? []));
 		if ($unknown !== []) {
 			throw new InvalidTransitionInputException(
 				message: sprintf('Transition "%s" does not accept input field(s): "%s".', $action, implode('", "', $unknown)),
@@ -184,13 +225,7 @@ final class GraphMoveCatalogue {
 			);
 		}
 
-		$missing = [];
-		foreach (($form['required'] ?? []) as $property) {
-			if (array_key_exists($property, $data) === false || $data[$property] === null || $data[$property] === '') {
-				$missing[] = $property;
-			}
-		}
-
+		$missing = self::missingValues(data: $data, required: ($form['required'] ?? []));
 		if ($missing !== []) {
 			throw new RuntimeException(
 				sprintf('Transition "%s" is missing required form value(s): "%s".', $action, implode('", "', $missing))
@@ -201,6 +236,35 @@ final class GraphMoveCatalogue {
 	}//end acceptedValues()
 
 	/**
+	 * The posted keys a form does not name.
+	 *
+	 * @param array<string, mixed> $data       The posted values.
+	 * @param list<string>         $properties The form's properties.
+	 *
+	 * @return list<string>
+	 */
+	private static function unknownKeys(array $data, array $properties): array {
+		return array_values(array_map('strval', array_diff(array_keys($data), $properties)));
+	}//end unknownKeys()
+
+	/**
+	 * The required properties whose posted value is absent, null or empty.
+	 *
+	 * @param array<string, mixed> $data     The posted values.
+	 * @param list<string>         $required The form's required properties.
+	 *
+	 * @return list<string>
+	 */
+	private static function missingValues(array $data, array $required): array {
+		return array_values(
+			array_filter(
+				$required,
+				static fn (string $property): bool => array_key_exists($property, $data) === false || $data[$property] === null || $data[$property] === ''
+			)
+		);
+	}//end missingValues()
+
+	/**
 	 * Whether a side move that sets its field to true holds it there: the ordered graph is frozen.
 	 *
 	 * @param array<string, mixed> $graph The `graph` block.
@@ -208,7 +272,7 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function frozen(array $graph, array $data): bool {
 		foreach ($this->sideMoves(graph: $graph) as $sideMove) {
@@ -233,23 +297,19 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return list<array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}>
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function sideMoveCandidates(array $graph, array $data, string $current): array {
 		$frozen = $this->frozen(graph: $graph, data: $data);
 		$candidates = [];
 		foreach ($this->sideMoves(graph: $graph) as $name => $sideMove) {
-			$write = [];
 			if ($sideMove['field'] === null && $frozen === true) {
 				continue;
 			}
 
-			if ($sideMove['field'] !== null) {
-				if ((bool)($data[$sideMove['field']] ?? false) === $sideMove['set']) {
-					continue;
-				}
-
-				$write = [$sideMove['field'] => $sideMove['set']];
+			$write = self::sideMoveWrite(sideMove: $sideMove, data: $data);
+			if ($write === null) {
+				continue;
 			}
 
 			$published = [
@@ -271,13 +331,33 @@ final class GraphMoveCatalogue {
 	}//end sideMoveCandidates()
 
 	/**
+	 * What a side move writes: its field at its value, nothing for a field-less one, or null when already there.
+	 *
+	 * @param array{field: string|null, set: bool, label: string, form: array|null} $sideMove The side move.
+	 * @param array<string, mixed>                                                     $data     The object's data.
+	 *
+	 * @return array<string, bool>|null Null when the side move is not on offer.
+	 */
+	private static function sideMoveWrite(array $sideMove, array $data): ?array {
+		if ($sideMove['field'] === null) {
+			return [];
+		}
+
+		if ((bool)($data[$sideMove['field']] ?? false) === $sideMove['set']) {
+			return null;
+		}
+
+		return [$sideMove['field'] => $sideMove['set']];
+	}//end sideMoveWrite()
+
+	/**
 	 * The declared reopen, normalised, or null when the graph declares none.
 	 *
 	 * @param array<string, mixed> $graph The `graph` block.
 	 *
 	 * @return array{to: mixed, requires: string, label: string, form: array|null}|null
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reopen(array $graph): ?array {
 		$reopen = ($graph['reopen'] ?? null);
@@ -285,23 +365,29 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
-		$requires = ($reopen['requires'] ?? self::REOPEN_REQUIRES);
-		if (is_string($requires) === false || trim($requires) === '') {
-			$requires = self::REOPEN_REQUIRES;
-		}
-
-		$label = ($reopen['label'] ?? 'Reopen');
-		if (is_string($label) === false || $label === '') {
-			$label = 'Reopen';
-		}
-
 		return [
 			'to' => ($reopen['to'] ?? 'first'),
-			'requires' => $requires,
-			'label' => $label,
+			'requires' => self::requirement(reopen: $reopen),
+			'label' => (self::text(declaration: $reopen, key: 'label') ?? 'Reopen'),
 			'form' => $this->form(form: ($reopen['form'] ?? null)),
 		];
 	}//end reopen()
+
+	/**
+	 * The action a reopen requires: its declared one, or REOPEN_REQUIRES when it names none (or a blank one).
+	 *
+	 * @param array<array-key, mixed> $reopen The `reopen` declaration.
+	 *
+	 * @return string
+	 */
+	private static function requirement(array $reopen): string {
+		$requires = ($reopen['requires'] ?? null);
+		if (is_string($requires) === true && trim($requires) !== '') {
+			return $requires;
+		}
+
+		return self::REOPEN_REQUIRES;
+	}//end requirement()
 
 	/**
 	 * The sibling a reopen moves to: the first, the one with a uuid, or the first matching a filter.
@@ -311,15 +397,11 @@ final class GraphMoveCatalogue {
 	 *
 	 * @return ObjectEntity|null The target, or null when none matches.
 	 *
-	 * @spec openspec/changes/lifecycle-over-reference-field/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reopenTarget(mixed $target, array $siblings): ?ObjectEntity {
-		if ($siblings === []) {
-			return null;
-		}
-
 		if ($target === 'first') {
-			return $siblings[0];
+			return ($siblings[0] ?? null);
 		}
 
 		foreach ($siblings as $sibling) {
@@ -348,15 +430,26 @@ final class GraphMoveCatalogue {
 			return false;
 		}
 
-		$data = ($sibling->getObject() ?? []);
-		foreach ($target as $property => $value) {
+		return self::holdsAll(data: $sibling->getObject(), filter: $target);
+	}//end matches()
+
+	/**
+	 * Whether data holds every filter value, strictly equal.
+	 *
+	 * @param array<array-key, mixed> $data   The sibling's data.
+	 * @param array<array-key, mixed> $filter The `{property: value}` filter.
+	 *
+	 * @return bool
+	 */
+	private static function holdsAll(array $data, array $filter): bool {
+		foreach ($filter as $property => $value) {
 			if (array_key_exists((string)$property, $data) === false || $data[(string)$property] !== $value) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end matches()
+	}//end holdsAll()
 
 	/**
 	 * The declared side moves, normalised; malformed entries are left out.
@@ -364,8 +457,6 @@ final class GraphMoveCatalogue {
 	 * @param array<string, mixed> $graph The `graph` block.
 	 *
 	 * @return array<string, array{field: string|null, set: bool, label: string, form: array|null}>
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Each key falls back on its own when malformed.
 	 */
 	private function sideMoves(array $graph): array {
 		$declared = ($graph['sideMoves'] ?? null);
@@ -375,28 +466,28 @@ final class GraphMoveCatalogue {
 
 		$sideMoves = [];
 		foreach ($declared as $name => $sideMove) {
-			if (is_string($name) === false || $name === '' || is_array($sideMove) === false) {
-				continue;
+			if (self::isName(value: $name) === true && is_array($sideMove) === true) {
+				$sideMoves[$name] = $this->sideMove(name: (string)$name, declared: $sideMove);
 			}
-
-			$field = ($sideMove['field'] ?? null);
-			if (is_string($field) === false || $field === '') {
-				$field = null;
-			}
-
-			$label = ($sideMove['label'] ?? $name);
-			if (is_string($label) === false || $label === '') {
-				$label = $name;
-			}
-
-			$sideMoves[$name] = [
-				'field' => $field,
-				'set' => (($sideMove['set'] ?? true) === true),
-				'label' => $label,
-				'form' => $this->form(form: ($sideMove['form'] ?? null)),
-			];
-		}//end foreach
+		}
 
 		return $sideMoves;
 	}//end sideMoves()
+
+	/**
+	 * One well-formed side move, normalised: a blank field is none, a blank label is the name.
+	 *
+	 * @param string                  $name     The side move's name.
+	 * @param array<array-key, mixed> $declared Its declaration.
+	 *
+	 * @return array{field: string|null, set: bool, label: string, form: array|null}
+	 */
+	private function sideMove(string $name, array $declared): array {
+		return [
+			'field' => self::text(declaration: $declared, key: 'field'),
+			'set' => (($declared['set'] ?? true) === true),
+			'label' => (self::text(declaration: $declared, key: 'label') ?? $name),
+			'form' => $this->form(form: ($declared['form'] ?? null)),
+		];
+	}//end sideMove()
 }//end class

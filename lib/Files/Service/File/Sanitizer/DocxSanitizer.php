@@ -70,7 +70,7 @@ use ZipArchive;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   DOM / ZipArchive collaborators are intrinsic to ZIP-and-XML surgery.
  * @SuppressWarnings(PHPMD.TooManyMethods)           One private helper per OOXML structure keeps each pass readable.
  */
-class DocxSanitizer implements SanitizerInterface {
+class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 
 	/**
 	 * The DOCX MIME type this strategy supports.
@@ -113,6 +113,41 @@ class DocxSanitizer implements SanitizerInterface {
 	private readonly OfficePartSurgery $surgery;
 
 	/**
+	 * Dublin Core namespace of docProps/core.xml.
+	 */
+	private const NS_DC = 'http://purl.org/dc/elements/1.1/';
+
+	/**
+	 * OPC core-properties namespace of docProps/core.xml.
+	 */
+	private const NS_CP = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties';
+
+	/**
+	 * docProps/core.xml fields naming a person or an organisation: always set to the sentinel.
+	 */
+	private const CORE_IDENTITY_FIELDS = [
+		[self::NS_DC, 'creator'],
+		[self::NS_CP, 'lastModifiedBy'],
+		[self::NS_CP, 'category'],
+		[self::NS_CP, 'contentStatus'],
+	];
+
+	/**
+	 * docProps/core.xml fields describing the content: masked with the run's map.
+	 */
+	private const CORE_DESCRIPTIVE_FIELDS = [
+		[self::NS_DC, 'title'],
+		[self::NS_DC, 'subject'],
+		[self::NS_CP, 'keywords'],
+		[self::NS_DC, 'description'],
+	];
+
+	/**
+	 * The comment parts a package may carry, removed together with their index entries.
+	 */
+	private const COMMENT_PARTS = ['word/comments.xml', 'word/commentsExtended.xml', 'word/commentsIds.xml', 'word/people.xml'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $sentinel The sentinel string applied to scrubbed metadata.
@@ -151,6 +186,23 @@ class DocxSanitizer implements SanitizerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
+		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+	}//end sanitize()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param string       $sourcePath Path to the source .docx.
+	 * @param string       $destPath   Path to write the sanitised .docx.
+	 * @param MetadataMask $mask       The run's substitution map.
+	 *
+	 * @throws SanitizationException On encryption / corrupt-zip / internal failure.
+	 *
+	 * @return SanitizationReport Per-category counts.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 */
+	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
 		$run = new DocxSanitizationRun(zip: $zip);
 
@@ -168,26 +220,39 @@ class DocxSanitizer implements SanitizerInterface {
 		$this->stripCustomXmlParts(run: $run);
 
 		// Metadata parts (each touched exactly once).
-		$this->scrubMetadata(run: $run);
+		$this->scrubMetadata(run: $run, mask: $mask);
 
 		// Inline body-part surgery: read once, run every inline pass, write once.
 		$documentRelIds = $this->processBodyParts(run: $run, bodyParts: $bodyParts);
 
 		// Single reconciliation of the two heavily-shared index parts.
-		$this->reconcileContentTypes(zip: $zip, partNames: $run->overridePartNames());
+		$this->reconcileIndexParts(run: $run, documentRelIds: $documentRelIds);
+
+		$zip->close();
+
+		return $this->buildReport(counts: $run->counts(), mask: $mask);
+	}//end sanitizeMasked()
+
+	/**
+	 * Reconcile [Content_Types].xml and word/_rels/document.xml.rels once, with every
+	 * removal target the run collected.
+	 *
+	 * @param DocxSanitizationRun $run            The sanitisation run.
+	 * @param string[]            $documentRelIds Hyperlink relationship ids flattened in word/document.xml.
+	 *
+	 * @return void
+	 */
+	private function reconcileIndexParts(DocxSanitizationRun $run, array $documentRelIds): void {
+		$this->reconcileContentTypes(zip: $run->zip, partNames: $run->overridePartNames());
 		$this->reconcileRels(
-			zip: $zip,
+			zip: $run->zip,
 			prune: new RelsPrune(
 				relsName: 'word/_rels/document.xml.rels',
 				targetBasenames: $run->documentRelTargets(),
 				hyperlinkIds: $documentRelIds
 			)
 		);
-
-		$zip->close();
-
-		return $this->buildReport(counts: $run->counts());
-	}//end sanitize()
+	}//end reconcileIndexParts()
 
 	/**
 	 * Copy the source to the destination (when they differ) and open it.
@@ -213,16 +278,31 @@ class DocxSanitizer implements SanitizerInterface {
 			throw $this->mapOpenFailure(code: $code);
 		}
 
-		if ($zip->locateName('[Content_Types].xml') === false) {
-			$zip->close();
-			throw new SanitizationException(
-				reason: SanitizationException::REASON_ENCRYPTED,
-				message: 'Document is encrypted or not a valid OOXML package'
-			);
-		}
+		$this->assertOpcPackage(zip: $zip);
 
 		return $zip;
 	}//end openPackage()
+
+	/**
+	 * Refuse an archive without [Content_Types].xml: an encrypted (CFB) or corrupt package.
+	 *
+	 * @param ZipArchive $zip The open archive; closed before the refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws SanitizationException When the archive is not an OPC package.
+	 */
+	private function assertOpcPackage(ZipArchive $zip): void {
+		if ($zip->locateName('[Content_Types].xml') !== false) {
+			return;
+		}
+
+		$zip->close();
+		throw new SanitizationException(
+			reason: SanitizationException::REASON_ENCRYPTED,
+			message: 'Document is encrypted or not a valid OOXML package'
+		);
+	}//end assertOpcPackage()
 
 
 	/**
@@ -256,26 +336,50 @@ class DocxSanitizer implements SanitizerInterface {
 	 * Build the per-category report from the counter map.
 	 *
 	 * @param array<string, int> $counts Counter map.
+	 * @param MetadataMask       $mask   The run's substitution map, with the fields it could not mask.
 	 *
 	 * @return SanitizationReport
 	 */
-	private function buildReport(array $counts): SanitizationReport {
+	private function buildReport(array $counts, MetadataMask $mask): SanitizationReport {
 		return new SanitizationReport(
-			revisions: new SanitizationRevisionCounts(
-				commentsRemoved: $counts['commentsRemoved'],
-				trackedChangesAccepted: $counts['trackedChangesAccepted'],
-				trackedChangesDropped: $counts['trackedChangesDropped'],
-				revisionAttributesStripped: $counts['revisionAttributesStripped']
-			),
-			structure: new SanitizationStructureCounts(
-				hyperlinksFlattened: $counts['hyperlinksFlattened'],
-				metadataFieldsScrubbed: $counts['metadataFieldsScrubbed'],
-				customXmlPartsDropped: $counts['customXmlPartsDropped'],
-				fieldCodesStripped: $counts['fieldCodesStripped']
-			),
-			sentinelApplied: $this->sentinel
+			revisions: self::revisionCounts(counts: $counts),
+			structure: self::structureCounts(counts: $counts),
+			sentinelApplied: $this->sentinel,
+			unmaskableFields: $mask->reported()
 		);
 	}//end buildReport()
+
+	/**
+	 * The comment and tracked-change counts of the report.
+	 *
+	 * @param array<string, int> $counts Counter map.
+	 *
+	 * @return SanitizationRevisionCounts
+	 */
+	private static function revisionCounts(array $counts): SanitizationRevisionCounts {
+		return new SanitizationRevisionCounts(
+			commentsRemoved: $counts['commentsRemoved'],
+			trackedChangesAccepted: $counts['trackedChangesAccepted'],
+			trackedChangesDropped: $counts['trackedChangesDropped'],
+			revisionAttributesStripped: $counts['revisionAttributesStripped']
+		);
+	}//end revisionCounts()
+
+	/**
+	 * The hyperlink, metadata, custom XML and field-code counts of the report.
+	 *
+	 * @param array<string, int> $counts Counter map.
+	 *
+	 * @return SanitizationStructureCounts
+	 */
+	private static function structureCounts(array $counts): SanitizationStructureCounts {
+		return new SanitizationStructureCounts(
+			hyperlinksFlattened: $counts['hyperlinksFlattened'],
+			metadataFieldsScrubbed: $counts['metadataFieldsScrubbed'],
+			customXmlPartsDropped: $counts['customXmlPartsDropped'],
+			fieldCodesStripped: $counts['fieldCodesStripped']
+		);
+	}//end structureCounts()
 
 	/**
 	 * Body-bearing XML parts that may contain inline markup.
@@ -287,20 +391,32 @@ class DocxSanitizer implements SanitizerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function bodyParts(ZipArchive $zip): array {
-		$parts = [];
+		return array_values(
+			array_filter(
+				$this->partNames(zip: $zip),
+				static fn (string $name): bool => preg_match('#^word/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$#', $name) === 1
+			)
+		);
+	}//end bodyParts()
+
+	/**
+	 * Every part name in the archive's central directory, in index order.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return string[] The part names.
+	 */
+	private function partNames(ZipArchive $zip): array {
+		$names = [];
 		for ($index = 0; $index < $zip->numFiles; $index++) {
 			$name = $zip->getNameIndex($index);
-			if ($name === false) {
-				continue;
-			}
-
-			if (preg_match('#^word/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$#', $name) === 1) {
-				$parts[] = $name;
+			if ($name !== false) {
+				$names[] = $name;
 			}
 		}
 
-		return $parts;
-	}//end bodyParts()
+		return $names;
+	}//end partNames()
 
 	/**
 	 * Run all inline passes on a single body part (one load / one save).
@@ -319,19 +435,30 @@ class DocxSanitizer implements SanitizerInterface {
 		}
 
 		$dom = $this->loadXml(xml: $xml);
-		$xpath = $this->wXpath(dom: $dom);
+		$relIds = $this->runInlinePasses(dom: $dom, run: $run);
+		$run->zip->addFromString($part, $dom->saveXML());
 
+		return $relIds;
+	}//end processBodyPart()
+
+	/**
+	 * Run every inline pass on one loaded body part, in order.
+	 *
+	 * @param DOMDocument         $dom The body-part DOM.
+	 * @param DocxSanitizationRun $run The sanitisation run.
+	 *
+	 * @return string[] Relationship IDs of flattened external hyperlinks in this part.
+	 */
+	private function runInlinePasses(DOMDocument $dom, DocxSanitizationRun $run): array {
+		$xpath = $this->wXpath(dom: $dom);
 		$this->removeCommentMarkers(xpath: $xpath);
 		$this->resolveTrackedChanges(xpath: $xpath, run: $run);
 		$this->unwrapDataBoundSdt(xpath: $xpath);
 		$run->count(category: 'fieldCodesStripped', amount: $this->stripSimpleFields(dom: $dom));
 		$run->count(category: 'fieldCodesStripped', amount: $this->stripComplexFields(dom: $dom));
-		$relIds = $this->flattenHyperlinkElements(xpath: $xpath, run: $run);
 
-		$run->zip->addFromString($part, $dom->saveXML());
-
-		return $relIds;
-	}//end processBodyPart()
+		return $this->flattenHyperlinkElements(xpath: $xpath, run: $run);
+	}//end runInlinePasses()
 
 	/**
 	 * Remove comment parts; record content-types + rels removal targets.
@@ -343,26 +470,36 @@ class DocxSanitizer implements SanitizerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function removeCommentParts(DocxSanitizationRun $run): void {
-		$zip = $run->zip;
-		$commentsXml = $zip->getFromName('word/comments.xml');
-		if ($commentsXml !== false && $commentsXml !== '') {
-			$dom = $this->loadXml(xml: $commentsXml);
-			$run->count(category: 'commentsRemoved', amount: $this->wXpath(dom: $dom)->query('//w:comment')->length);
-		}
-
-		$commentParts = ['word/comments.xml', 'word/commentsExtended.xml', 'word/commentsIds.xml', 'word/people.xml'];
-		foreach ($commentParts as $part) {
-			if ($zip->locateName($part) !== false) {
-				$zip->deleteName($part);
+		$this->countComments(run: $run);
+		foreach (self::COMMENT_PARTS as $part) {
+			if ($run->zip->locateName($part) !== false) {
+				$run->zip->deleteName($part);
 			}
 
 			$run->dropOverride(partName: $part);
 		}
 
-		foreach (['comments.xml', 'commentsExtended.xml', 'commentsIds.xml', 'people.xml'] as $target) {
-			$run->dropDocumentRelTarget(basename: $target);
+		foreach (self::COMMENT_PARTS as $part) {
+			$run->dropDocumentRelTarget(basename: basename($part));
 		}
 	}//end removeCommentParts()
+
+	/**
+	 * Count the comments of word/comments.xml on the run, before the part goes.
+	 *
+	 * @param DocxSanitizationRun $run The sanitisation run.
+	 *
+	 * @return void
+	 */
+	private function countComments(DocxSanitizationRun $run): void {
+		$commentsXml = $run->zip->getFromName('word/comments.xml');
+		if ($commentsXml === false || $commentsXml === '') {
+			return;
+		}
+
+		$dom = $this->loadXml(xml: $commentsXml);
+		$run->count(category: 'commentsRemoved', amount: $this->wXpath(dom: $dom)->query('//w:comment')->length);
+	}//end countComments()
 
 	/**
 	 * Remove inline comment markers from a body-part DOM.
@@ -443,29 +580,36 @@ class DocxSanitizer implements SanitizerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function stripCustomXmlParts(DocxSanitizationRun $run): void {
-		$zip = $run->zip;
-		$toDelete = [];
-		for ($index = 0; $index < $zip->numFiles; $index++) {
-			$name = $zip->getNameIndex($index);
-			if ($name === false) {
-				continue;
-			}
-
-			if (preg_match('#^customXml/item\d*\.xml$#', $name) === 1) {
-				$run->count(category: 'customXmlPartsDropped');
-				$toDelete[] = $name;
-				$run->dropOverride(partName: $name);
-				// Document.xml.rels targets customXml as "../customXml/itemN.xml".
-				$run->dropDocumentRelTarget(basename: basename($name));
-			} elseif (preg_match('#^customXml/(itemProps\d*\.xml|_rels/.*)$#', $name) === 1) {
-				$toDelete[] = $name;
-			}
-		}
-
+		// Names are read in full before the first deletion shifts the central directory.
+		$toDelete = array_filter(
+			$this->partNames(zip: $run->zip),
+			fn (string $name): bool => $this->isCustomXmlPart(run: $run, name: $name)
+		);
 		foreach ($toDelete as $part) {
-			$zip->deleteName($part);
+			$run->zip->deleteName($part);
 		}
 	}//end stripCustomXmlParts()
+
+	/**
+	 * Whether a part belongs to the custom XML parts; an item part is also counted and
+	 * its content-types and document rels entries are collected for removal.
+	 *
+	 * @param DocxSanitizationRun $run  The sanitisation run.
+	 * @param string              $name The part name.
+	 *
+	 * @return bool True when the part is to be deleted.
+	 */
+	private function isCustomXmlPart(DocxSanitizationRun $run, string $name): bool {
+		if (preg_match('#^customXml/item\d*\.xml$#', $name) === 1) {
+			$run->count(category: 'customXmlPartsDropped');
+			$run->dropOverride(partName: $name);
+			// Document.xml.rels targets customXml as "../customXml/itemN.xml".
+			$run->dropDocumentRelTarget(basename: basename($name));
+			return true;
+		}
+
+		return preg_match('#^customXml/(itemProps\d*\.xml|_rels/.*)$#', $name) === 1;
+	}//end isCustomXmlPart()
 
 	/**
 	 * Unwrap data-bound <w:sdt> in a body-part DOM (preserve visible content).
@@ -499,46 +643,40 @@ class DocxSanitizer implements SanitizerInterface {
 	/**
 	 * Scrub document metadata fields to the sentinel.
 	 *
-	 * @param DocxSanitizationRun $run The sanitisation run.
+	 * @param DocxSanitizationRun $run  The sanitisation run.
+	 * @param MetadataMask        $mask The run's substitution map.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	private function scrubMetadata(DocxSanitizationRun $run): void {
-		$run->count(category: 'metadataFieldsScrubbed', amount: $this->scrubCorePart(zip: $run->zip));
+	private function scrubMetadata(DocxSanitizationRun $run, MetadataMask $mask): void {
+		$run->count(category: 'metadataFieldsScrubbed', amount: $this->scrubCorePart(zip: $run->zip, mask: $mask));
 		$run->count(category: 'metadataFieldsScrubbed', amount: $this->scrubAppPart(zip: $run->zip));
-		$run->count(category: 'metadataFieldsScrubbed', amount: $this->scrubCustomPart(zip: $run->zip));
+		$run->count(category: 'metadataFieldsScrubbed', amount: $this->scrubCustomPart(zip: $run->zip, mask: $mask));
 	}//end scrubMetadata()
 
 	/**
-	 * Scrub docProps/core.xml fields.
+	 * Scrub docProps/core.xml fields: identity fields to the sentinel, the
+	 * descriptive ones masked with the run's map (or to the sentinel when
+	 * the run does not mask).
 	 *
-	 * @param ZipArchive $zip The open archive.
+	 * @param ZipArchive   $zip  The open archive.
+	 * @param MetadataMask $mask The run's substitution map.
 	 *
 	 * @return int The number of fields scrubbed.
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	private function scrubCorePart(ZipArchive $zip): int {
+	private function scrubCorePart(ZipArchive $zip, MetadataMask $mask): int {
 		$xml = $zip->getFromName('docProps/core.xml');
 		if ($xml === false || $xml === '') {
 			return 0;
 		}
 
 		$dom = $this->loadXml(xml: $xml);
-		$fields = [
-			['http://purl.org/dc/elements/1.1/', 'creator'],
-			['http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'lastModifiedBy'],
-			['http://purl.org/dc/elements/1.1/', 'title'],
-			['http://purl.org/dc/elements/1.1/', 'subject'],
-			['http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'keywords'],
-			['http://purl.org/dc/elements/1.1/', 'description'],
-			['http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'category'],
-			['http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'contentStatus'],
-		];
-
-		$count = $this->surgery->scrubElements(dom: $dom, fields: $fields);
+		$count  = $this->surgery->scrubElements(dom: $dom, fields: self::CORE_IDENTITY_FIELDS);
+		$count += $this->surgery->maskElements(dom: $dom, fields: self::CORE_DESCRIPTIVE_FIELDS, mask: $mask);
 		$zip->addFromString('docProps/core.xml', $dom->saveXML());
 		return $count;
 	}//end scrubCorePart()
@@ -569,21 +707,41 @@ class DocxSanitizer implements SanitizerInterface {
 	}//end scrubAppPart()
 
 	/**
-	 * Scrub string-typed custom document properties.
+	 * Scrub string-typed custom document properties; a masking run masks
+	 * them and removes, naming them, the ones that are not text.
 	 *
-	 * @param ZipArchive $zip The open archive.
+	 * @param ZipArchive   $zip  The open archive.
+	 * @param MetadataMask $mask The run's substitution map.
 	 *
 	 * @return int The number of properties scrubbed.
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	private function scrubCustomPart(ZipArchive $zip): int {
+	private function scrubCustomPart(ZipArchive $zip, MetadataMask $mask): int {
 		$xml = $zip->getFromName('docProps/custom.xml');
 		if ($xml === false || $xml === '') {
 			return 0;
 		}
 
 		$dom = $this->loadXml(xml: $xml);
+		$count = $this->maskOrScrubCustomProperties(dom: $dom, mask: $mask);
+		$zip->addFromString('docProps/custom.xml', $dom->saveXML());
+		return $count;
+	}//end scrubCustomPart()
+
+	/**
+	 * Mask the custom properties when the run masks, else set every text value to the sentinel.
+	 *
+	 * @param DOMDocument  $dom  The docProps/custom.xml DOM.
+	 * @param MetadataMask $mask The run's substitution map.
+	 *
+	 * @return int The number of properties masked or scrubbed.
+	 */
+	private function maskOrScrubCustomProperties(DOMDocument $dom, MetadataMask $mask): int {
+		if ($mask->isActive() === true) {
+			return $this->surgery->maskOoxmlCustomProperties(dom: $dom, mask: $mask);
+		}
+
 		$xpath = new DOMXPath($dom);
 		$xpath->registerNamespace('vt', 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes');
 		$values = $xpath->query('//vt:lpwstr | //vt:lpstr');
@@ -591,11 +749,8 @@ class DocxSanitizer implements SanitizerInterface {
 			$values = [];
 		}
 
-		$count = $this->surgery->scrubNodes(nodes: $values);
-
-		$zip->addFromString('docProps/custom.xml', $dom->saveXML());
-		return $count;
-	}//end scrubCustomPart()
+		return $this->surgery->scrubNodes(nodes: $values);
+	}//end maskOrScrubCustomProperties()
 
 
 	/**
@@ -668,21 +823,32 @@ class DocxSanitizer implements SanitizerInterface {
 			}
 
 			[$instr, $span] = $this->scanComplexField(xpath: $xpath, runs: array_slice($runs, $cursor));
-			$end = ($cursor + $span);
-
-			if ($this->instructionMatches(instr: $instr) === true) {
-				for ($remove = $cursor; $remove <= $end; $remove++) {
-					$runs[$remove]->parentNode?->removeChild($runs[$remove]);
-				}
-
-				$count++;
-			}
-
-			$cursor = ($end + 1);
-		}//end while
+			$count  += $this->stripComplexField(instr: $instr, fieldRuns: array_slice($runs, $cursor, ($span + 1)));
+			$cursor += ($span + 1);
+		}
 
 		return $count;
 	}//end stripParagraphComplexFields()
+
+	/**
+	 * Remove one complex field's runs when its instruction names a person-identity field.
+	 *
+	 * @param string    $instr     The field's instruction text.
+	 * @param DOMNode[] $fieldRuns The field's runs: begin to its matching end inclusive, or the begin run alone.
+	 *
+	 * @return int 1 when the field was removed, 0 otherwise.
+	 */
+	private function stripComplexField(string $instr, array $fieldRuns): int {
+		if ($this->instructionMatches(instr: $instr) === false) {
+			return 0;
+		}
+
+		foreach ($fieldRuns as $run) {
+			$run->parentNode?->removeChild($run);
+		}
+
+		return 1;
+	}//end stripComplexField()
 
 	/**
 	 * Collect a complex field's instruction text and find its matching end.
@@ -821,6 +987,20 @@ class DocxSanitizer implements SanitizerInterface {
 		}
 
 		$dom = $this->loadXml(xml: $xml);
+		if ($this->dropOverrides(dom: $dom, partNames: $partNames) === true) {
+			$zip->addFromString('[Content_Types].xml', $dom->saveXML());
+		}
+	}//end reconcileContentTypes()
+
+	/**
+	 * Remove the Override entries of the given part names from a [Content_Types].xml DOM.
+	 *
+	 * @param DOMDocument $dom       The [Content_Types].xml DOM.
+	 * @param string[]    $partNames Override PartNames to drop (with leading slash).
+	 *
+	 * @return bool True when at least one entry was removed.
+	 */
+	private function dropOverrides(DOMDocument $dom, array $partNames): bool {
 		$changed = false;
 		foreach (iterator_to_array($dom->getElementsByTagName('Override')) as $override) {
 			if (in_array($override->getAttribute('PartName'), $partNames, true) === true) {
@@ -829,10 +1009,8 @@ class DocxSanitizer implements SanitizerInterface {
 			}
 		}
 
-		if ($changed === true) {
-			$zip->addFromString('[Content_Types].xml', $dom->saveXML());
-		}
-	}//end reconcileContentTypes()
+		return $changed;
+	}//end dropOverrides()
 
 	/**
 	 * Reconcile a rels part once: drop Relationship entries by Target basename

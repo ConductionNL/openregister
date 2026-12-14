@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ZipArchive;
@@ -48,6 +49,9 @@ use ZipArchive;
 /**
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FilePublishingHandlerZipGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
@@ -85,9 +89,7 @@ class FilePublishingHandlerZipGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testZipMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 

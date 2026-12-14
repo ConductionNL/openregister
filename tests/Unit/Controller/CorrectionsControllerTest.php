@@ -69,8 +69,8 @@ final class CorrectionsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->corrections = $this->createMock(originalClassName: CorrectionService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->corrections = $this->createMock(CorrectionService::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -81,11 +81,11 @@ final class CorrectionsControllerTest extends TestCase {
 	 * @return CorrectionsController The controller.
 	 */
 	private function controller(bool $signedIn = true): CorrectionsController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 

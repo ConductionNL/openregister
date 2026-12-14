@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  Unit\Service\Aggregation
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Aggregation
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -23,8 +23,10 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -335,9 +337,19 @@ class AggregationRunnerAdhocGoldenTest extends TestCase {
 		);
 
 		$dbal = $this->createMock(DbalObjectSourceProvider::class);
-		$dbal->method('aggregate')->willReturnCallback(
-			function (...$args) use ($case): ?array {
-				unset($args['register'], $args['schema']);
+		$dbal->method('aggregateMetric')->willReturnCallback(
+			function (DbalObjectRef $ref, DbalMetricRequest $request) use ($case): ?array {
+				// Recorded in the order of the separate arguments the golden was taken with.
+				$args = [
+					$ref->register,
+					$ref->schema,
+					$request->metric,
+					$request->field,
+					$request->filter,
+					$request->shape->groupBy,
+					$request->shape->dateBucket,
+					$ref->config,
+				];
 				$this->calls[] = ['dbal' => $args];
 				$answer = $case['dbal']['answer'];
 				if ($answer === 'throw') {
@@ -428,8 +440,8 @@ class AggregationRunnerAdhocGoldenTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($row);
+		$entity = new ObjectEntity();
+		$entity->setObject($row);
 		return $entity;
 	}//end entity()
 }//end class

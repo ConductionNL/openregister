@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Object\ObjectSaveCheck;
  * validated without saving; the dependent-value rule (Processes) implements it and
  * binds itself in its own registrar. The check itself is ObjectSaveCheck::check().
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 interface DependentValueCheckInterface extends ObjectSaveCheck {
 }//end interface

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Formats;
+namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\BsnFormat;
 use PHPUnit\Framework\Attributes\DataProvider;

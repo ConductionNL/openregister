@@ -1,7 +1,7 @@
 /**
  * The seed directory section reads the last report and names its outcome, totals and failures.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -58,7 +58,7 @@ describe('SeedReportSection', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/seed')
+		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/seed')
 		expect(vm.report).toEqual(report)
 		expect(vm.loaded).toBe(true)
 		expect(vm.error).toBe(false)

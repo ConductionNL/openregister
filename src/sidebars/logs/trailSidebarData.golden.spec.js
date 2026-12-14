@@ -42,6 +42,7 @@ jest.mock('../../store/store.js', () => ({
 describe('AuditTrailSideBar initial state', () => {
 	it('starts with the action options, empty filters and zero statistics', () => {
 		expect(AuditTrailSideBar.data()).toEqual({
+			firstListSeen: false,
 			actionOptions: [
 				{ label: '[Create]', value: 'create' },
 				{ label: '[Read]', value: 'read' },
@@ -87,9 +88,10 @@ describe('SearchTrailSideBar initial state', () => {
 				{ label: '[Weekly]', value: 'weekly' },
 				{ label: '[Monthly]', value: 'monthly' },
 			],
+			panelsActivityPeriod: null,
 			activeTab: 'filters-tab',
 			selectedSuccessStatus: null,
-			selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+			selectedActivityPeriod: { value: 'daily', label: '[Daily]' },
 			searchTermFilter: '',
 			executionTimeFrom: '',
 			executionTimeTo: '',

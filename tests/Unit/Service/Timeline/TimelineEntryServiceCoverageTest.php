@@ -13,12 +13,12 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Service\Timeline;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Db\TimelineEntry
  * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
  * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  */
 class TimelineEntryServiceCoverageTest extends TestCase {
 	/**

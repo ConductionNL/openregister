@@ -58,6 +58,23 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\Db\Consumer
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Source
+ * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Webhook
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\RegisterListing
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
+ * @uses \OCA\OpenRegister\Db\Support\ConsumerRowsByName
+ * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapperColumnFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -67,7 +84,7 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 	private static function sites(): array {
 		return [
 			'webhook findAll' => [WebhookMapper::class, 'findAll', ['query' => ListQuery::class]],
-			'register findAll' => [RegisterMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],
+			'register findAll' => [RegisterMapper::class, 'findAll', ['_multitenancy' => false]],
 			'organisation findAll' => [OrganisationMapper::class, 'findAll', []],
 			'organisation findLocalTenants' => [OrganisationMapper::class, 'findLocalTenants', []],
 			'schema findAll' => [SchemaMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],
@@ -79,7 +96,8 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 
 	private static function filterSets(): array {
 		return [
-			'mixed' => ['a' => 'IS NOT NULL', 'b' => 'IS NULL', 'c' => 5, 'd' => 'x'],
+			'mixed' => ['uuid' => 'IS NOT NULL', 'updated' => 'IS NULL', 'id' => 5, 'created' => 'x'],
+			'not a column' => ['limit' => 10, '_page' => 2, 'a' => 1],
 			'none' => [],
 			'null' => null,
 		];
@@ -118,8 +136,8 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 		foreach (self::sites() as $site => [$class, $method, $extra]) {
 			$outcome = $this->read(class: $class, method: $method, args: self::argsFor(filters: self::filterSets()['mixed'], extra: $extra));
 			$calls = preg_replace('/^#\d+ /', '', $outcome['queries']);
-			$this->assertContains('andWhere(isNotNull(a))', $calls, $site);
-			$this->assertContains('andWhere(isNull(b))', $calls, $site);
+			$this->assertContains('andWhere(isNotNull(uuid))', $calls, $site);
+			$this->assertContains('andWhere(isNull(updated))', $calls, $site);
 		}
 	}//end testEveryMixedReadAppliesTheFilters()
 

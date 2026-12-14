@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  *
  * Implemented by \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun.
  *
- * @spec openspec/changes/operate-admin-query-console/specs/admin-query-console/spec.md
+ * @spec openspec/specs/admin-query-console/spec.md
  */
 interface BoundedQueryRunInterface {
 

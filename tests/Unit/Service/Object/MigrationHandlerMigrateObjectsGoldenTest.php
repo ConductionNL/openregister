@@ -69,6 +69,9 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
  * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class MigrationHandlerMigrateObjectsGoldenTest extends TestCase {
 
@@ -130,7 +133,7 @@ class MigrationHandlerMigrateObjectsGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
+		$this->assertSame($expected, json_decode((string) json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), true));
 	}//end testScenariosMatchTheGolden()
 
 	/**

@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskInboxAudience;
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -63,6 +64,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class TaskInboxServiceTest extends TestCase {
 
@@ -89,8 +92,7 @@ class TaskInboxServiceTest extends TestCase {
 		$this->tasks = $this->createMock(TaskMapper::class);
 		$this->inbox = new TaskInboxService(
 			tasks: $this->tasks,
-			logger: new NullLogger(),
-			objects: null
+			logger: new NullLogger()
 		);
 	}//end setUp()
 
@@ -170,6 +172,22 @@ class TaskInboxServiceTest extends TestCase {
 	}//end testAnEmptyUidReturnsNothing()
 
 	/**
+	 * count() is the inbox total for the same criteria, without reading a page; no identity counts nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function testCountIsTheTotalWithoutAPage(): void {
+		$criteria = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice'));
+		$this->tasks->expects($this->never())->method('findInbox');
+		$this->tasks->expects($this->once())->method('countInbox')->with($criteria)->willReturn(42);
+
+		$this->assertSame(42, $this->inbox->count(criteria: $criteria));
+		$this->assertSame(0, $this->inbox->count(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: ' '))));
+	}//end testCountIsTheTotalWithoutAPage()
+
+	/**
 	 * The page size is clamped so a badge query cannot become a table scan.
 	 *
 	 * @return void
@@ -227,7 +245,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectContextCarriesTheSubjectsIdentifier(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willReturnCallback(
 			function (array $ids): array {
 				$case = new ObjectEntity();
@@ -244,7 +262,7 @@ class TaskInboxServiceTest extends TestCase {
 				return [$case, $plain];
 			}
 		);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: $objects);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
 
 		$first = new Task();
 		$first->setUuid('t-1');
@@ -257,9 +275,9 @@ class TaskInboxServiceTest extends TestCase {
 
 		$result = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice')));
 
-		$this->assertSame(expected: '2026-0074', actual: $result['results'][0]['subject']['identifier']);
-		$this->assertSame(expected: 'Bezwaar parkeerboete Havenstraat', actual: $result['results'][0]['subject']['title']);
-		$this->assertNull(actual: $result['results'][1]['subject']['identifier']);
+		$this->assertSame('2026-0074', $result['results'][0]['subject']['identifier']);
+		$this->assertSame('Bezwaar parkeerboete Havenstraat', $result['results'][0]['subject']['title']);
+		$this->assertNull($result['results'][1]['subject']['identifier']);
 	}//end testSubjectContextCarriesTheSubjectsIdentifier()
 
 	/**
@@ -269,7 +287,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectContextIsBatchedForThePage(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
 			function (array $ids): array {
 				$this->assertEqualsCanonicalizing(['obj-1', 'obj-2'], $ids);
@@ -294,7 +312,7 @@ class TaskInboxServiceTest extends TestCase {
 				return [$one, $noUuid];
 			}
 		);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: $objects);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
 
 		$first = new Task();
 		$first->setUuid('t-1');
@@ -331,9 +349,9 @@ class TaskInboxServiceTest extends TestCase {
 	public function testALocatedSubjectIsReadFromItsOwnTable(): void {
 		$register = new \OCA\OpenRegister\Db\Register();
 		$schema = new \OCA\OpenRegister\Db\Schema();
-		$registers = $this->createMock(originalClassName: \OCA\OpenRegister\Db\RegisterMapper::class);
+		$registers = $this->createMock(\OCA\OpenRegister\Db\RegisterMapper::class);
 		$registers->expects($this->once())->method('find')->with(7)->willReturn($register);
-		$schemas = $this->createMock(originalClassName: \OCA\OpenRegister\Db\SchemaMapper::class);
+		$schemas = $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class);
 		$schemas->expects($this->once())->method('find')->with(42)->willReturn($schema);
 
 		$located = new ObjectEntity();
@@ -347,7 +365,7 @@ class TaskInboxServiceTest extends TestCase {
 		$unlocated->setRegister('7');
 		$unlocated->setSchema('42');
 
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapper::class);
+		$objects = $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class);
 		$objects->expects($this->once())->method('findObjectsByUuidsInRegisterSchema')->willReturnCallback(
 			function ($reg, $sch, array $uuids) use ($register, $schema, $located): array {
 				$this->assertSame($register, $reg);
@@ -368,8 +386,7 @@ class TaskInboxServiceTest extends TestCase {
 		$inbox = new TaskInboxService(
 			tasks: $this->tasks,
 			logger: new NullLogger(),
-			objects: $objects,
-			locator: new \OCA\OpenRegister\Service\Task\TaskSubjectLocator(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger())
+			subjects: new TaskInboxSubjectSources(objects: $objects, locator: new \OCA\OpenRegister\Service\Task\TaskSubjectLocator(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $objects), new NullLogger()))
 		);
 
 		$first = new Task();
@@ -397,7 +414,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFlatSerialisingStoreStillResolvesThroughTheFallbacks(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willReturn(
 			[
 				new class () implements \JsonSerializable {
@@ -407,7 +424,7 @@ class TaskInboxServiceTest extends TestCase {
 				},
 			]
 		);
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: $objects);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
 
 		$task = new Task();
 		$task->setUuid('t-1');
@@ -427,9 +444,9 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingObjectStoreLeavesContextNull(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('findMultiple')->willThrowException(new \RuntimeException('store down'));
-		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: $objects);
+		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), subjects: new TaskInboxSubjectSources(objects: $objects));
 
 		$task = new Task();
 		$task->setUuid('t-1');

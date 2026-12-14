@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\QualityAuditController;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -48,8 +49,8 @@ class QualityAuditControllerAdminDelegationTest extends TestCase {
 	 */
 	public function testTheNineEndpointsAreChecked(): void {
 		$this->assertSame(
-			expected: ['index', 'create', 'show', 'update', 'destroy', 'run', 'runs', 'failures', 'failuresCsv'],
-			actual: array_keys(self::endpoints())
+			['index', 'create', 'show', 'update', 'destroy', 'run', 'runs', 'failures', 'failuresCsv'],
+			array_keys(self::endpoints())
 		);
 	}//end testTheNineEndpointsAreChecked()
 
@@ -59,14 +60,13 @@ class QualityAuditControllerAdminDelegationTest extends TestCase {
 	 * @param string $method The endpoint method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testTheEndpointIsDelegatedThroughTheAdminPanel(string $method): void {
 		$endpoint   = new ReflectionMethod(objectOrMethod: QualityAuditController::class, method: $method);
 		$attributes = $endpoint->getAttributes(name: AuthorizedAdminSetting::class);
 
-		$this->assertCount(expectedCount: 1, haystack: $attributes);
-		$this->assertSame(expected: ['settings' => OpenRegisterAdmin::class], actual: $attributes[0]->getArguments());
+		$this->assertCount(1, $attributes);
+		$this->assertSame(['settings' => OpenRegisterAdmin::class], $attributes[0]->getArguments());
 	}//end testTheEndpointIsDelegatedThroughTheAdminPanel()
 }//end class

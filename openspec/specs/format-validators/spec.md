@@ -20,6 +20,7 @@ of the validator, not divergent per-site copies.
 
 - **WHEN** a call site previously accepted a prefixed or 32-hex UUID form
 - **THEN** it selects the matching `UuidFormat` option and continues to accept it
+- @e2e exclude internal call-site behaviour with no screen of its own (which UuidFormat option a site selects); PHPUnit UuidFormatTest::testPrefixedShape, UuidFormatTest::testHex32Shape and UuidFormatPatternsGoldenTest::testAPatternAndItsMethodAcceptAndRejectTheSameStrings
 
 ### Requirement: BSN validation rejects invalid sentinels
 

@@ -40,7 +40,7 @@ use OCP\IDBConnection;
  * route, `status` the HTTP status (request rows) or the bucket bound in
  * milliseconds, `inf` for the overflow bucket (bucket rows).
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RequestMetricsStore {
 
@@ -70,6 +70,21 @@ class RequestMetricsStore {
 	public const METRIC_CACHE = 'cache_lookup';
 
 	/**
+	 * The database query rows: count and summed duration per operation (entity type).
+	 */
+	public const METRIC_DB_QUERY = 'db_query';
+
+	/**
+	 * The database query bucket rows: non-cumulative count per operation (entity type) and bucket (status).
+	 */
+	public const METRIC_DB_BUCKET = 'db_query_bucket';
+
+	/**
+	 * The slow database query rows: count per operation (entity type).
+	 */
+	public const METRIC_DB_SLOW = 'db_slow_query';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db   The database connection.
@@ -84,59 +99,82 @@ class RequestMetricsStore {
 	/**
 	 * Add observations to the row of one label set, inserting the row when it does not exist.
 	 *
-	 * @param string $metricType One of the METRIC_ constants.
-	 * @param string $entityType The method or error type (at most 32 characters are kept).
-	 * @param string $entityId   The route, empty for errors (at most 64 characters are kept).
-	 * @param string $status     The status or bucket, empty for errors (at most 20 characters are kept).
-	 * @param int    $count      The number of observations.
-	 * @param int    $sumMs      Their summed duration in milliseconds.
+	 * Of the labels at most 32 characters of the entity type, 64 of the entity id
+	 * and 20 of the status are kept.
+	 *
+	 * @param MetricLabels $labels The label set of the row.
+	 * @param MetricTally  $tally  The number of observations and their summed duration in milliseconds.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function add(string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs): void {
-		$entityType = substr($entityType, 0, 32);
-		$entityId   = substr($entityId, 0, 64);
-		$status     = substr($status, 0, 20);
-		$now        = $this->time->getTime();
+	public function add(MetricLabels $labels, MetricTally $tally): void {
+		$row = [
+			'metric_type' => $labels->metricType,
+			'entity_type' => substr($labels->entityType, 0, 32),
+			'entity_id' => substr($labels->entityId, 0, 64),
+			'status' => substr($labels->status, 0, 20),
+			'created_at' => $this->time->getTime(),
+		];
 
-		$update = $this->db->getQueryBuilder();
-		$update->update(self::TABLE)
-			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($count, IQueryBuilder::PARAM_INT)))
-			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT)))
-			->set('created_at', $update->createNamedParameter($now, IQueryBuilder::PARAM_INT))
-			->where($update->expr()->eq('metric_type', $update->createNamedParameter($metricType)))
-			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($entityType)))
-			->andWhere($update->expr()->eq('entity_id', $update->createNamedParameter($entityId)))
-			->andWhere($update->expr()->eq('status', $update->createNamedParameter($status)));
-
-		if ((int) $update->executeStatement() > 0) {
+		if ($this->increment(row: $row, tally: $tally) === true) {
 			return;
 		}
 
-		$insert = $this->db->getQueryBuilder();
-		$insert->insert(self::TABLE)
-			->values(
-				[
-					'metric_type' => $insert->createNamedParameter($metricType),
-					'entity_type' => $insert->createNamedParameter($entityType),
-					'entity_id' => $insert->createNamedParameter($entityId),
-					'status' => $insert->createNamedParameter($status),
-					'sample_count' => $insert->createNamedParameter($count, IQueryBuilder::PARAM_INT),
-					'sample_sum_ms' => $insert->createNamedParameter($sumMs, IQueryBuilder::PARAM_INT),
-					'created_at' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_INT),
-				]
-			);
-		$insert->executeStatement();
+		$this->insertRow(row: $row, tally: $tally);
 	}//end add()
+
+	/**
+	 * Add the observations to the existing row of a label set.
+	 *
+	 * @param array{metric_type: string, entity_type: string, entity_id: string, status: string, created_at: int} $row   The label set and flush time.
+	 * @param MetricTally                                                                                       $tally The observations.
+	 *
+	 * @return bool True when a row was updated; false when the label set has no row yet.
+	 */
+	private function increment(array $row, MetricTally $tally): bool {
+		$update = $this->db->getQueryBuilder();
+		$update->update(self::TABLE)
+			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT)))
+			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT)))
+			->set('created_at', $update->createNamedParameter($row['created_at'], IQueryBuilder::PARAM_INT))
+			->where($update->expr()->eq('metric_type', $update->createNamedParameter($row['metric_type'])))
+			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($row['entity_type'])))
+			->andWhere($update->expr()->eq('entity_id', $update->createNamedParameter($row['entity_id'])))
+			->andWhere($update->expr()->eq('status', $update->createNamedParameter($row['status'])));
+
+		return (int) $update->executeStatement() > 0;
+	}//end increment()
+
+	/**
+	 * Insert the first row of a label set.
+	 *
+	 * @param array{metric_type: string, entity_type: string, entity_id: string, status: string, created_at: int} $row   The label set and flush time.
+	 * @param MetricTally                                                                                       $tally The observations.
+	 *
+	 * @return void
+	 */
+	private function insertRow(array $row, MetricTally $tally): void {
+		$insert = $this->db->getQueryBuilder();
+		$values = [];
+		foreach (['metric_type', 'entity_type', 'entity_id', 'status'] as $column) {
+			$values[$column] = $insert->createNamedParameter($row[$column]);
+		}
+
+		$values['sample_count']  = $insert->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT);
+		$values['sample_sum_ms'] = $insert->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT);
+		$values['created_at']    = $insert->createNamedParameter($row['created_at'], IQueryBuilder::PARAM_INT);
+		$insert->insert(self::TABLE)->values($values);
+		$insert->executeStatement();
+	}//end insertRow()
 
 	/**
 	 * The request totals: method, route, status, count and summed milliseconds.
 	 *
 	 * @return array<int, array{method: string, route: string, status: string, count: int, sumMs: int}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function requestTotals(): array {
 		$totals = [];
@@ -158,7 +196,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<int, array{method: string, route: string, bucket: string, count: int}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function bucketTotals(): array {
 		$totals = [];
@@ -179,7 +217,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function errorTotals(): array {
 		$totals = [];
@@ -196,7 +234,7 @@ class RequestMetricsStore {
 	 *
 	 * @return array<string, array{hit: int, miss: int}>
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
 	public function cacheTotals(): array {
 		$totals = [];
@@ -213,6 +251,62 @@ class RequestMetricsStore {
 
 		return $totals;
 	}//end cacheTotals()
+
+	/**
+	 * The database query totals: per operation, its count and summed duration.
+	 *
+	 * @return array<string, array{count: int, sumMs: int}>
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbQueryTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_QUERY) as $row) {
+			$operation            = (string) ($row['entity_type'] ?? '');
+			$totals[$operation] ??= ['count' => 0, 'sumMs' => 0];
+			$totals[$operation]['count'] += (int) ($row['total'] ?? 0);
+			$totals[$operation]['sumMs'] += (int) ($row['sum_ms'] ?? 0);
+		}
+
+		return $totals;
+	}//end dbQueryTotals()
+
+	/**
+	 * The database query bucket totals: non-cumulative count per operation and bucket.
+	 *
+	 * @return array<int, array{operation: string, bucket: string, count: int}>
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbBucketTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_BUCKET) as $row) {
+			$totals[] = [
+				'operation' => (string) ($row['entity_type'] ?? ''),
+				'bucket' => (string) ($row['status'] ?? ''),
+				'count' => (int) ($row['total'] ?? 0),
+			];
+		}
+
+		return $totals;
+	}//end dbBucketTotals()
+
+	/**
+	 * The slow database query totals: count per operation.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	public function dbSlowTotals(): array {
+		$totals = [];
+		foreach ($this->grouped(metricType: self::METRIC_DB_SLOW) as $row) {
+			$operation          = (string) ($row['entity_type'] ?? '');
+			$totals[$operation] = ($totals[$operation] ?? 0) + (int) ($row['total'] ?? 0);
+		}
+
+		return $totals;
+	}//end dbSlowTotals()
 
 	/**
 	 * The rows of one metric type summed per label set (normally one row each).

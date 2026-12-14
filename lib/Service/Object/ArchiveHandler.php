@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ArchiveNotOfferedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 
@@ -54,6 +55,10 @@ use OCP\IUserSession;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Object
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four verbs write marker, audit entry and event in one place.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class ArchiveHandler implements ArchiveHandlerInterface {
 
@@ -65,7 +70,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @param ObjectChangeRecording          $recording         Object lookup and persistence, and the audit
 	 *                                                          trail and the log each transition is recorded in.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly PermissionEnforcementInterface $permissionHandler,
@@ -85,31 +90,25 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: array|null} The uuid and the archive marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function archiveWith(ObjectStateRequest $request): array {
 		$context = $this->resolveAndAuthorize(request: $request);
-		$object = $context['object'];
+		$object  = $context['object'];
 
 		// Already archived is not an error. The caller wanted the object in the
 		// archive and it is in the archive; re-archiving it would rewrite the
 		// original archiver and the original date out of the record, which is
 		// the one fact the marker exists to keep.
-		if ($object->isArchived() === true) {
-			return [
-				'uuid' => $object->getUuid(),
-				'archived' => $object->getArchived(),
-			];
+		if ($object->isArchived() === false) {
+			$transition = new ObjectStateTransition(action: 'archive', before: clone $object);
+			$object->archive(userSession: $this->userSession, reason: $request->reason);
+			$object = $this->persist(context: $context, transition: $transition);
 		}
 
-		$before = clone $object;
-		$object->archive(userSession: $this->userSession, reason: $request->reason);
-
-		$saved = $this->persist(context: $context, transition: new ObjectStateTransition(action: 'archive', before: $before));
-
 		return [
-			'uuid' => $saved->getUuid(),
-			'archived' => $saved->getArchived(),
+			'uuid' => $object->getUuid(),
+			'archived' => $object->getArchived(),
 		];
 	}//end archiveWith()
 
@@ -124,7 +123,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unarchiveWith(ObjectStateRequest $request): array {
 		// A read by identifier is deliberately unaffected by the archive: the
@@ -134,25 +133,16 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 		// the lookup filtered too, restore would answer 404 for every object it
 		// can act on — the state hiding the one verb that undoes it.
 		$context = $this->resolveAndAuthorize(request: $request);
-		$object = $context['object'];
+		$object  = $context['object'];
 
-		if ($object->isArchived() === false) {
-			return [
-				'uuid' => $object->getUuid(),
-				'archived' => null,
-			];
+		if ($object->isArchived() === true) {
+			$transition = new ObjectStateTransition(action: 'unarchive', before: clone $object, reason: $request->reason);
+			$object->unarchive();
+			$object = $this->persist(context: $context, transition: $transition);
 		}
 
-		$before = clone $object;
-		$object->unarchive();
-
-		$saved = $this->persist(
-			context: $context,
-			transition: new ObjectStateTransition(action: 'unarchive', before: $before, reason: $request->reason)
-		);
-
 		return [
-			'uuid' => $saved->getUuid(),
+			'uuid' => $object->getUuid(),
 			'archived' => null,
 		];
 	}//end unarchiveWith()
@@ -171,27 +161,21 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: array|null} The uuid and the freeze marker.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array {
 		$context = $this->resolveAndAuthorize(request: $request);
-		$object = $context['object'];
+		$object  = $context['object'];
 
-		if ($object->isFrozen() === true) {
-			return [
-				'uuid' => $object->getUuid(),
-				'frozen' => $object->getFrozen(),
-			];
+		if ($object->isFrozen() === false) {
+			$transition = new ObjectStateTransition(action: 'freeze', before: clone $object);
+			$object->freezeWith(userSession: $this->userSession, terms: new FreezeTerms(reason: $request->reason, state: $state));
+			$object = $this->persist(context: $context, transition: $transition);
 		}
 
-		$before = clone $object;
-		$object->freezeWith(userSession: $this->userSession, terms: new FreezeTerms(reason: $request->reason, state: $state));
-
-		$saved = $this->persist(context: $context, transition: new ObjectStateTransition(action: 'freeze', before: $before));
-
 		return [
-			'uuid' => $saved->getUuid(),
-			'frozen' => $saved->getFrozen(),
+			'uuid' => $object->getUuid(),
+			'frozen' => $object->getFrozen(),
 		];
 	}//end freeze()
 
@@ -206,31 +190,22 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function unfreezeWith(ObjectStateRequest $request): array {
 		// A frozen object never left the working views, so the ordinary lookup
 		// still finds it and no archive lens is needed here.
 		$context = $this->resolveAndAuthorize(request: $request);
-		$object = $context['object'];
+		$object  = $context['object'];
 
-		if ($object->isFrozen() === false) {
-			return [
-				'uuid' => $object->getUuid(),
-				'frozen' => null,
-			];
+		if ($object->isFrozen() === true) {
+			$transition = new ObjectStateTransition(action: 'unfreeze', before: clone $object, reason: $request->reason);
+			$object->unfreeze();
+			$object = $this->persist(context: $context, transition: $transition);
 		}
 
-		$before = clone $object;
-		$object->unfreeze();
-
-		$saved = $this->persist(
-			context: $context,
-			transition: new ObjectStateTransition(action: 'unfreeze', before: $before, reason: $request->reason)
-		);
-
 		return [
-			'uuid' => $saved->getUuid(),
+			'uuid' => $object->getUuid(),
 			'frozen' => null,
 		];
 	}//end unfreezeWith()
@@ -246,44 +221,92 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *                                    object in another one is not reachable from this address.
 	 *
 	 * @throws ArchiveNotOfferedException When the schema does not declare archiving.
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller lacks `update`.
+	 * @throws NotAuthorizedException When the caller lacks `update`, or reads the object only as
+	 *                                 the Default Organisation's shipped configuration.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists or it is out of scope.
+	 *
+	 * @return array{object: ObjectEntity, register: Register, schema: Schema} The resolved context.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	private function resolveAndAuthorize(ObjectStateRequest $request): array {
+		$context = $this->lookup(request: $request);
+
+		// The schema decides whether the action exists at all (ADR-031). A
+		// schema with no finished state does not grow an action nobody uses,
+		// and a leaf app rendering an Archive button reads this rather than
+		// deciding for itself.
+		$this->assertArchivingOffered(schema: $context['schema']);
+		$this->assertMayChange(object: $context['object'], schema: $context['schema']);
+
+		return $context;
+	}//end resolveAndAuthorize()
+
+	/**
+	 * Find the object and refuse one whose register or schema is missing or not the one the url names.
+	 *
+	 * @param ObjectStateRequest $request The object, and the register and schema the url names.
+	 *
+	 * @throws ArchiveNotOfferedException When the register or schema could not be resolved.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists or it is out of scope.
 	 *
 	 * @return array{object: ObjectEntity, register: Register, schema: Schema} The resolved context.
 	 */
-	private function resolveAndAuthorize(ObjectStateRequest $request): array {
-		$result = $this->recording->objects->findAcrossAllSources(
-			identifier: $request->identifier,
-			includeDeleted: false,
-			_rbac: true,
-			_multitenancy: true
-		);
-
-		$object = $result['object'];
-		$registerEntity = $result['register'];
-		$schemaEntity = $result['schema'];
-
-		$this->assertResolved(register: $registerEntity, schema: $schemaEntity);
+	private function lookup(ObjectStateRequest $request): array {
+		$result = $this->find(request: $request);
+		$this->assertResolved(register: $result['register'], schema: $result['schema']);
 
 		// The url names a register and a schema, so the object had better be in
 		// them. `findAcrossAllSources()` resolves a uuid wherever it lives, which
 		// is right for a lookup and wrong for an authorization boundary: without
 		// this, an identifier belonging to a register the caller is merely
 		// pointing at could be archived through another register's url, and the
-		// `update` check below would be asked about the WRONG schema. Answered
+		// `update` check would be asked about the WRONG schema. Answered
 		// as not-found rather than as a refusal, because from the caller's
 		// position that object is not at that address.
-		$this->assertInScope(entity: $registerEntity, request: $request);
-		$this->assertInScope(entity: $schemaEntity, request: $request);
+		$this->assertInScope(entity: $result['register'], request: $request);
+		$this->assertInScope(entity: $result['schema'], request: $request);
 
-		// The schema decides whether the action exists at all (ADR-031). A
-		// schema with no finished state does not grow an action nobody uses,
-		// and a leaf app rendering an Archive button reads this rather than
-		// deciding for itself.
-		$this->assertArchivingOffered(schema: $schemaEntity);
+		return [
+			'object' => $result['object'],
+			'register' => $result['register'],
+			'schema' => $result['schema'],
+		];
+	}//end lookup()
 
+	/**
+	 * The object, register and schema an identifier resolves to, with RBAC and multitenancy applied.
+	 *
+	 * @param ObjectStateRequest $request The object identifier.
+	 *
+	 * @return array<string, mixed> The lookup result.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such object exists.
+	 */
+	private function find(ObjectStateRequest $request): array {
+		return $this->recording->objects->findAcrossAllSources(
+			identifier: $request->identifier,
+			includeDeleted: false,
+			_rbac: true,
+			_multitenancy: true
+		);
+	}//end find()
+
+	/**
+	 * Refuse a caller without `update` on the object, or one that reads it only as shipped configuration.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param Schema       $schema Its schema.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not change the object's state.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	private function assertMayChange(ObjectEntity $object, Schema $schema): void {
 		$this->permissionHandler->checkPermission(
-			schema: $schemaEntity,
+			schema: $schema,
 			action: 'update',
 			options: new PermissionCheckOptions(
 				userId: $this->userSession->getUser()?->getUID(),
@@ -293,12 +316,12 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 			_rbac: true
 		);
 
-		return [
-			'object' => $object,
-			'register' => $registerEntity,
-			'schema' => $schemaEntity,
-		];
-	}//end resolveAndAuthorize()
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; archiving or freezing it stays with that organisation.
+		if ($this->recording->objects->readsOnlyAsShippedConfiguration(row: $object) === true) {
+			throw new NotAuthorizedException(message: 'You do not have permission to change the state of this object');
+		}
+	}//end assertMayChange()
 
 	/**
 	 * Refuse an object whose register or schema could not be resolved.
@@ -310,7 +333,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When either is missing.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private function assertResolved(mixed $register, mixed $schema): void {
 		if ($schema instanceof Schema === false || $register instanceof Register === false) {
@@ -329,7 +352,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When the schema offers no archive.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private function assertArchivingOffered(Schema $schema): void {
 		if ($schema->isArchivingEnabled() === false) {
@@ -361,21 +384,14 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @return void
 	 */
 	private function assertInScope(Register|Schema $entity, ObjectStateRequest $request): void {
-		$kind = 'schema';
+		$kind  = 'schema';
 		$named = $request->schema;
 		if ($entity instanceof Register) {
-			$kind = 'register';
+			$kind  = 'register';
 			$named = $request->register;
 		}
 
-		if ((string)$named === '') {
-			return;
-		}
-
-		$id = (string)$entity->getId();
-		$slug = (string)$entity->getSlug();
-
-		if ($named === $id || $named === $slug) {
+		if (self::isNamed(named: $named, entity: $entity) === true) {
 			return;
 		}
 
@@ -383,6 +399,18 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 			'Object "' . $request->identifier . '" is not in ' . $kind . ' "' . $named . '".'
 		);
 	}//end assertInScope()
+
+	/**
+	 * Whether the url's register or schema value names the entity, by id or slug; no value names any.
+	 *
+	 * @param string|null     $named  The value in the url, or null when the call is not scoped.
+	 * @param Register|Schema $entity The entity the object belongs to.
+	 *
+	 * @return bool
+	 */
+	private static function isNamed(?string $named, Register|Schema $entity): bool {
+		return (string)$named === '' || $named === (string)$entity->getId() || $named === (string)$entity->getSlug();
+	}//end isNamed()
 
 	/**
 	 * Write the changed marker and its audit entry.
@@ -395,9 +423,8 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 */
 	private function persist(array $context, ObjectStateTransition $transition): ObjectEntity {
 		$before = $transition->before;
-		$object = $context['object'];
-		$saved = $this->recording->objects->updateObjectEntity(
-			entity: $object,
+		$saved  = $this->recording->objects->updateObjectEntity(
+			entity: $context['object'],
 			register: $context['register'],
 			schema: $context['schema'],
 			oldEntity: $before
@@ -408,7 +435,20 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 		// that shows no archive marker today is a different thing from one that
 		// was never archived, and only the trail can tell them apart.
 		$this->recording->auditTrail->recordChange(change: new AuditedChange(old: $before, new: $saved, action: $transition->action));
+		$this->logTransition(saved: $saved, transition: $transition);
 
+		return $saved;
+	}//end persist()
+
+	/**
+	 * Log one transition with its reason.
+	 *
+	 * @param ObjectEntity          $saved      The saved object.
+	 * @param ObjectStateTransition $transition The action and the reason.
+	 *
+	 * @return void
+	 */
+	private function logTransition(ObjectEntity $saved, ObjectStateTransition $transition): void {
 		$this->recording->logger->info(
 			message: '[ArchiveHandler] ' . $transition->action,
 			context: [
@@ -418,7 +458,5 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 				'reason' => $transition->reason,
 			]
 		);
-
-		return $saved;
-	}//end persist()
+	}//end logTransition()
 }//end class

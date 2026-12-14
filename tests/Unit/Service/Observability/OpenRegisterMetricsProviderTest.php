@@ -28,10 +28,17 @@ use OCA\OpenRegister\Service\Observability\ImportJobMetricsProvider;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertMetricsProvider;
+use OCA\OpenRegister\Service\Observability\JobMetricSources;
+use OCA\OpenRegister\Service\Observability\LookupMetricSources;
+use OCA\OpenRegister\Service\Observability\RequestMetricSources;
+use OCA\OpenRegister\Service\Observability\StoreMetricSources;
+use OCA\OpenRegister\Service\Observability\TrafficMetricSources;
+use OCA\OpenRegister\Service\Observability\VolumeMetricSources;
 use OCA\OpenRegister\Service\Observability\RequestMetricsProvider;
 use OCA\OpenRegister\Service\Observability\SearchMetricsProvider;
 use OCA\OpenRegister\Service\Observability\StorageGrowthMetricsProvider;
 use OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider;
+use OCA\OpenRegister\Service\Observability\WebhookMetricSources;
 use OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -42,12 +49,20 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider
+ * @covers \OCA\OpenRegister\Service\Observability\JobMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\TrafficMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\LookupMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\StoreMetricSources
+ * @covers \OCA\OpenRegister\Service\Observability\VolumeMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
+ * @uses   \OCA\OpenRegister\Service\Observability\WebhookMetricSources
+ * @uses   \OCA\OpenRegister\Service\Observability\RequestMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\SearchMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
  * @uses   \OCA\OpenRegister\Service\Observability\DatabaseHealthMetricsProvider
  * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class OpenRegisterMetricsProviderTest extends TestCase {
 
@@ -99,17 +114,22 @@ final class OpenRegisterMetricsProviderTest extends TestCase {
 		$alerts->expects($this->once())->method('metrics')->willReturn([$alert]);
 
 		$metrics = (new OpenRegisterMetricsProvider(
-			tasks: $tasks,
-			webhooks: new WebhookRetryMetricsProvider(logs: $logs, time: $time),
-			search: new SearchMetricsProvider(reader: $reader, logger: $this->createMock(LoggerInterface::class)),
-			durations: new WebhookDurationMetricsProvider(logs: $logs, logger: $this->createMock(LoggerInterface::class)),
-			database: new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $this->createMock(LoggerInterface::class)),
-			storage: $storage,
-			requests: $requests,
-			objects: $objects,
-			caches: $caches,
-			imports: $imports,
-			alerts: $alerts
+			jobs: new JobMetricSources(tasks: $tasks, imports: $imports),
+			traffic: new TrafficMetricSources(
+				webhooks: new WebhookMetricSources(
+					retries: new WebhookRetryMetricsProvider(logs: $logs, time: $time),
+					durations: new WebhookDurationMetricsProvider(logs: $logs, logger: $this->createMock(LoggerInterface::class))
+				),
+				requests: new RequestMetricSources(requests: $requests, alerts: $alerts)
+			),
+			lookups: new LookupMetricSources(
+				search: new SearchMetricsProvider(reader: $reader, logger: $this->createMock(LoggerInterface::class)),
+				caches: $caches
+			),
+			store: new StoreMetricSources(
+				database: new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $this->createMock(LoggerInterface::class)),
+				volume: new VolumeMetricSources(storage: $storage, objects: $objects)
+			)
 		))->metrics();
 
 		$this->assertSame(

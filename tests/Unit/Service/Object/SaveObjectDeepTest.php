@@ -151,8 +151,8 @@ class SaveObjectDeepTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -239,14 +239,11 @@ class SaveObjectDeepTest extends TestCase {
 		array $configuration = [],
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -254,9 +251,7 @@ class SaveObjectDeepTest extends TestCase {
 	 * Creates a mock Register using getMockBuilder for __call magic methods.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -496,10 +491,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── scanForRelations tests ──────────────────────────────────────────
 
 	public function testScanForRelationsObjectPropertyType(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'org' => (object)['type' => 'object'],
 			],
@@ -511,10 +503,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsTextUuidFormat(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'ref' => (object)['type' => 'text', 'format' => 'uuid'],
 			],
@@ -526,10 +515,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsArrayOfObjectsWithStrings(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'items' => (object)[
 					'type' => 'array',
@@ -570,11 +556,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsSchemaCatchesException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')
-			->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['field' => 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4'];
 		$result = $this->handler->scanForRelations($data, '', $schema);
@@ -745,14 +727,14 @@ class SaveObjectDeepTest extends TestCase {
 	// ── clearAllCaches / cache management tests ─────────────────────────
 
 	public function testClearAllCaches(): void {
-		$this->setPrivateProperty('createdSubObjects', ['uuid' => ['data']]);
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects = ['uuid' => ['data']];
 		$this->setPrivateProperty('schemaCache', ['1' => $this->createMockSchema()]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister()]);
 		$this->setPrivateProperty('schemaReferenceCache', ['ref' => '1']);
 
 		$this->handler->clearAllCaches();
 
-		$this->assertEmpty($this->getPrivateProperty('createdSubObjects'));
+		$this->assertEmpty((new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects);
 		$this->assertEmpty($this->getPrivateProperty('schemaCache'));
 		$this->assertEmpty($this->getPrivateProperty('registerCache'));
 		$this->assertEmpty($this->getPrivateProperty('schemaReferenceCache'));
@@ -800,10 +782,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── applyAlwaysDefaults tests ───────────────────────────────────────
 
 	public function testApplyAlwaysDefaultsNoAlwaysDefaults(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'name' => (object)['default' => 'test', 'defaultBehavior' => 'false'],
 			],
@@ -814,10 +793,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsAppliesAlwaysDefaults(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'computed' => (object)['default' => 'auto-value', 'defaultBehavior' => 'always'],
 			],
@@ -829,20 +805,14 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('Schema error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'Schema error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyAlwaysDefaults($schema, $data));
 	}
 
 	public function testApplyAlwaysDefaultsNoProperties(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[]);
+		$schema = $this->realSchemaFromDocument((object)[]);
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyAlwaysDefaults($schema, $data));
@@ -851,10 +821,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── applyPropertyDefaults tests ─────────────────────────────────────
 
 	public function testApplyPropertyDefaultsAppliesForMissing(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'status' => (object)['default' => 'active', 'defaultBehavior' => 'false'],
 			],
@@ -866,10 +833,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsSkipsExisting(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'status' => (object)['default' => 'active', 'defaultBehavior' => 'false'],
 			],
@@ -881,10 +845,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsSchemaException(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willThrowException(new Exception('error'));
+		$schema = $this->schemaWhoseObjectCannotBeBuilt(message: 'error');
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyPropertyDefaults($schema, $data));
@@ -965,4 +926,51 @@ class SaveObjectDeepTest extends TestCase {
 		$this->assertNull((new ObjectPayload(data: [], selfData: ['slug' => '']))->clientSlug());
 	}
 
+	/**
+	 * A real schema whose getSchemaObject() renders the given document's properties and required list.
+	 *
+	 * @param object $document A JSON Schema document with `properties` and optionally `required`.
+	 *
+	 * @return Schema
+	 */
+	private function realSchemaFromDocument(object $document): Schema {
+		$schema = new Schema();
+		$schema->setProperties(json_decode(json_encode($document->properties ?? []), associative: true));
+		if (isset($document->required) === true) {
+			$schema->setRequired($document->required);
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * A real Schema whose JSON Schema object cannot be built.
+	 *
+	 * @param string $message The failure the schema reports.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWhoseObjectCannotBeBuilt(string $message): Schema {
+		return new class($message) extends Schema {
+			/**
+			 * Keeps what the overrides answer.
+			 *
+			 * @param string $failure What the override reads.
+			 */
+			public function __construct(private readonly string $failure) {
+				parent::__construct();
+			}
+
+			/**
+			 * Fails the way this test needs.
+			 *
+			 * @param \OCP\IURLGenerator $urlGenerator What the override reads.
+			 *
+			 * @return \stdClass
+			 */
+			public function getSchemaObject(\OCP\IURLGenerator $urlGenerator): \stdClass {
+				throw new Exception($this->failure);
+			}
+		};
+	}//end schemaWhoseObjectCannotBeBuilt()
 }

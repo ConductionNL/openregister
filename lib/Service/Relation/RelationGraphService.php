@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * and every one of them is load-bearing: dropping a branch is dropping a
  * bound or half the graph.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class RelationGraphService implements RelationGraphServiceInterface {
 	/**
@@ -111,6 +111,16 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	private readonly RelationGraphShapes $shapes;
 
 	/**
+	 * The objects this walk already loaded, by uuid; null for one that could
+	 * not be read. One walk asks for the same uuid as a node, again for its
+	 * edges and again for the frontier, so without this a 250-node graph
+	 * costs 500+ single-row reads (#3975 finding 7). Reset per graph().
+	 *
+	 * @var array<string, ObjectEntity|null>
+	 */
+	private array $loaded = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MagicObjectFinderInterface $objectEntityMapper Mapper for object entities.
@@ -118,7 +128,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @param IAppConfig $appConfig Instance settings.
 	 * @param LoggerInterface $logger Logger.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		private readonly MagicObjectFinderInterface $objectEntityMapper,
@@ -134,7 +144,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return int The administered maximum.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function maximumDepth(): int {
 		$configured = $this->appConfig->getValueInt(self::APP_ID, self::MAX_DEPTH_KEY, self::MAX_DEPTH_DEFAULT);
@@ -147,7 +157,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return int The node cap.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function maximumNodes(): int {
 		$configured = $this->appConfig->getValueInt(self::APP_ID, self::MAX_NODES_KEY, self::MAX_NODES_DEFAULT);
@@ -172,9 +182,11 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *     truncated: bool, truncatedBy: string|null}
 	 *     The graph.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function graph(string $rootUuid, GraphExportOptions $options = new GraphExportOptions()): array {
+		// Every graph reads the objects as they are now, not as an earlier walk saw them.
+		$this->loaded = [];
 		$walk = $this->newWalk(depth: $options->depth, language: $options->language);
 		$this->startAt(walk: $walk, rootUuid: $rootUuid);
 		$this->walkLevels(walk: $walk);
@@ -309,7 +321,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return bool False when the node cap stops the level.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function followEdge(GraphWalk $walk, array $edge): bool {
 		$other = self::otherEnd(edge: $edge);
@@ -370,7 +382,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function reachNode(GraphWalk $walk, array $edge): void {
 		$other = self::otherEnd(edge: $edge);
@@ -394,7 +406,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return string The other end.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function otherEnd(array $edge): string {
 		if ($edge['direction'] === RelationTypeResolver::DIRECTION_INCOMING) {
@@ -415,7 +427,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return boolean True when an unvisited neighbour exists.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function hasMore(GraphWalk $walk): bool {
 		if ($walk->frontier === []) {
@@ -445,7 +457,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @return array{rows: array<int, array<int, string>>, graph: array<string, mixed>}
 	 *     The export rows, header first, and the graph they came from.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function export(string $rootUuid, ?GraphExportOptions $options = null): array {
 		$options ??= new GraphExportOptions();
@@ -465,7 +477,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return array<int, array<int, string>> The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function rowsOf(array $graph): array {
 		$titles = self::titlesOf(graph: $graph);
@@ -527,7 +539,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The edges.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function edgesFrom(array $uuids, string $language): array {
 		$edges = [];
@@ -597,7 +609,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return array<int, string> The uuids.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function targetsOf(mixed $value): array {
 		if (is_string($value) === true) {
@@ -624,7 +636,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function node(string $uuid, int $distance): array {
 		$object = $this->loadObject(uuid: $uuid);
@@ -644,25 +656,30 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	}//end node()
 
 	/**
-	 * Load one object by uuid, or null when it cannot be read.
+	 * Load one object by uuid, or null when it cannot be read, once per walk.
 	 *
 	 * @param string $uuid The uuid.
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function loadObject(string $uuid): ?ObjectEntity {
+		if (array_key_exists($uuid, $this->loaded) === true) {
+			return $this->loaded[$uuid];
+		}
+
+		$this->loaded[$uuid] = null;
 		try {
-			return $this->objectEntityMapper->find(identifier: $uuid);
+			$this->loaded[$uuid] = $this->objectEntityMapper->find(identifier: $uuid);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[RelationGraphService] A graph node could not be loaded',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
 			);
-
-			return null;
 		}
+
+		return $this->loaded[$uuid];
 	}//end loadObject()
 
 	/**
@@ -672,7 +689,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @return \OCA\OpenRegister\Db\Schema|null The schema.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function schemaOf(mixed $schemaId): ?\OCA\OpenRegister\Db\Schema {
 		if (is_numeric($schemaId) === false) {

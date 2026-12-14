@@ -11,7 +11,7 @@
  * flow on demand, without the caller ever having run — or being trusted to
  * run — the graph around it.
  *
- * RN-1 (`openspec/changes/or-flow-run-node/design.md`) decided that is safe
+ * RN-1 (`openspec/changes/archive/2026-12-05-or-flow-run-node/design.md`) decided that is safe
  * only when BOTH of two independent checks pass: the caller holds
  * object-RBAC permission on the subject (enforced by the endpoint, every
  * call, never skippable), AND the node type has deliberately said it is safe
@@ -51,7 +51,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
+ * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
  */
 
 declare(strict_types=1);

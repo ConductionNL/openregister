@@ -45,10 +45,10 @@ class SchemaObjectReaderGoldenTest extends TestCase {
 		$request->method('getParam')->with('registerId')->willReturn(null);
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->expects($this->once())->method('findAll')
-			->with(null, null, [], [], [], false, false)
+			->with([], false)
 			->willReturn([$this->register(3, [1, 2]), $this->register(4, ['5']), $this->register(6, [5])]);
-		$readable = $this->createMock(ObjectEntity::class);
-		$readable->method('getObject')->willReturn(['name' => 'A']);
+		$readable = new ObjectEntity();
+		$readable->setObject(['name' => 'A']);
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->expects($this->once())->method('searchObjects')
 			->willReturnCallback(

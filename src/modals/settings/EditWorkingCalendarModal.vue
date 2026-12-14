@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="dialogName"
 		size="large"
@@ -285,16 +285,16 @@
 				data-testid="working-calendar-save"
 				@click="save" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -363,11 +363,59 @@ function ruleToForm(rule) {
 	return {
 		kind: rule.kind === 'easter' ? 'easter' : 'fixed',
 		name: rule.name || '',
-		month: String(rule.month ?? ''),
-		day: String(rule.day ?? ''),
-		offset: String(rule.offset ?? ''),
-		shiftWeekday: rule.observedShift?.whenWeekday || '',
-		shiftDays: String(rule.observedShift?.days ?? ''),
+		month: asText(rule.month),
+		day: asText(rule.day),
+		offset: asText(rule.offset),
+		...shiftToForm(rule.observedShift),
+	}
+}
+
+/**
+ * A stored number as a form field's text, empty when it is absent.
+ *
+ * @param {number|string|null|undefined} value The stored value
+ * @return {string} The text
+ */
+function asText(value) {
+	return String(value ?? '')
+}
+
+/**
+ * A stored rule's observed shift as the form row's two shift fields.
+ *
+ * @param {object|undefined} shift The stored `observedShift`
+ * @return {{shiftWeekday: string, shiftDays: string}} The shift fields
+ */
+function shiftToForm(shift) {
+	return {
+		shiftWeekday: shift?.whenWeekday || '',
+		shiftDays: asText(shift?.days),
+	}
+}
+
+/**
+ * The windows stored for one weekday: under the first of its keys that holds any.
+ *
+ * @param {object|undefined} stored The stored map
+ * @param {Array<string|number>} keys The weekday's name, ISO number and that number as text
+ * @return {Array|undefined} The stored windows
+ */
+function storedWindows(stored, keys) {
+	return keys.map((key) => stored?.[key]).find(Boolean)
+}
+
+/**
+ * The header fields of a stored calendar, with their defaults.
+ *
+ * @param {object} value The stored calendar
+ * @return {object} The slug, title, organisation and timezone
+ */
+function headerToForm(value) {
+	return {
+		slug: value.slug || '',
+		title: value.title || '',
+		organisation: value.organisation || '',
+		timezone: value.timezone || 'UTC',
 	}
 }
 
@@ -432,7 +480,7 @@ export default {
 		CloseCancelButton,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,
@@ -481,7 +529,7 @@ export default {
 		 *
 		 * @return {boolean} True when the form creates rather than edits.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		isNew() {
 			return !this.calendar || !this.calendar['@self']
@@ -492,7 +540,7 @@ export default {
 		 *
 		 * @return {Array<string>} IANA zone names.
 		 *
-		 * @spec openspec/changes/calendar-time-zone/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-counts-its-days-in-a-named-time-zone
 		 */
 		timeZoneOptions() {
 			const zones = availableTimeZones()
@@ -506,7 +554,7 @@ export default {
 		 *
 		 * @return {string} The translated name.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		dialogName() {
 			if (this.isNew) {
@@ -522,7 +570,7 @@ export default {
 		 *
 		 * @return {Array<object>} Weekday options.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		weekdayOptions() {
 			return [
@@ -541,7 +589,7 @@ export default {
 		 *
 		 * @return {Array<object>} Options for the shift weekday.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		shiftWeekdayOptions() {
 			return [
@@ -561,7 +609,7 @@ export default {
 		 *
 		 * @return {Array<object>} Options for the rule kind.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		/**
 		 * The weekdays that can carry opening hours: the ones this calendar
@@ -574,7 +622,7 @@ export default {
 		 *
 		 * @return {Array<object>} The working weekdays, in week order.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		openWeekdays() {
 			return this.weekdayOptions.filter((weekday) =>
@@ -622,7 +670,7 @@ export default {
 		 *
 		 * @return {object} The blank form state.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		blankForm() {
 			return {
@@ -643,7 +691,7 @@ export default {
 		 *
 		 * @return {object} Weekday name to ISO number.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		weekdayKeys() {
 			return {
@@ -663,7 +711,7 @@ export default {
 		 * @param {number} iso The ISO weekday.
 		 * @return {Array<object>} The rows, created on first ask.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		windowsFor(iso) {
 			return this.form.serviceHours[iso] || []
@@ -675,7 +723,7 @@ export default {
 		 * @param {number} iso The ISO weekday.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		addWindow(iso) {
 			this.form.serviceHours = {
@@ -691,7 +739,7 @@ export default {
 		 * @param {number} index The row.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		removeWindow(iso, index) {
 			this.form.serviceHours = {
@@ -706,12 +754,12 @@ export default {
 		 * @param {object|undefined} stored The stored map, keyed by weekday name.
 		 * @return {object} The form's map, keyed by ISO weekday.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		serviceHoursToForm(stored) {
 			const windows = {}
 			for (const [name, iso] of Object.entries(this.weekdayKeys())) {
-				const rows = stored?.[name] || stored?.[iso] || stored?.[String(iso)]
+				const rows = storedWindows(stored, [name, iso, String(iso)])
 				if (!Array.isArray(rows) || rows.length === 0) {
 					continue
 				}
@@ -736,7 +784,7 @@ export default {
 		 *
 		 * @return {object|null} The map keyed by weekday name, or null when empty.
 		 *
-		 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+		 * @spec openspec/specs/flow-business-timers/spec.md
 		 */
 		serviceHoursToDefinition() {
 			const declared = {}
@@ -767,7 +815,7 @@ export default {
 		 * @param {object|null} value The stored object, or null for a new one.
 		 * @return {object} The form state.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		toForm(value) {
 			if (!value) {
@@ -775,10 +823,7 @@ export default {
 			}
 
 			return {
-				slug: value.slug || '',
-				title: value.title || '',
-				organisation: value.organisation || '',
-				timezone: value.timezone || 'UTC',
+				...headerToForm(value),
 				workingWeekdays: storedWeekdays(value),
 
 				hoursPerWorkingDay: String(value.hoursPerWorkingDay ?? '8'),
@@ -793,7 +838,7 @@ export default {
 		 *
 		 * @return {object} The `working-calendar` definition.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 		 */
 		toDefinition() {
 			const definition = {
@@ -820,7 +865,7 @@ export default {
 		 * @param {object} definition The definition being built.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 		 */
 		addOptionalFields(definition) {
 			if (this.form.organisation.trim()) {
@@ -839,7 +884,7 @@ export default {
 		 * @param {object} rule One form row.
 		 * @return {object} The rule as the engine stores it.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 		 */
 		toRule(rule) {
 			if (rule.kind === 'easter') {
@@ -859,7 +904,7 @@ export default {
 		 * @param {number} iso The ISO weekday.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		toggleWeekday(iso) {
 			if (this.form.workingWeekdays.includes(iso)) {
@@ -878,7 +923,7 @@ export default {
 		 * @param {string} kind The stored kind.
 		 * @return {object} The matching option.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		kindOption(kind) {
 			return (
@@ -893,7 +938,7 @@ export default {
 		 * @param {string} weekday The stored weekday name, or empty.
 		 * @return {object} The matching option.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		weekdayOption(weekday) {
 			return (
@@ -909,7 +954,7 @@ export default {
 		 * @param {object} option The chosen option.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		setRuleKind(index, option) {
 			this.form.rules[index].kind = option?.value || 'fixed'
@@ -922,7 +967,7 @@ export default {
 		 * @param {object} option The chosen option.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		setShiftWeekday(index, option) {
 			this.form.rules[index].shiftWeekday = option?.value || ''
@@ -933,7 +978,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		addRule() {
 			this.form.rules.push({
@@ -953,7 +998,7 @@ export default {
 		 * @param {number} index The row.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		removeRule(index) {
 			this.form.rules.splice(index, 1)
@@ -964,7 +1009,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		addException() {
 			this.form.exceptions.push({ date: '', name: '' })
@@ -976,7 +1021,7 @@ export default {
 		 * @param {number} index The row.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		removeException(index) {
 			this.form.exceptions.splice(index, 1)
@@ -987,7 +1032,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the preview has been read.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 		 */
 		async preview() {
 			this.previewing = true
@@ -997,7 +1042,7 @@ export default {
 			try {
 				const response = await axios.post(
 					generateUrl(
-						'/apps/openregister/api/flow-timers/calendars/preview',
+						'/apps/openregister/api/v1/flow-timers/calendars/preview',
 					),
 					{
 						calendar: this.toDefinition(),
@@ -1019,14 +1064,14 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the save has been attempted.
 		 *
-		 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+		 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 		 */
 		async save() {
 			this.saving = true
 			this.error = ''
 
 			const base = generateUrl(
-				'/apps/openregister/api/objects/flow-timers/working-calendar',
+				'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
 			)
 
 			try {

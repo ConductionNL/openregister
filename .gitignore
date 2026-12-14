@@ -12,6 +12,7 @@
 .phpunit.cache/
 
 /node_modules/
+/node_modules
 /docs/node_modules/
 
 # Third-party hunspell dictionaries for the l10n audit spell pass. Fetched by
@@ -21,6 +22,8 @@
 /docs/build/
 /docs/.docusaurus/
 /js/
+# nextcloud-vue's stylesheet, copied by webpack.config.js (scripts/library-stylesheet-copy.js)
+/css/nextcloud-vue.css
 /custom_apps/
 /config/
 
@@ -80,6 +83,10 @@ phpqa_output.log
 **/update*Settings*
 **/rebase*
 **/setup*
+# The scratch output **/setup* exists to catch has no extension. Without this,
+# a real file such as tests/e2e/ci/setup-wizard-dismiss.spec.ts is silently
+# left out of a commit (#14215 had to rename one to get it tracked).
+!**/setup*.*
 # ...and must not match legitimate Vue components either. eslint-plugin-n's
 # `n/no-unpublished-import` reads this file with CASE-INSENSITIVE matching, so
 # `**/clearCache*` swallows `src/dialogs/settings/ClearCacheDialog.vue` even
@@ -153,3 +160,6 @@ bom-*.cdx.json
 
 # Local docker compose settings; .env.example is the committed template
 .env
+
+# Generated OpenAPI document scripts/lint-oas.sh writes and lints.
+oas-ci.json

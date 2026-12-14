@@ -23,6 +23,11 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -39,6 +44,20 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Service\Object\DottedParamTree
+ * @uses \OCA\OpenRegister\Service\Object\SearchLenses
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryParts
+ * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses   \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
+ * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
+ * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
  */
 final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 
@@ -115,8 +134,8 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 	 * @return RegisterMapperInterface
 	 */
 	private function registers(): RegisterMapperInterface {
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([11, 12]);
+		$register = new Register();
+		$register->setSchemas([11, 12]);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->with(5)->willReturn($register);
@@ -145,9 +164,8 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 			$properties['filter'] = ['type' => 'object'];
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 
@@ -166,13 +184,22 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 		$references->method('schema')->willReturn(11);
 
 		return new SearchQueryHandler(
-			viewScope: $this->createMock(ViewScopeApplier::class),
-			schemaMapper: $schemas,
-			settingsService: $this->createMock(SettingsServiceInterface::class),
-			logger: $this->createMock(LoggerInterface::class),
-			searchTrailService: $this->createMock(SearchTrailService::class),
-			referenceResolver: $references,
-			registerMapper: $registers
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $schemas,
+					registerMapper: $registers,
+					referenceResolver: $references
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class)
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsServiceInterface::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 	}//end handler()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill
  * @uses   \OCA\OpenRegister\Db\EmailLink
  * @uses   \OCA\OpenRegister\Service\MailTableQueries
+ * @uses \OCA\OpenRegister\Db\RfcMessageIdColumn
  */
 class EmailLinkMessageIdBackfillTest extends TestCase {
 

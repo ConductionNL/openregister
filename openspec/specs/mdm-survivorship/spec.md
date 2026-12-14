@@ -22,11 +22,13 @@ declare the tuple used to look up a trust tier.
 #### Scenario: Annotation is registered and recognised
 - **WHEN** a schema declares an `x-openregister-survivorship` block on import
 - **THEN** the annotation MUST be retained on the schema's configuration (not dropped as an unknown `x-openregister-*` key)
+- @e2e exclude no screen: the key is kept on the stored schema configuration; asserted by SchemaMapperSaveGoldenTest::testSaveMatchesGolden (x-openregister-survivorship in its annotation list)
 
 #### Scenario: Malformed annotation is non-fatal
 - **WHEN** a schema is imported with an `x-openregister-survivorship` annotation missing `sourceLinkField`, or with a non-array `tierOrder`, or with a `defaultTier`/`discardTier` absent from `tierOrder`
 - **THEN** the schema import MUST still succeed
 - **AND** the invalid annotation MUST be ignored with a logged warning, and no golden record materialised
+- @e2e exclude no screen: a schema save that logs and ignores the block; asserted by AdvisoryAnnotationChecksTest::testAnInvalidBlockIsLoggedAndIgnored (survivorship case) and SurvivorshipAnnotationValidatorTest::testNotAnObjectIsInvalid
 
 ### Requirement: Pure entity-type-agnostic survivorship resolution
 OpenRegister SHALL provide a pure `SurvivorshipResolver` service that, given the
@@ -73,10 +75,12 @@ malformed record or override entry is skipped.
 #### Scenario: Override populates an attribute no source supplies
 - **WHEN** the override map holds a value for an attribute that no linked source supplies
 - **THEN** the golden record MUST hold the override value for that attribute
+- @e2e exclude no screen: the conflict dialog lists only attributes two sources disagree on, so it cannot set one no source supplies; asserted by SurvivorshipResolverTest::testOverridePopulatesAnAttributeNoSourceSupplies
 
 #### Scenario: Malformed override entry is skipped
 - **WHEN** the override map is non-array, or an entry is malformed
 - **THEN** the resolver MUST ignore the malformed override without throwing and resolve the remaining attributes by tier
+- @e2e exclude no screen writes a malformed override; asserted by SurvivorshipResolverTest::testMalformedOverrideEntryIsSkippedRestResolveByTier
 
 ### Requirement: Freshness decay and date-correct tie-break
 When resolving a candidate's tier, the resolver SHALL apply freshness decay: if the
@@ -92,6 +96,7 @@ NOT throw.
 #### Scenario: Stale source decays one tier
 - **WHEN** a `gold` trust row declares `freshnessDecayDays: 90` and the winning source's anchor date is 120 days old
 - **THEN** that candidate MUST be resolved as `silver` (one level down), and MUST lose to any genuine `gold` candidate for the same attribute
+- @e2e exclude a browser cannot age a source past its freshness window; asserted by SurvivorshipResolverTest::testFreshnessDecayStepsWinnerDownAndLosesToGenuineGold and TrustTierResolverTest::testApplyFreshnessDecayStepsOneTierDown
 
 #### Scenario: Tie broken by the more recent source, compared as dates
 - **WHEN** two candidates resolve to the same tier, one with anchor `2026-01-09` and one with anchor `2026-01-10`
@@ -109,14 +114,17 @@ data (RBAC-scoped, auditable, queryable), NOT frozen inside the schema annotatio
 #### Scenario: Most recent effective row wins
 - **WHEN** two trust rows match a tuple, one `effectiveFrom: 2025-01-01` (silver) and one `effectiveFrom: 2026-01-01` (gold), resolved as of `2026-06-01`
 - **THEN** the resolver MUST return `gold`
+- @e2e exclude trust lookup with no screen of its own; asserted by TrustTierResolverTest::testMostRecentEffectiveRowWins
 
 #### Scenario: Future-dated row is ignored
 - **WHEN** the only matching row has `effectiveFrom: 2027-01-01`, resolved as of `2026-06-01`
 - **THEN** the resolver MUST return null, and the caller MUST fall back to `defaultTier`
+- @e2e exclude trust lookup with no screen of its own; asserted by TrustTierResolverTest::testFutureDatedRowIsIgnored
 
 #### Scenario: No matching row falls back to default
 - **WHEN** no trust row matches a tuple
 - **THEN** the resolver MUST return null
+- @e2e exclude trust lookup with no screen of its own; asserted by TrustTierResolverTest::testNoMatchingRowReturnsNull and SurvivorshipResolverTest::testUncontestedSourceWithNoTrustRowUsesDefaultTier
 
 ### Requirement: On-save golden-record materialisation
 OpenRegister SHALL materialise the golden record on object create and update via a
@@ -137,10 +145,12 @@ be untouched.
 #### Scenario: Resolution failure never aborts the save
 - **WHEN** the resolver raises an error mid-computation (e.g. a malformed source payload)
 - **THEN** the object MUST still be persisted, and a warning MUST be logged
+- @e2e exclude no screen can make the resolver fail; asserted by SurvivorshipRecomputeListenerTest::testResolutionFailureNeverAbortsSaveAndLogsWarning and testTrulyFatalResolutionErrorIsFailSoft
 
 #### Scenario: Schema without the annotation is untouched
 - **WHEN** an object of a schema that does NOT declare `x-openregister-survivorship` is saved
 - **THEN** the listener MUST make no change to the object payload
+- @e2e exclude no screen: the absence of golden-record fields on save; asserted by SurvivorshipRecomputeListenerTest::testSchemaWithoutAnnotationIsUntouched
 
 ### Requirement: Per-object attribute overrides are materialised and preserved
 The survivorship config SHALL support an `overridesField` key (default
@@ -180,6 +190,7 @@ registered in `appinfo/routes.php`.
 - **WHEN** the steward posts the endpoint for an attribute with a null/absent value
 - **THEN** that attribute's override MUST be removed
 - **AND** the recomputed golden record MUST fall back to the tier-selected value for that attribute
+- @e2e exclude no screen clears an override (the conflict dialog only sets one; quality store clearAttributeOverride has no caller); asserted by SurvivorshipControllerTest::testClearingAnOverrideRemovesItAndFallsBackToTierResolution
 
 #### Scenario: Unauthorised caller is rejected
 - **WHEN** a caller who cannot write the target object posts to the override endpoint

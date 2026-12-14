@@ -26,11 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapper;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNode;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -46,14 +46,14 @@ class MapNodeTest extends TestCase {
 	/**
 	 * Evaluates mappings.
 	 *
-	 * @var MappingService|\PHPUnit\Framework\MockObject\MockObject
+	 * @var MappingRunnerInterface|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $mappings;
 
 	/**
 	 * Resolves mappings.
 	 *
-	 * @var MappingMapper|\PHPUnit\Framework\MockObject\MockObject
+	 * @var MappingLookupInterface|\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private $mapper;
 
@@ -76,8 +76,8 @@ class MapNodeTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/icon.svg');
 
-		$this->mappings = $this->createMock(MappingService::class);
-		$this->mapper = $this->createMock(MappingMapper::class);
+		$this->mappings = $this->createMock(MappingRunnerInterface::class);
+		$this->mapper = $this->createMock(MappingLookupInterface::class);
 
 		$this->node = new MapNode(
 			l10n: $l10n,
@@ -94,11 +94,11 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItReshapesEveryItem(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$this->mapper->method('find')->willReturn($mapping);
 
 		$this->mappings->expects($this->once())
-			->method('executeMapping')
+			->method('runMapping')
 			->willReturn(['b' => 'value']);
 
 		$out = $this->node->execute(new FlowNodeCall(
@@ -119,9 +119,9 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItMapsPerItemNotPerList(): void {
-		$this->mapper->method('find')->willReturn($this->createMock(Mapping::class));
+		$this->mapper->method('find')->willReturn(new Mapping());
 		$this->mappings->expects($this->exactly(3))
-			->method('executeMapping')
+			->method('runMapping')
 			->willReturn(['ok' => true]);
 
 		$out = $this->node->execute(new FlowNodeCall(
@@ -149,7 +149,7 @@ class MapNodeTest extends TestCase {
 		);
 
 		$this->mappings->expects($this->never())
-			->method('executeMapping');
+			->method('runMapping');
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessageMatches('/999/');
@@ -168,8 +168,8 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMappingNamesTheItemItFailedOn(): void {
-		$this->mapper->method('find')->willReturn($this->createMock(Mapping::class));
-		$this->mappings->method('executeMapping')->willThrowException(
+		$this->mapper->method('find')->willReturn(new Mapping());
+		$this->mappings->method('runMapping')->willThrowException(
 			new \RuntimeException('bad template')
 		);
 
@@ -197,7 +197,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonNumericReferenceFallsBackToRefWhenItIsNotAUuidOrSlug(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		// find() IS consulted first now, and is expected to miss here: it is what
 		// resolves a uuid or a slug, and this reference is neither. Asserting it
@@ -213,7 +213,7 @@ class MapNodeTest extends TestCase {
 			->with('person-to-contact')
 			->willReturn([$mapping]);
 
-		$this->mappings->method('executeMapping')->willReturn(['ok' => true]);
+		$this->mappings->method('runMapping')->willReturn(['ok' => true]);
 
 		$out = $this->node->execute(new FlowNodeCall(
 			items: [FlowItems::item(json: [])],
@@ -237,10 +237,10 @@ class MapNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function testAUuidResolvesThroughFindAndNeverReachesTheRefLookup(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$uuid = '7427bd97-103a-4965-a47a-5e3357afc479';
 
 		$this->mapper->expects($this->once())
@@ -249,7 +249,7 @@ class MapNodeTest extends TestCase {
 			->willReturn($mapping);
 		$this->mapper->expects($this->never())->method('findByRef');
 
-		$this->mappings->method('executeMapping')->willReturn(['ok' => true]);
+		$this->mappings->method('runMapping')->willReturn(['ok' => true]);
 
 		$out = $this->node->execute(new FlowNodeCall(
 			items: [FlowItems::item(json: [])],
@@ -274,14 +274,14 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUuidReferenceResolvesThroughFind(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$this->mapper->expects($this->once())
 			->method('find')
 			->with('018f2a1e-0c3d-7c2b-9f11-6f0c9a1b2c3d')
 			->willReturn($mapping);
 		$this->mapper->expects($this->never())->method('findByRef');
 
-		$this->mappings->method('executeMapping')->willReturn(['ok' => true]);
+		$this->mappings->method('runMapping')->willReturn(['ok' => true]);
 
 		$out = $this->node->execute(new FlowNodeCall(
 			items: [FlowItems::item(json: [])],

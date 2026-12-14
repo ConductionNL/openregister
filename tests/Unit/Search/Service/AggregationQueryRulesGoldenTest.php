@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,8 @@ final class AggregationQueryRulesGoldenTest extends TestCase {
 	 * @param string               $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refused
 	 */
+	#[DataProvider('refused')]
 	public function testRefused(array $input, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

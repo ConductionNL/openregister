@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,8 @@ class ConditionGroupMiddleware extends Middleware {
 	 *
 	 * @throws Exception Rethrows every exception that is not a ConditionGroupException.
 	 *
-	 * @spec openspec/changes/list-query-condition-groups/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if ($exception instanceof ConditionGroupException === false) {

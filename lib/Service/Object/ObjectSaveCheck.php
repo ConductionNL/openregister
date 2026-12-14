@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Schema;
  * this interface. A check whose own machinery fails answers no violations,
  * exactly as its listener lets the save through in that case.
  *
- * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
  */
 interface ObjectSaveCheck {
 
@@ -51,7 +51,7 @@ interface ObjectSaveCheck {
 	 *
 	 * @return array<int, array{property: string, message: string, rule: string}> One entry per refused property.
 	 *
-	 * @spec openspec/changes/records-validate-without-saving/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array;
 }//end interface

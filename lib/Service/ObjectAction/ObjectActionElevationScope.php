@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 /**
  * Holds the elevation of the action run in progress.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionElevationScope {
 
@@ -58,7 +58,7 @@ final class ObjectActionElevationScope {
 	 *
 	 * @return mixed Whatever the body returned.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function run(ActionElevation $elevation, callable $operation): mixed {
 		self::$frames[] = ['action' => $elevation->action, 'person' => $elevation->person, 'entries' => $elevation->entries, 'used' => []];
@@ -77,7 +77,7 @@ final class ObjectActionElevationScope {
 	 *
 	 * @return bool True when the open elevation lists it.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function permits(ElevatedWrite $write): bool {
 		$frame = array_key_last(self::$frames);
@@ -127,7 +127,7 @@ final class ObjectActionElevationScope {
 	 *
 	 * @return array{elevatedBy: string, triggeredBy: string|null, runAs: string}|null The attribution.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function attributionFor(string|int|null $registerId, string|int|null $schemaId, string $verb): ?array {
 		$frame = array_key_last(self::$frames);

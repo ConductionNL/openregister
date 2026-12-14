@@ -92,7 +92,7 @@ class KvkProviderTest extends TestCase {
 
 	public function testMetadataMatchesLeafSpec(): void {
 		$this->assertSame('kvk', $this->provider->getId());
-		$this->assertSame('KvK Company Register', $this->provider->getLabel());
+		$this->assertSame('KvK company register', $this->provider->getLabel());
 		$this->assertSame('OfficeBuilding', $this->provider->getIcon());
 		$this->assertSame('external', $this->provider->getGroup());
 		// The CANONICAL name: this fixture's app manager reports nothing

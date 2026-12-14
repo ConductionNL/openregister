@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
@@ -118,7 +118,7 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 
 		// With no interception webhook configured, the real service hands the
 		// request's own parameters back unchanged.
-		$webhooks = $this->createMock(originalClassName: IEventDispatcher::class);
+		$webhooks = $this->createMock(IEventDispatcher::class);
 		$webhooks->method('dispatchTyped')->willReturnCallback(fn (ObjectWriteRequestEvent $event) => $event->setBody($this->params));
 
 		$this->controller = ObjectsControllerFactory::create(

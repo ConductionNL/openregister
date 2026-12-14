@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * Idempotent, and never throws: one unreadable schema must not abort an upgrade.
  *
- * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 
@@ -70,7 +70,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getName(): string {
 		return 'Mark the read rules that read across organisations by a field bound to the caller\'s organisation';
@@ -83,7 +83,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function run(IOutput $output): void {
 		$schemas = (new SchemaListing(schemaMapper: $this->schemaMapper, logger: $this->logger))->allOrSkip(step: 'MarkImplicitCrossOrganisationReadRules');
@@ -101,7 +101,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array<string, int> Schemas marked, failed and unchanged, and read rules that narrow.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function repairAll(array $schemas): array {
 		$counts = ['marked' => 0, 'failed' => 0, 'unchanged' => 0, 'narrowed' => 0];
@@ -125,7 +125,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private static function summary(array $counts): string {
 		return sprintf(
@@ -144,7 +144,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array{state: string, narrowed: int} `state` is marked, failed or unchanged.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function repairSchema(Schema $schema): array {
 		$authorization = ($schema->getAuthorization() ?? []);
@@ -171,7 +171,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return array{read: array, marked: int, narrowed: int} The marked rules and the two counts.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function markRules(array $read): array {
 		$marked = 0;
@@ -197,7 +197,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logNarrowed(Schema $schema, int $narrowed): void {
 		if ($narrowed > 0) {
@@ -282,7 +282,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logRefusedWrite(Schema $schema, Throwable $error): void {
 		$this->logger->warning(

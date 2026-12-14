@@ -112,8 +112,23 @@ class ObjectFavouriteControllerA24GoldenTest extends TestCase {
 	}
 
 	public function testStarOutcomes(): void {
-		$watcher = $this->createMock(Watcher::class);
-		$watcher->method('jsonSerialize')->willReturn(['id' => 3, 'favourite' => false]);
+		$watcher = new class(['id' => 3, 'favourite' => false]) extends Watcher {
+			/**
+			 * @param array<string, mixed> $serializedForm The serialized form.
+			 */
+			public function __construct(private readonly array $serializedForm) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serializedForm;
+			}
+		};
 		$this->favourites->method('star')->with($this->callback(static fn (AddressedObject $target): bool => $target->register === 'my reg' && $target->schema === 's/x'))->willReturnOnConsecutiveCalls(
 			$watcher,
 			$this->throwException(new NotAuthorizedException('Sign in first')),

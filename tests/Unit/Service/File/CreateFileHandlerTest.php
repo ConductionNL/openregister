@@ -150,7 +150,7 @@ class CreateFileHandlerTest extends TestCase {
 		$handler->setFileService($this->fileService);
 
 		$result = $handler->addFile(
-			target: new FileTarget(object: $this->createMock(ObjectEntity::class)),
+			target: new FileTarget(object: new ObjectEntity()),
 			upload: new FileUpload(fileName: 'doc.pdf', content: 'plain bytes', share: false)
 		);
 
@@ -174,7 +174,7 @@ class CreateFileHandlerTest extends TestCase {
 		$this->expectException(Exception::class);
 
 		$handler->addFile(
-			target: new FileTarget(object: $this->createMock(ObjectEntity::class)),
+			target: new FileTarget(object: new ObjectEntity()),
 			upload: new FileUpload(fileName: 'evil.pdf', content: "MZ\x90\x00", share: false)
 		);
 	}//end testABlockedUploadRecordsNoChecksum()
@@ -195,7 +195,7 @@ class CreateFileHandlerTest extends TestCase {
 		rewind($stream);
 
 		$result = $this->handler->addFile(
-			target: new FileTarget(object: $this->createMock(ObjectEntity::class)),
+			target: new FileTarget(object: new ObjectEntity()),
 			upload: new FileUpload(fileName: 'doc.pdf', content: $stream, share: false)
 		);
 
@@ -222,7 +222,7 @@ class CreateFileHandlerTest extends TestCase {
 
 		try {
 			$this->handler->addFile(
-				target: new FileTarget(object: $this->createMock(ObjectEntity::class)),
+				target: new FileTarget(object: new ObjectEntity()),
 				upload: new FileUpload(fileName: 'evil.pdf', content: $stream, share: false)
 			);
 		} finally {
@@ -239,7 +239,7 @@ class CreateFileHandlerTest extends TestCase {
 			->with($this->callback(static fn ($arg): bool => is_string($arg) === true));
 
 		$result = $this->handler->addFile(
-			target: new FileTarget(object: $this->createMock(ObjectEntity::class)),
+			target: new FileTarget(object: new ObjectEntity()),
 			upload: new FileUpload(fileName: 'doc.pdf', content: 'plain-string-content', share: false)
 		);
 

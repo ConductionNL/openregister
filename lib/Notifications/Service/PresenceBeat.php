@@ -14,7 +14,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use DateTimeInterface;
 /**
  * One heartbeat: a reader says, at a moment, that they still have an object open.
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+ * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
  */
 final class PresenceBeat {
 
@@ -49,7 +49,7 @@ final class PresenceBeat {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function trimmed(): self {
 		return new self(userId: trim($this->userId), objectUuid: trim($this->objectUuid), now: $this->now);

@@ -152,7 +152,8 @@ class DecisionTableEvaluator {
 		foreach ($this->rulesOf(decisionTable: $decisionTable) as $index => $rule) {
 			$cells = ['id' => ($rule['id'] ?? $index), 'inputEntries' => ($rule['inputEntries'] ?? null)];
 			if ($this->ruleMatches(cells: $cells, inputs: $inputs) === true) {
-				$matched[] = $rule;
+				// A rule without an id is reported by its place in the table, not in the match list.
+				$matched[] = $rule + ['id' => (string)$index];
 			}
 		}
 

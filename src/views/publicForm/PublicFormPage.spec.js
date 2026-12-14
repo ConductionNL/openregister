@@ -3,7 +3,7 @@ import PublicFormPage from './PublicFormPage.vue'
 /**
  * The public form page: where it sends the form, and the confirmation after.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnFormPage: {} }))
@@ -18,11 +18,11 @@ describe('PublicFormPage', () => {
 	it('sends the form to its public submit route', () => {
 		const endpoint = PublicFormPage.computed.submitEndpoint.call({ form: { id: 'f-1' } })
 
-		expect(endpoint).toBe('/index.php/apps/openregister/api/forms/f-1/submit')
+		expect(endpoint).toBe('/index.php/apps/openregister/api/v1/forms/f-1/submit')
 	})
 
 	it('has no form id to send to when the form is not open', () => {
-		expect(PublicFormPage.computed.submitEndpoint.call({ form: null })).toBe('/index.php/apps/openregister/api/forms//submit')
+		expect(PublicFormPage.computed.submitEndpoint.call({ form: null })).toBe('/index.php/apps/openregister/api/v1/forms//submit')
 	})
 
 	it('starts unsent and shows the confirmation once sent', () => {

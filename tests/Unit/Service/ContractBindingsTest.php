@@ -34,7 +34,7 @@ class ContractBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $wrong);
+		$this->assertSame([], $wrong);
 	}//end testEveryServiceImplementsItsContract()
 
 	/**
@@ -51,7 +51,7 @@ class ContractBindingsTest extends TestCase {
 			$aliases[$alias['alias']] = $alias['target'];
 		}
 
-		$this->assertSame(expected: ContractBindings::BINDINGS, actual: $aliases);
-		$this->assertSame(expected: [], actual: $context->services);
+		$this->assertSame(ContractBindings::BINDINGS, $aliases);
+		$this->assertSame([], $context->services);
 	}//end testRegisterAliasesEveryContract()
 }//end class

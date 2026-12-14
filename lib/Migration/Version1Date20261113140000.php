@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md
+ * @spec openspec/specs/anonymisation-disclosure/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Migration\IOutput;
 /**
  * Create the text disclosure table and the anonymisation log's steps column.
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md
+ * @spec openspec/specs/anonymisation-disclosure/spec.md
  */
 class Version1Date20261113140000 extends TargetedMigrationStep {
 
@@ -50,7 +50,7 @@ class Version1Date20261113140000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

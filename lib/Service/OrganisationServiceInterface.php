@@ -25,12 +25,15 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 
 /**
  * Every public method of OrganisationService. Callers depend on this interface, not on the class.
+ *
+ * It includes the Core tenancy port, so a caller handed this interface can hold it as the port.
  */
-interface OrganisationServiceInterface {
+interface OrganisationServiceInterface extends TenancyInterface {
 
 	/**
 	 * Ensure default organisation exists, create if needed
@@ -104,7 +107,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return Organisation|null The organisation, or null when it does not exist.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function findContextOrganisation(string $uuid): ?Organisation;
 
@@ -187,7 +190,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return bool True when the user is an administrator or a member of the organisation.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function userHasAccessToOrganisation(string $organisationUuid, string $userId): bool;
 
@@ -199,7 +202,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return bool True only when the organisation lists the user as a member.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function isMemberOfOrganisation(string $organisationUuid, string $userId): bool;
 
@@ -210,7 +213,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return Organisation[] The organisations.
 	 *
-	 * @spec openspec/changes/broker-acts-for-an-organisation-member/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	public function getManageableOrganisations(string $userId): array;
 

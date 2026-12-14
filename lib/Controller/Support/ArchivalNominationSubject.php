@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The record a nomination is recomputed for, with the schema it is read under.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final readonly class ArchivalNominationSubject {
 	/**
@@ -36,7 +36,7 @@ final readonly class ArchivalNominationSubject {
 	 * @param ObjectEntity $object The record.
 	 * @param Schema       $schema Its schema.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public string $id,

@@ -264,6 +264,12 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		// Nextcloud user id, checked against the user backend. The referenced
 		// user must exist. See UserFormat.
 		'user',
+		// A web address a person could type, with an optional http(s) scheme.
+		// See WebsiteFormat.
+		'website',
+		// A Dutch telephone number, reached through a 0 trunk or +31. See
+		// NlPhoneFormat.
+		'nl-phone',
 	];
 
 	/**
@@ -500,6 +506,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	public const CLOSED_MODIFIER_VALUES = [
 		'matchType' => PropertySearchProfileInterface::MATCH_TYPES,
 		'inputControl' => PropertySearchProfileInterface::INPUT_CONTROLS,
+		PortalPropertyPolicy::KEY => PortalPropertyPolicy::LEVELS,
 	];
 
 	/**
@@ -532,6 +539,11 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		'groupLabel' => ['value' => 'string', 'description' => 'The member whose value labels a collapsed row. Needs repeatingGroup.'],
 		'deprecated' => ['value' => 'boolean', 'description' => 'Mark the field as on its way out.'],
 		'facetable' => ['value' => 'boolean', 'description' => 'Offer the field as a filter in search.'],
+		PortalPropertyPolicy::KEY => [
+			'value' => 'string',
+			'description' => 'What a portal may do with the field on behalf of a resident: none (the default), read or edit. '
+				. 'Callers without a portal subject are not affected.',
+		],
 		'indexed' => [
 			'value' => 'boolean',
 			'description' => 'Keep a database index on the field, so filtering and sorting on it stays fast without making it a facet.',
@@ -616,7 +628,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	/**
 	 * @var string A PCRE matching the part after the colon.
 	 */
-	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/';
+	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/D';
 
 	/**
 	 * Keys that are stored and handed on, but not enforced here.
@@ -1204,7 +1216,30 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 		}
 
 		$this->assertDisplayFlags(property: $property, path: $path);
+		$this->assertLengthBounds(property: $property, path: $path);
 	}//end assertModifierShapes()
+
+	/**
+	 * Refuse a minLength or maxLength that is present and not a non-negative integer.
+	 *
+	 * A string property's maxLength sizes its database column, so only a whole
+	 * number may be stored.
+	 *
+	 * @param array  $property The property definition.
+	 * @param string $path     The current path in the schema, for the message.
+	 *
+	 * @throws Exception When a length bound is not a non-negative integer.
+	 *
+	 * @return void
+	 */
+	private function assertLengthBounds(array $property, string $path): void {
+		foreach (['minLength', 'maxLength'] as $bound) {
+			$value = ($property[$bound] ?? null);
+			if ($value !== null && (is_int($value) === false || $value < 0)) {
+				throw new Exception("'{$bound}' at '$path' must be a non-negative integer");
+			}
+		}
+	}//end assertLengthBounds()
 
 	/**
 	 * Refuse a visible, hideOnCollection or hideOnForm flag that is present and not a boolean.
@@ -1266,7 +1301,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 			throw new Exception("'sourceLanguage' at '$path' must be a non-empty string");
 		}
 
-		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $sourceLanguage) !== 1) {
+		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/D', $sourceLanguage) !== 1) {
 			throw new Exception(
 				"'sourceLanguage' at '$path' is not a valid BCP-47 language tag: '$sourceLanguage'"
 			);
@@ -1354,7 +1389,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function validateSearchProfile(array $property, string $path): void {
 		foreach (self::CLOSED_MODIFIER_VALUES as $key => $allowed) {
@@ -1422,7 +1457,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is a named constructor on a value object.
 	 *
-	 * @spec openspec/changes/modelling-required-when-enforced/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertRequiredWhenFieldsDeclared(array $properties): void {
 		$declared = array_map('strval', array_keys($properties));

@@ -5,11 +5,11 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
-import RegisterApi, { emptyPathValues, responseText } from './RegisterApi.vue'
+import RegisterApi, { emptyPathValues, fetchRegisterOas, responseText } from './RegisterApi.vue'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
@@ -227,6 +227,12 @@ describe('RegisterApi helpers', () => {
 		expect(responseText({ a: 1 })).toBe('{\n  "a": 1\n}')
 		expect(responseText('plain')).toBe('plain')
 		expect(responseText(undefined)).toBe('null')
+	})
+
+	it("reads a register's OpenAPI description from its own address", async () => {
+		axios.get.mockResolvedValueOnce({ data: { openapi: '3.1.0' } })
+		await expect(fetchRegisterOas('7')).resolves.toEqual({ openapi: '3.1.0' })
+		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/registers/7/oas')
 	})
 
 	it('starts every path parameter empty', () => {

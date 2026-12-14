@@ -3,7 +3,7 @@ import { showError } from '@nextcloud/dialogs'
  * The record page's Follow toggle, read state and "Mark as unread"
  * (record-star-follow-and-unread-on-screen, tasks 2.1 and 2.2).
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -14,6 +14,7 @@ import { fetchRecordCan, sendReadState } from './recordFollow.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
+jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
@@ -220,6 +221,39 @@ describe('ObjectDetails follow and read state', () => {
 		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('true')
 	})
 
+	it('takes the page\'s schema read in flight instead of reading the schema again', async () => {
+		const pending = Promise.resolve({ id: 's', configuration: { 'x-openregister-notifications': { changed: { recipients: [{ kind: 'user', value: 'admin' }] } } } })
+		const schemaRead = jest.fn(() => pending)
+		const getSchema = jest.fn()
+		Object.assign(schemaStore, { schemaItem: null, schemaRead, getSchema })
+		const wrapper = view(RECORD)
+		await settle()
+
+		expect(schemaRead).toHaveBeenCalledWith('s')
+		expect(getSchema).not.toHaveBeenCalled()
+		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('false')
+	})
+
+	it('reads the schema itself when the read in flight answers another schema', async () => {
+		const schemaRead = jest.fn(() => Promise.resolve({ id: 'other' }))
+		const getSchema = jest.fn().mockResolvedValue({ id: 's', configuration: { 'x-openregister-notifications': { changed: { recipients: [{ kind: 'user', value: 'admin' }] } } } })
+		Object.assign(schemaStore, { schemaItem: null, schemaRead, getSchema })
+		const wrapper = view(RECORD)
+		await settle()
+
+		expect(getSchema).toHaveBeenCalledWith('s')
+		expect(wrapper.find('x-CnFollowToggle').attributes('notifies')).toBe('false')
+	})
+
+	it('reads the schema itself when no read is in flight', async () => {
+		const getSchema = jest.fn().mockResolvedValue({ id: 's' })
+		Object.assign(schemaStore, { schemaItem: null, schemaRead: jest.fn(() => null), getSchema })
+		view(RECORD)
+		await settle()
+
+		expect(getSchema).toHaveBeenCalledWith('s')
+	})
+
 	it('keeps the toggle notifying when the schema cannot be read', async () => {
 		Object.assign(schemaStore, { getSchema: jest.fn().mockRejectedValue(new Error('403')) })
 		const wrapper = view(RECORD)
@@ -257,7 +291,7 @@ describe('ObjectDetails follow and read state', () => {
 		const files = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Files')
 		const syncs = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Syncs')
 
-		expect(files.find('slot-title x-NcCounterBubble').text()).toBe('2')
+		expect(files.find('slot-title x-NcCounterBubble').attributes('count')).toBe('2')
 		expect(files.find('slot-title').text()).toContain('t:Files')
 		expect(syncs.find('slot-title x-NcCounterBubble').exists()).toBe(false)
 	})

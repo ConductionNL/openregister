@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -47,6 +47,22 @@ class FormPayloadMapperTest extends TestCase {
 
 		$this->assertSame([['name' => 'Ada', 'kind' => 'request'], [], []], $mapped);
 	}//end testAMappingTakesOnlyMappedFieldsAddsFixedValuesAndDropsAnId()
+
+	public function testFixedValuesThatAreNoMapAreIgnored(): void {
+		$mapping = ['fields' => [['field' => 'fullName', 'property' => 'name']], 'fixed' => 'kind=request'];
+
+		$mapped = (new FormPayloadMapper(uploads: $this->createMock(FormUploadStore::class)))->mapPayload($mapping, new FormSubmission(writes: [], payload: ['fullName' => 'Ada']));
+
+		$this->assertSame([['name' => 'Ada'], [], []], $mapped);
+	}//end testFixedValuesThatAreNoMapAreIgnored()
+
+	public function testAFixedSelfBlockKeepsEverythingButItsId(): void {
+		$mapping = ['fields' => [['field' => 'fullName', 'property' => 'name']], 'fixed' => ['@self' => ['id' => 'chosen', 'status' => 'draft']]];
+
+		$mapped = (new FormPayloadMapper(uploads: $this->createMock(FormUploadStore::class)))->mapPayload($mapping, new FormSubmission(writes: [], payload: ['fullName' => 'Ada']));
+
+		$this->assertSame([['name' => 'Ada', '@self' => ['status' => 'draft']], [], []], $mapped);
+	}//end testAFixedSelfBlockKeepsEverythingButItsId()
 
 	public function testAnUploadTokenIsRedeemedForTheFormAndDraft(): void {
 		$file    = ['name' => 'a.pdf'];

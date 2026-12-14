@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -143,7 +143,7 @@ final class SettingsDomainMap {
 	 *
 	 * @return array<int, string> The domain names.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function domains(): array {
 		return array_keys(self::DOMAINS);
@@ -157,7 +157,7 @@ final class SettingsDomainMap {
 	 *
 	 * @return boolean True when the domain is mapped.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function knows(string $domain): bool {
 		return isset(self::DOMAINS[$domain]);
@@ -178,7 +178,7 @@ final class SettingsDomainMap {
 	 * @return array<int, array<string, mixed>> One entry per key, each with
 	 *                                          `key`, `value` and `merge`.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function project(string $domain, array $payload): array {
 		$projected = [];
@@ -224,7 +224,7 @@ final class SettingsDomainMap {
 	 *
 	 * @return mixed The cast value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function cast(mixed $raw, string $cast): mixed {
 		return match ($cast) {

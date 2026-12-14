@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -165,10 +166,10 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 	 * @param mixed $signedIn  What it resolves to for a signed-in caller.
 	 * @param mixed $anonymous What it resolves to for an anonymous caller.
 	 *
-	 * @dataProvider tokens
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tokens')]
 	public function testTokenResolution(mixed $token, mixed $signedIn, mixed $anonymous): void {
 		self::assertSame($signedIn, $this->matcher(signedIn: true)->resolveDynamicValue(value: $token));
 		self::assertSame($anonymous, $this->matcher(signedIn: false)->resolveDynamicValue(value: $token));
@@ -270,10 +271,10 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 	 * @param bool  $signedIn  The outcome for a signed-in caller.
 	 * @param bool  $anonymous The outcome for an anonymous caller.
 	 *
-	 * @dataProvider conditionCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('conditionCases')]
 	public function testObjectMatchesConditions(array $object, array $match, bool $signedIn, bool $anonymous): void {
 		self::assertSame($signedIn, $this->matcher(signedIn: true)->objectMatchesConditions($object, $match));
 		self::assertSame($anonymous, $this->matcher(signedIn: false)->objectMatchesConditions($object, $match));

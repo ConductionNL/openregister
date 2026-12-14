@@ -1,0 +1,37 @@
+[
+    {
+        "name": "Mijn open zaken",
+        "description": "Alles wat op mij wacht",
+        "isDefault": true,
+        "query": {
+            "registers": [
+                "zaken"
+            ],
+            "schemas": [
+                "zaak"
+            ],
+            "filters": {
+                "status": "open"
+            }
+        },
+        "presentation": {
+            "type": "table",
+            "columns": [
+                "titel",
+                "status"
+            ]
+        }
+    },
+    {
+        "name": "Oud register",
+        "description": null,
+        "isDefault": false,
+        "query": {
+            "registers": [
+                "77"
+            ],
+            "search": "vergunning"
+        },
+        "presentation": null
+    }
+]

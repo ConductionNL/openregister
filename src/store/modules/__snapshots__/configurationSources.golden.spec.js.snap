@@ -13,7 +13,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -34,7 +34,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -51,7 +51,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -73,7 +73,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -95,7 +95,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -117,7 +117,7 @@ exports[`configuration source actions golden discoverConfigurations(["github"]):
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=github",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=github",
       {
         "method": "GET",
       },
@@ -139,7 +139,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -160,7 +160,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -177,7 +177,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -199,7 +199,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -221,7 +221,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -243,7 +243,7 @@ exports[`configuration source actions golden discoverConfigurations(["gitlab","n
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/discover?source=gitlab&_search=needle",
+      "/index.php/apps/openregister/api/v1/configurations/discover?source=gitlab&_search=needle",
       {
         "method": "GET",
       },
@@ -265,7 +265,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -284,7 +284,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -301,7 +301,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -323,7 +323,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -345,7 +345,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -367,7 +367,7 @@ exports[`configuration source actions golden getBranches(["github",{"owner":"o",
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/github/branches?owner=o&repo=r",
+      "/index.php/apps/openregister/api/v1/configurations/github/branches?owner=o&repo=r",
       {
         "method": "GET",
       },
@@ -389,7 +389,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -408,7 +408,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -425,7 +425,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -447,7 +447,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -469,7 +469,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -491,7 +491,7 @@ exports[`configuration source actions golden getConfigurationFiles(["gitlab",{"p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/gitlab/files?project=p&branch=main",
+      "/index.php/apps/openregister/api/v1/configurations/gitlab/files?project=p&branch=main",
       {
         "method": "GET",
       },
@@ -513,7 +513,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -548,7 +548,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -559,7 +559,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -576,7 +576,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -587,7 +587,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -609,7 +609,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -636,7 +636,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -663,7 +663,7 @@ exports[`configuration source actions golden importFromGitHub([{"owner":"o","rep
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/github",
+      "/index.php/apps/openregister/api/v1/configurations/import/github",
       {
         "body": "{"owner":"o","repo":"r","path":"x.json"}",
         "headers": {
@@ -690,7 +690,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -725,7 +725,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -736,7 +736,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -753,7 +753,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -764,7 +764,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -786,7 +786,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -813,7 +813,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -840,7 +840,7 @@ exports[`configuration source actions golden importFromGitLab([{"project":"p","p
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/gitlab",
+      "/index.php/apps/openregister/api/v1/configurations/import/gitlab",
       {
         "body": "{"project":"p","path":"x.json"}",
         "headers": {
@@ -867,7 +867,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {
@@ -902,7 +902,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {
@@ -913,7 +913,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -930,7 +930,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {
@@ -941,7 +941,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
       },
     ],
     [
-      "/index.php/apps/openregister/api/configurations",
+      "/index.php/apps/openregister/api/v1/configurations",
       {
         "method": "GET",
       },
@@ -963,7 +963,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {
@@ -990,7 +990,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {
@@ -1017,7 +1017,7 @@ exports[`configuration source actions golden importFromUrl([{"url":"https://exam
   },
   "requests": [
     [
-      "/index.php/apps/openregister/api/configurations/import/url",
+      "/index.php/apps/openregister/api/v1/configurations/import/url",
       {
         "body": "{"url":"https://example.org/x.json"}",
         "headers": {

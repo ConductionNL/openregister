@@ -34,10 +34,10 @@ namespace OCA\OpenRegister\Notifications\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -199,7 +199,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 */
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
-		$object     = $this->container->get(PartyService::class)->findUnscoped(uuid: $objectUuid);
+		$object     = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $objectUuid);
 		if ($object === null) {
 			return ['error' => 'no object "'.$objectUuid.'" to give the entry', 'entry' => null];
 		}

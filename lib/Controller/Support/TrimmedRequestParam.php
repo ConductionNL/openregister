@@ -30,7 +30,7 @@ use OCP\IRequest;
  * Shared by the link controllers (access links, calendar feeds), which each
  * carried their own copy.
  *
- * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+ * @spec openspec/specs/public-access-links/spec.md
  */
 final class TrimmedRequestParam {
 	/**
@@ -41,7 +41,7 @@ final class TrimmedRequestParam {
 	 *
 	 * @return string|null The trimmed value, or null when absent, not a string or blank
 	 *
-	 * @spec openspec/changes/access-by-link-not-by-account/specs/public-access-links/spec.md
+	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public static function read(IRequest $request, string $name): ?string {
 		$value = $request->getParam($name, null);

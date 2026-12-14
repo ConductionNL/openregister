@@ -22,8 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Support\OpenedSecretMemo;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -79,9 +81,14 @@ final class IntegrationsMapperRegistrar {
 				groupManager: $container->get('OCP\IGroupManager')
 			),
 			appConfig: $container->get('OCP\IAppConfig'),
+			// Without it webhook CRUD never invalidates the interception flag
+			// WebhookService caches, so a new or removed interceptor is seen
+			// only once that cache entry expires.
+			interceptionCache: $container->get(WebhookInterceptionCacheInterface::class),
 			secrets: new SecretAtRest(
 				crypto: $container->get('OCP\Security\ICrypto'),
-				logger: $container->get('Psr\Log\LoggerInterface')
+				logger: $container->get('Psr\Log\LoggerInterface'),
+				memo: new OpenedSecretMemo(config: $container->get('OCP\IConfig'))
 			)
 		);
 	}//end webhookMapper()

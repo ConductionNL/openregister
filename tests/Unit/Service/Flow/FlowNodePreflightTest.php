@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
@@ -42,6 +43,8 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
+ * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  */
 class FlowNodePreflightTest extends TestCase {
 	use FiltersFlowLevelFindings;
@@ -198,12 +201,12 @@ class FlowNodePreflightTest extends TestCase {
 	/**
 	 * Recognition is structural, so it must not claim ordinary objects.
 	 *
-	 * @dataProvider nonFlowProvider
 	 *
 	 * @param array $data The object data.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('nonFlowProvider')]
 	public function testOnlyGraphShapedDataIsTreatedAsAFlow(array $data): void {
 		$preflight = $this->preflight(known: [], enabled: []);
 		$this->assertFalse($preflight->looksLikeFlow(data: $data));

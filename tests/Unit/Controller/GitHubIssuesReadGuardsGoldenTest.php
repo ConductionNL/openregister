@@ -38,6 +38,7 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -148,11 +149,11 @@ class GitHubIssuesReadGuardsGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedReads
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 * @param int                  $status The refusal status.
 	 */
+	#[DataProvider('refusedReads')]
 	public function testARefusedReadNeverReachesGitHub(array $params, int $status): void {
 		$this->github->expects($this->never())->method('listIssues');
 

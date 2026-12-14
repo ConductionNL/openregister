@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionGate;
@@ -45,9 +45,9 @@ class ObjectActionGateMatrixTest extends TestCase {
 	/**
 	 * The permission handler.
 	 *
-	 * @var PermissionHandlerInterface&MockObject
+	 * @var ObjectAccessInterface&MockObject
 	 */
-	private PermissionHandlerInterface&MockObject $permissions;
+	private ObjectAccessInterface&MockObject $permissions;
 
 	/**
 	 * The localiser.
@@ -69,9 +69,10 @@ class ObjectActionGateMatrixTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
-		$this->permissions->method('matrixRowsFromApps')->willReturn(
-			new MatrixRowsFromApps(dispatcher: null, validator: new DepartmentMatrixValidator(), logger: new NullLogger())
+		$this->permissions = $this->createMock(ObjectAccessInterface::class);
+		$rows = new MatrixRowsFromApps(dispatcher: null, validator: new DepartmentMatrixValidator(), logger: new NullLogger());
+		$this->permissions->method('matrixWithAppRows')->willReturnCallback(
+			static fn (Schema $schema, array $matrix): array => $rows->withAppRows(schema: $schema, matrix: $matrix)
 		);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
@@ -135,7 +136,7 @@ class ObjectActionGateMatrixTest extends TestCase {
 	public function testAScalarRowIsSkippedAndALaterRowGrants(): void {
 		$this->permissions->expects($this->once())
 			->method('hasPermission')
-			->with(...PermissionAskArgs::with($this->isInstanceOf(Schema::class), 'take', 'anna'))
+			->with(PermissionAskArgs::with($this->isInstanceOf(Schema::class), 'take', 'anna')[0])
 			->willReturn(true);
 
 		$this->assertTrue($this->mayTake(schema: self::schema(matrix: ['field' => 'group', 'rows' => ['take', ['group' => 'team', 'actions' => [' take ']]]])));

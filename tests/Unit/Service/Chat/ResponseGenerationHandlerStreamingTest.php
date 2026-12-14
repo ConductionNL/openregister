@@ -75,25 +75,14 @@ class ResponseGenerationHandlerStreamingTest extends TestCase {
 	}//end makeHandler()
 
 	/**
-	 * §2.2 + §2.6 — five token deltas arrive via the PSR-7 stream, the
-	 * channel fires onToken once per network chunk, and the assembled
-	 * return string concatenates them all.
+	 * A PSR-7 stream whose read() returns each given chunk on a separate call.
 	 *
-	 * Note: PSR-7's byte-oriented `read()` MAY batch multiple LLPhant
-	 * generator yields into a single read (Guzzle's PumpStream pumps
-	 * until the requested length is satisfied). In production each HTTP
-	 * chunk usually maps 1:1 to a `read()` call. The contract guarantee
-	 * is "one token frame per network chunk", not "one frame per token";
-	 * the widget concatenates either way. This test asserts on
-	 * assembled-text correctness + at-least-one chunk emit.
+	 * @param list<string> $deltas The chunks, in order.
+	 *
+	 * @return StreamInterface
 	 */
-	public function testStreamingChatEmitsTokensAndAssemblesFullText(): void {
-		$deltas = ['Hel', 'lo', ' ', 'wor', 'ld'];
-
-		// Build a stream stub whose read() returns each delta on a separate
-		// call (mimicking the per-chunk read pattern the production code
-		// sees against a real HTTP-streamed response).
-		$stream = new class($deltas) implements StreamInterface {
+	private function chunkStream(array $deltas): StreamInterface {
+		return new class($deltas) implements StreamInterface {
 
 			private int $index = 0;
 
@@ -153,6 +142,28 @@ class ResponseGenerationHandlerStreamingTest extends TestCase {
 				return null;
 			}
 		};
+	}//end chunkStream()
+
+	/**
+	 * §2.2 + §2.6 — five token deltas arrive via the PSR-7 stream, the
+	 * channel fires onToken once per network chunk, and the assembled
+	 * return string concatenates them all.
+	 *
+	 * Note: PSR-7's byte-oriented `read()` MAY batch multiple LLPhant
+	 * generator yields into a single read (Guzzle's PumpStream pumps
+	 * until the requested length is satisfied). In production each HTTP
+	 * chunk usually maps 1:1 to a `read()` call. The contract guarantee
+	 * is "one token frame per network chunk", not "one frame per token";
+	 * the widget concatenates either way. This test asserts on
+	 * assembled-text correctness + at-least-one chunk emit.
+	 */
+	public function testStreamingChatEmitsTokensAndAssemblesFullText(): void {
+		$deltas = ['Hel', 'lo', ' ', 'wor', 'ld'];
+
+		// Build a stream stub whose read() returns each delta on a separate
+		// call (mimicking the per-chunk read pattern the production code
+		// sees against a real HTTP-streamed response).
+		$stream = $this->chunkStream($deltas);
 
 		$chat = $this->createMock(OllamaChat::class);
 		$chat->method('generateChatStream')->willReturn($stream);
@@ -222,4 +233,29 @@ class ResponseGenerationHandlerStreamingTest extends TestCase {
 
 		$this->assertSame('blocking answer', $result);
 	}//end testNullChannelAlwaysUsesBlockingCall()
+
+	/**
+	 * A read that returns no bytes (the stream is not at EOF yet, the next
+	 * delta has not arrived) emits no token frame and adds nothing.
+	 */
+	public function testAnEmptyReadEmitsNoTokenFrame(): void {
+		$chat = $this->createMock(OllamaChat::class);
+		$chat->method('generateChatStream')->willReturn($this->chunkStream(['', 'Hel', '', '', 'lo', '']));
+
+		$channel = new StreamYieldChannel();
+		$captured = [];
+		$channel->onToken(static function (string $delta) use (&$captured): void {
+			$captured[] = $delta;
+		});
+
+		$assembled = $this->makeHandler()->invokeChatPublic(
+			chat: $chat,
+			messageHistory: [],
+			channel: $channel,
+			provider: 'ollama'
+		);
+
+		$this->assertSame(['Hel', 'lo'], $captured);
+		$this->assertSame('Hello', $assembled);
+	}//end testAnEmptyReadEmitsNoTokenFrame()
 }//end class

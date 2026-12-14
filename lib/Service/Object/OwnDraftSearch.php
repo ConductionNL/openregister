@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * One search for an owner's newest draft in a destination: where to look, whose drafts, and the values a draft must hold.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
  */
 final class OwnDraftSearch {
 	/**

@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\PipelineStepImplementers;
@@ -54,6 +55,8 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -70,6 +73,11 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  */
 final class PipelineStepReportTest extends TestCase {
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -106,7 +114,7 @@ final class PipelineStepReportTest extends TestCase {
 	public function testEveryRegisteredStepHasAReportEntry(): void {
 		$reported = array_column($this->report(recognitionEnabled: true)->report(), 'step');
 		$this->assertSame(
-			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'image-burner'],
+			['anonymiser', 'pdf-text-replacer', 'pdf-metadata-sanitiser', 'docx-sanitiser', 'odt-sanitiser', 'xlsx-sanitiser', 'pptx-sanitiser', 'image-burner'],
 			$reported
 		);
 
@@ -208,7 +216,9 @@ final class PipelineStepReportTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -227,6 +237,8 @@ final class PipelineStepReportTest extends TestCase {
 				'pdf-metadata-sanitiser' => ['outcome' => 'not-applicable'],
 				'docx-sanitiser' => ['outcome' => 'ran'],
 				'odt-sanitiser' => ['outcome' => 'not-applicable'],
+				'xlsx-sanitiser' => ['outcome' => 'not-applicable'],
+				'pptx-sanitiser' => ['outcome' => 'not-applicable'],
 				'image-burner' => ['outcome' => 'skipped', 'reason' => 'the step did not run for this file'],
 			],
 			$logged->getStepsArray()
@@ -277,7 +289,7 @@ final class PipelineStepReportTest extends TestCase {
 		$answered = $controller->index();
 		$this->assertSame(200, $answered->getStatus());
 		$this->assertSame('anonymiser', $answered->getData()['steps'][0]['step']);
-		$this->assertCount(6, $answered->getData()['steps']);
+		$this->assertCount(8, $answered->getData()['steps']);
 	}//end testTheRouteIsAdminOnly()
 
 	/**

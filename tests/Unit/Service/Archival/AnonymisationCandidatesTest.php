@@ -18,10 +18,10 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
-namespace Unit\Service\Archival;
+namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -59,6 +59,8 @@ require_once __DIR__ . '/AnonymisationRunTest.php';
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\TargetWriteRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class AnonymisationCandidatesTest extends TestCase {
 
 	private const TODAY = '2026-11-14';

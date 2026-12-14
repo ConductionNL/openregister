@@ -191,9 +191,8 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * The six CMMN plan-item states (ADR-098 D4). Nothing else is persistable.
+	 * The first, `STATE_AVAILABLE`, is declared on TaskInterface and inherited.
 	 */
-	public const STATE_AVAILABLE = 'available';
-
 	public const STATE_ENABLED = 'enabled';
 
 	public const STATE_ACTIVE = 'active';
@@ -759,7 +758,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * Constructor: declare field types so the mapper hydrates them correctly.
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function __construct() {
 		foreach (TaskFieldTypes::TYPES as $fieldName => $type) {
@@ -794,7 +793,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 * @return array<string, mixed> The task as plain data.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
-	 * @spec openspec/changes/a-task-may-wait-on-another-task/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();

@@ -59,6 +59,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignals
  * @uses \OCA\OpenRegister\Service\Flow\RunSignal
+ * @uses \OCA\OpenRegister\Exception\FlowSignalRefused
  */
 class FlowRunSignalByKeyTest extends TestCase {
 
@@ -111,7 +112,7 @@ class FlowRunSignalByKeyTest extends TestCase {
 		$response = $this->controller->signalByKey(key: 'vote:proposal-99');
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		self::assertStringContainsString('not stored', (string)$response->getData()['error']);
+		self::assertSame('No suspended run is waiting for this key. The signal was not stored.', $response->getData()['error']);
 	}//end testAnUnmatchedKeyIs404AndNothingIsBuffered()
 
 	public function testAnAmbiguousKeyIs409AndWakesNothing(): void {
@@ -123,7 +124,10 @@ class FlowRunSignalByKeyTest extends TestCase {
 		$response = $this->controller->signalByKey(key: 'vote:proposal-42');
 
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-		self::assertStringContainsString('More than one', (string)$response->getData()['error']);
+		self::assertSame(
+			'More than one suspended run carries this key. Nothing was signalled; address the run by its uuid instead.',
+			$response->getData()['error']
+		);
 	}//end testAnAmbiguousKeyIs409AndWakesNothing()
 
 	public function testExactlyOneMatchIsSignalledWithThePayload(): void {
@@ -137,6 +141,19 @@ class FlowRunSignalByKeyTest extends TestCase {
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testExactlyOneMatchIsSignalledWithThePayload()
+
+	public function testARefusedSignalIsAConflictNamingTheRunsStatus(): void {
+		$run = $this->suspendedRun('run-1');
+		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn([$run]);
+		$this->runner->method('signal')->willThrowException(
+			new \OCA\OpenRegister\Exception\FlowSignalRefused(reason: \OCA\OpenRegister\Exception\FlowSignalRefused::NOT_SUSPENDED, message: 'raced', runUuid: 'run-1')
+		);
+
+		$response = $this->controller->signalByKey(key: 'vote:proposal-42');
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['error' => 'Only a suspended run can be signalled; this one is ' . FlowRun::STATUS_SUSPENDED . '.'], $response->getData());
+	}//end testARefusedSignalIsAConflictNamingTheRunsStatus()
 
 	public function testTheFlowAuthorityIsTheSameAsResume(): void {
 		// The flow does not resolve for this caller: the run must be as

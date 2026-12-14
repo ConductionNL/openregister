@@ -33,11 +33,15 @@ final class DeferralOptions {
 	/**
 	 * Set the chunking and coalescing.
 	 *
+	 * The default is ListenerDeferralInterface::DEFAULT_CHUNK_SIZE, written
+	 * out so this parameter object names nothing and counts to Kernel;
+	 * DeferralOptionsTest pins the two equal.
+	 *
 	 * @param int         $chunkSize Maximum entries per enqueued job.
 	 * @param string|null $dedupeKey Optional coalescing key within the buffer.
 	 */
 	public function __construct(
-		public readonly int $chunkSize = ListenerDeferralInterface::DEFAULT_CHUNK_SIZE,
+		public readonly int $chunkSize = 100,
 		public readonly ?string $dedupeKey = null,
 	) {
 	}//end __construct()

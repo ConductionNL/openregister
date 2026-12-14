@@ -212,6 +212,48 @@ class GenericStoreService {
 
 		$params = ['_limit' => self::SEARCH_LIMIT] + $search->filters();
 
+		// A `local` registry is read in-process and stays live. A remote
+		// registry's answer is kept for a minute: apps list store cards on
+		// paths every page load reads, and each load waited on the registry.
+		if ($this->isLocal(descriptor: $descriptor) === true) {
+			return $this->searchFetched(descriptor: $descriptor, params: $params);
+		}
+
+		return $this->registry->searchCache->remember(
+			appId: $descriptor->appId,
+			parts: $this->searchCacheParts(descriptor: $descriptor, params: $params),
+			fetch: fn (): array => $this->searchFetched(descriptor: $descriptor, params: $params)
+		);
+	}//end searchStore()
+
+	/**
+	 * What a cached remote search is keyed on: the registry, register, schema and query.
+	 *
+	 * @param StoreDescriptor      $descriptor The calling app's store parameters.
+	 * @param array<string, mixed> $params     The search query parameters.
+	 *
+	 * @return array<int, string> The cache key parts.
+	 */
+	private function searchCacheParts(StoreDescriptor $descriptor, array $params): array {
+		return [
+			trim($this->registryUrl(descriptor: $descriptor)),
+			$this->registerSlug(descriptor: $descriptor),
+			$descriptor->schema,
+			http_build_query($params),
+		];
+	}//end searchCacheParts()
+
+	/**
+	 * Fetch a search from the registry and turn its rows into cards.
+	 *
+	 * @param StoreDescriptor $descriptor The calling app's store parameters.
+	 * @param array<string, mixed> $params The registry query.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 */
+	private function searchFetched(StoreDescriptor $descriptor, array $params): array {
 		$result = $this->fetch(descriptor: $descriptor, params: $params);
 		if ($result['outcome'] !== self::OUTCOME_OK) {
 			return ['outcome' => $result['outcome'], 'cards' => []];
@@ -225,7 +267,7 @@ class GenericStoreService {
 		}
 
 		return ['outcome' => self::OUTCOME_OK, 'cards' => $cards];
-	}//end searchStore()
+	}//end searchFetched()
 
 	/**
 	 * Resolve a single remote item by slug, returning its FULL payload for the
@@ -372,22 +414,30 @@ class GenericStoreService {
 	 * @return array{outcome: string, slug: string}
 	 */
 	private function publishRemotely(PublishAttempt $attempt, string $json): array {
-		$response = $this->send(
-			descriptor: $attempt->descriptor,
-			call: new RegistryCall(
-				method: 'POST',
-				options: [
-					'body' => $json,
-					'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
-				]
-			)
-		);
+		$response = $this->send(descriptor: $attempt->descriptor, call: self::publishCall(json: $json));
 		if ($response === null) {
 			return ['outcome' => self::OUTCOME_UNREACHABLE, 'slug' => ''];
 		}
 
 		return $this->publishOutcome(attempt: $attempt, response: $response);
 	}//end publishRemotely()
+
+	/**
+	 * The registry call that publishes one JSON body.
+	 *
+	 * @param string $json The encoded body.
+	 *
+	 * @return RegistryCall The POST.
+	 */
+	private static function publishCall(string $json): RegistryCall {
+		return new RegistryCall(
+			method: 'POST',
+			options: [
+				'body' => $json,
+				'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
+			]
+		);
+	}//end publishCall()
 
 	/**
 	 * Map the registry's answer to a publish outcome, logging every failure.
@@ -410,21 +460,37 @@ class GenericStoreService {
 			return ['outcome' => $this->publishRules->failureOutcome(status: $status), 'slug' => ''];
 		}
 
-		// Compare what the registry actually stored. A registry that renamed
-		// the object would leave the app pointing at a slug that resolves to
-		// nothing, or to somebody else's item.
+		return $this->storedSlugOutcome(attempt: $attempt, response: $response);
+	}//end publishOutcome()
+
+	/**
+	 * The outcome of an accepted publish: ok only when the registry stored the slug that was sent.
+	 *
+	 * Compare what the registry actually stored. A registry that renamed the
+	 * object would leave the app pointing at a slug that resolves to nothing,
+	 * or to somebody else's item.
+	 *
+	 * @param PublishAttempt $attempt  The store and the slug that was sent.
+	 * @param IResponse      $response The registry's successful answer.
+	 *
+	 * @return array{outcome: string, slug: string}
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-publish-must-verify-the-slug-the-registry-stored
+	 */
+	private function storedSlugOutcome(PublishAttempt $attempt, IResponse $response): array {
+		$slug = $attempt->slug;
 		$stored = $this->publishRules->storedObject(body: (string)$response->getBody());
 		$storedSlug = ($stored['slug'] ?? null);
 		if ($storedSlug !== $slug) {
 			$this->logger->warning(
-				'AppHost store (' . $descriptor->appId . '): registry answered the publish with '
+				'AppHost store (' . $attempt->descriptor->appId . '): registry answered the publish with '
 				. json_encode($storedSlug) . ' as the stored slug, not "' . $slug . '"'
 			);
 			return ['outcome' => self::OUTCOME_INVALID, 'slug' => ''];
 		}
 
 		return ['outcome' => self::OUTCOME_OK, 'slug' => $slug];
-	}//end publishOutcome()
+	}//end storedSlugOutcome()
 
 	/**
 	 * Perform the SSRF-guarded, redirect-refusing GET against the remote
@@ -642,16 +708,24 @@ class GenericStoreService {
 			return ['outcome' => self::OUTCOME_INVALID, 'results' => []];
 		}
 
+		return ['outcome' => self::OUTCOME_OK, 'results' => self::resultsOf(decoded: $decoded)];
+	}//end decodeBody()
+
+	/**
+	 * The result list of a decoded body: its `results` member, else the body read as a bare list.
+	 *
+	 * @param array<mixed> $decoded The decoded body.
+	 *
+	 * @return array<int, mixed> The results.
+	 */
+	private static function resultsOf(array $decoded): array {
 		$results = ($decoded['results'] ?? null);
 		if (is_array($results) === true) {
-			return ['outcome' => self::OUTCOME_OK, 'results' => $results];
+			return $results;
 		}
 
-		return [
-			'outcome' => self::OUTCOME_OK,
-			'results' => self::bareListResults(decoded: $decoded),
-		];
-	}//end decodeBody()
+		return self::bareListResults(decoded: $decoded);
+	}//end resultsOf()
 
 	/**
 	 * The results of a body that is a bare list; none for any other shape.

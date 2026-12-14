@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\Capabilities\ICapability;
  * the text search configuration on PostgreSQL (`"dutch"` by default) and
  * `false` on MySQL and MariaDB, where `_search` stays a substring match.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class SearchCapability implements ICapability {
 	/**
@@ -55,7 +55,7 @@ class SearchCapability implements ICapability {
 	 *
 	 * @return array{openregister: array{search: array{stemming: string|false}}}
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function getCapabilities(): array {
 		return ['openregister' => ['search' => ['stemming' => $this->textSearch->stemming()]]];

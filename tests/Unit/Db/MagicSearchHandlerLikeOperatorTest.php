@@ -142,8 +142,8 @@ class MagicSearchHandlerLikeOperatorTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'title' => ['type' => 'string'],
 				'amount' => ['type' => 'integer'],

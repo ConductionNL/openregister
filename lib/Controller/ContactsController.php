@@ -138,7 +138,7 @@ class ContactsController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
@@ -258,14 +258,7 @@ class ContactsController extends Controller {
 		return $this->withObject(
 			ref: $ref,
 			handler: function (ObjectEntity $object) use ($handler): JSONResponse {
-				$schemaEntity = $this->objectService->getCurrentSchemaEntity();
-				if ($schemaEntity === null
-					|| $this->services->platform->permissions->hasPermission(
-						ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
-							->askedBy(userId: null, objectOwner: $object->getOwner())
-							->about(object: $object, register: null)
-					) === false
-				) {
+				if ($this->mayUpdate(object: $object) === false) {
 					return new JSONResponse(['error' => 'You may not change this object, so you cannot change its contacts.'], 403);
 				}
 
@@ -273,6 +266,28 @@ class ContactsController extends Controller {
 			}
 		);
 	}//end withWritableObject()
+
+	/**
+	 * Whether the caller holds the `update` right on the object, in the current schema.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool False also when no schema is set.
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
+	 */
+	private function mayUpdate(ObjectEntity $object): bool {
+		$schemaEntity = $this->objectService->getCurrentSchemaEntity();
+		if ($schemaEntity === null) {
+			return false;
+		}
+
+		return $this->services->platform->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $schemaEntity, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		) !== false;
+	}//end mayUpdate()
 
 	/**
 	 * The people linked to an object, grouped as the link service lists them.
@@ -523,7 +538,10 @@ class ContactsController extends Controller {
 	public function update(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end update()
 
 	/**
@@ -550,8 +568,38 @@ class ContactsController extends Controller {
 	public function destroy(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end destroy()
+
+	/**
+	 * The cases panel of one contact: every object it is linked to, grouped by schema.
+	 *
+	 * Links come only from the caller's own address books; an object the caller
+	 * may not read is counted in `unreadable`, never named.
+	 *
+	 * @param string $contactUid The contact's vCard UID.
+	 *
+	 * @return JSONResponse `{groups, unreadable, total, truncated}`.
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 *
+	 * @no-admin-idor-exempt The contact UID is scoped to the caller's own address books by
+	 *   ContactService::getObjectsForContact(), which returns [] for an anonymous session, and
+	 *   every linked object is read with the caller's rights.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 */
+	public function cases(string $contactUid): JSONResponse {
+		if ($this->services->cases === null) {
+			return new JSONResponse(['error' => 'The cases panel is not available'], 503);
+		}
+
+		return new JSONResponse($this->services->cases->forContact(contactUid: $contactUid));
+	}//end cases()
 
 	/**
 	 * Find all objects linked to a contact.
@@ -615,43 +663,69 @@ class ContactsController extends Controller {
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function match(): JSONResponse {
-		$email = $this->request->getParam('email', '');
-		$name = $this->request->getParam('name', '');
-		$organization = $this->request->getParam('organization', '');
-
-		if (empty($email) === true && empty($name) === true) {
-			return new JSONResponse(
-				['error' => $this->services->platform->l10n->t('At least email or name must be provided'), 'matches' => [], 'total' => 0],
-				400
-			);
+		$contact = $this->requestedContact();
+		if ($contact === null) {
+			return $this->matchError(error: $this->services->platform->l10n->t('At least email or name must be provided'), status: 400);
 		}
 
 		try {
-			$nameValue = null;
-			$organizationValue = null;
-			if (empty($name) === false) {
-				$nameValue = (string)$name;
-			}
-
-			if (empty($organization) === false) {
-				$organizationValue = (string)$organization;
-			}
-
-			$matches = $this->services->domain->matchingService->matchContact(
-				contact: new ContactDetails(email: (string)$email, name: $nameValue, organization: $organizationValue)
-			);
-			$enrichedMatches = $this->enrichMatches(matches: $matches);
+			$enrichedMatches = $this->enrichMatches(matches: $this->services->domain->matchingService->matchContact(contact: $contact));
 
 			return new JSONResponse(['matches' => $enrichedMatches, 'total' => count($enrichedMatches)]);
 		} catch (\Exception $e) {
 			$this->services->platform->logger->error('[ContactsAPI] Match failed: {error}', ['error' => $e->getMessage(), 'exception' => $e]);
 
-			return new JSONResponse(
-				['error' => $this->services->platform->l10n->t('Internal server error'), 'matches' => [], 'total' => 0],
-				500
-			);
-		}//end try
+			return $this->matchError(error: $this->services->platform->l10n->t('Internal server error'), status: 500);
+		}
 	}//end match()
+
+	/**
+	 * The contact the request asks to match; null when it names neither an email nor a name.
+	 *
+	 * @return ContactDetails|null
+	 *
+	 * @spec openspec/specs/contacts-actions/spec.md
+	 */
+	private function requestedContact(): ?ContactDetails {
+		$email = $this->request->getParam('email', '');
+		$name = $this->request->getParam('name', '');
+		if (empty($email) === true && empty($name) === true) {
+			return null;
+		}
+
+		return new ContactDetails(
+			email: (string)$email,
+			name: self::textOrNull(value: $name),
+			organization: self::textOrNull(value: $this->request->getParam('organization', ''))
+		);
+	}//end requestedContact()
+
+	/**
+	 * A request value as text, or null when it is empty.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function textOrNull(mixed $value): ?string {
+		if (empty($value) === true) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end textOrNull()
+
+	/**
+	 * A failed match: the error, with an empty result.
+	 *
+	 * @param string $error  The translated error.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse
+	 */
+	private function matchError(string $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error, 'matches' => [], 'total' => 0], $status);
+	}//end matchError()
 
 	/**
 	 * Enrich matches with deep link URLs and icons.

@@ -8,15 +8,17 @@
  * @license EUPL-1.2
  */
 
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp, defineAsyncComponent, h, reactive } from 'vue'
+import { registerSidebarTab } from '@nextcloud/files'
+import { translate as t } from '@nextcloud/l10n'
 import { registerAttachAction } from './files/attachAction.js'
 
 /**
  * The integration registry bootstrap and the library translations, loaded once,
  * the first time a tab renders. This entry runs on every page with a Files
  * sidebar (Files, and every app page that embeds it), so none of the tabs'
- * code (several megabytes) is fetched until a tab is opened.
+ * code (several megabytes) is fetched until a tab is opened. The entry is built
+ * self-contained (webpack.config.js), so it does not pull OpenRegister's vendor
+ * chunk onto the page either: Vue itself comes with the tab (tabApp.js).
  *
  * @type {Promise<void>|null}
  */
@@ -40,12 +42,49 @@ function prepare() {
 	return prepared
 }
 
-const RegisterObjectsTab = defineAsyncComponent(() => prepare()
-	.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/RegisterObjectsTab.vue')))
-const ExtractionTab = defineAsyncComponent(() => prepare()
-	.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/ExtractionTab.vue')))
-const MailThreadTab = defineAsyncComponent(() => prepare()
-	.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailThreadTab.vue')))
+/**
+ * The register objects tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function RegisterObjectsTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/RegisterObjectsTab.vue'))
+		.then((module) => module.default)
+}
+
+/**
+ * The extraction tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function ExtractionTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/ExtractionTab.vue'))
+		.then((module) => module.default)
+}
+
+/**
+ * The conversation tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function MailThreadTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailThreadTab.vue'))
+		.then((module) => module.default)
+}
+
+/**
+ * The message tab's component, with the shared setup run first.
+ *
+ * @return {Promise<object>}
+ */
+function MailMessageTab() {
+	return prepare()
+		.then(() => import(/* webpackChunkName: "files-sidebar-app" */ './components/files-sidebar/MailMessageTab.vue'))
+		.then((module) => module.default)
+}
 
 // The Files action "Add to object" (files-leaf-save-to-object). Registered at
 // load, before Files renders its file list, as Files expects of an action.
@@ -64,64 +103,96 @@ const textBoxSearchOutlineIcon =
 const emailMultipleOutlineIcon =
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 3H7C5.9 3 5 3.9 5 5V15C5 16.1 5.9 17 7 17H21C22.1 17 23 16.1 23 15V5C23 3.9 22.1 3 21 3M21 15H7V7L14 11L21 7V15M14 9L7 5H21L14 9M3 19H19V21H3C1.9 21 1 20.1 1 19V8H3V19Z" /></svg>'
 
+// email-outline
+const emailOutlineIcon =
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z" /></svg>'
+
+/**
+ * How a tab mounts: the element keys it keeps its state under (its Vue app,
+ * its props, and the turn counter that lets a later mount or destroy win over
+ * a load still on its way) and the loader of its component.
+ *
+ * @param {{slot: string, component: function(): Promise<object>}} tab The tab
+ * @return {{appKey: string, propsKey: string, turnKey: string, load: function(): Promise<object>}} The tab's mount state
+ */
+function tabState(tab) {
+	return {
+		appKey: `_${tab.slot}App`,
+		propsKey: `_${tab.slot}Props`,
+		turnKey: `_${tab.slot}Turn`,
+		load: tab.component,
+	}
+}
+
+/**
+ * Mount a tab's Vue app inside an element for a file. Vue and the component
+ * load first (tabApp.js); the mount is dropped when another mount or an
+ * unmount came in meanwhile.
+ *
+ * @param {{el: HTMLElement, fileId: number}} target The element the app renders inside, and the file shown
+ * @param {{appKey: string, propsKey: string, turnKey: string, load: function(): Promise<object>}} keys The tab's mount state
+ * @return {Promise<void>}
+ */
+async function mountTab({ el, fileId }, keys) {
+	const turn = (el[keys.turnKey] || 0) + 1
+	el[keys.turnKey] = turn
+	el[keys.propsKey] = { fileId }
+	const { mountTabApp } = await import(/* webpackChunkName: "files-sidebar-app" */ './files-sidebar/tabApp.js')
+	await mountTabApp({
+		el,
+		appKey: keys.appKey,
+		propsKey: keys.propsKey,
+		load: keys.load,
+		isCurrent: () => el[keys.turnKey] === turn,
+	})
+}
+
+/**
+ * Unmount a tab's Vue app, and void a mount still on its way.
+ *
+ * @param {HTMLElement} el The element the app renders inside
+ * @param {{appKey: string, propsKey: string, turnKey: string}} keys The tab's mount state
+ * @return {void}
+ */
+function unmountTab(el, keys) {
+	el[keys.turnKey] = (el[keys.turnKey] || 0) + 1
+	if (el[keys.appKey]) {
+		el[keys.appKey].unmount()
+	}
+	el[keys.appKey] = null
+	el[keys.propsKey] = null
+}
+
 /**
  * A Files sidebar tab that renders a Vue component for the file shown.
  *
  * The app and its props are kept on the sidebar's element, under
- * `_<slot>App` and `_<slot>Props`.
+ * `_<slot>App` and `_<slot>Props`. Vue and the component load on the first
+ * mount (tabApp.js); a destroy or a second mount before they arrive wins.
  *
- * @param {{id: string, name: string, icon: string, component: object, slot: string, enabled?: function(object): boolean}} tab The tab
+ * @param {{id: string, name: string, icon: string, component: function(): Promise<object>, slot: string, enabled?: function(object): boolean}} tab The tab
  * @return {object} The Files sidebar tab
  */
 function vueTab(tab) {
-	const appKey = `_${tab.slot}App`
-	const propsKey = `_${tab.slot}Props`
+	const keys = tabState(tab)
 	return new OCA.Files.Sidebar.Tab({
 		id: tab.id,
 		name: tab.name,
 		icon: tab.icon,
 
-		// Vue 3: `createApp(Component, rootProps).mount(el)` replaces
-		// `Vue.extend()` + `new View({ propsData }).$mount(el)`.
-		//
-		// The root props object is kept `reactive` and stashed on the element so
-		// `update()` can still push a new fileId into the live instance. Vue 2
-		// allowed `vm.fileId = …` directly on the instance; Vue 3 root props are
-		// read-only on the component, so the mutation has to happen on the
-		// reactive object the app was created with.
-		//
-		// ⚠️ `$mount(el)` REPLACED `el`; Vue 3's `mount(el)` renders INSIDE it.
-		// That is the correct behaviour here — the Files sidebar owns `el`.
-		mount(el, fileInfo) {
-			if (el[appKey]) {
-				el[appKey].unmount()
-			}
-
-			el[propsKey] = reactive({ fileId: fileInfo.id })
-			// Rendered through a root render function: `createApp(Comp, props)`
-			// copies a reactive props object, so `update()` would never reach it.
-			el[appKey] = createApp({
-				render: () => h(tab.component, el[propsKey]),
-			})
-			// ⚠️ Vue 2's `Vue.mixin()` was GLOBAL, so main.js's single call
-			// reached every instance on the page. Vue 3's `app.mixin()` is
-			// per-app — each entry bundle must install `t`/`n` itself.
-			el[appKey].mixin({ methods: { t, n } })
-			el[appKey].mount(el)
+		// ⚠️ Vue 3's `mount(el)` renders INSIDE `el`; the Files sidebar owns `el`.
+		async mount(el, fileInfo) {
+			await mountTab({ el, fileId: fileInfo.id }, keys)
 		},
 
 		async update(el, fileInfo) {
-			if (el[propsKey]) {
-				el[propsKey].fileId = fileInfo.id
+			if (el[keys.propsKey]) {
+				el[keys.propsKey].fileId = fileInfo.id
 			}
 		},
 
 		destroy(el) {
-			if (el[appKey]) {
-				el[appKey].unmount()
-				el[appKey] = null
-				el[propsKey] = null
-			}
+			unmountTab(el, keys)
 		},
 
 		enabled(fileInfo) {
@@ -131,18 +202,126 @@ function vueTab(tab) {
 }
 
 /**
+ * Show the node a tab element was handed: mount the tab's app for it, or,
+ * when it is mounted or a mount is on its way, pass the new file on. Nothing
+ * happens while the element is detached or has no node.
+ *
+ * @param {HTMLElement} el The tab element
+ * @param {{appKey: string, propsKey: string, turnKey: string, load: function(): Promise<object>}} keys The tab's mount state
+ * @return {void}
+ */
+function showTabNode(el, keys) {
+	const fileId = el._orNode?.fileid
+	if (!el.isConnected || !fileId) {
+		return
+	}
+	if (el[keys.propsKey]) {
+		el[keys.propsKey].fileId = fileId
+		return
+	}
+	mountTab({ el, fileId }, keys)
+}
+
+/**
+ * The custom element class of a tab in Nextcloud 34's Files sidebar.
+ *
+ * @param {{appKey: string, propsKey: string, turnKey: string, load: function(): Promise<object>}} keys The tab's mount state
+ * @return {typeof HTMLElement} The element class
+ */
+function tabElementClass(keys) {
+	return class extends HTMLElement {
+
+		set node(node) {
+			this._orNode = node
+			this.show()
+		}
+
+		get node() {
+			return this._orNode
+		}
+
+		connectedCallback() {
+			this.show()
+		}
+
+		disconnectedCallback() {
+			unmountTab(this, keys)
+		}
+
+		show() {
+			showTabNode(this, keys)
+		}
+
+	}
+}
+
+/**
+ * Whether a tab shows for the Nextcloud 34 sidebar's context: it needs a
+ * node, and the tab's own test, if any, on that node as a file.
+ *
+ * @param {{enabled?: function(object): boolean}} tab The tab
+ * @param {{node?: object}|null} context The sidebar's context
+ * @return {boolean} Whether the tab shows
+ */
+function sidebarTabEnabled(tab, context) {
+	const node = context?.node
+	if (!node) {
+		return false
+	}
+	return !tab.enabled || tab.enabled({ id: node.fileid, name: node.basename, mimetype: node.mime })
+}
+
+/**
+ * The same tab for Nextcloud 34's Files sidebar, which has no
+ * `OCA.Files.Sidebar` any more: a tab there is a custom element the sidebar
+ * creates and hands the shown node (`node`, with `fileid`) as a property.
+ *
+ * The element mounts the tab's Vue app inside itself the first time it is
+ * connected with a node, passes a later node on as the `fileId` prop, and
+ * unmounts when the sidebar removes it.
+ *
+ * @param {{id: string, name: string, icon: string, component: function(): Promise<object>, slot: string, enabled?: function(object): boolean}} tab The tab
+ * @param {number} order Where the tab sits among the sidebar's tabs
+ * @return {void}
+ */
+function webComponentTab(tab, order) {
+	const tagName = `${tab.id}-tab`
+	if (!window.customElements.get(tagName)) {
+		window.customElements.define(tagName, tabElementClass(tabState(tab)))
+	}
+
+	registerSidebarTab({
+		id: tab.id,
+		displayName: tab.name,
+		iconSvgInline: tab.icon,
+		order,
+		tagName,
+		enabled: (context) => sidebarTabEnabled(tab, context),
+	})
+}
+
+/**
  * The tab listing the register objects a file belongs to.
  *
  * @return {object} The Files sidebar tab
  */
 function objectsTab() {
-	return vueTab({
+	return vueTab(objectsTabDefinition())
+}
+
+/**
+ * What the objects tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function objectsTabDefinition() {
+	return {
 		id: 'openregister-objects',
 		name: t('openregister', 'Register objects'),
 		icon: databaseOutlineIcon,
 		component: RegisterObjectsTab,
 		slot: 'registerObjects',
-	})
+	}
 }
 
 /**
@@ -151,13 +330,22 @@ function objectsTab() {
  * @return {object} The Files sidebar tab
  */
 function extractionTab() {
-	return vueTab({
+	return vueTab(extractionTabDefinition())
+}
+
+/**
+ * What the extraction tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function extractionTabDefinition() {
+	return {
 		id: 'openregister-extraction',
 		name: t('openregister', 'Extraction'),
 		icon: textBoxSearchOutlineIcon,
 		component: ExtractionTab,
 		slot: 'extraction',
-	})
+	}
 }
 
 /**
@@ -174,17 +362,52 @@ function isMail(fileInfo) {
  * The tab showing the conversation a collected mail belongs to.
  *
  * @return {object} The Files sidebar tab
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 function mailThreadTab() {
-	return vueTab({
+	return vueTab(mailThreadTabDefinition())
+}
+
+/**
+ * What the mailThread tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function mailThreadTabDefinition() {
+	return {
 		id: 'openregister-conversation',
 		name: t('openregister', 'Conversation'),
 		icon: emailMultipleOutlineIcon,
 		component: MailThreadTab,
 		slot: 'mailThread',
 		enabled: isMail,
-	})
+	}
+}
+
+/**
+ * The tab showing a collected mail, remote references held until the reader allows them.
+ *
+ * @return {object} The Files sidebar tab
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ */
+function mailMessageTab() {
+	return vueTab(mailMessageTabDefinition())
+}
+
+/**
+ * What the mailMessage tab is: id, name, icon, component and when it shows.
+ *
+ * @return {object} The tab definition
+ */
+function mailMessageTabDefinition() {
+	return {
+		id: 'openregister-message',
+		name: t('openregister', 'Message'),
+		icon: emailOutlineIcon,
+		component: MailMessageTab,
+		slot: 'mailMessage',
+		enabled: isMail,
+	}
 }
 
 /**
@@ -194,9 +417,12 @@ function mailThreadTab() {
  * lifecycle pattern used by core Nextcloud tabs (comments, versions).
  */
 document.addEventListener('DOMContentLoaded', () => {
-	// Guard: exit gracefully if the Files sidebar API is unavailable
-	// (e.g. public share pages without sidebar).
-	if (!OCA?.Files?.Sidebar) {
+	// Nextcloud 34 has no OCA.Files.Sidebar: its tabs are custom elements.
+	if (!window.OCA?.Files?.Sidebar) {
+		webComponentTab(objectsTabDefinition(), 70)
+		webComponentTab(extractionTabDefinition(), 71)
+		webComponentTab(mailThreadTabDefinition(), 72)
+		webComponentTab(mailMessageTabDefinition(), 73)
 		return
 	}
 
@@ -208,4 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Conversation Tab, for collected `.eml` files only
 	OCA.Files.Sidebar.registerTab(mailThreadTab())
+
+	// Message Tab, for collected `.eml` files only
+	OCA.Files.Sidebar.registerTab(mailMessageTab())
 })

@@ -38,6 +38,8 @@ jest.mock('@conduction/nextcloud-vue', () => {
 	return {
 		__esModule: true,
 		SchemaBreakingChangeError,
+		// The dialog shell, served the NcDialog stand-in under its own name.
+		CnDialog: mockNcStubs().CnDialog,
 		describeSchemaChange: jest.fn((change) => `described:${change.path}`),
 		CnSchemaFormDialog: {
 			name: 'CnSchemaFormDialog',
@@ -55,19 +57,21 @@ jest.mock('@nextcloud/vue', () => ({ __esModule: true, ...mockNcStubs() }))
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockNcStubs() }))
 
 /**
- * Stand-ins for NcDialog and NcButton (a hoisted declaration, so the hoisted
+ * Stand-ins for NcDialog (also as CnDialog) and NcButton (a hoisted declaration, so the hoisted
  * module factories above can call it).
  *
  * @return {object}
  */
 function mockNcStubs() {
+	const NcDialog = {
+		name: 'NcDialog',
+		props: ['name'],
+		emits: ['closing'],
+		template: '<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
+	}
 	return {
-		NcDialog: {
-			name: 'NcDialog',
-			props: ['name'],
-			emits: ['closing'],
-			template: '<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
-		},
+		NcDialog,
+		CnDialog: { ...NcDialog, name: 'CnDialog' },
 		NcButton: {
 			name: 'NcButton',
 			props: ['disabled'],
@@ -152,7 +156,7 @@ describe('EditSchema', () => {
 		it('maps the OCS groups into options and passes them with the tags', async () => {
 			const wrapper = await mountModal()
 			expect(global.fetch).toHaveBeenCalledWith('/ocs/v1.php/cloud/groups?format=json', { headers: { 'OCS-APIRequest': 'true' } })
-			expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/tags')
+			expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tags')
 			expect(formProps(wrapper).userGroups).toEqual([
 				{ id: 'admin', displayname: 'admin' },
 				{ id: 'staff', displayname: 'staff' },
@@ -186,7 +190,7 @@ describe('EditSchema', () => {
 	describe('what it hands the form dialog', () => {
 		it('labels a new schema as Add / Create / created', async () => {
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).dialogTitle).toBe('Add Schema')
+			expect(formProps(wrapper).dialogTitle).toBe('Add schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Create')
 			expect(formProps(wrapper).successText).toBe('Schema successfully created')
 			expect(formProps(wrapper).objectCount).toBe(0)
@@ -195,7 +199,7 @@ describe('EditSchema', () => {
 		it('labels an existing schema as Edit / Save / updated with its object count', async () => {
 			schemaStore.schemaItem = { id: 2, stats: { objects: { total: 12 } } }
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).dialogTitle).toBe('Edit Schema')
+			expect(formProps(wrapper).dialogTitle).toBe('Edit schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Save')
 			expect(formProps(wrapper).successText).toBe('Schema successfully updated')
 			expect(formProps(wrapper).objectCount).toBe(12)
@@ -389,5 +393,57 @@ describe('EditSchema', () => {
 			form(wrapper).vm.$emit(event)
 			expect(navigationStore.setDialog).toHaveBeenCalledWith(dialog)
 		})
+	})
+
+	describe('object count', () => {
+		afterEach(() => {
+			delete schemaStore.getSchemaStats
+		})
+
+		it('counts a schema opened without its stats from the stats endpoint', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 3 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, title: 'Melding' } })
+			const wrapper = await mountModal()
+			expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(7)
+			expect(formProps(wrapper).objectCount).toBe(3)
+		})
+
+		it('keeps the count a listed schema already carries', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 0 } })
+			Object.assign(schemaStore, { schemaItem: { id: 7, stats: { objects: { total: 5 } } } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(5)
+		})
+
+		it('treats a schema whose count fails as empty and marks the failure', async () => {
+			schemaStore.getSchemaStats = jest.fn().mockRejectedValue(new Error('down'))
+			Object.assign(schemaStore, { schemaItem: { id: 7 } })
+			const wrapper = await mountModal()
+			expect(formProps(wrapper).objectCount).toBe(0)
+			expect(wrapper.vm.countFailed).toBe(true)
+		})
+	})
+})
+
+describe('EditSchema schemas to extend', () => {
+	afterEach(() => {
+		schemaStore.schemaItem = null
+		schemaStore.schemaList = []
+	})
+
+	it('offers every other schema, named and referenced by what it has', () => {
+		schemaStore.schemaItem = { id: 1, uuid: 'u1', slug: 'self' }
+		schemaStore.schemaList = [
+			{ id: 1, uuid: 'u1', slug: 'self', title: 'Self' },
+			{ id: 2, uuid: 'u2', slug: 'person', title: 'Person', description: 'A person', properties: { name: {} } },
+			{ uuid: 'u3', name: 'Case', summary: 'A case' },
+			{ id: 4 },
+		]
+		const options = EditSchema.computed.computedAvailableSchemas.call({})
+		expect(options).toEqual([
+			{ id: 2, title: 'Person', label: 'Person', description: 'A person', slug: 'person', properties: { name: {} }, reference: '#/components/schemas/person' },
+			{ id: 'u3', title: 'Case', label: 'Case', description: 'A case', slug: undefined, properties: {}, reference: '#/components/schemas/undefined' },
+			{ id: 4, title: 'Schema 4', label: 'Schema 4', description: '', slug: undefined, properties: {}, reference: '#/components/schemas/4' },
+		])
 	})
 })

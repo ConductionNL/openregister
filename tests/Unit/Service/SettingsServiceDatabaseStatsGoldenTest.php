@@ -10,10 +10,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Exception;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -24,6 +27,8 @@ use ReflectionMethod;
  * SQL is compared with whitespace collapsed and comments removed.
  *
  * @covers \OCA\OpenRegister\Service\SettingsService
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsOperationHandlers
+ * @uses \OCA\OpenRegister\Service\Settings\SettingsStoreHandlers
  */
 class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 
@@ -93,10 +98,28 @@ class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 			if (isset($given[$name]) === true) {
 				$args[$name] = $given[$name];
 			} elseif ($param->getType() !== null && $param->getType()->isBuiltin() === false) {
-				$args[$name] = $this->createMock($param->getType()->getName());
+				$args[$name] = $this->mockOrBundle($param->getType()->getName());
 			}
 		}
 		return new SettingsService(...$args);
+	}
+
+	/**
+	 * A mock of the class, or, for a handler bundle, the bundle holding a mock of each handler.
+	 *
+	 * @param string $class The constructor parameter type.
+	 *
+	 * @return object The mock or the bundle.
+	 */
+	private function mockOrBundle(string $class): object {
+		if (in_array($class, [SettingsStoreHandlers::class, SettingsOperationHandlers::class], true) === true) {
+			$parts = [];
+			foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $param) {
+				$parts[$param->getName()] = $this->createMock($param->getType()->getName());
+			}
+			return new $class(...$parts);
+		}
+		return $this->createMock($class);
 	}
 
 	/**
@@ -132,9 +155,7 @@ class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testGetDatabaseStatsGolden(array $s): void {
 		$service = $this->service($s);
 		$method = new ReflectionMethod(SettingsService::class, 'getDatabaseStats');

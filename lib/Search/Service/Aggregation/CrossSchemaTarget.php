@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
  * Validation and execution both go through here, so the two cannot disagree
  * about which schema a spec counts.
  *
- * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
  */
 final class CrossSchemaTarget {
 
@@ -65,7 +65,7 @@ final class CrossSchemaTarget {
 	 *
 	 * @return array<string, mixed> The spec, with `from` when it counts another schema.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	public function resolve(array $spec, array $ownNames): array {
 		if (array_key_exists('from', $spec) === true) {

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * Cuts refused nodes out of a relation graph, with their edges and what hangs only on them.
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsReachability {
 	/**
@@ -131,6 +131,8 @@ final class ObjectRelationsReachability {
 	 * @param array<int, array<string, mixed>> $edges The edges that remain.
 	 *
 	 * @return array<string, true> The reached uuids.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function reached(string $root, array $edges): array {
 		$reached = [$root => true];

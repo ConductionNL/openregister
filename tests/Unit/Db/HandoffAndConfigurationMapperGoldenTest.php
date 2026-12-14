@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ConfigurationDraftSet
  * @uses   \OCA\OpenRegister\Db\HandoffQueueEntry
  * @uses   \OCA\OpenRegister\Db\LinkColumn
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class HandoffAndConfigurationMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -246,9 +246,9 @@ class MergeHandler {
 	 *
 	 * @param MergeRun $run The merge
 	 *
-	 * @return array|null The target's merged data
+	 * @return array The target's merged data
 	 */
-	private function mergeProperties(MergeRun $run): ?array {
+	private function mergeProperties(MergeRun $run): array {
 		$targetObjectData  = $run->target->getObject();
 		$changedProperties = [];
 
@@ -381,7 +381,7 @@ class MergeHandler {
 		$sourceUuid = $run->source->getUuid();
 
 		$updatedReferences = [];
-		foreach ($this->objectEntityMapper->findByRelation(uuid: $sourceUuid, _search: $sourceUuid, _partialMatch: true) as $referencingObject) {
+		foreach ($this->objectEntityMapper->findByRelation(uuid: $sourceUuid) as $referencingObject) {
 			if ($this->redirectReference(object: $referencingObject, run: $run) === false) {
 				continue;
 			}
@@ -443,7 +443,7 @@ class MergeHandler {
 	 */
 	private function redirectData(ObjectEntity $object, MergeRun $run): bool {
 		$objectData = $object->getObject();
-		if (is_array($objectData) === false || $this->replaceSourceUuid(values: $objectData, run: $run) === false) {
+		if ($this->replaceSourceUuid(values: $objectData, run: $run) === false) {
 			return false;
 		}
 

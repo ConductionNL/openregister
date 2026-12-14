@@ -148,6 +148,9 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 			allowedProperties: [],
 			allowedFunctions: self::JWT_SANDBOX_FUNCTIONS
 		);
+		// Twig marks SandboxExtension internal since 3.29; registering it is still how an existing environment is sandboxed.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @psalm-suppress from a /** */ block.
+		/** @psalm-suppress InternalClass, InternalMethod */
 		$this->twig->addExtension(new SandboxExtension($policy, sandboxed: true));
 
 	}//end __construct()
@@ -210,9 +213,10 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 			$callConfig['form_params']['client_id'] = $configuration['client_id'];
 			$callConfig['form_params']['client_secret'] = $configuration['client_secret'];
 		} elseif ($configuration['authentication'] === 'basic_auth') {
+			// Guzzle reads 'auth' positionally: [user, password]; named keys send empty credentials.
 			$callConfig['auth'] = [
-				'username' => $configuration['client_id'],
-				'password' => $configuration['client_secret'],
+				$configuration['client_id'],
+				$configuration['client_secret'],
 			];
 		}
 
@@ -293,9 +297,10 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 			$callConfig['form_params']['username'] = $configuration['username'];
 			$callConfig['form_params']['password'] = $configuration['password'];
 		} elseif ($configuration['authentication'] === 'basic_auth') {
+			// Guzzle reads 'auth' positionally: [user, password]; named keys send empty credentials.
 			$callConfig['auth'] = [
-				'username' => $configuration['username'],
-				'password' => $configuration['password'],
+				$configuration['username'],
+				$configuration['password'],
 			];
 		}
 
@@ -382,7 +387,7 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 */
 	public function fetchDecosToken(array $configuration): string {
 		$url = $configuration['tokenUrl'];
-		$tokenLocation = $configuration['tokenLocation'];
+		$tokenLocation = ($configuration['tokenLocation'] ?? null);
 		unset($configuration['tokenUrl']);
 
 		$callConfig = [];

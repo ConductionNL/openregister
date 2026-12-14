@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -77,6 +78,13 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  * @uses \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
 class SchemaExportableImportTest extends TestCase {
 
@@ -159,24 +167,29 @@ class SchemaExportableImportTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		$this->exporter = new ExportHandler(
-			$this->schemaMapper,
-			$this->registerMapper,
-			$objectEntityMapper,
-			$configurationMapper,
-			$mappingMapper,
-			$logger
+			mappers: new ExportHandlerMappers(
+				schemas: $this->schemaMapper,
+				registers: $this->registerMapper,
+				objects: $objectEntityMapper,
+				configurations: $configurationMapper
+			),
+			mappingMapper: $mappingMapper,
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			logger: $logger
 		);
 	}//end setUp()
 

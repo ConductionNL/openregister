@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 /**
  * Where a set of references comes from: one entry, its object and its text.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class ReferenceSource {
 	/**

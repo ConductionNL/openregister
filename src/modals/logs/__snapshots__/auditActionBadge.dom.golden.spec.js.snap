@@ -12,16 +12,16 @@ exports[`audit trail action badge golden changes: renders the badge for every ac
 `;
 
 exports[`audit trail action badge golden changes: renders the open dialog 1`] = `
-"<x-ncdialog name="t:Audit Trail Changes" size="large">
+"<x-ncdialog name="t:Audit trail changes" size="large">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> t:Copy Changes</slot-default>
+      <slot-default> t:Copy changes</slot-default>
       <slot-icon>
         <x-contentcopy size="20"></x-contentcopy>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton>
-      <slot-default> t:View Full Details</slot-default>
+      <slot-default> t:View full details</slot-default>
       <slot-icon>
         <x-eye size="20"></x-eye>
       </slot-icon>
@@ -37,7 +37,7 @@ exports[`audit trail action badge golden changes: renders the open dialog 1`] = 
     <div class="audit-trail-changes">
       
       <div class="changes-header">
-        <h3>t:Changes for Audit Trail #{id}{"id":42}</h3>
+        <h3>t:Changes for audit trail #{id}{"id":42}</h3>
         <div class="audit-info"><span class="action-badge action-update"><x-pencil size="16"></x-pencil> UPDATE</span><span class="timestamp">local-time</span><span class="user">Alice</span></div>
       </div>
       <div class="changes-section">
@@ -46,9 +46,9 @@ exports[`audit trail action badge golden changes: renders the open dialog 1`] = 
             <thead>
               <tr>
                 <th scope="col">t:Field</th>
-                <th scope="col">t:Old Value</th>
-                <th scope="col">t:New Value</th>
-                <th scope="col">t:Change Type</th>
+                <th scope="col">t:Old value</th>
+                <th scope="col">t:New value</th>
+                <th scope="col">t:Change type</th>
               </tr>
             </thead>
             <tbody>
@@ -79,16 +79,16 @@ exports[`audit trail action badge golden details: renders the badge for every ac
 `;
 
 exports[`audit trail action badge golden details: renders the open dialog 1`] = `
-"<x-ncdialog name="t:Audit Trail Details" size="large">
+"<x-ncdialog name="t:Audit trail details" size="large">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> t:Copy Full Data</slot-default>
+      <slot-default> t:Copy full data</slot-default>
       <slot-icon>
         <x-contentcopy size="20"></x-contentcopy>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton>
-      <slot-default> t:Copy Changes</slot-default>
+      <slot-default> t:Copy changes</slot-default>
       <slot-icon>
         <x-comparehorizontal size="20"></x-comparehorizontal>
       </slot-icon>
@@ -104,7 +104,7 @@ exports[`audit trail action badge golden details: renders the open dialog 1`] = 
     <div class="audit-trail-details">
       
       <div class="details-section">
-        <h3>t:Basic Information</h3>
+        <h3>t:Basic information</h3>
         <div class="details-grid">
           <div class="detail-item"><label>t:ID</label><span>42</span></div>
           <div class="detail-item"><label>t:Action</label><span class="action-badge action-update"><x-pencil size="16"></x-pencil> UPDATE</span></div>
@@ -129,7 +129,7 @@ exports[`audit trail action badge golden details: renders the open dialog 1`] = 
       
       
       <div class="details-section">
-        <h3>t:Additional Information</h3>
+        <h3>t:Additional information</h3>
         <div class="additional-fields"></div>
       </div>
     </div>

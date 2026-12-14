@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 
 declare(strict_types=1);
@@ -32,13 +32,13 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Bounded reads of app_connection, synchronization_run, synchronization and source.
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
 class ConnectionRegistryReader {
 
@@ -50,16 +50,16 @@ class ConnectionRegistryReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registers The registers.
-	 * @param SchemaMapperInterface   $schemas   The schemas.
-	 * @param ObjectService           $objects   The object reads.
+	 * @param RegisterMapperInterface   $registers The registers.
+	 * @param SchemaMapperInterface     $schemas   The schemas.
+	 * @param ObjectOperationsInterface $objects   The object reads.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectService $objects,
+		private readonly ObjectOperationsInterface $objects,
 	) {
 	}//end __construct()
 
@@ -74,11 +74,11 @@ class ConnectionRegistryReader {
 	 *
 	 * @throws ConnectionRegistryMissingException When register `integriq` does not exist.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function rows(string $schemaSlug, int $limit, array $sort = []): array {
 		$register = $this->register();
-		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas() ?? []));
+		$schema = $this->schemas->findBySlugInIds(slug: $schemaSlug, schemaIds: (array)($register->getSchemas()));
 		if ($schema === null) {
 			return [];
 		}

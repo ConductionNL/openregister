@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
  * @category Service
  * @package  OCA\OpenRegister\Service\Timeline
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class LanguageDetector {
 
@@ -86,7 +86,7 @@ class LanguageDetector {
 	 *
 	 * @return string|null A two-letter code, or null when there is no evidence.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function detect(?string $text): ?string {
 		if (is_string($text) === false) {

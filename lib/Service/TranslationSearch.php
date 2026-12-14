@@ -39,6 +39,8 @@ final class TranslationSearch {
 	 * @param string|null       $query       Optional full-text query.
 	 * @param int               $limit       Maximum number of results.
 	 * @param bool              $isOutOfDate When true, restrict to status=outdated.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly TranslationFilter $filter = new TranslationFilter(),

@@ -1,0 +1,10 @@
+{
+	"deepLinks": [
+		{
+			"registerSlug": "e2e-comments-claimed",
+			"schemaSlug": "e2e-comments-target",
+			"urlTemplate": "/apps/comments_claim_stand_in/#/{uuid}",
+			"displayName": "Comment target"
+		}
+	]
+}

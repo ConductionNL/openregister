@@ -19,11 +19,13 @@ use PHPUnit\Framework\TestCase;
  * SchemaReadCheck answers the Kernel schema read port with the permission check's read verdict.
  *
  * @covers \OCA\OpenRegister\Service\Object\SchemaReadCheck
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SchemaReadCheckTest extends TestCase {
 
 	public function testAnAllowedReadIsTheSameHasPermissionCall(): void {
-		$schema      = $this->createMock(Schema::class);
+		$schema      = new Schema();
 		$permissions = $this->createMock(PermissionCheckInterface::class);
 		$permissions->expects($this->once())->method('hasPermission')
 			->with(...PermissionAskArgs::with($schema, 'read', null, null, true, null, '4'))->willReturn(true);
@@ -35,7 +37,7 @@ class SchemaReadCheckTest extends TestCase {
 		$permissions = $this->createMock(PermissionCheckInterface::class);
 		$permissions->method('hasPermission')->willReturn(false);
 
-		$this->assertFalse((new SchemaReadCheck(permissions: $permissions))->canReadSchema(schema: $this->createMock(Schema::class), register: '4'));
+		$this->assertFalse((new SchemaReadCheck(permissions: $permissions))->canReadSchema(schema: new Schema(), register: '4'));
 	}
 
 	public function testASchemaThatIsNotAStoredSchemaIsRefusedWithoutAsking(): void {

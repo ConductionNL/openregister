@@ -56,7 +56,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @var string
 	 */
-	private const REGEX_HEX = '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/';
+	private const REGEX_HEX = '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/D';
 
 	/**
 	 * OKLCH colour regex: oklch(L% C H) with optional alpha.
@@ -66,7 +66,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @var string
 	 */
-	private const REGEX_OKLCH = '/^oklch\(\s*[0-9]*\.?[0-9]+%?\s+[0-9]*\.?[0-9]+\s+[0-9]*\.?[0-9]+(?:deg)?\s*(?:\/\s*[0-9]*\.?[0-9]+%?\s*)?\)$/i';
+	private const REGEX_OKLCH = '/^oklch\(\s*[0-9]*\.?[0-9]+%?\s+[0-9]*\.?[0-9]+\s+[0-9]*\.?[0-9]+(?:deg)?\s*(?:\/\s*[0-9]*\.?[0-9]+%?\s*)?\)$/iD';
 
 	/**
 	 * The pattern each regex-checked colour format must match.
@@ -146,7 +146,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 * @spec openspec/specs/extended-field-types/spec.md#REQ-EFT-005
 	 */
 	private function rgbaProblem(string $value): ?string {
-		if (preg_match('/^rgba\(\s*([^)]*)\)$/i', $value, $matches) !== 1) {
+		if (preg_match('/^rgba\(\s*([^)]*)\)$/iD', $value, $matches) !== 1) {
 			return "declared format 'rgba'; '{$value}' does not match rgba regex";
 		}
 
@@ -277,7 +277,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateCalendarRange(mixed $value, FormattedProperty $property): ?string {
 		return (new CalendarRangeValue())->validate(value: $value, property: $property);
@@ -291,7 +291,7 @@ class ExtendedFieldTypeValidator implements ExtendedFieldTypeValidatorInterface 
 	 *
 	 * @return string|null Null on success, or the exact 422 error message on failure.
 	 *
-	 * @spec openspec/changes/extended-field-types-range-and-image/specs/extended-field-types/spec.md
+	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public function validateImageUrl(mixed $value, string $propertyName): ?string {
 		return (new ImageUrlValue())->validate(value: $value, propertyName: $propertyName);

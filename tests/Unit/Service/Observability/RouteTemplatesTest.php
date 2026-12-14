@@ -19,10 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RouteTemplates
+ * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
+ * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
 final class RouteTemplatesTest extends TestCase {
 
@@ -59,6 +62,19 @@ final class RouteTemplatesTest extends TestCase {
 	}//end testMapsRoutesAndResources()
 
 	/**
+	 * A route folded over `/api` and `/api/v1` labels both keys with their own path.
+	 *
+	 * @return void
+	 */
+	public function testFoldedRoutesLabelBothPaths(): void {
+		$map = RouteTemplates::mapOf(
+			routes: ['routes' => [['name' => 'objects#index', 'url' => '/api{action}/objects/{register}', 'verb' => 'GET', 'postfix' => 'x']]]
+		);
+
+		$this->assertSame(['objects.indexx' => '/api/objects/{register}', 'objects.indexxv1' => '/api/v1/objects/{register}'], $map);
+	}//end testFoldedRoutesLabelBothPaths()
+
+	/**
 	 * A known key gives its template; an unknown key is kept as it is.
 	 *
 	 * @return void
@@ -81,4 +97,22 @@ final class RouteTemplatesTest extends TestCase {
 		$this->assertSame('/api/registers', $templates->endpointOf(route: 'registers.index'));
 		$this->assertSame('/api/setup/status', $templates->endpointOf(route: 'setup.status'));
 	}//end testReadsTheAppRouteTable()
+
+	/**
+	 * Without the app's route table every route key is its own endpoint.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRouteTableTheKeyIsTheEndpoint(): void {
+		FunctionShadow::override(
+			'is_file',
+			static fn (array $args, callable $real): bool => str_ends_with((string) $args[0], '/appinfo/routes.php') ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertSame('registers.index', (new RouteTemplates())->endpointOf(route: 'registers.index'));
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testWithoutTheRouteTableTheKeyIsTheEndpoint()
 }//end class

@@ -260,4 +260,8 @@ class MetricSourceTest extends TestCase {
 
 		$this->assertSame([], $samples);
 	}
+
+	public function testAppConfigSourceIsOfKindAppConfig(): void {
+		$this->assertSame('appConfig', (new AppConfigMetricSource($this->createMock(IAppConfig::class)))->kind());
+	}
 }

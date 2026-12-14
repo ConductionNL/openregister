@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * The organisation's capacity policy: per capacity a suggested decision and a ground.
  *
- * @spec openspec/changes/detection-knows-the-person/specs
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
  */
 final class CapacityPolicy {
 
@@ -97,7 +97,7 @@ final class CapacityPolicy {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/specs
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
 	 */
 	public static function fromStored(mixed $stored): self {
 		$rules = self::DEFAULT;
@@ -130,7 +130,7 @@ final class CapacityPolicy {
 	 *
 	 * @return array<string, array{decision: string, ground: string|null}>
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function rules(): array {
 		return $this->rules;
@@ -143,7 +143,7 @@ final class CapacityPolicy {
 	 *
 	 * @return array{decision: string, ground: string|null}
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/specs
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
 	 */
 	public function ruleFor(string $capacity): array {
 		return ($this->rules[$capacity] ?? $this->rules[self::UNKNOWN]);

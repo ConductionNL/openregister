@@ -9,9 +9,9 @@
  * body with the engine's rendering when the gate accepts, and turns every
  * refusal into a DAV 403 so the client never records the change.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
  */
 
 declare(strict_types=1);
@@ -25,9 +25,12 @@ use OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\ICollection;
@@ -67,7 +70,7 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 	}
 
 	private function plugin(?string $principal = 'principals/users/EXAMPLE_APPROVER_USER'): TaskVtodoWriteBackPlugin {
-		$plugin = new TaskVtodoWriteBackPlugin($this->gate, new NullLogger());
+		$plugin = new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), new NullLogger());
 		$auth = null;
 		if ($principal !== null) {
 			$auth = new class($principal) {
@@ -166,6 +169,24 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 		$this->assertSame($standalone, stream_get_contents($stream), 'the stream is rewound for the next handler');
 	}
 
+	public function testAnUnreadableStreamBodyIsNotInspected(): void {
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, $this->projected('COMPLETED'));
+		rewind($stream);
+		$this->gate->expects($this->never())->method('isProjected');
+		$this->gate->expects($this->never())->method('handleWrite');
+		$modified = false;
+
+		try {
+			FunctionShadow::override('stream_get_contents', static fn (): bool => false);
+			$this->plugin()->beforeWriteContent('calendars/a/p/x.ics', $this->createMock(INode::class), $stream, $modified);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertFalse($modified, 'an unreadable body is left to the next handler');
+	}
+
 	public function testANonCalendarPathIsNotInspected(): void {
 		$this->gate->expects($this->never())->method('isProjected');
 		$data = $this->projected('COMPLETED');
@@ -212,4 +233,16 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 		$this->expectException(Forbidden::class);
 		$this->plugin(null)->beforeWriteContent('calendars/a/p/x.ics', $this->createMock(INode::class), $data, $modified);
 	}
+	/**
+	 * A container that answers the gate, as the DI container does on first use.
+	 *
+	 * @param TaskVtodoWriteBackGateInterface $gate The gate.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(TaskVtodoWriteBackGateInterface $gate): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(TaskVtodoWriteBackGateInterface::class)->willReturn($gate);
+		return $container;
+	}//end containerWith()
 }

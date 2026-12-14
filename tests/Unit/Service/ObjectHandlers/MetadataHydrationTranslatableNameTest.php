@@ -54,8 +54,8 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->handler = new MetadataHydrationHandler(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			cacheHandler: $this->createMock(originalClassName: CacheHandler::class),
+			logger: $this->createMock(LoggerInterface::class),
+			cacheHandler: $this->createMock(CacheHandler::class),
 		);
 	}//end setUp()
 
@@ -71,9 +71,9 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['nl' => $name]], schemaProperties: []));
 
-		$this->assertSame(expected: $name, actual: $result);
+		$this->assertSame($name, $result);
 		// The exact shape a user was shown on the page.
-		$this->assertStringNotContainsString(needle: '{"nl"', haystack: (string)$result);
+		$this->assertStringNotContainsString('{"nl"', (string)$result);
 	}//end testASingleLanguageMapResolvesToItsValue()
 
 	/**
@@ -90,7 +90,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testAMultiLanguageMapTakesTheFirstDeclared(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['en' => 'Maintenance contract', 'nl' => 'Onderhoudscontract']], schemaProperties: []));
 
-		$this->assertSame(expected: 'Maintenance contract', actual: $result);
+		$this->assertSame('Maintenance contract', $result);
 	}//end testAMultiLanguageMapTakesTheFirstDeclared()
 
 	/**
@@ -103,7 +103,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testAnEmptyLeadingLanguageIsSkipped(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['en' => '   ', 'nl' => 'Onderhoudscontract']], schemaProperties: []));
 
-		$this->assertSame(expected: 'Onderhoudscontract', actual: $result);
+		$this->assertSame('Onderhoudscontract', $result);
 	}//end testAnEmptyLeadingLanguageIsSkipped()
 
 	/**
@@ -116,7 +116,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testARegionalSubtagIsRecognised(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['nl-BE' => 'Onderhoudscontract']], schemaProperties: []));
 
-		$this->assertSame(expected: 'Onderhoudscontract', actual: $result);
+		$this->assertSame('Onderhoudscontract', $result);
 	}//end testARegionalSubtagIsRecognised()
 
 	/**
@@ -132,7 +132,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testANonLanguageArrayStillEncodes(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['street' => 'Industrieweg', 'number' => 12]], schemaProperties: []));
 
-		$this->assertSame(expected: '{"street":"Industrieweg","number":12}', actual: $result);
+		$this->assertSame('{"street":"Industrieweg","number":12}', $result);
 	}//end testANonLanguageArrayStillEncodes()
 
 	/**
@@ -148,7 +148,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testAListStillEncodes(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['one', 'two']], schemaProperties: []));
 
-		$this->assertSame(expected: '["one","two"]', actual: $result);
+		$this->assertSame('["one","two"]', $result);
 	}//end testAListStillEncodes()
 
 	/**
@@ -164,7 +164,7 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testANestedValueUnderALanguageKeyStillEncodes(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => ['nl' => ['first' => 'a']]], schemaProperties: []));
 
-		$this->assertSame(expected: '{"nl":{"first":"a"}}', actual: $result);
+		$this->assertSame('{"nl":{"first":"a"}}', $result);
 	}//end testANestedValueUnderALanguageKeyStillEncodes()
 
 	/**
@@ -177,6 +177,6 @@ class MetadataHydrationTranslatableNameTest extends TestCase {
 	public function testAPlainStringIsUnchanged(): void {
 		$result = $this->handler->metadataText(fieldPath: 'title', source: new TemplateSource(data: ['title' => 'Zonnepanelen op monument Grote Kerk'], schemaProperties: []));
 
-		$this->assertSame(expected: 'Zonnepanelen op monument Grote Kerk', actual: $result);
+		$this->assertSame('Zonnepanelen op monument Grote Kerk', $result);
 	}//end testAPlainStringIsUnchanged()
 }//end class

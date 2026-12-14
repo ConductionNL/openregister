@@ -25,7 +25,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\DeckLinksController;
@@ -238,6 +238,90 @@ class DeckLinksControllerTest extends TestCase {
 		$this->assertSame(123, $response->getData()['cardId']);
 	}//end testCreateNewReturns201OnSuccess()
 
+	/**
+	 * Without a description or due date the draft carries neither.
+	 *
+	 * @return void
+	 */
+	public function testCreateNewWithoutOptionalFieldsPassesNulls(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return match ($key) {
+					'boardId' => '10',
+					'stackId' => '20',
+					'title' => 'New card',
+					default => $default,
+				};
+			}
+		);
+
+		$link = new DeckLink();
+		$link->setObjectUuid('abc-123');
+		$link->setCardId(124);
+
+		$this->service->expects($this->once())
+			->method('createAndLinkCard')
+			->with(
+				(new LinkTarget('abc-123', 1))->inSchema(2),
+				(new CardDraft('New card', 20))->onBoard(10)->withDetails(null, null)
+			)
+			->willReturn($link);
+
+		$response = $this->controller->createNew('reg', 'sch', 'obj');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(124, $response->getData()['cardId']);
+	}//end testCreateNewWithoutOptionalFieldsPassesNulls()
+
+	/**
+	 * A create over the schema's slug also stores the default under the
+	 * schema id, which the app's own pages read (/default/{id}).
+	 */
+	public function testCreateNewStoresTheDefaultUnderTheRouteNameAndTheSchemaId(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return (['boardId' => 10, 'stackId' => 20, 'title' => 'New card'][$key] ?? $default);
+			}
+		);
+		$this->service->method('createAndLinkCard')->willReturn(new DeckLink());
+
+		$stored = [];
+		$this->settingsService->method('setDeckDefault')->willReturnCallback(
+			static function (string $schemaSlug, DeckPlacement $placement) use (&$stored): void {
+				$stored[$schemaSlug] = [$placement->boardId, $placement->stackId];
+			}
+		);
+
+		$response = $this->controller->createNew('reg', 'melding', 'obj');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['melding' => [10, 20], '2' => [10, 20]], $stored);
+	}//end testCreateNewStoresTheDefaultUnderTheRouteNameAndTheSchemaId()
+
+	/**
+	 * A create over the schema id stores the default once.
+	 */
+	public function testCreateNewOverTheSchemaIdStoresTheDefaultOnce(): void {
+		$this->service->method('isDeckAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, $default = null) {
+				return (['boardId' => 10, 'stackId' => 20, 'title' => 'New card'][$key] ?? $default);
+			}
+		);
+		$this->service->method('createAndLinkCard')->willReturn(new DeckLink());
+
+		$this->settingsService->expects($this->once())
+			->method('setDeckDefault')
+			->with('2', new DeckPlacement(boardId: 10, stackId: 20));
+
+		$this->assertSame(201, $this->controller->createNew('reg', '2', 'obj')->getStatus());
+	}//end testCreateNewOverTheSchemaIdStoresTheDefaultOnce()
+
 	public function testDestroyReturns200OnSuccess(): void {
 		$this->service->method('isDeckAvailable')->willReturn(true);
 		$this->mockObject();
@@ -284,6 +368,29 @@ class DeckLinksControllerTest extends TestCase {
 
 		$this->assertSame(501, $response->getStatus());
 	}//end testBoardsReturns501WhenDeckUnavailable()
+
+	/**
+	 * Every write and the stacks read answer 501 APP_NOT_AVAILABLE when Deck is not installed, before any object lookup.
+	 *
+	 * @return void
+	 */
+	public function testWritesAndStacksAnswer501WhenDeckIsNotInstalled(): void {
+		$this->service->method('isDeckAvailable')->willReturn(false);
+		$this->objectService->expects($this->never())->method('getObject');
+		$this->service->expects($this->never())->method('getStacksForBoard');
+
+		$responses = [
+			'link'      => $this->controller->link('reg', 'sch', 'obj'),
+			'createNew' => $this->controller->createNew('reg', 'sch', 'obj'),
+			'destroy'   => $this->controller->destroy('reg', 'sch', 'obj', '5'),
+			'stacks'    => $this->controller->stacks('7'),
+		];
+
+		foreach ($responses as $route => $response) {
+			$this->assertSame(501, $response->getStatus(), $route);
+			$this->assertSame(['error' => 'Nextcloud Deck app is not installed', 'code' => 'APP_NOT_AVAILABLE'], $response->getData(), $route);
+		}
+	}//end testWritesAndStacksAnswer501WhenDeckIsNotInstalled()
 
 	public function testStacksReturnsList(): void {
 		$this->service->method('isDeckAvailable')->willReturn(true);

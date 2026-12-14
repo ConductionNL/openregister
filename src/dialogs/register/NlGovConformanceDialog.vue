@@ -5,12 +5,12 @@
   Reads GET /api/registers/{id}/oas/conformance; probes through
   POST /api/registers/{id}/oas/conformance/probe (administrator only).
 
-  @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+  @spec openspec/specs/oas-validation/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Dutch API design rules for {register}', { register: registerName })"
 		size="large"
 		:open="true"
@@ -65,15 +65,16 @@
 				{{ t('openregister', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 
 /**
  * The order the groups show in: what needs work first, what passed last.
@@ -83,26 +84,45 @@ import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass']
 
 /**
+ * The value when it is an array, an empty array otherwise.
+ *
+ * @param {unknown} value The value
+ * @return {Array} The array
+ */
+function asArray(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The rules of a report per result, in the order the results first occur,
+ * each rule with a findings array.
+ *
+ * @param {Array<object>} rules The report's rules
+ * @return {Map<string, Array<object>>} The rules per result
+ */
+function rulesByResult(rules) {
+	const byResult = new Map()
+	for (const rule of asArray(rules)) {
+		const result = String(rule?.result ?? '')
+		if (!byResult.has(result)) {
+			byResult.set(result, [])
+		}
+		byResult.get(result).push({ ...rule, findings: asArray(rule?.findings) })
+	}
+
+	return byResult
+}
+
+/**
  * The rules of a report grouped by result, in RESULT_ORDER, empty groups left
  * out; a result outside the order is grouped after the known ones.
  *
  * @param {Array<object>} rules The report's rules
  * @return {Array<{result: string, rules: Array<object>}>} The groups
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export function groupRules(rules) {
-	const byResult = new Map()
-	for (const rule of Array.isArray(rules) ? rules : []) {
-		const result = String(rule?.result ?? '')
-		if (!byResult.has(result)) {
-			byResult.set(result, [])
-		}
-		byResult.get(result).push({
-			...rule,
-			findings: Array.isArray(rule?.findings) ? rule.findings : [],
-		})
-	}
-
+	const byResult = rulesByResult(rules)
 	const known = RESULT_ORDER.filter((result) => byResult.has(result))
 	const unknown = [...byResult.keys()].filter((result) => !RESULT_ORDER.includes(result))
 
@@ -112,14 +132,14 @@ export function groupRules(rules) {
 /**
  * A register's Dutch API design rules report in a dialog.
  *
- * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+ * @spec openspec/specs/oas-validation/spec.md
  */
 export default {
 	name: 'NlGovConformanceDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
@@ -196,14 +216,14 @@ export default {
 		 * @return {string} The URL
 		 */
 		reportUrl(suffix = '') {
-			return generateUrl('/apps/openregister/api/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
+			return generateUrl('/apps/openregister/api/v1/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
 		},
 
 		/**
 		 * Read the report.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -223,7 +243,7 @@ export default {
 		 * Probe the instance's responses and show the report that includes them.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/api-nl-design-rules-conformance/specs/oas-validation/spec.md
+		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async probe() {
 			this.probing = true

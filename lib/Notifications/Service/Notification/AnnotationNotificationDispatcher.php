@@ -40,6 +40,8 @@ use OCA\OpenRegister\Notifications\Db\HistoryTarget;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Notifications\Db\QueuedNotification;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
@@ -98,6 +100,15 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private const NOTE_TRIGGER = 'noteAdded';
 
 	/**
+	 * The run-tally gate a held delivery is counted under, by the status the gate gave it.
+	 */
+	private const HELD_GATES = [
+		'rate-limited' => NotificationRunTally::REASON_RATE_LIMIT,
+		'coalesced' => 'coalesced',
+		'preference-off' => 'preference',
+	];
+
+	/**
 	 * Logger for dispatch diagnostics (from the ledger).
 	 *
 	 * @var LoggerInterface
@@ -121,9 +132,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	/**
 	 * Canonical per-app deeplink resolver (from the rendering set).
 	 *
-	 * @var \OCA\OpenRegister\Service\DeepLinkResolverInterface|null
+	 * @var \OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface|null
 	 */
-	private readonly ?\OCA\OpenRegister\Service\DeepLinkResolverInterface $deepLinkRegistry;
+	private readonly ?\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface $deepLinkRegistry;
 
 	/**
 	 * The resolver of declared actions — lazily built.
@@ -253,6 +264,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * Reads an object for a relation link, with RBAC on; null without an object service.
 	 *
 	 * @return Closure|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function objectReader(): ?Closure {
 		if ($this->objectService === null) {
@@ -392,7 +406,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return boolean True when the rule may fire.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function reminderAllows(array $spec, string $name, array $context): bool {
 		if (array_key_exists('reminderSequence', $context) === true) {
@@ -445,6 +459,30 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
+		$this->ledger->runRecords->recordNotificationRun(
+			new NotificationRun(
+				subject: new NotificationRunSubject(
+					key: ($firing->spec['key'] ?? null),
+					name: $firing->ruleId,
+					object: $firing->object,
+					eventId: self::storedId(value: $firing->eventId)
+				),
+				result: self::runResult(firing: $firing, failure: $failure)
+			)
+		);
+	}//end recordRun()
+
+	/**
+	 * How one evaluation ended: a failure overrides the tally's outcome and drops its reason.
+	 *
+	 * @param RuleFiring  $firing  The evaluated rule.
+	 * @param string|null $failure The error that stopped it, if any.
+	 *
+	 * @return NotificationRunResult The outcome, reason, error and per-channel counts.
+	 *
+	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 */
+	private static function runResult(RuleFiring $firing, ?string $failure): NotificationRunResult {
 		$outcome = $firing->tally->outcome();
 		$reason  = $firing->tally->reason();
 		if ($failure !== null) {
@@ -452,19 +490,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			$reason  = null;
 		}
 
-		$this->ledger->runRecords->recordNotificationRun(
-			new NotificationRun(
-				key: ($firing->spec['key'] ?? null),
-				name: $firing->ruleId,
-				object: $firing->object,
-				eventId: self::storedId(value: $firing->eventId),
-				outcome: $outcome,
-				reason: $reason,
-				message: $failure,
-				channels: (string)json_encode($firing->tally->counts())
-			)
+		return new NotificationRunResult(
+			outcome: $outcome,
+			reason: $reason,
+			message: $failure,
+			channels: (string)json_encode($firing->tally->counts())
 		);
-	}//end recordRun()
+	}//end runResult()
 
 	/**
 	 * Run one rule through its gates and channels.
@@ -475,6 +507,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
 		if ($this->ruleApplies(firing: $firing, trigger: $trigger) === false) {
@@ -487,35 +521,26 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		$this->resolveFiringRecipients(firing: $firing);
 		$this->renderBroadcastSubject(firing: $firing);
 
-		$addressesReached = 0;
-		if ($trigger === self::NOTE_TRIGGER) {
-			// A note reaches only accounts that may read the object, never its author.
-			$this->narrowToNoteReaders(firing: $firing);
-		} else {
-			// Parties and referenced addresses are reached before the zero-recipient
-			// bail: a rule addressed only to them resolves no account at all.
-			$addressesReached  = $this->dispatchToParties(firing: $firing);
-			$addressesReached += $this->dispatchToAddresses(firing: $firing);
-		}
-
-		for ($reached = 0; $reached < $addressesReached; $reached++) {
-			$firing->tally->delivery(channel: 'address', delivered: true);
-		}
-
+		$addressesReached = $this->reachAddressees(firing: $firing, trigger: $trigger);
 		if (count($firing->recipients) === 0) {
-			// Only when the parties path reached nobody either: a rule
-			// addressed to parties has no account recipients by design.
-			if ($addressesReached === 0) {
-				$firing->tally->skip(reason: NotificationRunTally::REASON_NO_RECIPIENTS);
-				$this->reachRecorder->reachedNobody(
-					ruleId: $firing->ruleId,
-					objectUuid: (string)($firing->object->getUuid() ?? '')
-				);
-			}
-
+			$this->fireWithoutAccounts(firing: $firing, addressesReached: $addressesReached);
 			return;
 		}
 
+		$this->deliverToEveryRecipient(firing: $firing);
+
+	}//end fireRule()
+
+	/**
+	 * Deliver a firing that reached at least one account: broadcasts once, then each recipient.
+	 *
+	 * @param RuleFiring $firing The rule, the event and its resolved recipients.
+	 *
+	 * @return void
+	 */
+	private function deliverToEveryRecipient(RuleFiring $firing): void {
+		// It reached somebody, so it no longer reads as unstaffed on the settings page.
+		$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
 		$this->resolveRuleDelivery(firing: $firing);
 		$this->dispatchBroadcasts(firing: $firing);
 
@@ -525,7 +550,68 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			$this->deliverToRecipient(firing: $firing, delivery: $delivery);
 		}
 
-	}//end fireRule()
+	}//end deliverToEveryRecipient()
+
+	/**
+	 * Narrow a note's recipients, or reach the rule's parties and referenced addresses.
+	 *
+	 * Parties and referenced addresses are reached before the zero-recipient
+	 * bail: a rule addressed only to them resolves no account at all. Each
+	 * address reached is tallied as an `address` delivery.
+	 *
+	 * @param RuleFiring $firing  The rule and the event.
+	 * @param string     $trigger The event's trigger.
+	 *
+	 * @return int How many people the party and address paths reached.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 */
+	private function reachAddressees(RuleFiring $firing, string $trigger): int {
+		if ($trigger === self::NOTE_TRIGGER) {
+			// A note reaches only accounts that may read the object, never its author.
+			$this->narrowToNoteReaders(firing: $firing);
+			return 0;
+		}
+
+		$addressesReached  = $this->dispatchToParties(firing: $firing);
+		$addressesReached += $this->dispatchToAddresses(firing: $firing);
+		for ($reached = 0; $reached < $addressesReached; $reached++) {
+			$firing->tally->delivery(channel: 'address', delivered: true);
+		}
+
+		return $addressesReached;
+	}//end reachAddressees()
+
+	/**
+	 * Finish a firing that resolved no account recipient.
+	 *
+	 * Only when the parties path reached nobody either does the rule read as
+	 * reaching nobody: a rule addressed to parties has no account recipients by
+	 * design. The outbound transports it declares still run: that is exactly the
+	 * case where the integration is the point (#3975 finding 3).
+	 *
+	 * @param RuleFiring $firing           The rule and the event.
+	 * @param int        $addressesReached How many people the party and address paths reached.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 */
+	private function fireWithoutAccounts(RuleFiring $firing, int $addressesReached): void {
+		if ($addressesReached === 0) {
+			$firing->tally->skip(reason: NotificationRunTally::REASON_NO_RECIPIENTS);
+			$this->reachRecorder->reachedNobody(
+				ruleId: $firing->ruleId,
+				objectUuid: (string)($firing->object->getUuid() ?? '')
+			);
+		}
+
+		if ($addressesReached > 0) {
+			$this->reachRecorder->reachedSomebody(ruleId: $firing->ruleId);
+		}
+
+		$this->runOutboundTransports(firing: $firing);
+	}//end fireWithoutAccounts()
 
 	/**
 	 * Drop the note's author and every recipient who may not read the object.
@@ -536,10 +622,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	private function narrowToNoteReaders(RuleFiring $firing): void {
 		$uids     = $this->noteContext()->withoutAuthor(uids: $firing->recipients, context: $firing->context);
+		$uids     = $this->noteContext()->withinAudience(uids: $uids, context: $firing->context);
 		$readable = $this->audience->readable;
 		if ($readable === null) {
 			$this->logger->warning(sprintf('[AnnotationNotificationDispatcher] rule="%s" noteAdded without a read check reaches nobody', $firing->ruleId));
@@ -560,6 +647,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end noteContext()
 
 	/**
+	 * The declared JSON Schema type of each property, for the type-aware filter comparison.
+	 *
+	 * @param Schema $schema The schema carrying the rules.
+	 *
+	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
+	 *
+	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 */
+	private static function propertyTypes(Schema $schema): array {
+		return FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
+	}//end propertyTypes()
+
+	/**
 	 * Whether the rule fires for this event: trigger match, organisation pin
 	 * and idempotency claim, in that order.
 	 *
@@ -577,7 +677,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function ruleApplies(RuleFiring $firing, string $trigger): bool {
 		$matcher = new NotificationTriggerMatcher(
 			trigger: $trigger,
-			context: array_merge($firing->context, ['_data' => $firing->data])
+			context: array_merge($firing->context, ['_data' => $firing->data, '_types' => self::propertyTypes(schema: $firing->schema)])
 		);
 		if ($matcher->matches(triggerSpec: ($firing->spec['trigger'] ?? [])) === false) {
 			return false;
@@ -700,7 +800,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			templating: $this->templating(),
 			languages: $this->registerLanguages,
 			appManager: $this->integrations->appManager,
-			logger: $this->logger
+			logger: $this->logger,
+			l10n: $this->rendering->l10n
 		);
 	}//end messages()
 
@@ -765,35 +866,77 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function deliverToRecipient(RuleFiring $firing, RecipientDelivery $delivery): void {
 		if ($this->gates->throttle->rateAllows(firing: $firing, recipient: $delivery->uid) === false) {
 			$delivery->status = 'rate-limited';
-			$firing->tally->held(gate: NotificationRunTally::REASON_RATE_LIMIT);
-			$this->recordSkippedDelivery(firing: $firing, delivery: $delivery);
+			$this->skipHeldDelivery(firing: $firing, delivery: $delivery);
 			return;
 		}
 
 		$this->renderForRecipient(firing: $firing, delivery: $delivery);
 
+		if ($this->passesRenderedGates(firing: $firing, delivery: $delivery) === true) {
+			$this->emitToRecipient(firing: $firing, delivery: $delivery);
+		}
+
+	}//end deliverToRecipient()
+
+	/**
+	 * The gates after rendering: coalesce, preference, then quiet hours or digest.
+	 *
+	 * A held delivery is tallied, and recorded as skipped unless quiet hours or
+	 * the digest took it over.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The rendered recipient.
+	 *
+	 * @return bool True when the recipient's channels should be emitted.
+	 */
+	private function passesRenderedGates(RuleFiring $firing, RecipientDelivery $delivery): bool {
 		if ($this->gates->throttle->coalesceAllows(firing: $firing, recipient: $delivery->uid) === false) {
 			$delivery->status = 'coalesced';
-			$firing->tally->held(gate: 'coalesced');
-			$this->recordSkippedDelivery(firing: $firing, delivery: $delivery);
-			return;
+			$this->skipHeldDelivery(firing: $firing, delivery: $delivery);
+			return false;
 		}
 
 		if ($this->applyPreference(firing: $firing, delivery: $delivery) === false) {
 			$delivery->status = 'preference-off';
-			$firing->tally->held(gate: 'preference');
-			$this->recordSkippedDelivery(firing: $firing, delivery: $delivery);
-			return;
+			$this->skipHeldDelivery(firing: $firing, delivery: $delivery);
+			return false;
 		}
 
-		if ($this->deliveryWindowOrDigestSuppresses(firing: $firing, delivery: $delivery) === true) {
-			$firing->tally->held(gate: NotificationRunTally::REASON_QUIET_HOURS);
-			return;
+		return $this->heldByWindowOrDigest(firing: $firing, delivery: $delivery) === false;
+
+	}//end passesRenderedGates()
+
+	/**
+	 * Whether quiet hours or the digest took the delivery over; such a delivery is tallied as held.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The rendered recipient.
+	 *
+	 * @return bool True when the delivery waits.
+	 */
+	private function heldByWindowOrDigest(RuleFiring $firing, RecipientDelivery $delivery): bool {
+		if ($this->deliveryWindowOrDigestSuppresses(firing: $firing, delivery: $delivery) === false) {
+			return false;
 		}
 
-		$this->emitToRecipient(firing: $firing, delivery: $delivery);
+		$firing->tally->held(gate: NotificationRunTally::REASON_QUIET_HOURS);
+		return true;
 
-	}//end deliverToRecipient()
+	}//end heldByWindowOrDigest()
+
+	/**
+	 * Tally a delivery a gate held, under the gate its status names, and record it as skipped.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The held recipient; its status is a key of HELD_GATES.
+	 *
+	 * @return void
+	 */
+	private function skipHeldDelivery(RuleFiring $firing, RecipientDelivery $delivery): void {
+		$firing->tally->held(gate: self::HELD_GATES[$delivery->status]);
+		$this->recordSkippedDelivery(firing: $firing, delivery: $delivery);
+
+	}//end skipHeldDelivery()
 
 	/**
 	 * Render the subject and body in the recipient's locale.
@@ -820,20 +963,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient; receives the channels kept.
 	 *
 	 * @return bool False when the recipient switched the rule off.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
+	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
 		$delivery->channels = $firing->channels;
-		if ($this->gates->preferenceService === null) {
-			return true;
-		}
-
-		$pref = $this->gates->preferenceService->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $firing->spec,
-				userId: $delivery->uid,
-				topic: new PreferenceTopic(schemaSlug: $firing->schemaSlug, notificationKey: $firing->ruleId, scopes: $firing->scopes)
-			)
-		);
+		$pref = $this->storedPreference(firing: $firing, uid: $delivery->uid);
 		if ($pref['enabled'] === false) {
 			return false;
 		}
@@ -849,6 +985,30 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end applyPreference()
 
 	/**
+	 * The recipient's stored preference for the rule, over the schema's default.
+	 *
+	 * Without a preference service the rule stays on with the schema's channels.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 * @param string     $uid    The recipient.
+	 *
+	 * @return array{enabled: bool, channels: array<int, string>|null} The preference as the preference service resolves it.
+	 */
+	private function storedPreference(RuleFiring $firing, string $uid): array {
+		if ($this->gates->preferenceService === null) {
+			return ['enabled' => true, 'channels' => null];
+		}
+
+		return $this->gates->preferenceService->resolve(
+			resolution: new PreferenceResolution(
+				schemaDefault: $firing->spec,
+				userId: $uid,
+				topic: new PreferenceTopic(schemaSlug: $firing->schemaSlug, notificationKey: $firing->ruleId, scopes: $firing->scopes)
+			)
+		);
+	}//end storedPreference()
+
+	/**
 	 * Send the in-app notice, e-mail and activity the recipient keeps, each
 	 * recorded under the firing's event id.
 	 *
@@ -856,49 +1016,22 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function emitToRecipient(RuleFiring $firing, RecipientDelivery $delivery): void {
 		$subject = (string)$delivery->subject;
 		$origin  = DeliveryOrigin::ofFiring(firing: $firing);
-		foreach (['nc-notification', 'email', 'activity'] as $channel) {
-			if (in_array($channel, $delivery->channels, true) === false) {
-				continue;
-			}
-
-			$record = new DeliveryRecord(
-				channel: $channel,
-				recipient: $delivery->uid,
-				status: 'dispatched',
-				detail: new DeliveryDetail(subject: $subject, locale: $delivery->locale)
-			);
-			if ($channel === 'nc-notification') {
-				// The shared channel units, the same classes the flow messaging
-				// service invokes; the declarative path stays best-effort, so
-				// their outcomes are not escalated here.
-				$outcome = $this->ncSender()->notify(
-					notice: new InAppNotice(
-						uid: $delivery->uid,
-						object: $firing->object,
-						rule: new NoticeRule(
-							name: $firing->ruleId,
-							originApp: $firing->originApp,
-							actions: $firing->actions,
-							webPushActive: $firing->hasChannel('web-push')
-						),
-						content: new NoticeContent(
-							subjectKey: $firing->subjectKey,
-							subject: $subject,
-							message: $delivery->message,
-							context: $firing->context
-						)
-					)
-				);
-			} elseif ($channel === 'email') {
-				$outcome = $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject);
-			} else {
-				$this->emitActivity(origin: $origin, record: $record);
-				$outcome = NcNotificationSender::OUTCOME_DISPATCHED;
-			}
+		foreach (self::keptPersonalChannels(delivery: $delivery) as $channel) {
+			$record = self::personalRecord(delivery: $delivery, channel: $channel);
+			// The shared channel units, the same classes the flow messaging
+			// service invokes; the declarative path stays best-effort, so
+			// their outcomes are not escalated here.
+			$outcome = match ($channel) {
+				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
+				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
+				'activity' => $this->emitActivity(origin: $origin, record: $record),
+			};
 
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
 
@@ -906,6 +1039,66 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}//end foreach
 
 	}//end emitToRecipient()
+
+	/**
+	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity.
+	 *
+	 * @param RecipientDelivery $delivery The recipient and the channels kept.
+	 *
+	 * @return list<'nc-notification'|'email'|'activity'> The channels to send on.
+	 */
+	private static function keptPersonalChannels(RecipientDelivery $delivery): array {
+		return array_values(
+			array_filter(
+				['nc-notification', 'email', 'activity'],
+				static fn (string $channel): bool => in_array($channel, $delivery->channels, true)
+			)
+		);
+	}//end keptPersonalChannels()
+
+	/**
+	 * The history record of one personal channel sent to the recipient.
+	 *
+	 * @param RecipientDelivery $delivery The recipient, the subject and the locale.
+	 * @param string            $channel  'nc-notification' | 'email' | 'activity'.
+	 *
+	 * @return DeliveryRecord The record, status dispatched.
+	 */
+	private static function personalRecord(RecipientDelivery $delivery, string $channel): DeliveryRecord {
+		return new DeliveryRecord(
+			channel: $channel,
+			recipient: $delivery->uid,
+			status: 'dispatched',
+			detail: new DeliveryDetail(subject: (string)$delivery->subject, locale: $delivery->locale)
+		);
+	}//end personalRecord()
+
+	/**
+	 * The in-app notice of one recipient.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The recipient, with the subject and message rendered for them.
+	 *
+	 * @return InAppNotice
+	 */
+	private function inAppNotice(RuleFiring $firing, RecipientDelivery $delivery): InAppNotice {
+		return new InAppNotice(
+			uid: $delivery->uid,
+			object: $firing->object,
+			rule: new NoticeRule(
+				name: $firing->ruleId,
+				originApp: $firing->originApp,
+				actions: $firing->actions,
+				webPushActive: $firing->hasChannel('web-push')
+			),
+			content: new NoticeContent(
+				subjectKey: $firing->subjectKey,
+				subject: (string)$delivery->subject,
+				message: $delivery->message,
+				context: $firing->context
+			)
+		);
+	}//end inAppNotice()
 
 	/**
 	 * Record a delivery that did not go out, once per per-recipient channel,
@@ -983,10 +1176,6 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return 'register:' . $register;
 		}
 
-		if (is_int($register) === true) {
-			return 'register:' . (string)$register;
-		}
-
 		return null;
 	}//end registerScope()
 
@@ -1040,6 +1229,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param OutboundTransportRun $run The firing and the transport.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function runAndRecordTransport(OutboundTransportRun $run): void {
 		$failure = $this->runOneOutboundTransport(run: $run);
@@ -1213,6 +1404,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param HoldDecision    $hold Why the delivery waits, and since when.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromFormat is PHP's own static constructor.
 	 */
 	private function keepHeldRow(HeldDeliveryRun $run, HoldDecision $hold): void {
 		$entity = $this->queuedNotificationFor(firing: $run->firing, delivery: $run->delivery);
@@ -1531,26 +1724,12 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param string     $channel 'webhook' | 'talk'.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchBroadcastChannel(RuleFiring $firing, string $channel): void {
-		$recipientKey = '__'.$channel.'__';
-		$status       = 'dispatched';
-		$failure      = null;
-		if ($this->gates->throttle->rateAllows(firing: $firing, recipient: $recipientKey) === false) {
-			$status = 'rate-limited';
-		} elseif ($this->gates->throttle->coalesceAllows(firing: $firing, recipient: $recipientKey) === false) {
-			$status = 'coalesced';
-		} elseif ($channel === 'webhook') {
-			$failure = $this->emitWebhook(firing: $firing);
-		} else {
-			$this->emitTalk(spec: $firing->spec, message: $firing->broadcastSubject);
-		}
-
-		// Recording `dispatched` for a call that threw would make a dead
-		// integration invisible.
-		if ($failure !== null) {
-			$status = 'failed';
-		}
+		$recipientKey       = '__'.$channel.'__';
+		[$status, $failure] = $this->broadcastOutcome(firing: $firing, channel: $channel);
 
 		$this->recordHistory(
 			origin: DeliveryOrigin::ofFiring(firing: $firing),
@@ -1563,6 +1742,64 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		);
 
 	}//end dispatchBroadcastChannel()
+
+	/**
+	 * Gate and send one broadcast channel: rate-limited, coalesced, dispatched or failed.
+	 *
+	 * @param RuleFiring $firing  The rule and the event.
+	 * @param string     $channel 'webhook' | 'talk'.
+	 *
+	 * @return array{0: string, 1: string|null} The status and, for a failed call, its error message.
+	 */
+	private function broadcastOutcome(RuleFiring $firing, string $channel): array {
+		$status = $this->broadcastGate(firing: $firing, recipientKey: '__'.$channel.'__');
+		if ($status !== 'dispatched') {
+			return [$status, null];
+		}
+
+		// Recording `dispatched` for a call that threw would make a dead
+		// integration invisible.
+		$failure = $this->emitBroadcast(firing: $firing, channel: $channel);
+		$status  = match ($failure) {
+			null => 'dispatched',
+			default => 'failed',
+		};
+
+		return [$status, $failure];
+	}//end broadcastOutcome()
+
+	/**
+	 * Whether the rate limit and the coalescing window let a broadcast through.
+	 *
+	 * @param RuleFiring $firing       The rule and the event.
+	 * @param string     $recipientKey The shared key, `__webhook__` or `__talk__`.
+	 *
+	 * @return string 'rate-limited', 'coalesced' or 'dispatched'.
+	 */
+	private function broadcastGate(RuleFiring $firing, string $recipientKey): string {
+		return match (true) {
+			$this->gates->throttle->rateAllows(firing: $firing, recipient: $recipientKey) === false => 'rate-limited',
+			$this->gates->throttle->coalesceAllows(firing: $firing, recipient: $recipientKey) === false => 'coalesced',
+			default => 'dispatched',
+		};
+	}//end broadcastGate()
+
+	/**
+	 * Send a broadcast on the webhook or Talk channel.
+	 *
+	 * @param RuleFiring $firing  The rule and the event.
+	 * @param string     $channel `webhook` or `talk`.
+	 *
+	 * @return string|null Why the webhook call failed, or null.
+	 */
+	private function emitBroadcast(RuleFiring $firing, string $channel): ?string {
+		if ($channel === 'webhook') {
+			return $this->emitWebhook(firing: $firing);
+		}
+
+		$this->emitTalk(spec: $firing->spec, message: $firing->broadcastSubject);
+		return null;
+	}//end emitBroadcast()
 
 	/**
 	 * Claim the idempotency slot for (slug, key) atomically.
@@ -1599,6 +1836,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// inside the mapper.
 		$this->ledger->dispatchLogMapper->pruneExpired();
 
+		return $this->recordClaim(slug: $slug, key: $key);
+
+	}//end claimIdempotencyKey()
+
+	/**
+	 * Record the (slug, key) claim in the dispatch ledger.
+	 *
+	 * @param string $slug The notification annotation key.
+	 * @param string $key  The resolved idempotency key.
+	 *
+	 * @return bool False when the (slug, key) was already claimed; true otherwise, also when the ledger failed.
+	 */
+	private function recordClaim(string $slug, string $key): bool {
 		try {
 			$this->ledger->dispatchLogMapper->record(
 				notificationSlug: $slug,
@@ -1614,18 +1864,30 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			// Genuine DB failure (table missing in test fixtures, etc.).
 			// Fail-open: dispatch proceeds so a transient infra issue
 			// doesn't silently drop user-visible notifications.
-			$this->logger->warning(
-				sprintf(
-					'[AnnotationNotificationDispatcher] idempotency claim failed (slug=%s key=%s): %s',
-					$slug,
-					$key,
-					$e->getMessage()
-				)
-			);
+			$this->logClaimFailure(claim: sprintf('slug=%s key=%s', $slug, $key), error: $e);
 			return true;
 		}//end try
 
-	}//end claimIdempotencyKey()
+	}//end recordClaim()
+
+	/**
+	 * Log an idempotency claim the ledger could not record.
+	 *
+	 * @param string     $claim The claimed (slug, key), as `slug=<slug> key=<key>`.
+	 * @param \Throwable $error The ledger failure.
+	 *
+	 * @return void
+	 */
+	private function logClaimFailure(string $claim, \Throwable $error): void {
+		$this->logger->warning(
+			sprintf(
+				'[AnnotationNotificationDispatcher] idempotency claim failed (%s): %s',
+				$claim,
+				$error->getMessage()
+			)
+		);
+
+	}//end logClaimFailure()
 
 	/**
 	 * Resolve a `${@self.<field>}` idempotency-key template against the object.
@@ -1647,35 +1909,37 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return string The resolved key.
 	 */
 	private function resolveIdempotencyKey(string $template, RuleFiring $firing): string {
-		$object = $firing->object;
-		$data   = $firing->data;
-
 		return preg_replace_callback(
 			'/\$\{@self\.([a-zA-Z0-9_.-]+)\}/',
-			static function (array $matches) use ($object, $data): string {
-				$field = $matches[1];
-
-				// Built-in accessors for the most common fields.
-				if ($field === 'id' || $field === 'uuid') {
-					return substr((string)($object->getUuid() ?? ''), 0, 128);
-				}
-
-				// Fall through to the stored object data.
-				$value = ($data[$field] ?? null);
-				if ($value === null) {
-					return '';
-				}
-
-				if (is_scalar($value) === false) {
-					return '';
-				}
-
-				return substr((string)$value, 0, 128);
-			},
+			static fn (array $matches): string => self::selfFieldToken(field: $matches[1], firing: $firing),
 			$template
 		) ?? $template;
 
 	}//end resolveIdempotencyKey()
+
+	/**
+	 * The value one `${@self.<field>}` token of an idempotency key resolves to.
+	 *
+	 * @param string     $field  The field the token names.
+	 * @param RuleFiring $firing The owning object and its pre-fetched data array.
+	 *
+	 * @return string The value cut to 128 characters; empty for an unknown or non-scalar field.
+	 */
+	private static function selfFieldToken(string $field, RuleFiring $firing): string {
+		// Built-in accessors for the most common fields.
+		if ($field === 'id' || $field === 'uuid') {
+			return substr((string)($firing->object->getUuid() ?? ''), 0, 128);
+		}
+
+		// Fall through to the stored object data.
+		$value = ($firing->data[$field] ?? null);
+		if ($value === null || is_scalar($value) === false) {
+			return '';
+		}
+
+		return substr((string)$value, 0, 128);
+
+	}//end selfFieldToken()
 
 	/**
 	 * Persist a row in `openregister_notification_history`.
@@ -1698,29 +1962,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
-		$object = $origin->object;
 		try {
-			$this->ledger->historyMapper->record(
-				entry: new HistoryEntry(
-					delivery: new HistoryDelivery(
-						ruleId: $origin->ruleId,
-						channel: $record->channel,
-						recipient: $record->recipient,
-						status: $record->status
-					),
-					target: new HistoryTarget(
-						schemaId: self::storedId(value: $object->getSchema()),
-						registerId: self::storedId(value: $object->getRegister()),
-						objectUuid: self::storedId(value: $object->getUuid()),
-						eventId: $origin->eventId
-					),
-					notice: new HistoryNotice(
-						subject: $record->detail->subject,
-						errorMessage: $record->detail->errorMessage,
-						locale: $record->detail->locale
-					)
-				)
-			);
+			$this->ledger->historyMapper->record(entry: self::historyEntry(origin: $origin, record: $record));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				sprintf(
@@ -1733,6 +1976,37 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}//end try
 
 	}//end recordHistory()
+
+	/**
+	 * The history row of one delivery.
+	 *
+	 * @param DeliveryOrigin $origin The rule, object and event the row belongs to.
+	 * @param DeliveryRecord $record The channel, recipient, status, subject, locale and failure.
+	 *
+	 * @return HistoryEntry
+	 */
+	private static function historyEntry(DeliveryOrigin $origin, DeliveryRecord $record): HistoryEntry {
+		$object = $origin->object;
+		return new HistoryEntry(
+			delivery: new HistoryDelivery(
+				ruleId: $origin->ruleId,
+				channel: $record->channel,
+				recipient: $record->recipient,
+				status: $record->status
+			),
+			target: new HistoryTarget(
+				schemaId: self::storedId(value: $object->getSchema()),
+				registerId: self::storedId(value: $object->getRegister()),
+				objectUuid: self::storedId(value: $object->getUuid()),
+				eventId: $origin->eventId
+			),
+			notice: new HistoryNotice(
+				subject: $record->detail->subject,
+				errorMessage: $record->detail->errorMessage,
+				locale: $record->detail->locale
+			)
+		);
+	}//end historyEntry()
 
 	/**
 	 * An object identifier as a history column stores it: null when absent or empty.
@@ -1895,31 +2169,61 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return string|null Why the call did not land, or null when it did.
 	 *
-	 * @spec openspec/changes/webhook-url-from-object-field/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function postWebhook(array $hook, RuleFiring $firing): ?string {
 		$url = $this->webhookUrl(hook: $hook, firing: $firing);
 		if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
-			$reason = 'webhook url missing or malformed';
-			if ($this->webhookUrlField(hook: $hook) !== '') {
-				$reason = sprintf('webhook url field %s missing or malformed on the object', $this->webhookUrlField(hook: $hook));
-				$this->logger->info(
-					sprintf('[AnnotationNotificationDispatcher] rule %s: %s, nothing sent', $firing->ruleId, $reason)
-				);
-			}
+			return $this->malformedWebhookUrl(hook: $hook, firing: $firing);
+		}
 
-			return $reason;
+		if (self::isHttpUrl(url: $url) === false) {
+			return 'webhook url refused: only http and https are allowed';
 		}
 
 		$hook['url'] = $url;
 
-		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
-		if ($scheme !== 'http' && $scheme !== 'https') {
-			return 'webhook url refused: only http and https are allowed';
-		}
-
 		return $this->sendWebhook(hook: $hook, options: $this->webhookOptions(hook: $hook, firing: $firing));
 	}//end postWebhook()
+
+	/**
+	 * Why a missing or malformed webhook URL is refused; a URL the rule takes
+	 * from the object names that property and is logged, since the object, not
+	 * the rule, is at fault.
+	 *
+	 * @param array<string, mixed> $hook   The rule's `webhook` block.
+	 * @param RuleFiring           $firing The rule and the object that fired.
+	 *
+	 * @return string The reason nothing was sent.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 */
+	private function malformedWebhookUrl(array $hook, RuleFiring $firing): string {
+		$field = $this->webhookUrlField(hook: $hook);
+		if ($field === '') {
+			return 'webhook url missing or malformed';
+		}
+
+		$reason = sprintf('webhook url field %s missing or malformed on the object', $field);
+		$this->logger->info(
+			sprintf('[AnnotationNotificationDispatcher] rule %s: %s, nothing sent', $firing->ruleId, $reason)
+		);
+
+		return $reason;
+	}//end malformedWebhookUrl()
+
+	/**
+	 * Whether a URL uses http or https, in any letter case.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return bool True for http and https.
+	 */
+	private static function isHttpUrl(string $url): bool {
+		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+
+		return in_array($scheme, ['http', 'https'], true);
+	}//end isHttpUrl()
 
 	/**
 	 * The URL a webhook call goes to: the object's `webhook.urlField` property
@@ -1930,7 +2234,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return string The URL (the object's value trimmed); '' when there is none.
 	 *
-	 * @spec openspec/changes/webhook-url-from-object-field/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
 	private function webhookUrl(array $hook, RuleFiring $firing): string {
 		$field = $this->webhookUrlField(hook: $hook);
@@ -1938,7 +2242,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return (string)($hook['url'] ?? '');
 		}
 
-		$data  = ($firing->object->getObject() ?? []);
+		$data  = $firing->object->getObject();
 		$value = ($data[$field] ?? null);
 		if (is_string($value) === false) {
 			return '';
@@ -2001,7 +2305,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				'uuid' => (string)($firing->object->getUuid() ?? ''),
 				'register' => $firing->object->getRegister(),
 				'schema' => $firing->object->getSchema(),
-				'data' => $firing->object->getObject() ?? [],
+				'data' => $firing->object->getObject(),
 			],
 			'recipients' => $firing->recipients,
 			'context' => $firing->context,
@@ -2097,20 +2401,13 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function recordUnresolvedRecipients(RuleFiring $firing, array $unresolved): void {
 		$origin = DeliveryOrigin::ofFiring(firing: $firing);
 		foreach ($unresolved as $entry) {
-			$this->logger->warning(
-				sprintf(
-					'[AnnotationNotificationDispatcher] rule="%s" addressed %s "%s" which did not resolve (%s)',
-					$firing->ruleId,
-					$entry['kind'],
-					$entry['id'],
-					$entry['reason']
-				)
-			);
-
+			$this->warnUnresolved(ruleId: $firing->ruleId, entry: $entry);
 			$this->recordHistory(
 				origin: $origin,
 				record: new DeliveryRecord(
@@ -2123,6 +2420,26 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end recordUnresolvedRecipients()
+
+	/**
+	 * Log one addressee a rule named that did not resolve.
+	 *
+	 * @param string                                       $ruleId The rule that named it.
+	 * @param array{kind: string, id: string, reason: string} $entry  The resolver's report for it.
+	 *
+	 * @return void
+	 */
+	private function warnUnresolved(string $ruleId, array $entry): void {
+		$this->logger->warning(
+			sprintf(
+				'[AnnotationNotificationDispatcher] rule="%s" addressed %s "%s" which did not resolve (%s)',
+				$ruleId,
+				$entry['kind'],
+				$entry['id'],
+				$entry['reason']
+			)
+		);
+	}//end warnUnresolved()
 
 	/**
 	 * Verify that a uid corresponds to an actual Nextcloud user.
@@ -2144,14 +2461,20 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * Reads `core.lang` from the user's NC config — the same value
 	 * Nextcloud's own UI consults for translations. Returns the bare
 	 * 2-letter language code (`nl`, `en`, …) so the result aligns with
-	 * the per-locale subject map keys. Returns null when the IConfig
-	 * dependency is absent (older test fixtures) or when the user has
-	 * no preference set; callers fall through to the default locale
-	 * fallback chain in `resolveLocalizedSubject()`.
+	 * the per-locale subject map keys. A user without a preference of
+	 * their own reads the instance's `default_language`, as Nextcloud's
+	 * own UI does. An instance that sets `force_language` speaks that
+	 * language to everybody, whatever a user stored, as Nextcloud's own
+	 * IFactory::getUserLanguage() does. Returns null when the IConfig
+	 * dependency is absent (older test fixtures) or when nothing is set;
+	 * callers fall through to the default locale fallback chain in
+	 * `resolveLocalizedSubject()`.
 	 *
 	 * @param string $uid Nextcloud user identifier.
 	 *
 	 * @return string|null The 2-letter language code, or null when unknown.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function resolveUserLocale(string $uid): ?string {
 		if ($this->audience->config === null) {
@@ -2159,13 +2482,38 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 		try {
-			$raw = $this->audience->config->getUserValue($uid, 'core', 'lang', '');
+			$raw = self::storedLanguage(config: $this->audience->config, uid: $uid);
 		} catch (\Throwable $e) {
 			return null;
 		}
 
 		return $this->bareLanguage(raw: $raw);
 	}//end resolveUserLocale()
+
+	/**
+	 * The raw language a user is spoken to in: the instance's forced language,
+	 * else the user's own `core.lang`, else the instance's `default_language`.
+	 *
+	 * @param IConfig $config The user and system config.
+	 * @param string  $uid    Nextcloud user identifier.
+	 *
+	 * @return string The stored value, or '' when nothing is set.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function storedLanguage(IConfig $config, string $uid): string {
+		$forced = $config->getSystemValue('force_language', false);
+		if (is_string($forced) === true && $forced !== '') {
+			return $forced;
+		}
+
+		$raw = $config->getUserValue($uid, 'core', 'lang', '');
+		if ($raw !== '') {
+			return $raw;
+		}
+
+		return $config->getSystemValueString('default_language', '');
+	}//end storedLanguage()
 
 	/**
 	 * The bare language of a stored `core.lang` value.
@@ -2237,6 +2585,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function canonicalSubject(string $trigger): string {
 		return match ($trigger) {
 			'created' => 'object_created',
+			'deleted' => 'object_deleted',
 			'transition' => 'object_transitioned',
 			self::NOTE_TRIGGER => 'object_note_added',
 			default => 'object_updated',
@@ -2355,49 +2704,78 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// to `parties` legitimately resolves to zero accounts while still
 		// reaching people by e-mail. Reporting those as unreachable would be a
 		// false alarm on every party-addressed rule.
-		$reached = 0;
-
 		if ($firing->hasChannel('email') === false) {
-			return $reached;
+			return 0;
 		}
 
-		$objectUuid = (string)($firing->object->getUuid() ?? '');
-		if ($objectUuid === '') {
-			return $reached;
+		$message = self::partyMessage(firing: $firing);
+		if ($message === null) {
+			return 0;
 		}
 
-		foreach ($firing->recipientsSpec() as $recipient) {
-			if (is_array($recipient) === false || (string)($recipient['kind'] ?? '') !== 'parties') {
-				continue;
-			}
-
-			$role = trim((string)($recipient['role'] ?? ''));
-			$onlyRole = null;
-			if ($role !== '') {
-				$onlyRole = $role;
-			}
-
-			$sent = $this->integrations->serverContainer->get(PartyNotificationService::class)->notifyParties(
-				message: new PartyMessage(objectUuid: $objectUuid, subject: $firing->broadcastSubject, body: $firing->addressBody, category: $firing->category),
-				role: $onlyRole
-			);
-
-			foreach ($sent as $outcome) {
-				$reached++;
-				$this->recordHistory(
-					origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
-					record: new DeliveryRecord(
-						channel: 'email',
-						recipient: 'party:' . $outcome['party'],
-						status: $outcome['outcome'],
-						detail: new DeliveryDetail(subject: $firing->broadcastSubject)
-					)
-				);
-			}
-		}//end foreach
+		$reached = 0;
+		foreach (self::partyRoles(firing: $firing) as $role) {
+			$sent     = $this->integrations->serverContainer->get(PartyNotificationService::class)->notifyParties(message: $message, role: $role);
+			$reached += $this->recordPartyOutcomes(firing: $firing, sent: $sent);
+		}
 
 		return $reached;
 	}//end dispatchToParties()
+
+	/**
+	 * Record each mail the party service sent in the history.
+	 *
+	 * @param RuleFiring                        $firing The rule, its object and the mail's subject.
+	 * @param array<int, array<string, mixed>> $sent   One outcome per party reached: the `party` and the `outcome`.
+	 *
+	 * @return int How many parties were reached.
+	 */
+	private function recordPartyOutcomes(RuleFiring $firing, array $sent): int {
+		$reached = 0;
+		foreach ($sent as $outcome) {
+			$reached++;
+			$this->recordEmailOutcome(firing: $firing, outcome: ['recipient' => 'party:' . $outcome['party'], 'outcome' => $outcome['outcome']]);
+		}
+
+		return $reached;
+	}//end recordPartyOutcomes()
+
+	/**
+	 * The mail a party is sent for the firing.
+	 *
+	 * @param RuleFiring $firing The object and the mail's subject, body and category.
+	 *
+	 * @return PartyMessage|null The message; null when the object has no uuid to point at.
+	 */
+	private static function partyMessage(RuleFiring $firing): ?PartyMessage {
+		$objectUuid = (string)($firing->object->getUuid() ?? '');
+		if ($objectUuid === '') {
+			return null;
+		}
+
+		return new PartyMessage(objectUuid: $objectUuid, subject: $firing->broadcastSubject, body: $firing->addressBody, category: $firing->category);
+
+	}//end partyMessage()
+
+	/**
+	 * The role of each `parties` entry of the rule, in rule order.
+	 *
+	 * @param RuleFiring $firing The rule and its recipients.
+	 *
+	 * @return array<int, string|null> The roles; null for an entry that names no role (every party).
+	 */
+	private static function partyRoles(RuleFiring $firing): array {
+		$roles = [];
+		foreach ($firing->recipientsSpec() as $recipient) {
+			if (is_array($recipient) === true && (string)($recipient['kind'] ?? '') === 'parties') {
+				$role    = trim((string)($recipient['role'] ?? ''));
+				$roles[] = match ($role) { '' => null, default => $role };
+			}
+		}
+
+		return $roles;
+
+	}//end partyRoles()
 
 	/**
 	 * Send a rule's `email` entries: addresses read through a reference.
@@ -2418,19 +2796,43 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return 0;
 		}
 
-		$hasEntry = false;
-		foreach ($firing->recipientsSpec() as $recipient) {
-			if (is_array($recipient) === true && (string)($recipient['kind'] ?? '') === ReferencedAddressNotifierInterface::KIND) {
-				$hasEntry = true;
-				break;
-			}
-		}
-
-		if ($hasEntry === false) {
+		if ($this->hasAddressEntry(firing: $firing) === false) {
 			return 0;
 		}
 
-		$outcomes = $this->integrations->serverContainer->get(ReferencedAddressNotifierInterface::class)->mail(
+		return $this->recordAddressOutcomes(firing: $firing, outcomes: $this->mailReferencedAddresses(firing: $firing));
+	}//end dispatchToAddresses()
+
+	/**
+	 * Record each referenced-address mail in the history.
+	 *
+	 * @param RuleFiring                        $firing   The rule, its object and the mail's subject.
+	 * @param array<int, array<string, mixed>> $outcomes One outcome per entry: the `field` read and the `outcome`.
+	 *
+	 * @return int How many entries were handed to the mailer.
+	 */
+	private function recordAddressOutcomes(RuleFiring $firing, array $outcomes): int {
+		$reached = 0;
+		foreach ($outcomes as $outcome) {
+			if ($outcome['outcome'] === EmailSender::OUTCOME_DISPATCHED) {
+				$reached++;
+			}
+
+			$this->recordEmailOutcome(firing: $firing, outcome: ['recipient' => 'field:' . $outcome['field'], 'outcome' => $outcome['outcome']]);
+		}
+
+		return $reached;
+	}//end recordAddressOutcomes()
+
+	/**
+	 * Hand the rule's referenced addresses to the mailer.
+	 *
+	 * @param RuleFiring $firing The rule, its object, recipients and the mail's subject, body and category.
+	 *
+	 * @return array<int, array<string, mixed>> One outcome per entry: the `field` read and the `outcome`.
+	 */
+	private function mailReferencedAddresses(RuleFiring $firing): array {
+		return $this->integrations->serverContainer->get(ReferencedAddressNotifierInterface::class)->mail(
 			origin: new ReferenceOrigin(object: $firing->object, data: $firing->data, schema: $firing->schema),
 			request: new MailingRequest(
 				recipients: $firing->recipientsSpec(),
@@ -2440,25 +2842,46 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			)
 		);
 
-		$reached = 0;
-		foreach ($outcomes as $outcome) {
-			if ($outcome['outcome'] === EmailSender::OUTCOME_DISPATCHED) {
-				$reached++;
-			}
+	}//end mailReferencedAddresses()
 
-			$this->recordHistory(
-				origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
-				record: new DeliveryRecord(
-					channel: 'email',
-					recipient: 'field:' . $outcome['field'],
-					status: $outcome['outcome'],
-					detail: new DeliveryDetail(subject: $firing->broadcastSubject)
-				)
-			);
+	/**
+	 * Whether the rule addresses a referenced e-mail address.
+	 *
+	 * @param RuleFiring $firing The rule and its recipients.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
+	 */
+	private function hasAddressEntry(RuleFiring $firing): bool {
+		foreach ($firing->recipientsSpec() as $recipient) {
+			if (is_array($recipient) === true && (string)($recipient['kind'] ?? '') === ReferencedAddressNotifierInterface::KIND) {
+				return true;
+			}
 		}
 
-		return $reached;
-	}//end dispatchToAddresses()
+		return false;
+	}//end hasAddressEntry()
+
+	/**
+	 * Record one e-mail sent to a party or a referenced address in the history.
+	 *
+	 * @param RuleFiring           $firing  The rule, its object and the mail's subject.
+	 * @param array<string, mixed> $outcome The `recipient` as stored (`party:<id>` or `field:<name>`) and the `outcome`.
+	 *
+	 * @return void
+	 */
+	private function recordEmailOutcome(RuleFiring $firing, array $outcome): void {
+		$this->recordHistory(
+			origin: new DeliveryOrigin(ruleId: $firing->ruleId, object: $firing->object),
+			record: new DeliveryRecord(
+				channel: 'email',
+				recipient: $outcome['recipient'],
+				status: $outcome['outcome'],
+				detail: new DeliveryDetail(subject: $firing->broadcastSubject)
+			)
+		);
+	}//end recordEmailOutcome()
 
 	/**
 	 * Publish an entry to the Nextcloud Activity stream.
@@ -2469,33 +2892,55 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param DeliveryOrigin $origin The rule name and object the entry is filed under.
 	 * @param DeliveryRecord $record The affected user and the pre-interpolated activity text.
 	 *
-	 * @return void
+	 * @return string Always `dispatched`: the stream is best-effort, a failure is only logged.
 	 */
-	private function emitActivity(DeliveryOrigin $origin, DeliveryRecord $record): void {
-		$uid       = $record->recipient;
-		$name      = $origin->ruleId;
-		$subject   = (string)$record->detail->subject;
-		$objectRef = (string)($origin->object->getUuid() ?? '');
-		if ($objectRef === '') {
-			$objectRef = $name;
-		}
-
+	private function emitActivity(DeliveryOrigin $origin, DeliveryRecord $record): string {
 		try {
-			$event = $this->channels->activityManager->generateEvent();
-			$event
-				->setApp('openregister')
-				->setType('openregister_objects')
-				->setAffectedUser($uid)
-				->setSubject($name, ['_text' => $subject])
-				->setObject('object', 0, $objectRef)
-				->setTimestamp(time());
-			$this->channels->activityManager->publish($event);
+			$this->channels->activityManager->publish($this->activityEvent(origin: $origin, record: $record));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
-				sprintf('[AnnotationNotificationDispatcher] activity to "%s" failed (%s)', $uid, $e->getMessage())
+				sprintf('[AnnotationNotificationDispatcher] activity to "%s" failed (%s)', $record->recipient, $e->getMessage())
 			);
 		}
+
+		return NcNotificationSender::OUTCOME_DISPATCHED;
 	}//end emitActivity()
+
+	/**
+	 * The Activity stream entry for a delivery.
+	 *
+	 * @param DeliveryOrigin $origin The rule name and object the entry is filed under.
+	 * @param DeliveryRecord $record The affected user and the pre-interpolated activity text.
+	 *
+	 * @return \OCP\Activity\IEvent The entry, not yet published.
+	 */
+	private function activityEvent(DeliveryOrigin $origin, DeliveryRecord $record): \OCP\Activity\IEvent {
+		$event = $this->channels->activityManager->generateEvent();
+		$event
+			->setApp('openregister')
+			->setType('openregister_objects')
+			->setAffectedUser($record->recipient)
+			->setSubject($origin->ruleId, ['_text' => (string)$record->detail->subject])
+			->setObject('object', 0, self::activityObjectRef(origin: $origin))
+			->setTimestamp(time());
+		return $event;
+	}//end activityEvent()
+
+	/**
+	 * What an Activity entry points at: the object's uuid, or the rule name when it has none.
+	 *
+	 * @param DeliveryOrigin $origin The rule name and object.
+	 *
+	 * @return string The reference.
+	 */
+	private static function activityObjectRef(DeliveryOrigin $origin): string {
+		$objectRef = (string)($origin->object->getUuid() ?? '');
+		if ($objectRef === '') {
+			return $origin->ruleId;
+		}
+
+		return $objectRef;
+	}//end activityObjectRef()
 
 	/**
 	 * Resolve the schema referenced by an object, returning null on failure.
@@ -2551,28 +2996,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return array<int, mixed>
 	 */
 	private function filterBySubscription(array $recipients, ObjectEntity $object): array {
-		if ($this->gates->subscriptionMapper === null) {
-			return $recipients;
-		}
-
-		$registerId = $object->getRegister();
-		$schemaId = $object->getSchema();
-		if (is_numeric($registerId) === false || is_numeric($schemaId) === false) {
-			return $recipients;
-		}
-
-		try {
-			$subscribed = $this->gates->subscriptionMapper->findSubscribedUids(
-				registerId: (int)$registerId,
-				schemaId: (int)$schemaId
-			);
-		} catch (\Throwable $e) {
-			// A query failure MUST NOT block dispatch — log and pass
-			// every recipient through.
-			$this->logger->warning(
-				'[AnnotationNotificationDispatcher] subscription lookup failed: ' . $e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__]
-			);
+		$subscribed = $this->subscribedUids(object: $object);
+		if ($subscribed === null) {
 			return $recipients;
 		}
 
@@ -2586,6 +3011,60 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		);
 
 	}//end filterBySubscription()
+
+	/**
+	 * The uids subscribed to the object's (register, schema).
+	 *
+	 * @param ObjectEntity $object The object the event fired on.
+	 *
+	 * @return array<int, string>|null The uids; null when the filter does not apply: the
+	 *                                 mapper is not wired, the object lacks register/schema
+	 *                                 metadata, or the lookup failed.
+	 */
+	private function subscribedUids(ObjectEntity $object): ?array {
+		if ($this->gates->subscriptionMapper === null || self::hasNumericScope(object: $object) === false) {
+			return null;
+		}
+
+		try {
+			return $this->gates->subscriptionMapper->findSubscribedUids(
+				registerId: (int)$object->getRegister(),
+				schemaId: (int)$object->getSchema()
+			);
+		} catch (\Throwable $e) {
+			// A query failure MUST NOT block dispatch — log and pass
+			// every recipient through.
+			$this->logSubscriptionLookupFailure(error: $e);
+			return null;
+		}
+
+	}//end subscribedUids()
+
+	/**
+	 * Whether the object names its register and schema by numeric id, the scope a subscription is kept under.
+	 *
+	 * @param ObjectEntity $object The object the event fired on.
+	 *
+	 * @return bool True when both are numeric.
+	 */
+	private static function hasNumericScope(ObjectEntity $object): bool {
+		return is_numeric($object->getRegister()) === true && is_numeric($object->getSchema()) === true;
+	}//end hasNumericScope()
+
+	/**
+	 * Log a subscription lookup that failed; dispatch goes on unfiltered.
+	 *
+	 * @param \Throwable $error The lookup failure.
+	 *
+	 * @return void
+	 */
+	private function logSubscriptionLookupFailure(\Throwable $error): void {
+		$this->logger->warning(
+			'[AnnotationNotificationDispatcher] subscription lookup failed: ' . $error->getMessage(),
+			['file' => __FILE__, 'line' => __LINE__]
+		);
+
+	}//end logSubscriptionLookupFailure()
 
 	/**
 	 * Whether a recipient survives the subscription filter.

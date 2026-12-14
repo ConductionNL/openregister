@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OCA\OpenRegister\Controller\OrganisationController;
 use OCA\OpenRegister\Db\Organisation;
@@ -40,6 +42,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -90,13 +93,17 @@ class OrganisationUpdateRoleTest extends TestCase {
 
 		$service = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $session,
-			session: $this->createMock(ISession::class),
-			config: $this->createMock(IConfig::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			groupManager: $groups,
-			userManager: $this->createMock(IUserManager::class),
-			logger: new NullLogger()
+			users: new OrganisationUserServices(
+				userSession: $session,
+				session: $this->createMock(ISession::class),
+				groupManager: $groups,
+				userManager: $this->createMock(IUserManager::class)
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->createMock(IConfig::class),
+				appConfig: $this->createMock(IAppConfig::class),
+				logger: new NullLogger()
+			)
 		);
 
 		return OrganisationControllerFactory::create(
@@ -114,10 +121,10 @@ class OrganisationUpdateRoleTest extends TestCase {
 	}//end controllerAs()
 
 	/**
-	 * @dataProvider verbs
 	 *
 	 * @param string $verb The controller method, update (PUT) or patch (PATCH).
 	 */
+	#[DataProvider('verbs')]
 	public function testAMemberIsRefusedBeforeAnythingIsWritten(string $verb): void {
 		$this->organisationMapper->expects($this->never())->method('save');
 		$this->organisationMapper->expects($this->never())->method('update');
@@ -134,10 +141,10 @@ class OrganisationUpdateRoleTest extends TestCase {
 	}//end testAMemberIsRefusedBeforeAnythingIsWritten()
 
 	/**
-	 * @dataProvider verbs
 	 *
 	 * @param string $verb The controller method.
 	 */
+	#[DataProvider('verbs')]
 	public function testTheOrganisationsAdministratorMayChangeIt(string $verb): void {
 		$response = $this->controllerAs('marieke', false, ['name' => 'Waterland-Noord', 'description' => 'Anders'])->{$verb}('org-1');
 
@@ -147,10 +154,10 @@ class OrganisationUpdateRoleTest extends TestCase {
 	}//end testTheOrganisationsAdministratorMayChangeIt()
 
 	/**
-	 * @dataProvider verbs
 	 *
 	 * @param string $verb The controller method.
 	 */
+	#[DataProvider('verbs')]
 	public function testANextcloudAdministratorMayChangeIt(string $verb): void {
 		$response = $this->controllerAs('admin', true, ['description' => 'Gemeente in Noord-Holland'])->{$verb}('org-1');
 

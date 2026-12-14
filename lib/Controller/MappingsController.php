@@ -25,13 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\MappingsControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -61,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class MappingsController extends Controller {
+	use AnswersResourceWrites;
 	use HandlesExceptionsTrait;
 
 	/**
@@ -87,9 +89,9 @@ class MappingsController extends Controller {
 	/**
 	 * Organisation service for multi-tenancy
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Constructor
@@ -229,6 +231,11 @@ class MappingsController extends Controller {
 		// Remove ID if present to ensure a new record is created.
 		if (isset($data['id']) === true) {
 			unset($data['id']);
+		}
+
+		$missing = $this->missingField(data: $data, fields: ['name']);
+		if ($missing !== null) {
+			return $missing;
 		}
 
 		try {
@@ -385,7 +392,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse JSON response with test results
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Existing suppression, kept.
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-schema-authoring-sub-resources-and-meta-entity-operational-endpoints
 	 */

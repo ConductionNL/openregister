@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Quality;
 use DateTime;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,7 +41,7 @@ use Throwable;
  * is indexed all the same and the file is reported as not extracted in any
  * grouping until its next extraction.
  */
-final class TextSignatureStore {
+final class TextSignatureStore implements TextSignatureStoreInterface {
 
 	/**
 	 * Constructor.
@@ -67,7 +68,9 @@ final class TextSignatureStore {
 	 *
 	 * @return bool Whether the row was stored.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSignature::fromRecord is the entity's named constructor.
 	 */
 	public function store(int $fileId, string $text): bool {
 		try {
@@ -91,7 +94,7 @@ final class TextSignatureStore {
 	 *
 	 * @return bool Whether the delete ran.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	public function forget(int $fileId): bool {
 		try {

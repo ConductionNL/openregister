@@ -3,7 +3,8 @@
 /**
  * The contacts leaf's name search endpoint.
  *
- * `GET /api/integrations/contacts/search?q=` answers the contacts in the
+ * `GET /api/integrations/contacts/search?q=` (and `/api/contacts/search`, the
+ * address CnContactPicker searches) answers the contacts in the
  * current user's readable address books whose name, e-mail address or
  * organisation contains the query.
  *
@@ -16,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 
 declare(strict_types=1);
@@ -36,7 +37,7 @@ use OCP\IRequest;
 /**
  * Name search for the contacts leaf.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 class ContactSearchController extends Controller {
 
@@ -64,7 +65,7 @@ class ContactSearchController extends Controller {
 	 * @no-admin-idor-exempt No caller-supplied id reaches a lookup: the query is free text, and
 	 *     the contacts manager searches only the signed-in user's own address books.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

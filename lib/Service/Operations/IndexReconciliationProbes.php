@@ -17,13 +17,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
+use Closure;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -48,7 +49,7 @@ use OCP\IDBConnection;
  * of an object cannot be anti-joined against one table here; the probes read the
  * file sources, which is where the backlog and the orphans of a deleted file are.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class IndexReconciliationProbes {
 
@@ -94,6 +95,59 @@ class IndexReconciliationProbes {
 	];
 
 	/**
+	 * The five probes, keyed by slug, each naming the static method that builds its query.
+	 *
+	 * The embedding probe's `skip` is filled in by probes() from the file settings.
+	 *
+	 * @var array<string, array<string, string|null>>
+	 */
+	private const PROBES = [
+		'index-file-missing' => [
+			'title' => 'Files the index never read',
+			'description' => 'A file in extraction scope with no chunks and no recorded skip.',
+			'repair' => 'Queue a text extraction for each file.',
+			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
+			'repairColumn' => 'fileid',
+			'table' => 'filecache',
+			'query' => 'missingFilesQuery',
+		],
+		'index-chunk-orphaned' => [
+			'title' => 'Chunks of a file that is gone',
+			'description' => 'A chunk whose source file no longer exists.',
+			'repair' => 'Delete the chunks.',
+			'repairKind' => self::REPAIR_DELETE,
+			'table' => self::CHUNKS,
+			'query' => 'orphanedChunksQuery',
+		],
+		'index-chunk-stale' => [
+			'title' => 'Chunks older than their file',
+			'description' => 'A chunk written before its source file last changed.',
+			'repair' => 'Queue a text extraction for each file.',
+			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
+			'repairColumn' => 'source_id',
+			'table' => self::CHUNKS,
+			'query' => 'staleChunksQuery',
+		],
+		'index-embedding-missing' => [
+			'title' => 'Chunks marked embedded without an embedding',
+			'description' => 'A content chunk recorded as vectorised while no embedding exists for it, with vectorisation on.',
+			'repair' => 'Mark the chunks for vectorisation again.',
+			'repairKind' => self::REPAIR_MARK_FOR_VECTORISATION,
+			'table' => self::CHUNKS,
+			'skip' => null,
+			'query' => 'missingEmbeddingsQuery',
+		],
+		'index-embedding-orphaned' => [
+			'title' => 'Embeddings of a chunk that is gone',
+			'description' => 'An embedding of a file chunk that no longer exists.',
+			'repair' => 'Delete the embeddings.',
+			'repairKind' => self::REPAIR_DELETE,
+			'table' => self::VECTORS,
+			'query' => 'orphanedEmbeddingsQuery',
+		],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig Where the file settings say whether vectorisation is on.
@@ -108,60 +162,32 @@ class IndexReconciliationProbes {
 	 *
 	 * @return array<string, array<string, mixed>> The probes.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function probes(): array {
-		$vectorisationOff = null;
-		if ($this->vectorisationEnabled() === false) {
-			$vectorisationOff = 'Vectorisation is switched off, so missing embeddings are not checked.';
+		$probes = [];
+		foreach (self::PROBES as $slug => $probe) {
+			$probe['query'] = Closure::fromCallable([self::class, (string) $probe['query']]);
+			$probes[$slug]  = $probe;
 		}
 
-		return [
-			'index-file-missing' => [
-				'title' => 'Files the index never read',
-				'description' => 'A file in extraction scope with no chunks and no recorded skip.',
-				'repair' => 'Queue a text extraction for each file.',
-				'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-				'repairColumn' => 'fileid',
-				'table' => 'filecache',
-				'query' => self::missingFilesQuery(...),
-			],
-			'index-chunk-orphaned' => [
-				'title' => 'Chunks of a file that is gone',
-				'description' => 'A chunk whose source file no longer exists.',
-				'repair' => 'Delete the chunks.',
-				'repairKind' => self::REPAIR_DELETE,
-				'table' => self::CHUNKS,
-				'query' => self::orphanedChunksQuery(...),
-			],
-			'index-chunk-stale' => [
-				'title' => 'Chunks older than their file',
-				'description' => 'A chunk written before its source file last changed.',
-				'repair' => 'Queue a text extraction for each file.',
-				'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-				'repairColumn' => 'source_id',
-				'table' => self::CHUNKS,
-				'query' => self::staleChunksQuery(...),
-			],
-			'index-embedding-missing' => [
-				'title' => 'Chunks marked embedded without an embedding',
-				'description' => 'A content chunk recorded as vectorised while no embedding exists for it, with vectorisation on.',
-				'repair' => 'Mark the chunks for vectorisation again.',
-				'repairKind' => self::REPAIR_MARK_FOR_VECTORISATION,
-				'table' => self::CHUNKS,
-				'skip' => $vectorisationOff,
-				'query' => self::missingEmbeddingsQuery(...),
-			],
-			'index-embedding-orphaned' => [
-				'title' => 'Embeddings of a chunk that is gone',
-				'description' => 'An embedding of a file chunk that no longer exists.',
-				'repair' => 'Delete the embeddings.',
-				'repairKind' => self::REPAIR_DELETE,
-				'table' => self::VECTORS,
-				'query' => self::orphanedEmbeddingsQuery(...),
-			],
-		];
+		$probes['index-embedding-missing']['skip'] = $this->embeddingSkipReason();
+
+		return $probes;
 	}//end probes()
+
+	/**
+	 * Why the missing-embedding probe does not run, or null when it does.
+	 *
+	 * @return string|null The reason, or null with vectorisation on.
+	 */
+	private function embeddingSkipReason(): ?string {
+		if ($this->vectorisationEnabled() === false) {
+			return 'Vectorisation is switched off, so missing embeddings are not checked.';
+		}
+
+		return null;
+	}//end embeddingSkipReason()
 
 	/**
 	 * Whether the file settings switch vectorisation on.
@@ -181,7 +207,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function missingFilesQuery(IQueryBuilder $qb): IQueryBuilder {
 		$qb->select('fc.fileid', 'fc.path')
@@ -193,14 +219,25 @@ class IndexReconciliationProbes {
 			->andWhere($qb->expr()->neq('mt.mimetype', $qb->createNamedParameter(self::FILE_SCOPE['dirType'])))
 			->andWhere($qb->expr()->like('st.id', $qb->createNamedParameter(self::FILE_SCOPE['homePattern'])));
 
-		foreach (['trashPat', 'appdataPat', 'versionPat', 'cachePat', 'thumbPat'] as $excluded) {
-			$qb->andWhere($qb->expr()->notLike('fc.path', $qb->createNamedParameter(self::FILE_SCOPE[$excluded])));
-		}
+		self::excludeNonUserPaths(qb: $qb);
 
 		return $qb->andWhere($qb->expr()->like('fc.path', $qb->createNamedParameter(self::FILE_SCOPE['filesPat'])))
 			->andWhere($qb->expr()->gt('fc.size', $qb->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
 			->orderBy('fc.fileid', 'ASC');
 	}//end missingFilesQuery()
+
+	/**
+	 * Leave out the trash, app data, versions, caches and thumbnails.
+	 *
+	 * @param IQueryBuilder $qb The builder.
+	 *
+	 * @return void
+	 */
+	private static function excludeNonUserPaths(IQueryBuilder $qb): void {
+		foreach (['trashPat', 'appdataPat', 'versionPat', 'cachePat', 'thumbPat'] as $excluded) {
+			$qb->andWhere($qb->expr()->notLike('fc.path', $qb->createNamedParameter(self::FILE_SCOPE[$excluded])));
+		}
+	}//end excludeNonUserPaths()
 
 	/**
 	 * File chunks whose file is no longer in the file cache.
@@ -209,7 +246,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function orphanedChunksQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
@@ -231,7 +268,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function staleChunksQuery(IQueryBuilder $qb): IQueryBuilder {
 		$modified = $qb->createFunction(self::unixToDatetime(provider: $qb->getConnection()->getDatabaseProvider(), column: 'fc.mtime'));
@@ -254,7 +291,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function missingEmbeddingsQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
@@ -274,7 +311,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return IQueryBuilder The query.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function orphanedEmbeddingsQuery(IQueryBuilder $qb): IQueryBuilder {
 		return $qb->select('v.id', 'v.entity_id', 'v.chunk_index')
@@ -335,7 +372,7 @@ class IndexReconciliationProbes {
 	 *
 	 * @return string The SQL expression.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function unixToDatetime(string $provider, string $column): string {
 		return match ($provider) {

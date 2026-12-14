@@ -19,6 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\ApcuCounters;
+use OCA\OpenRegister\Service\Observability\MetricLabels;
+use OCA\OpenRegister\Service\Observability\MetricTally;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,6 +30,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
+ * @covers \OCA\OpenRegister\Service\Observability\MetricCounter
+ * @uses   \OCA\OpenRegister\Service\Observability\MetricLabels
+ * @uses   \OCA\OpenRegister\Service\Observability\MetricTally
  */
 final class RequestMetricsRecorderTest extends TestCase {
 
@@ -118,6 +123,64 @@ final class RequestMetricsRecorderTest extends TestCase {
 	}//end testBucketOf()
 
 	/**
+	 * A timed query counts, sums and buckets by operation; a slow one also counts as slow.
+	 *
+	 * @return void
+	 */
+	public function testRecordQueryCountsByOperation(): void {
+		$recorder = $this->recorder(apcu: $this->apcu());
+		$recorder->recordQuery(operation: 'SELECT', durationMs: 30, slow: false);
+		$recorder->recordQuery(operation: 'update', durationMs: 1200, slow: true);
+
+		$this->assertSame(
+			[
+				['openregister_reqm:q|select', 1],
+				['openregister_reqm:qt|select', 30],
+				['openregister_reqm:qb|select|50', 1],
+				['openregister_reqm:q|update', 1],
+				['openregister_reqm:qt|update', 1200],
+				['openregister_reqm:qb|update|2500', 1],
+				['openregister_reqm:qs|update', 1],
+			],
+			$this->increments
+		);
+	}//end testRecordQueryCountsByOperation()
+
+	/**
+	 * A flush writes the query count and sum as one row, buckets and slow counts as their own.
+	 *
+	 * @return void
+	 */
+	public function testFlushWritesQueryRows(): void {
+		$apcu = $this->apcu(
+			entries: [
+				'openregister_reqm:q|select' => 4,
+				'openregister_reqm:qt|select' => 90,
+				'openregister_reqm:qb|select|50' => 4,
+				'openregister_reqm:qs|delete' => 1,
+				'openregister_reqm:qb|broken' => 7,
+			]
+		);
+		$rows  = [];
+		$store = $this->createMock(RequestMetricsStore::class);
+		$store->method('add')->willReturnCallback(
+			function (MetricLabels $labels, MetricTally $tally) use (&$rows): void {
+				$rows[] = [$labels->metricType, $labels->entityType, $labels->entityId, $labels->status, $tally->count, $tally->sumMs];
+			}
+		);
+
+		$this->assertSame(3, $this->recorder(apcu: $apcu, store: $store)->flush());
+		$this->assertSame(
+			[
+				['db_query', 'select', '', '', 4, 90],
+				['db_query_bucket', 'select', '', '50', 4, 0],
+				['db_slow_query', 'delete', '', '', 1, 0],
+			],
+			$rows
+		);
+	}//end testFlushWritesQueryRows()
+
+	/**
 	 * A flush subtracts each taken value and writes one row per label set: request, bucket, error, cache.
 	 *
 	 * @return void
@@ -144,8 +207,8 @@ final class RequestMetricsRecorderTest extends TestCase {
 		$rows  = [];
 		$store = $this->createMock(RequestMetricsStore::class);
 		$store->method('add')->willReturnCallback(
-			function (string $metricType, string $entityType, string $entityId, string $status, int $count, int $sumMs) use (&$rows): void {
-				$rows[] = [$metricType, $entityType, $entityId, $status, $count, $sumMs];
+			function (MetricLabels $labels, MetricTally $tally) use (&$rows): void {
+				$rows[] = [$labels->metricType, $labels->entityType, $labels->entityId, $labels->status, $tally->count, $tally->sumMs];
 			}
 		);
 
@@ -173,8 +236,8 @@ final class RequestMetricsRecorderTest extends TestCase {
 		$apcu  = $this->apcu(entries: ['openregister_reqm:r|GET|a.b|200' => 3, 'openregister_reqm:t|GET|a.b|200' => 30, 'openregister_reqm:e|other' => 1]);
 		$store = $this->createMock(RequestMetricsStore::class);
 		$store->method('add')->willReturnCallback(
-			static function (string $metricType): void {
-				if ($metricType === 'http_request') {
+			static function (MetricLabels $labels): void {
+				if ($labels->metricType === 'http_request') {
 					throw new RuntimeException('db down');
 				}
 			}

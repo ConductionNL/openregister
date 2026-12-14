@@ -40,7 +40,7 @@ interface AffectedSetInterface {
 	 *
 	 * @return array<string, mixed> The affected set.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function derive(array $graph, AffectedSetQuery $query): array;
 }//end interface

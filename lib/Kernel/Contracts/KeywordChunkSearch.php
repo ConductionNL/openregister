@@ -37,14 +37,20 @@ final class KeywordChunkSearch {
 	 * @param string $query                 Search query text.
 	 * @param int    $limit                 Maximum number of results.
 	 * @param array  $filters               Optional filters (source_type).
-	 * @param bool   $allowUnrankedFallback When true, non-PostgreSQL platforms run an unranked
+	 * @param bool   $unrankedFallback      When true, non-PostgreSQL platforms run an unranked
 	 *                                      `LIKE` scan over `text_content` instead of returning `[]`.
+	 * @param array  $termGroups            The query as groups of alternatives (a dictionary-expanded term,
+	 *                                      #4038): a chunk matches when it holds one alternative of every
+	 *                                      group. Empty: the query text as written.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $query,
 		public readonly int $limit,
 		public readonly array $filters=[],
-		public readonly bool $allowUnrankedFallback=false,
+		public readonly bool $unrankedFallback=false,
+		public readonly array $termGroups=[],
 	) {
 	}//end __construct()
 

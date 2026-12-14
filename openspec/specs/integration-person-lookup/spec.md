@@ -55,7 +55,6 @@ their body-only contract.
   `meta.correlationId` equals the upstream `X-Correlation-ID`, `meta.durationMs`
   is the round-trip duration in milliseconds, and `meta.status` is the upstream
   HTTP status
-- @e2e exclude Backend API endpoint resolved through OpenConnector; verified by PHPUnit, not a browser flow.
 
 #### Scenario: BSN never appears in the audit metadata
 
@@ -63,14 +62,12 @@ their body-only contract.
 - **WHEN** the `meta` object is serialised
 - **THEN** it contains only `correlationId`, `durationMs`, and `status` — and
   never the BSN or any response body field
-- @e2e exclude Backend privacy invariant; verified by PHPUnit, not a browser flow.
 
 #### Scenario: correlation header is matched case-insensitively
 
 - **GIVEN** an upstream that returns the header as `x-correlation-id` (lower case)
 - **WHEN** the lookup completes
 - **THEN** `meta.correlationId` is populated from that header
-- @e2e exclude Backend header handling; verified by PHPUnit, not a browser flow.
 
 #### Scenario: degraded path is unchanged and carries no meta
 
@@ -80,7 +77,6 @@ their body-only contract.
 - **THEN** the response is `503 { error, details: { cause } }` with a cause of
   `openconnector-down` or `openconnector-source-missing`, no fatal/500, and the
   provider returns `{ unavailable, cause, results: [], total: 0 }`
-- @e2e exclude Backend degradation path; verified by PHPUnit, not a browser flow.
 
 ### Requirement: BRP HaalCentraal Person Lookup
 
@@ -123,7 +119,6 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `200 { results, total }` carrying the raw HaalCentraal
   person object for that BSN
-- @e2e exclude Backend integration endpoint — verified by PHPUnit (router mocked) + a live OpenConnector source, not a browser flow.
 
 #### Scenario: BRP lookup forwards a RaadpleegMetBurgerservicenummer body
 
@@ -132,7 +127,6 @@ that both transports are configured on the OpenConnector source.
 - THEN it routes a POST to `personen` whose body has
   `type='RaadpleegMetBurgerservicenummer'`, the BSN in
   `burgerservicenummer[0]`, and a non-empty `fields` list
-- @e2e exclude Backend request-shape assertion — verified by PHPUnit (router mocked), not a browser flow.
 
 #### Scenario: BRP lookup degrades when the source is missing
 
@@ -140,7 +134,6 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `openconnector-source-missing` (or `openconnector-down`), and no fatal is raised
-- @e2e exclude Backend degraded path — verified by PHPUnit + a live source-missing probe, not a browser flow.
 
 #### Scenario: BRP lookup degrades when HaalCentraal is unreachable
 
@@ -149,14 +142,12 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `upstream-service-down` (or `provider-auth`), and no fatal is raised
-- @e2e exclude Backend degraded path — verified by PHPUnit + a live dormant-source probe, not a browser flow.
 
 #### Scenario: BRP lookup never logs the BSN
 
 - GIVEN any BRP lookup (success or degraded)
 - WHEN the provider or controller writes a log line
 - THEN the log line contains neither the raw BSN nor the request/response body
-- @e2e exclude Backend privacy invariant — verified by code review + PHPUnit (logger mocked, asserted not to receive the BSN), not a browser flow.
 
 ### Requirement: BRP count of residents at an address object
 
@@ -182,7 +173,6 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN the source carries no `configuration.residentCount`, or a value other than `true`
 - WHEN the count is asked
 - THEN the answer is `{ unavailable: true, cause: 'resident-count-not-enabled' }` and the registry is not called
-- @e2e exclude Backend refusal path, verified by PHPUnit.
 
 #### Scenario: no number and no address in the answer or the log
 
@@ -190,7 +180,6 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - WHEN the provider answers and logs
 - THEN the answer holds only `total` and `meta`, or `unavailable` and `cause`
 - AND no log line holds the address object id or a burgerservicenummer
-- @e2e exclude Backend privacy invariant, verified by PHPUnit (logger asserted).
 
 ### Requirement: a call may be recorded without its bodies
 
@@ -201,11 +190,33 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN integriq's CallService, whose `call` takes `withholdBodies`
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService receives `withholdBodies: true` and the request options do not carry it
-- @e2e exclude Backend transport option, verified by PHPUnit (CallService stand-in).
 
 #### Scenario: an older connector is not called
 
 - GIVEN a CallService whose `call` has no `withholdBodies` parameter
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService is not called and the router fails with `connector-cannot-withhold-bodies`, without an error log line
-- @e2e exclude Backend refusal path, verified by PHPUnit.
+
+### Requirement: The BRP provider answers a resident's partner and children, minimised (REQ-BRP-FAM-001)
+
+`BrpPersonProvider` MUST offer `lookupFamily(bsn, relations, sameAddressOnly)` that answers the resident's current partner and living children, each with an opaque reference, the display name, the relation, the birth year and whether they live on the resident's address. It MUST drop a dissolved partnership and a deceased relative, MUST drop relatives on another address when `sameAddressOnly` is true, and MUST NOT return a relative's BSN, full birth date or address. It MUST return the Wet-BRP audit metadata, and MUST degrade as `lookupByBsn()` does when the source is unavailable. `resolveFamilyReference(bsn, reference)` MUST answer the relative's BSN only when the reference belongs to a current relative of that same resident.
+
+#### Scenario: a resident who moves with her partner and two children
+- **WHEN** portaliq asks the family of BSN 999990627 with relations partner and children, same address only
+- **THEN** three people are returned with name, relation and birth year, each with `sameAddress` true, and no BSN
+- @e2e exclude backend provider call; covered by PHPUnit against a recorded Haal Centraal answer and against the mock register
+
+#### Scenario: a former partner and a child living elsewhere
+- **WHEN** the resident's partnership has ended and one child lives on another address, and `sameAddressOnly` is true
+- **THEN** neither the former partner nor that child is returned
+- @e2e exclude backend provider call; covered by PHPUnit
+
+#### Scenario: a reference from another resident's family
+- **WHEN** `resolveFamilyReference` is called with a reference from a different resident's answer
+- **THEN** it answers null
+- @e2e exclude backend provider call; covered by PHPUnit
+
+#### Scenario: the BRP source is down
+- **WHEN** the Haal Centraal source is unreachable
+- **THEN** the answer is `{ unavailable: true, cause: "upstream-service-down", results: [], total: 0 }` and nothing is thrown
+- @e2e exclude backend provider call; covered by PHPUnit

@@ -133,6 +133,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The preview, or a refusal with its reason.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewConversion(int $id): JSONResponse {
 		$conversions = $this->domain->conversions;
@@ -168,7 +171,7 @@ class SchemaMigrationController extends Controller {
 			return new JSONResponse(['error' => 'Both "property" and "to" are required'], 422);
 		}
 
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
+		$definition = ($schema->getProperties()[$property] ?? null);
 		if (is_array($definition) === false) {
 			return new JSONResponse(['error' => sprintf('The schema has no property "%s"', $property)], 404);
 		}
@@ -231,6 +234,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The created run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function revalidate(int $id): JSONResponse {
 		$registerId = $this->registerIdFor(id: $id);
@@ -324,6 +330,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse Before/after pairs, or a plan-validation error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function previewMigration(int $id): JSONResponse {
 		$plan = $this->requestedPlan(id: $id);
@@ -342,8 +351,33 @@ class SchemaMigrationController extends Controller {
 		}
 
 		$request = new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan);
-		return new JSONResponse(['results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize())]);
+		return new JSONResponse(
+			[
+				'results' => $this->domain->migrationService->previewSample(request: $request, sampleSize: $this->sampleSize()),
+				'warnings' => $this->renameWarnings(plan: $plan),
+			]
+		);
 	}//end previewMigration()
+
+	/**
+	 * The flows, notification rules and saved views that still name what the plan renames.
+	 *
+	 * Warnings only: the run does not rewrite them, so the administrator sees
+	 * them before running. Empty when the plan renames nothing.
+	 *
+	 * @param array $plan The migration plan.
+	 *
+	 * @return array The warnings.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 */
+	private function renameWarnings(array $plan): array {
+		if ($this->domain->renameWarnings === null) {
+			return [];
+		}
+
+		return $this->domain->renameWarnings->forPlan(plan: $plan);
+	}//end renameWarnings()
 
 	/**
 	 * Execute a migration plan over a schema's population (background).
@@ -353,6 +387,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The created run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function migrate(int $id): JSONResponse {
 		$plan = $this->requestedPlan(id: $id);
@@ -422,6 +459,9 @@ class SchemaMigrationController extends Controller {
 	 * @return JSONResponse The rolled-back run, or an error.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rollback(int $id, int $run): JSONResponse {
 		$entity = $this->runOfSchema(id: $id, run: $run);

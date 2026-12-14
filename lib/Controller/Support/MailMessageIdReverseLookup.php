@@ -34,7 +34,7 @@ use Throwable;
  * read with RBAC and multitenancy on, so an object the caller may not read is left out as if it
  * had no link, the same scope `POST /api/emails/resolve` answers in.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 final class MailMessageIdReverseLookup {
 	/**
@@ -68,7 +68,7 @@ final class MailMessageIdReverseLookup {
 	 *
 	 * @return string|null The `Message-ID` as stored, `<local@domain>`.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function messageIdOf(string $type, string $entityId): ?string {
 		if (in_array($type, self::MAIL_TYPES, true) === false) {
@@ -89,7 +89,7 @@ final class MailMessageIdReverseLookup {
 	 *
 	 * @return JSONResponse `{results, total}`; each result names the header it matched on.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function answer(string $messageId): JSONResponse {
 		try {

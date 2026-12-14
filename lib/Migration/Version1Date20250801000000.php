@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -33,22 +32,6 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to complete multi-tenancy implementation
  */
 class Version1Date20250801000000 extends SimpleMigrationStep {
-
-	/**
-	 * Database connection
-	 *
-	 * @var IDBConnection
-	 */
-	private IDBConnection $connection;
-
-	/**
-	 * Constructor
-	 *
-	 * @param IDBConnection $connection Database connection
-	 */
-	public function __construct(IDBConnection $connection) {
-		$this->connection = $connection;
-	}//end __construct()
 
 	/**
 	 * Pre-schema change operations
@@ -87,7 +70,8 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 					Types::JSON,
 					[
 						'notnull' => false,
-						'default' => '[]',
+						// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+						'default' => null,
 					]
 				);
 				$output->info(message: 'Added users column to organisations table');

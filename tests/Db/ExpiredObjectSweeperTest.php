@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -355,7 +355,7 @@ class ExpiredObjectSweeperTest extends TestCase {
 			$entity->setRetention($retention);
 		}
 
-		$this->magic->insertObjectEntity($entity, $this->register, $schema, false);
+		$this->magic->insertObjectEntity($entity, $this->register, $schema, false, false);
 		$this->uuids[] = $uuid;
 
 		return $uuid;

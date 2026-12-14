@@ -42,6 +42,25 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Service\Rbac\SchemaManageGate
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Controller\Support\BulkControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\BulkPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\BulkSaveBatch
+ * @uses \OCA\OpenRegister\Controller\Support\BulkSaveCounts
+ * @uses \OCA\OpenRegister\Controller\Support\BulkSaveReport
+ * @uses \OCA\OpenRegister\Controller\Support\BulkSaveSummary
+ * @uses \OCA\OpenRegister\Controller\Support\BulkStore
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Dto\BulkRowCount
+ * @uses \OCA\OpenRegister\Dto\BulkSaveOutcome
+ * @uses \OCA\OpenRegister\Dto\BulkSaveOutcomes
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  */
 final class BulkControllerMixedSchemaSlugScopeTest extends TestCase {
 

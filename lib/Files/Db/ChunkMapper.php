@@ -141,15 +141,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @return int|null Unix timestamp of the latest update or null when unavailable.
 	 */
 	public function getLatestUpdatedTimestamp(string $sourceType, int $sourceId): ?int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
-			->from($this->getTableName())
-			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId));
-
-		$result = $qb->executeQuery();
-		$value = $result->fetchOne();
-		$result->closeCursor();
-
+		$value = $this->maxUpdatedAt(sourceType: $sourceType, sourceId: $sourceId);
 		if ($value === false || $value === null) {
 			return null;
 		}
@@ -162,6 +154,27 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 
 		return $timestamp;
 	}//end getLatestUpdatedTimestamp()
+
+	/**
+	 * The raw MAX(updated_at) of a source's chunks.
+	 *
+	 * @param string $sourceType Source type identifier.
+	 * @param int    $sourceId   Source identifier.
+	 *
+	 * @return mixed The column value, false or null when the source has no chunks.
+	 */
+	private function maxUpdatedAt(string $sourceType, int $sourceId): mixed {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('MAX(updated_at)'), 'max_updated_at')
+			->from($this->getTableName())
+			->where($this->isFromSource(qb: $qb, sourceType: $sourceType, sourceId: $sourceId));
+
+		$result = $qb->executeQuery();
+		$value = $result->fetchOne();
+		$result->closeCursor();
+
+		return $value;
+	}//end maxUpdatedAt()
 
 	/**
 	 * Count all chunks in the database.
@@ -387,21 +400,27 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->eq(
-					'vectorized',
-					$qb->createNamedParameter(
-						false,
-						\OCP\DB\QueryBuilder\IQueryBuilder::PARAM_BOOL
-					)
-				)
-			)
+			->where($this->isNotVectorized(qb: $qb))
 			->orderBy('created_at', 'ASC');
 
 		(new QueryPage(limit: $limit, offset: $offset))->applyTo(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findUnvectorized()
+
+	/**
+	 * The condition for a chunk that has no embedding yet.
+	 *
+	 * @param IQueryBuilder $qb The query builder the condition is for.
+	 *
+	 * @return string The `vectorized = false` expression.
+	 */
+	private function isNotVectorized(IQueryBuilder $qb): string {
+		return $qb->expr()->eq(
+			'vectorized',
+			$qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)
+		);
+	}//end isNotVectorized()
 
 	/**
 	 * Ranked keyword search over chunk text (PostgreSQL only).
@@ -434,7 +453,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function searchByKeyword(KeywordChunkSearch $search): array {
-		if ($search->allowUnrankedFallback === true) {
+		if ($search->unrankedFallback === true) {
 			return $this->searchByKeywordWithFallback(search: $search);
 		}
 
@@ -468,6 +487,16 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			return $this->searchByKeywordRanked(search: $search);
 		}
 
+		$this->warnRankedSearchUnavailable();
+		return [];
+	}//end searchByKeywordRankedOnly()
+
+	/**
+	 * Log that ranked keyword search needs PostgreSQL.
+	 *
+	 * @return void
+	 */
+	private function warnRankedSearchUnavailable(): void {
 		$platform = $this->db->getDatabasePlatform();
 		$this->logger->warning(
 			message: '[ChunkMapper] Ranked keyword search unavailable: requires PostgreSQL '
@@ -478,8 +507,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 				'platform' => get_class($platform),
 			]
 		);
-		return [];
-	}//end searchByKeywordRankedOnly()
+	}//end warnRankedSearchUnavailable()
 
 	/**
 	 * Whether the connection is PostgreSQL, where the tsvector index lives.
@@ -501,23 +529,32 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 */
 	private function searchByKeywordRanked(KeywordChunkSearch $search): array {
-		$tsVector = "to_tsvector('simple', text_content)";
-		$match    = $tsVector . " @@ plainto_tsquery('simple', :query)";
-		$rank     = 'ts_rank(' . $tsVector . ", plainto_tsquery('simple', :query))";
-		$stemmed  = $this->stemmingConfiguration();
-		if ($stemmed !== null) {
-			// The stemmed arm (search-dutch-language-quality REQ-SDL-001): an
-			// inflected form finds its base and the reverse. The configuration
-			// is an identifier TextSearchConfiguration vouched for, inlined so
-			// the functional GIN index of Version1Date20261121150000 serves it.
-			$dutchVector = "to_tsvector('" . $stemmed . "', text_content)";
-			$dutchQuery  = "plainto_tsquery('" . $stemmed . "', :query)";
-			$match       = '(' . $match . ' OR ' . $dutchVector . ' @@ ' . $dutchQuery . ')';
-			$rank        = 'GREATEST(' . $rank . ', ts_rank(' . $dutchVector . ', ' . $dutchQuery . '))';
+		[$sql, $params] = $this->rankedStatement(search: $search);
+		// A missing GIN index alone does not fail the expression form, it only slows it.
+		$rows = $this->fetchedRows(
+			execute: fn () => $this->db->executeQuery($sql, $params),
+			label: 'Keyword search'
+		);
+		if ($rows === null) {
+			return [];
 		}
 
+		return array_map(
+			static fn (array $row): array => self::keywordHit(row: $row, score: (float)$row['score']),
+			$rows
+		);
+	}//end searchByKeywordRanked()
+
+	/**
+	 * The SQL and parameters of the ranked keyword search: match, rank, source filter and row cap.
+	 *
+	 * @param KeywordChunkSearch $search Query text, result cap and filters.
+	 *
+	 * @return array{0: string, 1: array<string, string>} The statement and its parameters.
+	 */
+	private function rankedStatement(KeywordChunkSearch $search): array {
+		[$match, $rank, $params] = $this->rankedMatch(search: $search);
 		$where = [$match];
-		$params = ['query' => $search->query];
 
 		if ($search->sourceType() !== null) {
 			$where[] = 'source_type = :sourceType';
@@ -531,36 +568,145 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 			. 'ORDER BY score DESC '
 			. 'LIMIT ' . $search->rowCap();
 
-		try {
-			$result = $this->db->executeQuery($sql, $params);
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-		} catch (\Exception $e) {
-			// Query failure (a missing GIN index alone does not fail the
-			// expression form, it only slows it) — degrade, don't throw.
-			$this->logger->warning(
-				message: '[ChunkMapper] Keyword search query failed; returning empty result',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return [];
+		return [$sql, $params];
+	}//end rankedStatement()
+
+	/**
+	 * The match condition and rank expression of the ranked search, with their parameters.
+	 *
+	 * @param KeywordChunkSearch $search Query text and term groups.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>} The match, the rank and the parameters.
+	 */
+	private function rankedMatch(KeywordChunkSearch $search): array {
+		[$simpleQuery, $params] = self::tsQuery(search: $search, configuration: 'simple');
+		$tsVector = "to_tsvector('simple', text_content)";
+		$match    = $tsVector . ' @@ ' . $simpleQuery;
+		$rank     = 'ts_rank(' . $tsVector . ', ' . $simpleQuery . ')';
+		$stemmed  = $this->stemmingConfiguration();
+		if ($stemmed !== null) {
+			// The stemmed arm (search-dutch-language-quality REQ-SDL-001): an
+			// inflected form finds its base and the reverse. The configuration
+			// is an identifier TextSearchConfiguration vouched for, inlined so
+			// the functional GIN index of Version1Date20261121150000 serves it.
+			$dutchVector = "to_tsvector('" . $stemmed . "', text_content)";
+			$dutchQuery  = self::tsQuery(search: $search, configuration: $stemmed)[0];
+			$match       = '(' . $match . ' OR ' . $dutchVector . ' @@ ' . $dutchQuery . ')';
+			$rank        = 'GREATEST(' . $rank . ', ts_rank(' . $dutchVector . ', ' . $dutchQuery . '))';
 		}
 
-		return array_map(
-			static fn (array $row): array => self::keywordHit(row: $row, score: (float)$row['score']),
-			$rows
+		return [$match, $rank, $params];
+	}//end rankedMatch()
+
+	/**
+	 * Run a keyword query and fetch its rows; null with a logged warning when it fails, so search degrades.
+	 *
+	 * @param callable $execute Runs the query and returns its result.
+	 * @param string   $label   What the query is, for the warning.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when the query failed.
+	 */
+	private function fetchedRows(callable $execute, string $label): ?array {
+		try {
+			$result = $execute();
+			$rows   = $result->fetchAll();
+			$result->closeCursor();
+			return $rows;
+		} catch (\Exception $e) {
+			$this->warnQueryFailed(label: $label, error: $e);
+			return null;
+		}
+	}//end fetchedRows()
+
+	/**
+	 * Log a keyword query that failed and is answered with an empty result.
+	 *
+	 * @param string     $label What the query is.
+	 * @param \Exception $error The failure.
+	 *
+	 * @return void
+	 */
+	private function warnQueryFailed(string $label, \Exception $error): void {
+		$this->logger->warning(
+			message: '[ChunkMapper] ' . $label . ' query failed; returning empty result',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'error' => $error->getMessage(),
+			]
 		);
-	}//end searchByKeywordRanked()
+	}//end warnQueryFailed()
+
+	/**
+	 * The tsquery a keyword search matches, with its parameters.
+	 *
+	 * The query text as written is one `plainto_tsquery` (every word). A term the
+	 * search dictionary expanded (#4038) arrives as groups of alternatives; each
+	 * alternative is its own `plainto_tsquery`, OR-ed (`||`) within a group and
+	 * AND-ed (`&&`) across groups, so `(fiets OR rijwiel) lamp` finds a chunk with
+	 * "rijwiel" and "lamp" and never searches for the word "or".
+	 *
+	 * @param KeywordChunkSearch $search        The search.
+	 * @param string             $configuration The text search configuration, an identifier vouched for.
+	 *
+	 * @return array{0: string, 1: array<string, string>} The tsquery expression and its parameters.
+	 */
+	private static function tsQuery(KeywordChunkSearch $search, string $configuration): array {
+		if ($search->termGroups === []) {
+			return ["plainto_tsquery('" . $configuration . "', :query)", ['query' => $search->query]];
+		}
+
+		$params = [];
+		$groups = [];
+		foreach (array_values($search->termGroups) as $g => $alternatives) {
+			$named    = self::namedAlternatives(prefix: 'term' . $g . 'x', alternatives: $alternatives);
+			$params   = array_merge($params, $named);
+			$groups[] = '(' . self::alternativesClause(configuration: $configuration, names: array_keys($named)) . ')';
+		}
+
+		return ['(' . implode(' && ', $groups) . ')', $params];
+	}//end tsQuery()
+
+	/**
+	 * One term group's alternatives under their parameter names (`<prefix><index>`).
+	 *
+	 * @param string            $prefix       The group's parameter-name prefix.
+	 * @param array<int, mixed> $alternatives The group's alternatives.
+	 *
+	 * @return array<string, string> The alternatives by parameter name, in order.
+	 */
+	private static function namedAlternatives(string $prefix, array $alternatives): array {
+		$named = [];
+		foreach (array_values($alternatives) as $a => $alternative) {
+			$named[$prefix . $a] = (string)$alternative;
+		}
+
+		return $named;
+	}//end namedAlternatives()
+
+	/**
+	 * The OR-ed `plainto_tsquery` calls of one term group.
+	 *
+	 * @param string       $configuration The text search configuration, an identifier vouched for.
+	 * @param list<string> $names         The group's parameter names.
+	 *
+	 * @return string The alternatives joined with `||`.
+	 */
+	private static function alternativesClause(string $configuration, array $names): string {
+		$parts = array_map(
+			static fn (string $name): string => "plainto_tsquery('" . $configuration . "', :" . $name . ')',
+			$names
+		);
+
+		return implode(' || ', $parts);
+	}//end alternativesClause()
 
 	/**
 	 * The configuration the stemmed arm uses, or null when there is none or it is `simple` already.
 	 *
 	 * @return string|null The configuration name.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmingConfiguration(): ?string {
 		$config = $this->textSearch?->active();
@@ -584,7 +730,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @return array{entity_type: string, entity_id: string, score: float,
 	 *               chunk_text: string|null, chunk_index: int, metadata: array}
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -610,7 +756,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return string|null The member path, or null for a chunk that is not an archive member's.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(mixed $positionReference): ?string {
 		if (is_string($positionReference) === true) {
@@ -635,7 +781,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * Preserves the match set (every chunk whose `text_content` contains the query as a
 	 * substring) while degrading ranking — every row scores `0.0` and ordering is by
 	 * chunk id rather than relevance. Called only from {@see searchByKeyword()} when
-	 * `$allowUnrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
+	 * `$unrankedFallback` is true; the pre-existing hybrid-search RRF caller does not
 	 * opt in and keeps seeing `[]` on non-PostgreSQL platforms.
 	 *
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
@@ -647,46 +793,69 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 */
 	private function searchByKeywordUnranked(KeywordChunkSearch $search): array {
 		$qb = $this->db->getQueryBuilder();
-		$searchPattern = '%' . $this->db->escapeLikeParameter($search->query) . '%';
 
 		$qb->select('id', 'source_type', 'source_id', 'text_content', 'chunk_index', 'position_reference')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->iLike(
-					'text_content',
-					$qb->createNamedParameter($searchPattern, IQueryBuilder::PARAM_STR)
-				)
-			)
+			->where($this->containsTerm(qb: $qb, search: $search))
 			->orderBy('id', 'ASC')
 			->setMaxResults($search->rowCap());
 
-		if ($search->sourceType() !== null) {
-			$qb->andWhere(
-				$qb->expr()->eq(
-					'source_type',
-					$qb->createNamedParameter($search->sourceType(), IQueryBuilder::PARAM_STR)
-				)
-			);
-		}
+		$this->narrowToSourceType(qb: $qb, search: $search);
 
-		try {
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ChunkMapper] Unranked keyword search query failed; returning empty result',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
+		$rows = $this->fetchedRows(execute: fn () => $qb->executeQuery(), label: 'Unranked keyword search');
+		if ($rows === null) {
 			return [];
 		}
 
 		return array_map(static fn (array $row): array => self::keywordHit(row: $row, score: 0.0), $rows);
 	}//end searchByKeywordUnranked()
+
+	/**
+	 * Restrict a query to the search's source type, when it names one.
+	 *
+	 * @param IQueryBuilder      $qb     The query to narrow.
+	 * @param KeywordChunkSearch $search The search.
+	 *
+	 * @return void
+	 */
+	private function narrowToSourceType(IQueryBuilder $qb, KeywordChunkSearch $search): void {
+		if ($search->sourceType() === null) {
+			return;
+		}
+
+		$qb->andWhere(
+			$qb->expr()->eq(
+				'source_type',
+				$qb->createNamedParameter($search->sourceType(), IQueryBuilder::PARAM_STR)
+			)
+		);
+	}//end narrowToSourceType()
+
+	/**
+	 * The `LIKE` condition of the unranked scan: the query text as a substring, or,
+	 * for a dictionary-expanded term (#4038), one alternative of every group.
+	 *
+	 * @param IQueryBuilder      $qb     The query the condition is for.
+	 * @param KeywordChunkSearch $search The search.
+	 *
+	 * @return string|ICompositeExpression The condition.
+	 */
+	private function containsTerm(IQueryBuilder $qb, KeywordChunkSearch $search): string|ICompositeExpression {
+		$contains = fn (string $text): string => $qb->expr()->iLike(
+			'text_content',
+			$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($text) . '%', IQueryBuilder::PARAM_STR)
+		);
+		if ($search->termGroups === []) {
+			return $contains($search->query);
+		}
+
+		$groups = [];
+		foreach ($search->termGroups as $alternatives) {
+			$groups[] = $qb->expr()->orX(...array_map(static fn (mixed $alt): string => $contains((string)$alt), array_values($alternatives)));
+		}
+
+		return $qb->expr()->andX(...$groups);
+	}//end containsTerm()
 
 	/**
 	 * The condition that a chunk belongs to the given source.

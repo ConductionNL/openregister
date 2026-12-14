@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -59,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Exception\DraftActivationRefusedException
  * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Exception\CustomValidationException
  * @uses \OCA\OpenRegister\Exception\DraftAlreadyLeftException
  * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
  * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
@@ -79,6 +80,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Object\DraftAddress
  * @uses \OCA\OpenRegister\Service\Object\DraftPromotion
  * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class DraftActivationTest extends TestCase {
 
@@ -132,6 +139,13 @@ class DraftActivationTest extends TestCase {
 	private bool $saveSkipsGate = false;
 
 	private DraftActivation $activation;
+
+	/**
+	 * A validation refusal the validator throws instead of returning a result, when set.
+	 *
+	 * @var \OCA\OpenRegister\Exception\CustomValidationException|null
+	 */
+	private ?\OCA\OpenRegister\Exception\CustomValidationException $validatorThrows = null;
 
 	private Register $register;
 
@@ -211,6 +225,10 @@ class DraftActivationTest extends TestCase {
 	 */
 	private function opisValidate(array $object, Schema|int|string|null $schema = null, object $schemaObject = new \stdClass(), array $notSupplied = []): ValidationResult {
 		$this->assertInstanceOf(Schema::class, $schema);
+		if ($this->validatorThrows !== null) {
+			throw $this->validatorThrows;
+		}
+
 		$properties = [];
 		foreach ($schema->getProperties() as $name => $property) {
 			$properties[$name] = array_diff_key($property, ['x-openregister' => true, 'default' => true]);
@@ -425,6 +443,25 @@ class DraftActivationTest extends TestCase {
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame('draft', $draft->getStatus());
 	}//end testAnIncompleteDraftIsRefusedPerField()
+
+	/**
+	 * A custom rule the validator throws (rather than returns) still refuses the activation
+	 * per field, with nothing saved or announced.
+	 */
+	public function testAThrownCustomValidationIsRefusedPerField(): void {
+		$draft = $this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['subject' => 'Leak', 'channel' => 'phone']);
+		$this->validatorThrows = new \OCA\OpenRegister\Exception\CustomValidationException('custom rule', ['subject' => 'Subject is taken']);
+
+		$refused = $this->refusalOf(draftId: 'd1', owner: DraftOwner::ofUser(user: $this->user(uid: 'agent')));
+
+		$this->assertSame(422, $refused->getStatus());
+		$this->assertSame('invalid', $refused->getReason());
+		$properties = array_column($refused->getFindings(), 'property');
+		$this->assertSame(['subject'], $properties, (string)json_encode($refused->getFindings()));
+		$this->assertSame([], $this->saves);
+		$this->assertSame([], $this->dispatched);
+		$this->assertSame('draft', $draft->getStatus());
+	}//end testAThrownCustomValidationIsRefusedPerField()
 
 	/**
 	 * A stored draft holds null for every property nobody filled in: a table has a column for each.
@@ -654,7 +691,7 @@ class DraftActivationTest extends TestCase {
 	 * draft cannot hold it; excused like `serverSet`, or such a draft could
 	 * never be sent. Goes red without the `x-openregister-generated` excusal.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAGeneratedRequiredIdentifierDoesNotBlockActivation(): void {
 		$this->schema->setRequired(['subject', 'channel', 'caseNumber']);

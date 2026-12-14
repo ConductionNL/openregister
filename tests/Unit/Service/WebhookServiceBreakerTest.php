@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -68,9 +68,17 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Db\WebhookLog
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
+ * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
+ * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses \OCA\OpenRegister\Db\Support\SealedSecret
+ * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class WebhookServiceBreakerTest extends TestCase {
 

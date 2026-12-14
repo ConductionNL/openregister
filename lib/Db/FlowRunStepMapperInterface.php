@@ -78,7 +78,7 @@ interface FlowRunStepMapperInterface {
 	 *
 	 * @return array<string, array{executions: int, failed: int, averageMs: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
 
@@ -92,7 +92,7 @@ interface FlowRunStepMapperInterface {
 	 *
 	 * @return array<string, DateTime> Last finish keyed by run uuid.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function lastFinishedByRun(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
 }//end interface

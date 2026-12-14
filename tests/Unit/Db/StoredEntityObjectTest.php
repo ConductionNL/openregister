@@ -18,7 +18,7 @@ use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\StoredEntity
  * @covers \OCA\OpenRegister\Db\AccessLink
  * @covers \OCA\OpenRegister\Files\Service\NoteService
+ * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
  * @uses \OCA\OpenRegister\Files\Service\NoteLockService
@@ -40,7 +41,7 @@ class StoredEntityObjectTest extends TestCase
     {
         $object = new ObjectEntity();
 
-        $this->assertSame(expected: $object, actual: StoredEntity::object(object: $object));
+        $this->assertSame($object, StoredEntity::object(object: $object));
     }//end testAStoredRowComesBackAsItself()
 
     public function testNullStaysNull(): void
@@ -62,8 +63,8 @@ class StoredEntityObjectTest extends TestCase
         $link->setSubjectId('object-uuid:12');
 
         $this->assertInstanceOf(AccessLinkInterface::class, $link);
-        $this->assertSame(expected: AccessLink::SUBJECT_FILE, actual: $link->getSubjectType());
-        $this->assertSame(expected: 'object-uuid:12', actual: $link->getSubjectId());
+        $this->assertSame(AccessLink::SUBJECT_FILE, $link->getSubjectType());
+        $this->assertSame('object-uuid:12', $link->getSubjectId());
     }//end testTheLinkAnswersItsSubjectThroughTheContract()
 
     public function testANoteEditIsAuditedOnTheStoredRow(): void
@@ -96,8 +97,10 @@ class StoredEntityObjectTest extends TestCase
                 userSession: $this->createMock(IUserSession::class),
                 userManager: $this->createMock(IUserManager::class)
             ),
-            visibility: $this->createMock(TimelineVisibilityServiceInterface::class),
-            versions: $versions
+            versions: $versions,
+            timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+                visibility: $this->createMock(ObjectTimelineInterface::class)
+            )
         );
     }//end noteService()
 }//end class

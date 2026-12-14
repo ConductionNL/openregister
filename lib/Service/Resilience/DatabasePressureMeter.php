@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * else in a local one (per worker). A cache that throws never reads as
  * pressure: the meter fails open, so it cannot take the API down.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  */
 class DatabasePressureMeter {
 
@@ -109,7 +109,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function record(float $seconds, bool $databaseError): void {
 		$this->count(part: 'requests');
@@ -133,7 +133,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function recordOutcome(float $seconds, ?Throwable $error): void {
 		$databaseError = false;
@@ -155,7 +155,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True to refuse it.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function sheds(object $controller, string $methodName): bool {
 		try {
@@ -172,7 +172,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True when on.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function enabled(): bool {
 		try {
@@ -188,7 +188,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return bool True to refuse sheddable routes.
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function underPressure(): bool {
 		if ($this->enabled() === false) {
@@ -203,7 +203,7 @@ class DatabasePressureMeter {
 	 *
 	 * @return array{requests: int, slow: int, errors: int, underPressure: bool, enabled: bool, shared: bool}
 	 *
-	 * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function state(): array {
 		$counts  = $this->window();
@@ -275,21 +275,33 @@ class DatabasePressureMeter {
 		}
 
 		try {
-			foreach ($this->bucketStarts() as $start) {
-				foreach (array_keys($counts) as $part) {
-					$value = $cache->get('pressure_' . $part . '_' . $start);
-					if (is_numeric($value) === true) {
-						$counts[$part] += (int) $value;
-					}
-				}
-			}
+			return $this->summedBuckets(cache: $cache, counts: $counts);
 		} catch (Throwable $e) {
 			$this->logger->warning('[DatabasePressureMeter] counts unreadable, no pressure assumed: ' . $e->getMessage());
-			return ['requests' => 0, 'slow' => 0, 'errors' => 0];
+			return $counts;
+		}
+	}//end window()
+
+	/**
+	 * Add every bucket of the window to the given counts.
+	 *
+	 * @param IMemcache                                     $cache  The counter store.
+	 * @param array{requests: int, slow: int, errors: int} $counts The counts to add to.
+	 *
+	 * @return array{requests: int, slow: int, errors: int} The counts.
+	 */
+	private function summedBuckets(IMemcache $cache, array $counts): array {
+		foreach ($this->bucketStarts() as $start) {
+			foreach (array_keys($counts) as $part) {
+				$value = $cache->get('pressure_' . $part . '_' . $start);
+				if (is_numeric($value) === true) {
+					$counts[$part] += (int) $value;
+				}
+			}
 		}
 
 		return $counts;
-	}//end window()
+	}//end summedBuckets()
 
 	/**
 	 * Add one to a counter in the current bucket.
@@ -343,22 +355,32 @@ class DatabasePressureMeter {
 
 		$this->store = [null, false];
 		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				$distributed = $this->cacheFactory->createDistributed('openregister_pressure');
-				if ($distributed instanceof IMemcache) {
-					$this->store = [$distributed, true];
-					return $this->store;
-				}
-			}
-
-			$local = $this->cacheFactory->createLocal('openregister_pressure');
-			if ($local instanceof IMemcache) {
-				$this->store = [$local, false];
-			}
+			$this->store = $this->openStore();
 		} catch (Throwable $e) {
 			$this->logger->warning('[DatabasePressureMeter] no cache, pressure is never seen: ' . $e->getMessage());
 		}
 
 		return $this->store;
 	}//end resolve()
+
+	/**
+	 * Open the counter store: the distributed memcache, else a local one, else none.
+	 *
+	 * @return array{0: IMemcache|null, 1: bool} The store and whether it is shared.
+	 */
+	private function openStore(): array {
+		if ($this->cacheFactory->isAvailable() === true) {
+			$distributed = $this->cacheFactory->createDistributed('openregister_pressure');
+			if ($distributed instanceof IMemcache) {
+				return [$distributed, true];
+			}
+		}
+
+		$local = $this->cacheFactory->createLocal('openregister_pressure');
+		if ($local instanceof IMemcache) {
+			return [$local, false];
+		}
+
+		return [null, false];
+	}//end openStore()
 }//end class

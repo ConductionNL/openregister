@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +80,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class CrudToolsCharacterisationTest extends TestCase
 {
@@ -196,7 +201,7 @@ class CrudToolsCharacterisationTest extends TestCase
      */
     private function applicationTool(array &$seen, ?Exception $failure = null): ApplicationTool
     {
-        $mapper = $this->createMock(ApplicationMapperInterface::class);
+        $mapper = $this->createMock(ApplicationRecordsInterface::class);
         $store  = function (Application $app) use (&$seen, $failure): Application {
             $seen[] = clone $app;
             if ($failure !== null) {
@@ -283,6 +288,42 @@ class CrudToolsCharacterisationTest extends TestCase
         return $schema;
     }
 
+    public function testGetSchemaAnswersEveryFieldInOrder(): void
+    {
+        $schema = $this->storedSchema();
+        $schema->setAllOf(['base']);
+        $schema->setOneOf([]);
+        $schema->setAnyOf(null);
+        $schema->setOrganisation('org-1');
+        $schema->setCreated(new \DateTime('2026-12-14 01:02:03'));
+        $mapper = $this->createMock(SchemaMapperInterface::class);
+        $mapper->expects($this->once())->method('find')->with('7')->willReturn($schema);
+        $tool = new SchemaTool(new ToolCallTrail($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)), $mapper);
+
+        $this->assertSame(
+            [
+                'success' => true,
+                'message' => 'Schema retrieved successfully',
+                'data' => [
+                    'id' => 7,
+                    'uuid' => 'schema-uuid',
+                    'title' => 'Old',
+                    'description' => 'Old description',
+                    'version' => '1.0.0',
+                    'properties' => ['a' => ['type' => 'string']],
+                    'required' => ['a'],
+                    'allOf' => ['base'],
+                    'oneOf' => [],
+                    'anyOf' => $schema->getAnyOf(),
+                    'organisation' => 'org-1',
+                    'created' => '2026-12-14 01:02:03',
+                    'updated' => null,
+                ],
+            ],
+            $tool->getSchema('7')
+        );
+    }
+
     public function testCreateSchemaPassesRequiredOnlyWhenGiven(): void
     {
         $mapper = $this->createMock(SchemaMapperInterface::class);
@@ -367,7 +408,7 @@ class CrudToolsCharacterisationTest extends TestCase
                 $changeSet = new SchemaChangeSet([['kind' => 'x']], 'breaking', 'major');
             }
 
-            $versioning = $this->createMock(SchemaVersioningService::class);
+            $versioning = $this->createMock(SchemaEvolutionInterface::class);
             $versioning->method('classify')->willReturnCallback(
                 function (Schema $existing, IncomingDefinition $incoming) use (&$log, $changeSet): SchemaChangeSet {
                     $log[] = 'classify:' . $existing->getTitle() . ':' . json_encode($incoming->definition);

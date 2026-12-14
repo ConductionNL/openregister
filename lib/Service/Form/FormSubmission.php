@@ -28,7 +28,7 @@ use OCP\IUser;
 /**
  * One request to the submit path: what to write, what was filled in, and by whom.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmission {
 
@@ -75,21 +75,33 @@ final readonly class FormSubmission {
 	public ?DraftOwner $owner;
 
 	/**
+	 * The uuid a fresh write is stored under, by its name (`as`); a write not named here gets a new uuid.
+	 *
+	 * A journey run stamps each repeated item this way, so a resubmit finds
+	 * what it already wrote (REQ-FJR-010).
+	 *
+	 * @var array<string, string>
+	 */
+	public array $uuids;
+
+	/**
 	 * Bundle the request.
 	 *
 	 * @param array<int, array<string, mixed>> $writes    The writes, in order: `{ register, schema, mapping?, as? }`.
 	 * @param array<string, mixed>             $payload   What the submitter filled in.
 	 * @param FormSubmitter                    $submitter Who submits it and where it lands.
+	 * @param array<string, string>            $uuids     The uuid a fresh write is stored under, by its name.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
-	public function __construct(array $writes, array $payload, FormSubmitter $submitter=new FormSubmitter()) {
+	public function __construct(array $writes, array $payload, FormSubmitter $submitter=new FormSubmitter(), array $uuids=[]) {
 		$this->writes  = $writes;
 		$this->payload = $payload;
 		$this->subject = $submitter->subject;
 		$this->scope   = $submitter->scope;
 		$this->draftId = $submitter->draftId;
 		$this->owner   = $submitter->owner;
+		$this->uuids   = $uuids;
 	}//end __construct()
 
 	/**
@@ -97,7 +109,7 @@ final readonly class FormSubmission {
 	 *
 	 * @return string The user id, a scope value, or the anonymous marker.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function submitter(): string {
 		if ($this->subject !== null) {
@@ -116,7 +128,7 @@ final readonly class FormSubmission {
 	 *
 	 * @return string The scope.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function keyScope(): string {
 		if ($this->scope !== '') {

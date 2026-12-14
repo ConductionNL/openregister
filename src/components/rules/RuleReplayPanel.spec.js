@@ -21,6 +21,8 @@ jest.mock('@nextcloud/router', () => ({
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+	translatePlural: (app, one, many, count, vars = {}) =>
+		(count === 1 ? one : many).replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
@@ -37,7 +39,7 @@ jest.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-const URL = '/index.php/apps/openregister/api/schemas/7/rules/deadline/replay'
+const URL = '/index.php/apps/openregister/api/v1/schemas/7/rules/deadline/replay'
 
 /**
  * Mount the panel for rule "deadline" on schema 7.

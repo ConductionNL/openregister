@@ -54,7 +54,7 @@ class ExampleSetEmailLinksBehaviourTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
-				[EmailLinkMapperInterface::class, $this->mapper],
+				[\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class, new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->mapper, $this->createMock(\OCA\OpenRegister\Db\DeckLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\TalkLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class))],
 				[ObjectOperationsInterface::class, $this->objects],
 			]
 		);

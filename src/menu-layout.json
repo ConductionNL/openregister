@@ -12,6 +12,9 @@
 		"Files": "DataGroup",
 
 		"Organisations": "IntegrationGroup",
+		"RedactionTerms": "AdministrationGroup",
+		"RedactionPatterns": "AdministrationGroup",
+		"RedactionProfiles": "AdministrationGroup",
 		"Applications": "IntegrationGroup",
 		"Sources": "IntegrationGroup",
 		"Endpoints": "IntegrationGroup",

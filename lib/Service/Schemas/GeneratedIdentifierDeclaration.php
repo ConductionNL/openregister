@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schemas;
 
 use DateTimeInterface;
+use LogicException;
 
 /**
  * A parsed, validated `x-openregister-generated` block.
@@ -74,7 +75,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @var string
 	 */
-	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/D';
 
 	/**
 	 * The property whose value splits the counter, or null for one counter.
@@ -229,6 +230,18 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
 		}
 
+		return self::withCapacity(random: self::randomSettings(raw: $raw, path: $path), path: $path);
+	}//end randomOf()
+
+	/**
+	 * A random declaration's alphabet and length, refused unless the length is a whole number and the alphabet text.
+	 *
+	 * @param array<string, mixed> $raw  The declaration as written.
+	 * @param string               $path Where it was declared.
+	 *
+	 * @return array{alphabet: string, length: int} The settings.
+	 */
+	private static function randomSettings(array $raw, string $path): array {
 		$length = ($raw['length'] ?? null);
 		$alphabet = ($raw['alphabet'] ?? self::DEFAULT_ALPHABET);
 		if (is_int($length) === false || is_string($alphabet) === false) {
@@ -236,21 +249,33 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
 		}
 
+		return ['alphabet' => $alphabet, 'length' => $length];
+	}//end randomSettings()
+
+	/**
+	 * The settings, refused when the alphabet and length cannot hold a code (RandomSequenceCode's own check).
+	 *
+	 * @param array{alphabet: string, length: int} $random The settings.
+	 * @param string                               $path   Where they were declared.
+	 *
+	 * @return array{alphabet: string, length: int} The settings.
+	 */
+	private static function withCapacity(array $random, string $path): array {
 		try {
-			RandomSequenceCode::capacityOf(base: count(RandomSequenceCode::symbolsOf(alphabet: $alphabet)), length: $length);
+			RandomSequenceCode::capacityOf(base: count(RandomSequenceCode::symbolsOf(alphabet: $random['alphabet'])), length: $random['length']);
 		} catch (\InvalidArgumentException $e) {
 			throw self::refusal(message: sprintf('%s at \'%s\': %s', self::ANNOTATION, $path, $e->getMessage()), path: $path);
 		}
 
-		return ['alphabet' => $alphabet, 'length' => $length];
-	}//end randomOf()
+		return $random;
+	}//end withCapacity()
 
 	/**
 	 * The property whose value splits the counter, or null for one counter.
 	 *
 	 * @return string|null The property name.
 	 *
-	 * @spec openspec/changes/generated-identifier-partition/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
 	public function getPartitionBy(): ?string {
 		return $this->partitionBy;
@@ -337,15 +362,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 */
 	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string {
 		$number = (string)$sequenceValue;
-		$code = null;
-		if ($this->random !== null) {
-			if ($randomKey === null || $randomKey === '') {
-				throw new \LogicException('A random sequence is rendered with its key.');
-			}
-
-			$code = (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $randomKey))
-				->encode(number: $sequenceValue);
-		}
+		$code = $this->randomCode(sequenceValue: $sequenceValue, randomKey: $randomKey);
 
 		return (string)preg_replace_callback(
 			self::PLACEHOLDER,
@@ -357,6 +374,42 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			$this->format
 		);
 	}//end render()
+
+	/**
+	 * The random code for a sequence value, or null for a counter sequence.
+	 *
+	 * @param int         $sequenceValue The sequence value.
+	 * @param string|null $randomKey     The key a random sequence is rendered with.
+	 *
+	 * @return string|null The code.
+	 *
+	 * @throws LogicException When a random sequence is rendered without its key.
+	 */
+	private function randomCode(int $sequenceValue, ?string $randomKey): ?string {
+		if ($this->random === null) {
+			return null;
+		}
+
+		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: self::requiredKey(randomKey: $randomKey)))
+			->encode(number: $sequenceValue);
+	}//end randomCode()
+
+	/**
+	 * The key a random sequence is rendered with; it cannot be missing.
+	 *
+	 * @param string|null $randomKey The key.
+	 *
+	 * @return string The key.
+	 *
+	 * @throws LogicException When it is missing or empty.
+	 */
+	private static function requiredKey(?string $randomKey): string {
+		if ($randomKey === null || $randomKey === '') {
+			throw new LogicException('A random sequence is rendered with its key.');
+		}
+
+		return $randomKey;
+	}//end requiredKey()
 
 	/**
 	 * Read back the sequence number and period a value was rendered from.
@@ -453,6 +506,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @return void
 	 *
 	 * @throws GeneratedIdentifierException When the entry is unusable.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function assertReservedEntry(mixed $entry, string $path): void {
 		if (is_string($entry) === false || $entry === '') {
@@ -769,7 +823,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	private static function assertKnownPlaceholders(string $format, string $path): void {
 		preg_match_all('/\{([^}]*)\}/', $format, $matches);
 		foreach ($matches[1] as $placeholder) {
-			if (preg_match('/^(seq(?::\d+)?|year|month)$/', $placeholder) !== 1) {
+			if (preg_match('/^(seq(?::\d+)?|year|month)$/D', $placeholder) !== 1) {
 				$message = '%s.format at \'%s\' uses unknown placeholder \'{%s}\'. It accepts {seq}, {seq:n}, {year} and {month}.';
 				throw self::refusal(message: sprintf($message, self::ANNOTATION, $path, $placeholder), path: $path);
 			}

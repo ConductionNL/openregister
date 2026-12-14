@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost;
 
 use OCA\OpenRegister\AppHost\Service\FeatureToggleService;
+use OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind FeatureToggleRegistrar.
@@ -62,5 +64,7 @@ final class FeatureToggleWiring {
 				);
 			}
 		);
+		// The manifest endpoint reads the same shared reader through the contract (ADR-013).
+		DirectServiceAliases::alias(context: $context, alias: FeatureTogglesInterface::class, target: FeatureToggleService::class);
 	}//end register()
 }//end class

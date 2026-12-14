@@ -37,12 +37,10 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
-use OCA\OpenRegister\Service\Hinge\InheritedGeoCollector;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\PresenceService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPresenceInterface;
 use OCA\OpenRegister\Notifications\Service\ObjectPresenceTracker;
-use OCA\OpenRegister\Service\Hinge\ReferencedByService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\App\IAppManager;
@@ -52,6 +50,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -101,7 +100,7 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			windowService: $this->createMock(DeletionWindowService::class)
 		);
@@ -194,9 +193,7 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 		];
 	}//end identifierRoutes()
 
-	/**
-	 * @dataProvider identifierRoutes
-	 */
+	#[DataProvider('identifierRoutes')]
 	public function testEveryIdentifierRouteAnswers409ForADuplicatedSlug(string $route): void {
 		$objectService = $this->ambiguousService();
 		$controller = $this->controller($objectService);
@@ -213,8 +210,8 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 			'uses' => $controller->uses('hello-world', 'zaken', 'persoon', $objectService),
 			'used' => $controller->used('hello-world', 'zaken', 'persoon', $objectService),
 			// Review finding r2routes-f5: the routes that used to answer 500 or 404.
-			'referencedBy' => $controller->referencedBy('hello-world', 'zaken', 'persoon', $objectService, $this->createMock(ReferencedByService::class)),
-			'geoFeatures' => $controller->geoFeatures('hello-world', 'zaken', 'persoon', $objectService, $this->createMock(InheritedGeoCollector::class)),
+			'referencedBy' => $controller->referencedBy('hello-world', 'zaken', 'persoon', $objectService),
+			'geoFeatures' => $controller->geoFeatures('hello-world', 'zaken', 'persoon', $objectService),
 			'move' => $controller->move('zaken', 'persoon', 'hello-world'),
 			'presenceBeat' => $controller->presenceBeat('zaken', 'persoon', 'hello-world'),
 			'presenceList' => $controller->presenceList('zaken', 'persoon', 'hello-world'),
@@ -233,9 +230,8 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 	 * Review finding (Robert, 30-10): PATCH must not answer 409 when the caller
 	 * can read none of the holders. It reads only the caller's own filtered set,
 	 * as PUT does.
-	 *
-	 * @dataProvider patchRoutes
 	 */
+	#[DataProvider('patchRoutes')]
 	public function testPatchDecidesAnAmbiguousSlugOnWhatTheCallerMayRead(string $route): void {
 		$ambiguous = new MultipleObjectsReturnedException('Identifier "hello-world" matches more than one object in this register and schema');
 		$objectService = $this->createMock(ObjectService::class);

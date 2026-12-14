@@ -260,4 +260,14 @@ class ToolGrantCodecTest extends TestCase {
 			ToolGrantCodec::sanitiseEntry(entry: ['id' => 'hermiq.runFlow', 'args' => ['flowId' => 'A']])
 		);
 	}//end testSanitiseNormalisesAnArgumentlessEntry()
+
+	/**
+	 * An object entry without arguments, or with an empty list of them, renders as its bare id.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryWithoutArgumentsRendersAsItsBareId(): void {
+		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles']));
+		$this->assertSame('hermiq.listFiles', ToolGrantCodec::grantStringFor(entry: ['id' => 'hermiq.listFiles', 'args' => []]));
+	}//end testAnEntryWithoutArgumentsRendersAsItsBareId()
 }//end class

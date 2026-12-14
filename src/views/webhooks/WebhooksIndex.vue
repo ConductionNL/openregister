@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -32,7 +32,7 @@
 					<template #icon>
 						<Plus :size="20" />
 					</template>
-					{{ t('openregister', 'Create Webhook') }}
+					{{ t('openregister', 'Create webhook') }}
 				</NcButton>
 			</ListActionsBar>
 
@@ -98,14 +98,25 @@
 			</ListTableStates>
 		</div>
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<WebhooksSidebar
-				v-model:search="searchQuery"
-				v-model:enabled="enabledFilter"
-				@update:search="handleSearchUpdate"
-				@update:enabled="handleEnabledUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="webhooks-filter-sidebar"
+				:name="t('openregister', 'Webhooks')"
+				@update:open="sidebarOpen = $event">
+				<WebhooksSidebar
+					v-model:search="searchQuery"
+					v-model:enabled="enabledFilter"
+					@update:search="handleSearchUpdate"
+					@update:enabled="handleEnabledUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -120,6 +131,7 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppContent,
+	NcAppSidebar,
 	NcButton,
 } from '@nextcloud/vue'
 import DeleteOutline from 'vue-material-design-icons/DeleteOutline.vue'
@@ -187,6 +199,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcButton,
 		ListTableStates,
 		Webhook,
@@ -217,8 +230,8 @@ export default {
 				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
 				{ key: 'method', label: t('openregister', 'Method'), class: 'column-method' },
 				{ key: 'enabled', label: t('openregister', 'Status'), class: 'column-status' },
-				{ key: 'lastTriggeredAt', label: t('openregister', 'Last Triggered'), class: 'column-last-triggered' },
-				{ key: 'successRate', label: t('openregister', 'Success Rate'), class: 'column-success-rate' },
+				{ key: 'lastTriggeredAt', label: t('openregister', 'Last triggered'), class: 'column-last-triggered' },
+				{ key: 'successRate', label: t('openregister', 'Success rate'), class: 'column-success-rate' },
 			]
 		},
 
@@ -351,7 +364,7 @@ export default {
 					run: () => this.testWebhook(webhook.id),
 				},
 				{
-					label: t('openregister', 'View Logs'),
+					label: t('openregister', 'View logs'),
 					icon: FileDocumentOutline,
 					run: () => this.viewLogs(webhook.id),
 				},
@@ -442,7 +455,7 @@ export default {
 		async testWebhook(webhookId) {
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/webhooks/${webhookId}/test`),
+					generateUrl(`/apps/openregister/api/v1/webhooks/${webhookId}/test`),
 				)
 				showTestResult(response.data)
 				// Always refresh webhook list to show updated statistics (last triggered, success rate).

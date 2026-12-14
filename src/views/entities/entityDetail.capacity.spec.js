@@ -5,7 +5,7 @@ import EntityDetail from './EntityDetail.vue'
 /**
  * The entity detail page's capacity confirm control (detection-knows-the-person task 2.3).
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }))
@@ -76,7 +76,7 @@ describe('EntityDetail capacity confirmation', () => {
 
 		await state.confirmRelationCapacity(state.relations[1])
 
-		expect(axios.patch).toHaveBeenCalledWith('/gen/apps/openregister/api/entity-relations/{id}', { capacity: 'public-office' })
+		expect(axios.patch).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/entity-relations/{id}', { capacity: 'public-office' })
 		expect(state.relations[0]).toBe(other)
 		expect(state.relations[1]).toEqual({
 			id: 2, capacity: 'public-office', capacityApplied: 'public-office', skipAnonymization: true, context: 'De wethouder',

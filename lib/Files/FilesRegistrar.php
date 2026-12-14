@@ -22,8 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
+use OCA\OpenRegister\Service\File\UploadMalwareCheck;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
+use OCA\OpenRegister\Files\Service\File\ObjectFileWriter;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -55,6 +64,7 @@ use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Files\Service\File\TaggingHandler;
 use OCA\OpenRegister\Files\Service\NoteAccounts;
 use OCA\OpenRegister\Files\Service\NoteService;
+use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
@@ -76,15 +86,32 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadServiceInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
+use OCA\OpenRegister\Service\FilesServiceBindings;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
+use OCA\OpenRegister\Files\Service\File\ManagedFiles;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
+use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ManagedFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\Object\CopyFiles;
@@ -92,6 +119,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
+use OCP\Files\Events\Node\NodeWrittenEvent;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Binds the Files component's interfaces and builds its services.
@@ -104,12 +134,15 @@ final class FilesRegistrar
      */
     public const BINDINGS = [
         AccessLinkReaderInterface::class          => AccessLinkReader::class,
+        CallerFileRightsInterface::class          => CallerFileAccess::class,
         ChunkIndexOverviewInterface::class        => ChunkMapper::class,
         ChunkMapperInterface::class               => ChunkMapper::class,
         ChunkSourceReaderInterface::class         => ChunkMapper::class,
         ChunkStoreInterface::class                => ChunkMapper::class,
         DetectionPatternsVersionInterface::class  => PatternSetVersion::class,
+        BasePatternSetInterface::class            => PatternSetVersion::class,
         DocumentProcessingHandlerInterface::class => DocumentProcessingHandler::class,
+        EntityMentionDecisionsInterface::class    => EntityRelationMapperInterface::class,
         TextEntityDetectorInterface::class        => EntityRecognitionHandler::class,
         FileAccountInterface::class               => FileOwnershipHandler::class,
         FileAuditHandlerInterface::class          => FileAuditHandler::class,
@@ -119,23 +152,34 @@ final class FilesRegistrar
         FileTextReaderInterface::class            => FileTextReader::class,
         FileOwnershipHandlerInterface::class      => FileOwnershipHandler::class,
         AntivirusScannerInterface::class          => AntivirusScannerAdapter::class,
+        UploadMalwareCheckInterface::class        => UploadMalwareCheck::class,
+        RedactionVerdictReaderInterface::class    => RedactionVerdictStore::class,
+        ObjectFileWriterInterface::class          => ObjectFileWriter::class,
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
         FileScopeInterface::class                 => FileScopeReader::class,
+        FileSettingRulesInterface::class          => FileSettingRules::class,
         FileSharingHandlerInterface::class        => FileSharingHandler::class,
         FileTagCatalogueInterface::class          => FileServiceInterface::class,
+        ManagedFilesInterface::class              => ManagedFiles::class,
         NcOfficeConverterInterface::class         => ConversionManagerConverter::class,
         NoteServiceInterface::class               => NoteService::class,
         ObjectFileCopierInterface::class          => CopyFiles::class,
         ObjectFileRightsInterface::class          => ObjectFileAccess::class,
         ObjectFileRecordsInterface::class         => FileMapper::class,
         ObjectFilesArchiveInterface::class        => ObjectFilesArchive::class,
+        OfficeDocumentConversionInterface::class  => ConversionManagerConverter::class,
+        PdfPageImagesInterface::class             => PdfImageBurner::class,
+        ImageBurnerInterface::class               => ImageBurner::class,
         ReadableFileHitsInterface::class          => FileReadScope::class,
         RegisterFolderProvisionerInterface::class => RegisterFolderProvisioner::class,
+        RegisterFolderProvisioningInterface::class => RegisterFolderProvisioner::class,
         RegisterFolderRecordsInterface::class     => RegisterFolderRecorder::class,
         RiskLevelServiceInterface::class          => RiskLevelService::class,
         ShareLinkUrlInterface::class              => ShareUrlBuilder::class,
         ShareUrlBuilderInterface::class           => ShareUrlBuilder::class,
+        StoredFileReaderInterface::class          => FileServiceInterface::class,
+        StoredFileWriterInterface::class          => FileServiceInterface::class,
         TaggingHandlerInterface::class            => TaggingHandler::class,
         TextExtractionServiceInterface::class     => TextExtractionService::class,
         UploadServiceInterface::class             => UploadService::class,
@@ -156,8 +200,16 @@ final class FilesRegistrar
         $context->registerService(NoteService::class, self::buildNoteService(...));
 
         foreach (self::BINDINGS as $contract => $service) {
-            $context->registerServiceAlias($contract, $service);
+            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
         }
+
+        // FileService's contracts have their own map next to the service.
+        FilesServiceBindings::register(context: $context);
+
+        // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
+        // alphabetical order, so this runs after it and before files_versions' author listener (-1),
+        // which throws for a writer without a mount and stops every listener after it.
+        $context->registerEventListener(NodeWrittenEvent::class, ObjectFileVersionAuthorListener::class);
     }//end register()
 
     /**
@@ -175,9 +227,13 @@ final class FilesRegistrar
                 userSession: $container->get('OCP\IUserSession'),
                 userManager: $container->get('OCP\IUserManager')
             ),
-            visibility: $container->get(TimelineVisibilityServiceInterface::class),
             versions: $container->get(NoteVersionService::class),
-            events: $container->get('OCP\EventDispatcher\IEventDispatcher')
+            timeline: new NoteTimeline(
+                visibility: $container->get(ObjectTimelineInterface::class),
+                events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+                closures: $container->get(EntryClosureCheckInterface::class),
+                audience: $container->get(AudienceGroupCheckInterface::class)
+            )
         );
     }//end buildNoteService()
 }//end class

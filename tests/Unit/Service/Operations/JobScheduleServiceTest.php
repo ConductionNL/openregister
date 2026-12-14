@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Operations;
+namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -30,6 +30,7 @@ namespace Unit\Service\Operations;
 use DateTime;
 use OCA\OpenRegister\Service\Operations\JobScheduleChange;
 use OCA\OpenRegister\Service\Operations\JobScheduleService;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 
@@ -229,5 +230,18 @@ final class JobScheduleServiceTest extends TestCase {
 		$this->assertSame(600, $service->describe('Acme\\Moved\\NightlyJob')['intervalSeconds']);
 		$this->assertSame(JobScheduleService::DEFAULT_INTERVAL_SECONDS, $service->describe(self::JOB)['intervalSeconds']);
 		$this->assertCount(1, $this->stored);
+	}
+
+	public function testAScheduleThatCannotBeEncodedIsStoredAsTheDefault(): void {
+		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
+
+		try {
+			$this->service()->administer(self::JOB, new JobScheduleChange(enabled: false));
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame(['{}'], array_values($this->stored));
+		$this->assertTrue($this->service()->describe(self::JOB)['enabled']);
 	}
 }

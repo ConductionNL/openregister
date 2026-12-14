@@ -121,6 +121,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
@@ -134,6 +136,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses   \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationCaller
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses   \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class OrganisationContextTenancyTest extends TestCase {
 

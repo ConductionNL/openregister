@@ -1,0 +1,223 @@
+{
+  "info": {
+    "_postman_id": "or-seed-directory-2026-11-29",
+    "name": "OpenRegister Seed Directory",
+    "description": "After `occ maintenance:repair` with `openregister.seed_directory` pointing at tests/fixtures/seed/, the fixture register, schema and objects exist and were written with cause `seed` (change seed-from-a-mounted-directory, task 1.3). Needs that seed first: run by the seed step of .github/workflows/api-test-coverage.yml, not by run-all.sh.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "The seed report names the fixture file as imported",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/settings/seed",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "settings",
+            "seed"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const report = pm.response.json().report;",
+              "pm.test('the run succeeded with nothing failed', () => {",
+              "  pm.expect(report, 'a seed ran').to.be.an('object');",
+              "  pm.expect(report.status).to.eql('success');",
+              "  pm.expect(report.totals.failed).to.eql(0);",
+              "  pm.expect(report.directory).to.match(/tests\\/fixtures\\/seed$/);",
+              "});",
+              "const file = (report.files || []).find((f) => f.file === '10-ci-seed-register.json');",
+              "pm.test('the fixture file was imported with its schema and both objects', () => {",
+              "  pm.expect(file, '10-ci-seed-register.json in the report').to.be.an('object');",
+              "  pm.expect(file.status).to.eql('imported');",
+              "  pm.expect(file.counts.schemas.imported).to.eql(1);",
+              "  pm.expect(file.counts.objects.imported).to.eql(2);",
+              "  pm.expect(file.failures).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The seeded register and schema hold the two fixture objects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/objects/ci-seed/ci-seed-item",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "ci-seed",
+            "ci-seed-item"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('both fixture objects, by slug and title', () => {",
+              "  pm.expect(body.total).to.eql(2);",
+              "  const bySlug = Object.fromEntries(body.results.map((o) => [o['@self'].slug, o]));",
+              "  pm.expect(bySlug.first.title).to.eql('First seeded item');",
+              "  pm.expect(bySlug.second.title).to.eql('Second seeded item');",
+              "  pm.expect(bySlug.second.rank).to.eql(2);",
+              "  pm.collectionVariables.set('firstId', bySlug.first['@self'].id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The object was created with cause seed",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/objects/ci-seed/ci-seed-item/{{firstId}}/audit-trails",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "objects",
+            "ci-seed",
+            "ci-seed-item",
+            "{{firstId}}",
+            "audit-trails"
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const entries = pm.response.json().results || [];",
+              "const created = entries.find((e) => e.action === 'create');",
+              "pm.test('the create entry carries cause seed and the seed run', () => {",
+              "  pm.expect(created, 'a create entry').to.be.an('object');",
+              "  pm.expect(created.cause).to.eql('seed');",
+              "  pm.expect(created.causeRun).to.match(/^seed-[0-9a-f]{12}$/);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "firstId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

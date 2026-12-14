@@ -5,7 +5,7 @@
  * "Export PDF" on the record page: fetch the record's PDF and hand it to the
  * browser as a download, or answer the server's refusal.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 
 /**
@@ -13,11 +13,11 @@
  *
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @return {string} The URL
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export function recordPdfUrl(address) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
-	return `/index.php/apps/openregister/api/objects/${parts.join('/')}/pdf`
+	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}/pdf`
 }
 
 /**
@@ -33,6 +33,17 @@ function filenameOf(disposition, id) {
 }
 
 /**
+ * The server's message for a refused export, else the HTTP status.
+ *
+ * @param {Response} response The refused response
+ * @return {Promise<string>} The message
+ */
+async function refusalMessage(response) {
+	const body = await response.json().catch(() => ({}))
+	return body.message || body.error || `HTTP ${response.status}`
+}
+
+/**
  * Fetch the PDF and save it.
  *
  * A refusal (no export right, no office server, a record out of reach) is
@@ -42,7 +53,7 @@ function filenameOf(disposition, id) {
  * @param {Function} [fetchFn] The fetch to use
  * @param {Function} [saveFn] Saves a blob under a file name
  * @return {Promise<{ok: boolean, message: string|null}>} Whether the PDF was saved, else the server's message
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, saveFn = saveBlob) {
 	try {
@@ -50,8 +61,7 @@ export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, sav
 			headers: { requesttoken: globalThis.OC?.requestToken },
 		})
 		if (!response.ok) {
-			const body = await response.json().catch(() => ({}))
-			return { ok: false, message: body.message || body.error || `HTTP ${response.status}` }
+			return { ok: false, message: await refusalMessage(response) }
 		}
 
 		saveFn(await response.blob(), filenameOf(response.headers?.get?.('Content-Disposition'), address.id))

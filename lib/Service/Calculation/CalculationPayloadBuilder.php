@@ -87,7 +87,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	public function build(ObjectEntity $object, Schema $schema): array {
-		$data = (new CalculationPayload())->withSelf(data: ($object->getObject() ?? []), entity: $object);
+		$data = (new CalculationPayload())->withSelf(data: $object->getObject(), entity: $object);
 		$run  = new PayloadBuildRun(object: $object, schema: $schema);
 		$data = $this->withReferences(data: $data, run: $run);
 
@@ -169,7 +169,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @return list<string> The unresolved reference names the expression reads, in first-read order.
 	 *
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function unresolvedReferencesUsedBy(array $payload, mixed $expression): array {
 		$unresolved = ($payload[self::UNRESOLVED_KEY] ?? []);

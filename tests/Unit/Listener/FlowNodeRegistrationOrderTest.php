@@ -141,6 +141,7 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'SendNotificationNodeInterface',
 				$ns . 'SendEmailNodeInterface',
 				$ns . 'SendTalkMessageNodeInterface',
+				$ns . 'SurveyInviteNodeInterface',
 				$ns . 'UserTaskNodeInterface',
 				$ns . 'PortalTaskNodeInterface',
 				$ns . 'LockObjectNodeInterface',
@@ -151,8 +152,12 @@ class FlowNodeRegistrationOrderTest extends TestCase {
 				$ns . 'TriggerScheduleNodeInterface',
 				$ns . 'TriggerManualNodeInterface',
 				$ns . 'TriggerCalendarNodeInterface',
-				// The code step registers last; it hides itself while its runner is absent.
+				$ns . 'TriggerWebhookNodeInterface',
+				$ns . 'HarvestSourceNodeInterface',
+				// The code step hides itself while its runner is absent; the write-file step follows it.
 				$ns . 'CodeNodeInterface',
+				$ns . 'WriteFileNodeInterface',
+				$ns . 'McpClientNodeInterface',
 			],
 			$registered
 		);

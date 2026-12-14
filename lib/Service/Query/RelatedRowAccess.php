@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Query;
 
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
@@ -73,6 +74,21 @@ class RelatedRowAccess {
 	public function mayReadProperty(Schema $schema, string $property): bool {
 		return $this->guard->mayRead(schema: $schema, property: $property);
 	}//end mayReadProperty()
+
+	/**
+	 * Whether the caller may filter a property on one exact value (see PropertyReadGuard::mayFilterOnValue()).
+	 *
+	 * @param Schema $schema   The schema.
+	 * @param string $property The property.
+	 * @param array  $query    The search query, which holds the filter value under the property's name.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
+	 */
+	public function mayFilterOnValue(Schema $schema, string $property, array $query): bool {
+		return $this->guard->mayFilterOnValue(schema: $schema, property: $property, value: ($query[$property] ?? null));
+	}//end mayFilterOnValue()
 
 	/**
 	 * The related rows' access predicate: the RBAC row rule AND the organisation boundary.
@@ -235,7 +251,7 @@ class RelatedRowAccess {
 	 */
 	public function assertReadable(RelatedRowFilter $filter, Schema $schema): void {
 		$properties = $schema->getProperties();
-		$explicit = ExplicitReveal::explicitProperties(schema: $schema);
+		$explicit = ExplicitRevealRules::explicitProperties(schema: $schema);
 		foreach (self::fieldsRead(filter: $filter) as $field) {
 			self::assertNotRevealOnly(field: $field, explicit: $explicit);
 			if (array_key_exists($field, $properties) === false

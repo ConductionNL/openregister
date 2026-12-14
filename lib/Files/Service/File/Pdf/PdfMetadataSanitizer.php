@@ -39,8 +39,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
+use ddn\sapp\pdfvalue\PDFValue;
 use ddn\sapp\pdfvalue\PDFValueString;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Throwable;
@@ -66,12 +68,13 @@ class PdfMetadataSanitizer {
 	/**
 	 * Sentinel value substituted for stripped /Info text fields.
 	 *
-	 * Empty-string would also work but a recognisable sentinel makes
+	 * The same sentinel the office sanitisers write (spec: parity with
+	 * office-document-sanitization). A recognisable sentinel makes
 	 * audit trails (per ADR-022) easier to read.
 	 *
 	 * @var string
 	 */
-	private const SENTINEL = '[REDACTED]';
+	private const SENTINEL = 'DocuDesk Anonymisation';
 
 	/**
 	 * /Info fields that MUST be stripped (replaced with SENTINEL).
@@ -86,11 +89,45 @@ class PdfMetadataSanitizer {
 		'Creator',
 	];
 
+	/**
+	 * /Info fields an anonymisation run masks with its substitution map
+	 * instead of stripping (REQ-RRS-004); the others in the strip list name
+	 * a person and are stripped as always.
+	 *
+	 * @var string[]
+	 */
+	private const INFO_FIELDS_TO_MASK = [
+		'Title',
+		'Subject',
+		'Keywords',
+	];
+
+	/**
+	 * /Info fields that carry no text a mask applies to: provenance kept as is.
+	 *
+	 * @var string[]
+	 */
+	private const INFO_FIELDS_PRESERVED = [
+		'Producer',
+		'CreationDate',
+		'ModDate',
+		'Trapped',
+	];
+
 	// Note: /Info fields NOT in INFO_FIELDS_TO_STRIP are left untouched
 	// by `sanitize()`. The preserve-list per spec is Producer,
 	// CreationDate, and ModDate — provenance fields that carry no PII.
 	// The strip-list above is the actual contract; the preserve-list is
 	// the implicit complement.
+
+	/**
+	 * What an anonymisation run does with one /Info field (infoFieldAction()).
+	 *
+	 * @var string
+	 */
+	private const INFO_ACTION_KEEP  = 'keep';
+	private const INFO_ACTION_STRIP = 'strip';
+	private const INFO_ACTION_MASK  = 'mask';
 
 	/**
 	 * XMP namespace prefixes whose elements MUST be stripped.
@@ -120,7 +157,13 @@ class PdfMetadataSanitizer {
 	 * `to_pdf_file_b(rebuild: true)` to persist the changes — the
 	 * sanitiser mutates objects that need to land in the rebuild path.
 	 *
-	 * @param PDFDoc $doc The loaded PDF document to mutate.
+	 * With an active mask (an anonymisation run) Title, Subject, Keywords
+	 * and the text custom /Info entries are masked with the run's map
+	 * instead of stripped, and an entry that is not text is removed and
+	 * named on the mask (REQ-RRS-004).
+	 *
+	 * @param PDFDoc            $doc  The loaded PDF document to mutate.
+	 * @param MetadataMask|null $mask The anonymisation run's substitution map, or null.
 	 *
 	 * @return array{info_fields_stripped: int, xmp_stripped: bool}
 	 *                                                              Diagnostic summary (no PII).
@@ -128,14 +171,15 @@ class PdfMetadataSanitizer {
 	 * @throws PdfAnonymisationException On reflection / SAPP errors.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
-	public function sanitize(PDFDoc $doc): array {
+	public function sanitize(PDFDoc $doc, ?MetadataMask $mask = null): array {
 		$diagnostic = [
 			'info_fields_stripped' => 0,
 			'xmp_stripped' => false,
 		];
 
-		$diagnostic['info_fields_stripped'] = $this->strippedInfoFields(doc: $doc);
+		$diagnostic['info_fields_stripped'] = $this->strippedInfoFields(doc: $doc, mask: $mask);
 		$diagnostic['xmp_stripped'] = $this->stripXmp(doc: $doc);
 
 		$this->logger->info(
@@ -149,20 +193,45 @@ class PdfMetadataSanitizer {
 	/**
 	 * Strip the listed /Info fields, when the trailer references an /Info object.
 	 *
-	 * @param PDFDoc $doc The loaded PDF document to mutate.
+	 * @param PDFDoc            $doc  The loaded PDF document to mutate.
+	 * @param MetadataMask|null $mask The anonymisation run's substitution map, or null.
 	 *
 	 * @return int The number of fields stripped.
 	 *
 	 * @throws PdfAnonymisationException When the trailer Info reference cannot be reached.
 	 */
-	private function strippedInfoFields(PDFDoc $doc): int {
+	private function strippedInfoFields(PDFDoc $doc, ?MetadataMask $mask): int {
 		$infoObj = $this->reachInfoObject(doc: $doc);
 		if ($infoObj === null) {
 			return 0;
 		}
 
-		return $this->stripInfoFields(doc: $doc, infoObj: $infoObj);
+		// @phpstan-ignore-next-line SAPP's docblock names a return class that does not exist; the value is a PDFValue.
+		$changed = $this->changeInfoFields(infoValue: $infoObj->get_value(), mask: $mask);
+		if ($changed > 0) {
+			// Re-register so the mutation lands in the rebuild path
+			// (same write-back contract as content-stream mutations).
+			$doc->add_object(pdf_object: $infoObj);
+		}
+
+		return $changed;
 	}//end strippedInfoFields()
+
+	/**
+	 * Mask the /Info fields for an anonymisation run, else strip the identity fields.
+	 *
+	 * @param PDFValue          $infoValue The /Info dictionary, changed in place.
+	 * @param MetadataMask|null $mask      The anonymisation run's substitution map, or null.
+	 *
+	 * @return int The number of fields changed.
+	 */
+	private function changeInfoFields(PDFValue $infoValue, ?MetadataMask $mask): int {
+		if ($mask !== null && $mask->isActive() === true) {
+			return $this->maskInfoFields(infoValue: $infoValue, mask: $mask);
+		}
+
+		return $this->stripInfoFields(infoValue: $infoValue);
+	}//end changeInfoFields()
 
 	/**
 	 * The trailer's /Info object, or null when there is none.
@@ -211,29 +280,124 @@ class PdfMetadataSanitizer {
 	/**
 	 * Replace the strip-listed /Info fields with the sentinel.
 	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 * @param \ddn\sapp\PDFObject $infoObj The /Info object.
+	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
 	 *
 	 * @return int The number of fields stripped.
 	 */
-	private function stripInfoFields(PDFDoc $doc, \ddn\sapp\PDFObject $infoObj): int {
+	private function stripInfoFields(PDFValue $infoValue): int {
 		$stripped = 0;
-		$infoValue = $infoObj->get_value();
 		foreach (self::INFO_FIELDS_TO_STRIP as $field) {
 			if (isset($infoValue[$field]) === true) {
-				$infoValue[$field] = new PDFValueString(self::SENTINEL);
-				$stripped++;
+				$stripped += self::stripInfoField(infoValue: $infoValue, field: $field);
 			}
-		}
-
-		if ($stripped > 0) {
-			// Re-register so the mutation lands in the rebuild path
-			// (same write-back contract as content-stream mutations).
-			$doc->add_object(pdf_object: $infoObj);
 		}
 
 		return $stripped;
 	}//end stripInfoFields()
+
+	/**
+	 * Strip the identity /Info fields, mask the descriptive and the text
+	 * custom ones, and remove, naming them, the entries that are not text.
+	 *
+	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
+	 * @param MetadataMask   $mask      The run's substitution map.
+	 *
+	 * @return int The number of fields stripped, masked or removed.
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 */
+	private function maskInfoFields(PDFValue $infoValue, MetadataMask $mask): int {
+		$keys = $infoValue->get_keys();
+		if (is_array($keys) === false) {
+			return 0;
+		}
+
+		$changed = 0;
+		foreach ($keys as $field) {
+			$changed += $this->maskInfoField(infoValue: $infoValue, field: (string) $field, mask: $mask);
+		}
+
+		return $changed;
+	}//end maskInfoFields()
+
+	/**
+	 * What an anonymisation run does with one /Info field: keep provenance,
+	 * strip the identity fields it does not mask, mask the rest.
+	 *
+	 * @param string $field The /Info key.
+	 *
+	 * @return string One of the INFO_ACTION_* constants.
+	 */
+	private static function infoFieldAction(string $field): string {
+		if (in_array($field, self::INFO_FIELDS_PRESERVED, true) === true) {
+			return self::INFO_ACTION_KEEP;
+		}
+
+		if (in_array($field, self::INFO_FIELDS_TO_STRIP, true) === true
+			&& in_array($field, self::INFO_FIELDS_TO_MASK, true) === false
+		) {
+			return self::INFO_ACTION_STRIP;
+		}
+
+		return self::INFO_ACTION_MASK;
+	}//end infoFieldAction()
+
+	/**
+	 * Apply an anonymisation run to one /Info field.
+	 *
+	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
+	 * @param string         $field     The /Info key.
+	 * @param MetadataMask   $mask      The run's substitution map.
+	 *
+	 * @return int 1 when the field was stripped, masked or removed, else 0.
+	 */
+	private function maskInfoField(PDFValue $infoValue, string $field, MetadataMask $mask): int {
+		return match (self::infoFieldAction(field: $field)) {
+			self::INFO_ACTION_KEEP => 0,
+			self::INFO_ACTION_STRIP => self::stripInfoField(infoValue: $infoValue, field: $field),
+			default => self::maskInfoText(infoValue: $infoValue, field: $field, mask: $mask),
+		};
+	}//end maskInfoField()
+
+	/**
+	 * Replace one /Info field with the sentinel.
+	 *
+	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
+	 * @param string   $field     The /Info key.
+	 *
+	 * @return int Always 1: the field was stripped.
+	 */
+	private static function stripInfoField(PDFValue $infoValue, string $field): int {
+		$infoValue[$field] = new PDFValueString(self::SENTINEL);
+		return 1;
+	}//end stripInfoField()
+
+	/**
+	 * Mask the text of one /Info field with the run's map; an entry that is
+	 * not text is removed and named on the mask.
+	 *
+	 * @param PDFValue     $infoValue The /Info dictionary, changed in place.
+	 * @param string       $field     The /Info key.
+	 * @param MetadataMask $mask      The run's substitution map.
+	 *
+	 * @return int 1 when the field was masked or removed, 0 when the mask left it as it was.
+	 */
+	private static function maskInfoText(PDFValue $infoValue, string $field, MetadataMask $mask): int {
+		$text = PdfInfoText::read(value: $infoValue[$field]);
+		if ($text === null) {
+			$mask->noteUnmaskable(field: $field, reason: 'not a text string');
+			unset($infoValue[$field]);
+			return 1;
+		}
+
+		$masked = $mask->apply(text: $text);
+		if ($masked === $text) {
+			return 0;
+		}
+
+		$infoValue[$field] = PdfInfoText::write(text: $masked);
+		return 1;
+	}//end maskInfoText()
 
 	/**
 	 * Read the trailer dictionary.
@@ -344,12 +508,8 @@ class PdfMetadataSanitizer {
 	 */
 	private function sanitizeXmp(PDFDoc $doc): bool {
 		$metaObj = $this->locateMetadataObject(doc: $doc);
-		if ($metaObj === null) {
-			return false;
-		}
-
-		$xmp = $metaObj->get_stream(raw: false);
-		if (is_string($xmp) === false || $xmp === '') {
+		$xmp     = self::xmpPacket(metaObj: $metaObj);
+		if ($metaObj === null || $xmp === '') {
 			return false;
 		}
 
@@ -364,6 +524,22 @@ class PdfMetadataSanitizer {
 	}//end sanitizeXmp()
 
 	/**
+	 * The decoded XMP packet of the /Metadata stream, or '' when there is none.
+	 *
+	 * @param \ddn\sapp\PDFObject|null $metaObj The /Metadata stream object.
+	 *
+	 * @return string The packet, or '' when absent.
+	 */
+	private static function xmpPacket(?\ddn\sapp\PDFObject $metaObj): string {
+		$xmp = $metaObj?->get_stream(raw: false);
+		if (is_string($xmp) === false) {
+			return '';
+		}
+
+		return $xmp;
+	}//end xmpPacket()
+
+	/**
 	 * Replace the element bodies of the stripped XMP namespaces with the sentinel.
 	 *
 	 * `<dc:Foo>...</dc:Foo>` / `<xmp:Foo>...</xmp:Foo>` / `<pdf:Foo>...</pdf:Foo>`
@@ -375,29 +551,35 @@ class PdfMetadataSanitizer {
 	 * @return string The stripped packet, or the original on a PCRE failure.
 	 */
 	private function stripXmpNamespaces(string $xmp): string {
-		$originalXmp = $xmp;
+		$stripped = $xmp;
 		foreach (self::XMP_NAMESPACES_TO_STRIP as $ns) {
-			// Self-closing tags: `<dc:foo/>` — leave as-is (no body to strip).
-			// Open-close pair: `<dc:foo>...</dc:foo>` — replace inner text.
-			$pattern = sprintf(
-				'#<%s:([A-Za-z][A-Za-z0-9_-]*)([^/>]*)>.*?</%s:\1>#s',
-				preg_quote($ns, '#'),
-				preg_quote($ns, '#')
-			);
-			$xmp = preg_replace(
-				pattern: $pattern,
-				replacement: '<' . $ns . ':\1\2>' . htmlspecialchars(self::SENTINEL, ENT_XML1, 'UTF-8') . '</' . $ns . ':\1>',
-				subject: $xmp
-			);
-
-			if ($xmp === null) {
+			$stripped = self::stripXmpNamespace(xmp: $stripped, ns: $ns);
+			if ($stripped === null) {
 				// PCRE failure — fall back to the original. The /Info
 				// strip above already removed the bulk of PII; XMP
 				// stripping is a defence-in-depth measure.
-				return $originalXmp;
+				return $xmp;
 			}
-		}//end foreach
+		}
 
-		return $xmp;
+		return $stripped;
 	}//end stripXmpNamespaces()
+
+	/**
+	 * Replace the element bodies of one XMP namespace with the sentinel.
+	 *
+	 * @param string $xmp The XMP packet.
+	 * @param string $ns  The namespace prefix.
+	 *
+	 * @return string|null The packet, or null on a PCRE failure.
+	 */
+	private static function stripXmpNamespace(string $xmp, string $ns): ?string {
+		// Self-closing tags: `<dc:foo/>` — leave as-is (no body to strip).
+		// Open-close pair: `<dc:foo>...</dc:foo>` — replace inner text.
+		$quoted  = preg_quote($ns, '#');
+		$pattern = sprintf('#<%s:([A-Za-z][A-Za-z0-9_-]*)([^/>]*)>.*?</%s:\1>#s', $quoted, $quoted);
+		$body    = htmlspecialchars(self::SENTINEL, ENT_XML1, 'UTF-8');
+
+		return preg_replace(pattern: $pattern, replacement: '<' . $ns . ':\1\2>' . $body . '</' . $ns . ':\1>', subject: $xmp);
+	}//end stripXmpNamespace()
 }//end class

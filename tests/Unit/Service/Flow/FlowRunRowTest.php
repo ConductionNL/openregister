@@ -79,4 +79,22 @@ final class FlowRunRowTest extends TestCase {
 
 		$this->assertNotSame($a->getUuid(), $b->getUuid());
 	}//end testEachRowGetsItsOwnUuid()
+	/**
+	 * The run records whose credentials it resolves as, apart from who triggered it (7.3, 7.4).
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheRunRecordsItsCredentialIdentity(): void {
+		$options = new FlowRunQueueOptions(subject: [], trigger: 'manual', context: ['credentialIdentity' => 'mallory']);
+
+		$runner = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1))->build(flowId: 'flow-1', options: $options);
+		$this->assertSame('bram', $runner->getCredentialIdentity(), 'runner mode: the acting user, never a context value');
+
+		$lent = (new FlowRunRow(attribution: ['user' => 'bram', 'organisation' => 'org-1'], version: 1, credentialIdentity: 'anja'))->build(flowId: 'flow-1', options: $options);
+		$this->assertSame('anja', $lent->getCredentialIdentity());
+		$this->assertSame('bram', $lent->getTriggeredBy(), 'who triggered it stays recorded apart');
+		$this->assertSame('bram', $lent->getRunAs());
+	}//end testTheRunRecordsItsCredentialIdentity()
 }//end class

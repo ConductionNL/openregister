@@ -32,9 +32,12 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -49,11 +52,18 @@ class ExampleSetInstance {
 	private const LIMIT = 1000;
 
 	/**
+	 * Where OpenRegister stores a user's active organisation (app `openregister`, user preference).
+	 */
+	private const ACTIVE_ORGANISATION_KEY = 'active_organisation';
+
+	/**
 	 * What delete() reports.
 	 */
 	public const DELETED = 'deleted';
 
 	public const LEFT = 'left';
+
+	public const IN_USE = 'in use';
 
 	public const FAILED = 'failed';
 
@@ -68,6 +78,13 @@ class ExampleSetInstance {
 		'objects'       => ['getObjectQuota', 'setObjectQuota'],
 		'objectsSchema' => ['getObjectQuotaSchema', 'setObjectQuotaSchema'],
 	];
+
+	/**
+	 * Everything a set fills in on an organisation it made when the organisation has none: its quota and its TOOI id.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const FILLED = self::QUOTA + ['tooi' => ['getTooi', 'setTooi']];
 
 	/**
 	 * Constructor.
@@ -150,19 +167,22 @@ class ExampleSetInstance {
 	 * @param array<string, mixed> $declared The declared organisation; a new one gets its quota and members.
 	 * @param array<int, string>   $made     Uuids of the organisations this set created; such an existing one
 	 *                                       gains the declared quota where it has none.
+	 * @param bool                 $active   Whether a new organisation becomes the active organisation of each
+	 *                                       declared member who has none stored (the set's own organisation).
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
-	public function ensure(array $declared, array $made=[]): array {
+	public function ensure(array $declared, array $made, bool $active): array {
 		$found = $this->found(declared: $declared, made: $made);
 		if ($found !== null) {
 			return $found;
 		}
 
-		return $this->create(declared: $declared);
+		return $this->create(declared: $declared, active: $active);
 	}//end ensure()
 
 	/**
@@ -177,12 +197,12 @@ class ExampleSetInstance {
 	private function found(array $declared, array $made): ?array {
 		try {
 			$organisation = $this->mapper()->findBySlug(slug: $declared['slug']);
-			$quota        = null;
+			$filled       = null;
 			if (in_array((string) $organisation->getUuid(), $made, true) === true) {
-				$quota = (array) ($declared['quota'] ?? []);
+				$filled = $this->declaredFill(declared: $declared);
 			}
 
-			return $this->kept(found: $organisation, quota: $quota);
+			return $this->kept(found: $organisation, quota: $filled);
 		} catch (DoesNotExistException) {
 			return null;
 		} catch (Throwable $e) {
@@ -192,10 +212,28 @@ class ExampleSetInstance {
 	}//end found()
 
 	/**
-	 * An organisation that is there: kept, gaining the quota it lacks when the set made it.
+	 * What the set fills in on an organisation it made: the declared quota, and the TOOI id when one is declared.
+	 *
+	 * @param array<string, mixed> $declared The declared organisation.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-tooi-identifier
+	 */
+	private function declaredFill(array $declared): array {
+		$filled = (array) ($declared['quota'] ?? []);
+		if ((string) ($declared['tooi'] ?? '') !== '') {
+			$filled['tooi'] = (string) $declared['tooi'];
+		}
+
+		return $filled;
+	}//end declaredFill()
+
+	/**
+	 * An organisation that is there: kept, gaining the quota and TOOI id it lacks when the set made it.
 	 *
 	 * @param Organisation              $found The organisation as stored.
-	 * @param array<string, mixed>|null $quota The declared quota when this set made the organisation, null when it did not.
+	 * @param array<string, mixed>|null $quota The declared quota and TOOI id when this set made the organisation, null when it did not.
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
 	 */
@@ -212,10 +250,13 @@ class ExampleSetInstance {
 	 * Create the declared organisation.
 	 *
 	 * @param array<string, mixed> $declared The declared organisation.
+	 * @param bool                 $active   Whether it becomes the active organisation of members who have none.
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
-	private function create(array $declared): array {
+	private function create(array $declared, bool $active): array {
 		try {
 			$organisation = $this->newOrganisation(declared: $declared);
 			$saved        = $this->mapper()->insert(entity: $organisation);
@@ -223,8 +264,117 @@ class ExampleSetInstance {
 			return ['uuid' => '', 'created' => false, 'error' => $e->getMessage()];
 		}
 
-		return ['uuid' => (string) $saved->getUuid(), 'created' => true, 'error' => ''];
+		$members = array_values(array_map('strval', (array) ($declared['members'] ?? [])));
+		$error   = $this->keepInDefault(members: $members, created: $saved);
+		if ($error === '' && $active === true) {
+			$error = $this->activateFor(members: $members, created: $saved);
+		}
+
+		return ['uuid' => (string) $saved->getUuid(), 'created' => true, 'error' => $error];
 	}//end create()
+
+	/**
+	 * Make a new organisation the active organisation of each of its members who has none stored.
+	 *
+	 * The set's own organisation holds the set's objects. Its members (the set's employees) would
+	 * otherwise get the oldest organisation they belong to, the default one, as their active one,
+	 * and every read would filter out the set's objects. A member who already chose an active
+	 * organisation keeps it; the default organisation stays among everyone's organisations.
+	 *
+	 * @param array<int, string> $members The new organisation's members' accounts.
+	 * @param Organisation       $created The organisation just created.
+	 *
+	 * @return string The error, or '' when every member without one has it as their active organisation.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 */
+	private function activateFor(array $members, Organisation $created): string {
+		$uuid = (string) $created->getUuid();
+		try {
+			foreach ($members as $member) {
+				$stored = $this->config->getUserValue($member, 'openregister', self::ACTIVE_ORGANISATION_KEY, '');
+				if ($stored === '') {
+					$this->config->setUserValue($member, 'openregister', self::ACTIVE_ORGANISATION_KEY, $uuid);
+				}
+			}
+		} catch (Throwable $e) {
+			return 'it could not become its members\' active organisation: '.$e->getMessage();
+		}
+
+		return '';
+	}//end activateFor()
+
+	/**
+	 * Make each member of a new organisation a member of the default organisation too.
+	 *
+	 * A user's active organisation is the oldest one they belong to. A cast person whose only
+	 * membership is the new organisation would get it as their active one, and every read would
+	 * then filter out the set's objects, which sit in the default organisation. The default
+	 * organisation is older than any organisation a set creates, so it stays their active one,
+	 * and the new organisation is still among their organisations.
+	 *
+	 * @param array<int, string> $members The new organisation's members' accounts.
+	 * @param Organisation       $created The organisation just created.
+	 *
+	 * @return string The error, or '' when every member belongs to the default organisation.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
+	 */
+	private function keepInDefault(array $members, Organisation $created): string {
+		if ($members === []) {
+			return '';
+		}
+
+		try {
+			$default = $this->defaultOrganisation();
+			if ((string) $default->getUuid() === (string) $created->getUuid()) {
+				return '';
+			}
+
+			$this->addMissingMembers(organisation: $default, members: $members);
+		} catch (Throwable $e) {
+			return 'its members could not join the default organisation: '.$e->getMessage();
+		}
+
+		return '';
+	}//end keepInDefault()
+
+	/**
+	 * The default organisation, ensured.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws RuntimeException When the default organisation is not an organisation entity.
+	 */
+	private function defaultOrganisation(): Organisation {
+		$default = $this->container->get(DefaultOrganisationInterface::class)->ensureDefaultOrganisation();
+		if ($default instanceof Organisation === false) {
+			throw new RuntimeException('it is not an organisation entity');
+		}
+
+		return $default;
+	}//end defaultOrganisation()
+
+	/**
+	 * Add the accounts that are not yet members to an organisation, and store it when any was added.
+	 *
+	 * @param Organisation       $organisation The organisation.
+	 * @param array<int, string> $members      The accounts that must be members.
+	 *
+	 * @return void
+	 */
+	private function addMissingMembers(Organisation $organisation, array $members): void {
+		$missing = array_filter($members, static fn (string $member): bool => $organisation->hasUser($member) === false);
+		if ($missing === []) {
+			return;
+		}
+
+		foreach ($missing as $member) {
+			$organisation->addUser($member);
+		}
+
+		$this->mapper()->update(entity: $organisation);
+	}//end addMissingMembers()
 
 	/**
 	 * The declared organisation, with its quota and members, as it is created.
@@ -240,6 +390,10 @@ class ExampleSetInstance {
 		$organisation->setDescription($declared['description']);
 		$this->setTypeAndContact(organisation: $organisation, declared: $declared);
 		$this->setQuota(organisation: $organisation, quota: ($declared['quota'] ?? []));
+		if ((string) ($declared['tooi'] ?? '') !== '') {
+			$organisation->setTooi((string) $declared['tooi']);
+		}
+
 		foreach (($declared['members'] ?? []) as $member) {
 			$organisation->addUser($member);
 		}
@@ -308,17 +462,17 @@ class ExampleSetInstance {
 	}//end fillQuota()
 
 	/**
-	 * Give an organisation each declared quota it has none of.
+	 * Give an organisation each declared quota, and the TOOI id, it has none of.
 	 *
 	 * @param Organisation         $organisation The organisation as stored.
-	 * @param array<string, mixed> $quota        The declared quota.
+	 * @param array<string, mixed> $quota        The declared quota and TOOI id.
 	 *
-	 * @return bool Whether any quota was added.
+	 * @return bool Whether anything was added.
 	 */
 	private function addMissingQuota(Organisation $organisation, array $quota): bool {
 		$changed = false;
-		foreach (self::QUOTA as $key => [$getter, $setter]) {
-			if (isset($quota[$key]) === true && $organisation->$getter() === null) {
+		foreach (self::FILLED as $key => [$getter, $setter]) {
+			if (isset($quota[$key]) === true && in_array($organisation->$getter(), [null, ''], true) === true) {
 				$organisation->$setter($quota[$key]);
 				$changed = true;
 			}
@@ -335,12 +489,17 @@ class ExampleSetInstance {
 	 * organisation with a member that is neither an account the set made or
 	 * adopted nor a leftover of an account that no longer exists is a tenant
 	 * now, and deleting it would change what its objects mean and who sees
-	 * them, so it stays.
+	 * them, so it stays. So does an organisation that a live object still
+	 * belongs to: remove runs after the set's own objects are deleted, so such
+	 * an object is somebody else's (or one of the set's that could not be
+	 * deleted), and deleting the organisation would leave it pointing at a
+	 * tenant that no longer exists. A count that cannot be read keeps it too.
 	 *
 	 * @param string                    $uuid       The organisation's uuid.
 	 * @param (callable(string): bool)|null $ignorable Whether a member does not keep the organisation; null: none does.
 	 *
-	 * @return string `deleted` (also when it was already gone), `left` (it has other members) or `failed`.
+	 * @return string `deleted` (also when it was already gone), `left` (it has other members), `in use` (a live object
+	 *                belongs to it) or `failed`.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
@@ -354,6 +513,22 @@ class ExampleSetInstance {
 			return self::LEFT;
 		}
 
+		$objects = $this->objectsKeep(uuid: $uuid);
+		if ($objects !== null) {
+			return $objects;
+		}
+
+		return $this->deleteEntity(organisation: $organisation);
+	}//end delete()
+
+	/**
+	 * Delete the organisation entity.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return string `deleted`, or `failed` when the mapper refused.
+	 */
+	private function deleteEntity(Organisation $organisation): string {
 		try {
 			$this->mapper()->delete(entity: $organisation);
 		} catch (Throwable) {
@@ -361,7 +536,7 @@ class ExampleSetInstance {
 		}
 
 		return self::DELETED;
-	}//end delete()
+	}//end deleteEntity()
 
 	/**
 	 * The organisation with this uuid; `deleted` when the lookup says it does not exist, `failed` for any other error.
@@ -397,6 +572,30 @@ class ExampleSetInstance {
 
 		return false;
 	}//end hasOtherMembers()
+
+	/**
+	 * Why the organisation's objects keep it: `in use` when a live object in any register belongs to it, `failed`
+	 * when that could not be counted, null when none does.
+	 *
+	 * @param string $uuid The organisation's uuid.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	private function objectsKeep(string $uuid): ?string {
+		try {
+			$count = $this->container->get(OrganisationObjectCountInterface::class)->countOrganisationObjects(organisationUuid: $uuid);
+		} catch (Throwable) {
+			return self::FAILED;
+		}
+
+		if ($count > 0) {
+			return self::IN_USE;
+		}
+
+		return null;
+	}//end objectsKeep()
 
 	/**
 	 * OpenRegister's organisation mapper.

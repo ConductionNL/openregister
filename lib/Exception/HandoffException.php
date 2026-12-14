@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Exception;
 /**
  * Typed handoff-engine failure with a machine-readable error code.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: Graceful degradation when no provider implements the kind)
  */
 class HandoffException extends \RuntimeException {
@@ -70,7 +70,7 @@ class HandoffException extends \RuntimeException {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	public function __construct(string $errorCode, string $message, ?\Throwable $previous = null) {
@@ -84,7 +84,7 @@ class HandoffException extends \RuntimeException {
 	 *
 	 * @return string One of the class constants.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	public function getErrorCode(): string {

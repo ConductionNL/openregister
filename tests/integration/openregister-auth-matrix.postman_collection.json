@@ -2,13 +2,60 @@
 	"info": {
 		"_postman_id": "or-auth-matrix-2026-05-02",
 		"name": "OpenRegister Auth Matrix",
-		"description": "Exercises the four authentication classes against canonical OR endpoints: admin (full access), regular user (RBAC-scoped), public (PublicPage routes only), no-auth (no Authorization header). Closes api-test-coverage item: Authentication matrix testing.",
+		"description": "Authentication matrix for OpenRegister: the same register, schema and object routes called as an administrator, a regular (non-admin) user, anonymously and with wrong credentials. Sets up its own register, schema and regular user and removes them again. Closes api-test-coverage: Authentication matrix testing (admin, regular user, public, no-auth).",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost", "type": "string" },
-		{ "key": "username", "value": "admin", "type": "string" },
-		{ "key": "password", "value": "admin", "type": "string" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "regularUser",
+			"value": "or-matrix-noor",
+			"type": "string"
+		},
+		{
+			"key": "regularPassword",
+			"value": "Matrix-Noor-2026!pw",
+			"type": "string"
+		},
+		{
+			"key": "fixturePrefix",
+			"value": "or-auth-matrix-2026-05-02",
+			"type": "string"
+		},
+		{
+			"key": "registerId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "schemaId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "objectId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userObjectId",
+			"value": "",
+			"type": "string"
+		}
 	],
 	"event": [
 		{
@@ -16,20 +63,277 @@
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
-					"// The quality workflow passes base_url, admin_user and admin_password; take",
-					"// them for this collection's own names when those are not given.",
-					"[['baseUrl', 'base_url'], ['username', 'admin_user'], ['password', 'admin_password'], ['adminUser', 'admin_user'], ['adminPassword', 'admin_password']].forEach(function (pair) {",
-					"    var given = pm.environment.get(pair[1]);",
-					"    if (given !== undefined && pm.environment.get(pair[0]) === undefined) {",
-					"        pm.collectionVariables.set(pair[0], given);",
-					"    }",
-					"});"
+					"// Every request authenticates on its own: drop the session cookie a previous identity left in the jar.",
+					"pm.cookies.jar().clear(pm.variables.get('baseUrl'), () => {});"
 				]
 			}
 		}
 	],
 	"item": [
+		{
+			"name": "00 - setUp",
+			"item": [
+				{
+					"name": "setUp: a regular (non-admin) user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// 200 on create; OCS 102 (HTTP 400) when a previous run left the user behind. Both leave the user usable.",
+									"pm.test('regular user exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/cloud/users",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{regularUser}}\", \"password\": \"{{regularPassword}}\", \"displayName\": \"Noor Visser\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "setUp: a register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('registerId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"{{fixturePrefix}} register\", \"description\": \"collection fixture\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "setUp: a schema with a required property and a refuse constraint",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('schemaId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"{{fixturePrefix}} schema\", \"description\": \"collection fixture\", \"properties\": {\"code\": {\"type\": \"string\", \"title\": \"Code\", \"maxLength\": 20}, \"naam\": {\"type\": \"string\", \"title\": \"Naam\", \"maxLength\": 100}}, \"required\": [\"naam\"], \"configuration\": {\"uniqueConstraints\": [{\"name\": \"codesleutel\", \"properties\": [\"code\"], \"action\": \"refuse\"}]}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "setUp: the register carries the schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register updated', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"schemas\": [\"{{schemaId}}\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "setUp: a first record with code A1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('first record created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('objectId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"code\": \"A1\", \"naam\": \"Eerste\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
 		{
 			"name": "01 - Admin (full)",
 			"item": [
@@ -37,15 +341,40 @@
 					"name": "GET /api/registers as admin → 200",
 					"request": {
 						"method": "GET",
-						"header": [],
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
 						"auth": {
 							"type": "basic",
 							"basic": [
-								{ "key": "username", "value": "{{username}}", "type": "string" },
-								{ "key": "password", "value": "{{password}}", "type": "string" }
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
 							]
 						},
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers", "host": ["{{baseUrl}}"], "path": ["index.php","apps","openregister","api","registers"] }
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"registers"
+							]
+						}
 					},
 					"event": [
 						{
@@ -68,8 +397,25 @@
 					"name": "GET /api/registers without auth → 200 (only published)",
 					"request": {
 						"method": "GET",
-						"header": [],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers", "host": ["{{baseUrl}}"], "path": ["index.php","apps","openregister","api","registers"] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"registers"
+							]
+						}
 					},
 					"event": [
 						{
@@ -96,8 +442,26 @@
 					"name": "GET /api/registers/oas (PublicPage) without auth → 200",
 					"request": {
 						"method": "GET",
-						"header": [],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas", "host": ["{{baseUrl}}"], "path": ["index.php","apps","openregister","api","registers","oas"] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"registers",
+								"oas"
+							]
+						}
 					},
 					"event": [
 						{
@@ -120,8 +484,26 @@
 					"name": "First GET → records ETag",
 					"request": {
 						"method": "GET",
-						"header": [],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas", "host": ["{{baseUrl}}"], "path": ["index.php","apps","openregister","api","registers","oas"] }
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"registers",
+								"oas"
+							]
+						}
 					},
 					"event": [
 						{
@@ -145,9 +527,30 @@
 					"request": {
 						"method": "GET",
 						"header": [
-							{ "key": "If-None-Match", "value": "{{oas_etag}}", "type": "text" }
+							{
+								"key": "If-None-Match",
+								"value": "{{oas_etag}}",
+								"type": "text"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
 						],
-						"url": { "raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas", "host": ["{{baseUrl}}"], "path": ["index.php","apps","openregister","api","registers","oas"] }
+						"url": {
+							"raw": "{{baseUrl}}/index.php/apps/openregister/api/registers/oas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"registers",
+								"oas"
+							]
+						}
 					},
 					"event": [
 						{
@@ -160,6 +563,618 @@
 							}
 						}
 					]
+				}
+			]
+		},
+		{
+			"name": "04 - Regular user (authenticated, not admin)",
+			"item": [
+				{
+					"name": "GET /api/registers as a regular user -> 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a regular user can list registers', () => pm.response.to.have.status(200));",
+									"pm.test('the list holds the fixture register', () => {",
+									"  const ids = pm.response.json().results.map(r => String(r.id));",
+									"  pm.expect(ids).to.include(String(pm.collectionVariables.get('registerId')));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET objects as a regular user -> 200 with the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a regular user reads objects of an open schema', () => pm.response.to.have.status(200));",
+									"pm.test('the admin-created record is visible', () => {",
+									"  const ids = pm.response.json().results.map(r => r.id);",
+									"  pm.expect(ids).to.include(pm.collectionVariables.get('objectId'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "POST an object as a regular user -> 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a regular user creates objects in an open schema', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('userObjectId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"code\": \"N1\", \"naam\": \"Van Noor\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET /api/settings as a regular user -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a regular user cannot read the admin settings', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "GET /api/admin/machine-credentials as a regular user -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a regular user cannot list machine credentials', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/admin/machine-credentials",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{regularPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "05 - Anonymous on non-public data",
+			"item": [
+				{
+					"name": "GET objects anonymously -> 200, empty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anonymous listing does not fail', () => pm.response.to.have.status(200));",
+									"pm.test('anonymous callers see no unpublished records', () => pm.expect(pm.response.json().results).to.have.lengthOf(0));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "POST an object anonymously -> refused",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('anonymous create is refused', () => pm.expect([401, 403]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"code\": \"X9\", \"naam\": \"Anoniem\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "GET /api/settings anonymously -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('admin settings without a session answer 401', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings",
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "06 - Wrong credentials",
+			"item": [
+				{
+					"name": "GET /api/registers with a wrong password -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a wrong password is refused, not treated as anonymous', () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{regularUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "not-the-password",
+									"type": "string"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "99 - tearDown",
+			"item": [
+				{
+					"name": "tearDown: the regular user's record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('record removed', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{userObjectId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "tearDown: the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('record removed', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{objectId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "tearDown: the schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema removed', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas/{{schemaId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "tearDown: the register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register removed', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "tearDown: the regular user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('regular user removed', () => pm.expect([200, 404]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/cloud/users/{{regularUser}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
 				}
 			]
 		}

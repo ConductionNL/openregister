@@ -419,7 +419,7 @@ final class MagicSchemaColumns {
 	}//end firstRelatingItem()
 
 	/**
-	 * The column of a string property.
+	 * The column of a string property; a translatable one is TEXT.
 	 *
 	 * @param string $columnName     The column name.
 	 * @param array  $propertyConfig The property configuration.
@@ -427,6 +427,14 @@ final class MagicSchemaColumns {
 	 * @return (bool|int|string)[]
 	 */
 	private function stringColumn(string $columnName, array $propertyConfig): array {
+		// A translatable string is stored as a language map, `{"nl":"..."}`, so
+		// its maxLength bounds each text, never the stored JSON (REQ-MTC-004).
+		if (($propertyConfig['translatable'] ?? false) === true) {
+			$nullable = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
+
+			return ['name' => $columnName, 'type' => 'text', 'nullable' => $nullable];
+		}
+
 		$shape = self::STRING_FORMATS[$this->stringFormat(propertyConfig: $propertyConfig)]
 			?? $this->plainStringShape(maxLength: $propertyConfig['maxLength'] ?? null);
 		$shape['nullable'] = $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false;
@@ -449,14 +457,19 @@ final class MagicSchemaColumns {
 	 * The column shape of a string without a special format.
 	 *
 	 * A string of at most 255 characters is a VARCHAR, indexed up to 100
-	 * characters for filtering; anything longer or unbounded is TEXT.
+	 * characters for filtering; anything longer, unbounded or not a whole
+	 * number is TEXT, so only an integer length reaches the DDL.
 	 *
 	 * @param mixed $maxLength The property's maxLength.
 	 *
 	 * @return array Shape without name.
 	 */
 	private function plainStringShape(mixed $maxLength): array {
-		if ($maxLength === null || $maxLength > 255) {
+		if (is_string($maxLength) === true && preg_match('/^[0-9]{1,3}$/', $maxLength) === 1) {
+			$maxLength = (int)$maxLength;
+		}
+
+		if (is_int($maxLength) === false || $maxLength < 1 || $maxLength > 255) {
 			return ['type' => 'text', 'nullable' => true];
 		}
 

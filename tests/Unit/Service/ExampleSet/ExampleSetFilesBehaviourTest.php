@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\ExampleSet\AttachedFile;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
 /**
  * Behaviour of the files an example set attaches to its objects.
@@ -66,16 +67,27 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 	private function files(): ExampleSetFiles {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(FileService::class)->willReturn($this->fileService);
+		$container->method('get')->with($this->logicalOr(
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class
+		))->willReturn($this->fileService);
 		return new ExampleSetFiles($container);
 	}//end files()
 
-	private function named(string $name, int $id=0): File {
+	private function named(string $name, int $id=0, int $size=12): File {
 		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn($name);
 		$file->method('getId')->willReturn($id);
+		$file->method('getSize')->willReturn($size);
 		return $file;
 	}//end named()
+
+	/**
+	 * The instance keeps every written file whole: reading it back by id finds all of its 12 bytes.
+	 */
+	private function keepsEveryFile(): void {
+		$this->fileService->method('getFileById')->willReturnCallback(fn (int $id): File => $this->named(name: 'brief.txt', id: $id));
+	}//end keepsEveryFile()
 
 	public function testAFileInsideTheFragmentFolderIsNotRefused(): void {
 		$this->assertSame([], $this->files()->refusals($this->dir, ['files' => [['path' => 'docs/brief.txt']]]));
@@ -106,6 +118,7 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 	}
 
 	public function testAttachAddsReadableFilesAndCollectsErrorsForTheRest(): void {
+		$this->keepsEveryFile();
 		$this->fileService->expects($this->exactly(2))->method('addFile')->willReturnCallback(
 			function (FileTarget $target, FileUpload $upload): File {
 				$args = [$target->object, $upload->fileName, $upload->content, $upload->share];
@@ -129,6 +142,7 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 	}
 
 	public function testAShareFlagThatIsNotLiterallyTrueDoesNotShare(): void {
+		$this->keepsEveryFile();
 		$this->fileService->expects($this->once())->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === 'obj-1'),
@@ -139,6 +153,90 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt', 'share' => 'yes']]], 'obj-1');
 
 		$this->assertFalse($result['files'][0]['shared']);
+	}
+
+	public function testADeclaredFileIsAddedWithItsTags(): void {
+		$this->keepsEveryFile();
+		$this->fileService->expects($this->once())->method('addFile')
+			->with(
+				$this->anything(),
+				$this->callback(fn (FileUpload $upload): bool => $upload->tags === ['portal:from-applicant'])
+			)
+			->willReturn($this->named(name: 'brief.txt', id: 3));
+
+		$result = $this->files()->attach(
+			$this->dir,
+			['files' => [['path' => 'docs/brief.txt', 'tags' => ['portal:from-applicant', 'portal:from-applicant']]]],
+			'obj-1'
+		);
+
+		$this->assertSame([], $result['errors']);
+	}
+
+	public function testAFileWithoutTagsIsAddedWithNone(): void {
+		$this->keepsEveryFile();
+		$this->fileService->expects($this->once())->method('addFile')
+			->with($this->anything(), $this->callback(fn (FileUpload $upload): bool => $upload->tags === []))
+			->willReturn($this->named(name: 'brief.txt', id: 3));
+
+		$this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+	}
+
+	public function testTagsThatAreNotAListOfNamesAreRefusedAndNotWritten(): void {
+		$this->fileService->expects($this->never())->method('addFile');
+		$bad = [['path' => 'docs/brief.txt', 'tags' => 'portal:from-applicant'], ['path' => 'docs/brief.txt', 'tags' => ['']], ['path' => 'docs/brief.txt', 'tags' => ['a' => 'x']]];
+
+		$this->assertSame(
+			array_fill(0, 3, 'file "docs/brief.txt": tags must be a list of non-empty names'),
+			$this->files()->refusals($this->dir, ['files' => $bad])
+		);
+		$this->assertCount(3, $this->files()->attach($this->dir, ['files' => $bad], 'obj-1')['errors']);
+	}
+
+	public function testAFileTheInstanceTookAwayAfterTheWriteIsRefusedWithItsReason(): void {
+		// files_antivirus without a scanner: the write returns a file, the read-back finds nothing.
+		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
+		$this->fileService->method('getFileById')->with(7)->willReturn(null);
+
+		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+
+		$this->assertSame([], $result['files']);
+		$this->assertCount(1, $result['errors']);
+		$this->assertStringStartsWith(
+			'file "docs/brief.txt": refused by the instance: it was gone right after it was written (files_antivirus',
+			$result['errors'][0]
+		);
+	}
+
+	public function testAFileTheInstanceKeptOnlyPartOfIsRefused(): void {
+		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
+		$this->fileService->method('getFileById')->willReturn($this->named(name: 'brief.txt', id: 7, size: 0));
+
+		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+
+		$this->assertSame([], $result['files']);
+		$this->assertStringStartsWith('file "docs/brief.txt": refused by the instance: it holds 0 of the 12 bytes written', $result['errors'][0]);
+	}
+
+	public function testAnIdThatCannotBeFoundIsNotARefusalWhileTheFolderListsTheFile(): void {
+		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
+		$this->fileService->method('getFileById')->willReturn(null);
+		$this->fileService->method('getFiles')->with('obj-1')->willReturn([$this->named('brief.txt')]);
+
+		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+
+		$this->assertSame([['id' => '7', 'name' => 'brief.txt', 'shared' => false]], $result['files']);
+		$this->assertSame([], $result['errors']);
+	}
+
+	public function testAReadBackThatCannotRunDoesNotRefuseTheFile(): void {
+		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));
+		$this->fileService->method('getFileById')->willThrowException(new \RuntimeException('no user folder'));
+
+		$result = $this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+
+		$this->assertSame([['id' => '7', 'name' => 'brief.txt', 'shared' => false]], $result['files']);
+		$this->assertSame([], $result['errors']);
 	}
 
 	public function testNamesListsTheNamesOfTheObjectsFiles(): void {
@@ -209,5 +307,55 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$this->fileService->method('getFileById')->willThrowException(new \RuntimeException('locked'));
 
 		$this->assertSame('locked', $this->files()->deleteAttached(new AttachedFile('9', 'a.pdf'), 'obj-1'));
+	}
+	public function testTheOwnFilesAccountIsSetUpBeforeAnyOther(): void {
+		$account = $this->createMock(\OCP\IUser::class);
+		$service = $this->createMock(FileService::class);
+		$service->method('getUser')->willReturn($account);
+		$setup = $this->createMock(\OCP\Files\ISetupManager::class);
+		$setup->expects($this->once())->method('setupForUser')->with($account);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([
+			[\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class, $service],
+			[\OCP\Files\ISetupManager::class, $setup],
+		]);
+
+		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+	}
+
+	public function testSettingUpTheOwnFilesAccountNeverThrows(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no account'));
+
+		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		$this->addToAssertionCount(1);
+	}
+	public function testBeforeNextcloud34TheOwnAccountIsSetUpThroughItsUserFolder(): void {
+		$account = $this->createMock(\OCP\IUser::class);
+		$account->method('getUID')->willReturn('openregister');
+		$service = $this->createMock(FileService::class);
+		$service->method('getUser')->willReturn($account);
+		$home = $this->createMock(\OCP\Files\Folder::class);
+		$home->expects($this->once())->method('getStorage');
+		$root = $this->createMock(\OCP\Files\IRootFolder::class);
+		$root->expects($this->once())->method('getUserFolder')->with('openregister')->willReturn($home);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $service,
+				\OCP\Files\IRootFolder::class => $root,
+				default => $this->fail('only the account and the root folder are asked for, not '.$id),
+			}
+		);
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === \OCP\Files\ISetupManager::class ? false : $real(...$args)
+		);
+
+		try {
+			(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 }//end class

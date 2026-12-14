@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Contract;
+namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use DateTime;
 use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
@@ -48,7 +48,7 @@ class EmailLinkReaderContractTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkServiceIsTheReader(): void {
-		$this->assertTrue(condition: is_a(EmailLinkService::class, EmailLinkReaderInterface::class, true));
+		$this->assertTrue(is_a(EmailLinkService::class, EmailLinkReaderInterface::class, true));
 	}//end testTheLinkServiceIsTheReader()
 
 	/**
@@ -61,12 +61,12 @@ class EmailLinkReaderContractTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		IntegrationRegistrar::register(context: $context);
 
-		$service   = $this->createMock(originalClassName: EmailLinkService::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$service   = $this->createMock(EmailLinkService::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(EmailLinkService::class)->willReturn($service);
 
-		$this->assertArrayHasKey(key: EmailLinkReaderInterface::class, array: $context->factories);
-		$this->assertSame(expected: $service, actual: $context->factories[EmailLinkReaderInterface::class]($container));
+		$this->assertArrayHasKey(EmailLinkReaderInterface::class, $context->factories);
+		$this->assertSame($service, $context->factories[EmailLinkReaderInterface::class]($container));
 	}//end testTheContainerBindsTheInterface()
 
 	/**
@@ -82,7 +82,7 @@ class EmailLinkReaderContractTest extends TestCase {
 		$link->setSender('fatma@zuiddrecht.nl');
 		$link->setMailDate(new DateTime('2026-10-06T16:05:00+00:00'));
 
-		$mapper = $this->getMockBuilder(className: EmailLinkMapper::class)
+		$mapper = $this->getMockBuilder(EmailLinkMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByObjectUuid', 'countByObjectUuid'])
 			->getMock();
@@ -91,21 +91,21 @@ class EmailLinkReaderContractTest extends TestCase {
 
 		$reader = new EmailLinkService(
 			$mapper,
-			$this->createMock(originalClassName: IDBConnection::class),
+			$this->createMock(IDBConnection::class),
 			new LinkServiceRuntime(
-				$this->createMock(originalClassName: IAppManager::class),
-				$this->createMock(originalClassName: IUserSession::class),
-				$this->createMock(originalClassName: LoggerInterface::class)
+				$this->createMock(IAppManager::class),
+				$this->createMock(IUserSession::class),
+				$this->createMock(LoggerInterface::class)
 			)
 		);
 
 		$result = $this->readThrough(reader: $reader);
 
-		$this->assertSame(expected: 1, actual: $result['total']);
-		$this->assertNull(actual: $result['nextCursor']);
-		$this->assertSame(expected: 'Subsidieformulier en de lijst met documenten', actual: $result['items'][0]['subject']);
-		$this->assertSame(expected: 'fatma@zuiddrecht.nl', actual: $result['items'][0]['sender']);
-		$this->assertSame(expected: '2026-10-06T16:05:00+00:00', actual: $result['items'][0]['mailDate']);
+		$this->assertSame(1, $result['total']);
+		$this->assertNull($result['nextCursor']);
+		$this->assertSame('Subsidieformulier en de lijst met documenten', $result['items'][0]['subject']);
+		$this->assertSame('fatma@zuiddrecht.nl', $result['items'][0]['sender']);
+		$this->assertSame('2026-10-06T16:05:00+00:00', $result['items'][0]['mailDate']);
 	}//end testReadingThroughTheInterface()
 
 	/**

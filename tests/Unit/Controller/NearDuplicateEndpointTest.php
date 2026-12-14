@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -94,6 +94,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
  * @uses   \OCA\OpenRegister\Db\TextSignature
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class NearDuplicateEndpointTest extends TestCase {
 
@@ -203,7 +205,7 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$config->method('getValueString')->willReturnArgument(2);
 
 		$duplicates = new DuplicateDetectionService(
-			$this->createMock(ObjectOperationsInterface::class),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)), dismissals: $this->createMock(DismissedPairStore::class)),
 			new DedupScoringSources(
 				new SchemaCatalog(
 					registers: $this->createMock(RegisterMapper::class),
@@ -212,9 +214,8 @@ final class NearDuplicateEndpointTest extends TestCase {
 				),
 				new SimilarityCalculator()
 			),
-			$this->createMock(DismissedPairStore::class),
-			new NullLogger(),
-			new TextGroupFinder($mapper, $config)
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: new TextGroupFinder($mapper, $config)),
+			new NullLogger()
 		);
 
 		return new DuplicateController(
@@ -344,4 +345,21 @@ final class NearDuplicateEndpointTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $guest->getStatus());
 		$this->assertSame([], $this->asked);
 	}//end testAFolderScopeTakesItsFilesAndAGuestIsRefused()
+
+	/**
+	 * A scope that is not a list is refused; blank and non-scalar entries of a list are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped(): void {
+		$this->readable = [10];
+		$response = $this->controller(params: ['fileIds' => 10])->nearDuplicates();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'fileIds must be a list'], $response->getData());
+		$this->assertSame([], $this->asked);
+
+		$response = $this->controller(params: ['fileIds' => ['10', '', ' ', ['11'], null]])->nearDuplicates();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([[10]], $this->asked);
+	}//end testAScopeThatIsNotAListIsRefusedAndBlankEntriesAreSkipped()
 }//end class

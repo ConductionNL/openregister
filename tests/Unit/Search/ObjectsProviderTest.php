@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -93,7 +96,7 @@ class ObjectsProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService ?? $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService ?? $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper
@@ -108,10 +111,28 @@ class ObjectsProviderTest extends TestCase {
 		);
 
 		return new ObjectsProvider(
-			$objectService ?? $this->objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService ?? $this->objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $resultFormatter, $this->logger)
 		);
+	}
+
+	public function testItsIdentityNeverBuildsTheObjectService(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->l10n->method('t')->willReturnArgument(0);
+		$provider = new ObjectsProvider(
+			$container,
+			$this->createMock(\OCA\OpenRegister\Db\SchemaCatalogInterface::class),
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput(
+				$this->l10n,
+				new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)),
+				$this->logger
+			)
+		);
+
+		$this->assertSame('openregister_objects', $provider->getId());
+		$this->assertSame(10, $provider->getOrder('files.view.index', []));
 	}
 
 	/**
@@ -167,15 +188,42 @@ class ObjectsProviderTest extends TestCase {
 		// `scopes` joined `register` and `schema` in content-search-index.
 		// Asserted by NAME rather than by count, because a count tells the
 		// next reader nothing about which filter went missing.
-		// `provider` joined them in platform-search-provider.
-		$this->assertCount(4, $filters);
+		// `provider` (platform-search-provider) is supported but NOT declared:
+		// it is Nextcloud's built-in filter, see the next test.
+		$this->assertCount(3, $filters);
 		foreach ($filters as $filter) {
 			$this->assertInstanceOf(FilterDefinition::class, $filter);
 		}
 
 		$names = array_map(static fn (FilterDefinition $f): string => $f->name(), $filters);
-		$this->assertSame(['register', 'schema', 'scopes', 'provider'], $names);
+		$this->assertSame(['register', 'schema', 'scopes'], $names);
 		$this->assertContains('provider', $this->provider->getSupportedFilters());
+	}
+
+	/**
+	 * No custom filter reuses a built-in filter name.
+	 *
+	 * Nextcloud's search composer throws "Filter name is already used" for one,
+	 * while it loads the providers, so the provider list answers 500 and this
+	 * provider's search 400 on the whole instance.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testNoCustomFilterReusesABuiltInFilterName(): void {
+		$builtIn = [
+			\OCP\Search\IFilter::BUILTIN_TERM,
+			\OCP\Search\IFilter::BUILTIN_SINCE,
+			\OCP\Search\IFilter::BUILTIN_UNTIL,
+			\OCP\Search\IFilter::BUILTIN_TITLE_ONLY,
+			\OCP\Search\IFilter::BUILTIN_PERSON,
+			\OCP\Search\IFilter::BUILTIN_PLACES,
+			\OCP\Search\IFilter::BUILTIN_PROVIDER,
+		];
+		$names = array_map(static fn (FilterDefinition $f): string => $f->name(), $this->provider->getCustomFilters());
+
+		$this->assertSame([], array_values(array_intersect($names, $builtIn)));
 	}
 
 	// --- Empty / short-circuit --------------------------------------------
@@ -446,7 +494,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertFalse($serialised['rounded']);
 	}
 
-	public function testUnclaimedResultUrlFallsBackToObjectsShow(): void {
+	public function testUnclaimedResultUrlFallsBackToTheObjectPage(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
 
@@ -461,7 +509,7 @@ class ObjectsProviderTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
 		$this->urlGenerator->expects($this->once())
 			->method('linkToRoute')
-			->with('openregister.objects.show', $this->anything())
+			->with('openregister.ui.objectDetail', $this->anything())
 			->willReturn('/objects/u3');
 
 		$result = $this->provider->search($user, $query);
@@ -640,8 +688,7 @@ class ObjectsProviderTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
 
-		$objectEntity = $this->createMock(ObjectEntity::class);
-		$objectEntity->method('jsonSerialize')->willReturn([
+		$objectEntity = RealObjectEntity::fromSerialised([
 			'title' => 'Entity Object',
 			'@self' => ['id' => 'uuid-456', 'register' => 1, 'schema' => 2],
 		]);
@@ -971,7 +1018,7 @@ class ObjectsProviderTest extends TestCase {
 	 * it, newest first; a hit without one comes after, and relevance still
 	 * leads. Without declarations the merge is the pipeline's own order.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function testADeclaredOrderingDateBreaksRelevanceTies(): void {
 		$declaring = new Schema();
@@ -1007,12 +1054,12 @@ class ObjectsProviderTest extends TestCase {
 		$preview = new ObjectPreviewFormatter(
 			$this->urlGenerator,
 			$this->l10n,
-			new ObjectPreviewSources(objectService: $objectService, deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
 			$this->logger
 		);
 		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
 		$provider = fn (?SearchResultDeclarations $with): ObjectsProvider => new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $with), $this->logger, $with)
 		);
@@ -1020,6 +1067,83 @@ class ObjectsProviderTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$this->assertSame(['relevant', 'new', 'old', 'undated', 'other'], $this->titlesOf($provider($declarations)->search($user, $this->mockQuery(['term' => 'x'], 10))));
 		$this->assertSame(['relevant', 'undated', 'old', 'new', 'other'], $this->titlesOf($provider(null)->search($user, $this->mockQuery(['term' => 'x'], 10))));
+	}
+
+	/**
+	 * Rows of every shape order the same way across chunks: an entity row is
+	 * ordered on its own relevance, uuid and declared date, a row whose
+	 * `@self` is not an array or names no numeric schema has no date and
+	 * sorts after the dated ones, its uuid read from the row itself.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
+	public function testEntityRowsAndRowsWithoutAUsableSelfOrderAcrossChunks(): void {
+		$declaring = new Schema();
+		$declaring->setConfiguration([SearchResultDeclaration::ANNOTATION => ['orderDateProperty' => 'receivedAt']]);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('findNonSearchableIds')->willReturn([]);
+		$schemaMapper->method('findSearchableIds')->willReturn(range(1, 60));
+		$schemaMapper->method('find')->willReturnCallback(static fn (int|string $id): Schema => ((int)$id === 1) ? $declaring : new Schema());
+
+		$entity = static function (string $uuid, string $name, ?string $date, ?float $relevance=null): ObjectEntity {
+			$object = new ObjectEntity();
+			$object->setUuid($uuid);
+			$object->setName($name);
+			$object->setSchema('1');
+			$object->setRegister('1');
+			$object->setObject(array_filter(['title' => $name, 'receivedAt' => $date]));
+			if ($relevance !== null) {
+				$object->setRelevance($relevance);
+			}
+
+			return $object;
+		};
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsPaginated')->willReturnCallback(
+			static function (array $q) use ($entity): array {
+				if (in_array(1, $q['@self']['schema'], true) === true) {
+					return [
+						'results' => [
+							$entity('e-old', 'entity old', '2026-01-01'),
+							$entity('e-new', 'entity new', '2026-06-01'),
+							$entity('e-top', 'entity relevant', null, 9.0),
+						],
+						'total' => 3,
+					];
+				}
+
+				return [
+					'results' => [
+						['title' => 'self is text', 'id' => 'b-row', '@self' => 'broken'],
+						['title' => 'schema is a slug', 'receivedAt' => '2030-01-01', '@self' => ['id' => 'a-row', 'register' => 1, 'schema' => 'zaak']],
+					],
+					'total' => 2,
+				];
+			}
+		);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->urlGenerator->method('linkToRoute')->willReturn('/objects/x');
+
+		$preview = new ObjectPreviewFormatter(
+			$this->urlGenerator,
+			$this->l10n,
+			new ObjectPreviewSources(container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService), deepLinkRegistry: $this->deepLinkRegistry, schemaMapper: $schemaMapper, registerMapper: $this->registerMapper),
+			$this->logger
+		);
+		$declarations = new SearchResultDeclarations($schemaMapper, $this->logger);
+		$provider = new ObjectsProvider(
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
+			new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
+			new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, new ObjectSearchResultFormatter($this->urlGenerator, $this->deepLinkRegistry, $preview, $declarations), $this->logger, $declarations)
+		);
+
+		$this->assertSame(
+			['entity relevant', 'entity new', 'entity old', 'schema is a slug', 'self is text'],
+			$this->titlesOf($provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'x'], 10)))
+		);
 	}
 
 	/**
@@ -1031,7 +1155,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAnAppScopeSearchesOnlyTheSchemasThatAppClaims(): void {
 		$schema = static function (int $id, string $slug): Schema {
@@ -1051,7 +1175,7 @@ class ObjectsProviderTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
 
-		$deepLink = $this->createMock(\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c'),
@@ -1072,10 +1196,10 @@ class ObjectsProviderTest extends TestCase {
 		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog($registerMapper, $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
 		$output = new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $this->createMock(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface::class), $this->logger);
 		$provider = new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
-			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink))
 		);
 
 		$provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'x', 'scopes' => 'app:dossiq']));
@@ -1108,7 +1232,7 @@ class ObjectsProviderTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn([$register]);
 
-		$deepLink = $this->createMock(\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn(
 			[
 				new \OCA\OpenRegister\Dto\DeepLinkRegistration(appId: 'dossiq', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c'),
@@ -1129,10 +1253,10 @@ class ObjectsProviderTest extends TestCase {
 		$output = new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $this->createMock(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface::class), $this->logger);
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			$output,
-			new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger, deepLink: $deepLink))
 		);
 	}
 
@@ -1141,7 +1265,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testSearchingWithinOneIdentityReturnsOnlyThatAppsPairs(): void {
 		$asked = [];
@@ -1158,7 +1282,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnUnclaimedPairKeepsTheOpenRegisterIdentity(): void {
 		$asked = [];
@@ -1176,7 +1300,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnUnknownIdentitySearchesNothing(): void {
 		$asked = [];
@@ -1193,7 +1317,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testAnExplicitSchemaMustBelongToTheIdentity(): void {
 		$asked = [];
@@ -1210,7 +1334,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function testScopesAndAnIdentityNarrowTogether(): void {
 		$asked = [];
@@ -1219,5 +1343,119 @@ class ObjectsProviderTest extends TestCase {
 		$provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'x', 'scopes' => 'schema:invoice,schema:contact', 'provider' => 'dossiq']));
 
 		$this->assertSame([[3]], $asked);
+	}
+
+	/**
+	 * A provider over schemas 1-3 with a file arm and the given index narrowing.
+	 *
+	 * @param array<int, array{0: mixed, 1: bool, 2: bool}> $asked Collects schema filter, _rbac and _multitenancy per pipeline call.
+	 * @param \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing|null $narrowing The narrowing.
+	 * @param bool $withFileArm Whether the file arm is wired.
+	 *
+	 * @return ObjectsProvider The provider.
+	 */
+	private function indexedProvider(array &$asked, ?\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing $narrowing, bool $withFileArm = true): ObjectsProvider {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('searchObjectsPaginated')->willReturnCallback(
+			function (array $query, bool $_rbac = true, bool $_multitenancy = true) use (&$asked): array {
+				$asked[] = [$query['@self']['schema'] ?? null, $_rbac, $_multitenancy];
+				return ['results' => [], 'total' => 0];
+			}
+		);
+
+		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class));
+		$output  = new \OCA\OpenRegister\Search\ObjectsProviderOutput($this->l10n, $this->createMock(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface::class), $this->logger);
+		$fileArm = null;
+		if ($withFileArm === true) {
+			$fileArm = new \OCA\OpenRegister\Search\FileHitSearch(
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface::class),
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface::class),
+				new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
+				$this->logger
+			);
+		}
+
+		return new ObjectsProvider(
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
+			$catalog,
+			$output,
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(
+				scopeCatalog: new \OCA\OpenRegister\Search\SearchScopeCatalog(catalog: $catalog, logger: $this->logger),
+				fileHits: $fileArm,
+				indexNarrowing: $narrowing
+			)
+		);
+	}
+
+	/**
+	 * A narrowing whose index covers schemas 1-3 and answers the given candidates.
+	 *
+	 * @param array<int, int> $candidates The schemas the index says can hit.
+	 * @param bool            $enabled    Whether the flag is on.
+	 *
+	 * @return \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing
+	 */
+	private function narrowingAnswering(array $candidates, bool $enabled = true): \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing {
+		$store = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore::class);
+		$store->method('supported')->willReturn(true);
+		$store->method('candidateSchemas')->willReturn($candidates);
+		$state = $this->createMock(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class);
+		$state->method('enabled')->willReturn($enabled);
+		$state->method('coveredSchemas')->willReturn([1, 2, 3]);
+		$state->method('cutSchemas')->willReturn([]);
+
+		return new \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing($store, $state, $this->logger);
+	}
+
+	/**
+	 * With the index on, only the schema the index names is opened, still with RBAC and multitenancy on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
+	 */
+	public function testTheIndexNarrowsTheSchemasSearchedAndKeepsRbac(): void {
+		$asked    = [];
+		$provider = $this->indexedProvider($asked, $this->narrowingAnswering([2]));
+
+		$provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'klacht']));
+
+		$this->assertSame([[[2], true, true]], $asked, 'one chunk holding schema 2, read with _rbac and _multitenancy');
+	}
+
+	/**
+	 * A term the index finds nowhere opens no object table at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
+	 */
+	public function testANoMatchTermOpensNoTable(): void {
+		$asked    = [];
+		$provider = $this->indexedProvider($asked, $this->narrowingAnswering([]));
+
+		$result = $provider->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'zzzqqq']));
+
+		$this->assertSame([], $asked);
+		$this->assertSame([], $result->jsonSerialize()['entries']);
+	}
+
+	/**
+	 * Index off, or no file arm wired: every searchable schema is searched as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
+	 */
+	public function testFallsBackToEverySchema(): void {
+		$asked = [];
+		$this->indexedProvider($asked, $this->narrowingAnswering([2], enabled: false))
+			->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'klacht']));
+		$this->indexedProvider($asked, $this->narrowingAnswering([2]), withFileArm: false)
+			->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'klacht']));
+		$this->indexedProvider($asked, null)
+			->search($this->createMock(IUser::class), $this->mockQuery(['term' => 'klacht']));
+
+		$this->assertSame([[[1, 2, 3], true, true], [[1, 2, 3], true, true], [[1, 2, 3], true, true]], $asked);
 	}
 }

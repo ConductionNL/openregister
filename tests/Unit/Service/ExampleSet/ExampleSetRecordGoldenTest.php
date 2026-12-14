@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart;
 use OCA\OpenRegister\Service\ExampleSet\FragmentPart;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,11 +79,11 @@ class ExampleSetRecordGoldenTest extends TestCase {
 	 */
 	public static function cases(): array {
 		$expected = [
-			'full' => '{"users":{"alice":"created","bob":"adopted","7":"created"},"groups":["g1","g2"],"memberships":[["g1","alice"],["g2","bob"]],"subAdmins":[["g1","bob"]],"groupNames":{"g1":{"name":"G"}},"objects":{"demo/a":{"register":"r","schema":"s","id":"i1","refs":{"f":1}},"demo/d":{"register":"","schema":"","id":"i4"},"9":{"register":"3","schema":"","id":"i9"}},"changes":{"demo/c1":{"set":[]}},"registers":{"slug":[{"appId":"a","jobId":"j"}],"empty":[]},"files":[],"appConfig":[],"userPreferences":[],"organisations":["u1","u2"],"tasks":{"demo/t":{"uuid":"u"}},"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":{"k":{"v":1}}}',
-			'empty' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
-			'not json' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
-			'scalar' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
-			'minimal' => '{"users":{"a":"adopted"},"groups":[],"memberships":[],"subAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
+			'full' => '{"users":{"alice":"created","bob":"adopted","7":"created"},"groups":["g1","g2"],"memberships":[["g1","alice"],["g2","bob"]],"subAdmins":[["g1","bob"]],"skippedSubAdmins":[],"groupNames":{"g1":{"name":"G"}},"objects":{"demo/a":{"register":"r","schema":"s","id":"i1","refs":{"f":1}},"demo/d":{"register":"","schema":"","id":"i4"},"9":{"register":"3","schema":"","id":"i9"}},"changes":{"demo/c1":{"set":[]}},"registers":{"slug":[{"appId":"a","jobId":"j"}],"empty":[]},"files":[],"appConfig":[],"userPreferences":[],"organisations":["u1","u2"],"tasks":{"demo/t":{"uuid":"u"}},"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":{"k":{"v":1}}}',
+			'empty' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"skippedSubAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
+			'not json' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"skippedSubAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
+			'scalar' => '{"users":[],"groups":[],"memberships":[],"subAdmins":[],"skippedSubAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
+			'minimal' => '{"users":{"a":"adopted"},"groups":[],"memberships":[],"subAdmins":[],"skippedSubAdmins":[],"groupNames":[],"objects":[],"changes":[],"registers":[],"files":[],"appConfig":[],"userPreferences":[],"organisations":[],"tasks":[],"views":[],"watchers":[],"parties":[],"notes":[],"readStates":[],"flows":[],"exportRuns":[],"deckCards":[],"appointments":[],"casePlans":[],"collectivesPages":[],"talkConversations":[],"auditEntries":[],"timelineEntries":[],"emailLinks":[],"accessLinks":[],"grants":[],"archival":[]}',
 		];
 		$cases    = [];
 		foreach (self::stored() as $name => $json) {
@@ -99,9 +100,8 @@ class ExampleSetRecordGoldenTest extends TestCase {
 	 * @param string $expected The record read back, as JSON.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRead(string $json, string $expected): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(

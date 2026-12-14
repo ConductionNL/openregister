@@ -33,10 +33,10 @@
 			</p>
 
 			<dl v-if="fields.length" class="external-register-card__fields" data-testid="external-register-fields">
-				<template v-for="field in fields" :key="field.name">
+				<div v-for="field in fields" :key="field.name" class="external-register-card__field">
 					<dt>{{ field.name }}</dt>
 					<dd>{{ field.value }}</dd>
-				</template>
+				</div>
 			</dl>
 
 			<div class="external-register-card__footer">
@@ -63,7 +63,11 @@
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
+// One module per component, not the @nextcloud/vue index: this card is part of
+// the script Nextcloud loads on every page, and the index carries the whole
+// library (emoji picker, date picker, dialogs, every @mdi/js icon).
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { externalRegisterFields, externalRegisterMessage, externalRegisterUrl } from './externalRegisterState.js'
 
 export default {
@@ -150,7 +154,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async load(refresh) {
-			const url = externalRegisterUrl(this.register, this.schema, this.keyValue, refresh)
+			const url = externalRegisterUrl({ register: this.register, schema: this.schema, key: this.keyValue }, refresh)
 			if (url === null) {
 				this.apply({ state: 'no-key' })
 				return
@@ -158,13 +162,25 @@ export default {
 
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl(url))
-				this.apply(response.data || {})
-			} catch (e) {
-				// A 404 is a schema the caller may not read, or none: the same answer.
-				this.apply({ state: e?.response?.status === 404 ? 'refused' : 'unreachable' })
+				this.apply(await this.fetchAnswer(url))
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Ask the leaf endpoint; a failed request answers with its state.
+		 *
+		 * @param {string} url The endpoint path of this record.
+		 * @return {Promise<object>} The answer, `{state}` alone when the request failed.
+		 */
+		async fetchAnswer(url) {
+			try {
+				const response = await axios.get(generateUrl(url))
+				return response.data || {}
+			} catch (e) {
+				// A 404 is a schema the caller may not read, or none: the same answer.
+				return { state: e?.response?.status === 404 ? 'refused' : 'unreachable' }
 			}
 		},
 
@@ -194,19 +210,40 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
+/* Label over value in a grid of pairs, like the library's data card. Every
+   property is set here: on another app's page the card sits under that
+   page's own dt/dd rules (a fixed width, end alignment, no wrapping). */
 .external-register-card__fields {
 	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 4px 12px;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 8px 16px;
 	margin: 0 0 8px;
 }
 
+.external-register-card__field {
+	min-width: 0;
+}
+
 .external-register-card__fields dt {
-	font-weight: bold;
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	font-size: 13px;
+	font-weight: normal;
+	text-align: start;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	color: var(--color-text-maxcontrast);
 }
 
 .external-register-card__fields dd {
+	display: block;
+	float: none;
 	margin: 0;
+	padding: 0;
+	text-align: start;
 	overflow-wrap: anywhere;
 }
 
@@ -217,7 +254,13 @@ export default {
 	gap: 8px;
 }
 
+.external-register-card__footer > :last-child {
+	flex-shrink: 0;
+}
+
 .external-register-card__fetched {
+	min-width: 0;
+	overflow-wrap: anywhere;
 	font-size: 13px;
 	color: var(--color-text-maxcontrast);
 }

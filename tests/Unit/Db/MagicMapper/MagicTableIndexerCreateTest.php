@@ -50,6 +50,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  */
 final class MagicTableIndexerCreateTest extends TestCase {
 

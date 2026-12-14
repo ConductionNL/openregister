@@ -89,24 +89,6 @@ class RetentionService implements RetentionServiceInterface {
 	public const REFUSAL_NOT_NOMINATED_FOR_ANONYMISING = 'not_nominated_for_anonymising';
 
 	/**
-	 * Valid archiefnominatie values.
-	 */
-	private const VALID_NOMINATIES = ['vernietigen', 'bewaren', 'nog_niet_bepaald'];
-
-	/**
-	 * Valid archiefstatus values.
-	 *
-	 * GAP A4. One vocabulary now, the Archiefwet lifecycle in English, shared
-	 * with TmloService and with the abstract `_retention` layer. The Dutch
-	 * spellings this service and TmloService each used are accepted on READ
-	 * through {@see RecordState}'s alias lists, because stored data carries
-	 * whatever was current when it was written and there is no migration.
-	 *
-	 * @var string[]
-	 */
-	private const VALID_STATUSES = RecordState::ALL_ALIASES;
-
-	/**
 	 * Immutable archival statuses (no further updates allowed).
 	 *
 	 * @var string[]
@@ -201,8 +183,9 @@ class RetentionService implements RetentionServiceInterface {
 	}//end archivalRetention()
 
 	/**
-	 * The schema's category, unless this record names its own through the
-	 * property the schema declares for that (DECISIONS row 48).
+	 * The schema's category, unless an archivist assigned this record its own
+	 * (openregister#2030) or it names its own through the property the schema
+	 * declares for that (DECISIONS row 48).
 	 *
 	 * @param ObjectEntity $object        The record.
 	 * @param array        $archiveConfig The schema's archive block.
@@ -210,9 +193,10 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null
 	 */
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
-		return (new ClassificationOverride())->effective(
+		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: ($object->getObject() ?? [])
+			data: $object->getObject(),
+			retention: $object->getRetention()
 		);
 	}//end effectiveCategory()
 
@@ -257,7 +241,8 @@ class RetentionService implements RetentionServiceInterface {
 	 * @param array       $archiveConfig  The schema's archive block
 	 * @param string|null $classification The record's effective category
 	 *
-	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>, classification: string|null}
+	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>,
+	 *                                 classification: string|null}
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
@@ -321,7 +306,7 @@ class RetentionService implements RetentionServiceInterface {
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
-			property: $override->propertyOf(archive: ($schema->getArchive() ?? []), configuration: ($schema->getConfiguration() ?? [])),
+			property: $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
 			data: $data,
 			resolver: $this->rules->listResolver
 		);
@@ -358,10 +343,15 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$this->guardClassificationOverride(schema: $update->schema, data: $data);
 
-		$declaration = new CategoryDeclaration(archive: ($update->schema->getArchive() ?? []), configuration: ($update->schema->getConfiguration() ?? []));
+		// An archivist's assignment wins over the property, so changing the property changes nothing.
+		if ((new ClassificationOverride())->assigned(retention: $object->getRetention()) !== null) {
+			return $object;
+		}
+
+		$declaration = new CategoryDeclaration(archive: $update->schema->getArchive(), configuration: ($update->schema->getConfiguration() ?? []));
 		return $this->rederiveCategory(update: $update, effective: (new ClassificationOverride())->effective(declaration: $declaration, data: $data));
 	}//end applyClassification()
 
@@ -373,7 +363,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null Null when the schema does not archive or declares no such property.
 	 */
 	private static function categoryProperty(RecordUpdate $update): ?string {
-		$archive  = ($update->schema->getArchive() ?? []);
+		$archive  = $update->schema->getArchive();
 		$property = (new ClassificationOverride())->propertyOf(archive: $archive, configuration: ($update->schema->getConfiguration() ?? []));
 		if (($archive['enabled'] ?? false) !== true) {
 			return null;
@@ -392,7 +382,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	private static function requestedCategoryUnchanged(RecordUpdate $update, string $property): bool {
 		$override = new ClassificationOverride();
-		$requested = $override->requested(property: $property, data: ($update->object->getObject() ?? []));
+		$requested = $override->requested(property: $property, data: $update->object->getObject());
 
 		return $requested === $override->requested(property: $property, data: $update->previousData);
 	}//end requestedCategoryUnchanged()
@@ -477,7 +467,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return ObjectEntity The object with recalculated dates
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateActionDate(RecordUpdate $update): ObjectEntity {
 		$object = $update->object;
@@ -491,7 +481,7 @@ class RetentionService implements RetentionServiceInterface {
 			return $object;
 		}
 
-		if (($update->previousData[$property] ?? null) !== (($object->getObject() ?? [])[$property] ?? null)) {
+		if (($update->previousData[$property] ?? null) !== ($object->getObject()[$property] ?? null)) {
 			$this->followSourceDate(object: $object, schema: $update->schema);
 		}
 
@@ -509,7 +499,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return bool True when the archiefactiedatum changed
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function followSourceDate(ObjectEntity $object, Schema $schema): bool {
 		$archiveConfig = $schema->getArchive();
@@ -794,7 +784,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return ObjectEntity[] Array of eligible objects
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public function findEligibleForAnonymisation(array $excludeUuids = []): array {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
@@ -818,7 +808,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string|null REFUSAL_NOT_NOMINATED_FOR_ANONYMISING, another REFUSAL_* reason, an InheritedAppraisal reason, or null.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public function anonymisationRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		$retention = ($object->getRetention() ?? []);
@@ -856,7 +846,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null One of the REFUSAL_* reasons or an InheritedAppraisal reason, or null when the object may be destroyed.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function destructionRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		// The retention rules first, then the rules about this object, then the
@@ -875,7 +865,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string|null An InheritedAppraisal reason naming the ancestor or the unresolved reference.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);
@@ -1293,7 +1283,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string Appraisal::ANONYMISE or Appraisal::DESTROY.
 	 *
-	 * @spec openspec/changes/anonymising-as-an-archival-outcome/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
+	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
 	public static function listActionOf(array $retention): string {
 		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::ANONYMISE_ALIASES, true) === true) {
@@ -1312,7 +1302,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return bool
 	 */
 	private static function isWooPublished(ObjectEntity $object, array $retention): bool {
-		$objectData = $object->getObject() ?? [];
+		$objectData = $object->getObject();
 
 		return ($objectData['woo_gepubliceerd'] ?? false) === true
 			|| ($objectData['publicatiestatus'] ?? null) === 'gepubliceerd'

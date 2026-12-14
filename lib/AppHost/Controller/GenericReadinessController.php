@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * rotation rather than restarted. Public like health (ADR-006), and it reports a
  * reason code only, never an error message or a version.
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
  */
 class GenericReadinessController extends Controller {
 
@@ -63,7 +63,7 @@ class GenericReadinessController extends Controller {
 	 * @param IAppManager         $appManager Tells whether this app's upgrade is due.
 	 * @param StorageHealthChecks $storage    The database probe the health check uses.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
 	 */
 	public function __construct(
 		string $appName,
@@ -79,7 +79,7 @@ class GenericReadinessController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{"ready": true}`, or 503 `{"ready": false, "reason": ...}`.
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+	 * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

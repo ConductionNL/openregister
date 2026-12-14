@@ -40,7 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\BackgroundJob;
 
-use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
@@ -196,10 +196,10 @@ class ChunkVectorizationJob extends TimedJob {
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#2.2
 	 */
 	private function runBackfill(LoggerInterface $logger, IAppConfig $appConfig): array {
-		$storageHandler = $this->container->get(VectorStorageHandlerInterface::class);
+		$index = $this->container->get(VectorIndexInterface::class);
 		try {
 			return $this->runWarmupBackfill(
-				storageHandler: $storageHandler,
+				index: $index,
 				appConfig: $appConfig
 			);
 		} catch (\Throwable $e) {
@@ -219,20 +219,20 @@ class ChunkVectorizationJob extends TimedJob {
 	 * or nothing remaining) the cursor resets to 0 so future NULL rows — e.g.
 	 * after an embedding-dimension change — are swept again.
 	 *
-	 * @param VectorStorageHandlerInterface $storageHandler Vector storage handler
-	 * @param IAppConfig $appConfig App config (cursor storage)
+	 * @param VectorIndexInterface $index     The vector index, which backfills the native column
+	 * @param IAppConfig           $appConfig App config (cursor storage)
 	 *
 	 * @return array{converted: int, failed: int, last_id: int, remaining: int}
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#2.2
 	 */
 	private function runWarmupBackfill(
-		VectorStorageHandlerInterface $storageHandler,
+		VectorIndexInterface $index,
 		IAppConfig $appConfig,
 	): array {
 		$cursor = $this->backfillCursor(appConfig: $appConfig);
 
-		$result = $storageHandler->backfillEmbeddingVectors(
+		$result = $index->backfill(
 			batchSize: self::BACKFILL_BATCH_SIZE,
 			afterId: $cursor
 		);

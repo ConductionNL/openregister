@@ -2,11 +2,12 @@
  * LoadSheddingConfiguration: shows the thresholds in force with their defaults,
  * refuses a wrong field before sending, and stores the whole form as numbers.
  *
- * @spec openspec/changes/operate-load-shedding/specs/load-shedding/spec.md
+ * @spec openspec/specs/load-shedding/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
 import { flushPromises, mount } from '@vue/test-utils'
+import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import LoadSheddingConfiguration from './LoadSheddingConfiguration.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
@@ -135,10 +136,32 @@ describe('LoadSheddingConfiguration', () => {
 		expect(wrapper.vm.values.breakerCoolDown).toBe('90')
 	})
 
+	it.each([[undefined], [{}]])('keeps what was typed when the store answers %p', async (answer) => {
+		const store = useSettingsStore()
+		store.updateLoadSheddingSettings.mockResolvedValue(answer)
+		const wrapper = await mounted()
+
+		wrapper.vm.values.breakerCoolDown = '90'
+		await wrapper.find('button').trigger('click')
+		await flushPromises()
+
+		expect(store.updateLoadSheddingSettings).toHaveBeenCalledWith(expect.objectContaining({ breakerCoolDown: 90 }))
+		expect(wrapper.vm.values.breakerCoolDown).toBe('90')
+	})
+
 	it('says so when the settings cannot be read, and offers no form', async () => {
 		const wrapper = await mounted(undefined)
 
 		expect(wrapper.find('[role="alert"]').text()).toBe('The load shedding settings could not be read.')
 		expect(wrapper.find('button').exists()).toBe(false)
+	})
+
+	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	it('is a settings section card titled Load shedding, like every other section of its tab', async () => {
+		const wrapper = await mounted()
+		const card = wrapper.findComponent(SettingsSection)
+		expect(card.exists()).toBe(true)
+		expect(card.props('name')).toBe('Load shedding')
+		expect(wrapper.find('h3').exists()).toBe(false)
 	})
 })

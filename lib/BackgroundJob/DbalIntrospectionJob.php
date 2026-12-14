@@ -158,6 +158,8 @@ class DbalIntrospectionJob extends TimedJob {
 	 * @return array<int, SourceInterface> The database sources (possibly empty).
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ListQuery::all() is the stateless list-query builder every mapper read takes.
 	 */
 	private function loadDatabaseSources(): array {
 		try {

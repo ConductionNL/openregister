@@ -45,6 +45,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -216,9 +217,8 @@ class OperationsControllersA24GoldenTest extends TestCase {
 	 * @param array<string, bool>  $expected Method => NoCSRFRequired.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider posture
 	 */
+	#[DataProvider('posture')]
 	public function testPublicActionsAndTheirPosture(string $class, array $expected): void {
 		$actual = [];
 		foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {

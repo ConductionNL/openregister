@@ -12,13 +12,13 @@ import {
 	<NcAppSidebar
 		ref="sidebar"
 		v-model="activeTab"
-		:name="t('openregister', 'Search Trail Management')"
+		:name="t('openregister', 'Search trail management')"
 		:subtitle="t('openregister', 'Filter and analyze search trail entries')"
 		:subname="t('openregister', 'View search analytics and manage search logs')"
 		:open="navigationStore.sidebarState.searchTrail"
 		@update:open="(e) => navigationStore.setSidebarState('searchTrail', e)">
 		<ScopeFiltersTab
-			:title="t('openregister', 'Filter Search Trails')"
+			:title="t('openregister', 'Filter search trails')"
 			:hint="
 				t(
 					'openregister',
@@ -34,7 +34,7 @@ import {
 				v-model="selectedSuccessStatus"
 				:options="successOptions"
 				:placeholder="t('openregister', 'All searches')"
-				:label="t('openregister', 'Success Status')"
+				:label="t('openregister', 'Success status')"
 				@update:modelValue="applyFilters">
 				<template #option="{ label, value }">
 					<div class="statusOption" :class="value">
@@ -50,7 +50,7 @@ import {
 				@change="applyFilters" />
 			<div class="filterGroup">
 				<label for="searchTermFilter">{{
-					t('openregister', 'Search Term')
+					t('openregister', 'Search term')
 				}}</label>
 				<NcTextField
 					id="searchTermFilter"
@@ -61,7 +61,7 @@ import {
 			</div>
 			<div class="filterGroup">
 				<label for="executionTimeFilter">{{
-					t('openregister', 'Execution Time Range')
+					t('openregister', 'Execution time range')
 				}}</label>
 				<div class="rangeFilter">
 					<NcTextField
@@ -82,7 +82,7 @@ import {
 			</div>
 			<div class="filterGroup">
 				<label for="resultCountFilter">{{
-					t('openregister', 'Result Count Range')
+					t('openregister', 'Result count range')
 				}}</label>
 				<div class="rangeFilter">
 					<NcTextField
@@ -106,38 +106,38 @@ import {
 		<StatisticsSidebarTab>
 			<!-- Statistics Section -->
 			<div class="statsSection">
-				<h3>{{ t('openregister', 'Search Trail Statistics') }}</h3>
+				<h3>{{ t('openregister', 'Search trail statistics') }}</h3>
 				<div class="statGrid">
 					<SidebarStatCard
 						:value="totalSearchTrails"
-						:label="t('openregister', 'Total Searches')" />
+						:label="t('openregister', 'Total searches')" />
 					<SidebarStatCard
 						:value="totalResults"
-						:label="t('openregister', 'Total Results')" />
+						:label="t('openregister', 'Total results')" />
 					<SidebarStatCard
 						:value="averageResultsPerSearch"
-						:label="t('openregister', 'Avg Results/Search')" />
+						:label="t('openregister', 'Avg results/search')" />
 					<SidebarStatCard
 						:value="`${averageExecutionTime}ms`"
-						:label="t('openregister', 'Avg Execution Time')" />
+						:label="t('openregister', 'Avg execution time')" />
 					<SidebarStatCard
 						:value="`${(successRate * 100).toFixed(1)}%`"
-						:label="t('openregister', 'Success Rate')" />
+						:label="t('openregister', 'Success rate')" />
 					<SidebarStatCard
 						:value="uniqueSearchTerms"
-						:label="t('openregister', 'Unique Search Terms')" />
+						:label="t('openregister', 'Unique search terms')" />
 					<SidebarStatCard
 						:value="avgSearchesPerSession"
-						:label="t('openregister', 'Avg Searches/Session')" />
+						:label="t('openregister', 'Avg searches/session')" />
 					<SidebarStatCard
 						:value="avgObjectViewsPerSession"
-						:label="t('openregister', 'Avg Object Views/Session')" />
+						:label="t('openregister', 'Avg object views/session')" />
 				</div>
 			</div>
 
 			<!-- Query Complexity Distribution -->
 			<div class="complexitySection">
-				<h4>{{ t('openregister', 'Query Complexity Distribution') }}</h4>
+				<h4>{{ t('openregister', 'Query complexity distribution') }}</h4>
 				<div class="complexityBars">
 					<div
 						v-for="level in complexityLevels"
@@ -165,7 +165,7 @@ import {
 
 			<!-- Popular Search Terms -->
 			<div class="popularTermsSection">
-				<h4>{{ t('openregister', 'Popular Search Terms') }}</h4>
+				<h4>{{ t('openregister', 'Popular search terms') }}</h4>
 				<div class="popularTermsList">
 					<CountListItem
 						v-for="(term, index) in popularTerms"
@@ -181,7 +181,7 @@ import {
 
 			<!-- Register/Schema Usage -->
 			<div class="registerSchemaSection">
-				<h4>{{ t('openregister', 'Register/Schema Usage') }}</h4>
+				<h4>{{ t('openregister', 'Register/schema usage') }}</h4>
 				<div class="registerSchemaList">
 					<CountListItem
 						v-for="(stat, index) in registerSchemaStats"
@@ -206,17 +206,17 @@ import {
 
 			<!-- Analytics Section -->
 			<div class="analyticsSection">
-				<h3>{{ t('openregister', 'Search Analytics') }}</h3>
+				<h3>{{ t('openregister', 'Search analytics') }}</h3>
 
 				<!-- Activity Period Selector -->
 				<div class="filterGroup">
 					<label for="activityPeriodSelect">{{
-						t('openregister', 'Activity Period')
+						t('openregister', 'Activity period')
 					}}</label>
 					<NcSelect
 						id="activityPeriodSelect"
 						v-model="selectedActivityPeriod"
-						inputLabel="Selected Activity Period"
+						:inputLabel="t('openregister', 'Activity period')"
 						:options="activityPeriodOptions"
 						:placeholder="t('openregister', 'Select period')"
 						@update:modelValue="loadActivityData">
@@ -228,7 +228,7 @@ import {
 
 				<!-- Activity Chart/Data -->
 				<div class="activityData">
-					<h4>{{ t('openregister', 'Search Activity') }}</h4>
+					<h4>{{ t('openregister', 'Search activity') }}</h4>
 					<div
 						v-if="searchTrailStore.activityLoading"
 						class="loadingSpinner">
@@ -245,7 +245,7 @@ import {
 								formatActivityPeriod(activity.period)
 							}}</span>
 							<span class="activityCount"
-								>{{ activity.searches }} searches</span
+								>{{ searchesLabel(activity.searches) }}</span
 							>
 						</div>
 					</div>
@@ -256,7 +256,7 @@ import {
 
 				<!-- User Agent Statistics -->
 				<div class="userAgentSection">
-					<h4>{{ t('openregister', 'User Agent Statistics') }}</h4>
+					<h4>{{ t('openregister', 'User agent statistics') }}</h4>
 					<div class="userAgentList">
 						<CountListItem
 							v-for="(agent, index) in userAgentStats"
@@ -301,9 +301,11 @@ import {
 	addScopeIds,
 } from '../../services/trailFilters.js'
 import { routeBoundFilters, selectedScope } from '../routeBoundFilters.js'
+// Aliased: under <script setup> an import is a template binding, and this
+// one would shadow the data field of the same name (NcSelect got the function).
 import {
-	activityPeriodOptions,
 	searchSuccessOptions,
+	activityPeriodOptions as trailPeriodOptions,
 } from './trailOptions.js'
 
 /**
@@ -358,7 +360,7 @@ function searchFilterState() {
 	return {
 		activeTab: 'filters-tab',
 		selectedSuccessStatus: null,
-		selectedActivityPeriod: { value: 'daily', label: 'Daily' },
+		selectedActivityPeriod: { value: 'daily', label: t('openregister', 'Daily') },
 		searchTermFilter: '',
 		executionTimeFrom: '',
 		executionTimeTo: '',
@@ -389,6 +391,27 @@ function addSelections(query, picked) {
 		query.user = picked.selectedUsers.map((u) => u.value || u).join(',')
 }
 
+/**
+ * Add the search term, the execution time and result count ranges, and a
+ * non-default activity period to a route query. The period travels in the URL
+ * too, so a reload or a shared link opens the same bucketing; daily is the
+ * default and stays out.
+ *
+ * @param {object} query The query being built
+ * @param {object} state The sidebar's search term, range and period fields
+ */
+function addSearchFilters(query, state) {
+	if (state.searchTermFilter) query.searchTerm = state.searchTermFilter
+	addStrings(query, [
+		['executionTimeFrom', state.executionTimeFrom],
+		['executionTimeTo', state.executionTimeTo],
+		['resultCountFrom', state.resultCountFrom],
+		['resultCountTo', state.resultCountTo],
+	])
+	const period = state.selectedActivityPeriod?.value
+	if (period && period !== 'daily') query.period = period
+}
+
 const ROUTE_FIELDS = {
 	searchTerm: 'searchTermFilter',
 	executionTimeFrom: 'executionTimeFrom',
@@ -398,6 +421,99 @@ const ROUTE_FIELDS = {
 }
 
 const RANGE_FILTERS = Object.keys(ROUTE_FIELDS)
+
+/**
+ * The statistics panels the sidebar reads in one go, in the order they are
+ * shown: the method that reads one panel alone, and how the one read's answer
+ * is shown on the sidebar.
+ */
+const SIDEBAR_PANELS = {
+	statistics: {
+		loader: 'loadStatistics',
+		show: (vm) => Object.assign(vm, searchStatisticsOf(searchTrailStore.statistics)),
+	},
+	popularTerms: {
+		loader: 'loadPopularTerms',
+		show: (vm) => { vm.popularTerms = searchTrailStore.popularTerms || [] },
+	},
+	registerSchemaStats: {
+		loader: 'loadRegisterSchemaStats',
+		show: (vm) => { vm.registerSchemaStats = searchTrailStore.registerSchemaStats || [] },
+	},
+	userAgentStats: {
+		loader: 'loadUserAgentStats',
+		show: (vm) => { vm.userAgentStats = searchTrailStore.userAgentStats || [] },
+	},
+	activity: {
+		loader: 'loadActivityData',
+		show: (vm, period) => {
+			vm.currentActivityData = searchTrailStore.activity[period] || []
+			vm.updateRouteQueryFromState()
+		},
+	},
+}
+
+/**
+ * The query complexity levels the distribution shows, in order: per level its
+ * label and the explanation shown on hover.
+ *
+ * @spec exclude Presentational labels of the complexity bars.
+ */
+const COMPLEXITY_LEVELS = {
+	simple: () => ({
+		label: t('openregister', 'Simple'),
+		title: t(
+			'openregister',
+			'Simple queries: basic text searches with minimal parameters (e.g., single search term, no advanced filters)',
+		),
+	}),
+	medium: () => ({
+		label: t('openregister', 'Medium'),
+		title: t(
+			'openregister',
+			'Medium queries: searches with some filtering or multiple parameters (e.g., date ranges, specific registers/schemas)',
+		),
+	}),
+	complex: () => ({
+		label: t('openregister', 'Complex'),
+		title: t(
+			'openregister',
+			'Complex queries: advanced searches with multiple filters, operators, and complex parameter combinations',
+		),
+	}),
+}
+
+// Store filters taken as typed or picked: filter key and the sidebar field that holds it.
+const VALUE_FILTERS = { dateFrom: 'dateFrom', dateTo: 'dateTo', ...ROUTE_FIELDS }
+
+/**
+ * The store filters the sidebar's fields and scope choose.
+ *
+ * @param {object} fields The sidebar's filter fields
+ * @return {object} The filters, one key per chosen field
+ */
+function chosenFilters(fields) {
+	const filters = {}
+	if (fields.selectedSuccessStatus) {
+		filters.success = fields.selectedSuccessStatus.value
+	}
+	addScopeIds(filters, selectedScope())
+	addJoinedValues(filters, ['user', fields.selectedUsers])
+	addPresent(filters, Object.entries(VALUE_FILTERS).map(([key, field]) => [key, fields[field]]))
+	return filters
+}
+
+/**
+ * Add the register and schema the stores hold to a route query.
+ *
+ * @param {object} query The query being built
+ */
+function addStoreScope(query) {
+	if (registerStore.registerItem)
+		query.register = String(registerStore.registerItem.id)
+	if (schemaStore.schemaItem)
+		query.schema = String(schemaStore.schemaItem.id)
+}
 
 export default {
 	name: 'SearchTrailSideBar',
@@ -421,7 +537,9 @@ export default {
 	data() {
 		return {
 			successOptions: searchSuccessOptions(),
-			activityPeriodOptions: activityPeriodOptions(),
+			activityPeriodOptions: trailPeriodOptions(),
+			// The activity period the panels read loads (null before it starts).
+			panelsActivityPeriod: null,
 			...searchFilterState(),
 			...searchStatisticsOf({}),
 			popularTerms: [],
@@ -443,32 +561,7 @@ export default {
 		 * @return {Array<{key: string, label: string, title: string}>} The levels
 		 */
 		complexityLevels() {
-			return [
-				{
-					key: 'simple',
-					label: t('openregister', 'Simple'),
-					title: t(
-						'openregister',
-						'Simple queries: basic text searches with minimal parameters (e.g., single search term, no advanced filters)',
-					),
-				},
-				{
-					key: 'medium',
-					label: t('openregister', 'Medium'),
-					title: t(
-						'openregister',
-						'Medium queries: searches with some filtering or multiple parameters (e.g., date ranges, specific registers/schemas)',
-					),
-				},
-				{
-					key: 'complex',
-					label: t('openregister', 'Complex'),
-					title: t(
-						'openregister',
-						'Complex queries: advanced searches with multiple filters, operators, and complex parameter combinations',
-					),
-				},
-			]
+			return Object.entries(COMPLEXITY_LEVELS).map(([key, level]) => ({ key, ...level() }))
 		},
 	},
 
@@ -490,11 +583,7 @@ export default {
 
 		// Load initial search trail data
 		this.loadSearchTrailData()
-		this.loadStatistics()
-		this.loadPopularTerms()
-		this.loadRegisterSchemaStats()
-		this.loadUserAgentStats()
-		this.loadActivityData()
+		this.loadPanels()
 
 		// Listen for filtered count updates
 		this.listenFilteredCount('search-trail-filtered-count')
@@ -519,7 +608,7 @@ export default {
 		 * @return {string} The label
 		 */
 		searchesLabel(count) {
-			return t('openregister', '{count} searches', { count })
+			return n('openregister', '{count} search', '{count} searches', count, { count })
 		},
 
 		/**
@@ -544,16 +633,7 @@ export default {
 		 * @return {void}
 		 */
 		clearAllFilters() {
-			// Clear component state
-			this.selectedSuccessStatus = null
-			this.selectedUsers = []
-			this.dateFrom = null
-			this.dateTo = null
-			this.searchTermFilter = ''
-			this.executionTimeFrom = ''
-			this.executionTimeTo = ''
-			this.resultCountFrom = ''
-			this.resultCountTo = ''
+			this.resetFilterFields()
 
 			// Clear global stores
 			registerStore.setRegisterItem(null)
@@ -567,6 +647,24 @@ export default {
 
 			// Reflect cleared filters in URL
 			this.updateRouteQueryFromState()
+		},
+
+		/**
+		 * Empty every filter field of the sidebar.
+		 *
+		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-6
+		 * @return {void}
+		 */
+		resetFilterFields() {
+			this.selectedSuccessStatus = null
+			this.selectedUsers = []
+			this.dateFrom = null
+			this.dateTo = null
+			this.searchTermFilter = ''
+			this.executionTimeFrom = ''
+			this.executionTimeTo = ''
+			this.resultCountFrom = ''
+			this.resultCountTo = ''
 		},
 
 
@@ -609,21 +707,7 @@ export default {
 		 * @return {void}
 		 */
 		applyFilters() {
-			const filters = {}
-			if (this.selectedSuccessStatus) {
-				filters.success = this.selectedSuccessStatus.value
-			}
-			addScopeIds(filters, selectedScope())
-			addJoinedValues(filters, ['user', this.selectedUsers])
-			addPresent(filters, [
-				['dateFrom', this.dateFrom],
-				['dateTo', this.dateTo],
-				['searchTerm', this.searchTermFilter],
-				['executionTimeFrom', this.executionTimeFrom],
-				['executionTimeTo', this.executionTimeTo],
-				['resultCountFrom', this.resultCountFrom],
-				['resultCountTo', this.resultCountTo],
-			])
+			const filters = chosenFilters(this)
 
 			// Set filters in store and refresh data
 			searchTrailStore.setSearchTrailFilters(filters)
@@ -637,6 +721,7 @@ export default {
 		},
 
 
+
 		/**
 		 * Update filtered count from store
 		 *
@@ -645,6 +730,44 @@ export default {
 		 */
 		updateFilteredCount() {
 			this.filteredCount = searchTrailStore.searchTrailList.length
+		},
+
+		/**
+		 * Load the five statistics panels (statistics, popular terms,
+		 * register/schema statistics, user agents, activity) with one read,
+		 * shown exactly as their own loaders show them. A panel that did not
+		 * answer is loaded by its own loader; when the read itself fails, every
+		 * panel is.
+		 *
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+		 * @return {Promise<void>}
+		 */
+		async loadPanels() {
+			const period = this.selectedActivityPeriod.value
+			// Set at once, so the route scope applied during mount does not read it again.
+			this.panelsActivityPeriod = period
+			const failed = await this.fetchPanels(period)
+			for (const [panel, { show }] of Object.entries(SIDEBAR_PANELS)) {
+				if (!failed.includes(panel)) {
+					show(this, period)
+				}
+			}
+			await Promise.all(failed.map((panel) => this[SIDEBAR_PANELS[panel].loader]()))
+		},
+
+		/**
+		 * Read every statistics panel in one go.
+		 *
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+		 * @param {string} period The activity period to read
+		 * @return {Promise<Array<string>>} The panels that did not answer, every panel when the read fails
+		 */
+		async fetchPanels(period) {
+			try {
+				return await searchTrailStore.fetchSidebarPanels(period)
+			} catch {
+				return Object.keys(SIDEBAR_PANELS)
+			}
 		},
 
 		/**
@@ -805,19 +928,10 @@ export default {
 		 */
 		buildQueryFromState() {
 			const query = {}
-			if (registerStore.registerItem)
-				query.register = String(registerStore.registerItem.id)
-			if (schemaStore.schemaItem)
-				query.schema = String(schemaStore.schemaItem.id)
+			addStoreScope(query)
 			addSelections(query, this)
 			addDateRange(query, this)
-			if (this.searchTermFilter) query.searchTerm = this.searchTermFilter
-			addStrings(query, [
-				['executionTimeFrom', this.executionTimeFrom],
-				['executionTimeTo', this.executionTimeTo],
-				['resultCountFrom', this.resultCountFrom],
-				['resultCountTo', this.resultCountTo],
-			])
+			addSearchFilters(query, this)
 			return query
 		},
 
@@ -841,10 +955,16 @@ export default {
 			this.dateFrom = routeDate(q.dateFrom)
 			this.dateTo = routeDate(q.dateTo)
 			this.applyRangeFilters(q)
+			const period = this.activityPeriodOptions.find((option) => option.value === q.period)
+			if (period) this.selectedActivityPeriod = period
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
-				this.loadActivityData()
+				// The activity follows its period, not the register/schema scope:
+				// read it here only when the panels read did not bring that period.
+				if (this.panelsActivityPeriod !== this.selectedActivityPeriod.value) {
+					this.loadActivityData()
+				}
 			})
 		},
 

@@ -1,10 +1,77 @@
+import { loadState } from '@nextcloud/initial-state'
 import { defineStore } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { loadNextcloudGroupsInto } from '../../services/groupSearch.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions } from './listState.js'
 
-const ORGANISATIONS = '/index.php/apps/openregister/api/organisations'
+const ORGANISATIONS = '/index.php/apps/openregister/api/v1/organisations'
+
+/**
+ * The organisation list read that has not answered yet. The app's boot read
+ * and the Organisations page each read the list on the same load; the page
+ * shares the boot read while it runs (`shareInFlight`).
+ *
+ * @type {Promise<{response: Response, data: object}>|null}
+ */
+let listReadInFlight = null
+
+/**
+ * Whether the page's own copy of the organisation list was already used.
+ *
+ * @type {boolean}
+ */
+let pageListTaken = false
+
+/**
+ * The organisation list the page was rendered with (`organisations` initial
+ * state: what GET /api/organisations answers the signed-in user), once per
+ * page load. Every later read, and a page without it, asks the endpoint.
+ *
+ * @return {object|null} The answer, or null when there is none to take.
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
+ */
+export function takeOrganisationListFromPage() {
+	if (pageListTaken) {
+		return null
+	}
+	pageListTaken = true
+	return organisationListOrNull(readPageOrganisations())
+}
+
+/**
+ * The `organisations` initial state the page was rendered with.
+ *
+ * @return {unknown} The state, or null when the page has none.
+ */
+function readPageOrganisations() {
+	try {
+		return loadState('openregister', 'organisations', null)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * A value when it is an organisation list answer (an object with `results`).
+ *
+ * @param {unknown} data The value.
+ * @return {object|null} The answer, or null when it is not one.
+ */
+function organisationListOrNull(data) {
+	const isList = data !== null && typeof data === 'object' && Array.isArray(data.results)
+	return isList ? data : null
+}
+
+/**
+ * Forget that the page's copy was used (tests).
+ *
+ * @return {void}
+ * @spec exclude Test seam: resets module state between tests.
+ */
+export function resetOrganisationListFromPage() {
+	pageListTaken = false
+}
 
 /**
  * Whether an organisation is the one a uuid or id names.
@@ -72,6 +139,21 @@ function organisationQuery(query) {
 	if (query.trim()) {
 		params.append('query', query.trim())
 	}
+	return params
+}
+
+/**
+ * The query parameters of an organisation search page; a part left undefined
+ * takes its default (all organisations, 50 per page, from the first).
+ *
+ * @param {{query?: string, limit?: number, offset?: number}} search The search.
+ * @return {URLSearchParams} The query parameters.
+ */
+function organisationSearchParams(search) {
+	const { query = '', limit = 50, offset = 0 } = search
+	const params = organisationQuery(query)
+	params.append('_limit', limit)
+	params.append('_offset', offset)
 	return params
 }
 
@@ -171,6 +253,42 @@ const READ_ONLY_FIELDS = [
 ]
 
 /**
+ * A field a save must not send as it is: an empty slug (the database refuses
+ * it) and `isDefault` (managed via config, not the database) are dropped, and
+ * `active` is sent as a boolean (an empty string meaning true).
+ *
+ * @param {object} cleaned The organisation copy to fix in place.
+ * @return {void}
+ */
+function normaliseSaveFields(cleaned) {
+	if (cleaned.slug === '' || cleaned.slug === null) {
+		delete cleaned.slug
+	}
+	delete cleaned.isDefault
+	if (cleaned.active !== undefined) {
+		cleaned.active = cleaned.active === '' ? true : Boolean(cleaned.active)
+	}
+}
+
+/**
+ * The state an organisation store starts with.
+ *
+ * @return {object} The initial state.
+ */
+function initialOrganisationState() {
+	return {
+		organisationItem: false,
+		organisationList: [],
+		activeOrganisation: null,
+		userStats: { total: 0, active: null, list: [] },
+		nextcloudGroups: [], // Cached Nextcloud groups for organisation access control
+		viewMode: 'cards',
+		filters: [], // List of query
+		pagination: { page: 1, limit: 20 },
+	}
+}
+
+/**
  * Put a saved organisation into the list and, when it is the current one,
  * into the current item.
  *
@@ -194,23 +312,7 @@ function applySavedOrganisation(store, saved) {
 }
 
 export const useOrganisationStore = defineStore('organisation', {
-	state: () => ({
-		organisationItem: false,
-		organisationList: [],
-		activeOrganisation: null,
-		userStats: {
-			total: 0,
-			active: null,
-			list: [],
-		},
-		nextcloudGroups: [], // Cached Nextcloud groups for organisation access control
-		viewMode: 'cards',
-		filters: [], // List of query
-		pagination: {
-			page: 1,
-			limit: 20,
-		},
-	}),
+	state: initialOrganisationState,
 	getters: {
 		getViewMode: (state) => state.viewMode,
 		activeOrganisationGetter: (state) => state.activeOrganisation,
@@ -262,24 +364,60 @@ export const useOrganisationStore = defineStore('organisation', {
 		},
 		...listStateActions(14),
 		/**
-		 * @spec exclude Thin API passthrough — GET /api/organisations list; observable contract owned by tenant-lifecycle.
+		 * Keep a GET /api/organisations answer: the user's statistics and the
+		 * list the dropdowns use.
+		 *
+		 * @param {object} data The answer.
+		 * @return {void}
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
 		 */
-		/* istanbul ignore next */ // ignore this for Jest until moved into a service
-		async refreshOrganisationList() {
-			const endpoint = '/index.php/apps/openregister/api/organisations'
-			const response = await fetch(endpoint, {
-				method: 'GET',
-			})
-
-			const data = await response.json()
+		keepOrganisationList(data) {
 			this.setUserStats(data)
 
 			// Also populate the organisationList for use in dropdowns
 			if (data.results) {
 				this.setOrganisationList(data.results)
 			}
+		},
+		/**
+		 * Read the organisation list (and the user's statistics and active
+		 * organisation it carries) into the store. The first read of a page
+		 * load takes the copy the page was rendered with, when it has one,
+		 * instead of a request.
+		 *
+		 * @param {{shareInFlight?: boolean}} [options] `shareInFlight`: answer
+		 *     with a list read that is still running instead of sending another
+		 *     (for a page load; a refresh after a change always reads anew).
+		 * @return {Promise<{response: Response|null, data: object}>} The answer (`response` is null for the page's copy)
+		 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+		 */
+		async refreshOrganisationList(options = {}) {
+			if (options.shareInFlight && listReadInFlight) {
+				return listReadInFlight
+			}
+			const fromPage = takeOrganisationListFromPage()
+			if (fromPage !== null) {
+				this.keepOrganisationList(fromPage)
+				return { response: null, data: fromPage }
+			}
+			const read = (async () => {
+				const response = await fetch(ORGANISATIONS, {
+					method: 'GET',
+				})
 
-			return { response, data }
+				const data = await response.json()
+				this.keepOrganisationList(data)
+
+				return { response, data }
+			})()
+			listReadInFlight = read
+			const settle = () => {
+				if (listReadInFlight === read) {
+					listReadInFlight = null
+				}
+			}
+			read.then(settle, settle)
+			return read
 		},
 		// Get active organisation
 		/**
@@ -409,7 +547,7 @@ export const useOrganisationStore = defineStore('organisation', {
 			const uuid = organisationItem.uuid || organisationItem.id
 
 			const response = await fetch(
-				`/index.php/apps/openregister/api/organisations/${uuid}`,
+				`/index.php/apps/openregister/api/v1/organisations/${uuid}`,
 				withRequestToken({
 					method: 'DELETE',
 				}),
@@ -456,10 +594,7 @@ export const useOrganisationStore = defineStore('organisation', {
 			const cleanedData = this.cleanOrganisationForSave(organisationData)
 
 			try {
-				const { response, data } = await putOrganisation(
-					organisationId,
-					cleanedData,
-				)
+				const { response, data } = await putOrganisation(organisationId, cleanedData)
 				const savedOrganisation = data.organisation || data
 				applySavedOrganisation(this, { organisationId, savedOrganisation })
 
@@ -498,39 +633,21 @@ export const useOrganisationStore = defineStore('organisation', {
 			for (const field of READ_ONLY_FIELDS) {
 				delete cleaned[field]
 			}
-
-			// Remove empty slug to avoid database errors
-			if (cleaned.slug === '' || cleaned.slug === null) {
-				delete cleaned.slug
-			}
-
-			// Remove isDefault as it's now managed via config, not database
-			delete cleaned.isDefault
-
-			// Ensure boolean fields are actually booleans, not empty strings
-			if (cleaned.active !== undefined) {
-				cleaned.active =
-					cleaned.active === '' ? true : Boolean(cleaned.active)
-			}
-
+			normaliseSaveFields(cleaned)
 			return cleaned
 		},
 		/**
 		 * Search organisations by name with pagination support
 		 *
-		 * @param {string} query - Search query (empty returns all)
-		 * @param {number} limit - Maximum number of results to return
-		 * @param {number} offset - Number of results to skip
+		 * @param {string} [query] - Search query (empty, the default, returns all)
+		 * @param {number} [limit] - Maximum number of results to return (default 50)
+		 * @param {number} [offset] - Number of results to skip (default 0)
 		 * @return {Promise<Array>} List of organisations
 		 *
 		 * @spec exclude Thin API passthrough — GET /api/organisations/search; observable contract owned by tenant-lifecycle.
 		 */
-		async searchOrganisations(query = '', limit = 50, offset = 0) {
-			// Build query parameters
-			const params = organisationQuery(query)
-			params.append('_limit', limit)
-			params.append('_offset', offset)
-
+		async searchOrganisations(query, limit, offset) {
+			const params = organisationSearchParams({ query, limit, offset })
 			try {
 				const { data } = await fetchJson(
 					`${ORGANISATIONS}/search?${params.toString()}`,

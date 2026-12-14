@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,9 @@ interface ObjectTreeServiceInterface {
 	 *     nodes: array<int, array<string, mixed>>, truncated: bool, truncatedBy: string|null}
 	 *     The tree.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function tree(ObjectTreeQuery $query, bool $_rbac = true): array;
 }//end interface

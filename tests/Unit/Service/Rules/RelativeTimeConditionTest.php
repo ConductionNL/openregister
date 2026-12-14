@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
+use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCheck;
@@ -32,6 +33,7 @@ use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeMoment;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\WorkingCalendarTest;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Verifies REQ-RCT-003.
@@ -249,6 +251,63 @@ class RelativeTimeConditionTest extends TestCase {
 			)
 		);
 	}//end testAWallClockUnitNeedsNoCalendar()
+
+	/**
+	 * A wall-clock node checked through a calculator whose walk throws.
+	 *
+	 * @param \Throwable $thrown What the calculator's `sub()` throws.
+	 *
+	 * @return ConditionRefusedException|null The refusal `holds()` raised, or null.
+	 */
+	private function holdsThroughAFailingWalk(\Throwable $thrown): ?ConditionRefusedException {
+		$calculator = $this->createStub(SlaCalculatorInterface::class);
+		$calculator->method('sub')->willThrowException($thrown);
+		$node = [
+			RelativeTimeCondition::KEY => [
+				'property' => 'createdAt',
+				RelativeTimeCondition::MORE_THAN => ['value' => 2, 'unit' => RelativeTimeCondition::UNIT_CALENDAR_DAYS],
+			],
+		];
+
+		try {
+			(new RelativeTimeCondition(calculator: $calculator))->holds(
+				node: $node,
+				check: new RelativeTimeCheck(document: ['createdAt' => '2026-09-10T09:00:00+02:00'], moment: new RelativeTimeMoment(now: new DateTimeImmutable('2026-09-14T09:00:00+02:00'), calendar: null))
+			);
+		} catch (ConditionRefusedException $refused) {
+			return $refused;
+		}
+
+		return null;
+	}//end holdsThroughAFailingWalk()
+
+	/**
+	 * A calendar walk that fails for another reason refuses the condition with
+	 * that reason, so it never reads as "not due".
+	 *
+	 * @return void
+	 */
+	public function testAFailingCalendarWalkRefusesWithItsReason(): void {
+		$cause = new RuntimeException('the calendar ends before 2026-09-12');
+
+		$refused = $this->holdsThroughAFailingWalk(thrown: $cause);
+
+		$this->assertNotNull($refused);
+		$this->assertSame(RelativeTimeCondition::KEY, $refused->getConditionName());
+		$this->assertSame('the calendar ends before 2026-09-12', $refused->getWhy());
+		$this->assertSame($cause, $refused->getPrevious());
+	}//end testAFailingCalendarWalkRefusesWithItsReason()
+
+	/**
+	 * A refusal from the walk itself passes through as it is, not wrapped again.
+	 *
+	 * @return void
+	 */
+	public function testARefusalFromTheWalkPassesThroughUnwrapped(): void {
+		$own = new ConditionRefusedException(conditionName: 'calendar', why: 'no working day in reach');
+
+		$this->assertSame($own, $this->holdsThroughAFailingWalk(thrown: $own));
+	}//end testARefusalFromTheWalkPassesThroughUnwrapped()
 
 	/**
 	 * An unknown unit is refused, naming the ones that exist.

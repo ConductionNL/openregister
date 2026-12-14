@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -38,6 +39,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
 class TaskInboxAbsenceTest extends TestCase {
 
@@ -80,7 +84,7 @@ class TaskInboxAbsenceTest extends TestCase {
 				? ['id' => '42', 'start' => '2026-10-05', 'end' => '2026-10-16', 'replacement' => 'chris']
 				: null
 		);
-		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), substitution: $substitution);
+		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), flags: new TaskInboxRowFlags(substitution: $substitution));
 
 		$anna = $inbox->row(task: $this->task(assignee: 'anna'), listing: $this->listing());
 		$again = $inbox->row(task: $this->task(assignee: 'anna'), listing: $this->listing());
@@ -101,7 +105,7 @@ class TaskInboxAbsenceTest extends TestCase {
 	public function testGroupTasksAndNoServiceCarryNoAbsence(): void {
 		$substitution = $this->createMock(TaskSubstitution::class);
 		$substitution->expects($this->never())->method('absenceOf');
-		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), substitution: $substitution);
+		$inbox = new TaskInboxService(tasks: $this->createMock(TaskMapper::class), logger: new NullLogger(), flags: new TaskInboxRowFlags(substitution: $substitution));
 
 		$group = $inbox->row(task: $this->task(assignee: 'reviewers', type: 'group'), listing: $this->listing());
 		$this->assertFalse($group['assigneeAbsent']);

@@ -50,6 +50,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Exception\GrantExceedsGranterException;
+use OCA\OpenRegister\Service\Authorization\GrantedRight;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\LinkInvitation;
@@ -65,6 +67,13 @@ use OCP\IRequest;
  * Owner-checked endpoints for an object's scope and its grants.
  */
 class ObjectSharingController extends Controller {
+	/**
+	 * The object action each platform permission bit gives, as the ceiling judges it.
+	 *
+	 * @var array<int, string>
+	 */
+	private const PERMISSION_ACTIONS = [1 => 'read', 2 => 'update', 4 => 'create', 8 => 'delete'];
+
 	/**
 	 * The controller's injected services.
 	 *
@@ -106,6 +115,9 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The scope.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for a record the caller cannot read (RBAC + multitenancy on the
+	 *   lookup); scope returns only that readable record's sharing scope.
 	 */
 	#[NoAdminRequired]
 	public function scope(string $register, string $schema, string $id): JSONResponse {
@@ -122,11 +134,43 @@ class ObjectSharingController extends Controller {
 	 * @return JSONResponse The stored block, or an error.
 	 *
 	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt ObjectSharingEndpoint::resolve answers 404 for an unreadable record; ObjectSharingService::setScope then calls
+	 *   requireOwnerOrAdmin (403 for anyone but the owner or an admin).
 	 */
 	#[NoAdminRequired]
 	public function setScope(string $register, string $schema, string $id): JSONResponse {
 		return $this->setScopeOn(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end setScope()
+
+	/**
+	 * Replace one object's own deny list, as its owner or an administrator.
+	 *
+	 * @param string $register Register slug or id.
+	 * @param string $schema Schema slug or id.
+	 * @param string $id Object uuid.
+	 *
+	 * @return JSONResponse The deny list as stored, or an error.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-rule-may-deny-a-verb-and-a-deny-is-not-overridden-req-ppd-002
+	 */
+	#[NoAdminRequired]
+	public function setDeny(string $register, string $schema, string $id): JSONResponse {
+		$object = $this->resolved(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		if ($object instanceof JSONResponse) {
+			return $object;
+		}
+
+		$deny = $this->request->getParam('deny');
+		if (is_array($deny) === false || $this->services->denies === null) {
+			return new JSONResponse(['message' => 'A deny list is required: {"deny": {"read": ["group"]}}'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$store = fn (): array => ['deny' => $this->services->denies->setDeny(table: $this->currentTable(), object: $object, deny: $deny)];
+		return $this->endpoint->answerValidated(operation: $store, context: 'setDeny');
+	}//end setDeny()
 
 	/**
 	 * List the grants on one object.
@@ -266,14 +310,31 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$type = (string)($this->request->getParam('type') ?? 'user');
-		$shareWith = (string)($this->request->getParam('shareWith') ?? '');
 		$permissions = $this->requestedPermissions();
+		$refusal     = $this->grantCeilingRefusal(object: $object, permissions: $permissions);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
-		$grantRequest = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
+		$grantRequest = $this->requestedGrant(permissions: $permissions);
 		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
+
+	/**
+	 * The grant the request asks for: a principal (a user by default) and the permission bitmask.
+	 *
+	 * @param int $permissions The permission bitmask asked for.
+	 *
+	 * @return GrantRequest The grant to store.
+	 */
+	private function requestedGrant(int $permissions): GrantRequest {
+		return new GrantRequest(
+			type: (string)($this->request->getParam('type') ?? 'user'),
+			shareWith: (string)($this->request->getParam('shareWith') ?? ''),
+			terms: new GrantTerms(permissions: $permissions)
+		);
+	}//end requestedGrant()
 
 	/**
 	 * Create a tokenised link to an object.
@@ -286,6 +347,11 @@ class ObjectSharingController extends Controller {
 		$object = $this->resolved(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
+		}
+
+		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$link = fn (): array => $this->linkTo(object: $object);
@@ -303,6 +369,11 @@ class ObjectSharingController extends Controller {
 		$object = $this->resolved(ref: $ref);
 		if ($object instanceof JSONResponse) {
 			return $object;
+		}
+
+		$refusal = $this->grantCeilingRefusal(object: $object, permissions: $this->requestedPermissions());
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$invite = fn (): array => $this->invitationTo(object: $object);
@@ -342,6 +413,111 @@ class ObjectSharingController extends Controller {
 	private function resolved(ObjectRef $ref): ObjectEntity|JSONResponse {
 		return $this->endpoint->resolve(ref: $ref);
 	}//end resolved()
+
+	/**
+	 * Refuse a share, link or invitation that gives an action the granter does not hold on this object.
+	 *
+	 * Each platform bit the request sets names an object action; the granter
+	 * must hold every one of them on this object themselves (REQ-RAH-002), by
+	 * the same evaluation as any read or write, owner rights included. An
+	 * administrator may grant anything. Nobody signed in, or a schema that
+	 * cannot be read, refuses: a grant is never stored on a guess. Without the
+	 * ceiling wired (a hand-built controller) the share goes on to its own
+	 * owner check.
+	 *
+	 * @param ObjectEntity $object      The object shared.
+	 * @param int          $permissions The platform permission bitmask asked for.
+	 *
+	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may go on.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function grantCeilingRefusal(ObjectEntity $object, int $permissions): ?JSONResponse {
+		if ($this->services->ceiling === null) {
+			return null;
+		}
+
+		try {
+			$this->assertWithinCeiling(object: $object, actions: self::actionsOf(permissions: $permissions));
+		} catch (GrantExceedsGranterException $refusal) {
+			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
+		} catch (\Throwable $e) {
+			return $this->uncheckedGrantRefusal(object: $object, error: $e);
+		}
+
+		return null;
+	}//end grantCeilingRefusal()
+
+	/**
+	 * The object actions the set bits of a permission bitmask name.
+	 *
+	 * @param int $permissions The platform permission bitmask.
+	 *
+	 * @return list<string> The actions, in bit order.
+	 */
+	private static function actionsOf(int $permissions): array {
+		$actions = [];
+		foreach (self::PERMISSION_ACTIONS as $bit => $action) {
+			if (($permissions & $bit) !== 0) {
+				$actions[] = $action;
+			}
+		}
+
+		return $actions;
+	}//end actionsOf()
+
+	/**
+	 * Throw when the signed-in granter does not hold every action on the object; only called with the ceiling wired.
+	 *
+	 * @param ObjectEntity $object  The object shared.
+	 * @param list<string> $actions The actions the grant gives.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When the grant exceeds the granter's rights, or nobody is signed in.
+	 */
+	private function assertWithinCeiling(ObjectEntity $object, array $actions): void {
+		$granter = $this->services->userSession?->getUser();
+		$grants  = $this->grantedRights(object: $object, actions: $actions);
+		if ($granter === null) {
+			throw new GrantExceedsGranterException(excess: array_map(static fn (GrantedRight $grant): array => $grant->named(), $grants));
+		}
+
+		$this->services->ceiling?->assertWithin(granter: $granter, grants: $grants);
+	}//end assertWithinCeiling()
+
+	/**
+	 * The rights a grant of these actions on the object gives.
+	 *
+	 * @param ObjectEntity $object  The object shared.
+	 * @param list<string> $actions The actions the grant gives.
+	 *
+	 * @return list<GrantedRight> One right per action.
+	 */
+	private function grantedRights(ObjectEntity $object, array $actions): array {
+		$schema   = $this->services->catalog->schemas()->find(id: (int)$object->getSchema(), _multitenancy: false, _rbac: false);
+		$register = (string)$object->getRegister();
+		return array_map(
+			static fn (string $action): GrantedRight => new GrantedRight(schema: $schema, action: $action, register: $register, object: $object),
+			$actions
+		);
+	}//end grantedRights()
+
+	/**
+	 * The refusal when the grant could not be judged against the granter's rights; the cause is logged.
+	 *
+	 * @param ObjectEntity $object The object shared.
+	 * @param \Throwable   $error  Why the grant could not be judged.
+	 *
+	 * @return JSONResponse A 403.
+	 */
+	private function uncheckedGrantRefusal(ObjectEntity $object, \Throwable $error): JSONResponse {
+		$this->services->logger->warning(
+			message: '[ObjectSharingController] The grant could not be judged against the granter\'s rights; refused',
+			context: ['object' => $object->getUuid(), 'error' => $error->getMessage()]
+		);
+		return new JSONResponse(data: ['error' => 'The grant could not be checked against your own rights'], statusCode: Http::STATUS_FORBIDDEN);
+	}//end uncheckedGrantRefusal()
 
 	/**
 	 * The requested permission bitmask, defaulting to READ.
@@ -402,13 +578,20 @@ class ObjectSharingController extends Controller {
 	 * @return array The stored authorization block.
 	 */
 	private function storeScope(ObjectEntity $object, string $scope): array {
-		$table = new RegisterSchema(
+		return $this->services->sharing->setScope(table: $this->currentTable(), change: new ScopeChange(object: $object, scope: $scope));
+	}//end storeScope()
+
+	/**
+	 * The register and schema the resolved object lives in.
+	 *
+	 * @return RegisterSchema The table.
+	 */
+	private function currentTable(): RegisterSchema {
+		return new RegisterSchema(
 			register: $this->services->catalog->registers()->find($this->services->objectService->getRegister()),
 			schema: $this->services->catalog->schemas()->find($this->services->objectService->getSchema())
 		);
-
-		return $this->services->sharing->setScope(table: $table, change: new ScopeChange(object: $object, scope: $scope));
-	}//end storeScope()
+	}//end currentTable()
 
 	/**
 	 * Create the link the request describes.

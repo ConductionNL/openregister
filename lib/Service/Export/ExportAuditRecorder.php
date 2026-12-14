@@ -31,9 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -63,13 +61,13 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	/**
 	 * Wire the ledger.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper The hash-chained audit trail.
-	 * @param LoggerInterface  $logger           PSR logger.
+	 * @param AuditRecorderInterface $auditTrailMapper The hash-chained audit trail.
+	 * @param LoggerInterface        $logger           PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrailMapper,
+		private readonly AuditRecorderInterface $auditTrailMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -166,6 +164,11 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 			'rule' => $refusal->rule,
 			'reason' => $refusal->reason,
 		];
+		// The object a row grant was judged against, so the refusal names what was refused.
+		if ($scope->object !== null) {
+			$summary['object'] = $scope->object;
+		}
+
 		$this->write(entry: new ExportAuditEntry(outcome: self::OUTCOME_REFUSED, summary: $summary, scope: $scope));
 	}//end recordRefusal()
 
@@ -178,9 +181,12 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 */
 	private function write(ExportAuditEntry $entry): void {
 		try {
-			$target = new AuditedObject(register: $entry->scope->register, schema: $entry->scope->schema);
 			$this->auditTrailMapper->recordExport(
-				export: new ExportOutcome(outcome: $entry->outcome, summary: $entry->summary, target: $target, actorId: $entry->scope->actorId)
+				outcome: $entry->outcome,
+				summary: $entry->summary,
+				register: $entry->scope->register,
+				schema: $entry->scope->schema,
+				actorId: $entry->scope->actorId
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

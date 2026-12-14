@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\LogExportFormatter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +48,6 @@ class LogExportFormatterFileTest extends TestCase {
 	/**
 	 * A format renders to a file with its extension and MIME type.
 	 *
-	 * @dataProvider formats
 	 *
 	 * @param string $format      The asked format.
 	 * @param string $extension   The expected file extension.
@@ -55,6 +55,7 @@ class LogExportFormatterFileTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('formats')]
 	public function testAFormatNamesItsFileAndMimeType(string $format, string $extension, string $contentType): void {
 		$file = (new LogExportFormatter())->render($format, [['id' => 1, 'action' => 'create']]);
 

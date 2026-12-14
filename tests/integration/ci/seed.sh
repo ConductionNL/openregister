@@ -37,13 +37,16 @@ if ! curl -sf "http://127.0.0.1:${STUB_PORT}/api/tags" > /dev/null; then
 	exit 1
 fi
 
+# 0. A malware scanner: without one every upload is refused (upload-malware-scan).
+bash "${HERE}/files-antivirus.sh"
+
 php occ config:app:set openregister llm \
 	--value="{\"enabled\":true,\"chatProvider\":\"ollama\",\"ollamaConfig\":{\"url\":\"http://127.0.0.1:${STUB_PORT}\",\"chatModel\":\"newman-stub\"}}"
 
 # repository and app id. The repository of integriq still carries its old name.
 for app in "ConductionNL/openconnector integriq" "ConductionNL/hermiq hermiq"; do
 	read -r repo id <<< "${app}"
-	git clone --quiet --depth 1 --branch development "https://github.com/${repo}.git" "apps/${id}"
+	git clone --quiet --depth 1 --branch main "https://github.com/${repo}.git" "apps/${id}"
 	# soap and xsl are needed only by source types and reports no collection uses.
 	composer install --working-dir="apps/${id}" --no-dev --no-progress --prefer-dist \
 		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl

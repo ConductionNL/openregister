@@ -72,7 +72,7 @@ class ChunkMapperKeywordFallbackGoldenTest extends TestCase {
 		);
 
 		try {
-			$result = json_encode((new ChunkMapper($db, $logger))->searchByKeyword(search: new KeywordChunkSearch(query: 'report', limit: 5, allowUnrankedFallback: $fallback)));
+			$result = json_encode((new ChunkMapper($db, $logger))->searchByKeyword(search: new KeywordChunkSearch(query: 'report', limit: 5, unrankedFallback: $fallback)));
 		} catch (RuntimeException $e) {
 			$result = 'thrown';
 		}

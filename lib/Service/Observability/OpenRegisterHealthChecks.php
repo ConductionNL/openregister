@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Search index, webhook delivery and database latency checks.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 
@@ -81,30 +81,30 @@ final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 	 *
 	 * @return array<string, array{ok: bool, severity: string, message: string}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function check(): array {
 		return [
-			'search_backend' => self::result(ok: $this->searchBackendAnswers(), message: 'unreachable'),
-			'webhooks' => self::result(ok: $this->webhooksDeliver(), message: 'deliveries failing'),
-			'database_latency' => self::result(ok: $this->database->isHealthy(), message: 'slow or unavailable'),
+			'search_backend' => self::result(passed: $this->searchBackendAnswers(), message: 'unreachable'),
+			'webhooks' => self::result(passed: $this->webhooksDeliver(), message: 'deliveries failing'),
+			'database_latency' => self::result(passed: $this->database->isHealthy(), message: 'slow or unavailable'),
 		];
 	}//end check()
 
 	/**
 	 * One check's result, of degraded severity; the message is kept for a failure only.
 	 *
-	 * @param bool   $ok      Whether the check passed.
+	 * @param bool   $passed  Whether the check passed.
 	 * @param string $message The failure code.
 	 *
 	 * @return array{ok: bool, severity: string, message: string}
 	 */
-	private static function result(bool $ok, string $message): array {
-		if ($ok === true) {
+	private static function result(bool $passed, string $message): array {
+		if ($passed === true) {
 			$message = '';
 		}
 
-		return ['ok' => $ok, 'severity' => 'degraded', 'message' => $message];
+		return ['ok' => $passed, 'severity' => 'degraded', 'message' => $message];
 	}//end result()
 
 	/**

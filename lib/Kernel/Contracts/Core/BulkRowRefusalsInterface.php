@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
  * The bulk save path (Core) asks before it stores the batch; the decision-table rules
  * (Processes) answer and bind their implementation in their own registrar.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 interface BulkRowRefusalsInterface {
 
@@ -41,7 +41,7 @@ interface BulkRowRefusalsInterface {
 	 *
 	 * @return array<int|string, string> The refusal reason per refused row.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	public function refusals(array $objects, Register|string|int|null $register, Schema|string|int|null $schema): array;
 }//end interface

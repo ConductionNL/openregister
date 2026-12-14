@@ -1114,7 +1114,7 @@ class ContactService implements ContactServiceInterface {
 		// caller's own addressbooks. Without this any authenticated user could
 		// pass an arbitrary (enumerable CardDAV) contact UID and learn which
 		// OpenRegister objects reference contacts belonging to other users.
-		$allowedAddressbookIds = $this->currentUserAddressbookIds();
+		$allowedBookIds = $this->currentUserAddressbookIds();
 		if ($this->runtime->userSession->getUser() === null) {
 			return [];
 		}
@@ -1122,18 +1122,18 @@ class ContactService implements ContactServiceInterface {
 
 		$links = $this->contactLinkMapper->findByContactUid($contactUid);
 
-		return self::visibleLinkRows(links: $links, allowedAddressbookIds: $allowedAddressbookIds);
+		return self::visibleLinkRows(links: $links, allowedBookIds: $allowedBookIds);
 	}//end getObjectsForContact()
 
 	/**
 	 * The link rows the caller may see: user links, and links into the caller's own addressbooks.
 	 *
 	 * @param array<int, ContactLink> $links                 The contact's links.
-	 * @param array<int, int>         $allowedAddressbookIds The caller's addressbooks.
+	 * @param array<int, int>         $allowedBookIds The caller's addressbooks.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function visibleLinkRows(array $links, array $allowedAddressbookIds): array {
+	private static function visibleLinkRows(array $links, array $allowedBookIds): array {
 		return array_values(
 			array_map(
 				static function (ContactLink $link): array {
@@ -1141,7 +1141,7 @@ class ContactService implements ContactServiceInterface {
 				},
 				array_filter(
 					$links,
-					static fn (ContactLink $link): bool => self::isVisibleLink(link: $link, allowedAddressbookIds: $allowedAddressbookIds)
+					static fn (ContactLink $link): bool => self::isVisibleLink(link: $link, allowedBookIds: $allowedBookIds)
 				)
 			)
 		);
@@ -1151,16 +1151,16 @@ class ContactService implements ContactServiceInterface {
 	 * Whether the caller may see a link: a user link, or one into the caller's own addressbooks.
 	 *
 	 * @param ContactLink     $link                  The link.
-	 * @param array<int, int> $allowedAddressbookIds The caller's addressbooks.
+	 * @param array<int, int> $allowedBookIds The caller's addressbooks.
 	 *
 	 * @return bool
 	 */
-	private static function isVisibleLink(ContactLink $link, array $allowedAddressbookIds): bool {
+	private static function isVisibleLink(ContactLink $link, array $allowedBookIds): bool {
 		if ($link->isUserLink() === true) {
 			return true;
 		}
 
-		return in_array((int)$link->getAddressbookId(), $allowedAddressbookIds, true);
+		return in_array((int)$link->getAddressbookId(), $allowedBookIds, true);
 	}//end isVisibleLink()
 
 	/**

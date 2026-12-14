@@ -56,10 +56,7 @@ use Symfony\Component\Uid\Uuid;
  * @method Endpoint insert(Entity $entity)
  * @method Endpoint update(Entity $entity)
  * @method Endpoint insertOrUpdate(Entity $entity)
- * @method Endpoint delete(Entity $entity)
- * @method Endpoint find(int $id)
  * @method Endpoint findEntity(IQueryBuilder $query)
- * @method Endpoint[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<Endpoint> findEntities(IQueryBuilder $query)
  *
  * @template-extends QBMapper<Endpoint>
@@ -264,7 +261,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	/**
 	 * Delete an endpoint
 	 *
-	 * @param Entity $entity Endpoint entity to delete
+	 * @param Endpoint $entity Endpoint entity to delete
 	 *
 	 * @return Endpoint
 	 * @throws \Exception

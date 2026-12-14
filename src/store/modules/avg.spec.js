@@ -2,10 +2,12 @@ import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import {
 	CASE_LIFECYCLE_TRANSITIONS,
+	lifecycleTransitions,
 	resolveGroundOptions,
 	resolveStatusLabel,
 	resolveTemplateRef,
 	resolveTierLabel,
+	selectPolicyPack,
 	useAvgStore,
 } from './avg.js'
 
@@ -15,6 +17,7 @@ jest.mock('@nextcloud/axios', () => ({
 		get: jest.fn(),
 		post: jest.fn(),
 		put: jest.fn(),
+		patch: jest.fn(),
 	},
 }))
 
@@ -61,6 +64,25 @@ describe('AVG store — DSAR case management', () => {
 		it('falls back to a humanised key for on-track / when no pack', () => {
 			expect(resolveTierLabel(PACK, 'on-track')).toBe('On track')
 			expect(resolveTierLabel(null, 'escalation')).toBe('Escalation')
+		})
+
+		it('falls back to the humanised key for an empty, unmapped or missing pack tier', () => {
+			expect(resolveTierLabel(PACK, '')).toBe('On track')
+			expect(resolveTierLabel(PACK, 'overdue_soon')).toBe('Overdue soon')
+			expect(resolveTierLabel(PACK, 'toString')).toBe('ToString')
+			expect(resolveTierLabel({ escalationTiers: 'x' }, 'reminder')).toBe('Reminder')
+			expect(resolveTierLabel({ escalationTiers: [{}] }, 'reminder')).toBe('Reminder')
+		})
+
+		it('selects the policy pack for a jurisdiction, else default, else the first, else null', () => {
+			const nl = { jurisdiction: 'nl' }
+			const def = { jurisdiction: 'default' }
+			const be = { jurisdiction: 'be' }
+			expect(selectPolicyPack([be, def, nl], 'nl')).toBe(nl)
+			expect(selectPolicyPack([be, def], 'nl')).toBe(def)
+			expect(selectPolicyPack([be, def])).toBe(def)
+			expect(selectPolicyPack([be], 'nl')).toBe(be)
+			expect(selectPolicyPack([], 'nl')).toBeNull()
 		})
 
 		it('maps denial grounds to options with label + citation', () => {
@@ -110,6 +132,61 @@ describe('AVG store — DSAR case management', () => {
 		})
 	})
 
+	// dsar-case-lifecycle 'State set is config, not hard-coded'.
+	describe('lifecycle from the case schema', () => {
+		const schema = (transitions) => ({ slug: 'dataSubjectRequest', configuration: { 'x-openregister-lifecycle': { field: 'status', transitions } } })
+
+		it('reads the declared transitions, so a renamed state gets its buttons', () => {
+			const transitions = lifecycleTransitions(schema({
+				triage: { from: ['intake'], to: 'checking' },
+				finaliseDenial: { from: ['denial-drafted'], to: 'refused' },
+				broken: { from: ['intake'] },
+			}))
+			expect(transitions).toEqual([
+				{ action: 'triage', from: ['intake'], to: 'checking' },
+				{ action: 'finaliseDenial', from: ['denial-drafted'], to: 'refused', guarded: 'regulatorReference' },
+			])
+		})
+
+		it('reads a missing or non-string from-state as no source states', () => {
+			expect(lifecycleTransitions(schema({ open: { to: 'open' }, close: { from: 7, to: 'closed' }, mixed: { from: ['a', 2], to: 'b' } })))
+				.toEqual([
+					{ action: 'open', from: [], to: 'open' },
+					{ action: 'close', from: [], to: 'closed' },
+					{ action: 'mixed', from: ['a', '2'], to: 'b' },
+				])
+		})
+
+		it('drops a transition without a target state', () => {
+			expect(lifecycleTransitions(schema({ a: null, b: { to: '' }, c: { to: 3 } }))).toBeNull()
+		})
+
+		it('also reads a top-level annotation and a single from-state', () => {
+			expect(lifecycleTransitions({ 'x-openregister-lifecycle': { transitions: { open: { from: 'new', to: 'open' } } } }))
+				.toEqual([{ action: 'open', from: ['new'], to: 'open' }])
+		})
+
+		it.each([[null], [{}], [schema(null)], [schema([])], [schema({})]])('no declared transitions gives null (%#)', (input) => {
+			expect(lifecycleTransitions(input)).toBeNull()
+		})
+
+		it('fetchCaseLifecycle reads the case schema; getCaseTransitions offers its graph', async () => {
+			const store = useAvgStore()
+			expect(store.getCaseTransitions).toBe(CASE_LIFECYCLE_TRANSITIONS)
+			axios.get.mockResolvedValueOnce({ data: schema({ triage: { from: ['intake'], to: 'checking' } }) })
+			await store.fetchCaseLifecycle()
+			expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/schemas/dataSubjectRequest')
+			expect(store.getCaseTransitions).toEqual([{ action: 'triage', from: ['intake'], to: 'checking' }])
+		})
+
+		it('a failed read keeps the built-in mirror', async () => {
+			const store = useAvgStore()
+			axios.get.mockRejectedValueOnce(new Error('403'))
+			await expect(store.fetchCaseLifecycle()).resolves.toBeNull()
+			expect(store.getCaseTransitions).toBe(CASE_LIFECYCLE_TRANSITIONS)
+		})
+	})
+
 	describe('fetchCases', () => {
 		it('lists cases via the objects API and stores the results', async () => {
 			axios.get.mockResolvedValueOnce({
@@ -119,7 +196,7 @@ describe('AVG store — DSAR case management', () => {
 			const cases = await store.fetchCases({ status: 'received' })
 			expect(axios.get).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'/api/objects/data-subject-requests/dataSubjectRequest',
+					'/api/v1/objects/data-subject-requests/dataSubjectRequest',
 				),
 				{ params: { _limit: 200, status: 'received' } },
 			)
@@ -136,7 +213,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const result = await store.transitionCase('c1', 'assign')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/transition'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/transition'),
 				{ action: 'assign' },
 			)
 			expect(result.status).toBe('verifying')
@@ -157,7 +234,7 @@ describe('AVG store — DSAR case management', () => {
 
 	describe('draftDenial', () => {
 		it('records the ground then posts the draftDenial transition', async () => {
-			axios.put.mockResolvedValueOnce({
+			axios.patch.mockResolvedValueOnce({
 				data: { uuid: 'c1', denialGround: 'third-party-rights' },
 			})
 			axios.post.mockResolvedValueOnce({
@@ -165,14 +242,14 @@ describe('AVG store — DSAR case management', () => {
 			})
 			const store = useAvgStore()
 			await store.draftDenial('c1', 'third-party-rights')
-			expect(axios.put).toHaveBeenCalledWith(
+			expect(axios.patch).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'/api/objects/data-subject-requests/dataSubjectRequest/c1',
+					'/api/v1/objects/data-subject-requests/dataSubjectRequest/c1',
 				),
 				{ denialGround: 'third-party-rights' },
 			)
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/transition'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/transition'),
 				{ action: 'draftDenial' },
 			)
 		})
@@ -186,7 +263,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const meta = await store.generateBundle('c1')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/bundle'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/bundle'),
 			)
 			expect(meta.downloadToken).toBe('YOUR_TOKEN_HERE')
 		})
@@ -203,7 +280,7 @@ describe('AVG store — DSAR case management', () => {
 			const store = useAvgStore()
 			const result = await store.verifyIdentity('c1')
 			expect(axios.post).toHaveBeenCalledWith(
-				expect.stringContaining('/api/gdpr/cases/c1/verify-identity'),
+				expect.stringContaining('/api/v1/gdpr/cases/c1/verify-identity'),
 			)
 			expect(result.status).toBe('needs-more')
 		})

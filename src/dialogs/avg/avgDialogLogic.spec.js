@@ -174,6 +174,21 @@ describe('EditActivityDialog form', () => {
 		})
 	})
 
+	it('falls back to the default for null fields and keeps falsy values that are set', () => {
+		const ctx = context(EditActivityDialog, {
+			activity: { uuid: 'u-2', name: null, legalBasis: undefined, code: '', status: 0 },
+		})
+		expect(ctx.form).toMatchObject({ name: '', legalBasis: 'public_task', code: '', status: 0 })
+		expect(Object.keys(ctx.form)).not.toContain('uuid')
+	})
+
+	it('gives every new form its own category arrays', () => {
+		const first = context(EditActivityDialog, { activity: null })
+		const second = context(EditActivityDialog, { activity: null })
+		first.form.dataSubjectCategories.push('x')
+		expect(second.form.dataSubjectCategories).toEqual([])
+	})
+
 	it('titles the dialog by whether it edits or creates', () => {
 		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe('New processing activity')
 		expect(context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle).toBe('Edit processing activity')
@@ -231,5 +246,27 @@ describe('RedactionDialog', () => {
 		await ctx.onSubmit()
 		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', { field: 'email', after: '[weggelakt]', ground: 'art-10-2e' })
 		expect(ctx.emitted).toEqual([['redacted']])
+	})
+
+	it('reports the store error first, then the thrown message, then a fixed text', () => {
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+
+		avgStore.getError = 'Store says no'
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('Store says no')
+		delete avgStore.getError
+		expect(ctx.failureMessage(new Error('thrown'))).toBe('thrown')
+		expect(ctx.failureMessage({})).toBe('Redaction failed')
+	})
+
+	it('keeps the form open with the failure message when applying fails', async () => {
+		avgStore.applyRedaction = jest.fn().mockRejectedValue(new Error('HTTP 500'))
+		const ctx = context(RedactionDialog, { caseId: 'case-1' })
+		ctx.form.field = 'email'
+		ctx.form.ground = 'art-10-2e'
+
+		await ctx.onSubmit()
+		expect(ctx.error).toBe('HTTP 500')
+		expect(ctx.saving).toBe(false)
+		expect(ctx.emitted).toEqual([])
 	})
 })

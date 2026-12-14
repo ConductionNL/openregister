@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -25,9 +25,16 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Listener\AnnotationNotificationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Event\ObjectNoteAddedEvent
+ * @uses \OCA\OpenRegister\Listener\NotificationTrigger
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
 	private ListenerDeferralService&MockObject $deferral;
 	private DeferredEntryObjectResolverInterface&MockObject $objects;
@@ -43,7 +50,7 @@ class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher   = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher   = $this->createMock(NotificationRulesInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->deferral     = $this->createMock(ListenerDeferralService::class);
 		$this->objects      = $this->createMock(DeferredEntryObjectResolverInterface::class);

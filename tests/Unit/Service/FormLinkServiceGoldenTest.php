@@ -48,7 +48,15 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FormLink
+ * @covers \OCA\OpenRegister\Service\FormLinkService
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Service\FormLinkScope
+ * @uses   \OCA\OpenRegister\Service\FormsAppRows
+ * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
+ * @uses   \OCA\OpenRegister\Service\NewForm
  */
 final class FormLinkServiceGoldenTest extends TestCase {
 
@@ -115,7 +123,7 @@ final class FormLinkServiceGoldenTest extends TestCase {
 	private function queries(array $results): void {
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$qb   = $this->createMock(IQueryBuilder::class);
-		foreach (['select', 'from', 'where', 'orderBy'] as $fluent) {
+		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults', 'orderBy'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
 
@@ -189,7 +197,7 @@ final class FormLinkServiceGoldenTest extends TestCase {
 	public function testLinkFormSubmissionSnapshotsDraftForm(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
 		$this->mapper->method('findSubmissionLink')->willReturn(null);
-		$this->queries([$this->rowsResult([['id' => 42, 'hash' => 'h42', 'title' => 'Intake', 'expires' => 1700000000, 'state' => 2]])]);
+		$this->queries([$this->rowsResult([['id' => 42]]), $this->rowsResult([['id' => 42, 'hash' => 'h42', 'title' => 'Intake', 'expires' => 1700000000, 'state' => 2]])]);
 
 		$link = $this->service->linkSubmissionTo(scope: new FormLinkScope(objectUuid: 'obj-1', registerId: 3), submission: new FormSubmissionRef(formId: 42, submissionId: 9));
 
@@ -212,8 +220,11 @@ final class FormLinkServiceGoldenTest extends TestCase {
 		$this->mapper->method('findFormLink')->willReturn(null);
 		$this->queries(
 			[
+				$this->rowsResult([['id' => 1]]),
 				$this->rowsResult([['title' => null, 'hash' => null, 'expires' => 0, 'state' => 1]]),
+				$this->rowsResult([['id' => 2]]),
 				$this->rowsResult([]),
+				$this->rowsResult([['id' => 3]]),
 				new RuntimeException('boom'),
 			]
 		);

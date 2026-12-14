@@ -1,9 +1,9 @@
 <template>
 	<SettingsSection
-		name="Retention"
-		description="Configure data and log retention policies"
+		:name="t('openregister', 'Retention')"
+		:description="t('openregister', 'Configure data and log retention policies')"
 		:loading="loading"
-		:loadingMessage="t('openregister', 'Loading retention settings...')">
+		:loadingMessage="t('openregister', 'Loading retention settings…')">
 		<!-- Actions slot -->
 		<template #actions>
 			<SectionSaveActions v-bind="saveActions" />
@@ -12,12 +12,8 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				Configure retention policies for objects and audit logs. Object
-				retention controls when inactive objects are archived and permanently
-				deleted. Log retention manages how long audit trails for different
-				CRUD operations are kept for compliance and debugging.
-				<strong>Note:</strong> Setting retention to 0 means data is kept
-				forever (not advisable for production).
+				{{ t('openregister', 'Configure retention policies for objects and audit logs. Object retention controls when inactive objects are archived and permanently deleted. Log retention sets how long the audit trails of each kind of change are kept, for compliance and debugging.') }}
+				<strong>{{ t('openregister', 'Note:') }}</strong> {{ t('openregister', 'A retention of 0 keeps data forever, which is not advisable in production.') }}
 			</p>
 			<p class="toggle-status" :class="retentionStatusClass">
 				<span :class="retentionStatusTextClass">{{
@@ -25,19 +21,15 @@
 				}}</span>
 			</p>
 			<p class="impact-description warning-box">
-				<strong>⚠️ Important:</strong> Changes to retention policies only
-				apply to objects that are "touched" (created, updated, or accessed)
-				after the retention policy was changed. Existing objects will retain
-				their previous retention schedules until they are modified.
+				<strong>⚠️ {{ t('openregister', 'Important:') }}</strong> {{ t('openregister', 'A changed retention policy only applies to objects that are created, updated or opened after the change. Existing objects keep their previous retention schedule until they are modified.') }}
 			</p>
 		</div>
 
 		<!-- Enable/Disable Trail Features -->
 		<div class="option-section">
-			<h4>Trail Features</h4>
+			<h4>{{ t('openregister', 'Trail features') }}</h4>
 			<p class="option-description">
-				Control which types of audit trails are enabled. Disabling trails
-				will stop recording new entries but won't affect existing data.
+				{{ t('openregister', 'Choose which kinds of trail are recorded. Turning a trail off stops new entries but leaves existing data alone.') }}
 			</p>
 
 			<div class="trail-switches">
@@ -46,11 +38,10 @@
 						v-model="auditTrailsEnabled"
 						:disabled="loading || saving"
 						type="switch">
-						Audit Trails enabled
+						{{ t('openregister', 'Audit trails enabled') }}
 					</NcCheckboxRadioSwitch>
 					<p class="trail-description">
-						Record all CRUD operations (create, read, update, delete) for
-						objects and system actions
+						{{ t('openregister', 'Record every create, read, update and delete on objects and every system action') }}
 					</p>
 				</div>
 
@@ -59,11 +50,10 @@
 						v-model="searchTrailsEnabled"
 						:disabled="loading || saving"
 						type="switch">
-						Search Trails enabled
+						{{ t('openregister', 'Search trails enabled') }}
 					</NcCheckboxRadioSwitch>
 					<p class="trail-description">
-						Record search queries and analytics for performance
-						monitoring and usage insights
+						{{ t('openregister', 'Record search queries, to monitor performance and see how search is used') }}
 					</p>
 				</div>
 
@@ -77,10 +67,7 @@
 						label="label"
 						class="recording-mode-select" />
 					<p class="trail-description">
-						Which searches are recorded:
-						<strong>All searches</strong> logs every list and query,
-						<strong>Text searches only</strong> logs free-text searches
-						(default), and <strong>Disabled</strong> records nothing.
+						{{ t('openregister', 'Which searches are recorded: "All searches" logs every list and query, "Text searches only" logs free-text searches (the default), and "Disabled" records nothing.') }}
 					</p>
 				</div>
 			</div>
@@ -88,11 +75,9 @@
 
 		<!-- Consolidated Retention Settings -->
 		<div class="option-section">
-			<h4>Data & Log Retention Policies</h4>
+			<h4>{{ t('openregister', 'Data and log retention policies') }}</h4>
 			<p class="option-description">
-				Configure retention periods for objects and audit logs (in
-				milliseconds). Object retention controls lifecycle management, while
-				log retention manages audit trail storage by action type.
+				{{ t('openregister', 'Set retention periods for objects and audit logs, in milliseconds. Object retention drives the object lifecycle; log retention sets how long audit trails are kept per kind of action.') }}
 			</p>
 
 			<div class="retention-table">
@@ -112,7 +97,7 @@
 								:disabled="loading || saving"
 								:placeholder="row.placeholder"
 								class="retention-input-field" />
-							<span class="retention-unit">ms</span>
+							<span class="retention-unit">{{ millisecondUnit }}</span>
 						</div>
 					</div>
 					<div class="retention-display">
@@ -125,6 +110,7 @@
 </template>
 
 <script>
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import {
 	NcCheckboxRadioSwitch,
 	NcSelect,
@@ -140,57 +126,57 @@ const RETENTION_ROWS = [
 	{
 		id: 'retention-object-archive',
 		option: 'objectArchiveRetention',
-		label: 'Soft Delete After Inactivity',
-		description: 'Time since last CRUD action before object is soft-deleted',
+		label: t('openregister', 'Soft delete after inactivity'),
+		description: t('openregister', 'Time since the last action on an object before it is soft-deleted'),
 		placeholder: '31536000000',
 	},
 	{
 		id: 'retention-object-delete',
 		option: 'objectDeleteRetention',
-		label: 'Permanent Delete After Soft Delete',
-		description: 'Time from soft-delete to permanent deletion',
+		label: t('openregister', 'Permanent delete after soft delete'),
+		description: t('openregister', 'Time from soft delete to permanent deletion'),
 		placeholder: '63072000000',
 	},
 	{
 		id: 'retention-search-trail',
 		option: 'searchTrailRetention',
-		label: 'Search Trail Retention',
-		description: 'Retention period for search query audit trails and analytics',
+		label: t('openregister', 'Search trail retention'),
+		description: t('openregister', 'How long search queries are kept for audit and analytics'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-create-log',
 		option: 'createLogRetention',
-		label: 'Create Action Logs',
-		description: 'Retention period for object creation audit logs',
+		label: t('openregister', 'Create action logs'),
+		description: t('openregister', 'How long audit trails of created objects are kept'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-read-log',
 		option: 'readLogRetention',
-		label: 'Read Action Logs',
-		description: 'Retention period for object access/view audit logs',
+		label: t('openregister', 'Read action logs'),
+		description: t('openregister', 'How long audit trails of opened objects are kept'),
 		placeholder: '86400000',
 	},
 	{
 		id: 'retention-update-log',
 		option: 'updateLogRetention',
-		label: 'Update Action Logs',
-		description: 'Retention period for object modification audit logs',
+		label: t('openregister', 'Update action logs'),
+		description: t('openregister', 'How long audit trails of changed objects are kept'),
 		placeholder: '604800000',
 	},
 	{
 		id: 'retention-delete-log',
 		option: 'deleteLogRetention',
-		label: 'Delete Action Logs',
-		description: 'Retention period for object deletion audit logs',
+		label: t('openregister', 'Delete action logs'),
+		description: t('openregister', 'How long audit trails of deleted objects are kept'),
 		placeholder: '2592000000',
 	},
 	{
 		id: 'retention-webhook-log',
 		option: 'webhookLogRetention',
-		label: 'Webhook Logs',
-		description: 'Retention period for webhook delivery logs and retry attempts',
+		label: t('openregister', 'Webhook logs'),
+		description: t('openregister', 'How long webhook delivery logs and retries are kept'),
 		placeholder: '2592000000',
 	},
 ]
@@ -212,6 +198,21 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The short millisecond unit in the user's locale (ms, мс, ...).
+		 *
+		 * @spec exclude UI plumbing — locale formatting of a unit label.
+		 * @return {string}
+		 */
+		millisecondUnit() {
+			try {
+				const parts = new Intl.NumberFormat(getCanonicalLocale(), { style: 'unit', unit: 'millisecond', unitDisplay: 'short' }).formatToParts(1)
+				return parts.find((part) => part.type === 'unit')?.value || 'ms'
+			} catch {
+				return 'ms'
+			}
+		},
+
 		retentionOptions: {
 			/**
 			 * Read retention options from the store.

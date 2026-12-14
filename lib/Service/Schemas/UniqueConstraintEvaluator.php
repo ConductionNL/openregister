@@ -89,7 +89,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public function constraints(?array $configuration, bool $includeLegacy = false): array {
+	public function constraints(?array $configuration, bool $includeLegacy): array {
 		if ($configuration === null) {
 			return [];
 		}
@@ -140,26 +140,62 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity, or null when none is declared.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identity(?array $configuration): ?array {
-		$declared = ($configuration[self::CONFIG_KEY] ?? null);
-		if (is_array($declared) === false) {
-			return null;
-		}
+		return $this->firstRefusingIdentity(entries: self::declaredEntries(configuration: $configuration));
+	}//end identity()
 
-		foreach ($declared as $key => $entry) {
-			$constraint = $this->declaredConstraint(key: $key, entry: $entry);
-			if ($constraint !== null
-				&& $constraint['action'] === self::ACTION_REFUSE
-				&& $this->declaresIdentity(entry: $entry) === true
-			) {
+	/**
+	 * The first declared identity whose action refuses, or null.
+	 *
+	 * @param array<mixed> $entries The declared constraints.
+	 *
+	 * @return array{name:string,properties:array<int,string>,action:string}|null
+	 */
+	private function firstRefusingIdentity(array $entries): ?array {
+		foreach ($entries as $key => $entry) {
+			$constraint = $this->identityCandidate(key: $key, entry: $entry);
+			if ($constraint !== null && $constraint['action'] === self::ACTION_REFUSE) {
 				return $constraint;
 			}
 		}
 
 		return null;
-	}//end identity()
+	}//end firstRefusingIdentity()
+
+	/**
+	 * A valid declared constraint that declares itself the identity, or null.
+	 *
+	 * @param int|string $key   The constraint's key in the declaration.
+	 * @param mixed      $entry The declared constraint.
+	 *
+	 * @return array{name:string,properties:array<int,string>,action:string}|null
+	 */
+	private function identityCandidate(int|string $key, mixed $entry): ?array {
+		$constraint = $this->declaredConstraint(key: $key, entry: $entry);
+		if ($constraint === null || $this->declaresIdentity(entry: $entry) === false) {
+			return null;
+		}
+
+		return $constraint;
+	}//end identityCandidate()
+
+	/**
+	 * The declared constraints of a configuration block; empty when it declares none.
+	 *
+	 * @param array<string,mixed>|null $configuration The schema's configuration block.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function declaredEntries(?array $configuration): array {
+		$declared = ($configuration[self::CONFIG_KEY] ?? null);
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		return $declared;
+	}//end declaredEntries()
 
 	/**
 	 * Why a schema's identity declaration must be refused at save, if it must.
@@ -171,19 +207,14 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return array<int,array{code:string,message:string}> The refusals, empty when the declaration is sound.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function identityRefusals(?array $configuration): array {
-		$declared = ($configuration[self::CONFIG_KEY] ?? null);
-		if (is_array($declared) === false) {
-			return [];
-		}
-
 		$refusals = [];
 		$identity = null;
-		foreach ($declared as $key => $entry) {
-			$constraint = $this->declaredConstraint(key: $key, entry: $entry);
-			if ($constraint === null || $this->declaresIdentity(entry: $entry) === false) {
+		foreach (self::declaredEntries(configuration: $configuration) as $key => $entry) {
+			$constraint = $this->identityCandidate(key: $key, entry: $entry);
+			if ($constraint === null) {
 				continue;
 			}
 
@@ -252,7 +283,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @return string|null The key, or null when one of the values is absent, empty or not scalar.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function keyOf(array $identity, array $object): ?string {
 		$values = $this->filledValues(properties: $identity['properties'], object: $object);

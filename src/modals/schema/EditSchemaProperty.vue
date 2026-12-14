@@ -4,7 +4,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			schemaStore.schemaPropertyKey
 				? t('openregister', 'Edit Property \'{key}\' of \'{title}\'', {
@@ -92,16 +92,53 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</NcButton>
 			</fieldset>
 
+			<fieldset class="property-titles" data-testid="property-error-messages">
+				<legend>{{ t('openregister', 'Validation messages') }}</legend>
+				<div
+					v-for="(row, index) in messageRows"
+					:key="index"
+					class="property-titles__row"
+					data-testid="property-error-message-row">
+					<NcSelect
+						v-model="row.keyword"
+						:options="messageKeywords"
+						:inputLabel="t('openregister', 'Rule')"
+						:clearable="false"
+						:disabled="loading" />
+					<NcTextField
+						v-model="row.language"
+						:disabled="loading"
+						:label="t('openregister', 'Language code')" />
+					<NcTextField
+						v-model="row.message"
+						:disabled="loading"
+						:label="t('openregister', 'Message')" />
+					<NcButton
+						variant="tertiary"
+						:disabled="loading"
+						@click="removeMessageRow(index)">
+						{{ t('openregister', 'Remove') }}
+					</NcButton>
+				</div>
+				<NcButton
+					variant="secondary"
+					:disabled="loading"
+					data-testid="property-error-message-add"
+					@click="addMessageRow()">
+					{{ t('openregister', 'Add a validation message') }}
+				</NcButton>
+			</fieldset>
+
 			<div class="ASP-selectContainer">
 				<NcSelect
 					v-bind="typeOptions"
 					v-model="properties.type"
-					inputLabel="Properties Type" />
+					:inputLabel="t('openregister', 'Type')" />
 
 				<NcSelect
 					v-bind="propertyFormatOptions"
 					v-model="properties.format"
-					inputLabel="Properties Format"
+					:inputLabel="t('openregister', 'Format')"
 					:disabled="formatDisabled" />
 			</div>
 			<!-- TYPE : OBJECT -->
@@ -109,7 +146,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				v-if="properties.type === 'object'"
 				class="objectConfigurationContainer">
 				<div class="objectConfigurationTitle">
-					{{ t('openregister', 'Object Configuration:') }}
+					{{ t('openregister', 'Object configuration:') }}
 				</div>
 				<SchemaRelationFields
 					v-bind="relationFieldProps"
@@ -124,23 +161,23 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="fileConfiguration.handling"
 					v-model="properties.fileConfiguration.handling"
-					inputLabel="Properties File Configuration Handling"
-					:label="t('openregister', 'File Handling')" />
+					:inputLabel="t('openregister', 'File handling')"
+					:label="t('openregister', 'File handling')" />
 				<NcSelect
 					v-model="properties.fileConfiguration.allowedMimeTypes"
 					:options="mimeTypes"
-					:inputLabel="t('openregister', 'Allowed MIME Types')"
-					:label="t('openregister', 'Allowed MIME Types')"
+					:inputLabel="t('openregister', 'Allowed MIME types')"
+					:label="t('openregister', 'Allowed MIME types')"
 					multiple />
 				<NcTextField
 					v-model="properties.fileConfiguration.location"
 					:disabled="loading"
-					:label="t('openregister', 'File Location')" />
+					:label="t('openregister', 'File location')" />
 				<NcInputField
 					v-model="properties.fileConfiguration.maxSize"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Maximum File Size (MB)')" />
+					:label="t('openregister', 'Maximum file size (MB)')" />
 			</div>
 
 			<template
@@ -321,6 +358,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			</NcCheckboxRadioSwitch>
 
 			<NcCheckboxRadioSwitch
+				v-if="properties.type === 'string'"
+				v-model="properties.translatable"
+				:disabled="loading">
+				{{ t('openregister', 'Translatable') }}
+			</NcCheckboxRadioSwitch>
+
+			<NcCheckboxRadioSwitch
 				v-model="properties.deprecated"
 				:disabled="loading">
 				{{ t('openregister', 'Deprecated') }}
@@ -363,7 +407,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- Faceting configuration (shown when facetable is enabled) -->
 			<div v-if="facetableEnabled" class="facetConfigContainer">
 				<div class="facetConfigTitle">
-					{{ t('openregister', 'Faceting Configuration:') }}
+					{{ t('openregister', 'Faceting configuration:') }}
 				</div>
 				<NcCheckboxRadioSwitch
 					v-model="facetConfig.aggregated"
@@ -381,14 +425,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcTextField
 					v-model="facetConfig.title"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Title')"
+					:label="t('openregister', 'Facet title')"
 					:placeholder="
 						t('openregister', 'Custom display title for this facet')
 					" />
 				<NcTextField
 					v-model="facetConfig.description"
 					:disabled="loading"
-					:label="t('openregister', 'Facet Description')"
+					:label="t('openregister', 'Facet description')"
 					:placeholder="
 						t('openregister', 'Description shown as tooltip')
 					" />
@@ -396,7 +440,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					v-model="facetConfig.order"
 					:disabled="loading"
 					type="number"
-					:label="t('openregister', 'Facet Order')" />
+					:label="t('openregister', 'Facet order')" />
 				<div class="helper-text">
 					{{
 						t(
@@ -409,7 +453,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<!-- Date faceting options (shown for date/datetime properties) -->
 				<div v-if="isDateProperty" class="facetDateConfig">
 					<div class="facetConfigTitle">
-						{{ t('openregister', 'Date Faceting:') }}
+						{{ t('openregister', 'Date faceting:') }}
 					</div>
 					<NcSelect
 						:disabled="loading"
@@ -417,7 +461,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						:options="facetTypeOptions"
 						label="label"
 						trackBy="value"
-						:inputLabel="t('openregister', 'Facet Type')"
+						:inputLabel="t('openregister', 'Facet type')"
 						:clearable="false"
 						@update:modelValue="updateFacetType" />
 
@@ -439,7 +483,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<NcTextField
 							v-model="facetFormat"
 							:disabled="loading"
-							:label="t('openregister', 'Display Format')"
+							:label="t('openregister', 'Display format')"
 							:placeholder="
 								t(
 									'openregister',
@@ -464,7 +508,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						<!-- Custom range editor -->
 						<div v-if="!facetUseDefaultRanges" class="customRangeEditor">
 							<div class="facetConfigTitle">
-								{{ t('openregister', 'Custom Ranges:') }}
+								{{ t('openregister', 'Custom ranges:') }}
 							</div>
 							<div
 								v-for="(range, index) in facetCustomRanges"
@@ -514,6 +558,21 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 						</div>
 					</div>
 				</div>
+			</div>
+
+			<!-- Field rights per role (modelling-field-access-editor 2.1, board OrProperty):
+			the property's authorization block, enforced by PropertyRbacHandler. -->
+			<div class="fieldAccessSection">
+				<h5 class="fieldAccessTitle">
+					{{ t('openregister', 'Field rights per role') }}
+				</h5>
+				<CnPropertyAccessEditor
+					:modelValue="properties.authorization || null"
+					:groups="accessGroups"
+					:required="properties.required === true"
+					:schemaAuthorization="schemaStore.schemaItem?.authorization || null"
+					:disabled="loading"
+					@update:modelValue="setPropertyAuthorization" />
 			</div>
 
 			<!-- Computed value (computed-values-by-json-ast). The JSON AST is the
@@ -772,6 +831,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -807,19 +867,20 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
 					<NcSelect
 						v-bind="itemsTypeOptions"
 						v-model="properties.items.type"
-						inputLabel="Properties Items Type" />
+						:inputLabel="t('openregister', 'Item type')" />
 				</div>
 
 				<!-- type array and sub type object only -->
 				<div v-if="properties.items.type === 'object'">
 					<div class="objectConfigurationTitle">
-						{{ t('openregister', 'Array Object Configuration:') }}
+						{{ t('openregister', 'Array object configuration:') }}
 					</div>
 					<SchemaRelationFields
 						v-bind="relationFieldProps"
@@ -849,13 +910,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -910,17 +972,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog, CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePicker,
-	NcDialog,
 	NcInputField,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -935,9 +997,10 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SchemaRelationFields from './SchemaRelationFields.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedStoreOptions,
+	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
@@ -945,7 +1008,7 @@ import {
 	hasFormatChoice,
 	itemsTypeSelect,
 	propertyTypeSelect,
-	semanticRoleOptions,
+	semanticRoleOptions as semanticRoleChoices,
 } from './schemaPropertyForm.js'
 
 /**
@@ -957,9 +1020,9 @@ function codedAndRoleState() {
 	return {
 		propertyTitle: '',
 		codedConfig: emptyCodedConfig(),
-		codedStoreOptions: codedStoreOptions(),
+		codedStoreOptions: codedStoreChoices(),
 		semanticRole: '',
-		semanticRoleOptions: semanticRoleOptions(),
+		semanticRoleOptions: semanticRoleChoices(),
 	}
 }
 
@@ -1055,6 +1118,40 @@ function titlesState() {
 }
 
 /**
+ * The validation keywords a declared message may answer; the server's
+ * `ErrorMessagesDeclaration::KEYWORDS`.
+ */
+const MESSAGE_KEYWORDS = [
+	'required',
+	'type',
+	'enum',
+	'const',
+	'pattern',
+	'format',
+	'minimum',
+	'maximum',
+	'exclusiveMinimum',
+	'exclusiveMaximum',
+	'multipleOf',
+	'minLength',
+	'maxLength',
+	'minItems',
+	'maxItems',
+	'uniqueItems',
+]
+
+/**
+ * The property's own validation messages, one editable row per keyword and language.
+ *
+ * @return {object} The rows
+ */
+function messagesState() {
+	return {
+		messageRows: [],
+	}
+}
+
+/**
  * The save request's progress and outcome, and the register and schema
  * picked for a relation.
  *
@@ -1070,13 +1167,14 @@ function requestState() {
 		schemaLoading: false,
 		selectedRegister: null,
 		selectedSchema: null,
+		accessGroups: [],
 	}
 }
 
 export default {
 	name: 'EditSchemaProperty',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
@@ -1087,6 +1185,7 @@ export default {
 		NcDateTimePicker,
 		NcTextArea,
 		SchemaRelationFields,
+		CnPropertyAccessEditor,
 	},
 
 	data() {
@@ -1099,15 +1198,26 @@ export default {
 			...propertyTypeState(),
 			...requestState(),
 			...titlesState(),
+			...messagesState(),
 		}
 	},
 
 	computed: {
 		/**
+		 * The validation keywords a message row may pick.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @return {Array<string>}
+		 */
+		messageKeywords() {
+			return MESSAGE_KEYWORDS
+		},
+
+		/**
 		 * The format choices of the edited property: geometry formats for an
 		 * object, string formats otherwise.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {object}
 		 */
 		propertyFormatOptions() {
@@ -1117,7 +1227,7 @@ export default {
 		/**
 		 * Whether the edited property's type has no format to choose.
 		 *
-		 * @spec openspec/changes/geometry-on-a-map/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
 		 * @return {boolean}
 		 */
 		formatDisabled() {
@@ -1240,10 +1350,10 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date Histogram (group by interval)',
+					label: t('openregister', 'Date histogram (group by interval)'),
 				},
-				{ value: 'date_range', label: 'Date Range (predefined ranges)' },
-				{ value: 'terms', label: 'Terms (exact values)' },
+				{ value: 'date_range', label: t('openregister', 'Date range (predefined ranges)') },
+				{ value: 'terms', label: t('openregister', 'Terms (exact values)') },
 			]
 		},
 
@@ -1262,11 +1372,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
-				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
-				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'day', label: t('openregister', 'Day') },
+				{ value: 'week', label: t('openregister', 'Week') },
+				{ value: 'month', label: t('openregister', 'Month') },
+				{ value: 'quarter', label: t('openregister', 'Quarter') },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 
@@ -1292,26 +1402,23 @@ export default {
 					options: [
 						{
 							value: 'nested-object',
-							label: 'Nested Object',
-							description:
-								'Store object data directly within the parent object (embedded)',
+							label: t('openregister', 'Nested object'),
+							description: t('openregister', 'Store the data inside the parent object'),
 						},
 						{
 							value: 'nested-schema',
-							label: 'Nested Schema',
-							description:
-								'Store object as separate entity but nest the data in response',
+							label: t('openregister', 'Nested schema'),
+							description: t('openregister', 'Store as a separate object, shown inside the parent in responses'),
 						},
 						{
 							value: 'related-schema',
-							label: 'Related Schema',
-							description:
-								'Store object as separate entity and reference by UUID/ID',
+							label: t('openregister', 'Related schema'),
+							description: t('openregister', 'Store as a separate object, linked by its ID'),
 						},
 						{
 							value: 'uri',
-							label: 'URI Reference',
-							description: 'Reference external objects by URI/URL',
+							label: t('openregister', 'URI reference'),
+							description: t('openregister', 'Link to an external object by its URI'),
 						},
 					],
 
@@ -1492,9 +1599,42 @@ export default {
 		this.loadRegistersAndSchemas()
 		this.loadOperatorCatalogue()
 		this.loadTextSearchIndexAvailability()
+		this.loadAccessGroups()
 	},
 
 	methods: {
+		/**
+		 * Load the Nextcloud groups the field access editor offers. Without
+		 * them the editor still shows Everyone and Signed-in users.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @return {Promise<void>}
+		 */
+		async loadAccessGroups() {
+			try {
+				const ids = await fetchGroupIds()
+				this.accessGroups = ids ? groupOptions(ids) : []
+			} catch {
+				this.accessGroups = []
+			}
+		},
+
+		/**
+		 * Keep the editor's authorization block on the property, or drop the
+		 * key when the editor names nothing.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @param {object|null} block The property's new authorization block
+		 * @return {void}
+		 */
+		setPropertyAuthorization(block) {
+			if (block) {
+				this.properties.authorization = block
+				return
+			}
+			delete this.properties.authorization
+		},
+
 		/**
 		 * Ask the schema's index list whether this instance can build a
 		 * text-search index. A schema that is not saved yet has no list, and a
@@ -1502,7 +1642,7 @@ export default {
 		 * may never be built.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/modelling-property-index-switch/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 		 */
 		async loadTextSearchIndexAvailability() {
 			const schemaId = schemaStore.schemaItem?.id
@@ -1529,7 +1669,7 @@ export default {
 			try {
 				const response = await axios.get(
 					generateUrl(
-						'/apps/openregister/api/schemas/calculation-operators',
+						'/apps/openregister/api/v1/schemas/calculation-operators',
 					),
 				)
 				this.operatorCatalogue = response.data?.operators || []
@@ -1585,7 +1725,7 @@ export default {
 			try {
 				const response = await axios.post(
 					generateUrl(
-						'/apps/openregister/api/schemas/calculation-evaluate',
+						'/apps/openregister/api/v1/schemas/calculation-evaluate',
 					),
 					{
 						calculation: { type: this.calculationType, expression },
@@ -1667,7 +1807,7 @@ export default {
 		/**
 		 * Load an existing property's values into the property form when it opens.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		initializeSchemaItem() {
 			if (!schemaStore.schemaPropertyKey) return
@@ -1681,13 +1821,95 @@ export default {
 			this.hydrateCodeListState(schemaProperty)
 			this.properties = this.mergedPropertyDefinition(schemaProperty)
 			this.hydrateTitleRows(schemaProperty.titles)
+			this.hydrateMessageRows(schemaProperty['x-error-messages'])
+		},
+
+		/**
+		 * Load the stored validation messages into editable rows: one row per
+		 * keyword and language, and one row without a language for a message
+		 * that is a single string.
+		 *
+		 * @param {object|undefined} messages The stored `x-error-messages`
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		hydrateMessageRows(messages) {
+			this.messageRows = []
+			if (!messages || typeof messages !== 'object' || Array.isArray(messages)) {
+				return
+			}
+			for (const [keyword, message] of Object.entries(messages)) {
+				if (typeof message === 'string') {
+					this.messageRows.push({ keyword, language: '', message })
+					continue
+				}
+				if (message && typeof message === 'object' && !Array.isArray(message)) {
+					for (const [language, text] of Object.entries(message)) {
+						this.messageRows.push({ keyword, language, message: typeof text === 'string' ? text : '' })
+					}
+				}
+			}
+		},
+
+		/**
+		 * Add an empty validation message row.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		addMessageRow() {
+			this.messageRows.push({ keyword: 'pattern', language: 'nl', message: '' })
+		},
+
+		/**
+		 * Remove one validation message row.
+		 *
+		 * @param {number} index The row
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		removeMessageRow(index) {
+			this.messageRows.splice(index, 1)
+		},
+
+		/**
+		 * The rows as the property's `x-error-messages`: a keyword whose rows
+		 * name languages gets a map from language to message, a keyword with
+		 * only a row without a language gets that message as a single string.
+		 * Rows without a keyword or a message are left out, and the key is
+		 * removed when no message is left.
+		 *
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 */
+		applyMessageRows() {
+			const byKeyword = {}
+			for (const row of this.messageRows) {
+				const keyword = typeof row.keyword === 'string' ? row.keyword : ''
+				const message = (row.message || '').trim()
+				if (keyword === '' || message === '') {
+					continue
+				}
+				byKeyword[keyword] ??= { languages: {}, plain: null }
+				const language = (row.language || '').trim()
+				if (language === '') {
+					byKeyword[keyword].plain = message
+				} else {
+					byKeyword[keyword].languages[language] = message
+				}
+			}
+			const messages = {}
+			for (const [keyword, { languages, plain }] of Object.entries(byKeyword)) {
+				messages[keyword] = Object.keys(languages).length > 0 ? languages : plain
+			}
+			if (Object.keys(messages).length === 0) {
+				delete this.properties['x-error-messages']
+				return
+			}
+			this.properties['x-error-messages'] = messages
 		},
 
 		/**
 		 * Load the stored names per language into editable rows.
 		 *
 		 * @param {object|undefined} titles The stored `titles`, language code to name
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		hydrateTitleRows(titles) {
 			if (!titles || typeof titles !== 'object' || Array.isArray(titles)) {
@@ -1703,7 +1925,7 @@ export default {
 		/**
 		 * Add an empty row for a name in another language.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		addTitleRow() {
 			this.titleRows.push({ language: '', name: '' })
@@ -1713,7 +1935,7 @@ export default {
 		 * Remove one name-per-language row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		removeTitleRow(index) {
 			this.titleRows.splice(index, 1)
@@ -1724,7 +1946,7 @@ export default {
 		 * language or a name, and without the key at all when none is left, so
 		 * clearing every name removes `titles` from the property.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
 			const titles = {}
@@ -2022,7 +2244,7 @@ export default {
 
 			try {
 				const response = await fetch(
-					`/index.php/apps/openregister/api/vocabulary/options?${params.toString()}`,
+					`/index.php/apps/openregister/api/v1/vocabulary/options?${params.toString()}`,
 					{ headers: { Accept: 'application/json' } },
 				)
 				if (!response.ok) {
@@ -2047,10 +2269,11 @@ export default {
 		/**
 		 * Save the property form: assemble the property and save the schema through the schema store.
 		 *
-		 * @spec openspec/changes/modelling-stated-requirements/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
 		 */
 		addSchemaProperty() {
 			this.applyTitleRows()
+			this.applyMessageRows()
 			this.loading = true
 
 			// delete the key when its an edit modal (the item will be re-created later, so don't worry about it)
@@ -2091,13 +2314,22 @@ export default {
 				delete newSchemaItem.properties[this.propertyTitle].items
 			}
 
+			this.dropUnsetNumbers(newSchemaItem.properties[this.propertyTitle])
+
+			// Only a string property is translatable, and only when switched on:
+			// an untouched property keeps its stored shape.
+			// @spec openspec/specs/register-i18n/spec.md#scenario-translatable-flag-in-schema-ui-editor
+			if (this.properties.type !== 'string' || this.properties.translatable !== true) {
+				delete newSchemaItem.properties[this.propertyTitle].translatable
+			}
+
 			if (this.properties.required === false) {
 				this.dropFromRequired(newSchemaItem)
 			}
 
 			if (!newSchemaItem?.id) {
 				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
+				this.error = t('openregister', 'The property could not be created because the schema has no id')
 				this.loading = false
 				return
 			}
@@ -2116,6 +2348,29 @@ export default {
 				.finally(() => {
 					this.loading = false
 				})
+		},
+
+		/**
+		 * Leave out the numeric keywords the form leaves unset.
+		 *
+		 * The form reads an empty or zero field as "not set" and used to save it
+		 * as `null`. JSON Schema wants a number for `minimum`, `maxLength` and the
+		 * rest, so the object validator refused every object of the schema with
+		 * "minimum must contain a valid number": a property added in the form
+		 * made the schema unusable for the next create. An unset keyword is now
+		 * absent, which is what JSON Schema means by "no constraint".
+		 *
+		 * @param {object} property The property about to be saved; changed in place
+		 * @spec openspec/specs/entity-management-modals/spec.md#requirement-a-schemas-fields-are-built-in-a-form-req-msr-004
+		 * @return {void}
+		 */
+		dropUnsetNumbers(property) {
+			const keywords = ['order', 'minLength', 'maxLength', 'minimum', 'maximum', 'multipleOf', 'minItems', 'maxItems']
+			for (const keyword of keywords) {
+				if (property[keyword] === null || property[keyword] === undefined) {
+					delete property[keyword]
+				}
+			}
 		},
 
 		/**
@@ -2379,6 +2634,16 @@ export default {
 }
 
 .objectConfigurationContainer,
+.fieldAccessSection {
+	margin-block: calc(var(--default-grid-baseline) * 4);
+	text-align: start;
+}
+
+.fieldAccessTitle {
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+	font-weight: bold;
+}
+
 .indexSwitchHint {
 	margin-block: 0 calc(var(--default-grid-baseline) * 2);
 	margin-inline-start: calc(var(--default-grid-baseline) * 9);

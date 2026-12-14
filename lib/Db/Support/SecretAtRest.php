@@ -44,7 +44,7 @@ final class SecretAtRest {
 	 *
 	 * @var string
 	 */
-	public const PREFIX = 'orenc:v1:';
+	public const PREFIX = SealedSecret::PREFIX;
 
 	/**
 	 * The value a webhook secret reads as when it cannot be opened.
@@ -68,27 +68,16 @@ final class SecretAtRest {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICrypto              $crypto Nextcloud's crypto service.
-	 * @param LoggerInterface|null $logger Told when a stored secret cannot be opened.
+	 * @param ICrypto               $crypto Nextcloud's crypto service.
+	 * @param LoggerInterface|null  $logger Told when a stored secret cannot be opened.
+	 * @param OpenedSecretMemo|null $memo   Remembers opened values across requests (APCu only); null opens every time.
 	 */
 	public function __construct(
 		private readonly ICrypto $crypto,
 		private readonly ?LoggerInterface $logger = null,
+		private readonly ?OpenedSecretMemo $memo = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Whether a stored value is sealed.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/auth-system/spec.md
-	 */
-	public static function isSealed(mixed $value): bool {
-		return is_string($value) === true && str_starts_with($value, self::PREFIX) === true;
-	}//end isSealed()
 
 	/**
 	 * The value sealed; null, empty and already sealed values come back as they are.
@@ -100,7 +89,7 @@ final class SecretAtRest {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function seal(?string $value): ?string {
-		if ($value === null || $value === '' || self::isSealed(value: $value) === true) {
+		if ($value === null || $value === '' || SealedSecret::isSealed(value: $value) === true) {
 			return $value;
 		}
 
@@ -121,12 +110,25 @@ final class SecretAtRest {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function open(?string $value): ?string {
-		if (self::isSealed(value: $value) === false) {
+		if (SealedSecret::isSealed(value: $value) === false) {
 			return $value;
 		}
 
+		return ($this->memo?->get(sealed: (string)$value) ?? $this->decrypt(sealed: (string)$value));
+	}//end open()
+
+	/**
+	 * Decrypt a sealed value and remember the result; null (logged) when it cannot be opened.
+	 *
+	 * @param string $sealed The sealed value.
+	 *
+	 * @return string|null The plain value, or null.
+	 */
+	private function decrypt(string $sealed): ?string {
 		try {
-			return $this->crypto->decrypt(substr((string)$value, strlen(self::PREFIX)));
+			$opened = $this->crypto->decrypt(substr($sealed, strlen(self::PREFIX)));
+			$this->memo?->put(sealed: $sealed, opened: $opened);
+			return $opened;
 		} catch (Throwable $e) {
 			$this->logger?->error(
 				message: '[SecretAtRest] A stored secret cannot be decrypted; it is treated as absent',
@@ -134,7 +136,7 @@ final class SecretAtRest {
 			);
 			return null;
 		}
-	}//end open()
+	}//end decrypt()
 
 	/**
 	 * A consumer's authorization configuration with its secret values sealed.

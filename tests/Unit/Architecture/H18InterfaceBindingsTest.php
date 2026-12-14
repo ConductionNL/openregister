@@ -114,10 +114,10 @@ final class H18InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		if ($registrar !== null) {
-			$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', $registrar)[2], message: 'Bound in its own component');
+			$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 		}
 	}//end testTheClassImplementsItsInterface()
 
@@ -132,14 +132,14 @@ final class H18InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		if ($registrar === null) {
-			$this->assertArrayNotHasKey(key: $contract, array: ContractBindings::BINDINGS, message: 'A constant holder is not resolved');
+			$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS, 'A constant holder is not resolved');
 			return;
 		}
 
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
-		$this->assertSame(expected: $class, actual: FlowRegistrar::BINDINGS[$contract] ?? null, message: 'Registered by FlowRegistrar');
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
+		$this->assertSame($class, FlowRegistrar::BINDINGS[$contract] ?? null, 'Registered by FlowRegistrar');
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -158,7 +158,7 @@ final class H18InterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: self::KEPT_CALLERS[$class] ?? [], actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame(self::KEPT_CALLERS[$class] ?? [], $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

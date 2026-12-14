@@ -60,6 +60,9 @@ class CacheClearAndWarmJob extends RecordedQueuedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
+	 *     this job takes none.
 	 */
 	protected function runRecorded(mixed $argument): void {
 		$this->cache->clearAllCaches();

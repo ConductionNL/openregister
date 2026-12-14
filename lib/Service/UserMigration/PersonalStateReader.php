@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Reads what one user personally holds: the views they own and the objects they watch.
+ * Reads what one user personally holds: the views they own (the watches come through the follows port).
  *
  * Read straight from the tables by owner, because the mappers' list reads
  * answer what a signed-in caller may see (public views of others, the
@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 
 declare(strict_types=1);
@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\UserMigration;
 
 use DateTime;
-use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Kernel\Contracts\RecentLensInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -37,9 +35,9 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 
 /**
- * The owned views and the watches of one user.
+ * The owned views of one user, and the rest of their personal state.
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 class PersonalStateReader {
 
@@ -92,14 +90,14 @@ class PersonalStateReader {
 	 *
 	 * @var list<string>
 	 */
-	public const PREFERENCE_PREFIXES = ['notification_pref/', 'notif_pref_s/'];
+	public const PREFERENCE_PREFIXES = PreferenceKey::PREFIXES;
 
 	/**
 	 * The longest user-value key Nextcloud stores.
 	 *
 	 * @var int
 	 */
-	public const MAX_PREFERENCE_KEY_LENGTH = 64;
+	public const MAX_PREFERENCE_KEY_LENGTH = PreferenceKey::MAX_LENGTH;
 
 	/**
 	 * Constructor.
@@ -125,7 +123,7 @@ class PersonalStateReader {
 	 *
 	 * @return list<array{objectUuid: string, openedAt: string}>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	public function recents(string $userId): array {
 		if ($userId === '' || $this->readHistory === null) {
@@ -154,7 +152,7 @@ class PersonalStateReader {
 	 *
 	 * @return list<array{key: string, value: array<mixed>}>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	public function notificationPreferences(string $userId): array {
 		if ($userId === '' || $this->config === null) {
@@ -185,20 +183,10 @@ class PersonalStateReader {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.2
 	 */
 	public static function isPreferenceKey(string $key): bool {
-		if (strlen($key) > self::MAX_PREFERENCE_KEY_LENGTH) {
-			return false;
-		}
-
-		foreach (self::PREFERENCE_PREFIXES as $prefix) {
-			if (strlen($key) > strlen($prefix) && str_starts_with($key, $prefix) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return PreferenceKey::matches(key: $key);
 	}//end isPreferenceKey()
 
 	/**
@@ -208,7 +196,7 @@ class PersonalStateReader {
 	 *
 	 * @return list<View>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
 	public function ownedViews(string $userId): array {
 		$views = [];
@@ -220,31 +208,14 @@ class PersonalStateReader {
 	}//end ownedViews()
 
 	/**
-	 * The objects this user watches (a favourite is a watch), oldest first.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return list<Watcher>
-	 *
-	 * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
-	 */
-	public function watches(string $userId): array {
-		$watches = [];
-		foreach ($this->rowsOf(table: WatcherMapperInterface::TABLE, column: 'user_id', userId: $userId) as $row) {
-			$watches[] = Watcher::fromRow($row);
-		}
-
-		return $watches;
-	}//end watches()
-
-	/**
 	 * The calendar feed tokens the user created, revoked ones included: their details, never their value.
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return list<array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTime|null, expiresAt: DateTime|null, revokedAt: DateTime|null, lastReadAt: DateTime|null}>
+	 * @return list<array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTime|null, expiresAt: DateTime|null,
+	 *                           revokedAt: DateTime|null, lastReadAt: DateTime|null}>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.3
 	 */
 	public function feedTokens(string $userId): array {
 		$tokens = [];
@@ -268,9 +239,10 @@ class PersonalStateReader {
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return list<array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string, message: string|null, created: DateTime|null}>
+	 * @return list<array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string,
+	 *                                message: string|null, created: DateTime|null}>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.4
 	 */
 	public function timelineEntries(string $userId): array {
 		$entries = [];
@@ -296,7 +268,7 @@ class PersonalStateReader {
 	 *
 	 * @return list<array{objectUuid: string, message: string, createdAt: string|null}>
 	 *
-	 * @spec openspec/changes/platform-user-migrator/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.4
 	 */
 	public function notes(string $userId): array {
 		if ($userId === '') {

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/read-audit-entries-name-the-rule/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
+use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -38,6 +39,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,6 +50,20 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
  * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
  * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
+ * @uses \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
+ * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
+ * @uses \OCA\OpenRegister\Service\OperatorEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
  */
 class ReadRuleResolverTest extends TestCase {
 
@@ -62,6 +78,9 @@ class ReadRuleResolverTest extends TestCase {
 
 	/** @var array<int, string> */
 	private array $groups = ['behandelaars'];
+
+	/** Nextcloud's administrator verdict; null answers as inside allowed_admin_ranges. */
+	private ?bool $administrator = null;
 
 	private MockObject&SchemaMapperInterface $schemas;
 
@@ -85,6 +104,7 @@ class ReadRuleResolverTest extends TestCase {
 		});
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturnCallback(fn (): array => $this->groups);
+		$groupManager->method('isAdmin')->willReturnCallback(fn (): bool => $this->administrator ?? in_array('admin', $this->groups, true));
 
 		$conditions = new ConditionMatcher(
 			new ConditionUserResolvers($session),
@@ -95,8 +115,7 @@ class ReadRuleResolverTest extends TestCase {
 
 		return new ReadRuleResolver(
 			schemas: $this->schemas,
-			userSession: $session,
-			groupManager: $groupManager,
+			callers: new ReadRuleCallers(userSession: $session, groupManager: $groupManager),
 			conditionMatcher: $conditions,
 			logger: $this->logger
 		);
@@ -189,6 +208,19 @@ class ReadRuleResolverTest extends TestCase {
 		$this->assertNull($this->resolver()->resolve($this->melding(handler: 'alice')));
 	}
 
+	/**
+	 * An `admin` group member Nextcloud does not count as an administrator reads under the rule, which is named.
+	 *
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 */
+	public function testAnAdminGroupMemberOutsideTheAllowedRangeReadsUnderTheRule(): void {
+		$this->groups = ['admin', 'behandelaars'];
+		$this->administrator = false;
+		$this->schemaWith(['read' => [self::HANDLER_RULE]]);
+
+		$this->assertNotNull($this->resolver()->resolve($this->melding(handler: 'alice')));
+	}
+
 	public function testTheOwnersReadNamesNoRule(): void {
 		$this->schemaWith(['read' => [self::HANDLER_RULE]]);
 
@@ -196,10 +228,10 @@ class ReadRuleResolverTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unruledBlocks
 	 *
 	 * @param array<string, mixed> $authorization The block.
 	 */
+	#[DataProvider('unruledBlocks')]
 	public function testASchemaWithoutReadRulesNamesNoRule(array $authorization): void {
 		$this->schemaWith($authorization);
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Formats;
+namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\UuidFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -66,6 +66,39 @@ class UuidFormatTest extends TestCase {
 		$this->assertTrue(UuidFormat::isHex32($hex));
 		$this->assertTrue(UuidFormat::isAny($hex));
 		$this->assertFalse(UuidFormat::isCanonical($hex));
+	}
+
+	/**
+	 * One valid value per UUID shape.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function trailingNewlineProvider(): array {
+		return [
+			'canonical' => ['550e8400-e29b-41d4-a716-446655440000'],
+			'prefixed' => ['foo-550e8400-e29b-41d4-a716-446655440000'],
+			'hex32' => ['550e8400e29b41d4a716446655440000'],
+		];
+	}
+
+	/**
+	 * A UUID with a trailing newline is no UUID in any shape.
+	 *
+	 * @param string $value A valid value of one shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/format-validators/spec.md#requirement-a-single-shared-uuid-format-validator
+	 */
+	#[DataProvider('trailingNewlineProvider')]
+	public function testATrailingNewlineIsRejectedInEveryShape(string $value): void {
+		$withNewline = $value . "\n";
+		$this->assertTrue(UuidFormat::isAny(value: $value));
+		$this->assertFalse(UuidFormat::isAny(value: $withNewline));
+		$this->assertFalse(UuidFormat::isCanonical(value: $withNewline));
+		$this->assertFalse(UuidFormat::isPrefixed(value: $withNewline));
+		$this->assertFalse(UuidFormat::isHex32(value: $withNewline));
+		$this->assertFalse($this->uuidFormat->validate(data: $withNewline));
 	}
 
 	public function testIsAnyRejectsGarbage(): void {

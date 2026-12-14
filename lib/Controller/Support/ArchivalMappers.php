@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
@@ -38,7 +38,7 @@ final class ArchivalMappers {
 	 *
 	 * @param MagicMapperInterface      $objectMapper Object mapper.
 	 * @param DestructionListRepositoryInterface $lists        Finds the destruction lists this instance holds.
-	 * @param AuditTrailMapperInterface          $auditMapper  Records who signed off what.
+	 * @param AuditTrailMapper                   $auditMapper  Records who signed off what.
 	 * @param SchemaMapperInterface              $schemaMapper Loads the schema a nomination is derived from.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
@@ -46,7 +46,7 @@ final class ArchivalMappers {
 	public function __construct(
 		public readonly MagicMapperInterface $objectMapper,
 		public readonly DestructionListRepositoryInterface $lists,
-		public readonly AuditTrailMapperInterface $auditMapper,
+		public readonly AuditTrailMapper $auditMapper,
 		public readonly SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()

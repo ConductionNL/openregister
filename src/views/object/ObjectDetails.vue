@@ -18,7 +18,7 @@
 						:menuName="t('openregister', 'Actions')">
 						<template #icon>
 							<LockOutline
-								v-if="objectStore.objectItem.locked"
+								v-if="lockInfo"
 								:size="20" />
 							<DotsHorizontal v-else :size="20" />
 						</template>
@@ -28,27 +28,27 @@
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
-							v-if="!objectStore.objectItem.locked"
+							v-if="!lockInfo"
 							closeAfterClick
 							@click="navigationStore.setModal('lockObject')">
 							<template #icon>
 								<LockOutline :size="20" />
 							</template>
-							Lock
+							{{ t('openregister', 'Lock') }}
 						</NcActionButton>
 						<NcActionButton
-							v-if="objectStore.objectItem.locked"
+							v-if="lockInfo"
 							closeAfterClick
 							@click="
-								objectStore.unlockObject(objectStore.objectItem.id)
+								unlockRecord()
 							">
 							<template #icon>
 								<LockOpenOutline :size="20" />
 							</template>
-							Unlock
+							{{ t('openregister', 'Unlock') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -56,7 +56,7 @@
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -65,7 +65,7 @@
 							<template #icon>
 								<FolderOutline :size="20" />
 							</template>
-							Open Folder
+							{{ t('openregister', 'Open folder') }}
 						</NcActionButton>
 						<NcActionButton
 							v-if="canTranslateObject"
@@ -86,40 +86,52 @@
 							{{ t('openregister', 'Export {name}', { name: 'PDF' }) }}
 						</NcActionButton>
 						<NcActionButton
+							v-for="handoff in offeredHandoffs"
+							:key="'handoff-' + handoff.id"
+							closeAfterClick
+							:disabled="handoff.disabled || handoffBusy"
+							:data-testid="'object-handoff-' + handoff.id"
+							@click="executeHandoff(handoff)">
+							<template #icon>
+								<SendOutline :size="20" />
+							</template>
+							{{ handoffLabel(handoff) }}
+						</NcActionButton>
+						<NcActionButton
 							v-if="followToggle"
 							closeAfterClick
 							@click="markUnread">
 							<template #icon>
 								<EmailMarkAsUnread :size="20" />
 							</template>
-							Mark as unread
+							{{ t('openregister', 'Mark as unread') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
 
 				<NcNoteCard
-					v-if="objectStore.objectItem.locked"
+					v-if="lockInfo"
 					type="warning"
 					:showClose="false">
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
-					This object is locked by {{ objectStore.objectItem.locked.user }}
-					{{
-						objectStore.objectItem.locked.process
-							? `for process "${objectStore.objectItem.locked.process}"`
-							: ''
-					}}
-					until
-					{{
-						new Date(
-							objectStore.objectItem.locked.expiration,
-						).toLocaleString()
-					}}
+					{{ lockNotice }}
 				</NcNoteCard>
 
+				<!--
+					A change held for approval (records-change-held-for-approval 4.1):
+					the delta, the submitter and the approver's task, above the record.
+				-->
+				<PendingChangePanel
+					v-if="relationContext"
+					:register="relationContext.register"
+					:schema="relationContext.schema"
+					:objectId="String(relationContext.id)"
+					:published="objectStore.objectItem" />
+
 				<span
-					><b>Uri:</b>
+					><b>{{ t('openregister', 'Object URI:') }}</b>
 					{{
 						objectStore.objectItem['@self']?.uri
 						|| objectStore.objectItem.uri
@@ -127,7 +139,7 @@
 				>
 				<div class="detailGrid">
 					<div class="gridContent gridFullWidth">
-						<b>Register:</b>
+						<b>{{ t('openregister', 'Register:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.register
@@ -136,7 +148,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Schema:</b>
+						<b>{{ t('openregister', 'Schema:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.schema
@@ -145,7 +157,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Folder:</b>
+						<b>{{ t('openregister', 'Folder:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.folder
@@ -155,7 +167,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Updated:</b>
+						<b>{{ t('openregister', 'Updated:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.updated
@@ -164,7 +176,7 @@
 						</p>
 					</div>
 					<div class="gridContent gridFullWidth">
-						<b>Created:</b>
+						<b>{{ t('openregister', 'Created:') }}</b>
 						<p>
 							{{
 								objectStore.objectItem['@self']?.created
@@ -178,7 +190,7 @@
 					<AppTabs contentClass="mt-3" justified>
 						<AppTab :title="t('openregister', 'Data')" active>
 							<pre class="json-display"><!-- do not remove this comment
-                                -->{{ JSON.stringify(objectStore.objectItem.object, null, 2) }}
+                                -->{{ objectDataJson }}
                             </pre>
 						</AppTab>
 						<!--
@@ -206,7 +218,9 @@
 							same row reads "blocks" here and "blocked by" over
 							there (relation-types-with-inverses).
 						-->
-						<AppTab :title="t('openregister', 'Uses')">
+						<AppTab
+							:title="t('openregister', 'Uses')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.uses?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.uses
@@ -219,7 +233,9 @@
 								{{ t('openregister', 'No relations found') }}
 							</div>
 						</AppTab>
-						<AppTab :title="t('openregister', 'Used by')">
+						<AppTab
+							:title="t('openregister', 'Used by')"
+							@activate="openTab('relations')">
 							<div v-if="objectStore.used?.results?.length">
 								<ObjectRelationItem
 									v-for="(relation, key) in objectStore.used
@@ -264,14 +280,15 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab :title="t('openregister', 'Files')">
+						<AppTab
+							:title="t('openregister', 'Files')"
+							@activate="openTab('files')">
 							<template #title>
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
 									v-if="unreadBadges.files"
-									class="tab-unread">
-									{{ unreadBadges.files }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.files" />
 							</template>
 							<NcButton
 								@click="openFolder(objectStore.objectItem.folder)">
@@ -319,15 +336,23 @@
 									</template>
 									<template #indicator>
 										<div class="fileLabelsContainer">
-											<NcCounterBubble
+											<span
 												v-for="label of attachment.labels"
-												:key="label">
+												:key="label"
+												class="fileLabel">
 												{{ label }}
-											</NcCounterBubble>
+											</span>
 										</div>
 									</template>
 									<template #subname>
-										{{ attachment?.type || 'Geen type' }}
+										{{ attachment?.type || t('openregister', 'No type') }}
+										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
+										<span
+											v-if="attachment?.publishedDigest?.sha256"
+											class="fileDigest"
+											:title="attachment.publishedDigest.sha256">
+											{{ `SHA-256 ${attachment.publishedDigest.sha256.slice(0, 12)}…` }}
+										</span>
 									</template>
 									<template #actions>
 										<NcActionButton
@@ -336,7 +361,7 @@
 											<template #icon>
 												<OpenInNew :size="20" />
 											</template>
-											Bekijk bestand
+											{{ t('openregister', 'View file') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -360,7 +385,7 @@
 							</div>
 
 							<div v-if="objectStore.files?.results?.length === 0">
-								Nog geen bijlage toegevoegd
+								{{ t('openregister', 'No attachments yet') }}
 							</div>
 
 							<div
@@ -373,7 +398,7 @@
 									:size="64"
 									class="loadingIcon"
 									appearance="dark"
-									name="Bijlagen aan het laden" />
+									:name="t('openregister', 'Loading attachments…')" />
 							</div>
 						</AppTab>
 						<AppTab :title="t('openregister', 'Syncs')">
@@ -381,71 +406,66 @@
 								{{ t('openregister', 'Syncs') }}
 								<NcCounterBubble
 									v-if="unreadBadges.syncs"
-									class="tab-unread">
-									{{ unreadBadges.syncs }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.syncs" />
 							</template>
 							<div class="tabPanel">
 								{{ t('openregister', 'No synchronizations found') }}
 							</div>
 						</AppTab>
-						<AppTab v-if="relationContext" title="Emails">
+						<AppTab v-if="relationContext && linkedTypeShown('email')" :title="t('openregister', 'Emails')">
 							<template #title>
-								Emails
+								{{ t('openregister', 'Emails') }}
 								<NcCounterBubble
 									v-if="unreadBadges.emails"
-									class="tab-unread">
-									{{ unreadBadges.emails }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.emails" />
 							</template>
 							<EmailsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Events">
+						<AppTab v-if="relationContext && linkedTypeShown('calendar')" :title="t('openregister', 'Events')">
 							<template #title>
-								Events
+								{{ t('openregister', 'Events') }}
 								<NcCounterBubble
 									v-if="unreadBadges.events"
-									class="tab-unread">
-									{{ unreadBadges.events }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.events" />
 							</template>
 							<EventsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Contacts">
+						<AppTab v-if="relationContext && linkedTypeShown('contacts')" :title="t('openregister', 'Contacts')">
 							<template #title>
-								Contacts
+								{{ t('openregister', 'Contacts') }}
 								<NcCounterBubble
 									v-if="unreadBadges.contacts"
-									class="tab-unread">
-									{{ unreadBadges.contacts }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.contacts" />
 							</template>
 							<ContactsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Deck">
+						<AppTab v-if="relationContext && linkedTypeShown('deck')" :title="t('openregister', 'Deck')">
 							<template #title>
-								Deck
+								{{ t('openregister', 'Deck') }}
 								<NcCounterBubble
 									v-if="unreadBadges.deck"
-									class="tab-unread">
-									{{ unreadBadges.deck }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.deck" />
 							</template>
 							<DeckTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" title="Relations">
+						<AppTab v-if="relationContext" :title="t('openregister', 'Relations')">
 							<RelationsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
@@ -501,6 +521,7 @@
 								:register="String(relationContext.register)"
 								:schema="String(relationContext.schema)"
 								:objectId="String(relationContext.id)"
+								:include="integrationInclude"
 								surface="detail-page" />
 						</AppTab>
 						<!--
@@ -539,7 +560,8 @@
 						</AppTab>
 						<AppTab
 							v-if="objectStore.auditTrails"
-							:title="t('openregister', 'Audit Trails')">
+							:title="t('openregister', 'Audit trails')"
+							@activate="openTab('auditTrails')">
 							<!--
 								The flow runs that changed this object
 								(flow-object-attribution), from its audit rows. A
@@ -603,7 +625,7 @@
 											<template #icon>
 												<Eye :size="20" />
 											</template>
-											View details
+											{{ t('openregister', 'View details') }}
 										</NcActionButton>
 									</template>
 								</NcListItem>
@@ -627,8 +649,22 @@
 									" />
 							</div>
 							<div v-if="!objectStore.auditTrails?.results?.length">
-								No audit trails found
+								{{ t('openregister', 'No audit trails found') }}
 							</div>
+						</AppTab>
+						<!--
+							Drafts (records-draft-versions 5.1, 5.2): named drafts of
+							this object beside the published version. Edit, compare,
+							preview, promote and discard; a promotion replaces the
+							published object shown here.
+						-->
+						<AppTab v-if="relationContext" :title="t('openregister', 'Drafts')">
+							<DraftsTab
+								:register="relationContext.register"
+								:schema="relationContext.schema"
+								:objectId="relationContext.id"
+								:published="objectStore.objectItem"
+								@promoted="objectStore.setObjectItem($event)" />
 						</AppTab>
 					</AppTabs>
 				</div>
@@ -644,12 +680,17 @@ import {
 	CnObjectAccessTab,
 	CnObjectMetadataWidget,
 	CnPagination,
-	CnTasksTab,
 	useIntegrationRegistry,
 } from '@conduction/nextcloud-vue'
+// The library's root entry does not export CnTasksTab (only CnObjectSidebar
+// from its folder), so a named import from '@conduction/nextcloud-vue' is
+// undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
+// the component file directly, as App.vue does for CnObjectSidebar.
+// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
+import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -673,10 +714,13 @@ import LockOpenOutline from 'vue-material-design-icons/LockOpenOutline.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SendOutline from 'vue-material-design-icons/SendOutline.vue'
 import TimelineQuestionOutline from 'vue-material-design-icons/TimelineQuestionOutline.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
+import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
+import PendingChangePanel from '../../components/object-drafts/PendingChangePanel.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -687,9 +731,14 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
-import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
+import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
+import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linkedTypeTabs.js'
+import { breaksLock } from './lockBreak.js'
+import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
-import { canTranslate, registerLanguages, translatableProperties, withTranslations } from './objectTranslation.js'
+import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -702,19 +751,21 @@ import {
 import { downloadRecordPdf } from './recordPdf.js'
 
 /**
- * Register the live target's object type with the store, once.
+ * Register the live target's object type with the store, once, with the
+ * register and schema slugs the stores hold, so the list's live collection
+ * subscription to the same type does not read them again.
  *
  * @param {object} target The live target: its type and its register and schema
  * @return {void}
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 function registerLiveType(target) {
-	if (!objectStore.objectTypes.includes(target.type)) {
-		objectStore.registerObjectType(
-			target.type,
-			target.ctx.schema,
-			target.ctx.register,
-		)
-	}
+	const { register, schema } = target.ctx
+	const slugs = slugsOfPair(
+		{ register: registerStore?.registerItem, schema: schemaStore?.schemaItem },
+		{ register, schema },
+	)
+	ensureTypeWithSlugs(objectStore, { type: target.type, register, schema, slugs })
 }
 
 /**
@@ -760,6 +811,198 @@ function initialPagination() {
 }
 
 /**
+ * What the page knows about the open record beside the record itself: whether
+ * it was marked read, what the Follow toggle, the Tasks badge, the Translate
+ * action and the handoff menu need.
+ *
+ * @return {object} The state.
+ */
+function recordState() {
+	return {
+		readMarkedFor: null,
+		// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
+		followContext: { id: null, notifies: null, can: null },
+		// Open flow tasks on this record, for the Tasks tab badge; null until known.
+		openTaskCount: null,
+		// The register's languages and the schema's translatable properties, for the Translate action.
+		translation: noTranslation(),
+		handoffs: noHandoffs(),
+		handoffBusy: false,
+		// The schema's configuration.linkedTypes as registry ids; null shows every integration.
+		linkedTypes: null,
+	}
+}
+
+/**
+ * The Translate facts of a page that may not translate: no languages, nothing translatable.
+ *
+ * @return {{key: string, languages: Array, translatable: Array}} The empty facts.
+ */
+function noTranslation() {
+	return { key: '', languages: [], translatable: [] }
+}
+
+/**
+ * The handoff menu of a page that offers none.
+ *
+ * @return {{key: string, items: Array}} The empty menu.
+ */
+function noHandoffs() {
+	return { key: '', items: [] }
+}
+
+/**
+ * A field of the record, from its `@self` block or, for an item handed in
+ * flattened, from the item itself.
+ *
+ * @param {object} item The record.
+ * @param {string} field The field name.
+ * @return {unknown} The value, or undefined.
+ */
+function selfField(item, field) {
+	return (item['@self'] || {})[field] ?? item[field]
+}
+
+/**
+ * Whether a value is an object that is not null and not an array.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a plain object.
+ */
+function isPlainObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * The lock notice text for a lock. A lock taken without a duration has no
+ * expiration, so the notice leaves out the 'until' part then.
+ *
+ * @param {object} lock The lock: user, process and expiration.
+ * @return {string} The notice.
+ */
+function lockNoticeText(lock) {
+	const date = lockExpiry(lock)
+	if (lock.process) {
+		return date
+			? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lock.user, process: lock.process, date })
+			: t('openregister', 'This object is locked by {user} for process {process}', { user: lock.user, process: lock.process })
+	}
+	return date
+		? t('openregister', 'This object is locked by {user} until {date}', { user: lock.user, date })
+		: t('openregister', 'This object is locked by {user}', { user: lock.user })
+}
+
+/**
+ * When a lock expires, as local text; '' without a (valid) expiration.
+ *
+ * @param {object} lock The lock.
+ * @return {string} The date and time.
+ */
+function lockExpiry(lock) {
+	const expires = lock.expiration ? new Date(lock.expiration) : null
+	return expires && !Number.isNaN(expires.getTime()) ? expires.toLocaleString() : ''
+}
+
+/**
+ * What a finished handoff says: queued when no app can receive it yet, else
+ * handed over.
+ *
+ * @param {object} data The handoff answer.
+ * @param {object} handoff The handoff entry.
+ * @return {string} The message.
+ */
+function handoffDoneMessage(data, handoff) {
+	if (data?.status === 'parked') {
+		return t('openregister', 'Queued until an app that can receive {kind} is installed.', { kind: handoff.kind })
+	}
+	return t('openregister', 'Handed over to {provider}.', { provider: handoff.provider || handoff.kind })
+}
+
+/**
+ * What the Translate action needs: the register's languages and the schema's
+ * translatable properties.
+ *
+ * @param {{register: string|number, schema: string|number}} ctx The record.
+ * @return {Promise<{languages: Array, translatable: Array}>} The facts.
+ */
+async function translationFacts(ctx) {
+	const [register, schema] = await Promise.all([translationRegister(ctx), translationSchema(ctx)])
+	return {
+		languages: registerLanguages(register),
+		translatable: translatableProperties(schema),
+	}
+}
+
+/**
+ * The record's register, for the Translate action. The page has loaded it into
+ * the store already, or is reading it (a deep link's list context): take it
+ * from there, and ask the server only for one that is neither (another record's).
+ *
+ * @param {{register: string|number}} ctx The record.
+ * @return {object|Promise<object>} The register.
+ */
+function translationRegister(ctx) {
+	return sameRecord(registerStore.registerItem, ctx.register)
+		|| registerStore.registerRead(ctx.register)
+		|| readV1('registers', ctx.register)
+}
+
+/**
+ * The record's schema, for the Translate action, read the way translationRegister reads the register.
+ *
+ * @param {{schema: string|number}} ctx The record.
+ * @return {object|Promise<object>} The schema.
+ */
+function translationSchema(ctx) {
+	return sameRecord(schemaStore.schemaItem, ctx.schema)
+		|| schemaStore.schemaRead(ctx.schema)
+		|| readV1('schemas', ctx.schema)
+}
+
+/**
+ * The handoffs a record's schema declares.
+ *
+ * @param {{register: string|number, schema: string|number, id: string}} ctx The record.
+ * @return {Promise<Array<object>>} The handoffs; none when the answer lists none.
+ */
+async function readHandoffs(ctx) {
+	const { data } = await axios.get(generateUrl(handoffsPath(ctx)))
+	return Array.isArray(data?.handoffs) ? data.handoffs : []
+}
+
+/**
+ * The message of a failed request: the server's own, else the error's.
+ *
+ * @param {object} error The thrown error.
+ * @return {string} The message, or ''.
+ */
+function failureMessage(error) {
+	return error?.response?.data?.message || error?.message || ''
+}
+
+/**
+ * The address of one record of the object API.
+ *
+ * @param {{register: string|number, schema: string|number}} ctx The register and schema.
+ * @param {string} uuid The record.
+ * @return {string} The URL.
+ */
+function objectUrl(ctx, uuid) {
+	return generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(uuid)}`)
+}
+
+/**
+ * Read a register or schema through the v1 API.
+ *
+ * @param {string} kind `registers` or `schemas`.
+ * @param {string|number} id Its id.
+ * @return {Promise<object>} The answer's data.
+ */
+function readV1(kind, id) {
+	return axios.get(generateUrl(`/apps/openregister/api/v1/${kind}/${encodeURIComponent(id)}`)).then(({ data }) => data)
+}
+
+/**
  * A tab's pagination: 200 per page, from the stored page or the first.
  *
  * @param {number|undefined} page The page the store holds
@@ -790,6 +1033,7 @@ export default {
 		DotsHorizontal,
 		EmailMarkAsUnread,
 		Pencil,
+		SendOutline,
 		Translate,
 		TrashCanOutline,
 		TimelineQuestionOutline,
@@ -807,6 +1051,8 @@ export default {
 		DeckTab,
 		RelationsTab,
 		ReferencedByTab,
+		DraftsTab,
+		PendingChangePanel,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,
@@ -858,17 +1104,34 @@ export default {
 			activeAttachment: null,
 			fileLoading: false,
 			pagination: initialPagination(),
-			readMarkedFor: null,
-			// What the Follow toggle needs beside the record (D-4, D-6), for followContext.id.
-			followContext: { id: null, notifies: null, can: null },
-			// Open flow tasks on this record, for the Tasks tab badge; null until known.
-			openTaskCount: null,
-			// The register's languages and the schema's translatable properties, for the Translate action.
-			translation: { key: '', languages: [], translatable: [] },
+			// The tabs whose lists this page reads: a tab's list is read when it is first opened, not on mount.
+			openedTabs: { files: false, relations: false, auditTrails: false },
+			...recordState(),
 		}
 	},
 
 	computed: {
+		/**
+		 * The integrations the Integrations widget may show: those the
+		 * schema's linkedTypes lists, plus every one it does not govern.
+		 *
+		 * @spec openspec/specs/integration-calendar/spec.md
+		 * @return {string[]|null}
+		 */
+		integrationInclude() {
+			return integrationInclude(this.integrationProviders, this.linkedTypes)
+		},
+
+		/**
+		 * What the Data tab prints: the record's properties without `@self`.
+		 *
+		 * @spec openspec/changes/object-data-tab-shows-the-data/tasks.md
+		 * @return {string}
+		 */
+		objectDataJson() {
+			return objectDataJson(objectStore.objectItem)
+		},
+
 		/**
 		 * The register and schema the Translate action is judged on, as one key.
 		 *
@@ -878,6 +1141,30 @@ export default {
 		translationKey() {
 			const ctx = this.relationContext
 			return ctx ? `${ctx.register}-${ctx.schema}` : ''
+		},
+
+		/**
+		 * The record the handoff list belongs to: register, schema and id.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffKey() {
+			const ctx = this.relationContext
+			return ctx ? `${ctx.register}-${ctx.schema}-${ctx.id}` : ''
+		},
+
+		/**
+		 * The handoff entries of the actions menu, for the shown record only.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		offeredHandoffs() {
+			if (this.handoffs.key === '' || this.handoffs.key !== this.handoffKey) {
+				return []
+			}
+			return offeredHandoffs(this.handoffs.items)
 		},
 
 		/**
@@ -902,7 +1189,7 @@ export default {
 		 *
 		 * @return {Array<object>} The runs, newest first.
 		 *
-		 * @spec openspec/changes/flow-object-attribution/tasks.md#7-frontend
+		 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md#7-frontend
 		 */
 		flowRuns() {
 			return flowRunsOf(objectStore.auditTrails?.results)
@@ -912,7 +1199,7 @@ export default {
 		 * The Follow toggle's props from the record's `@self`, or null when
 		 * the record has no address (design D-1, D-6).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {object|null}
 		 */
 		followToggle() {
@@ -925,11 +1212,37 @@ export default {
 		 * The unread count per tab from the record's `@self.unreadCounts`,
 		 * shown as a badge on the tab (task 2.3).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
 		 * @return {{[key: string]: number}}
 		 */
 		unreadBadges() {
 			return unreadBadges(objectStore?.objectItem)
+		},
+
+		/**
+		 * The lock on the open record, or null when it is not locked.
+		 *
+		 * The object API answers the lock in the record's `@self` block; the
+		 * bare `locked` key is read too for an item handed in flattened.
+		 *
+		 * @return {object|null} `{ user, process, expiration, ... }`, or null
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockInfo() {
+			const item = objectStore?.objectItem
+			const lock = item?.['@self']?.locked ?? item?.locked ?? null
+			return isPlainObject(lock) ? lock : null
+		},
+
+		/**
+		 * The lock notice text. A lock taken without a duration has no
+		 * expiration, so the notice leaves out the 'until' part then.
+		 *
+		 * @return {string} The notice, or '' when the record is not locked.
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		lockNotice() {
+			return this.lockInfo ? lockNoticeText(this.lockInfo) : ''
 		},
 
 		/**
@@ -947,15 +1260,12 @@ export default {
 				return null
 			}
 
-			const self = item['@self'] || {}
-			const register = self.register ?? item.register
-			const schema = self.schema ?? item.schema
-			const id = self.id ?? item.id ?? item.uuid
-			if (!register || !schema || !id) {
-				return null
+			const context = {
+				register: selfField(item, 'register'),
+				schema: selfField(item, 'schema'),
+				id: selfField(item, 'id') ?? item.uuid,
 			}
-
-			return { register, schema, id }
+			return Object.values(context).every(Boolean) ? context : null
 		},
 
 		/**
@@ -1005,6 +1315,20 @@ export default {
 	},
 
 	watch: {
+		handoffKey: {
+			/**
+			 * Read the record's handoffs when another record is shown.
+			 *
+			 * @spec openspec/specs/semantic-object-handoff/spec.md
+			 * @return {void}
+			 */
+			handler() {
+				this.loadHandoffs()
+			},
+
+			immediate: true,
+		},
+
 		translationKey: {
 			/**
 			 * Read the register's languages and the schema's properties when the
@@ -1066,9 +1390,7 @@ export default {
 	mounted() {
 		if (objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
-			this.getAuditTrails()
-			this.getRelations()
+			this.loadOpenedTabs()
 			this.markReadAfterRender()
 			this.loadFollowContext()
 			this.countOpenTasks()
@@ -1085,9 +1407,7 @@ export default {
 	updated() {
 		if (this.currentActiveObject !== objectStore.objectItem?.id) {
 			this.currentActiveObject = objectStore.objectItem?.id
-			this.getFiles()
-			this.getAuditTrails()
-			this.getRelations()
+			this.loadOpenedTabs()
 			this.countOpenTasks()
 			this.syncLiveSubscription()
 			this.markReadAfterRender()
@@ -1107,6 +1427,138 @@ export default {
 
 	methods: {
 		/**
+		 * Whether the record shows an integration's own tab: not when the
+		 * schema declares linkedTypes without it.
+		 *
+		 * @param {string} id The integration's registry id.
+		 * @return {boolean}
+		 * @spec openspec/specs/integration-calendar/spec.md
+		 */
+		linkedTypeShown(id) {
+			return linkedTypeShown(id, this.linkedTypes)
+		},
+
+		/**
+		 * Read the handoffs the record's schema declares. A failed read (or a
+		 * schema that declares none) leaves the menu without handoff entries.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadHandoffs() {
+			const key = this.handoffKey
+			const ctx = this.relationContext
+			this.handoffs = noHandoffs()
+			if (!ctx) {
+				return
+			}
+			const items = await readHandoffs(ctx).catch(() => null)
+			if (items === null) {
+				this.handoffs = noHandoffs()
+			} else if (this.handoffKey === key) {
+				this.handoffs = { key, items }
+			}
+		},
+
+		/**
+		 * The menu label of one handoff entry: the receiving app's schema when
+		 * one is installed, otherwise why it waits.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffLabel(handoff) {
+			if (handoff.state === 'available') {
+				return t('openregister', 'Hand over to {provider}', { provider: handoff.provider || handoff.kind })
+			}
+			if (handoff.state === 'queued') {
+				return t('openregister', 'Waiting for an app that can receive {kind}', { kind: handoff.kind })
+			}
+			return t('openregister', 'Queue for an app that can receive {kind}', { kind: handoff.kind })
+		},
+
+		/**
+		 * Run one handoff, then show the record again with its new relation.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async executeHandoff(handoff) {
+			const ctx = this.relationContext
+			if (!ctx || handoff.disabled || this.handoffBusy) {
+				return
+			}
+			this.handoffBusy = true
+			try {
+				await this.runHandoff(ctx, handoff)
+			} finally {
+				this.handoffBusy = false
+			}
+		},
+
+		/**
+		 * Post one handoff and say how it went: on success show the record
+		 * fresh, on failure read the handoffs again.
+		 *
+		 * @param {{register: string|number, schema: string|number, id: string}} ctx The record.
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async runHandoff(ctx, handoff) {
+			try {
+				const { data } = await axios.post(generateUrl(handoffsPath(ctx, handoff.id)))
+				showSuccess(handoffDoneMessage(data, handoff))
+				await this.reloadAfterHandoff()
+			} catch (error) {
+				showError(t('openregister', 'Failed: {error}', { error: failureMessage(error) }))
+				await this.loadHandoffs()
+			}
+		},
+
+		/**
+		 * Show the handed-over record fresh: its status, its relations and
+		 * what it can still hand over.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async reloadAfterHandoff() {
+			const target = this.liveTarget()
+			if (target) {
+				const { data } = await axios.get(objectUrl(target.ctx, target.uuid))
+				if (data && this.liveTarget()?.key === target.key) {
+					objectStore.setObjectItem(data)
+				}
+			}
+			if (this.openedTabs.relations) {
+				this.getRelations()
+			}
+			await this.loadHandoffs()
+		},
+
+		/**
+		 * Release the lock on the open record, and show it released.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-capability-rows-closing-round/tasks.md
+		 */
+		async unlockRecord() {
+			const ctx = this.relationContext
+			if (ctx === null) {
+				return
+			}
+
+			// An administrator freeing another holder's lock breaks it, which the audit trail records.
+			const action = breaksLock(this.lockInfo, getCurrentUser()) ? 'lock/break' : 'unlock'
+			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`))
+			const item = objectStore.objectItem
+			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
+		},
+
+		/**
 		 * Read what the Translate action needs, for administrators only: the
 		 * register's languages and the schema's translatable properties. A
 		 * failed read leaves the action hidden.
@@ -1117,25 +1569,30 @@ export default {
 		async loadTranslationFacts() {
 			const key = this.translationKey
 			const ctx = this.relationContext
-			this.translation = { key: '', languages: [], translatable: [] }
+			this.translation = noTranslation()
 			if (!ctx || getCurrentUser()?.isAdmin !== true) {
 				return
 			}
+			await this.readTranslationFacts(key, ctx)
+		},
+
+		/**
+		 * Read the translation facts of a record and keep them while the page
+		 * still shows that record; a failed read leaves the action hidden.
+		 *
+		 * @param {string} key The translation key the read is for
+		 * @param {object} ctx The record's register, schema and id
+		 * @return {Promise<void>}
+		 */
+		async readTranslationFacts(key, ctx) {
 			try {
-				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(ctx.schema)}`)),
-				])
+				const facts = await translationFacts(ctx)
 				if (this.translationKey === key) {
-					this.translation = {
-						key,
-						languages: registerLanguages(register.data),
-						translatable: translatableProperties(schema.data),
-					}
+					this.translation = { key, ...facts }
 				}
 			} catch {
 				// The action stays hidden; the page works without it.
-				this.translation = { key: '', languages: [], translatable: [] }
+				this.translation = noTranslation()
 			}
 		},
 
@@ -1168,12 +1625,11 @@ export default {
 		 */
 		async saveTranslations(result) {
 			const target = this.liveTarget()
-			const updated = withTranslations(objectStore.objectItem, result)
-			if (!target || !updated) {
+			if (!target || !withTranslations(objectStore.objectItem, result)) {
 				return
 			}
-			registerLiveType(target)
-			const saved = await objectStore.saveObject(target.type, updated)
+			const updated = await this.translatedRecord(target, result)
+			const saved = updated ? await this.saveLiveRecord(target, updated) : null
 			if (saved) {
 				objectStore.setObjectItem(saved)
 				return
@@ -1182,11 +1638,54 @@ export default {
 		},
 
 		/**
+		 * The record with the translated values, built on every language of the
+		 * record, not the page's negotiated strings.
+		 *
+		 * @param {{ctx: object, uuid: string}} target The record.
+		 * @param {object} result The bulk-translate answer.
+		 * @return {Promise<object|null>} The record to save, or null when it cannot be built.
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 */
+		async translatedRecord(target, result) {
+			const base = withAllLanguages(objectStore.objectItem, await this.allLanguagesOf(target), this.translation.translatable)
+			return base === null ? null : withTranslations(base, result)
+		},
+
+		/**
+		 * Save a record of the live target's type.
+		 *
+		 * @param {{type: string, ctx: object}} target The record.
+		 * @param {object} record What to save.
+		 * @return {Promise<object|null>} The saved record, or a falsy value when it was not saved.
+		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 */
+		async saveLiveRecord(target, record) {
+			registerLiveType(target)
+			return objectStore.saveObject(target.type, record)
+		},
+
+		/**
+		 * The record read again with every language of its translatable fields.
+		 *
+		 * @param {{ctx: {register: string|number, schema: string|number}, uuid: string}} target The record.
+		 * @return {Promise<object|null>} The record, or null when it could not be read.
+		 * @spec openspec/specs/register-i18n/spec.md
+		 */
+		async allLanguagesOf(target) {
+			try {
+				const response = await axios.get(objectUrl(target.ctx, target.uuid), { params: { _translations: 'all' } })
+				return response?.data ?? null
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * Mark the shown record read once its data has rendered, once per
 		 * record (design D-3). A page without a record (a failed load) sends
 		 * nothing.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markReadAfterRender() {
@@ -1204,7 +1703,7 @@ export default {
 		 * "Export PDF": download the record's readable fields as a PDF in the
 		 * house style; a refusal is shown, not downloaded.
 		 *
-		 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+		 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 		 * @return {Promise<void>}
 		 */
 		async exportPdf() {
@@ -1225,7 +1724,7 @@ export default {
 		 * record reached from a list read without it, `@self.can` (D-6). A
 		 * failure keeps the toggle's defaults: notifying, no picker.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async loadFollowContext() {
@@ -1236,23 +1735,37 @@ export default {
 			}
 
 			this.followContext = { id: address.id, notifies: null, can: null }
-			const needsCan = item['@self']?.can === undefined
-			const [schema, can] = await Promise.all([
-				this.recordSchema(address.schema),
-				needsCan ? fetchRecordCan(address) : Promise.resolve(null),
-			])
+			const [schema, can] = await this.followFacts(item, address)
 			if (this.followContext.id !== address.id) {
 				return
 			}
 
 			this.followContext = { id: address.id, notifies: schemaNotifiesWatchers(schema), can }
+			this.linkedTypes = schemaLinkedTypes(schema)
+		},
+
+		/**
+		 * The record's schema and, when the record does not carry it, its `@self.can`.
+		 *
+		 * @param {object} item The record.
+		 * @param {object} address The record's address.
+		 * @return {Promise<Array>} `[schema, can]`; can is null when the record carries it.
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 */
+		followFacts(item, address) {
+			const needsCan = item['@self']?.can === undefined
+			return Promise.all([
+				this.recordSchema(address.schema),
+				needsCan ? fetchRecordCan(address) : Promise.resolve(null),
+			])
 		},
 
 		/**
 		 * The record's schema: the one the schema store holds when it is that
 		 * schema, else read from the API; null when it cannot be read.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */
@@ -1262,10 +1775,27 @@ export default {
 			}
 
 			try {
-				return await schemaStore.getSchema(reference)
+				return (await this.sharedSchemaRead(reference)) ?? await schemaStore.getSchema(reference)
 			} catch {
 				return null
 			}
+		},
+
+		/**
+		 * The page's own read of this schema (the list context) when it is
+		 * still in flight: the same answer without a second request.
+		 *
+		 * @param {string} reference The record's `@self.schema`
+		 * @return {Promise<object|null>} That schema, or null when no read of it is in flight.
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+		 */
+		async sharedSchemaRead(reference) {
+			const inFlight = schemaStore.schemaRead?.(reference) ?? null
+			if (inFlight === null) {
+				return null
+			}
+			const shared = await inFlight
+			return schemaMatches(shared, reference) ? shared : null
 		},
 
 		/**
@@ -1273,7 +1803,7 @@ export default {
 		 * so the list the user returns to shows the record unread (design D-3).
 		 * When the server refuses, the user stays on the record.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markUnread() {
@@ -1294,7 +1824,7 @@ export default {
 		 * Show the server's message when a Follow change failed; the toggle
 		 * has flipped itself back already (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} message The server's message
 		 * @return {void}
 		 */
@@ -1305,7 +1835,7 @@ export default {
 		/**
 		 * The record went away or access was withdrawn: reload the page (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		onRecordGone() {
@@ -1320,7 +1850,7 @@ export default {
 		 * audience as the tab (`scope=all`), one row fetched, `total` read.
 		 * A failure leaves the badge off rather than showing a wrong number.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @return {Promise<void>}
 		 */
 		async countOpenTasks() {
@@ -1331,7 +1861,7 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/flow-tasks'), {
+				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
 					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
 				})
 				this.openTaskCount = Number(data?.total) || 0
@@ -1343,7 +1873,7 @@ export default {
 		/**
 		 * Take the open count the Tasks tab reports once it has loaded or changed.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @param {number} count The open tasks the tab lists.
 		 * @return {void}
 		 */
@@ -1522,6 +2052,54 @@ export default {
 			this.liveKey = ''
 		},
 
+		/**
+		 * Read a tab's list the first time the tab is opened (Files, Audit
+		 * trails; Uses and Used by share one read). The page opens on Data, so a
+		 * record shown without opening them sends none of these reads.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
+		 * @return {void}
+		 */
+		openTab(tab) {
+			if (this.openedTabs[tab] === true) {
+				return
+			}
+			this.openedTabs[tab] = true
+			this.loadTab(tab)
+		},
+
+		/**
+		 * Read one tab's list.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @param {string} tab 'files', 'relations' or 'auditTrails'
+		 * @return {void}
+		 */
+		loadTab(tab) {
+			if (tab === 'files') {
+				this.getFiles()
+			} else if (tab === 'auditTrails') {
+				this.getAuditTrails()
+			} else {
+				this.getRelations()
+			}
+		},
+
+		/**
+		 * Read the lists of the tabs opened so far for the record on show.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {void}
+		 */
+		loadOpenedTabs() {
+			for (const tab of Object.keys(this.openedTabs)) {
+				if (this.openedTabs[tab] === true) {
+					this.loadTab(tab)
+				}
+			}
+		},
+
 		// Race-safe sub-resource fetches. Deep-link navigation primes
 		// objectStore.objectItem from the REST API before the plugins
 		// that own these actions (filesPlugin / auditTrailsPlugin /
@@ -1535,18 +2113,21 @@ export default {
 		 * @return {void}
 		 */
 		getFiles() {
+			// filesPlugin installs `fetchFiles` as the action and `getFiles` as a
+			// GETTER, so the old `typeof getFiles` guard skipped every fetch and
+			// the Files tab always read "no attachment" (as getRelations below).
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getFiles !== 'function'
+				|| typeof objectStore.fetchFiles !== 'function'
 			) {
 				return
 			}
 			this.fileLoading = true
 
 			objectStore
-				.getFiles(objectStore.objectItem.id, {
-					limit: this.pagination.files.limit,
-					page: this.pagination.files.currentPage,
+				.fetchFiles(objectStore.currentType, objectStore.objectItem.id, {
+					_limit: this.pagination.files.limit,
+					_page: this.pagination.files.currentPage,
 				})
 				.finally(() => {
 					this.fileLoading = false
@@ -1556,22 +2137,26 @@ export default {
 		/**
 		 * Fetch the object's audit trails for display (race-safe).
 		 *
-		 * @spec exclude UI plumbing — delegates to the object store fetch
+		 * auditTrailsPlugin installs `fetchAuditTrails` as the action and
+		 * `getAuditTrails` as a GETTER (as filesPlugin above), so the old
+		 * `typeof getAuditTrails` guard skipped every fetch and the Audit
+		 * trails tab always read "No audit trails found".
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
 		 * @return {void}
 		 */
 		getAuditTrails() {
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getAuditTrails !== 'function'
+				|| typeof objectStore.fetchAuditTrails !== 'function'
 			) {
 				return
 			}
 			this.auditTrailLoading = true
 
 			this.fetchAuditTrailPage()
-				.then(({ data }) => {
-					this.auditTrails = data
-					this.auditTrailLoading = false
+				.then((results) => {
+					this.auditTrails = results
 				})
 				.finally(() => {
 					this.auditTrailLoading = false
@@ -1581,12 +2166,15 @@ export default {
 		/**
 		 * Fetch the current audit trail page of the object.
 		 *
-		 * @return {Promise<object>} The store's answer
+		 * `_limit` / `_page`, as the other sub-resource reads of this page.
+		 *
+		 * @spec openspec/specs/object-interactions/spec.md
+		 * @return {Promise<Array>} The page's rows (the store keeps the page)
 		 */
 		fetchAuditTrailPage() {
-			return objectStore.getAuditTrails(objectStore.objectItem.id, {
-				limit: this.pagination.auditTrails.limit,
-				page: this.pagination.auditTrails.currentPage,
+			return objectStore.fetchAuditTrails(objectStore.currentType, objectStore.objectItem.id, {
+				_limit: this.pagination.auditTrails.limit,
+				_page: this.pagination.auditTrails.currentPage,
 			})
 		},
 
@@ -1674,15 +2262,8 @@ export default {
 		 */
 		relationTitle(relation) {
 			const self = relation?.['@self'] || {}
-			return String(
-				self.name
-					|| self.title
-					|| relation?.title
-					|| relation?.name
-					|| self.id
-					|| relation?.id
-					|| '',
-			)
+			const names = [self.name, self.title, relation?.title, relation?.name, self.id, relation?.id]
+			return String(names.find(Boolean) || '')
 		},
 
 		/**
@@ -1694,7 +2275,7 @@ export default {
 		 * ends up showing the near label.
 		 *
 		 * @param {object} relation - The relation row
-		 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+		 * @spec openspec/specs/referential-integrity/spec.md
 		 * @return {string}
 		 */
 		relationLabel(relation) {
@@ -1833,5 +2414,19 @@ h4 {
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
+}
+
+.fileDigest {
+	margin-inline-start: 8px;
+	font-family: var(--font-face-monospace, monospace);
+	color: var(--color-text-maxcontrast);
 }
 </style>

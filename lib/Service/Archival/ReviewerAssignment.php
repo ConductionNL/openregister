@@ -25,7 +25,7 @@ use DateTimeInterface;
 /**
  * The entry, the reviewer it is handed to, and the moment of assignment.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class ReviewerAssignment {
 	/**

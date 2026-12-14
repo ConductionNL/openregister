@@ -28,12 +28,17 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameClaims
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  */
 class MagicSchemaColumnsMetadataNamedPropertyTest extends TestCase {
 	private function plan(array $properties, array $linkedTypes = []): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getLinkedTypes')->willReturn($linkedTypes);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setConfiguration(['linkedTypes' => $linkedTypes]);
 
 		return (new MagicSchemaColumns(logger: $this->createMock(LoggerInterface::class)))->forSchema(schema: $schema);
 	}//end plan()

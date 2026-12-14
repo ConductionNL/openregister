@@ -68,7 +68,7 @@ interface FlowClaimMapperInterface {
 	 *
 	 * @return array<int, FlowClaim> The abandoned claims.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
 	public function findOlderThan(DateTime $before, int $limit = 25): array;
 
@@ -85,7 +85,7 @@ interface FlowClaimMapperInterface {
 	 *
 	 * @throws DbException On any database failure other than a unique violation.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function insertOrRefuse(FlowClaim $claim): bool;
 

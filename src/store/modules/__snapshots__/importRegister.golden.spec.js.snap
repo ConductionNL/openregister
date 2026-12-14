@@ -29,7 +29,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -65,7 +65,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -115,7 +115,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -156,7 +156,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -197,7 +197,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -238,7 +238,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -279,7 +279,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -315,7 +315,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import?schema=9",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import?schema=9",
       },
     ],
     "heartbeat": [
@@ -356,7 +356,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import",
       },
     ],
     "heartbeat": [
@@ -397,7 +397,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/r-1/import",
+        "url": "/index.php/apps/openregister/api/v1/registers/r-1/import",
       },
     ],
     "heartbeat": [
@@ -438,7 +438,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import",
       },
     ],
     "heartbeat": [
@@ -502,7 +502,7 @@ exports[`registerStore.importRegister (golden) matches the recorded behaviour 1`
         ],
         "method": "POST",
         "signal": true,
-        "url": "/index.php/apps/openregister/api/registers/5/import",
+        "url": "/index.php/apps/openregister/api/v1/registers/5/import",
       },
     ],
     "heartbeat": [

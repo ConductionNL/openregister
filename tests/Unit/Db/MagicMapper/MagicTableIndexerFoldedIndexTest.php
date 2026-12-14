@@ -51,6 +51,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\ObjectHandling
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  */
 class MagicTableIndexerFoldedIndexTest extends TestCase {
 
@@ -93,8 +96,8 @@ class MagicTableIndexerFoldedIndexTest extends TestCase {
 		$unaccent = new MagicUnaccentProbe($db, $logger);
 		(new ReflectionProperty($unaccent, 'reason'))->setValue($unaccent, $fold === true ? '' : MagicUnaccentProbe::REASON_NO_EXTENSION);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		(new MagicTableIndexer($db, $logger, $trgmProbe, $unaccent))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
 

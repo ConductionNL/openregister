@@ -26,22 +26,23 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectAction;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Writes `action.run` entries.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
  */
 class ObjectActionAudit {
 
@@ -62,12 +63,12 @@ class ObjectActionAudit {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrail Writes the entry.
+	 * @param ObjectAuditRecorderInterface $auditTrail Writes the entry.
 	 * @param LoggerInterface           $logger     Records a failure to write it.
 	 * @param ObjectActionGate          $gate       The acting user.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapperInterface $auditTrail,
+		private readonly ObjectAuditRecorderInterface $auditTrail,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectActionGate $gate,
 	) {
@@ -83,7 +84,7 @@ class ObjectActionAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-every-run-is-audited-once-and-the-objects-action-history-can-be-read
 	 */
 	public function record(
 		ObjectEntity $object,
@@ -92,18 +93,20 @@ class ObjectActionAudit {
 		string $inputsDigest,
 	): void {
 		try {
-			$this->auditTrail->createAuditTrailEntry(
-				object: $object,
-				action: self::ACTION_RUN,
-				context: [
-					'declaredAction' => $definition->key,
-					'kind' => (string)$definition->kind,
-					'run' => $outcome->run,
-					'inputsDigest' => $inputsDigest,
-					'changes' => $outcome->changes,
-					'outcome' => $outcome->outcome,
-				],
-				actorId: $this->gate->userId()
+			$this->auditTrail->writeObjectEvent(
+				entry: new ObjectAuditEntry(
+					object: $object,
+					action: self::ACTION_RUN,
+					context: [
+						'declaredAction' => $definition->key,
+						'kind' => (string)$definition->kind,
+						'run' => $outcome->run,
+						'inputsDigest' => $inputsDigest,
+						'changes' => $outcome->changes,
+						'outcome' => $outcome->outcome,
+					],
+					actorId: $this->gate->userId()
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

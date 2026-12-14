@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -67,10 +68,8 @@ class ShareLifetimeTest extends TestCase {
 		return new FederationShareService(
 			$this->shareMapper,
 			$this->grantor,
-			$random,
-			$this->createMock(LoggerInterface::class),
-			$this->creatorCheck,
-			(new FixedClock($this))->lifetime()
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->creatorCheck, lifetime: (new FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $random, logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 
@@ -186,9 +185,8 @@ class ShareLifetimeTest extends TestCase {
 	 * @param string|null $grantRefusal What the grantor answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedRenewals
 	 */
+	#[DataProvider('refusedRenewals')]
 	public function testARenewalIsRefused(string $owner, string $status, ?string $grantRefusal): void {
 		$share = self::share('2026-12-01 00:00:00');
 		$share->setOwner($owner);

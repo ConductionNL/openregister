@@ -31,7 +31,7 @@ use APCUIterator;
  * not enabled, so a deployment without APCu records no request metrics
  * instead of failing requests.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class ApcuCounters {
 
@@ -40,7 +40,7 @@ class ApcuCounters {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function available(): bool {
 		return function_exists('apcu_enabled') === true && apcu_enabled() === true;
@@ -54,7 +54,7 @@ class ApcuCounters {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function increment(string $key, int $amount): void {
 		if ($amount < 1 || $this->available() === false) {
@@ -81,7 +81,7 @@ class ApcuCounters {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function subtract(string $key, int $amount): void {
 		if ($amount < 1 || $this->available() === false) {
@@ -99,7 +99,7 @@ class ApcuCounters {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function claim(string $key, int $ttl): bool {
 		if ($this->available() === false) {
@@ -116,7 +116,7 @@ class ApcuCounters {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function entries(string $prefix): array {
 		if ($this->available() === false || class_exists(APCUIterator::class) === false) {

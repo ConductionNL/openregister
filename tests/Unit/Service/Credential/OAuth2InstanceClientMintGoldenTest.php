@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration
+ * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 class OAuth2InstanceClientMintGoldenTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every mint call, with all its named arguments. */

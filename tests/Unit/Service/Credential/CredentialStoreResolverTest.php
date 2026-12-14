@@ -27,8 +27,9 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Credential;
+namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Service\Configuration\AppSettingsAccess;
 use OCA\OpenRegister\Service\Credential\CredentialStoreLeaves;
 use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
@@ -36,6 +37,7 @@ use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -81,9 +83,8 @@ class CredentialStoreResolverTest extends TestCase {
 	 * @param string $appId The single credential-app id the instance carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider credentialAppIdProvider
 	 */
+	#[DataProvider('credentialAppIdProvider')]
 	public function testEitherCredentialAppIdSatisfiesTheGate(string $appId): void {
 		$resolver = $this->makeResolver(
 			doriathEnabled: true,
@@ -220,6 +221,33 @@ class CredentialStoreResolverTest extends TestCase {
 		$secret = $this->readSecretServiceClass($resolver);
 
 		$this->assertContains($secret, $classes);
+	}
+
+	/**
+	 * With neither credential app's full service set installed, the probes
+	 * name the current (first) namespace, so what is reported missing is the
+	 * set an administrator should install.
+	 */
+	public function testWithoutAnyCredentialAppTheCurrentNamespaceIsProbed(): void {
+		$resolver = new CredentialStoreResolver(
+			new CredentialStoreLeaves($this->doriathStore, $this->vaultStore),
+			new AppSettingsAccess($this->createMock(IAppConfig::class), $this->createMock(IAppManager::class), $this->createMock(LoggerInterface::class)),
+		);
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => (str_starts_with((string) $args[0], 'OCA\\Keepiq\\') || str_starts_with((string) $args[0], 'OCA\\Doriath\\')) ? false : $real(...$args)
+		);
+
+		try {
+			$classes = $this->readProbedClasses($resolver);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertCount(4, $classes);
+		foreach ($classes as $class) {
+			$this->assertStringStartsWith('OCA\\Keepiq\\Service\\', $class);
+		}
 	}
 
 	/**

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 /**
  * The domain services of the flow node run API.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 final class FlowNodeRunGraph {
 	/**
@@ -41,7 +41,7 @@ final class FlowNodeRunGraph {
 	 * @param FlowLocatorInterface        $subjects        Resolves the live flow document (for
 	 * @param FlowNodeRegistryInterface   $nodes           Resolves a
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function __construct(
 		public readonly FlowServiceInterface $flows,

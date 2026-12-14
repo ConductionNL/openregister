@@ -100,7 +100,7 @@ class VocabularyObjectStore {
 	 * @return array{status: string, uuid: string} status is updated|unchanged.
 	 */
 	private function updateExisting(ObjectEntity $existing, array $data): array {
-		$existingData = ($existing->getObject() ?? []);
+		$existingData = $existing->getObject();
 		$uuid = (string)$existing->getUuid();
 		if ($this->dataChanged(existingData: $existingData, newData: $data) === false) {
 			return ['status' => 'unchanged', 'uuid' => $uuid];
@@ -119,6 +119,8 @@ class VocabularyObjectStore {
 	 * @param string|null $uuid The uuid to update, or null to create.
 	 *
 	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude Vocabulary import plumbing: binds register and schema; no route reaches it.
 	 */
 	public function save(array $data, ?string $uuid): ObjectEntity {
 		return $this->objectService->saveObject(
@@ -218,7 +220,7 @@ class VocabularyObjectStore {
 	 * @return int 1 when the concept was newly deprecated, else 0.
 	 */
 	private function deprecate(ObjectEntity $entity, array $seenUris): int {
-		$data = ($entity->getObject() ?? []);
+		$data = $entity->getObject();
 		if ($this->staysCurrent(data: $data, seenUris: $seenUris) === true) {
 			return 0;
 		}

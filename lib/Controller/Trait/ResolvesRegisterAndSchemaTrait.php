@@ -77,7 +77,7 @@ trait ResolvesRegisterAndSchemaTrait {
 	 * @throws SchemaNotFoundException   When the schema does not resolve in it.
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	protected function resolveRegisterSchemaRef(RegisterSchemaRef $ref, ObjectOperationsInterface $objectService): array {
 		// (1) Drop anything an earlier caller left on the shared service.

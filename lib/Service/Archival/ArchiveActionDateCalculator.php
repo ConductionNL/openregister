@@ -18,7 +18,7 @@
  * follow a reference held on this record, read a date property off the record
  * it points at. openregister implements that mechanic once, configured by
  * `sourceRelation` and `sourceRelationProperty`, and never learns what a zaak
- * or a besluit is. Gap C1 in openspec/changes/archival-conformance.
+ * or a besluit is. Gap C1 in openspec/changes/archive/2026-11-30-archival-conformance.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,9 +42,9 @@ namespace OCA\OpenRegister\Service\Archival;
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -132,11 +132,11 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface     $objectMapper Object mapper, for following a relation to another record
-	 * @param LoggerInterface $logger       Logger
+	 * @param ObjectReaderInterface $objectReader Reads another record, for following a relation to it
+	 * @param LoggerInterface       $logger       Logger
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderInterface $objectReader,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -206,7 +206,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 *
 	 * @return string|null The property name, or null when the method has none configured
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function sourcePropertyOf(array $archiveConfig): ?string {
 		$key = $this->sourceKeyOf(afleidingswijze: ($archiveConfig['afleidingswijze'] ?? 'afgehandeld'));
@@ -248,7 +248,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 *
 	 * @return bool True for the relation methods
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function isRelationMethod(string $afleidingswijze): bool {
 		return in_array($afleidingswijze, self::RELATION_AFLEIDINGSWIJZEN, true);
@@ -261,7 +261,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 *
 	 * @return string|null The reference
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function referenceOf(mixed $value): ?string {
 		return $this->firstReference(value: $value);
@@ -406,7 +406,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 */
 	private function findRelated(string $reference): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find($reference);
+			return $this->objectReader->findOne(identifier: $reference);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'[RetentionService] Cannot resolve the related object for a brondatum: ' . $reference,

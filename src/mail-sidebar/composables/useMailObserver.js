@@ -8,57 +8,150 @@
  * @spec openspec/specs/mail-sidebar/spec.md
  */
 
+import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { parseMailUrl } from '../mailUrl.js'
 
-// The Mail routes the sidebar recognises, most specific first, and the ids each yields.
-const MAIL_URL_ROUTES = [
-	// Path-based routing with thread: /apps/mail/box/{boxId}/thread/{threadId}.
-	// boxId may be 'priority', 'starred' or a numeric mailbox id; the account is
-	// unknown either way, so it falls back to the default account 1.
-	[
-		/\/apps\/mail\/box\/(\w+)\/thread\/(\d+)/,
-		(match) => ({ accountId: 1, messageId: parseInt(match[2], 10) }),
-	],
-	// Path-based routing without thread: /apps/mail/box/{mailboxId}.
-	[
-		/\/apps\/mail\/box\/(\d+)$/,
-		(match) => ({ accountId: parseInt(match[1], 10), messageId: null }),
-	],
-	// Hash-based routing: #/accounts/{accountId}/folders/{folderName}/messages/{messageId}.
-	[
-		/\/accounts\/(\d+)\/folders\/[^/]+\/messages\/(\d+)/,
-		(match) => ({
-			accountId: parseInt(match[1], 10),
-			messageId: parseInt(match[2], 10),
-		}),
-	],
-	// Hash-based folder-only: #/accounts/{accountId}/folders/...
-	[
-		/\/accounts\/(\d+)\/folders\//,
-		(match) => ({ accountId: parseInt(match[1], 10), messageId: null }),
-	],
-]
+const MAIL_REQUEST = { timeout: 10000 }
+
+export { parseMailUrl }
+
+// Mailbox id to account id for the current user, read from Mail once per page.
+let mailboxAccounts = null
 
 /**
- * Parse the Mail app URL to extract accountId and messageId.
+ * Read every mailbox of the user's Mail accounts, keyed to its account.
  *
- * Handles both routing modes:
- * - Path-based (Mail 5.x+): /apps/mail/box/priority/thread/6 or /apps/mail/box/2/thread/42
- * - Path-based (no message): /apps/mail/box/2
- * - Hash-based (legacy): #/accounts/1/folders/INBOX/messages/42
- * - Hash-based folder-only (no message): #/accounts/1/folders/INBOX
- *
- * @param {string} url The full URL or hash string.
- * @return {{ accountId: number|null, messageId: number|null, sender: string|null }} Parsed IDs.
+ * @return {Promise<Map<number, number>>} Mailbox id to account id
  */
-export function parseMailUrl(url) {
-	for (const [pattern, ids] of MAIL_URL_ROUTES) {
-		const match = url ? url.match(pattern) : null
-		if (match) {
-			return { ...ids(match), sender: null }
+async function loadMailboxAccounts() {
+	const { data: accounts } = await axios.get(generateUrl('/apps/mail/api/accounts'), MAIL_REQUEST)
+	const map = new Map()
+	await Promise.all((accounts || []).map(async (account) => {
+		const { data } = await axios.get(generateUrl('/apps/mail/api/mailboxes'), {
+			...MAIL_REQUEST,
+			params: { accountId: account.accountId },
+		})
+		for (const mailbox of data?.mailboxes || []) {
+			map.set(mailbox.databaseId, mailbox.accountId ?? account.accountId)
 		}
+	}))
+	return map
+}
+
+/**
+ * The mailbox a message sits in, as Mail's message API names it.
+ *
+ * @param {number} messageId Mail's message id
+ * @return {Promise<number|null>} The mailbox id, or null when Mail does not name one
+ */
+async function mailboxOfMessage(messageId) {
+	const { data } = await axios.get(generateUrl('/apps/mail/api/messages/{id}', { id: messageId }), MAIL_REQUEST)
+	return data?.mailboxId ?? null
+}
+
+/**
+ * The account a mailbox belongs to; the mailbox list is reloaded when it does
+ * not know that mailbox yet.
+ *
+ * @param {number} mailboxId The mailbox id
+ * @return {Promise<number|null>} The account id, or null when Mail does not know it
+ */
+async function accountOfMailbox(mailboxId) {
+	if (mailboxAccounts === null || !mailboxAccounts.has(mailboxId)) {
+		mailboxAccounts = await loadMailboxAccounts()
 	}
-	return { accountId: null, messageId: null, sender: null }
+	return mailboxAccounts.get(mailboxId) ?? null
+}
+
+/**
+ * Find the Mail account a message or mailbox belongs to.
+ *
+ * The message's mailbox comes from Mail's message API; the mailbox list is
+ * reloaded when it does not know that mailbox yet.
+ *
+ * @param {object} ids The ids from the URL
+ * @param {number|null} ids.mailboxId Mailbox id, when the URL names one
+ * @param {number|null} ids.messageId Mail's message id, when a message is open
+ * @return {Promise<number|null>} The account id, or null when Mail does not know it
+ */
+export async function resolveAccountId({ mailboxId, messageId }) {
+	const box = messageId === null ? mailboxId : await mailboxOfMessage(messageId)
+	return box === null ? null : accountOfMailbox(box)
+}
+
+/**
+ * Whether the account of parsed URL ids has to be asked from Mail: the URL
+ * names a mailbox or message but no account.
+ *
+ * @param {object} parsed The ids parseMailUrl read
+ * @return {boolean} True when the account is to be resolved
+ */
+function needsAccount(parsed) {
+	return parsed.accountId === null && (parsed.mailboxId !== null || parsed.messageId !== null)
+}
+
+/**
+ * Forget the cached mailbox to account map.
+ */
+export function resetMailboxAccounts() {
+	mailboxAccounts = null
+}
+
+/**
+ * Follow the page URL, calling back once it has settled on a new value.
+ *
+ * Listens for hashchange (legacy routing) and popstate (browser back/forward),
+ * and polls, since Vue Router's pushState fires neither: polling is the most
+ * reliable way to see SPA navigation.
+ *
+ * @param {(url: string) => void} onUrl Called with the new URL, debounced
+ * @param {number} debounceMs Debounce delay in milliseconds
+ * @return {() => void} Stops following the URL
+ */
+function watchUrl(onUrl, debounceMs) {
+	let debounceTimer = null
+	let lastUrl = window.location.href
+
+	/**
+	 * Restart the debounce when the URL differs from the last one seen.
+	 */
+	function checkUrlChange() {
+		const currentUrl = window.location.href
+		if (currentUrl === lastUrl) {
+			return
+		}
+
+		lastUrl = currentUrl
+		clearTimeout(debounceTimer)
+		debounceTimer = setTimeout(() => onUrl(currentUrl), debounceMs)
+	}
+
+	window.addEventListener('hashchange', checkUrlChange)
+	window.addEventListener('popstate', checkUrlChange)
+	const urlPollInterval = setInterval(checkUrlChange, 500)
+
+	return () => {
+		window.removeEventListener('hashchange', checkUrlChange)
+		window.removeEventListener('popstate', checkUrlChange)
+		clearInterval(urlPollInterval)
+		clearTimeout(debounceTimer)
+	}
+}
+
+/**
+ * The reactive ids the observer publishes: the account, the message, and
+ * whether a single message is open.
+ *
+ * @return {{accountId: import('vue').Ref<number|null>, messageId: import('vue').Ref<number|null>, isMessageView: import('vue').Ref<boolean>}}
+ */
+function createMailIds() {
+	return {
+		accountId: ref(null),
+		messageId: ref(null),
+		isMessageView: ref(false),
+	}
 }
 
 /**
@@ -70,91 +163,75 @@ export function parseMailUrl(url) {
  *
  * @param {object} options Options.
  * @param {number} [options.debounceMs] Debounce delay in milliseconds.
- * @param {Function} [options.onChange] Callback when accountId/messageId change.
+ * @param {(ids: object) => void} [options.onChange] Callback when accountId/messageId change.
  * @return {object} Reactive state with accountId, messageId, and isMessageView.
  */
 export function useMailObserver(options = {}) {
 	const debounceMs = options.debounceMs || 300
 	const onChange = options.onChange || null
 
-	const accountId = ref(null)
-	const messageId = ref(null)
-	const isMessageView = ref(false)
+	const ids = createMailIds()
 
-	let debounceTimer = null
-	let lastUrl = ''
-	let urlPollInterval = null
+	let stopWatching = null
+	let generation = 0
 
 	/**
+	 * Read the ids from a URL and publish them once the account is known.
 	 *
+	 * Account and message ids are set together, so a tab never loads a message
+	 * under a missing or stale account. A navigation that lands while the
+	 * account is being resolved supersedes the pending one.
+	 *
+	 * @param {string} currentUrl The full URL
+	 * @param {boolean} notify Whether to call onChange when the ids change
+	 * @return {Promise<void>}
 	 */
-	function checkUrlChange() {
-		const currentUrl = window.location.href
-
-		if (currentUrl === lastUrl) {
-			return
-		}
-
-		lastUrl = currentUrl
-
-		if (debounceTimer) {
-			clearTimeout(debounceTimer)
-		}
-
-		debounceTimer = setTimeout(() => {
-			// Prefer hash for legacy Mail, fall back to full URL for path routing.
-			const url = window.location.hash || currentUrl
-			const parsed = parseMailUrl(url)
-
-			const changed =
-				parsed.accountId !== accountId.value
-				|| parsed.messageId !== messageId.value
-
-			accountId.value = parsed.accountId
-			messageId.value = parsed.messageId
-			isMessageView.value = parsed.messageId !== null
-
-			if (changed && onChange) {
-				onChange(parsed)
+	async function applyUrl(currentUrl, notify) {
+		const run = ++generation
+		// Prefer hash for legacy Mail, fall back to full URL for path routing.
+		const parsed = parseMailUrl(window.location.hash || currentUrl)
+		if (needsAccount(parsed)) {
+			parsed.accountId = await resolveAccountId(parsed).catch(() => null)
+			if (run !== generation) {
+				return
 			}
-		}, debounceMs)
+		}
+
+		publish(parsed, notify)
+	}
+
+	/**
+	 * Set the account and message ids together, and call onChange when asked
+	 * and either changed.
+	 *
+	 * @param {object} parsed The ids, the account resolved
+	 * @param {boolean} notify Whether to call onChange when the ids change
+	 * @return {void}
+	 */
+	function publish(parsed, notify) {
+		const changed =
+			parsed.accountId !== ids.accountId.value
+			|| parsed.messageId !== ids.messageId.value
+
+		ids.accountId.value = parsed.accountId
+		ids.messageId.value = parsed.messageId
+		ids.isMessageView.value = parsed.messageId !== null
+		if (notify && changed && onChange) {
+			onChange(parsed)
+		}
 	}
 
 	onMounted(() => {
-		// Parse initial URL.
-		const currentUrl = window.location.href
-		lastUrl = currentUrl
-		const url = window.location.hash || currentUrl
-		const parsed = parseMailUrl(url)
-		accountId.value = parsed.accountId
-		messageId.value = parsed.messageId
-		isMessageView.value = parsed.messageId !== null
-
-		// Listen for hash changes (legacy routing).
-		window.addEventListener('hashchange', checkUrlChange)
-
-		// Listen for popstate (browser back/forward).
-		window.addEventListener('popstate', checkUrlChange)
-
-		// Poll for URL changes (catches Vue Router pushState which doesn't fire events).
-		// This is the most reliable way to detect SPA navigation.
-		urlPollInterval = setInterval(checkUrlChange, 500)
+		applyUrl(window.location.href, false)
+		stopWatching = watchUrl((url) => applyUrl(url, true), debounceMs)
 	})
 
 	onBeforeUnmount(() => {
-		window.removeEventListener('hashchange', checkUrlChange)
-		window.removeEventListener('popstate', checkUrlChange)
-		if (urlPollInterval) {
-			clearInterval(urlPollInterval)
-		}
-		if (debounceTimer) {
-			clearTimeout(debounceTimer)
+		generation++
+		if (stopWatching) {
+			stopWatching()
 		}
 	})
 
-	return {
-		accountId,
-		messageId,
-		isMessageView,
-	}
+	return ids
 }

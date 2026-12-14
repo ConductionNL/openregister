@@ -113,6 +113,58 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	}//end fireDueFlows()
 
 	/**
+	 * The next run of every enabled scheduled flow, read without firing or recording anything.
+	 *
+	 * The same clock fireDueFlows() decides by: the first cron occurrence after the
+	 * flow's last fire (or its last save), read in the trigger's timezone. A flow
+	 * the scheduler has not seen yet has no baseline; its clock would start at
+	 * $now, so its next run is the first occurrence after $now. Unlike the firing
+	 * path this never writes that baseline, so a caller that only displays the
+	 * next run (a leaf app whose own schedule a flow mirrors) cannot move it. An
+	 * occurrence that has passed but not fired yet is returned as it is: the next
+	 * worker tick fires it.
+	 *
+	 * @param DateTimeInterface $now The moment to read against.
+	 *
+	 * @return array<string, DateTimeInterface> The next run per flow uuid; a flow
+	 *                                          whose cron cannot be read is left out.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	public function nextRuns(DateTimeInterface $now): array {
+		try {
+			$candidates = $this->resolvers->scheduledFlows();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		$next = [];
+		foreach ($candidates as $candidate) {
+			$cron = $this->scheduleOf(candidate: $candidate);
+			if ($cron === null) {
+				continue;
+			}
+
+			$uuid = (string)$candidate['id'];
+			$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . $uuid, '');
+			if ($baseline === '') {
+				$baseline = (string)($candidate['since'] ?? '');
+			}
+
+			if ($baseline === '') {
+				$baseline = $now->format(DATE_ATOM);
+			}
+
+			$run = $this->nextRunAfter(cron: $cron, baseline: $baseline, timezone: $this->timezoneOf(candidate: $candidate));
+			if ($run !== null) {
+				$next[$uuid] = $run;
+			}
+		}
+
+		return $next;
+	}//end nextRuns()
+
+	/**
 	 * Fire one candidate when it is a valid schedule, due, and not still running.
 	 *
 	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
@@ -336,6 +388,8 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return string|null The cron expression, or null when the candidate is not
 	 *                     a valid enabled schedule.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) cron-expression only offers parsing as a static factory.
 	 */
 	private function scheduleOf(array $candidate): ?string {
 		if ($this->isScheduleCandidate(candidate: $candidate) === false) {

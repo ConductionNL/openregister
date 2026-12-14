@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Reads a stored form for the public form page.
  *
- * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+ * @spec openspec/specs/form-and-journey-registry/spec.md
  */
 class PublicFormDefinition {
 
@@ -81,27 +81,58 @@ class PublicFormDefinition {
 	 *
 	 * @return array{id: string, title: string, description: string, fields: array<int, array<string, mixed>>, steps: array<int, mixed>}|null The form.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function forVisitor(string $formId): ?array {
-		$body = $this->bodyOf(formId: $formId);
-		if (self::isPublished(body: $body) === false || self::opensToVisitors(body: $body) === false) {
-			return null;
-		}
-
-		$writes = self::writesOf(body: $body);
+		$body   = $this->bodyOf(formId: $formId);
+		$writes = self::openWritesOf(body: $body);
 		if ($writes === []) {
 			return null;
 		}
 
-		return [
+		$form = [
 			'id'          => $formId,
 			'title'       => (string)($body['title'] ?? $body['name'] ?? ''),
 			'description' => (string)($body['description'] ?? ''),
 			'fields'      => $this->fieldsOf(body: $body, writes: $writes),
 			'steps'       => self::listOf(value: ($body['steps'] ?? [])),
 		];
+
+		return self::withIndexable(form: $form, body: $body);
 	}//end forVisitor()
+
+	/**
+	 * The writes of a form open to visitors; empty when it is unpublished, closed to them or writes nothing.
+	 *
+	 * @param array<string, mixed> $body The form body.
+	 *
+	 * @return array<int, array<string, mixed>> The writes.
+	 */
+	private static function openWritesOf(array $body): array {
+		if (self::isPublished(body: $body) === false || self::opensToVisitors(body: $body) === false) {
+			return [];
+		}
+
+		return self::writesOf(body: $body);
+	}//end openWritesOf()
+
+	/**
+	 * The form with the body's `indexable` answer, when the body declares one.
+	 *
+	 * Only a declared answer is passed on, so a form that declares nothing reads as before.
+	 *
+	 * @param array<string, mixed> $form The visitor's form.
+	 * @param array<string, mixed> $body The form body.
+	 *
+	 * @return array<string, mixed> The form.
+	 */
+	private static function withIndexable(array $form, array $body): array {
+		if (is_bool($body['indexable'] ?? null) === true) {
+			$form['indexable'] = $body['indexable'];
+		}
+
+		return $form;
+	}//end withIndexable()
 
 	/**
 	 * Whether a form opens to a visitor without an account.
@@ -110,7 +141,7 @@ class PublicFormDefinition {
 	 *
 	 * @return bool True for `access: anonymous`, or no `access` and a public audience.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public static function opensToVisitors(array $body): bool {
 		if (array_key_exists('access', $body) === true) {
@@ -206,13 +237,13 @@ class PublicFormDefinition {
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
-	 * @spec openspec/changes/capability-rows-verified-a/specs/form-and-journey-registry/spec.md
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public static function fieldsFromSchema(array $schema): array {
 		$fields = [];
 		foreach ($schema['properties'] as $key => $property) {
 			$key = (string)$key;
-			if (is_array($property) === false || str_starts_with($key, '_') === true || ($property['readOnly'] ?? false) === true) {
+			if (self::isFillable(key: $key, property: $property) === false) {
 				continue;
 			}
 
@@ -225,6 +256,18 @@ class PublicFormDefinition {
 
 		return $fields;
 	}//end fieldsFromSchema()
+
+	/**
+	 * Whether a visitor fills in this property: a plain, writable, non-system one.
+	 *
+	 * @param string $key      The property name.
+	 * @param mixed  $property The property definition.
+	 *
+	 * @return bool True when it may become a field.
+	 */
+	private static function isFillable(string $key, mixed $property): bool {
+		return is_array($property) === true && str_starts_with($key, '_') === false && ($property['readOnly'] ?? false) !== true;
+	}//end isFillable()
 
 	/**
 	 * The field for one property, or null for a type a visitor does not fill in.
@@ -240,18 +283,33 @@ class PublicFormDefinition {
 			return null;
 		}
 
-		$field = ['key' => $key, 'label' => (string)($property['title'] ?? $key), 'type' => $type];
-		if (is_string($property['description'] ?? null) === true && $property['description'] !== '') {
-			$field['description'] = $property['description'];
+		$field       = ['key' => $key, 'label' => (string)($property['title'] ?? $key), 'type' => $type];
+		$description = ($property['description'] ?? null);
+		if (is_string($description) === true && $description !== '') {
+			$field['description'] = $description;
 		}
 
-		if ($type === 'string' && is_array($property['enum'] ?? null) === true && $property['enum'] !== []) {
-			$field['type'] = 'enum';
-			$field['enum'] = array_values($property['enum']);
-		}
-
-		return $field;
+		return self::withEnum(field: $field, property: $property);
 	}//end fieldFor()
+
+	/**
+	 * A string field turned into a choice when its property lists allowed values.
+	 *
+	 * @param array<string, mixed> $field    The field so far.
+	 * @param array<string, mixed> $property The property definition.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private static function withEnum(array $field, array $property): array {
+		$enum = ($property['enum'] ?? null);
+		if ($field['type'] !== 'string' || is_array($enum) === false || $enum === []) {
+			return $field;
+		}
+
+		$field['type'] = 'enum';
+		$field['enum'] = array_values($enum);
+		return $field;
+	}//end withEnum()
 
 	/**
 	 * The properties and required list of a write's schema; empty when it cannot be read.

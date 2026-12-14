@@ -10,7 +10,6 @@ import { reactive } from 'vue'
  * @copyright 2026 Conduction B.V.
  */
 import ClearAuditTrails from './logs/ClearAuditTrails.vue'
-import DeleteAuditTrail from './logs/DeleteAuditTrail.vue'
 import DeleteObject from './object/DeleteObject.vue'
 import DeleteOrganisation from './organisation/DeleteOrganisation.vue'
 import DeleteRegister from './register/DeleteRegister.vue'
@@ -186,23 +185,6 @@ const DIALOGS = {
 			registerStore: { registerList: [] },
 		},
 		failing: () => ({ reply: (prop) => prop === 'deleteSchema' && refused() }),
-	},
-	auditTrail: {
-		component: DeleteAuditTrail,
-		dialog: 'deleteAuditTrail',
-		fields: {
-			auditTrailStore: {
-				auditTrailItem: {
-					id: 5,
-					action: 'create',
-					object: 9,
-					created: '2026-01-01T00:00:00Z',
-				},
-			},
-		},
-		fetchReply: { success: true },
-		failing: () => ({}),
-		failingFetch: { success: false, error: 'refused' },
 	},
 	clear: {
 		component: ClearAuditTrails,

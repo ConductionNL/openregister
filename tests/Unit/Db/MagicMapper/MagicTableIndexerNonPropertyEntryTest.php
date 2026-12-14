@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicTableIndexerNonPropertyEntryTest extends TestCase {
 
@@ -74,8 +75,8 @@ class MagicTableIndexerNonPropertyEntryTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$indexer = new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger));
 		$indexer->create(new MagicTableIndexRun('t', 'oc_t'), $schema);

@@ -90,7 +90,7 @@ class ExampleSetProfiles {
 	 * @param array<string, mixed> $person The cast person.
 	 * @param DateTimeImmutable    $today  The install day.
 	 *
-	 * @return array{headline: string, role: string, organisation: string, absence: array<string, string>|null, status: array<string, string>|null}
+	 * @return array{headline: string, role: string, organisation: string, absence: array<string, string>|null, status: array<string, mixed>|null}
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-person-may-carry-a-function-a-role-an-absence-and-a-status
 	 */
@@ -100,7 +100,7 @@ class ExampleSetProfiles {
 			'role'         => self::rolesOf(person: $person),
 			'organisation' => (string) ($person['department'] ?? ''),
 			'absence'      => self::absenceOf(person: $person, today: $today),
-			'status'       => self::statusOf(person: $person),
+			'status'       => self::statusOf(person: $person, today: $today),
 		];
 	}//end fromPerson()
 
@@ -146,19 +146,26 @@ class ExampleSetProfiles {
 	/**
 	 * The person's status, or null when none is cast.
 	 *
-	 * @param array<string, mixed> $person The cast person.
+	 * Nextcloud takes an online status whose time stamp is older than fifteen minutes for presence that went stale,
+	 * and shows it as offline. A cast status describes the person's day, not a live session, so it is stamped at
+	 * the start of the day after tomorrow: it holds through the install day and the next, and every install or daily
+	 * refresh stamps it again.
 	 *
-	 * @return array<string, string>|null The status.
+	 * @param array<string, mixed> $person The cast person.
+	 * @param DateTimeImmutable    $today  The install day.
+	 *
+	 * @return array{status: string, message: string, icon: string, stampedAt: int}|null The status.
 	 */
-	private static function statusOf(array $person): ?array {
+	private static function statusOf(array $person, DateTimeImmutable $today): ?array {
 		if (is_array($person['status'] ?? null) === false) {
 			return null;
 		}
 
 		return [
-			'status'  => (string) ($person['status']['status'] ?? 'online'),
-			'message' => (string) ($person['status']['message'] ?? ''),
-			'icon'    => (string) ($person['status']['icon'] ?? ''),
+			'status'    => (string) ($person['status']['status'] ?? 'online'),
+			'message'   => (string) ($person['status']['message'] ?? ''),
+			'icon'      => (string) ($person['status']['icon'] ?? ''),
+			'stampedAt' => $today->modify('+2 days')->getTimestamp(),
 		];
 	}//end statusOf()
 
@@ -334,8 +341,10 @@ class ExampleSetProfiles {
 	/**
 	 * Write the status and its message; '' when written or when there is none.
 	 *
-	 * @param string                     $uid    The account.
-	 * @param array<string, string>|null $status The status.
+	 * The status is stamped with its `stampedAt` (see statusOf()), else now.
+	 *
+	 * @param string                    $uid    The account.
+	 * @param array<string, mixed>|null $status The status.
 	 *
 	 * @return string
 	 */
@@ -344,11 +353,16 @@ class ExampleSetProfiles {
 			return '';
 		}
 
+		$stampedAt = null;
+		if (isset($status['stampedAt']) === true) {
+			$stampedAt = (int) $status['stampedAt'];
+		}
+
 		try {
 			$service = $this->container->get(self::STATUS_SERVICE);
-			$service->setStatus($uid, $status['status'], null, true);
+			$service->setStatus($uid, $status['status'], $stampedAt, true);
 			if ($status['message'] !== '') {
-				$service->setCustomMessage($uid, $this->icon(status: $status), $status['message'], null);
+				$service->setCustomMessage($uid, $this->icon(status: $status), (string) $status['message'], null);
 			}
 		} catch (Throwable $e) {
 			return 'status of '.$uid.': '.$e->getMessage();
@@ -360,13 +374,13 @@ class ExampleSetProfiles {
 	/**
 	 * The status message's icon, or null when it has none.
 	 *
-	 * @param array<string, string> $status The status.
+	 * @param array<string, mixed> $status The status.
 	 *
 	 * @return string|null
 	 */
 	private function icon(array $status): ?string {
 		if ($status['icon'] !== '') {
-			return $status['icon'];
+			return (string) $status['icon'];
 		}
 
 		return null;

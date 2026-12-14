@@ -53,12 +53,23 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	private ?array $enabledSchemasCache = null;
 
 	/**
+	 * The principal's saved-view calendars, per principal (per-request).
+	 *
+	 * Nextcloud's CalDAV plugin lists a principal's calendars several times in
+	 * one request (getWrappedCalendars, hasCalendarInCalendarHome,
+	 * getCalendarInCalendarHome); each listing read the saved views again.
+	 *
+	 * @var array<string, array>
+	 */
+	private array $viewCalendarsCache = [];
+
+	/**
 	 * Constructor
 	 *
 	 * @param RegisterCalendarSources $sources       Schema/register/object lookup, transformer and logger
 	 * @param DeclaredDateCalendars   $declaredDates The calendars of declared object dates and saved calendar views
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
 		private readonly RegisterCalendarSources $sources,
@@ -102,7 +113,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 *
 	 * @return array<int, ICalendar> The calendars
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function calendarsFor(string $principalUri, array $calendarUris): array {
 		$calendars = [];
@@ -116,7 +127,8 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			$calendars[] = $this->calendarFor(schemaData: $schemaData, principalUri: $principalUri);
 		}
 
-		foreach ($this->declaredDates->viewCalendars(principalUri: $principalUri) as $viewCalendar) {
+		$this->viewCalendarsCache[$principalUri] ??= $this->declaredDates->viewCalendars(principalUri: $principalUri);
+		foreach ($this->viewCalendarsCache[$principalUri] as $viewCalendar) {
 			if ($this->isRequested(calendarUri: $viewCalendar->getUri(), calendarUris: $calendarUris) === true) {
 				$calendars[] = $viewCalendar;
 			}
@@ -148,7 +160,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 *
 	 * @return ICalendar The calendar
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function calendarFor(array $schemaData, string $principalUri): ICalendar {
 		if ($this->declaredDates->declaresDates(schema: $schemaData['schema'], config: $schemaData['config']) === true) {
@@ -186,10 +198,13 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			// is fetched) should see the calendar even if the schema's
 			// organisation differs from the user's active organisation.
 			// Per-object ACLs gate the actual event content.
-			$allSchemas = $this->sources->catalog->schemas()->findAll(
+			// Only schemas whose configuration has a calendarProvider section are
+			// read and built (the instance's other schemas are not hydrated).
+			$candidates = $this->sources->catalog->schemas()->findAllWithConfigurationKey(
+				key: 'calendarProvider',
 				_multitenancy: false
 			);
-			$this->enabledSchemasCache = $this->calendarEnabled(schemas: $allSchemas);
+			$this->enabledSchemasCache = $this->calendarEnabled(schemas: $candidates);
 		} catch (\Exception $e) {
 			$this->logLoadFailure(what: 'schemas', exception: $e);
 			$this->enabledSchemasCache = [];

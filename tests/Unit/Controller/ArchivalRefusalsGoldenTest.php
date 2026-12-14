@@ -42,7 +42,13 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Controller\ArchivalController
+ * @uses   \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
+ * @uses   \OCA\OpenRegister\Controller\Support\ArchivalDecisions
+ * @uses   \OCA\OpenRegister\Controller\Support\ArchivalMappers
+ * @uses   \OCA\OpenRegister\Controller\Support\ArchivalNomination
+ * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses   \OCA\OpenRegister\Service\Archival\DestructionReviewService
  */
 final class ArchivalRefusalsGoldenTest extends TestCase {
 	/**
@@ -159,9 +165,9 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 	 */
 	public static function reasonRoutes(): array {
 		return [
-			'reject' => ['rejectDestructionList', 'Een reden voor afwijzing is verplicht'],
-			'hold' => ['createLegalHold', 'Een reden voor de bewaarplicht is verplicht'],
-			'release' => ['releaseLegalHold', 'Een reden voor het opheffen van de bewaarplicht is verplicht'],
+			'reject' => ['rejectDestructionList', 'A reason for the rejection is required'],
+			'hold' => ['createLegalHold', 'A reason for the legal hold is required'],
+			'release' => ['releaseLegalHold', 'A reason for releasing the legal hold is required'],
 		];
 	}//end reasonRoutes()
 
@@ -180,7 +186,7 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 
 		$response = $this->call(controller: $controller, route: $route);
 
-		$this->assertSame([403, ['error' => 'Onvoldoende rechten: archivaris rol is vereist']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([403, ['error' => 'Insufficient rights: the archivist role is required']], [$response->getStatus(), $response->getData()]);
 	}//end testANonArchivistIsRefusedFirst()
 
 	/**

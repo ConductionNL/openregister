@@ -40,7 +40,7 @@ abstract class AbstractPersonLinkEvent extends Event {
 	 *
 	 * @return ContactLinkInterface&Entity The link as stored.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
 	public function getLink(): ContactLinkInterface {
 		return $this->link;

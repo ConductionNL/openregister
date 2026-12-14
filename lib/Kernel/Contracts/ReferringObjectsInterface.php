@@ -27,7 +27,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
  * Core reads them from the schema's table without RBAC; Notifications uses them
  * to reach the people on the objects that refer to the triggering one.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
  */
 interface ReferringObjectsInterface {
 
@@ -43,7 +43,7 @@ interface ReferringObjectsInterface {
 	 *
 	 * @throws \Throwable When the objects cannot be read.
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
 	 */
 	public function referringTo(array $uuids, int $schemaId, int $registerId, string $fieldName): array;
 }//end interface

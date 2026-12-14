@@ -29,9 +29,12 @@ use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use OCA\OpenRegister\Service\Object\NewDraft;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -41,6 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @covers \OCA\OpenRegister\Service\Object\DraftAccess
+ * @covers \OCA\OpenRegister\Service\Object\NewDraft
  */
 final class DraftServiceTest extends TestCase {
 
@@ -87,6 +93,15 @@ final class DraftServiceTest extends TestCase {
 		return $draft;
 	}
 
+	/**
+	 * The test object and schema, asked about by one caller.
+	 *
+	 * @param string|null $caller The calling user.
+	 */
+	private function access(?string $caller): DraftAccess {
+		return new DraftAccess(object: $this->object, schema: $this->schema, caller: $caller);
+	}
+
 	private function writers(string ...$uids): void {
 		$this->permissions->method('hasPermission')->willReturnCallback(
 			fn (PermissionAsk $ask, bool $_rbac = true): bool => $ask->action === 'update'
@@ -101,10 +116,12 @@ final class DraftServiceTest extends TestCase {
 
 		$draft = $this->service->create(
 			object: $this->object,
-			key: 'status-update',
-			name: ' Status update ',
-			changes: ['title' => 'Geluidsoverlast', 'status' => 'in_behandeling', 'note' => 'Gebeld', 'id' => 5, '@self' => ['x' => 1]],
-			actor: 'kees'
+			new: new NewDraft(
+				key: 'status-update',
+				name: ' Status update ',
+				changes: ['title' => 'Geluidsoverlast', 'status' => 'in_behandeling', 'note' => 'Gebeld', 'id' => 5, '@self' => ['x' => 1]],
+				actor: 'kees'
+			)
 		);
 
 		$this->assertSame(['status' => 'in_behandeling', 'note' => 'Gebeld'], $draft->getDelta());
@@ -125,13 +142,13 @@ final class DraftServiceTest extends TestCase {
 	public function testADraftWithoutANameIsNamedByItsKey(): void {
 		$this->drafts->method('findByKey')->willReturn(null);
 
-		$this->assertSame('locatie-correctie', $this->service->create($this->object, 'locatie-correctie', '  ', [], 'kees')->getName());
+		$this->assertSame('locatie-correctie', $this->service->create($this->object, new NewDraft('locatie-correctie', '  ', [], 'kees'))->getName());
 	}
 
 	public function testAChangedRelationIsStoredAsTheReferenceOnly(): void {
 		$this->drafts->method('findByKey')->willReturn(null);
 
-		$draft = $this->service->create($this->object, 'nieuw-contact', '', ['contact' => 'contact-2'], 'kees');
+		$draft = $this->service->create($this->object, new NewDraft('nieuw-contact', '', ['contact' => 'contact-2'], 'kees'));
 
 		$this->assertSame(['contact' => 'contact-2'], $draft->getDelta());
 		$this->assertSame(
@@ -140,15 +157,13 @@ final class DraftServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider refusedKeys
-	 */
+	#[DataProvider('refusedKeys')]
 	public function testAMalformedOrReservedKeyIsRefusedBeforeAnythingIsStored(string $key, string $message): void {
 		$this->drafts->expects($this->never())->method('insert');
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
-		$this->service->create($this->object, $key, '', ['status' => 'x'], 'kees');
+		$this->service->create($this->object, new NewDraft($key, '', ['status' => 'x'], 'kees'));
 	}
 
 	/**
@@ -164,6 +179,7 @@ final class DraftServiceTest extends TestCase {
 			'leading hyphen' => ['-update', $shape],
 			'empty' => ['', $shape],
 			'too long' => [str_repeat('a', 65), $shape],
+			'trailing newline' => ["update-1\n", $shape],
 		];
 	}
 
@@ -173,14 +189,14 @@ final class DraftServiceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('This object already has a draft with the key "update-1".');
-		$this->service->create($this->object, 'update-1', '', ['status' => 'x'], 'kees');
+		$this->service->create($this->object, new NewDraft('update-1', '', ['status' => 'x'], 'kees'));
 	}
 
 	public function testUpdatingKeepsOnlyFieldsThatStillDiffer(): void {
 		$this->writers();
 		$draft = $this->draft('status-update', 'kees', ['status' => 'in_behandeling', 'title' => 'Geluidsoverlast centrum']);
 
-		$updated = $this->service->update($draft, $this->object, $this->schema, ['note' => 'Gebeld', 'title' => 'Geluidsoverlast'], 'kees');
+		$updated = $this->service->update($draft, $this->access('kees'), ['note' => 'Gebeld', 'title' => 'Geluidsoverlast']);
 
 		$this->assertSame(['status' => 'in_behandeling', 'note' => 'Gebeld'], $updated->getDelta());
 		$this->assertNotNull($updated->getUpdated());
@@ -193,22 +209,22 @@ final class DraftServiceTest extends TestCase {
 		$this->drafts->expects($this->never())->method('delete');
 
 		try {
-			$this->service->update($draft, $this->object, $this->schema, ['status' => 'x'], 'reader');
+			$this->service->update($draft, $this->access('reader'), ['status' => 'x']);
 			$this->fail('A reader must not change another user\'s draft.');
 		} catch (NotAuthorizedException $e) {
 			$this->assertSame('Only the draft\'s creator or a user who may change the object may do this.', $e->getMessage());
 		}
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->service->discard($draft, $this->object, $this->schema, 'reader');
+		$this->service->discard($draft, $this->access('reader'));
 	}
 
 	public function testTheCreatorAndAWriterMayDiscard(): void {
 		$this->writers('editor');
 		$this->drafts->expects($this->exactly(2))->method('delete');
 
-		$this->service->discard($this->draft('a', 'kees'), $this->object, $this->schema, 'kees');
-		$this->service->discard($this->draft('b', 'kees'), $this->object, $this->schema, 'editor');
+		$this->service->discard($this->draft('a', 'kees'), $this->access('kees'));
+		$this->service->discard($this->draft('b', 'kees'), $this->access('editor'));
 	}
 
 	public function testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll(): void {
@@ -217,15 +233,15 @@ final class DraftServiceTest extends TestCase {
 		$theirs = $this->draft('status-update', 'kees');
 		$this->drafts->method('findForObject')->with('9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f')->willReturn([$theirs, $mine]);
 
-		$this->assertSame([$mine], $this->service->visibleDrafts($this->object, $this->schema, 'reader'));
-		$this->assertSame([$theirs, $mine], $this->service->visibleDrafts($this->object, $this->schema, 'editor'));
-		$this->assertSame([], $this->service->visibleDrafts($this->object, $this->schema, null));
+		$this->assertSame([$mine], $this->service->visibleDrafts($this->access('reader')));
+		$this->assertSame([$theirs, $mine], $this->service->visibleDrafts($this->access('editor')));
+		$this->assertSame([], $this->service->visibleDrafts($this->access(null)));
 	}
 
 	public function testAnAnonymousCallerMayNeverAccessADraft(): void {
 		$this->permissions->expects($this->never())->method('hasPermission');
 
-		$this->assertFalse($this->service->mayAccess($this->draft('a', 'kees'), $this->object, $this->schema, null));
+		$this->assertFalse($this->service->mayAccess($this->draft('a', 'kees'), $this->access(null)));
 	}
 
 	public function testTheDraftListsItsChangedFields(): void {
@@ -250,11 +266,11 @@ final class DraftServiceTest extends TestCase {
 			fn (string $objectUuid, string $key): ?DraftVersion => ($objectUuid === '9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f' && $key === 'status-update') ? $theirs : null
 		);
 
-		$this->assertSame($theirs, $this->service->find($this->object, $this->schema, 'status-update', 'kees'));
-		$this->assertSame($theirs, $this->service->find($this->object, $this->schema, 'status-update', 'editor'));
-		$this->assertNull($this->service->find($this->object, $this->schema, 'status-update', 'reader'));
-		$this->assertNull($this->service->find($this->object, $this->schema, 'status-update', null));
-		$this->assertNull($this->service->find($this->object, $this->schema, 'other', 'editor'));
+		$this->assertSame($theirs, $this->service->find($this->access('kees'), 'status-update'));
+		$this->assertSame($theirs, $this->service->find($this->access('editor'), 'status-update'));
+		$this->assertNull($this->service->find($this->access('reader'), 'status-update'));
+		$this->assertNull($this->service->find($this->access(null), 'status-update'));
+		$this->assertNull($this->service->find($this->access('editor'), 'other'));
 	}
 
 	/**
@@ -263,8 +279,73 @@ final class DraftServiceTest extends TestCase {
 	public function testOnlyAWriterMayCreateADraft(): void {
 		$this->writers('editor');
 
-		$this->assertTrue($this->service->mayCreate($this->object, $this->schema, 'editor'));
-		$this->assertFalse($this->service->mayCreate($this->object, $this->schema, 'reader'));
-		$this->assertFalse($this->service->mayCreate($this->object, $this->schema, null));
+		$this->assertTrue($this->service->mayCreate($this->access('editor')));
+		$this->assertFalse($this->service->mayCreate($this->access('reader')));
+		$this->assertFalse($this->service->mayCreate($this->access(null)));
+	}
+
+	public function testDraftsOfGroupsTheDraftsOfManyObjectsInOneRead(): void {
+		$other = $this->draft('b', 'kees');
+		$other->setObjectUuid('other-uuid');
+		$mine = $this->draft('a', 'kees');
+		$this->drafts->expects($this->once())->method('findForObjects')->with(['9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f', 'other-uuid'])->willReturn([$mine, $other]);
+
+		$grouped = $this->service->draftsOf(objectUuids: ['9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f', 'other-uuid']);
+
+		$this->assertSame(['9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f' => [$mine], 'other-uuid' => [$other]], $grouped);
+	}
+
+	public function testDraftsOfNothingReadsNothing(): void {
+		$this->drafts->expects($this->never())->method('findForObjects');
+
+		$this->assertSame([], $this->service->draftsOf(objectUuids: []));
+	}
+
+	public function testVisibleAmongGivesAWriterEveryDraftAndOthersTheirOwn(): void {
+		$this->writers('wendy');
+		$kees = $this->draft('a', 'kees');
+		$piet = $this->draft('b', 'piet');
+
+		$this->assertSame([$kees, $piet], $this->service->visibleAmong(drafts: [$kees, $piet], object: $this->object, schema: $this->schema, caller: 'wendy'));
+		$this->assertSame([$kees], $this->service->visibleAmong(drafts: [$kees, $piet], object: $this->object, schema: $this->schema, caller: 'kees'));
+		$this->assertSame([], $this->service->visibleAmong(drafts: [$kees, $piet], object: $this->object, schema: $this->schema, caller: null));
+	}
+
+	public function testVisibleAmongWithoutTheObjectShowsOnlyOwnDraftsAndAsksNoPermission(): void {
+		$this->permissions->expects($this->never())->method('hasPermission');
+		$kees = $this->draft('a', 'kees');
+		$piet = $this->draft('b', 'piet');
+
+		$this->assertSame([$piet], $this->service->visibleAmong(drafts: [$kees, $piet], object: null, schema: $this->schema, caller: 'piet'));
+	}
+
+	public function testThePreviewPortDescribesTheDraftALinkHolds(): void {
+		$draft = $this->draft('review', 'kees');
+		$draft->setName('Review copy');
+		$this->drafts->method('findByUuid')->with('draft-uuid')->willReturn($draft);
+
+		$this->assertSame(
+			['objectUuid' => '9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f', 'key' => 'review', 'name' => 'Review copy'],
+			$this->service->previewedDraft(draftUuid: 'draft-uuid')
+		);
+	}
+
+	public function testThePreviewPortAnswersNothingForAGoneOrBlankDraft(): void {
+		$this->drafts->method('findByUuid')->willReturn(null);
+
+		$this->assertNull($this->service->previewedDraft(draftUuid: 'gone'));
+		$this->assertNull($this->service->previewedDraft(draftUuid: '  '));
+		$this->assertNull($this->service->previewCopy(object: $this->object, draftUuid: 'gone'));
+	}
+
+	public function testThePreviewCopyCarriesTheDraftAndLeavesTheLiveObjectAlone(): void {
+		$this->drafts->method('findByUuid')->with('draft-uuid')->willReturn($this->draft('review', 'kees'));
+
+		$copy = $this->service->previewCopy(object: $this->object, draftUuid: 'draft-uuid');
+
+		$this->assertInstanceOf(ObjectEntity::class, $copy);
+		$this->assertNotSame($this->object, $copy);
+		$this->assertSame('in_behandeling', $copy->getObject()['status']);
+		$this->assertSame('nieuw', $this->object->getObject()['status']);
 	}
 }

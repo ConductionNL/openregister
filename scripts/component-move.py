@@ -38,7 +38,8 @@ phpstan-baseline*.neon, psalm-baseline.xml and phpmd.baseline.xml, which keeps t
 findings matched. If a tool still reports a moved finding as new, regenerate that
 baseline in the same PR and check that the finding count did not change:
 
-    vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon
+    (phpstan: there is no general baseline any more; fix the finding, or move the
+    entry within phpstan-baseline-nc34-ocp.neon / phpstan-baseline-nc35-ocp.neon)
     vendor/bin/psalm --set-baseline=psalm-baseline.xml
     vendor/bin/phpmd lib text phpmd.xml --generate-baseline
 
@@ -399,6 +400,8 @@ def main():
     changed = rewrite_everywhere(moves, new_of, affected_ns, warnings)
     warn_vanished_dirs(moves, warnings)
     write_aliases(new_of, fleet)
+    # The psalm stub and the compiled map register() reads follow the json.
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'class-alias-stubs.py')], check=True)
 
     print(f'{changed} files rewritten, {len(new_of)} alias entries')
     for warning in sorted(set(warnings)):

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+ * @spec openspec/specs/expired-object-sweep/spec.md
  */
 
 declare(strict_types=1);
@@ -56,9 +56,24 @@ final class ExpiryDeclaration {
 	public const ACTION_ANONYMISE = 'anonymise';
 
 	/**
+	 * Put the object in the archive: read-only, out of the working views, still readable and searchable.
+	 */
+	public const ACTION_ARCHIVE = 'archive';
+
+	/**
+	 * Keep the object for good: the sweep clears its expiry and never takes it again.
+	 */
+	public const ACTION_KEEP = 'keep_indefinite';
+
+	/**
 	 * The actions an expiry block may name.
 	 */
-	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE];
+	public const ACTIONS = [self::ACTION_DELETE, self::ACTION_ANONYMISE, self::ACTION_ARCHIVE, self::ACTION_KEEP];
+
+	/**
+	 * Other names an object's action field may carry, as a retention rule register writes them (openregister#2743).
+	 */
+	public const ACTION_ALIASES = ['destroy' => self::ACTION_DELETE];
 
 	/**
 	 * Keys that identify an object rather than answer anything; an anonymisation never empties them.
@@ -86,7 +101,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return mixed The block as written, or null when absent.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function rawBlock(?array $configuration): mixed {
 		$annotation = ($configuration[self::ANNOTATION] ?? null);
@@ -105,7 +120,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return array<int, string> The faults.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -130,52 +145,97 @@ final class ExpiryDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function of(Schema $schema): ?self {
+		$block = self::validBlock(schema: $schema);
+		if ($block === null) {
+			return null;
+		}
+
+		return new self(
+			action: (string)$block['action'],
+			keep: array_values(array_map('strval', ($block['keep'] ?? []))),
+			actionField: self::actionFieldOf(block: $block)
+		);
+	}//end of()
+
+	/**
+	 * The expiry block of a schema when it opted in with a valid one, else null.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return mixed The valid block, or null.
+	 */
+	private static function validBlock(Schema $schema): mixed {
 		$configuration = $schema->getConfiguration();
 		if (is_array($configuration) === false) {
 			return null;
 		}
 
 		$block = self::rawBlock(configuration: $configuration);
-		if ($block === null || self::faults(block: $block, properties: ($schema->getProperties() ?? [])) !== []) {
+		if ($block === null || self::faults(block: $block, properties: $schema->getProperties()) !== []) {
 			return null;
 		}
 
-		$field = ($block['actionField'] ?? null);
-		if (is_string($field) === false || $field === '') {
-			$field = null;
-		}
-
-		return new self(
-			action: (string)$block['action'],
-			keep: array_values(array_map('strval', ($block['keep'] ?? []))),
-			actionField: $field
-		);
-	}//end of()
+		return $block;
+	}//end validBlock()
 
 	/**
-	 * The action for one object: its action field's value when that is a known action, else the default.
+	 * The per-object action field a valid block names, or null when it names none.
+	 *
+	 * @param array<string, mixed> $block The valid block.
+	 *
+	 * @return string|null The field.
+	 */
+	private static function actionFieldOf(array $block): ?string {
+		$field = ($block['actionField'] ?? null);
+		if (is_string($field) === true && $field !== '') {
+			return $field;
+		}
+
+		return null;
+	}//end actionFieldOf()
+
+	/**
+	 * The action for one object: its action field's value when that is a known action (or alias), else the default.
 	 *
 	 * @param array<string, mixed> $data The object's data.
 	 *
-	 * @return string delete or anonymise.
+	 * @return string One of {@see self::ACTIONS}.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function actionFor(array $data): string {
 		if ($this->actionField === null) {
 			return $this->action;
 		}
 
-		$value = ($data[$this->actionField] ?? null);
-		if (is_string($value) === true && in_array($value, self::ACTIONS, true) === true) {
+		return (self::knownAction(value: ($data[$this->actionField] ?? null)) ?? $this->action);
+	}//end actionFor()
+
+	/**
+	 * The action a written value names, resolving aliases; null when it names none.
+	 *
+	 * @param mixed $value The value of the action field.
+	 *
+	 * @return string|null One of {@see self::ACTIONS}, or null.
+	 */
+	private static function knownAction(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		if (isset(self::ACTION_ALIASES[$value]) === true) {
+			return self::ACTION_ALIASES[$value];
+		}
+
+		if (in_array($value, self::ACTIONS, true) === true) {
 			return $value;
 		}
 
-		return $this->action;
-	}//end actionFor()
+		return null;
+	}//end knownAction()
 
 	/**
 	 * The data an anonymisation leaves: kept properties and the object's id as they are, every other property emptied.
@@ -187,7 +247,7 @@ final class ExpiryDeclaration {
 	 *
 	 * @return array<string, mixed> The anonymised data.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public function anonymised(array $data): array {
 		$out = [];
@@ -217,30 +277,52 @@ final class ExpiryDeclaration {
 	 *
 	 * @throws ValidationException When the expiry is not a date.
 	 *
-	 * @spec openspec/changes/expired-object-sweep/specs/expired-object-sweep/spec.md
+	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
 	public static function stampRequestedExpiry(Schema $schema, ObjectEntity $object, array $selfData): void {
 		if (array_key_exists('expires', $selfData) === false || self::of(schema: $schema) === null) {
 			return;
 		}
 
-		$requested = $selfData['expires'];
+		$object->setExpires(self::requestedExpiry(requested: $selfData['expires']));
+	}//end stampRequestedExpiry()
+
+	/**
+	 * The expiry a caller asked for: null for an empty value, else the date it names.
+	 *
+	 * @param mixed $requested The value of `@self.expires`.
+	 *
+	 * @return DateTime|null The expiry, or null to clear it.
+	 *
+	 * @throws ValidationException When the value is not a date.
+	 */
+	private static function requestedExpiry(mixed $requested): ?DateTime {
 		if ($requested === null || $requested === '') {
-			$object->setExpires(null);
-			return;
+			return null;
 		}
 
-		$parsed = false;
-		if (is_string($requested) === true && preg_match('/^\d{4}-\d{2}-\d{2}/', trim($requested)) === 1) {
-			$parsed = date_create(trim($requested));
-		}
-
+		$parsed = self::parsedDate(value: $requested);
 		if ($parsed === false) {
 			throw new ValidationException(message: '@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.');
 		}
 
-		$object->setExpires(DateTime::createFromInterface($parsed));
-	}//end stampRequestedExpiry()
+		return DateTime::createFromInterface($parsed);
+	}//end requestedExpiry()
+
+	/**
+	 * A value read as an ISO 8601 date, or false when it does not read as one.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return DateTime|false The date, or false.
+	 */
+	private static function parsedDate(mixed $value): DateTime|false {
+		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($value)) !== 1) {
+			return false;
+		}
+
+		return date_create(trim($value));
+	}//end parsedDate()
 
 	/**
 	 * Faults of the action.
@@ -278,7 +360,7 @@ final class ExpiryDeclaration {
 
 		$faults = [];
 		foreach ($keep as $name) {
-			if (is_string($name) === false || array_key_exists($name, $properties) === false) {
+			if (self::isProperty(name: $name, properties: $properties) === false) {
 				$faults[] = sprintf('expiry.keep names "%s", which is not a property of this schema.', self::describe(value: $name));
 			}
 		}
@@ -299,12 +381,24 @@ final class ExpiryDeclaration {
 			return [];
 		}
 
-		if (is_string($field) === false || array_key_exists($field, $properties) === false) {
+		if (self::isProperty(name: $field, properties: $properties) === false) {
 			return [sprintf('expiry.actionField names "%s", which is not a property of this schema.', self::describe(value: $field))];
 		}
 
 		return [];
 	}//end actionFieldFaults()
+
+	/**
+	 * Whether a written name is a property of the schema.
+	 *
+	 * @param mixed                $name       The name as written.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return bool
+	 */
+	private static function isProperty(mixed $name, array $properties): bool {
+		return is_string($name) === true && array_key_exists($name, $properties) === true;
+	}//end isProperty()
 
 	/**
 	 * A written value as text for a message: itself when scalar, else its type.

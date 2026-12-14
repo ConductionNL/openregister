@@ -131,7 +131,7 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 		$this->assertSame(1, $out['attempts'][0]['attempt']);
 		$this->assertSame('sftp', $out['attempts'][0]['transport']);
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $out['attempts'][0]['outcome']);
-		$this->assertNull($out['attempts'][0]['error']);
+		$this->assertArrayNotHasKey('error', $out['attempts'][0]);
 	}
 
 	public function testNothingLoadableFailsTheTransfer(): void {
@@ -199,7 +199,7 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 		$this->assertFileDoesNotExist($sip);
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $out['status']);
 		$this->assertSame(['a'], array_keys($out['transferResult']['objectResults']));
-		$this->assertNull($out['attempts'][0]['error']);
+		$this->assertArrayNotHasKey('error', $out['attempts'][0]);
 		$this->assertSame('transferred', $this->objects['a']->getRetention()['archiefstatus']);
 	}
 

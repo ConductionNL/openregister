@@ -41,7 +41,7 @@ describe('TranslationStatusChip', () => {
 	describe('meta', () => {
 		it.each([
 			[TRANSLATION_STATUSES.DRAFT, 'Draft'],
-			[TRANSLATION_STATUSES.MACHINE_TRANSLATED, 'Machine'],
+			[TRANSLATION_STATUSES.MACHINE_TRANSLATED, 'Machine translated'],
 			[TRANSLATION_STATUSES.HUMAN_REVIEWED, 'Reviewed'],
 			[TRANSLATION_STATUSES.APPROVED, 'Approved'],
 		])('maps %s to label %s', (status, label) => {

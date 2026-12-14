@@ -5,7 +5,7 @@
  * register and schema it was dropped on, and nothing else. Reading rows,
  * mapping columns and writing objects all happen behind the import surface.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,7 +22,7 @@ export const RECORD_IMPORT_DIALOG = 'recordImport'
  * @param {{file: File, register: string|number, schema: string|number}} handoff The file and its target.
  * @return {boolean} True when the dialog was opened.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
  */
 export function openRecordImport({ file, register, schema }) {
 	if (!isRecordFile(file) || !register || !schema) {
@@ -39,7 +39,7 @@ export function openRecordImport({ file, register, schema }) {
  *
  * @return {{file: File, register: string|number, schema: string|number}|null} The handoff.
  *
- * @spec openspec/changes/widget-record-import/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
+ * @spec openspec/specs/widget-record-import/spec.md#requirement-the-widget-must-delegate-not-implement
  */
 export function recordImportHandoff() {
 	return navigationStore.getTransferData()?.recordImport ?? null

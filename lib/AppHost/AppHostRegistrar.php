@@ -54,4 +54,25 @@ final class AppHostRegistrar {
 	public static function register(IRegistrationContext $context): void {
 		AppHostWiring::register(context: $context);
 	}//end register()
+
+	/**
+	 * Alias OpenRegister's own StoreController at the engine's GenericStoreController.
+	 *
+	 * OpenRegister's Marketplace page (manifest page `Store`) reads the engine store plane like any
+	 * leaf app does, so it needs the same one binding. Without it `/api/store/items` answered 404
+	 * and the page said the store gave no answer.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
+	 */
+	public static function aliasOwnStoreController(IRegistrationContext $context): void {
+		Bootstrap::aliasStoreController(
+			context: $context,
+			appId: 'openregister',
+			controllerNs: 'OCA\OpenRegister\Controller'
+		);
+	}//end aliasOwnStoreController()
 }//end class

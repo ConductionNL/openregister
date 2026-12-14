@@ -34,6 +34,13 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
+ * @uses \OCA\OpenRegister\Db\AccessLink
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class AccessLinkUseRecorderTest extends TestCase {
 
@@ -63,9 +70,9 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testItImplementsThePortCoreOwns(): void {
-		$recorder = new AccessLinkUseRecorder(auditTrail: $this->createMock(originalClassName: AuditTrailMapperInterface::class));
+		$recorder = new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapperInterface::class));
 
-		$this->assertInstanceOf(expected: AccessLinkUseRecorderInterface::class, actual: $recorder);
+		$this->assertInstanceOf(AccessLinkUseRecorderInterface::class, $recorder);
 	}//end testItImplementsThePortCoreOwns()
 
 	/**
@@ -75,7 +82,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 */
 	public function testAUseWritesOneObjectEntryNamingTheLink(): void {
 		$object = new ObjectEntity();
-		$trail  = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail  = $this->createMock(AuditTrailMapperInterface::class);
 		$trail->expects($this->once())
 			->method('recordObjectEvent')
 			->with(
@@ -116,7 +123,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUseWithoutAnObjectWritesNothing(): void {
-		$trail = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail = $this->createMock(AuditTrailMapperInterface::class);
 		$trail->expects($this->never())->method('recordObjectEvent');
 
 		(new AccessLinkUseRecorder(auditTrail: $trail))->recordLinkUse(link: $this->link(), use: new AccessLinkUse(act: 'accessLink.read'));
@@ -128,7 +135,7 @@ class AccessLinkUseRecorderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsThrownToTheCaller(): void {
-		$trail = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail = $this->createMock(AuditTrailMapperInterface::class);
 		$trail->method('recordObjectEvent')->willThrowException(new RuntimeException('db down'));
 
 		$this->expectException(RuntimeException::class);

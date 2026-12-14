@@ -31,6 +31,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,25 +126,23 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testAnAnonymousCallerIsRefused401(string $action): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->service->expects($this->never())->method($this->anything());
 
 		$response = $this->controller->{$action}();
 
-		$this->assertSame([401, ['error' => 'Niet geauthenticeerd']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([401, ['error' => 'Not authenticated']], [$response->getStatus(), $response->getData()]);
 	}
 
 	/**
 	 * @param string $action The action.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider actions
 	 */
+	#[DataProvider('actions')]
 	public function testANonArchivistNonAdminIsRefused403(string $action): void {
 		$this->signIn(archivist: false, admin: false);
 		$this->service->expects($this->never())->method($this->anything());
@@ -152,7 +151,7 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 		$response = $this->controller->{$action}();
 
 		$this->assertSame(
-			[403, ['error' => 'Onvoldoende rechten: archivaris rol is vereist']],
+			[403, ['error' => 'Insufficient rights: the archivist role is required']],
 			[$response->getStatus(), $response->getData()]
 		);
 	}
@@ -169,9 +168,8 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 	 * @param bool $admin     An administrator.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider allowed
 	 */
+	#[DataProvider('allowed')]
 	public function testAnArchivistOrAdminReadsTheVersions(bool $archivist, bool $admin): void {
 		$this->signIn(archivist: $archivist, admin: $admin);
 		$this->service->method('versions')->willReturn([['version' => '2020']]);
@@ -233,9 +231,8 @@ class SelectielijstControllerA24GoldenTest extends TestCase {
 	 * @param array<string, mixed> $params The request params.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nothingSent
 	 */
+	#[DataProvider('nothingSent')]
 	public function testNothingUsableSentSaysWhatToSend(mixed $upload, array $params): void {
 		$this->signIn(archivist: true, admin: false);
 		$this->params($params);

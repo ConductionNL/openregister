@@ -103,7 +103,7 @@ describe('RbacTable mounted', () => {
 	it('reports open access when nothing is granted', () => {
 		const wrapper = mountTable({ authorization: { register: { read: [] } } })
 		expect(wrapper.find('.note').attributes('data-type')).toBe('success')
-		expect(wrapper.find('.note').text()).toContain('Open Access')
+		expect(wrapper.find('.note').text()).toContain('Open access:')
 	})
 
 	it('reads a flat application authorization', () => {

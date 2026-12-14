@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "OpenRegister: NLGov API design rules conformance",
-    "description": "openspec/changes/api-nl-design-rules-conformance task 4.1. The conformance report is public (200 without a session), the response probe is administrator-only (403 for a signed-in non-administrator).",
+    "description": "openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance task 4.1. The conformance report is public (200 without a session), the response probe is administrator-only (403 for a signed-in non-administrator).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

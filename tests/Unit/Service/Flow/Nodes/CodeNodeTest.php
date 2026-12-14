@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
@@ -155,12 +156,12 @@ final class CodeNodeTest extends TestCase {
 			'egress localhost'   => [['egress' => ['localhost']], 'is not a public host name the code may call.'],
 			'egress local name'  => [['egress' => ['printer.local']], 'is not a public host name the code may call.'],
 			'egress with port'   => [['egress' => ['api.example.org:8080']], 'is not a public host name the code may call.'],
+			'egress local name with a trailing newline' => [['egress' => ["printer.local\n"]], 'is not a public host name the code may call.'],
+			'egress public name with a trailing newline' => [['egress' => ["api.example.org\n"]], 'is not a public host name the code may call.'],
 		];
 	}
 
-	/**
-	 * @dataProvider refusedConfigs
-	 */
+	#[DataProvider('refusedConfigs')]
 	public function testAConfigThatCannotRunIsRefused(array $overrides, string $message): void {
 		$this->runner->method('isAvailable')->willReturn(true);
 

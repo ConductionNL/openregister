@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
  */
 
 declare(strict_types=1);
@@ -245,7 +245,7 @@ class ScheduledMessageSweepTest extends TestCase {
 	 * A sent message is recorded on its object with the Message-ID the
 	 * channel answered with, which wins over one stored with the message.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function testASentMessageIsAuditedWithTheChannelsMessageId(): void {
 		$store = $this->store([self::row(['objectUuid' => 'case-1'])]);
@@ -263,7 +263,7 @@ class ScheduledMessageSweepTest extends TestCase {
 	 * A failed send is recorded on its object with what was written for it:
 	 * back to pending while attempts remain, parked on the last one.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function testAFailedSendIsAuditedWithItsOutcome(): void {
 		$store = $this->store([self::row(['id' => '1', 'objectUuid' => 'case-1']), self::row(['id' => '2', 'objectUuid' => 'case-1', 'attempts' => 4])]);

@@ -84,6 +84,74 @@ final class ToolInvocationDigest {
 	}//end errorSummary()
 
 	/**
+	 * The summary of an answer a tool returned instead of throwing.
+	 *
+	 * A refusal envelope (`isError: true`, or `error: {code, message}`) is summarised
+	 * as a refusal with its code; anything else as success with the id of the record
+	 * it names: its own `id`, or the `id` of the one object it wraps (e.g. `publication`).
+	 *
+	 * @param array<string, mixed> $result The tool's answer.
+	 *
+	 * @return array<string, mixed> The summary.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	public static function answerSummary(array $result): array {
+		$code = self::refusalCode(result: $result);
+		if ($code !== null) {
+			return ['isError' => true, 'error' => substr($code, 0, 64)];
+		}
+
+		return ['isError' => false, 'id' => (self::resultId(result: $result) ?? self::wrappedId(result: $result))];
+	}//end answerSummary()
+
+	/**
+	 * The refusal code of an error envelope, or null when the answer is no refusal.
+	 *
+	 * @param array<string, mixed> $result The tool's answer.
+	 *
+	 * @return string|null The code ('' when the envelope names none).
+	 */
+	private static function refusalCode(array $result): ?string {
+		$error = ($result['error'] ?? null);
+		if (is_array($error) === true && is_string($error['code'] ?? null) === true) {
+			return $error['code'];
+		}
+
+		if (($result['isError'] ?? false) !== true) {
+			return null;
+		}
+
+		if (is_string($error) === true) {
+			return $error;
+		}
+
+		return '';
+	}//end refusalCode()
+
+	/**
+	 * The id of the single object an answer wraps, or null when it wraps none or several.
+	 *
+	 * @param array<string, mixed> $result The tool's answer.
+	 *
+	 * @return string|null The id.
+	 */
+	private static function wrappedId(array $result): ?string {
+		$ids = [];
+		foreach ($result as $value) {
+			if (is_array($value) === true && array_is_list($value) === false && is_string($value['id'] ?? null) === true) {
+				$ids[] = $value['id'];
+			}
+		}
+
+		if (count($ids) === 1) {
+			return $ids[0];
+		}
+
+		return null;
+	}//end wrappedId()
+
+	/**
 	 * The string id of a result, when it has one.
 	 *
 	 * @param array<string, mixed>|null $result The invocation result, or null on failure.

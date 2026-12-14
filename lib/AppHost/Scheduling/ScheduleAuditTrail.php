@@ -27,15 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Scheduling;
 
-use DateTime;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapper;
-use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
 
 /**
  * Writes the audit entry for a changed schedule identity.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the id factory AuditTrail rows use.
  *
  * @spec openspec/specs/apphost-scheduling/spec.md
  */
@@ -48,15 +43,17 @@ class ScheduleAuditTrail {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditTrailMapper $audit The audit trail.
+	 * @param ObjectAuditLineInterface $audit The audit trail, which builds, dates and stores the line.
 	 */
 	public function __construct(
-		private readonly AuditTrailMapper $audit,
+		private readonly ObjectAuditLineInterface $audit,
 	) {
 	}//end __construct()
 
 	/**
 	 * Record that a schedule is about to run as its publisher.
+	 *
+	 * The line is on the application, by the publisher, now.
 	 *
 	 * @param CompiledScheduleFlow $compiled The flow about to be written.
 	 * @param string|null $previous The identity before, or null for a new schedule.
@@ -66,34 +63,11 @@ class ScheduleAuditTrail {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	public function recordRunAs(CompiledScheduleFlow $compiled, ?string $previous): void {
-		$entry = $this->entryFor(compiled: $compiled);
-		$entry->setChanged(
-			['schedule' => $compiled->schedule->id, 'from' => $previous, 'to' => $compiled->release->publisher]
+		$this->audit->recordObjectLine(
+			object: $compiled->release->application,
+			action: self::ACTION,
+			user: $compiled->release->publisher,
+			changed: ['schedule' => $compiled->scheduleId, 'from' => $previous, 'to' => $compiled->release->publisher]
 		);
-		$this->audit->applyRetentionExpiry(auditTrail: $entry, objectEntity: $compiled->release->application);
-		$this->audit->insert($entry);
 	}//end recordRunAs()
-
-	/**
-	 * An audit entry on the application, by the publisher, now.
-	 *
-	 * @param CompiledScheduleFlow $compiled The flow.
-	 *
-	 * @return AuditTrail The entry.
-	 */
-	private function entryFor(CompiledScheduleFlow $compiled): AuditTrail {
-		$application = $compiled->release->application;
-
-		$entry = new AuditTrail();
-		$entry->setUuid((string)Uuid::v4());
-		$entry->setObject($application->getId());
-		$entry->setObjectUuid($application->getUuid());
-		$entry->setRegister((int)$application->getRegister());
-		$entry->setSchema((int)$application->getSchema());
-		$entry->setAction(self::ACTION);
-		$entry->setUser($compiled->release->publisher);
-		$entry->setCreated(new DateTime());
-
-		return $entry;
-	}//end entryFor()
 }//end class

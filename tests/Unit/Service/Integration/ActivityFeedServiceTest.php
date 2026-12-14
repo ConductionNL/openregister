@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -51,13 +51,14 @@ use OCA\OpenRegister\Service\Integration\Providers\ActivityProvider;
 use OCA\OpenRegister\Tests\Support\BuildsReaderHistory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Service\Integration\ActivityFeedOptions;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
 /**
  * The feed assembly.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedServiceTest extends TestCase {
 	use BuildsReaderHistory;
@@ -154,7 +155,7 @@ class ActivityFeedServiceTest extends TestCase {
 	public function testRowsHandedInByTheCallerAreMergedBeside(): void {
 		$service = $this->service([$this->entry('a1', 'update', 100)]);
 
-		$page = $service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new \OCA\OpenRegister\Service\Integration\ActivityFeedOptions(handedIn: [
+		$page = $service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new ActivityFeedOptions(handedIn: [
 			'note' => [['id' => 'n1', 'timestamp' => 400, 'summary' => 'gebeld']],
 			'file' => [['id' => 'f1', 'timestamp' => 200, 'summary' => 'gevel.jpg']],
 		]));
@@ -183,13 +184,45 @@ class ActivityFeedServiceTest extends TestCase {
 		$capture = null;
 		$service = $this->service([$this->entry('a1', 'update', 100)], [], $capture);
 
-		$service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new \OCA\OpenRegister\Service\Integration\ActivityFeedOptions(criteria: ['pageSize' => 10]));
+		$service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new ActivityFeedOptions(criteria: ['pageSize' => 10]));
 
-		$this->assertSame(['register' => 'dossiq', 'schema' => 'case', 'id' => 'obj-1', 'params' => ['limit' => 10]], $capture);
+		$this->assertSame(['register' => 'dossiq', 'schema' => 'case', 'id' => 'obj-1', 'params' => ['limit' => PHP_INT_MAX]], $capture);
 		// NOT narrowed on the action: the reads toggle has to be able to bring
 		// them back without a second, differently shaped query.
 		$this->assertArrayNotHasKey('filters', $capture['params']);
 	}//end testTheTrailIsAskedForThisObjectBoundedAndNewestFirst()
+
+	public function testManyNewerReadsDoNotSpendTheBoundBeforeTheWrite(): void {
+		$entries = [];
+		for ($i = 0; $i < 30; $i++) {
+			$entries[] = $this->entry('r'.$i, 'read', 1000 - $i);
+		}
+
+		$entries[] = $this->entry('w1', 'update', 100);
+		$service = $this->service($entries);
+
+		$options = new ActivityFeedOptions(criteria: ['pageSize' => 10]);
+		$page = $service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), $options);
+
+		$this->assertSame(['w1'], array_column($page['rows'], 'id'));
+	}//end testManyNewerReadsDoNotSpendTheBoundBeforeTheWrite()
+
+	public function testPageTwoOfTheTrailHoldsTheOlderRows(): void {
+		$entries = [];
+		for ($i = 0; $i < 5; $i++) {
+			$entries[] = $this->entry('w'.$i, 'update', 500 - ($i * 100));
+		}
+
+		$service = $this->service($entries);
+		$object = new ActivityFeedObject('dossiq', 'case', 'obj-1');
+
+		$first = $service->page($object, new ActivityFeedOptions(criteria: ['pageSize' => 2]));
+		$second = $service->page($object, new ActivityFeedOptions(criteria: ['pageSize' => 2, 'before' => $first['nextCursor']]));
+
+		$this->assertSame(['w0', 'w1'], array_column($first['rows'], 'id'));
+		$this->assertSame(400, $first['nextCursor'], 'a one-source feed with more rows hands back a cursor');
+		$this->assertSame(['w2', 'w3'], array_column($second['rows'], 'id'));
+	}//end testPageTwoOfTheTrailHoldsTheOlderRows()
 
 	public function testReadsAreStillHiddenByDefaultOnceMerged(): void {
 		$service = $this->service([
@@ -200,7 +233,7 @@ class ActivityFeedServiceTest extends TestCase {
 		$this->assertSame(['w1'], array_column($service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'))['rows'], 'id'));
 		$this->assertSame(
 			['r1', 'w1'],
-			array_column($service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new \OCA\OpenRegister\Service\Integration\ActivityFeedOptions(criteria: ['includeReads' => true]))['rows'], 'id')
+			array_column($service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new ActivityFeedOptions(criteria: ['includeReads' => true]))['rows'], 'id')
 		);
 	}//end testReadsAreStillHiddenByDefaultOnceMerged()
 

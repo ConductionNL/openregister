@@ -22,12 +22,14 @@ contribution path is exercised by its owner.
 - **GIVEN** an app listening for `RegisterFlowNodesEvent`
 - **WHEN** the node catalogue is first read
 - **THEN** the app's node appears in it
+- @e2e exclude {a node contributed by another app through a PHP event listener needs a second app installed, and the registry collection itself has no screen; PHPUnit FlowNodeRegistryTest::testAnAppContributesANodeThroughTheEvent}
 
 #### Scenario: Contribution is collected once per request
 
 - **GIVEN** a registry whose catalogue is read three times
 - **WHEN** those reads happen in one request
 - **THEN** the registration event is dispatched exactly once
+- @e2e exclude {how often the registration event is dispatched within one request is registry internals with nothing on screen; PHPUnit FlowNodeRegistryTest::testContributionIsCollectedOnlyOncePerRequest}
 
 ### Requirement: A node declares metadata the way an IOperation does (REQ-FN-002)
 
@@ -92,6 +94,7 @@ author drew an edge to shape the graph and asked for no work on it.
 - **GIVEN** a step with no `type`
 - **WHEN** it is dispatched
 - **THEN** its input items are returned unchanged
+- @e2e exclude {a typeless step passing items unchanged is step dispatcher internals with nothing distinct on screen; PHPUnit FlowNodeRegistryTest::testAStepWithNoTypePassesItemsThrough}
 
 ### Requirement: Consumers need no dispatcher of their own (REQ-FN-005)
 
@@ -109,6 +112,7 @@ fleet acquired six of them.
 - **WHEN** a step of that type is dispatched with a config
 - **THEN** that node's `execute()` receives the step's items and config
 - **AND** its returned items are the step's output
+- @e2e exclude {routing a step to the execute method of the node that owns its type is engine dispatch internals; PHPUnit FlowNodeRegistryTest::testTheDispatcherRoutesAStepToTheNodeThatOwnsItsType}
 
 ### Requirement: A node is configured once and applied per item (REQ-FN-006)
 
@@ -177,6 +181,7 @@ the flow is saved (REQ-FN-007).
 - **WHEN** the step runs
 - **THEN** the item carries `stages.review.status = "done"`
 - **AND** it does NOT carry a key literally named `stages.{{stage}}.status`
+- @e2e exclude {where a templated field path writes inside an item is engine item data with no screen that asserts the item shape; PHPUnit SetFieldsNodeTemplatedPathTest::testAPlaceholderInThePathDecidesThePosition}
 
 #### Scenario: One configuration writes each item to its own position
 
@@ -184,6 +189,7 @@ the flow is saved (REQ-FN-007).
 - **AND** one step setting `stages.{{stage}}.ok`
 - **WHEN** the step runs
 - **THEN** the first item carries `stages.build.ok` and the second `stages.ship.ok`
+- @e2e exclude {per-item placement from one templated path is engine item data with no screen that asserts the item shape; PHPUnit SetFieldsNodeTemplatedPathTest::testTwoItemsWriteToDifferentPositionsFromOneConfiguration}
 
 #### Scenario: A rendered segment cannot introduce nesting
 
@@ -228,4 +234,3 @@ and discarding output that does not exist.
 - **WHEN** `RegisterOperationsEvent` is dispatched
 - **THEN** exactly one OpenRegister operation is registered
 
-@e2e exclude node contribution and dispatch are backend-only — covered by PHPUnit; the palette's rendering is covered by the flow editor's own tests

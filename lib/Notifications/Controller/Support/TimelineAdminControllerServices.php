@@ -28,7 +28,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 /**
  * The services of the timeline administration API.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final readonly class TimelineAdminControllerServices {
 	/**

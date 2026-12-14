@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -116,8 +117,8 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			'registerMapper' => $this->registerMapper,
 			'userSession' => $userSession,
 			'groupManager' => $groupManager,
-			'logger' => $this->createMock(LoggerInterface::class),
-			'auditTrailMapper' => $this->createMock(AuditTrailMapper::class),
+			'logger' => $logger = $this->createMock(LoggerInterface::class),
+			'eventDispatcher' => new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
 			'mountCache' => $this->createMock(IUserMountCache::class),
 			'folderRecorder' => $this->recorder,
 			'fileService' => $fileService,
@@ -129,7 +130,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $userSession,
 			groupManager: $groupManager,
 			logger: $this->collaborators['logger'],
-			auditTrailMapper: $this->collaborators['auditTrailMapper'],
+			eventDispatcher: $this->collaborators['eventDispatcher'],
 			mountCache: $this->collaborators['mountCache'],
 			folderRecorder: $this->recorder
 		);
@@ -286,7 +287,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);
@@ -300,6 +301,52 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 		$this->assertSame($existing, $handler->createFolderPath(folderPath: self::REGISTER_PATH));
 		$this->assertSame(2, $lookups);
 	}//end testTwoFirstUploadsRacingShareOneFolder()
+
+	/**
+	 * A file named like the register folder is refused, not recorded as the register's folder.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhereTheRegisterFolderShouldBeIsRefused(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$root = $this->createMock(Folder::class);
+		$userFolder->method('get')->willReturnCallback(
+			function (string $path) use ($root): \OCP\Files\Node {
+				if ($path === 'Open Registers') {
+					return $root;
+				}
+
+				return $this->createMock(\OCP\Files\File::class);
+			}
+		);
+		$userFolder->expects($this->never())->method('newFolder');
+
+		$handler = new FolderManagementHandler(
+			rootFolder: $rootFolder,
+			objectEntityMapper: $this->createMock(MagicMapper::class),
+			registerMapper: $this->registerMapper,
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
+			mountCache: $this->createMock(IUserMountCache::class),
+			folderRecorder: $this->recorder
+		);
+		$fileService = $this->createMock(FileService::class);
+		$systemUser = $this->createMock(IUser::class);
+		$systemUser->method('getUID')->willReturn('openregister');
+		$fileService->method('getUser')->willReturn($systemUser);
+		$handler->setFileService($fileService);
+		$this->recorder->expects($this->never())->method('record');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Folder ' . self::REGISTER_PATH . ' is a file, not a folder');
+
+		$handler->createRegisterFolderById(register: $this->register);
+	}//end testAFileWhereTheRegisterFolderShouldBeIsRefused()
 
 	/**
 	 * A folder that cannot be created and does not exist still fails loudly, as before.
@@ -320,7 +367,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 			userSession: $this->createMock(IUserSession::class),
 			groupManager: $this->createMock(IGroupManager::class),
 			logger: $this->createMock(LoggerInterface::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
 			mountCache: $this->createMock(IUserMountCache::class),
 			folderRecorder: $this->recorder
 		);
@@ -341,7 +388,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testRegisterFolderIsCreatedUnderTheConfiguredRoot(): void {
 		$appConfig = $this->createMock(\OCP\IAppConfig::class);

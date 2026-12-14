@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUserSession;
@@ -39,7 +40,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class ShareGrantor implements ShareGrantorInterface {
+class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInterface {
 
 	/**
 	 * Constructor.
@@ -149,7 +150,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function federationRefusal(FederatedShareInterface $share): ?string {
 		if ($share->getScope() === 'register') {
@@ -171,7 +172,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	private function registerFederationRefusal(FederatedShareInterface $share): ?string {
 		$schemas = $this->targets->registerSchemas(share: $share);

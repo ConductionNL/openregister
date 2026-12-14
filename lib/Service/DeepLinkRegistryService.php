@@ -30,9 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
@@ -128,14 +126,14 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return DeepLinkRegistration The registration to store.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-flow-task-search-result-names-the-task-and-opens-it
 	 */
 	private function withEffectiveIcon(DeepLinkRegistration $registration): DeepLinkRegistration {
 		if ($registration->icon !== '') {
 			return $registration;
 		}
 
-		return new DeepLinkRegistration(
+		$withIcon = new DeepLinkRegistration(
 			appId: $registration->appId,
 			registerSlug: $registration->registerSlug,
 			schemaSlug: $registration->schemaSlug,
@@ -144,6 +142,8 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 			displayName: $registration->displayName,
 			taskUrlTemplate: $registration->taskUrlTemplate
 		);
+
+		return $withIcon->withFileUrlTemplate(fileUrlTemplate: $registration->fileUrlTemplate());
 	}//end withEffectiveIcon()
 
 	/**
@@ -300,12 +300,31 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/flow-task-search-provider/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
 	}//end resolveTaskUrl()
+
+	/**
+	 * The owning app's own route for a file attached to an object of this register and schema.
+	 *
+	 * Null when no app claimed the pair or the app that did registered no file route;
+	 * the caller then links the object the file is attached to.
+	 *
+	 * @param int                  $registerId The object's register id.
+	 * @param int                  $schemaId   The object's schema id.
+	 * @param array<string, mixed> $fileData   The file hit (fileId, objectUuid, register, schema).
+	 *
+	 * @return string|null The URL, or null.
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 */
+	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
+		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
+		return $registration?->resolveFileUrl(fileData: $fileData);
+	}//end resolveFileUrl()
 
 	/**
 	 * Get the icon for a registered deep link, or null if no registration.
@@ -467,17 +486,24 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	/**
 	 * Fill an ID→slug map with every register or schema that has a slug, read without RBAC or multitenancy.
 	 *
-	 * A failed read is logged as a warning; the rows read before it stay in the map.
+	 * Only the id and slug columns are read: the map needs nothing else, and
+	 * building every register and schema entity for it (as every object save
+	 * did, to link its activity entry) cost a fleet install ~12 ms per save.
+	 * A failed read is logged as a warning and leaves the map empty.
 	 *
 	 * @param array<int, string> $map    The map, filled in place.
 	 * @param string             $plural 'registers' or 'schemas'.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
 	private function fillSlugMap(array &$map, string $plural): void {
 		try {
-			foreach ($this->rowsOf(plural: $plural) as $entity) {
-				$this->addSlug(map: $map, entity: $entity);
+			foreach ($this->slugsOf(plural: $plural) as $id => $slug) {
+				if (is_string($slug) === true && $slug !== '') {
+					$map[(int)$id] = $slug;
+				}
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning(
@@ -488,41 +514,21 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	}//end fillSlugMap()
 
 	/**
-	 * Every register, or every schema, without RBAC or multitenancy.
+	 * The id→slug map of every register, or every schema, without RBAC or multitenancy.
 	 *
 	 * @param string $plural 'registers' or 'schemas'.
 	 *
-	 * @return array<int, Register|Schema>
+	 * @return array<int|string, string|null>
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
-	private function rowsOf(string $plural): array {
+	private function slugsOf(string $plural): array {
 		if ($plural === 'registers') {
-			return $this->container->get(RegisterMapperInterface::class)->findAll(
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->container->get(RegisterMapperInterface::class)->getIdToSlugMap();
 		}
 
-		return $this->container->get(SchemaMapperInterface::class)->findAll(
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end rowsOf()
-
-	/**
-	 * Add a register or schema to an ID→slug map when it has a non-empty slug.
-	 *
-	 * @param array<int, string> $map    The map, extended in place.
-	 * @param Register|Schema    $entity The row.
-	 *
-	 * @return void
-	 */
-	private function addSlug(array &$map, Register|Schema $entity): void {
-		$slug = $entity->getSlug();
-		$id = $entity->getId();
-		if ($slug !== null && $slug !== '') {
-			$map[$id] = $slug;
-		}
-	}//end addSlug()
+		return $this->container->get(SchemaMapperInterface::class)->getIdToSlugMap();
+	}//end slugsOf()
 
 	/**
 	 * Check whether any registrations exist.

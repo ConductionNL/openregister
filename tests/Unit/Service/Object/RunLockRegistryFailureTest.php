@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Contract\LockRunStep
  */
 class RunLockRegistryFailureTest extends TestCase {
 

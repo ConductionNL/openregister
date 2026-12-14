@@ -176,7 +176,7 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 	 *
 	 * @return array<int, array{code: string, message: string}> Validation error list.
 	 *
-	 * @spec openspec/changes/aggregation-dialect-repair/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	private function validateAggregations(mixed $aggregations, array $propKeys, array $ownNames=[]): array {
 		if (is_array($aggregations) === false || count($aggregations) === 0) {

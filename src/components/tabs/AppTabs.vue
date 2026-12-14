@@ -90,6 +90,19 @@ function tabButtonProps(tab, active) {
 	}
 }
 
+/**
+ * The index each navigation key selects, from the active index and the last
+ * index of the strip; a key not listed here is left to the browser.
+ *
+ * @type {Map<string, function(number, number): number>}
+ */
+const KEY_TARGETS = new Map([
+	['ArrowRight', (active, last) => (active >= last ? 0 : active + 1)],
+	['ArrowLeft', (active, last) => (active <= 0 ? last : active - 1)],
+	['Home', () => 0],
+	['End', (active, last) => last],
+])
+
 export default {
 	name: 'AppTabs',
 	provide() {
@@ -189,8 +202,35 @@ export default {
 		 * @return {void}
 		 */
 		unregisterTab(uid) {
+			const index = this.tabs.findIndex((entry) => entry.uid === uid)
+			if (index === -1) {
+				return
+			}
+			const active = this.activeIndex
 			this.tabs = this.tabs.filter((entry) => entry.uid !== uid)
 			this.registrationTick += 1
+			// The active tab is kept by its place in the list: a tab dropped
+			// before it would otherwise hand the selection to its right-hand
+			// neighbour, and one dropped at the end past the last tab.
+			if (index < active) {
+				this.moveActive(active - 1)
+			} else if (active >= this.tabs.length && this.tabs.length > 0) {
+				this.moveActive(this.tabs.length - 1)
+			}
+		},
+
+		/**
+		 * Point the selection at an index after the list changed under it.
+		 *
+		 * @param {number} index The index the active tab now has.
+		 * @return {void}
+		 */
+		moveActive(index) {
+			if (this.modelValue === null) {
+				this.internalIndex = index
+				return
+			}
+			this.$emit('update:modelValue', index)
 		},
 
 		/**
@@ -217,23 +257,23 @@ export default {
 		 * @return {void}
 		 */
 		onKeydown(event) {
-			const last = this.tabs.length - 1
-			if (event.key === 'ArrowRight') {
-				this.select(this.activeIndex >= last ? 0 : this.activeIndex + 1)
-			} else if (event.key === 'ArrowLeft') {
-				this.select(this.activeIndex <= 0 ? last : this.activeIndex - 1)
-			} else if (event.key === 'Home') {
-				this.select(0)
-			} else if (event.key === 'End') {
-				this.select(last)
-			} else {
+			const target = KEY_TARGETS.get(event.key)
+			if (target === undefined) {
 				return
 			}
+			this.select(target(this.activeIndex, this.tabs.length - 1))
 			event.preventDefault()
-			this.$nextTick(() => {
-				const buttons = this.$refs.tablist?.querySelectorAll('[role="tab"]')
-				buttons?.[this.activeIndex]?.focus()
-			})
+			this.$nextTick(() => this.focusActiveTab())
+		},
+
+		/**
+		 * Move keyboard focus to the button of the active tab.
+		 *
+		 * @return {void}
+		 */
+		focusActiveTab() {
+			const buttons = this.$refs.tablist?.querySelectorAll('[role="tab"]')
+			buttons?.[this.activeIndex]?.focus()
 		},
 
 		/**

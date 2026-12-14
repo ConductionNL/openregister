@@ -58,7 +58,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class TimelineEntrySearchService {
 
@@ -93,6 +93,7 @@ class TimelineEntrySearchService {
 	 * @param ObjectOperationsInterface             $objects    Resolves each hit's object under the caller's own access.
 	 * @param TimelineVisibilityService $visibility Normalises the flag.
 	 * @param LoggerInterface           $logger     Logger.
+	 * @param TimelineAudience|null     $audience   The reader's groups; without it no entry that names groups is a hit.
 	 *
 	 * @return void
 	 */
@@ -101,6 +102,7 @@ class TimelineEntrySearchService {
 		private readonly ObjectOperationsInterface $objects,
 		private readonly TimelineVisibilityService $visibility,
 		private readonly LoggerInterface $logger,
+		private readonly ?TimelineAudience $audience = null,
 	) {
 	}//end __construct()
 
@@ -112,7 +114,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array{entry: TimelineEntry, object: ObjectEntity}> The hits, each naming its object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHits(EntrySearch $search): array {
 		$trimmed = trim($search->term);
@@ -130,7 +132,8 @@ class TimelineEntrySearchService {
 				term: $trimmed,
 				scope: new TimelineEntryScope(objectUuids: null, kind: $search->kind, limit: ($search->limit * self::OVERFETCH)),
 				visibility: $normalised
-			)
+			),
+			readerGroups: ($this->audience?->readerGroups() ?? [])
 		);
 
 		return $this->readableHits(candidates: $candidates, limit: $search->limit);
@@ -169,7 +172,7 @@ class TimelineEntrySearchService {
 	 *
 	 * @return array<int, array<string,mixed>> The hits.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function findHitsAsArrays(EntrySearch $search): array {
 		$results = [];

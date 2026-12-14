@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionArm
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicUnionArmTest extends TestCase {
 
@@ -36,7 +38,7 @@ class MagicUnionArmTest extends TestCase {
 	 * @return MagicUnionArm
 	 */
 	private function arm(bool $isPostgres): MagicUnionArm {
-		$arm = new MagicUnionArm('oc_openregister_table_1_2', ['_limit' => 5], $this->createMock(Schema::class), $this->createMock(Register::class));
+		$arm = new MagicUnionArm('oc_openregister_table_1_2', ['_limit' => 5], new Schema(), new Register());
 		$arm->isPostgres = $isPostgres;
 		return $arm;
 	}//end arm()
@@ -71,7 +73,7 @@ class MagicUnionArmTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewArmStartsEmpty(): void {
-		$arm = new MagicUnionArm('t', ['_limit' => 5], $this->createMock(Schema::class), $this->createMock(Register::class));
+		$arm = new MagicUnionArm('t', ['_limit' => 5], new Schema(), new Register());
 
 		$this->assertFalse($arm->isPostgres);
 		$this->assertFalse($arm->metadataOnly);

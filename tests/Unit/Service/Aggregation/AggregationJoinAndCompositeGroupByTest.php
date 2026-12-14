@@ -34,7 +34,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -67,6 +67,7 @@ use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -897,9 +898,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * list, and a non-string scalar all fail the same way.
 	 *
 	 * @param mixed $onClause The malformed `on` value.
-	 *
-	 * @dataProvider malformedOnProvider
 	 */
+	#[DataProvider('malformedOnProvider')]
 	public function testMalformedJoinOnIsRejected(mixed $onClause): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -930,9 +930,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * with a `metric` but no `field`.
 	 *
 	 * @param mixed $entry The malformed select entry.
-	 *
-	 * @dataProvider malformedSelectEntryProvider
 	 */
+	#[DataProvider('malformedSelectEntryProvider')]
 	public function testMalformedJoinSelectEntryIsRejected(mixed $entry): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -1013,9 +1012,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	 * nothing.
 	 *
 	 * @param mixed $groupBy The groupBy value that names no field.
-	 *
-	 * @dataProvider emptyGroupByProvider
 	 */
+	#[DataProvider('emptyGroupByProvider')]
 	public function testGroupByNamingNoFieldIsRejected(mixed $groupBy): void {
 		$validator = new AggregationAnnotationValidator();
 
@@ -1178,7 +1176,7 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	}//end testSelectObjectSpellingHonoursMetricAndRejectsUnknownOnes()
 
 	/**
-	 * When the joined hydrate hits PHP_FALLBACK_ROW_CAP the envelope says so.
+	 * When the joined hydrate hits the fallback row cap the envelope says so.
 	 * The joined numbers are then computed over a PREFIX of the joined table,
 	 * so a consumer that ignores `join.truncated` is reading a partial budget
 	 * as if it were the whole one.

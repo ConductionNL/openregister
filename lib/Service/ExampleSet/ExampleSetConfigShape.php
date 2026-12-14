@@ -127,7 +127,7 @@ class ExampleSetConfigShape {
 	 *
 	 * @throws ExampleSetException When a floor is not a written integer.
 	 *
-	 * @spec openspec/changes/example-set-app-config-at-least/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-integer-app-config-entry-may-be-a-floor
 	 */
 	private function appConfigFloor(int $index, array $entry): bool {
 		if (($entry['atLeast'] ?? false) !== true) {

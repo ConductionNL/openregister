@@ -263,6 +263,8 @@
 
 				<SeedReportSection />
 
+				<IndexHealthSection />
+
 				<DependenciesSection />
 
 				<section class="consoleSection">
@@ -316,6 +318,8 @@
 						}}
 					</p>
 				</section>
+
+				<QueryConsoleSection />
 			</template>
 		</div>
 	</NcAppContent>
@@ -328,6 +332,8 @@ import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import DependenciesSection from './DependenciesSection.vue'
+import IndexHealthSection from './IndexHealthSection.vue'
+import QueryConsoleSection from './QueryConsoleSection.vue'
 import SeedReportSection from './SeedReportSection.vue'
 import { pageShellComponents } from '../pageShell.js'
 
@@ -347,10 +353,40 @@ import { pageShellComponents } from '../pageShell.js'
  */
 function fetchConsole() {
 	return Promise.all([
-		axios.get(generateUrl('/apps/openregister/api/operations/console')),
-		axios.get(generateUrl('/apps/openregister/api/operations/jobs')),
-		axios.get(generateUrl('/apps/openregister/api/operations/rule-runs')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/console')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/jobs')),
+		axios.get(generateUrl('/apps/openregister/api/v1/operations/rule-runs')),
 	])
+}
+
+/**
+ * The console's panes and job rows before the first read.
+ *
+ * @return {object} The empty console state
+ */
+function consoleState() {
+	return {
+		panes: [],
+		windowHours: 24,
+		bulkJobs: [],
+		unobserved: [],
+		rulesHoldingAnError: [],
+	}
+}
+
+/**
+ * The runs, maintenance and facts panes before the first read.
+ *
+ * @return {object} The empty pane state
+ */
+function paneState() {
+	return {
+		runs: [],
+		runOutcome: '',
+		runWindowHours: 24,
+		maintenance: { holds: false, message: '', actor: null },
+		facts: {},
+	}
 }
 
 export default {
@@ -360,6 +396,8 @@ export default {
 		CnDataTable,
 		CogOutline,
 		DependenciesSection,
+		IndexHealthSection,
+		QueryConsoleSection,
 		SeedReportSection,
 		...pageShellComponents,
 	},
@@ -369,16 +407,8 @@ export default {
 			loading: true,
 			error: '',
 			acting: null,
-			panes: [],
-			windowHours: 24,
-			bulkJobs: [],
-			unobserved: [],
-			rulesHoldingAnError: [],
-			runs: [],
-			runOutcome: '',
-			runWindowHours: 24,
-			maintenance: { holds: false, message: '', actor: null },
-			facts: {},
+			...consoleState(),
+			...paneState(),
 		}
 	},
 
@@ -489,19 +519,10 @@ export default {
 		 */
 		maintenanceActions() {
 			return [
-				{
-					slug: 'search-index-rebuild',
-					label: t('openregister', 'Rebuild the search index'),
-				},
-				{
-					slug: 'cache-clear-and-warm',
-					label: t('openregister', 'Clear and warm the cache'),
-				},
-				{
-					slug: 'consistency-check',
-					label: t('openregister', 'Check the data'),
-				},
-			]
+				['search-index-rebuild', t('openregister', 'Rebuild the search index')],
+				['cache-clear-and-warm', t('openregister', 'Clear and warm the cache')],
+				['consistency-check', t('openregister', 'Check the data')],
+			].map(([slug, label]) => ({ slug, label }))
 		},
 	},
 
@@ -597,6 +618,11 @@ export default {
 		/**
 		 * Load the panes and the job rows.
 		 *
+		 * The console reads and the runs, maintenance and facts panes need
+		 * nothing from each other, so they go out together instead of one
+		 * wave after the other; each fills its part as it answers, and any
+		 * failure shows the one error.
+		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 		 */
@@ -605,13 +631,9 @@ export default {
 			this.error = ''
 
 			try {
-				this.showConsole(await fetchConsole())
-				await this.loadPanes()
+				await this.loadAll()
 			} catch {
-				this.error = t(
-					'openregister',
-					'The console could not be read. Try again, or check the server log.',
-				)
+				this.error = t('openregister', 'The console could not be read. Try again, or check the server log.')
 			} finally {
 				this.loading = false
 			}
@@ -626,11 +648,48 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 		 */
 		showConsole([console_, jobs, ruleRuns]) {
-			this.panes = console_.data.panes || []
-			this.windowHours = (console_.data.window || {}).hours || 24
-			this.bulkJobs = jobs.data.results || []
-			this.unobserved = jobs.data.unobserved || []
-			this.rulesHoldingAnError = ruleRuns.data.holdingAnError || []
+			this.showPanes(console_.data)
+			this.showJobs(jobs.data, ruleRuns.data)
+		},
+
+		/**
+		 * Fill the panes and their time window from the console answer.
+		 *
+		 * @param {object} console_ The console answer's data.
+		 * @return {void}
+		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+		 */
+		showPanes(console_) {
+			this.panes = console_.panes || []
+			this.windowHours = (console_.window || {}).hours || 24
+		},
+
+		/**
+		 * Fill the job rows, the unobserved jobs and the rules holding an
+		 * error from the jobs and rule-runs answers.
+		 *
+		 * @param {object} jobs The jobs answer's data.
+		 * @param {object} ruleRuns The rule-runs answer's data.
+		 * @return {void}
+		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+		 */
+		showJobs(jobs, ruleRuns) {
+			this.bulkJobs = jobs.results || []
+			this.unobserved = jobs.unobserved || []
+			this.rulesHoldingAnError = ruleRuns.holdingAnError || []
+		},
+
+		/**
+		 * Read the console and load the panes together.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+		 */
+		async loadAll() {
+			await Promise.all([
+				fetchConsole().then((answers) => this.showConsole(answers)),
+				this.loadPanes(),
+			])
 		},
 
 		/**
@@ -659,10 +718,10 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 		 */
 		async act(job, verb) {
-			await this.perform(job.id, 'error', async () => {
+			await this.perform({ acting: job.id, field: 'error' }, async () => {
 				await axios.post(
 					generateUrl(
-						`/apps/openregister/api/bulk-jobs/${job.id}/${verb}`,
+						`/apps/openregister/api/v1/bulk-jobs/${job.id}/${verb}`,
 					),
 				)
 				await this.load()
@@ -673,13 +732,13 @@ export default {
 		 * Run one console action: mark what is busy, clear the last error,
 		 * and show the server's own words when it refuses.
 		 *
-		 * @param {string} acting What the busy marker names while it runs.
-		 * @param {string} field The answer field the refusal is worded in.
+		 * @param {{acting: string, field: string}} action What the busy marker
+		 *   names while it runs, and the answer field the refusal is worded in.
 		 * @param {function(): Promise<void>} work The request and what follows.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 		 */
-		async perform(acting, field, work) {
+		async perform({ acting, field }, work) {
 			this.acting = acting
 			this.error = ''
 
@@ -712,7 +771,7 @@ export default {
 
 			const answer = await axios.get(
 				generateUrl(
-					`/apps/openregister/api/operations/runs?${query.toString()}`,
+					`/apps/openregister/api/v1/operations/runs?${query.toString()}`,
 				),
 			)
 
@@ -727,7 +786,7 @@ export default {
 		 */
 		async loadMaintenance() {
 			const answer = await axios.get(
-				generateUrl('/apps/openregister/api/operations/maintenance'),
+				generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 			)
 
 			this.maintenance = answer.data || { holds: false, message: '' }
@@ -741,7 +800,7 @@ export default {
 		 */
 		async loadFacts() {
 			const answer = await axios.get(
-				generateUrl('/apps/openregister/api/operations/facts'),
+				generateUrl('/apps/openregister/api/v1/operations/facts'),
 			)
 
 			this.facts = answer.data || {}
@@ -759,9 +818,9 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 		 */
 		async runNow(slug) {
-			await this.perform(slug, 'message', async () => {
+			await this.perform({ acting: slug, field: 'message' }, async () => {
 				await axios.post(
-					generateUrl('/apps/openregister/api/operations/run-now'),
+					generateUrl('/apps/openregister/api/v1/operations/run-now'),
 					{ job: slug },
 				)
 				await this.loadRuns()
@@ -775,9 +834,9 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 		 */
 		async enterMaintenance() {
-			await this.perform('maintenance', 'message', async () => {
+			await this.perform({ acting: 'maintenance', field: 'message' }, async () => {
 				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/operations/maintenance'),
+					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 					{ message: this.maintenance.message || undefined },
 				)
 				this.maintenance = answer.data
@@ -791,9 +850,9 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 		 */
 		async leaveMaintenance() {
-			await this.perform('maintenance', 'message', async () => {
+			await this.perform({ acting: 'maintenance', field: 'message' }, async () => {
 				const answer = await axios.delete(
-					generateUrl('/apps/openregister/api/operations/maintenance'),
+					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
 				)
 				this.maintenance = answer.data
 			})

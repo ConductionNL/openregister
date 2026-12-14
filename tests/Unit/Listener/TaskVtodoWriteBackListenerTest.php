@@ -9,8 +9,8 @@
  * revert, not a failure; a deleted projection is rebuilt; a standalone VTODO
  * is ignored.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
  */
 
 declare(strict_types=1);
@@ -117,6 +117,29 @@ class TaskVtodoWriteBackListenerTest extends TestCase {
 		$this->projections->expects($this->once())->method('reconcile')->with(self::UUID);
 
 		$this->listener()->handle(new CalendarObjectDeletedEvent(9, [], [], ['uri' => 'x.ics', 'calendardata' => $this->projected('IN-PROCESS')]));
+	}
+
+	public function testACalendarDocumentHandedOverAsAStreamIsReadInFull(): void {
+		// The backend may hand calendardata over as a stream resource rather than a string.
+		$stream = fopen('php://memory', 'r+');
+		fwrite($stream, $this->projected('COMPLETED'));
+		rewind($stream);
+		$this->gate->expects($this->once())->method('handleWrite')
+			->with($this->projected('COMPLETED'), 'EXAMPLE_APPROVER_USER')
+			->willReturn('RENDERED');
+		$this->projections->expects($this->once())->method('reconcile')->with(self::UUID);
+
+		$this->listener()->handle(new CalendarObjectUpdatedEvent(9, ['id' => 9], [], ['uri' => 'x.ics', 'calendardata' => $stream]));
+	}
+
+	public function testAnEmptyOrMissingCalendarDocumentIsIgnored(): void {
+		$this->gate->expects($this->never())->method('handleWrite');
+		$this->projections->expects($this->never())->method('reconcile');
+
+		$this->listener()->handle($this->updated(''));
+		$this->listener()->handle(new CalendarObjectUpdatedEvent(9, ['id' => 9], [], ['uri' => 'x.ics']));
+		$this->listener()->handle(new CalendarObjectDeletedEvent(9, [], [], ['uri' => 'x.ics', 'calendardata' => 42]));
+		$this->listener()->handle(new \OCP\EventDispatcher\Event());
 	}
 
 	public function testWithoutASessionTheActorIsNullAndTheGateDecides(): void {

@@ -58,4 +58,16 @@ interface ConfigurationJobHandlesInterface {
 	 * The import preview runner's commit phase.
 	 */
 	public const IMPORT_PREVIEW_PHASE_COMMIT = ImportPreviewRunner::PHASE_COMMIT;
+
+	/**
+	 * The import preview runner's whole-base phase.
+	 */
+	public const IMPORT_PREVIEW_PHASE_BASE = ImportPreviewRunner::PHASE_BASE;
+
+	/**
+	 * Serialises or loads an instance set.
+	 *
+	 * @var string
+	 */
+	public const INSTANCE_SET_RUNNER = InstanceSetRunner::class;
 }//end interface

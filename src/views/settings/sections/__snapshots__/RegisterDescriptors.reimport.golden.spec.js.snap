@@ -71,7 +71,7 @@ exports[`RegisterDescriptors.reimport renders a failure worded from its error 1`
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -90,7 +90,7 @@ exports[`RegisterDescriptors.reimport renders a failure worded from its message 
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -109,7 +109,7 @@ exports[`RegisterDescriptors.reimport renders a failure worded from its reason 1
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -128,7 +128,7 @@ exports[`RegisterDescriptors.reimport renders a success for an answer without da
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -160,7 +160,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of blocksAboveCount 1`
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -183,7 +183,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of blocksNotAList 1`] 
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -211,7 +211,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of blocksWithoutCount 
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -239,7 +239,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of countAboveBlocks 1`
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -267,7 +267,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of countAndBlocks 1`] 
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -290,7 +290,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of countWithoutBlocks 
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -313,7 +313,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of empty 1`] = `
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],
@@ -336,7 +336,7 @@ exports[`RegisterDescriptors.reimport renders the outcome of nothingReplaced 1`]
   "seen": [
     [
       "post",
-      "/gen/apps/openregister/api/register-descriptors/dossiq/dossiq-main/import",
+      "/gen/apps/openregister/api/v1/register-descriptors/dossiq/dossiq-main/import",
       "dossiq/dossiq-main",
       null,
     ],

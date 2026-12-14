@@ -177,7 +177,7 @@ final class RecordAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function attachKey(ObjectEntity $entity, ?Schema $schema): void {
 		if ($schema === null) {
@@ -234,7 +234,7 @@ final class RecordAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
 	public function attachConfidentiality(ObjectEntity $entity, ?Schema $schema, array $stored, DateTimeInterface $now): void {
 		$block = (($schema?->getConfiguration() ?? [])[ConfidentialityAnnotationValidator::ANNOTATION] ?? null);
@@ -262,9 +262,6 @@ final class RecordAnnotations {
 	 */
 	private static function objectOf(ObjectEntity $entity): array {
 		$objectData = $entity->getObject();
-		if (is_array($objectData) === false) {
-			return [];
-		}
 
 		return $objectData;
 	}//end objectOf()

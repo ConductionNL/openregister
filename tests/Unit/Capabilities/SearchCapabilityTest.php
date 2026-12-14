@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Capabilities\SearchCapability
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchCapabilityTest extends TestCase {
 

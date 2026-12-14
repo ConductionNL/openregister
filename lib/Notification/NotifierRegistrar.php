@@ -25,7 +25,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 /**
  * Registers the notifiers that render OpenRegister's notifications.
  *
- * Application::register() calls register() once.
+ * NotificationsRegistrar::register() calls register() once.
  */
 final class NotifierRegistrar {
 

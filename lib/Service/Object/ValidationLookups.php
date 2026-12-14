@@ -57,7 +57,7 @@ final class ValidationLookups {
 	 *
 	 * @return string|null The BCP 47 tag.
 	 *
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
 	public function preferredLanguage(): ?string {
 		if ($this->container === null) {

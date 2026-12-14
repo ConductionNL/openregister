@@ -83,7 +83,10 @@ function stores(data = {}) {
 		loading: false,
 		getSystemTotals: { stats: { objects: { total: 42 }, logs: { total: 7 } } },
 		chartData: {},
-		preload: jest.fn().mockResolvedValue(),
+		registers: [],
+		preloadRegisters: jest.fn().mockResolvedValue(),
+		fetchAllPanels: jest.fn().mockResolvedValue(),
+		fetchTotals: jest.fn().mockResolvedValue(),
 		fetchAllChartData: jest.fn().mockResolvedValue(),
 		fetchRegisters: jest.fn().mockResolvedValue(),
 		fetchAllStatistics: jest.fn().mockResolvedValue(),
@@ -124,7 +127,9 @@ describe('DashboardIndex — mounted with its own setup', () => {
 
 		await mountPage()
 
-		expect(dashboardStore.preload).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchAllPanels).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
@@ -145,6 +150,21 @@ describe('DashboardIndex — mounted with its own setup', () => {
 		expect(text).toContain('No register data available')
 		expect(text).toContain('No schema data available')
 		expect(text).toContain('No data available for chart')
+	})
+
+	it('keeps the Objects and Events cards loading until the totals arrive, also when the charts answered first', async () => {
+		stores({
+			dashboard: { loading: true, getSystemTotals: undefined, chartData: { objectsByRegister: { labels: ['Alpha'], series: [5] } } },
+			register: { registerList: [{ id: 11, title: 'Alpha' }] },
+		})
+
+		const wrapper = await mountPage()
+		const cards = wrapper.findAllComponents({ name: 'DashboardKpiCard' })
+		const loadingOf = (label) => cards.find((card) => card.props('label') === label).props('loading')
+
+		expect(loadingOf('Objects')).toBe(true)
+		expect(loadingOf('Events')).toBe(true)
+		expect(loadingOf('Registers')).toBe(false)
 	})
 
 	it('shows the tables and the chart once there is data', async () => {
@@ -169,7 +189,9 @@ describe('DashboardIndex — mounted with its own setup', () => {
 		await wrapper.find('button.stub-NcButton').trigger('click')
 		await flushPromises()
 
-		expect(dashboardStore.preload).toHaveBeenCalledTimes(2)
+		expect(dashboardStore.preloadRegisters).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchTotals).toHaveBeenCalledTimes(1)
+		expect(dashboardStore.fetchRegisters).not.toHaveBeenCalled()
 		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(2)
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(2)
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(2)

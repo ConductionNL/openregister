@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * anonymous read alike, whatever a grant says. The floor is the least
  * restrictive level a write may set; raising is always allowed.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
  */
 final class ClassificationLimits {
 
@@ -54,7 +54,7 @@ final class ClassificationLimits {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
 	 */
 	public static function fromBlock(ClassificationScale $scale, array $block): self {
 		$floor = null;
@@ -77,7 +77,7 @@ final class ClassificationLimits {
 	 *
 	 * @return array{scope: string, atOrAbove: string}|null
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-ceiling-refuses-a-scope-outright
 	 */
 	public function ceilingRefusing(string $scope, mixed $label): ?array {
 		$rank = $this->scale->rankOf(label: $label);
@@ -95,7 +95,7 @@ final class ClassificationLimits {
 	 *
 	 * @return array{property: string, sourceRelation?: string}|null
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	public function floor(): ?array {
 		return $this->floor;
@@ -112,7 +112,7 @@ final class ClassificationLimits {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	public function belowFloor(mixed $requested, mixed $floor): ?string {
 		if ($this->scale->isKnown(label: $floor) === false

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Case;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -74,12 +75,18 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function load(string $caseUuid): ?ObjectEntity {
-		return WriteCause::asLookup(fn () => $this->objectService->find(
-			id: $caseUuid,
-			options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::SCHEMA_SLUG),
-			_rbac: true,
-			_multitenancy: true
-		));
+		try {
+			return WriteCause::asLookup(fn () => $this->objectService->find(
+				id: $caseUuid,
+				options: new ObjectFindOptions(register: self::REGISTER_SLUG, schema: self::SCHEMA_SLUG),
+				_rbac: true,
+				_multitenancy: true
+			));
+		} catch (DoesNotExistException) {
+			// The object layer throws for an id no table holds; every caller reads
+			// null as "absent or not yours" and answers 404, never a 500.
+			return null;
+		}
 	}//end load()
 
 	/**
@@ -116,6 +123,11 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 * @return ObjectEntity|null The entity, or null when the row names no case or it cannot be loaded.
 	 */
 	private function reload(mixed $row): ?ObjectEntity {
+		// FindAll() hands back ObjectEntity rows already; a rendered array is re-loaded by its uuid.
+		if ($row instanceof ObjectEntity) {
+			return $row;
+		}
+
 		$uuid = '';
 		if (is_array($row) === true) {
 			$uuid = (string)($row['@self']['uuid'] ?? ($row['id'] ?? ''));

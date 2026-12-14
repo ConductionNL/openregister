@@ -86,7 +86,7 @@ class TriggerNodesTest extends TestCase {
 
 		$this->object = new TriggerObjectNode($l10n, $urls);
 		$this->schedule = new TriggerScheduleNode(new FlowNodePresentation($l10n, $urls), $userManager);
-		$this->manual = new TriggerManualNode($l10n, $urls);
+		$this->manual = new TriggerManualNode($l10n, $urls, $userManager);
 
 	}//end setUp()
 
@@ -316,6 +316,58 @@ class TriggerNodesTest extends TestCase {
 	}//end testAScheduleTriggerNamingAnUnknownUserIsRefused()
 
 	/**
+	 * On a disabled flow a schedule trigger may leave runAs empty.
+	 *
+	 * A published app's schedule flow cannot know a user of the instance it is
+	 * installed on; it lands switched off and an administrator names the account
+	 * when switching it on, which validates in full.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerMayLeaveRunAsEmpty(): void {
+		foreach ([null, '', '   '] as $missing) {
+			$config = ['cron' => '*/5 * * * *'];
+			if ($missing !== null) {
+				$config['runAs'] = $missing;
+			}
+
+			$this->schedule->validateConfigWhileDisabled($config);
+		}
+
+		$this->schedule->validateConfigWhileDisabled(['cron' => '*/5 * * * *', 'runAs' => 'alice']);
+		$this->addToAssertionCount(1);
+
+	}//end testADisabledFlowsScheduleTriggerMayLeaveRunAsEmpty()
+
+	/**
+	 * On a disabled flow the cron, the timezone and a named runAs are still checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testADisabledFlowsScheduleTriggerIsOtherwiseCheckedInFull(): void {
+		$refused = [
+			['runAs' => ''],
+			['cron' => '*/5 * *'],
+			['cron' => '0 7 * * *', 'timezone' => 'Mars/Olympus'],
+			['cron' => '*/5 * * * *', 'runAs' => 'ghost'],
+		];
+
+		foreach ($refused as $config) {
+			try {
+				$this->schedule->validateConfigWhileDisabled($config);
+				$this->fail('A disabled flow\'s schedule trigger was accepted: ' . json_encode($config));
+			} catch (InvalidArgumentException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+
+	}//end testADisabledFlowsScheduleTriggerIsOtherwiseCheckedInFull()
+
+	/**
 	 * The schedule trigger's vocabulary includes the identity it runs as.
 	 *
 	 * The preflight reports a key written in another node's dialect, so `runAs`
@@ -358,13 +410,14 @@ class TriggerNodesTest extends TestCase {
 	}//end testAScheduleTriggerTimezoneMustBeAKnownIdentifier()
 
 	/**
-	 * A manual trigger accepts exactly one key: where the person goes after the
-	 * run. It was none until macros needed the hint.
+	 * A manual trigger accepts two keys: where the person goes after the run (macros),
+	 * and the account a case run acts as when no person started it (#4691).
 	 *
 	 * @return void
 	 */
 	public function testTheManualTriggerNamesItsVocabulary(): void {
-		$this->assertSame(['next'], $this->manual->configKeys());
+		$this->assertSame(['next', 'runAs'], $this->manual->configKeys());
+		$this->assertFalse(array_column($this->manual->configForm(), 'required', 'key')['runAs']);
 
 		// Nothing is REQUIRED: no `next` means `stay`, which is what running a
 		// flow from a record did before the key existed.
@@ -389,6 +442,32 @@ class TriggerNodesTest extends TestCase {
 		$this->manual->validateConfig(['next' => 'nextItem']);
 
 	}//end testTheManualTriggerRefusesANextItDoesNotKnow()
+
+	/**
+	 * A manual trigger's `runAs` must name an existing account; an absent one is fine (#4691).
+	 *
+	 * @return void
+	 */
+	public function testTheManualTriggersRunAsMustNameAnAccount(): void {
+		$this->manual->validateConfig(['runAs' => 'alice']);
+		$this->manual->validateConfig(['runAs' => '']);
+		$this->addToAssertionCount(2);
+
+		$this->expectException(\UnexpectedValueException::class);
+		$this->manual->validateConfig(['runAs' => 'nobody']);
+
+	}//end testTheManualTriggersRunAsMustNameAnAccount()
+
+	/**
+	 * A `runAs` that is not a string is refused.
+	 *
+	 * @return void
+	 */
+	public function testTheManualTriggersRunAsMustBeAString(): void {
+		$this->expectException(\UnexpectedValueException::class);
+		$this->manual->validateConfig(['runAs' => ['alice']]);
+
+	}//end testTheManualTriggersRunAsMustBeAString()
 
 	/**
 	 * Every trigger passes its items through untouched.

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
  * A block with faults is not ignored: ConfidentialityRule treats it as fail
  * closed, so every object carrying a tier is hidden until the block is fixed.
  *
- * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+ * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
  */
 final class ConfidentialityAnnotationValidator {
 
@@ -45,7 +45,7 @@ final class ConfidentialityAnnotationValidator {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/confidentiality-classification-primitive/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
 	public function validate(mixed $block, array $properties): array {
 		if (is_array($block) === false) {
@@ -75,27 +75,56 @@ final class ConfidentialityAnnotationValidator {
 	 * @return array<int, string>
 	 */
 	private function tierErrors(mixed $tiers): array {
-		if (is_array($tiers) === false || $tiers === [] || array_is_list($tiers) === false) {
+		if ($this->isTierList(tiers: $tiers) === false) {
 			return ['tiers must list at least one tier, least restrictive first'];
 		}
 
 		$errors = [];
 		$seen   = [];
 		foreach ($tiers as $tier) {
-			if (is_string($tier) === false || trim($tier) === '') {
-				$errors[] = 'tiers must be non-empty strings';
-				continue;
+			$error = $this->tierEntryError(tier: $tier, seen: $seen);
+			if ($error !== null) {
+				$errors[] = $error;
 			}
 
-			if (isset($seen[$tier]) === true) {
-				$errors[] = 'tiers names "' . $tier . '" twice';
+			if (is_string($tier) === true) {
+				$seen[$tier] = true;
 			}
-
-			$seen[$tier] = true;
 		}
 
 		return array_values(array_unique($errors));
 	}//end tierErrors()
+
+	/**
+	 * Whether the `tiers` entry is a non-empty list.
+	 *
+	 * @param mixed $tiers The `tiers` entry.
+	 *
+	 * @return bool True for a non-empty list.
+	 */
+	private function isTierList(mixed $tiers): bool {
+		return is_array($tiers) === true && $tiers !== [] && array_is_list($tiers) === true;
+	}//end isTierList()
+
+	/**
+	 * The error of one tier: a non-empty string not named before.
+	 *
+	 * @param mixed               $tier The tier as written.
+	 * @param array<string, bool> $seen The tiers named before it.
+	 *
+	 * @return string|null Null when the tier is valid.
+	 */
+	private function tierEntryError(mixed $tier, array $seen): ?string {
+		if (is_string($tier) === false || trim($tier) === '') {
+			return 'tiers must be non-empty strings';
+		}
+
+		if (isset($seen[$tier]) === true) {
+			return 'tiers names "' . $tier . '" twice';
+		}
+
+		return null;
+	}//end tierEntryError()
 
 	/**
 	 * A property name the schema declares.
@@ -112,7 +141,7 @@ final class ConfidentialityAnnotationValidator {
 			return [];
 		}
 
-		if (is_string($property) === false || $property === '') {
+		if ($this->isPropertyName(property: $property) === false) {
 			return [$key . ' must name a property'];
 		}
 
@@ -122,6 +151,17 @@ final class ConfidentialityAnnotationValidator {
 
 		return [];
 	}//end propertyErrors()
+
+	/**
+	 * Whether a value can be a property name: a non-empty string.
+	 *
+	 * @param mixed $property The property name as written.
+	 *
+	 * @return bool True for a non-empty string.
+	 */
+	private function isPropertyName(mixed $property): bool {
+		return is_string($property) === true && $property !== '';
+	}//end isPropertyName()
 
 	/**
 	 * A clearance map whose keys are tiers and whose values are group names.
@@ -134,31 +174,73 @@ final class ConfidentialityAnnotationValidator {
 		$tiers     = $block['tiers'];
 		$clearance = ($block['clearance'] ?? null);
 		if ($clearance === null || $clearance === []) {
-			if (count($tiers) === 1) {
-				return [];
-			}
-
-			return ['clearance must name the group required for at least one tier'];
+			return $this->absentClearanceErrors(tiers: $tiers);
 		}
 
 		if (is_array($clearance) === false || array_is_list($clearance) === true) {
 			return ['clearance must map tiers to group names'];
 		}
 
+		return $this->clearanceEntryErrors(clearance: $clearance, tiers: $tiers);
+	}//end clearanceErrors()
+
+	/**
+	 * The errors of every clearance entry, in the order written.
+	 *
+	 * @param array<string, mixed> $clearance The clearance map.
+	 * @param array<string>        $tiers     The schema's declared tiers.
+	 *
+	 * @return array<int, string>
+	 */
+	private function clearanceEntryErrors(array $clearance, array $tiers): array {
 		$errors = [];
 		foreach ($clearance as $tier => $group) {
-			if (in_array((string)$tier, $tiers, true) === false) {
-				$errors[] = 'clearance names tier "' . $tier . '", which is not one of tiers';
-				continue;
-			}
-
-			if (is_string($group) === false || trim($group) === '') {
-				$errors[] = 'clearance for tier "' . $tier . '" must be a group name';
+			$error = $this->clearanceEntryError(tier: (string)$tier, group: $group, tiers: $tiers);
+			if ($error !== null) {
+				$errors[] = $error;
 			}
 		}
 
 		return $errors;
-	}//end clearanceErrors()
+	}//end clearanceEntryErrors()
+
+	/**
+	 * The error of a block without clearance: only a single tier needs no group.
+	 *
+	 * @param array<string> $tiers The schema's declared tiers.
+	 *
+	 * @return array<int, string>
+	 */
+	private function absentClearanceErrors(array $tiers): array {
+		if (count($tiers) === 1) {
+			return [];
+		}
+
+		return ['clearance must name the group required for at least one tier'];
+	}//end absentClearanceErrors()
+
+	/**
+	 * The error of one clearance entry: a known tier mapped to a group name.
+	 *
+	 * @param string        $tier  The tier the entry names.
+	 * @param mixed         $group The group as written.
+	 * @param array<string> $tiers The schema's declared tiers.
+	 *
+	 * @return string|null Null when the entry is valid.
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 */
+	private function clearanceEntryError(string $tier, mixed $group, array $tiers): ?string {
+		if (in_array($tier, $tiers, true) === false) {
+			return 'clearance names tier "' . $tier . '", which is not one of tiers';
+		}
+
+		if (is_string($group) === false || trim($group) === '') {
+			return 'clearance for tier "' . $tier . '" must be a group name';
+		}
+
+		return null;
+	}//end clearanceEntryError()
 
 	/**
 	 * A release property the schema declares with format date-time.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
@@ -257,6 +257,49 @@ class TaskServiceTest extends TestCase {
 		$calDavBackend->expects($this->once())->method('deleteCalendarObject');
 
 		$service->deleteTask('1', 'task.ics');
+	}
+
+	// ── createObjectTask for another person, into their shared list ──
+
+	public function testCreateObjectTaskWritesIntoTheAssigneesSharedListWithTheAssignee(): void {
+		$this->requireCalDav();
+		$calDavBackend = $this->createMock(\OCA\DAV\CalDAV\CalDavBackend::class);
+		$users = $this->createMock(\OCP\IUserManager::class);
+		$users->method('get')->willReturnCallback(function (string $uid): IUser {
+			$user = $this->createMock(IUser::class);
+			$user->method('getDisplayName')->willReturn(ucfirst($uid));
+			$user->method('getEMailAddress')->willReturn($uid . '@example.org');
+			return $user;
+		});
+		$service = new TaskService($calDavBackend, $this->userSession, $this->logger, $this->urlGenerator, null, $users);
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([
+			['id' => 1, 'uri' => 'personal', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO'],
+			['id' => 7, 'uri' => 'team_shared_by_anne', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO', '{http://owncloud.org/ns}owner-principal' => 'principals/users/anne'],
+		]);
+
+		$calDavBackend->expects($this->once())->method('createCalendarObject')
+			->with(7, $this->anything(), $this->callback(static fn (string $ics): bool => str_contains($ics, "X-OPENREGISTER-ASSIGNEE:anne\r\n")
+				&& str_contains($ics, 'ATTENDEE;CN="Anne";PARTSTAT=NEEDS-ACTION:mailto:anne@example.org')
+				&& str_contains($ics, 'ORGANIZER;CN="Testuser":mailto:testuser@example.org')));
+
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'uuid-1'), draft: new LinkedTaskDraft(objectTitle: 'Case', data: ['summary' => 'Bel terug', 'assignee' => 'anne', 'calendarId' => 7]));
+	}
+
+	public function testCreateObjectTaskRefusesAListTheCallerMayNotWriteAndWritesNothing(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calDavBackend->expects($this->never())->method('createCalendarObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\TaskListAccessDeniedException::class);
+		$service->createObjectTask(ref: new ObjectRef(register: 1, schema: 2, id: 'uuid-1'), draft: new LinkedTaskDraft(objectTitle: 'Case', data: ['summary' => 'x', 'calendarId' => 42]));
+	}
+
+	public function testWritableTaskListsDefaultToTheCallersOwn(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+
+		$this->assertSame([['id' => 1, 'uri' => 'personal', 'displayName' => 'personal', 'color' => null, 'owner' => 'testuser', 'shared' => false]], $service->writableTaskLists(''));
 	}
 
 	// ── createObjectTask with due date ──

@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedExport
  * @uses   \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class ActivityFeedExportRowsTest extends TestCase {
 

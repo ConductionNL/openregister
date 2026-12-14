@@ -26,7 +26,7 @@ use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 /**
  * The verdict of {@see ReminderPlan::decide()}.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ReminderDecision {
 
@@ -62,6 +62,8 @@ final class ReminderDecision {
 	 * @param ReminderProgress|null  $progress The progress to keep; null with no anchor.
 	 * @param boolean                $rearmed  True when the anchor moved and the count started over.
 	 * @param DateTimeImmutable|null $dueAt    When the next reminder is due, if one is.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $kind,
@@ -76,7 +78,7 @@ final class ReminderDecision {
 	 *
 	 * @return integer The sequence number.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function sequence(): int {
 		return (($this->progress->sent ?? 0) + 1);

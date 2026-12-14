@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
 use OCP\Comments\ICommentsManager;
+use OCP\IGroupManager;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -37,7 +38,7 @@ use Throwable;
  * cannot be read is an empty string, so the placeholder renders empty rather
  * than the firing failing.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 class NoteTriggerContext {
 
@@ -69,14 +70,82 @@ class NoteTriggerContext {
 	 * @param ICommentsManager|null $comments Where the note is stored.
 	 * @param IUserManager|null     $users    The display name of a user author.
 	 * @param AccessLinkNamesInterface|null $links    The label of a link author.
+	 * @param IGroupManager|null    $groups   Membership of the groups a note is for.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ?ICommentsManager $comments = null,
 		private readonly ?IUserManager $users = null,
 		private readonly ?AccessLinkNamesInterface $links = null,
+		private readonly ?IGroupManager $groups = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The recipients of a note written for named groups narrowed to the members of those groups.
+	 *
+	 * A note for every reader leaves the list as it is. The groups are read off
+	 * the stored note, so a deferred firing narrows the same way. A note for
+	 * named groups without the group manager reaches nobody (fails closed).
+	 *
+	 * @param array<int, string>   $uids    The recipients.
+	 * @param array<string, mixed> $context The trigger context, with `noteId`.
+	 *
+	 * @return array<int, string> The recipients in one of the note's groups.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function withinAudience(array $uids, array $context): array {
+		$audience = $this->audienceOf(noteId: (string)($context['noteId'] ?? ''));
+		if ($audience === []) {
+			return $uids;
+		}
+
+		$groups = $this->groups;
+		if ($groups === null) {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$uids,
+				static function (string $uid) use ($audience, $groups): bool {
+					foreach ($audience as $group) {
+						if ($groups->isInGroup($uid, $group) === true) {
+							return true;
+						}
+					}
+
+					return false;
+				}
+			)
+		);
+	}//end withinAudience()
+
+	/**
+	 * The groups a stored note is for; none when it names none or cannot be read.
+	 *
+	 * @param string $noteId The note id.
+	 *
+	 * @return array<int, string>
+	 */
+	private function audienceOf(string $noteId): array {
+		if ($noteId === '' || $this->comments === null) {
+			return [];
+		}
+
+		try {
+			$metaData = $this->comments->get($noteId)->getMetaData();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		if (is_array($metaData) === false || is_array($metaData['audienceGroups'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($metaData['audienceGroups'], 'is_string'));
+	}//end audienceOf()
 
 	/**
 	 * The context with `note.author` and `note.excerpt` added.
@@ -85,7 +154,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function enrich(array $context): array {
 		$context['note.author']  = $this->author(
@@ -105,7 +174,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-hears-about-a-new-comment
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-hears-about-a-new-comment
 	 */
 	public function withoutAuthor(array $uids, array $context): array {
 		if ((string)($context['actorType'] ?? '') !== self::USER_ACTOR) {

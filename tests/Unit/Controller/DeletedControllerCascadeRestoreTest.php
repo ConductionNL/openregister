@@ -7,12 +7,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/records-restore-with-cascade/specs/deletion-audit-trail/spec.md
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreItem;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
+use OCA\OpenRegister\Service\Deletion\CascadeRelink;
 use OCA\OpenRegister\Service\Deletion\CascadeRestorePlan;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
@@ -47,6 +49,28 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\DeletedController
+ * @uses \OCA\OpenRegister\Controller\Support\BatchOutcome
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
+ * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
+ * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class DeletedControllerCascadeRestoreTest extends TestCase {
 	private const ROOT = 'lead-0000-0000-0000-000000000001';
@@ -72,6 +96,9 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 	 */
 	private array $recorded = [];
 
+	/** Whether the audit trail refuses every event. */
+	private bool $auditFails = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request     = $this->createMock(IRequest::class);
@@ -90,6 +117,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		);
 		$this->auditTrails->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event): AuditTrail {
+				if ($this->auditFails === true) {
+					throw new \RuntimeException('audit trail down');
+				}
+
 				$this->recorded[] = $event;
 
 				return new AuditTrail();
@@ -100,10 +131,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 
 	private function controller(bool $withCascade=true): DeletedController {
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 			$withCascade === true ? $this->cascade : null,
 		);
 
@@ -137,10 +168,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 			root: self::ROOT,
 			cascadeKnown: true,
 			items: [
-				new CascadeRestoreItem(uuid: 'act-1', class: 'restore', reason: 'deleted with this object', schema: 'activity', visible: true),
-				new CascadeRestoreItem(uuid: 'act-2', class: 'restore', reason: 'deleted with this object', schema: 'activity', visible: true),
-				new CascadeRestoreItem(uuid: 'quote-1', class: 'relink', reason: 'the field still holds what the delete wrote', schema: 'quote', visible: true, property: 'lead'),
-				new CascadeRestoreItem(uuid: 'quote-2', class: 'changed', reason: 'the field was changed since the delete', schema: 'quote', visible: true, property: 'lead'),
+				new CascadeRestoreItem(class: 'restore', reason: 'deleted with this object', subject: new CascadeRestoreSubject(uuid: 'act-1', schema: 'activity', visible: true)),
+				new CascadeRestoreItem(class: 'restore', reason: 'deleted with this object', subject: new CascadeRestoreSubject(uuid: 'act-2', schema: 'activity', visible: true)),
+				new CascadeRestoreItem(class: 'relink', reason: 'the field still holds what the delete wrote', subject: new CascadeRestoreSubject(uuid: 'quote-1', schema: 'quote', visible: true), relink: new CascadeRelink(property: 'lead')),
+				new CascadeRestoreItem(class: 'changed', reason: 'the field was changed since the delete', subject: new CascadeRestoreSubject(uuid: 'quote-2', schema: 'quote', visible: true), relink: new CascadeRelink(property: 'lead')),
 			]
 		);
 	}//end plan()
@@ -191,7 +222,7 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		$plan = new CascadeRestorePlan(
 			root: self::ROOT,
 			cascadeKnown: true,
-			items: [new CascadeRestoreItem(uuid: 'act-secret', class: 'forbidden', reason: 'you may not update it', schema: 'activity')]
+			items: [new CascadeRestoreItem(class: 'forbidden', reason: 'you may not update it', subject: new CascadeRestoreSubject(uuid: 'act-secret', schema: 'activity'))]
 		);
 		$this->cascade->method('restore')->willThrowException(CascadeRestoreRefusedException::forbidden(plan: $plan));
 
@@ -272,6 +303,22 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertSame(409, $this->controller()->restorePreview(self::ROOT)->getStatus());
 	}//end testThePreviewOverTheCapAnswers409()
 
+	public function testRestoreAndPreviewAnswerTheSameRefusalBodies(): void {
+		$this->mayUpdate(may: false);
+		$denied = ['error' => 'User does not have permission to restore this object'];
+		self::assertSame([403, $denied], [$this->controller()->restore(self::ROOT)->getStatus(), $this->controller()->restore(self::ROOT)->getData()]);
+		self::assertSame([403, $denied], [$this->controller()->restorePreview(self::ROOT)->getStatus(), $this->controller()->restorePreview(self::ROOT)->getData()]);
+
+		$live = new ObjectEntity();
+		$live->setUuid('live');
+		$objects = $this->createMock(MagicMapper::class);
+		$objects->method('find')->willReturn($live);
+		$this->objects = $objects;
+		$notDeleted = ['error' => 'Object is not deleted'];
+		self::assertSame([400, $notDeleted], [$this->controller()->restore('live')->getStatus(), $this->controller()->restore('live')->getData()]);
+		self::assertSame([400, $notDeleted], [$this->controller()->restorePreview('live')->getStatus(), $this->controller()->restorePreview('live')->getData()]);
+	}//end testRestoreAndPreviewAnswerTheSameRefusalBodies()
+
 	public function testABulkRestoreRestoresEachRootWithItsCascade(): void {
 		$this->mayUpdate(may: true);
 		$this->params['ids'] = ['lead-a', 'lead-b'];
@@ -290,4 +337,18 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 		self::assertSame(2, $data['restored']);
 		self::assertSame([['lead-a', true], ['lead-b', true]], $roots);
 	}//end testABulkRestoreRestoresEachRootWithItsCascade()
+
+	public function testARestoreTheAuditTrailCannotRecordStillStands(): void {
+		$this->mayUpdate(may: true);
+		$this->auditFails = true;
+		$this->cascade->expects($this->once())->method('restore')
+			->willReturn(new CascadeRestoreResult(dependants: [self::deleted(uuid: 'act-1')], relinked: 0, plan: self::plan()));
+
+		$response = $this->controller()->restore(self::ROOT);
+
+		self::assertSame(200, $response->getStatus());
+		self::assertTrue($response->getData()['success']);
+		self::assertSame(2, $response->getData()['restored']);
+		self::assertSame([], $this->recorded);
+	}//end testARestoreTheAuditTrailCannotRecordStillStands()
 }//end class

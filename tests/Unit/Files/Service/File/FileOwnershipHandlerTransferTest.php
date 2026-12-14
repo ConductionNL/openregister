@@ -142,7 +142,7 @@ final class FileOwnershipHandlerTransferTest extends TestCase {
 		$system->expects($this->once())->method('setQuota')->with('none');
 		$this->users->method('get')->willReturn(null);
 		$this->users->expects($this->once())->method('createUser')
-			->with('openregister', $this->matchesRegularExpression('/^[0-9a-f]{32}$/'))->willReturn($system);
+			->with('openregister', $this->matchesRegularExpression('/^[0-9a-f]{32}-Or7!$/'))->willReturn($system);
 		$group = $this->createMock(IGroup::class);
 		$added = [];
 		$group->method('addUser')->willReturnCallback(static function (IUser $user) use (&$added): void {

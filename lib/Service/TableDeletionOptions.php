@@ -33,6 +33,8 @@ final class TableDeletionOptions {
 	 *
 	 * @param bool        $hardDelete  True to remove the rows, false to soft-delete them.
 	 * @param string|null $triggeredBy Audit trigger context; the method's own bulk trigger when null.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly bool $hardDelete = false,

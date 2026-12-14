@@ -40,23 +40,19 @@ namespace OCA\OpenRegister\Service;
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
-use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
  * Retention-period-driven object retention enforcement.
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over, from the archival
- * retention guard: the pass must ask whether a record is legally retained
- * before it erases it, and that question has one owner.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over, from the retention
+ * clocks: the pass must report a disagreement between the AVG and Archiefwet
+ * clocks before it erases a record, and that question has one owner.
  */
 class AvgRetentionService implements AvgRetentionPassInterface {
 
@@ -103,21 +99,17 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db DB for audit-trail aggregation.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Catalog reader.
-	 * @param MagicMapperInterface $objectMapper Object loader.
-	 * @param LoggerInterface $logger Logger.
-	 * @param ArchivalRetentionGuard $archivalGuard Refuses erasure of a held or legally retained record.
-	 * @param RetentionClockService|null $clocks Reports a disagreement between the AVG and Archiefwet clocks.
+	 * @param AvgRetentionSources        $sources The activity catalogue and the audit-trail database.
+	 * @param AvgRetentionObjects        $objects Loads an overdue object, refuses a retained one, stores it stamped.
+	 * @param LoggerInterface            $logger  Logger.
+	 * @param RetentionClockService|null $clocks  Reports a disagreement between the AVG and Archiefwet clocks.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly AvgRetentionSources $sources,
+		private readonly AvgRetentionObjects $objects,
 		private readonly LoggerInterface $logger,
-		private readonly ArchivalRetentionGuard $archivalGuard,
 		private readonly ?RetentionClockService $clocks = null,
 	) {
 
@@ -166,7 +158,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 		$summary = self::EMPTY_SUMMARY;
 		$summary['dryRun'] = $dryRun;
 
-		$activities = $this->vrwMapper->findAll(status: 'published');
+		$activities = $this->sources->vrwMapper->findAll(status: 'published');
 		foreach ($activities as $activity) {
 			$perActivity = $this->processActivity(activity: $activity, pass: $pass);
 			$summary = $this->withActivityReport(summary: $summary, perActivity: $perActivity);
@@ -404,7 +396,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * @return IQueryBuilder The grouped query, without the cut-off.
 	 */
 	private function lastSeenPerObject(string $activityUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->sources->db->getQueryBuilder();
 		$qb->select(self::OVERDUE_COLUMNS)
 			->selectAlias($qb->func()->max('created'), 'last_seen')
 			->from('openregister_audit_trails')
@@ -552,7 +544,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * @return array<string, mixed>|null The refusal, or null when it may be erased.
 	 */
 	private function retentionRefusal(ObjectEntity $object): ?array {
-		$refusal = $this->archivalGuard->erasureRefusal(object: $object);
+		$refusal = $this->objects->archivalGuard->erasureRefusal(object: $object);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -600,7 +592,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 */
 	private function saveErasure(ObjectEntity $object, array $candidate): bool {
 		try {
-			$this->objectMapper->update(entity: $object);
+			$this->objects->writer->update(object: $object);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -663,11 +655,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 */
 	private function findUnscoped(int|string $identifier, array $candidate): ?ObjectEntity {
 		try {
-			return $this->objectMapper->find(
-				$identifier,
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->objects->objects->findUnscoped(identifier: $identifier);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {

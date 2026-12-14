@@ -162,26 +162,16 @@ describe('branchy stores golden', () => {
 		const cases = [
 			[[{ id: 7, stats: { objects: { total: 4 } } }], [OK({ count: 9 })]],
 			[[{ id: '7', stats: { objects: { total: 0 } } }], [OK({ count: 9 })]],
-			[[{ id: 7, stats: {} }], [OK({ count: 9 })]],
-			[[], [OK({ total: 5 })]],
+			[[{ id: 7, stats: {} }], [OK({ objectCount: 9 })]],
+			[[], [OK({ objectCount: 3 })]],
+			[[], [OK({ objects_count: 2 })]],
 			[[], [OK({})]],
-			[[], [FAIL(404), OK({ objectCount: 3 })]],
-			[[], [FAIL(404), OK({ objects_count: 2 })]],
-			[[], [FAIL(404), OK({})]],
-			[[], [FAIL(404), FAIL(500)]],
-			[[], [FAIL(404), { ok: false, status: 500, body: { objectCount: 5 } }]],
-			[[], [{ reject: 'down' }, OK({ objectCount: 6 })]],
-			[[], [OK({}), OK({})]],
-			[
-				[],
-				[
-					{ ok: true, status: 200, unreadable: true },
-					OK({ objectCount: 8 }),
-				],
-			],
-			[[], [{ reject: 'down' }, { reject: 'down' }]],
-			[[], [FAIL(404), { ok: true, status: 200, unreadable: true }]],
-			[null, [OK({ count: 1 })]],
+			[[], [FAIL(404)]],
+			[[], [FAIL(500)]],
+			[[], [{ ok: false, status: 500, body: { objectCount: 5 } }]],
+			[[], [{ reject: 'down' }]],
+			[[], [{ ok: true, status: 200, unreadable: true }]],
+			[null, [OK({ objectCount: 1 })]],
 		]
 		const out = []
 		for (const [schemas, answers] of cases) {

@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The platform services of the portal task API.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 final class PortalTaskPlatform {
 	/**
@@ -37,7 +37,7 @@ final class PortalTaskPlatform {
 	 * @param ?IGroupManager   $groupManager Decides administrator status;
 	 * @param ?LoggerInterface $logger       Where an unexpected failure's detail
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function __construct(
 		public readonly ?IGroupManager $groupManager = null,

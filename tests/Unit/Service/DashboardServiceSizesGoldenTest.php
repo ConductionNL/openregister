@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Service\DashboardMappers
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
 class DashboardServiceSizesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/Golden/dashboard-service-sizes.json';
@@ -164,6 +165,7 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 
 	private function objects(): MagicMapperInterface {
 		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->method('rememberPairCounts')->willReturnCallback(static fn (callable $work): mixed => $work());
 		$mapper->method('getAllRegisterSchemaPairs')->willReturnCallback(
 			function (): array {
 				if ($this->pairsFail === true) {
@@ -223,6 +225,8 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 			}
 		);
 		$mapper->method('statisticsTotals')->willReturn(['total' => 21, 'size' => 22]);
+		// Per-scope reads, as recorded: the grouped audit read is unavailable to this double.
+		$mapper->method('statisticsTotalsPerPair')->willThrowException(new Exception('per-scope double'));
 		return $mapper;
 	}//end audit()
 
@@ -253,6 +257,10 @@ class DashboardServiceSizesGoldenTest extends TestCase {
 
 				return [$this->schema(id: 10), $this->schema(id: 11)];
 			}
+		);
+		// The dashboard hands over the register it holds: recorded as the id lookup it replaces.
+		$mapper->method('getSchemasOfRegister')->willReturnCallback(
+			fn (Register $register): array => $mapper->getSchemasByRegisterId($register->getId())
 		);
 		return $mapper;
 	}//end registers()

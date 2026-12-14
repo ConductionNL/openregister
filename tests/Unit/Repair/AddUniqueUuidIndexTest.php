@@ -87,4 +87,24 @@ final class AddUniqueUuidIndexTest extends TestCase {
 		$this->assertStringContainsString('u-1 (2 rows)', $warnings[0]);
 		$this->assertStringContainsString('broken', $warnings[1]);
 	}//end testDuplicatesBlockTheIndexAndAreReportedWhileCleanTablesGetIt()
+
+	/**
+	 * The step names what it does for the repair log.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/tasks.md
+	 */
+	public function testTheNameSaysWhatTheStepDoes(): void {
+		$step = new AddUniqueUuidIndex(
+			selection: $this->createMock(MagicTableSelection::class),
+			index: $this->createMock(UniqueUuidIndex::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertSame(
+			'Add the unique uuid index to object tables that lack it, reporting tables with duplicate uuids',
+			$step->getName()
+		);
+	}//end testTheNameSaysWhatTheStepDoes()
 }//end class

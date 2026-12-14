@@ -24,9 +24,9 @@ jest.mock('@conduction/nextcloud-vue', () => ({}))
 jest.mock('vue-material-design-icons/SitemapOutline.vue', () => ({ __esModule: true, default: {} }))
 
 const ANSWERS = {
-	'/gen/apps/openregister/api/flows/f-1': { id: 'f-1', name: 'Enquiry' },
-	'/gen/apps/openregister/api/flows/f-1/versions': { results: [{ version: 2 }] },
-	'/gen/apps/openregister/api/flow/node-catalog': { results: [{ id: 'n.a', displayName: 'Node A' }] },
+	'/gen/apps/openregister/api/v1/flows/f-1': { id: 'f-1', name: 'Enquiry' },
+	'/gen/apps/openregister/api/v1/flows/f-1/versions': { results: [{ version: 2 }] },
+	'/gen/apps/openregister/api/v1/flow/node-catalog': { results: [{ id: 'n.a', displayName: 'Node A' }] },
 }
 
 /**
@@ -63,11 +63,11 @@ describe('FlowOverview.load', () => {
 	})
 
 	it('leaves the panels empty when only the flow can be read', async () => {
-		expect(await load({ '/gen/apps/openregister/api/flows/f-1': ANSWERS['/gen/apps/openregister/api/flows/f-1'] })).toMatchSnapshot()
+		expect(await load({ '/gen/apps/openregister/api/v1/flows/f-1': ANSWERS['/gen/apps/openregister/api/v1/flows/f-1'] })).toMatchSnapshot()
 	})
 
 	it('goes on with an empty flow answer', async () => {
-		expect(await load({ ...ANSWERS, '/gen/apps/openregister/api/flows/f-1': '' })).toMatchSnapshot()
+		expect(await load({ ...ANSWERS, '/gen/apps/openregister/api/v1/flows/f-1': '' })).toMatchSnapshot()
 	})
 
 	it('stops with no flow when the flow cannot be read', async () => {

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+ * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 * @return list<array{schema: Schema, relation: string, property: string}> Each dependant schema,
 	 *         the property on it holding the reference, and the date property it reads on the source
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function dependantsOf(Schema $source): array {
 		$names = array_filter(
@@ -91,7 +91,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 *
 	 * @return list<string> The property names, without duplicates
 	 *
-	 * @spec openspec/changes/archival-frozen-refuses-delete-and-dates-follow/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function watchedPropertiesOf(Schema $source): array {
 		return array_values(array_unique(array_column($this->dependantsOf(source: $source), 'property')));
@@ -108,7 +108,9 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 		}
 
 		$this->entries = [];
-		foreach ($this->schemaMapper->findAll(_rbac: false, _multitenancy: false) as $schema) {
+		// Only a schema whose archive settings name a source relation can follow one
+		// (entryFor() needs it), so the rest of the instance's schemas are not read.
+		foreach ($this->schemaMapper->findAllWithArchiveKey(key: 'sourceRelation', _multitenancy: false) as $schema) {
 			$entry = $this->entryFor(schema: $schema);
 			if ($entry !== null) {
 				$this->entries[] = $entry;
@@ -126,7 +128,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 * @return array{schema: Schema, relation: string, property: string, target: string|null}|null The entry.
 	 */
 	private function entryFor(Schema $schema): array|null {
-		$archive = ($schema->getArchive() ?? []);
+		$archive = $schema->getArchive();
 		if ($this->followsARelation(archive: $archive) === false) {
 			return null;
 		}
@@ -172,7 +174,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 * @return string|null The referenced schema's id, uuid or slug, as written
 	 */
 	private function targetOf(Schema $schema, string $relation): ?string {
-		$definition = (($schema->getProperties() ?? [])[$relation] ?? []);
+		$definition = ($schema->getProperties()[$relation] ?? []);
 		if (is_array($definition) === false) {
 			return null;
 		}

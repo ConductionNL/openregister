@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+ * @spec openspec/specs/pii-entity-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -28,12 +28,15 @@ use OCA\OpenRegister\Formats\FormatFactory;
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use OCA\OpenRegister\Formats\LicensePlateNlFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LicensePlateNlFormat::class)]
 #[CoversClass(IdentifierFormats::class)]
 #[CoversClass(FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
 final class LicensePlateNlFormatTest extends TestCase {
 
 	/**

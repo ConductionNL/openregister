@@ -7,7 +7,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useConfigurationStore } from './configuration.js'
 
-const LIST_URL = '/index.php/apps/openregister/api/configurations'
+const LIST_URL = '/index.php/apps/openregister/api/v1/configurations'
 
 let consoleError
 let answer
@@ -77,15 +77,6 @@ const ACTIONS = [
 		(s) => s.saveConfiguration({ id: 9, title: 'e' }),
 	],
 	['saveConfiguration missing', (s) => s.saveConfiguration(null)],
-	['uploadConfiguration new', (s) => s.uploadConfiguration({ json: '{}' })],
-	[
-		'uploadConfiguration existing',
-		(s) => {
-			s.configurationItem = { id: 4 }
-			return s.uploadConfiguration({ json: '{}' })
-		},
-	],
-	['uploadConfiguration missing', (s) => s.uploadConfiguration(undefined)],
 	['getBranches', (s) => s.getBranches('github', { owner: 'o', repo: 'r' })],
 	[
 		'getConfigurationFiles',

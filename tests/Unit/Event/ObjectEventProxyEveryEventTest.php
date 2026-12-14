@@ -18,9 +18,10 @@
 
 declare(strict_types=1);
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectActivatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
@@ -29,6 +30,7 @@ use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectReadStatePropertiesEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -44,6 +46,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -179,6 +182,10 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 				ObjectActivatedEvent::class,
 				fn (ObjectEntity $o): Event => new ObjectActivatedEvent($o, new \DateTimeImmutable('2026-10-12T09:15:00+02:00')),
 			],
+			'readStateProperties' => [
+				ObjectReadStatePropertiesEvent::class,
+				fn (ObjectEntity $o): Event => new ObjectReadStatePropertiesEvent(object: $o, schema: new Schema(), declared: ['title']),
+			],
 		];
 
 	}//end objectEvents()
@@ -226,9 +233,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testSchemaFilteredSubscriberSkipsOtherSchema(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 
@@ -245,9 +251,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testSchemaFilteredSubscriberRunsForItsSchema(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 
@@ -286,7 +291,7 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 		}
 
 		$this->assertSame([], $missing, 'object event classes not covered by the filter tests');
-		$this->assertCount(12, $listed);
+		$this->assertCount(13, $listed);
 
 	}//end testProviderCoversEveryObjectEventClass()
 
@@ -297,9 +302,8 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 	 * @param \Closure $factory Builds the event around an object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectEvents
 	 */
+	#[DataProvider('objectEvents')]
 	public function testObjectWithoutSchemaSkipsSchemaFilteredSubscriber(string $event, \Closure $factory): void {
 		$this->declare(event: $event, schemas: ['62']);
 

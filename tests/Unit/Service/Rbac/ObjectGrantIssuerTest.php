@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-the-issuer-of-a-grant-holds-the-access-they-issued-from
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-the-issuer-of-a-grant-holds-the-access-they-issued-from
  */
 
 declare(strict_types=1);

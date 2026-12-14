@@ -30,7 +30,7 @@
       "dataSubjectRequest": {
         "slug": "dataSubjectRequest",
         "title": "Data-Subject Request",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "A single GDPR / AVG data-subject-rights request tracked as a stateful case.",
         "description": "Jurisdiction-neutral model for a data-subject-rights request tracked as a stateful case: who the subject is, which right is exercised, the request's status in its lifecycle, the EU art-12(3) legal deadline (one month from receipt, extendable once by two months), the assigned handler, case timestamps, retention window, denial workflow, and evidence/redaction sub-collections.",
@@ -170,6 +170,32 @@
           }
         },
         "x-openregister-calculations": {
+          "retainUntil": {
+            "type": "string",
+            "materialise": true,
+            "title": "Retain Until",
+            "description": "Date until which the finalised case dossier is retained: closedAt plus the duration of the case's retentionWindow, read from the active dsarPolicyPack's retentionWindows (key -> durationMonths) via @ref.pack. Changing a window's duration in the pack changes the date without a code change. Empty while the case is open, when the window key is not in the pack, or when no pack resolves; the retention sweep treats an empty retainUntil as not expired, so nothing is purged on a guess.",
+            "expression": {
+              "dateAdd": {
+                "date": {
+                  "prop": "closedAt"
+                },
+                "amount": {
+                  "pick": {
+                    "from": {
+                      "prop": "@ref.pack.retentionWindows"
+                    },
+                    "where": "key",
+                    "equals": {
+                      "prop": "retentionWindow"
+                    },
+                    "take": "durationMonths"
+                  }
+                },
+                "unit": "months"
+              }
+            }
+          },
           "daysRemaining": {
             "type": "number",
             "materialise": true,
@@ -491,7 +517,6 @@
             "closedAt": null,
             "dpiaRequired": false,
             "retentionWindow": "standard",
-            "retainUntil": "2027-07-01T00:00:00+00:00",
             "evidence": [
               {
                 "sourceId": "or-objects",
@@ -696,7 +721,7 @@
           "retainUntil": {
             "type": "string",
             "format": "date-time",
-            "description": "Computed date until which the finalised case dossier must be retained. Set from receivedAt/closedAt plus the retentionWindow; the retention sweep may purge only after this date.",
+            "description": "Computed date until which the finalised case dossier must be retained: closedAt plus the retentionWindow's duration from the active policy pack (x-openregister-calculations.retainUntil). The retention sweep may purge only after this date.",
             "title": "Retain Until"
           },
           "purgedAt": {

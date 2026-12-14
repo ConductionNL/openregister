@@ -229,6 +229,29 @@ class IntegrationsToolProviderTest extends TestCase {
 	}//end testLinkAndCreateDelegate()
 
 	/**
+	 * Filters or a payload that is not an object reach the provider as an empty one; absent ones too.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayFiltersAndPayloadBecomeEmpty(): void {
+		$stub = new _McpStubProvider(id: 'files');
+		$provider = $this->build([$stub]);
+		$base = ['integrationId' => 'files', 'register' => 'reg', 'schema' => 'sch', 'objectId' => 'obj-1'];
+
+		foreach (['"_limit=5"', 5, null] as $filters) {
+			$stub->listCalled = [];
+			$provider->invokeTool(toolId: IntegrationsToolProvider::TOOL_ID, arguments: $base + ['action' => 'list', 'filters' => $filters]);
+			$this->assertSame([], $stub->listCalled['filters']);
+		}
+
+		foreach (['doc', true, null] as $payload) {
+			$stub->createCalled = [];
+			$provider->invokeTool(toolId: IntegrationsToolProvider::TOOL_ID, arguments: $base + ['action' => 'create', 'payload' => $payload]);
+			$this->assertSame([], $stub->createCalled['payload']);
+		}
+	}//end testNonArrayFiltersAndPayloadBecomeEmpty()
+
+	/**
 	 * Unknown integration id raises InvalidArgumentException.
 	 *
 	 * @return void

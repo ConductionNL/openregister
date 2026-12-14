@@ -103,7 +103,8 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 *
 	 * @param ContactLink $link The link.
 	 *
-	 * @return array{party: string, role: string|null, displayName: string|null, address: string|null, refusedBy: string|null}|null The recipient.
+	 * @return array<string, string|false|null>|null The recipient: party, role, displayName, address, refusedBy,
+	 *                                             and addressVerified false for an address marked unverified.
 	 */
 	private function recipientOf(ContactLink $link): ?array {
 		$partyUuid = (string)($link->getPartyUuid() ?? '');
@@ -117,25 +118,33 @@ final class PartyRecipients implements PartyRecipientsInterface {
 		}
 
 		$definition = $this->parties->definitionFor(party: $party);
+		$address    = $this->outboundEmail(party: $party, definition: $definition);
 
-		return [
+		$recipient = [
 			'party' => $partyUuid,
 			'role' => $link->getRole(),
 			'displayName' => $link->getDisplayName(),
-			'address' => $this->outboundAddress(party: $party, definition: $definition),
+			'address' => ($address['value'] ?? null),
 			'refusedBy' => $this->indicators->sendRefusalFor(partyUuid: $partyUuid),
 		];
+
+		// Only an address the record marks unverified is said so; one that says nothing reads as before.
+		if ($address !== null && ($address['verified'] ?? null) === false) {
+			$recipient['addressVerified'] = false;
+		}
+
+		return $recipient;
 	}//end recipientOf()
 
 	/**
-	 * The address an outbound message picks: the correspondence one, else the first.
+	 * The e-mail address an outbound message picks: the correspondence one, else the first.
 	 *
 	 * @param ObjectEntity         $party      The party.
 	 * @param PartyDefinition|null $definition The declaration.
 	 *
-	 * @return string|null The address.
+	 * @return array<string, mixed>|null The e-mail address entry, with its `value` and any `verified` mark.
 	 */
-	private function outboundAddress(ObjectEntity $party, ?PartyDefinition $definition): ?string {
+	private function outboundEmail(ObjectEntity $party, ?PartyDefinition $definition): ?array {
 		$addresses = $this->parties->addressesOfKind(
 			party: $party,
 			selection: new PartyAddressSelection(kind: self::OUTBOUND_KIND, definition: $definition)
@@ -149,16 +158,16 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	}//end outboundAddress()
 
 	/**
-	 * The value of the first e-mail address in a list.
+	 * The first e-mail address in a list.
 	 *
 	 * @param array<int, array<string, mixed>> $addresses The party's addresses, in preference order.
 	 *
-	 * @return string|null The address, or null when none is an e-mail address.
+	 * @return array<string, mixed>|null The entry, or null when none is an e-mail address.
 	 */
-	private function firstEmailAddress(array $addresses): ?string {
+	private function firstEmailAddress(array $addresses): ?array {
 		foreach ($addresses as $address) {
 			if ($address['type'] === 'email') {
-				return $address['value'];
+				return $address;
 			}
 		}
 

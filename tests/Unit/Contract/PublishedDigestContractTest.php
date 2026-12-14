@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -28,16 +28,24 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Service\File\FileFormattingHandler;
+use OCA\OpenRegister\Service\File\FileSession;
 use OCA\OpenRegister\Service\File\PublishedDigestReader;
+use OCA\OpenRegister\Service\File\PublishedDownloadGuard;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FilesControllerFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\Lock\ILockManager;
+use OCP\Files\Node;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\IDBConnection;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -49,6 +57,23 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\File\PublishedDigestReader
  * @covers \OCA\OpenRegister\Files\Controller\FilesController
+ * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
+ * @covers \OCA\OpenRegister\Service\File\PublishedDownloadGuard
+ * @uses   \OCA\OpenRegister\Service\File\FileSession
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\File\FileLockEnvelope
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestService
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  */
 class PublishedDigestContractTest extends TestCase {
 
@@ -111,6 +136,45 @@ class PublishedDigestContractTest extends TestCase {
 	}//end testThePublishedBlockKeys()
 
 	/**
+	 * A file listing carries the block under `publishedDigest`, and `published` stays the date (decided 25 Nov 2026).
+	 *
+	 * @return void
+	 */
+	public function testTheListingKeyIsPublishedDigest(): void {
+		$lockManager = $this->createMock(ILockManager::class);
+		$lockManager->method('isLockProviderAvailable')->willReturn(false);
+		$formatter = new FileFormattingHandler(
+			$lockManager,
+			new FileSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(LoggerInterface::class)),
+			null,
+			$this->reader()
+		);
+		$formatter->setFileService($this->createMock(FileService::class));
+		$node = $this->createMock(Node::class);
+		$node->method('getId')->willReturn(42);
+		$node->method('getName')->willReturn('besluit.pdf');
+		$node->method('getPath')->willReturn('/openregister/files/besluit.pdf');
+
+		$entry = $formatter->formatFile($node);
+
+		self::assertSame(['sha256', 'size', 'publishedAt', 'sealedBy'], array_keys($entry['publishedDigest']));
+		self::assertSame(hash('sha256', self::BYTES), $entry['publishedDigest']['sha256']);
+		self::assertArrayHasKey('published', $entry);
+	}//end testTheListingKeyIsPublishedDigest()
+
+	/**
+	 * A public download names the digest as RFC 9530 `sha-256=:<base64>:`.
+	 *
+	 * @return void
+	 */
+	public function testTheReprDigestFormat(): void {
+		self::assertSame(
+			'sha-256=:' . base64_encode(hash('sha256', self::BYTES, true)) . ':',
+			PublishedDownloadGuard::reprDigest(sha256: hash('sha256', self::BYTES))
+		);
+	}//end testTheReprDigestFormat()
+
+	/**
 	 * A real reader over one sealed record.
 	 *
 	 * @return PublishedDigestReader The reader.
@@ -136,8 +200,7 @@ class PublishedDigestContractTest extends TestCase {
 
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail(new ObjectAuditSeal($auditTrails), $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);

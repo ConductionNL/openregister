@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\SearchTrail
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
+ * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
  */
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */
@@ -129,15 +131,21 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 
 		$response = $this->call($this->controller('bob', ['before' => 'garbage']), $action);
 
-		$this->assertOutcome(403, ['error' => 'Forbidden: this search-trail operation is admin-only'], $response);
+		// The instance-wide reads also admit the auditor group (#2001); writes stay admin-only.
+		$reads = ['index', 'show', 'statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$error = in_array($action, $reads, true) === true
+			? 'Forbidden: this search-trail read is for administrators and the auditor group'
+			: 'Forbidden: this search-trail operation is admin-only';
+		$this->assertOutcome(403, ['error' => $error], $response);
 	}
 
 	#[DataProvider('actions')]
 	public function testAdminCallerGetsPastTheGate(string $action): void {
 		$this->service->method('getSearchTrail')->willReturn(new SearchTrail());
 		$this->service->method('getSearchTrails')->willReturn(['results' => []]);
+		$this->mapper->method('find')->willReturn(new SearchTrail());
 
-		$response = $this->call($this->controller('admin'), $action);
+		$response = $this->call($this->controller('admin', ['ids' => [1]]), $action);
 
 		$this->assertSame(200, $response->getStatus());
 	}
@@ -435,7 +443,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return 'sync';
 			}
 
-			public function getUserId(): string {
+			public function getUser(): string {
 				return 'alice';
 			}
 
@@ -447,7 +455,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return '10.0.0.1';
 			}
 
-			public function getSessionId(): string {
+			public function getSession(): string {
 				return 's1';
 			}
 
@@ -455,16 +463,8 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return null;
 			}
 
-			public function getUpdated(): ?string {
-				return null;
-			}
-
-			public function getSearchParameters(): array {
+			public function getQueryParameters(): array {
 				return ['a' => 1];
-			}
-
-			public function getResultMetadata(): array {
-				return ['b' => 2];
 			}
 		};
 	}
@@ -476,7 +476,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		return [
 			'id' => 1, 'search_term' => 'needle', 'request_uri' => '/q', 'result_count' => 2, 'total_results' => 9,
 			'response_time' => 30, 'execution_type' => 'sync', 'user_id' => 'alice', 'user_agent' => 'UA',
-			'ip_address' => '10.0.0.1', 'session_id' => 's1', 'created' => null, 'updated' => null,
+			'ip_address' => '10.0.0.1', 'session_id' => 's1', 'created' => null,
 		];
 	}
 
@@ -503,7 +503,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 
 	public function testExportCsvWithMetadataQueriesTheFilteredTrails(): void {
 		$this->service->expects($this->once())->method('getSearchTrails')->with([
-			'filters' => ['register' => '5', 'includeMetadata' => 'true'],
+			'filters' => ['register' => '5'],
 			'search' => 'q',
 			'from' => null,
 			'to' => null,
@@ -514,8 +514,8 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		$response = $this->controller('admin', ['register' => '5', '_search' => 'q', 'includeMetadata' => 'true'])->export();
 
 		$header = 'id,search_term,request_uri,result_count,total_results,response_time,execution_type,user_id,user_agent,'
-			. 'ip_address,session_id,created,updated,search_parameters,result_metadata';
-		$row = '1,needle,/q,2,9,30,sync,alice,UA,10.0.0.1,s1,,,"{""a"":1}","{""b"":2}"';
+			. 'ip_address,session_id,created,search_parameters';
+		$row = '1,needle,/q,2,9,30,sync,alice,UA,10.0.0.1,s1,,"{""a"":1}"';
 		$this->assertSame(200, $response->getStatus());
 		$this->assertExport($header . "\n" . $row . "\n", 'text/csv', '.csv', $response->getData());
 	}
@@ -535,11 +535,38 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 	}
 
 	public function testExportOfARealEntityRow(): void {
-		$this->service->method('getSearchTrails')->willReturn(['results' => [new SearchTrail()]]);
+		$trail = new SearchTrail();
+		$trail->setId(7);
+		$trail->setSearchTerm('needle');
+		$trail->setUser('alice');
+		$trail->setSession('s1');
+		$trail->setQueryParameters(['_search' => 'needle']);
+		$trail->setCreated(new \DateTime('2026-01-02T03:04:05+00:00'));
+		$this->service->method('getSearchTrails')->willReturn(['results' => [$trail]]);
 
-		$response = $this->controller()->export();
+		$response = $this->controller('admin', ['format' => 'json', 'includeMetadata' => 'true'])->export();
 
-		$this->assertOutcome(500, ['error' => 'Export failed: userId is not a valid attribute'], $response);
+		$this->assertSame(200, $response->getStatus());
+		$rows = json_decode($response->getData()['data']['content'], true);
+		$this->assertSame(7, $rows[0]['id']);
+		$this->assertSame('needle', $rows[0]['search_term']);
+		$this->assertSame('alice', $rows[0]['user_id']);
+		$this->assertSame('s1', $rows[0]['session_id']);
+		$this->assertSame(['_search' => 'needle'], $rows[0]['search_parameters']);
+		$this->assertSame('2026-01-02T03:04:05+00:00', $rows[0]['created']);
+	}
+
+	public function testExportFormatAndMetadataAreNoColumnFilters(): void {
+		$this->service->expects($this->once())->method('getSearchTrails')->with([
+			'filters' => ['register' => '5'],
+			'search' => null,
+			'from' => null,
+			'to' => null,
+			'limit' => null,
+			'offset' => null,
+		])->willReturn(['results' => []]);
+
+		$this->controller('admin', ['register' => '5', 'format' => 'json', 'includeMetadata' => '1'])->export();
 	}
 
 	public function testExportFailure(): void {
@@ -548,36 +575,56 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		$this->assertOutcome(500, ['error' => 'Export failed: boom'], $this->controller()->export());
 	}
 
-	public function testDestroyValidatesTheTrail(): void {
-		$this->service->expects($this->once())->method('getSearchTrail')->with(7)->willReturn(new SearchTrail());
+	public function testDestroyDeletesTheTrail(): void {
+		$trail = new SearchTrail();
+		$this->mapper->expects($this->once())->method('find')->with(7)->willReturn($trail);
+		$this->mapper->expects($this->once())->method('delete')->with($this->identicalTo($trail))->willReturn($trail);
 
-		$this->assertOutcome(
-			200,
-			['success' => true, 'message' => 'Search trail deletion not implemented yet'],
-			$this->controller()->destroy(7)
-		);
+		$this->assertOutcome(200, ['success' => true, 'message' => 'Search trail deleted'], $this->controller()->destroy(7));
 	}
 
 	public function testDestroyNotFound(): void {
-		$this->service->method('getSearchTrail')->willThrowException(new DoesNotExistException('gone'));
+		$this->mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->mapper->expects($this->never())->method('delete');
 
 		$this->assertOutcome(404, ['error' => 'Search trail not found'], $this->controller()->destroy(7));
 	}
 
 	public function testDestroyFailure(): void {
-		$this->service->method('getSearchTrail')->willThrowException(new Exception('boom'));
+		$this->mapper->method('find')->willReturn(new SearchTrail());
+		$this->mapper->method('delete')->willThrowException(new Exception('boom'));
 
 		$this->assertOutcome(500, ['error' => 'Deletion failed: boom'], $this->controller()->destroy(7));
 	}
 
-	public function testDestroyMultiple(): void {
-		$message = 'Multiple search trail deletion not implemented yet';
+	public function testDestroyMultipleDeletesEachNamedTrail(): void {
+		$this->mapper->method('find')->willReturnCallback(
+			static fn (int $id): SearchTrail => $id === 404 ? throw new DoesNotExistException('gone') : new SearchTrail()
+		);
+		$this->mapper->expects($this->exactly(2))->method('delete');
+		$message = '2 search trail(s) deleted, 2 failed';
 
 		$this->assertOutcome(
 			200,
-			['success' => true, 'results' => ['deleted' => 0, 'failed' => 0, 'message' => $message], 'message' => $message],
-			$this->controller()->destroyMultiple()
+			['success' => true, 'results' => ['deleted' => 2, 'failed' => 2, 'message' => $message], 'message' => $message],
+			$this->controller('admin', ['ids' => [1, '2', 404, 'x']])->destroyMultiple()
 		);
+	}
+
+	public function testDestroyMultipleReadsACommaList(): void {
+		$this->mapper->method('find')->willReturn(new SearchTrail());
+		$this->mapper->expects($this->exactly(3))->method('delete');
+
+		$response = $this->controller('admin', ['ids' => '1, 2,3'])->destroyMultiple();
+
+		$this->assertSame(3, $response->getData()['results']['deleted']);
+	}
+
+	public function testDestroyMultipleWithoutIdsIsRefused(): void {
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->assertOutcome(400, ['error' => 'Name the search trails to delete in ids'], $this->controller()->destroyMultiple());
+		$this->assertOutcome(400, ['error' => 'Name the search trails to delete in ids'], $this->controller('admin', ['ids' => []])->destroyMultiple());
 	}
 
 	public function testClearAllWhenRowsWereCleared(): void {

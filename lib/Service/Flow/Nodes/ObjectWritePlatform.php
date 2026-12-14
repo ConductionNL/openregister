@@ -26,7 +26,7 @@ use OCP\IUserManager;
 /**
  * The platform services the object-write step reads: the run's user and the write ceiling.
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 final class ObjectWritePlatform {
 	/**

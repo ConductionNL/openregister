@@ -12,7 +12,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SchemasController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\SchemaService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
+use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCA\OpenRegister\Service\Task\TaskFormSources;
@@ -51,7 +52,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Asserted from the caller: create() reaches the guard and answers 422.
  *
- * @spec openspec/changes/approval-position-task-form/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+ * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
  */
 class SchemasControllerApprovalPositionFormTest extends TestCase {
 
@@ -77,7 +78,7 @@ class SchemasControllerApprovalPositionFormTest extends TestCase {
 			apps: $this->createMock(IAppManager::class),
 			l10n: $l10n
 		);
-		$guard = new ApprovalPositionFormGuard(forms: $reader, l10n: $l10n);
+		$guard = new ApprovalPositionFormGuard(forms: $reader, l10n: $l10n, configurationCheck: new ConfigurationCheck());
 
 		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('admin');

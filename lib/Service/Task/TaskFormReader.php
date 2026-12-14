@@ -492,11 +492,11 @@ class TaskFormReader {
 	}//end fieldOf()
 
 	/**
-	 * A `{field, required}` entry.
+	 * A `{field, required}` entry, with `answer: true` when the step keeps the value on the task.
 	 *
 	 * @param array<string, mixed> $entry The configured entry.
 	 *
-	 * @return array{field: string, required: bool} The normalised entry.
+	 * @return array{field: string, required: bool, answer?: true} The normalised entry.
 	 *
 	 * @throws UnexpectedValueException When the entry names no field.
 	 */
@@ -506,7 +506,13 @@ class TaskFormReader {
 			throw new UnexpectedValueException($this->l10n->t('Every form field entry must name its field.'));
 		}
 
-		return ['field' => $name, 'required' => filter_var(($entry['required'] ?? false), FILTER_VALIDATE_BOOLEAN)];
+		$field = ['field' => $name, 'required' => filter_var(($entry['required'] ?? false), FILTER_VALIDATE_BOOLEAN)];
+		if (filter_var(($entry['answer'] ?? false), FILTER_VALIDATE_BOOLEAN) === true) {
+			// Kept on the task as an answer, never written to the subject.
+			$field['answer'] = true;
+		}
+
+		return $field;
 	}//end objectField()
 
 	/**

@@ -42,6 +42,23 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidators
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationContentValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry
  */
 final class NotificationDeclarationCheckListenerTest extends TestCase {
 
