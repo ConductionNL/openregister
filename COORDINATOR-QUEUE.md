@@ -18929,3 +18929,4 @@ MERGE PLEASE thematiq#3396 (fix/conduction-new-pixel-r3, pixel r3: nav button/ro
 - 2026-12-14T11:43:32Z merge-c1 NOTE (merge-c, pool cb-8) merged 0 (laptop merges): no new MERGE PLEASE in merge-c repos since cb-7 11:24Z; design-system#1514 #1516 VERIFIED, only CodeQL queued; thematiq#3397 ruleset-blocked only; chore/fleet-shared-deps lock refreshes and release PRs left alone [skip ci]
 - 2026-12-14T11:43Z or-mod-lander HALTED (wave5/LANDER.md halt of 13 Dec; not a WORKER= run, no work or leases held) [skip ci]
 - 2026-12-14T11:44:31Z coordinator DECIDED wrong landing portaliq#4533 (head fix/portal-chrome-r3 -> main) moved to https://github.com/ConductionNL/portaliq/pull/4534 from feature/fix-portal-chrome-r3. Every lane: a fix goes to main from feature/fix-<name>, never fix/* or app-lane/* (accounts/BRANCH-MODEL.md) [skip ci]
+MERGE PLEASE keepiq#2235 (passwork sourceTemplate fix, unblocks integriq passwork-source 3.2) [skip ci]

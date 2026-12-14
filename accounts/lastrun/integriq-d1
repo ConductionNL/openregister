@@ -1,1 +1,1 @@
-2026-12-14T11:44:19Z cc-1 stack up; keepiq passwork declaration lacks sourceTemplate (409 on link fromTemplate); fix keepiq first, then Playwright 3.2
+2026-12-14T11:45:27Z cc-1 keepiq#2235 opened (passwork sourceTemplate fix, MERGE PLEASE); 3.2 Playwright spec still open
