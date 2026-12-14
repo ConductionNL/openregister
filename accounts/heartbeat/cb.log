@@ -354,3 +354,4 @@
 2026-12-14T07:07:02Z cb-6 start
 2026-12-14T07:14:04Z cb-7 start
 2026-12-14T07:14:47Z cb-7 end coordinator release window none; measure request; 1 decision
+2026-12-14T07:18:18Z cb-7 end merge-a VERIFIED or#15858 #15860 #15862; integriq#4827 base->main
