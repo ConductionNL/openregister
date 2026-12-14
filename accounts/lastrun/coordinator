@@ -1,1 +1,1 @@
-2026-12-14T17:15:41Z cb-7 coordinator pass: no new questions/releases/measures; 11 main-green waiting files cleared (COMMON.md exists); legacy routines flagged for Ruben; HEALTH written
+2026-12-14T18:15:52Z cb-7 coordinator pass: CodeQL default-setup NEEDS RUBEN decided (keep codeql.yml, setting parked in FOR-RUBEN, cloud refused), new lane ci-github-shellcheck, add_repo rule for idle cc workers, HEALTH written
