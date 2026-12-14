@@ -1,1 +1,1 @@
-2026-12-14T15:47:00Z cb-1 keepiq PR 2239 opened; integriq thematiq opencatalogi still to do
+2026-12-14T16:01:10Z cb-5 thematiq: no change needed (house-style step already offers the example-* token sets, nothing applies before Apply, version card re-runs it); opencatalogi: no change needed (wizard dataset card load-demo-data/skip-demo-data, no silent default). keepiq+integriq PRs by cb-1; stackiq not checked by cb-5
