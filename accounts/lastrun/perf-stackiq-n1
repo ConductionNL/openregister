@@ -1,1 +1,1 @@
-2026-12-13T21:57:21Z cx-4 CHECK: main 8d0aac42 adds a constant-time agreedAt patch after MaintenanceEnvironmentClientListener's schema filter plus an environment-feed controller; nothing on the benchmark path, still waiting
+2026-12-13T23:58:15Z cx-2 CHECK: stackiq main b5f4a216 (#2715) changes only @spec docblock paths in lib/; nothing on the benchmark path, still waiting
