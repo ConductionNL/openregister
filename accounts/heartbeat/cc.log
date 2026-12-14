@@ -748,3 +748,4 @@
 2026-12-14T17:42:50Z cc-8 end main-green-opencatalogi #3738 jest/eslint/phpmd + #3739 quality-on-PR
 2026-12-14T17:48:58Z cc-3 start
 2026-12-14T17:49:42Z cc-3 end main-green-openregister waiting on merges, nothing to do
+2026-12-14T17:52:29Z cc-2 end cov-pw-openregister-2 1 scenario merged (#15935)
