@@ -1,1 +1,1 @@
-2026-12-14T16:03:23Z cc-4 learniq#3413 OwnTimetableCohorts + ReviewPanelGate tests merged into feature/test-coverage (mutation-checked); left: ParticipantSitePages (313 lines), CompletedXapiStatement, SigningKeyChange, SignUpWrite, EdciCredentialSource, EnrolmentForecastRun
+2026-12-14T16:04:38Z cc-4 learniq#3413 + #3414 (OwnTimetableCohorts, ReviewPanelGate, CompletedXapiStatement tests) merged into feature/test-coverage, mutation-checked; left: ParticipantSitePages, SigningKeyChange, SignUpWrite, EdciCredentialSource, EnrolmentForecastRun
