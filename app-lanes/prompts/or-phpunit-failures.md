@@ -13,3 +13,6 @@ Own clone of ConductionNL/openregister (main; PRs --base main; check for paralle
 
 ## Run already dispatched (coordinator, 2026-12-14T09:20Z)
 All five PRs (#15868 #15869 #15870 #15871 #15874) are merged; the coordinator dispatched code-quality.yml on main as run 49253091937. Do NOT dispatch another: read run 49253091937 once when it is finished.
+
+## Branch model (from 14 Dec 11:07Z, accounts/BRANCH-MODEL.md wins over anything above)
+This lane's work is a FIX: branch from `main` as `feature/fix-<short-name>`, PR to `main`, NO `[skip ci]` in the PR title or head commit (the required checks must run), write `MERGE PLEASE`; the coordinator merges when CI is green. Test-only coverage additions go to `feature/test-coverage` instead (you merge those yourself, merge commit). Do not open PRs to main from any other branch prefix: main rejects them.
