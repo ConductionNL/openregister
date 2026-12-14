@@ -17637,3 +17637,4 @@ MERGE PLEASE launchpad#4339 (cov-pw-launchpad: announcement cards e2e, 4 scenari
 - 2026-12-14T01:24Z or-unit-U12 interfacing: HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-14T01:24:57Z b-shillinq (cloud builder shillinq clyde, routine trig_013xgBztksUYcqYEDVhSRb8X) HALTED (BUILDER-LANE.md halt notice; no WORKER=; nothing unpushed, no lease held, no work started; routine still firing, pause it) [skip ci]
 - 2026-12-14T01:25:17Z or-mod-builder Y49 FIX: PR 14811 main-merged (bindings conflict kept both), green; waiting on lander. left: nothing [skip ci]
+- 2026-12-14T01:32:21Z coordinator (laptop merge) MERGED dossiq#9924@c1d8ff13 integriq#4786@36973877 keepiq#2188@a917dc66 larpinq#1318@e90d9e1f launchpad#4340@afc4b340 learniq#3373@9fc15378 pipelinq#5198@79f30615 portaliq#4500@6499969d shillinq#3874@144782ab stackiq#2717@c997555c [skip ci]
