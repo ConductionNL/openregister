@@ -1,1 +1,1 @@
-2026-12-14T14:48:07Z cb-7 root cause corrected (audit, not install); fix = 16 guzzle PRs from ci-baseline-common; waiting on merge
+2026-12-14T14:48:28Z cb-8 root cause = guzzle audit (composer install succeeds); fix = cb-7's 16 lock PRs; waits on merge to re-run
