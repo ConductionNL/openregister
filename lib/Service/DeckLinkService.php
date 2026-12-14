@@ -314,6 +314,18 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return $row;
 		}
 
+		return self::widenedRow(row: $row, widened: $widened);
+	}//end linkedCardRow()
+
+	/**
+	 * A link row with the card's current due date, labels, assignees, board and stack titles.
+	 *
+	 * @param array<string, mixed> $row     The link row.
+	 * @param array<string, mixed> $widened The card's current fields.
+	 *
+	 * @return array<string, mixed> The widened row.
+	 */
+	private static function widenedRow(array $row, array $widened): array {
 		$row['dueDate'] = $widened['dueDate'] ?? $row['dueDate'];
 		$row['labels'] = $widened['labels'];
 		$row['assignees'] = $widened['assignees'];
@@ -321,7 +333,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		$row['stackTitle'] = $widened['stackTitle'];
 
 		return $row;
-	}//end linkedCardRow()
+	}//end widenedRow()
 
 	/**
 	 * The current fields of a linked card.
@@ -492,6 +504,17 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
+		return $this->idTitleRows(items: $this->boardsOf(boardService: $boardService));
+	}//end getAvailableBoards()
+
+	/**
+	 * The boards Deck's BoardService lists for the current user; none when it fails or answers no list.
+	 *
+	 * @param object $boardService Deck's BoardService.
+	 *
+	 * @return array<int|string, mixed> The boards.
+	 */
+	private function boardsOf(object $boardService): array {
 		try {
 			$boards = $boardService->findAll();
 		} catch (Throwable $e) {
@@ -503,8 +526,8 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
-		return $this->idTitleRows(items: $boards);
-	}//end getAvailableBoards()
+		return $boards;
+	}//end boardsOf()
 
 	/**
 	 * Return the stacks for a Deck board.
@@ -530,6 +553,18 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return [];
 		}
 
+		return $this->stackRows(stacks: $stacks, boardId: $boardId);
+	}//end getStacksForBoard()
+
+	/**
+	 * The readable stacks of a board, each with its board id and cards.
+	 *
+	 * @param array<int|string, mixed> $stacks  The board's stacks.
+	 * @param int                      $boardId The board id.
+	 *
+	 * @return array<int,array{id:int,title:string,boardId:int,cards:list<array{id:int,title:string}>}>
+	 */
+	private function stackRows(array $stacks, int $boardId): array {
 		$result = [];
 		foreach ($stacks as $stack) {
 			$row = self::idTitleRow(item: $stack);
@@ -539,7 +574,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 		}
 
 		return $result;
-	}//end getStacksForBoard()
+	}//end stackRows()
 
 	/**
 	 * The id/title rows of the cards Deck put on a stack; none when it carries no card list.
@@ -618,18 +653,28 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return null;
 		}
 
-		try {
-			$title = (string)$item->getTitle();
-		} catch (Throwable $e) {
-			$title = '';
-		}
-
+		$title = self::titleOf(item: $item);
 		if ($id === 0) {
 			return null;
 		}
 
 		return ['id' => $id, 'title' => $title];
 	}//end idTitleRow()
+
+	/**
+	 * The title of a Deck entity; empty when its getter is missing or fails.
+	 *
+	 * @param mixed $item A Deck board or stack.
+	 *
+	 * @return string The title.
+	 */
+	private static function titleOf(mixed $item): string {
+		try {
+			return (string)$item->getTitle();
+		} catch (Throwable $e) {
+			return '';
+		}
+	}//end titleOf()
 
 	/**
 	 * Resolve Deck's CardService from the server container.
