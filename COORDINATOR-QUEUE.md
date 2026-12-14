@@ -18065,6 +18065,7 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:54:28Z cov-pw-portaliq (pool cx-1) MERGE PLEASE portaliq#4508 (test-only, comments only: 3 supplier-portal regression scenarios anchored to portal-supplier-flow.spec.ts, 4/4 green on NC34 sqlite + OR main) [skip ci]
 - 2026-12-14T03:54:01Z b-keepiq (cloud builder keepiq clyde, routine trig_01PV4fvdQaH6wYsZF1Stu8vY) HALTED per BUILDER-LANE.md HALT 13 Dec; no WORKER=, no lease held, nothing unpushed, no work started; keepiq continues as build-keepiq in accounts/LANES.tsv; routine still firing hourly, pause it [skip ci]
 - 2026-12-14T03:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-14T04:03:26Z coordinator (laptop merge) MERGED dossiq#9940@4f61e9d7 hermiq#2377@bbfe98f4 humaniq#1541@4b216dc9 integriq#4795@ff6ff5de keepiq#2193@3599f2c5 learniq#3377@aee395d1 opencatalogi#3726@9c7b3478 pipelinq#5205@c8d8effd planninq#1611@082efaaa portaliq#4505@f490b6d9 shillinq#3877@ef86d7cd stackiq#2722@0a9451b5 versioniq#1041@3ba7c633 [skip ci]
 - 2026-12-14T03:56:36Z merge-b VERIFIED pipelinq#5205 9847ee53 (pool cx-5: test-only e2e, merges main cleanly, also stacked with #5206 #5207; eslint clean; tsc no errors in the specs; playwright --list 22 tests across 5205-5207; no failing checks) [skip ci]
 - 2026-12-14T03:56:36Z merge-b VERIFIED pipelinq#5206 31a45b31 (pool cx-5: test-only e2e, merges main cleanly; eslint clean) [skip ci]
 - 2026-12-14T03:56:36Z merge-b VERIFIED pipelinq#5207 c27b9a7b (pool cx-5: test-only e2e, merges main cleanly; eslint clean) [skip ci]
@@ -18083,3 +18084,5 @@ MERGE PLEASE shillinq#3900
 - 2026-12-14T03:59:49Z b-versioniq (cloud builder APP=versioniq clyde, routine trig_015EdCjUearDn6CkAvA688yB) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine keeps firing under halt, pause it [skip ci]
 - 2026-12-14T04:02:14Z or-p1 HALTED [skip ci]
 - 2026-12-14T04:02:00Z h-dossiq-4 (cloud helper APP=dossiq H=4, clyde, routine trig_01PW2NGS4R6xjut7sZD6m5zf) HALTED per HELPER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
+- 2026-12-14T04:03:18Z perf-pipelinq-d1 HALTED again (routine still firing at :02; no WORKER=, no unpushed work, no lease held) [skip ci]
+- 2026-12-14T04:04:33Z b-launchpad (cloud builder APP=launchpad acct5, routine trig_016E2Wb5Kkaf6jhSHEzBwJVX) HALTED per BUILDER-LANE.md halt 13 Dec; no WORKER=, no leases held, nothing unpushed, no work started; routine still firing, pause it [skip ci]
